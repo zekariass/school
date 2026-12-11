@@ -169,6 +169,13 @@ class TutoringLessonApiGapsTest extends BookingTestSupport {
 		}
 		MockHttpServletResponse host = join(tutor.persona(), booking, false);
 		assertThat(this.json.readTree(host.getContentAsString()).get("mediaFormat").asString()).isEqualTo("VIDEO");
+		// the answer names the host seat's opaque reference (the family joined first: the seat existed already), never a user id
+		String hostRef = this.json.readTree(host.getContentAsString()).get("hostRef").asString();
+		assertThat(this.json.readTree(join(family, booking, false).getContentAsString()).get("hostRef").asString()).isEqualTo(hostRef);
+		assertThat(hostRef).isNotEqualTo(tutor.id().toString()).doesNotContain(tutor.id().toString());
+		assertThat(this.jdbc.queryForObject("""
+				select s.seat_ref from classroom_seats s join classroom_rooms r on r.id = s.room_id
+				 where r.owner_type = 'TUTORING_BOOKING' and r.owner_id = ? and s.role = 'HOST'""", String.class, booking)).isEqualTo(hostRef);
 		// an audio lesson says AUDIO
 		this.jdbc.update("update tutor_services set media_format = 'AUDIO' where id = ?", tutor.serviceId());
 		Instant audioStart = at(2, 14);

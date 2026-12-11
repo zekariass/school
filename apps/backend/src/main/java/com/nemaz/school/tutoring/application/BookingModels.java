@@ -305,8 +305,9 @@ public final class BookingModels {
 
 	@Schema(name = "TutoringJoinTicket", description = """
 			A seat in the lesson's online classroom: the provider's token (a credential: use it once, never store it), when it expires, an \\
-			opaque room reference, the provider (which client kit to open) and the seat's role. Answered with Cache-Control: no-store. mediaFormat (VIDEO or AUDIO) is the lesson's format, so the client opens the right room""")
-	public record JoinTicketView(String token, Instant expiresAt, String roomRef, String provider, String role, String mediaFormat) {
+			opaque room reference, the provider (which client kit to open) and the seat's role. Answered with Cache-Control: no-store. mediaFormat (VIDEO or AUDIO) is the lesson's format, so the client opens the right room. hostRef is the tutor's seat \
+			reference, the opaque id the provider shows for the tutor (never a user id, not a credential): in a group class a learner's or observer's client shows and hears only the participant with this id""")
+	public record JoinTicketView(String token, Instant expiresAt, String roomRef, String provider, String role, String mediaFormat, String hostRef) {
 
 		@Override
 		public String toString() {

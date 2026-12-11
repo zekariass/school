@@ -291,7 +291,9 @@ public final class GroupModels {
 	@Schema(name = "TutoringGroupTeachingCapabilities", description = """
 			What a tutor may set for a group class now: whether group classes are on in the tutor's country, the country and currency, the session \
 			lengths (tutoring.durations), the fewest and most learners (1 to tutoring.group_max_learners), the most sessions of a weekly time \
-			(tutoring.group_max_sessions), whether the platform asks a price floor at all (it asks none while it takes no commission) and \
+			(tutoring.group_max_sessions), whether the platform asks a price floor at all (it asks none while it takes no commission; a missing \
+			exchange rate or a floor that cannot be computed counts as \"a floor applies\": floorApplies is true and the price-floor read or \
+			the creation answers 422 tutoring.fx_rate_missing or tutoring.price_floor_unreachable) and \
 			mayTeachMinors (whether the tutor now passes the checks for minors; a yes or no, nothing about documents)""")
 	public record TeachingCapabilities(boolean enabled, String countryCode, String currencyCode, List<Integer> durations, int minLearners, int maxLearners,
 			int maxSessions, boolean floorApplies, boolean mayTeachMinors) {

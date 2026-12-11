@@ -172,6 +172,14 @@ describe("the classroom's hardening", () => {
   const view = read(file("components", "lessons", "classroom-view.tsx"));
   const config = read(file("lib", "lessons", "classroom-config.ts"));
 
+  it("keeps only the participant of the join answer's hostRef in a group seat, and silences the rest locally", () => {
+    expect(view).toContain("hostRef={ticket.hostRef}");
+    expect(room).toMatch(/hostOnlyMeeting\(meeting as never, hostRef\)/);
+    expect(room).toMatch(/silenceOthers\(meeting as unknown as SilenceableMeeting, hostRef\)/);
+    // The host is never guessed from a preset name.
+    expect(config).not.toMatch(/presetName|NON_HOST_PRESET/);
+  });
+
   it("gives the kit a config without messaging and without a Google font, and keeps it from loading the preset's own", () => {
     expect(room).toMatch(/restrictClassroomConfig\(createDefaultConfig\(\)\)/);
     expect(room).toMatch(/config=\{config\} loadConfigFromPreset=\{false\}/);

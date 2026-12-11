@@ -29114,7 +29114,7 @@ export interface components {
              */
             status?: "SCHEDULED" | "COMPLETED" | "TUTOR_ABSENT" | "CANCELLED";
         };
-        /** @description What a tutor may set for a group class now: whether group classes are on in the tutor's country, the country and currency, the session lengths (tutoring.durations), the fewest and most learners (1 to tutoring.group_max_learners), the most sessions of a weekly time (tutoring.group_max_sessions), whether the platform asks a price floor at all (it asks none while it takes no commission) and mayTeachMinors (whether the tutor now passes the checks for minors; a yes or no, nothing about documents) */
+        /** @description What a tutor may set for a group class now: whether group classes are on in the tutor's country, the country and currency, the session lengths (tutoring.durations), the fewest and most learners (1 to tutoring.group_max_learners), the most sessions of a weekly time (tutoring.group_max_sessions), whether the platform asks a price floor at all (it asks none while it takes no commission; a missing exchange rate or a floor that cannot be computed counts as "a floor applies": floorApplies is true and the price-floor read or the creation answers 422 tutoring.fx_rate_missing or tutoring.price_floor_unreachable) and mayTeachMinors (whether the tutor now passes the checks for minors; a yes or no, nothing about documents) */
         TutoringGroupTeachingCapabilities: {
             countryCode?: string;
             currencyCode?: string;
@@ -29377,11 +29377,12 @@ export interface components {
         };
         /**
          * @description A seat in the lesson's online classroom: the provider's token (a credential: use it once, never store it), when it expires, an \
-         *     opaque room reference, the provider (which client kit to open) and the seat's role. Answered with Cache-Control: no-store. mediaFormat (VIDEO or AUDIO) is the lesson's format, so the client opens the right room
+         *     opaque room reference, the provider (which client kit to open) and the seat's role. Answered with Cache-Control: no-store. mediaFormat (VIDEO or AUDIO) is the lesson's format, so the client opens the right room. hostRef is the tutor's seat reference, the opaque id the provider shows for the tutor (never a user id, not a credential): in a group class a learner's or observer's client shows and hears only the participant with this id
          */
         TutoringJoinTicket: {
             /** Format: date-time */
             expiresAt?: string;
+            hostRef?: string;
             mediaFormat?: string;
             provider?: string;
             role?: string;

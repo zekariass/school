@@ -118,6 +118,50 @@ class GroupSessionReportTest extends GroupTestSupport {
 	}
 
 	@Test
+	void aTutorWhoReportsFirstCannotShieldThemselfFromAFamilysLaterReport() throws Exception {
+		Tutor tutor = tutor("grep4-tutor");
+		UUID section = publishedSection(tutor, publishedClass(tutor, "Shield class", 1, 4, 40_000), 5, 10, 1, null);
+		UUID session = sessionsOf(section).get(0);
+		Persona family = adult("grep4-family");
+		enrolled(family, learner(family, "Shielded"), section);
+		report(tutor.persona(), session, 201);
+		UUID caseId = caseOf(session);
+		assertThat(this.jdbc.queryForObject("select subject_user_id from moderation_cases where id = ?", UUID.class, caseId)).isNull();
+		// the family's report names the tutor as the subject of the one open case
+		report(family, session, 201);
+		assertThat(this.jdbc.queryForObject("select subject_user_id from moderation_cases where id = ?", UUID.class, caseId)).isEqualTo(tutor.id());
+		assertThat(this.jdbc.queryForObject("select count(*) from moderation_cases where target_id = ?", Integer.class, session)).isEqualTo(1);
+		Persona moderator = this.personas.platformModerator("grep4-moderator");
+		call(HttpMethod.POST, CASES + caseId + "/decision", moderator, map("decision", "WARN_USER", "reason", "A warning for the tutor"), 200);
+		assertThat(this.jdbc.queryForObject("select count(*) from account_warnings where user_id = ? and case_id = ?", Integer.class, tutor.id(), caseId))
+			.isEqualTo(1);
+		// the tutor's report stays as evidence, but the tutor is not told "reviewed" about their own case; the family is
+		assertThat(this.jdbc.queryForObject("select count(*) from content_reports where case_id = ?", Integer.class, caseId)).isEqualTo(2);
+		assertThat(notices(tutor.id(), "REPORT_REVIEWED")).isZero();
+		assertThat(notices(family.userId(), "REPORT_REVIEWED")).isEqualTo(1);
+	}
+
+	@Test
+	void aFamilyReportingFirstThenTheTutorLeavesTheTutorUnnotifiedAtResolution() throws Exception {
+		Tutor tutor = tutor("grep5-tutor");
+		UUID section = publishedSection(tutor, publishedClass(tutor, "Reverse class", 1, 4, 40_000), 5, 10, 1, null);
+		UUID session = sessionsOf(section).get(0);
+		Persona family = adult("grep5-family");
+		enrolled(family, learner(family, "Reverse"), section);
+		report(family, session, 201);
+		UUID caseId = caseOf(session);
+		assertThat(this.jdbc.queryForObject("select subject_user_id from moderation_cases where id = ?", UUID.class, caseId)).isEqualTo(tutor.id());
+		report(tutor.persona(), session, 201);
+		// the later report of the person the case is about does not change the subject
+		assertThat(this.jdbc.queryForObject("select subject_user_id from moderation_cases where id = ?", UUID.class, caseId)).isEqualTo(tutor.id());
+		Persona moderator = this.personas.platformModerator("grep5-moderator");
+		call(HttpMethod.POST, CASES + caseId + "/decision", moderator, map("decision", "WARN_USER", "reason", "A warning for the tutor"), 200);
+		assertThat(notices(tutor.id(), "REPORT_REVIEWED")).isZero();
+		assertThat(notices(family.userId(), "REPORT_REVIEWED")).isEqualTo(1);
+		assertThat(this.jdbc.queryForObject("select count(*) from content_reports where case_id = ?", Integer.class, caseId)).isEqualTo(2);
+	}
+
+	@Test
 	void thereIsNothingToHideOrRemoveButTheCaseCanBeDecidedOtherwise() throws Exception {
 		Tutor tutor = tutor("grep3-tutor");
 		UUID section = publishedSection(tutor, publishedClass(tutor, "Decided class", 1, 4, 40_000), 5, 10, 1, null);

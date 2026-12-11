@@ -157,6 +157,43 @@ class GroupApiGapsTest extends GroupTestSupport {
 		assertThat(sessionOf(family, enrolment, 0).get("canObserve").asBoolean()).isFalse();
 	}
 
+	@org.springframework.beans.factory.annotation.Autowired
+	com.nemaz.school.classroom.infrastructure.SimulatedVideoRoomProvider videoProvider;
+
+	@Test
+	void aLearnersJoinAnswerNamesTheHostSeatBeforeTheTutorHasJoined() throws Exception {
+		Tutor tutor = tutor("ghost-tutor");
+		UUID section = publishedSection(tutor, publishedClass(tutor, "Host ref class", 1, 4, 40_000), 2, 10, 1, null);
+		Persona family = adult("ghost-family");
+		Persona second = adult("ghost-second");
+		enrolled(family, learner(family, "Early"), section);
+		enrolled(second, learner(second, "Later"), section);
+		UUID session = sessionsOf(section).get(0);
+		this.clock.moveTo(at(2, 10).minus(Duration.ofMinutes(5)));
+		// a family joins before the tutor: the answer already carries the host seat's reference, a seat with no join and no presence yet
+		JsonNode early = this.json.readTree(joinSession(family, session, false).getContentAsString());
+		String hostRef = early.get("hostRef").asString();
+		assertThat(hostRef).hasSizeGreaterThanOrEqualTo(16).doesNotContain(tutor.id().toString());
+		assertThat(hostRef).isNotEqualTo(this.jdbc.queryForObject("""
+				select s.seat_ref from classroom_seats s join classroom_rooms r on r.id = s.room_id
+				 where r.owner_id = ? and s.subject_user_id = ?""", String.class, session, family.userId()));
+		assertThat(this.jdbc.queryForObject("""
+				select s.joins from classroom_seats s join classroom_rooms r on r.id = s.room_id
+				 where r.owner_id = ? and s.role = 'HOST'""", Integer.class, session)).isZero();
+		// the tutor then joins that same seat; every other family and an observer get the same reference
+		JsonNode host = this.json.readTree(joinSession(tutor.persona(), session, false).getContentAsString());
+		assertThat(host.get("hostRef").asString()).isEqualTo(hostRef);
+		assertThat(this.json.readTree(joinSession(second, session, false).getContentAsString()).get("hostRef").asString()).isEqualTo(hostRef);
+		assertThat(this.json.readTree(joinSession(second, session, true).getContentAsString()).get("hostRef").asString()).isEqualTo(hostRef);
+		assertThat(this.jdbc.queryForObject("""
+				select count(*) from classroom_seats s join classroom_rooms r on r.id = s.room_id
+				 where r.owner_id = ? and s.role = 'HOST'""", Integer.class, session)).isEqualTo(1);
+		// the provider's id for the tutor is exactly that reference
+		String meeting = this.jdbc.queryForObject("select provider_meeting_id from classroom_rooms where owner_type = 'GROUP_SESSION' and owner_id = ?",
+				String.class, session);
+		assertThat(this.videoProvider.participantsOf(meeting)).anySatisfy((p) -> assertThat(p.customParticipantId()).isEqualTo(hostRef));
+	}
+
 	private JsonNode sessionOf(Persona family, UUID enrolment, int index) throws Exception {
 		return call(HttpMethod.GET, ENROLMENTS + "/" + enrolment, family, null, 200).get("sessions").get(index);
 	}

@@ -439,8 +439,8 @@ public class GroupEnrolmentService {
 					: displayName(String.join(", ", p.learnerNames()), "tutoring.classroom.learner_name", user.userId());
 		}
 		JoinTicket ticket = this.classroom.join(GroupLifecycle.OWNER_TYPE, sessionId, new JoinRequest(role, user.userId(), name,
-				MediaFormat.valueOf(p.section().mediaFormat()), p.session().startsAt(), p.session().endsAt()));
-		return new JoinTicketView(ticket.token(), ticket.expiresAt(), ticket.roomRef(), ticket.provider(), role.name(), p.section().mediaFormat());
+				MediaFormat.valueOf(p.section().mediaFormat()), p.session().startsAt(), p.session().endsAt(), p.section().tutorId()));
+		return new JoinTicketView(ticket.token(), ticket.expiresAt(), ticket.roomRef(), ticket.provider(), role.name(), p.section().mediaFormat(), ticket.hostRef());
 	}
 
 	/** A name the provider may show: the given one (at most 40 characters), else the localized label of the key. */

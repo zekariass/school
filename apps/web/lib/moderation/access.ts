@@ -48,12 +48,26 @@ export function isOpenCase(status: string | undefined): boolean {
   return !!status && OPEN_STATUSES.includes(status);
 }
 
-/** Content a decision can act on: the owner can hide or remove it. A person (USER) can only be warned, suspended or escalated. */
-const CONTENT_TARGETS: readonly string[] = ["POST", "POST_COMMENT", "STORY", "MESSAGE", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "LIBRARY_RESOURCE", "TUTOR_PROFILE", "TUTORING_LESSON", "TUTORING_GROUP_SESSION"];
+/** Targets whose content a moderator can read for a case (the content endpoint answers for them). A person (USER) has none. */
+const READABLE_TARGETS: readonly string[] = ["POST", "POST_COMMENT", "STORY", "MESSAGE", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "LIBRARY_RESOURCE", "TUTOR_PROFILE", "TUTORING_LESSON", "TUTORING_GROUP_SESSION"];
 
-export function isContentTarget(targetType: string | undefined): boolean {
-  return !!targetType && CONTENT_TARGETS.includes(targetType);
+/**
+ * Targets the owner can hide or remove. A tutoring lesson and a session of a group class are readable (facts only) but have nothing to
+ * take down: the room happened live and the booking is an accounting record, so the API answers HIDE and REMOVE with
+ * `moderation.decision_not_applicable` and the screens must not offer them.
+ */
+const TAKE_DOWN_TARGETS: readonly string[] = READABLE_TARGETS.filter((t) => t !== "TUTORING_LESSON" && t !== "TUTORING_GROUP_SESSION");
+
+export function isReadableTarget(targetType: string | undefined): boolean {
+  return !!targetType && READABLE_TARGETS.includes(targetType);
 }
+
+export function isTakeDownTarget(targetType: string | undefined): boolean {
+  return !!targetType && TAKE_DOWN_TARGETS.includes(targetType);
+}
+
+/** @deprecated name kept for callers that mean "content the owner can hide or remove": use isTakeDownTarget or isReadableTarget. */
+export const isContentTarget = isTakeDownTarget;
 
 const byTime = (a: CaseAction, b: CaseAction) => (a.createdAt ?? "").localeCompare(b.createdAt ?? "");
 
@@ -102,7 +116,7 @@ export function caseControls(detail: CaseDetail, viewer: Viewer): CaseControls {
   const decisions: Decision[] = [];
   if (open) {
     decisions.push("NO_ACTION");
-    if (isContentTarget(summary?.targetType)) decisions.push("HIDE", "REMOVE");
+    if (isTakeDownTarget(summary?.targetType)) decisions.push("HIDE", "REMOVE");
     if (detail.subjectUserId) decisions.push("WARN_USER", "SUSPEND_USER");
     decisions.push("ESCALATE");
   }

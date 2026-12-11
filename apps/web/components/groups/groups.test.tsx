@@ -49,7 +49,9 @@ vi.mock("@/components/media/media-image", () => ({
   MediaImage: ({ mediaId, alt, variant, fallback }: { mediaId?: string; alt: string; variant: string; fallback?: React.ReactNode }) =>
     mediaId ? <span data-media={mediaId} data-variant={variant} role="img" aria-label={alt} /> : <>{fallback}</>,
 }));
-vi.mock("@/components/media/image-uploader", () => ({ ImageUploader: ({ purpose }: { purpose: string }) => <span data-testid="uploader" data-purpose={purpose} /> }));
+vi.mock("@/components/media/image-uploader", () => ({ ImageUploader: ({ purpose, context }: { purpose: string; context?: { type: string; id: string } }) => (
+    <span data-testid="uploader" data-purpose={purpose} data-context-type={context?.type} data-context-id={context?.id} />
+  ) }));
 // A dialog's content is drawn in a portal that a static render does not reach: its form is drawn in place.
 vi.mock("@/components/school/form-dialog", () => ({
   FormDialog: ({ title, error, children }: { title: string; error?: string | null; children: React.ReactNode }) => (
@@ -64,6 +66,7 @@ const en = messages.en;
 const esc = (text: string) => text.replace(/'/g, "&#x27;");
 const TUTOR = "5a1f0c52-1111-4222-8333-444455556666";
 const CLASS = "6b2e1d63-2222-4333-8444-555566667777";
+const USER = "0c1f2a3b-4444-4555-8666-777788889999";
 const SECTION = "7c3f2e74-3333-4444-8555-666677778888";
 const SECTION2 = "7c3f2e74-3333-4444-8555-666677779999";
 const ENROLMENT = "8d40f385-4444-4555-8666-777788889999";
@@ -618,7 +621,7 @@ describe("the tutor's group classes", () => {
   };
 
   it("lists the classes with their state, who they are for, numbers and weekly times (each a link to its page)", () => {
-    const html = render(<TutorGroupsTab profile={profile} />, seed([mine()]));
+    const html = render(<TutorGroupsTab profile={profile} userId={USER} />, seed([mine()]));
     expect(html).toContain('data-testid="tutor-class"');
     expect(html).toContain("Multiplication boot camp");
     expect(html).toContain(en.groupClasses.classStatus.PUBLISHED);
@@ -635,19 +638,19 @@ describe("the tutor's group classes", () => {
   });
 
   it("offers Send for review for a draft, tells that a class in review is not found yet, and nothing for an archived one", () => {
-    const draft = render(<TutorGroupsTab profile={profile} />, seed([mine({ status: "DRAFT", sections: [] })]));
+    const draft = render(<TutorGroupsTab profile={profile} userId={USER} />, seed([mine({ status: "DRAFT", sections: [] })]));
     expect(draft).toContain('data-testid="submit-class"');
     expect(draft).toContain(esc(en.groupClasses.tutor.noTimes));
-    const review = render(<TutorGroupsTab profile={profile} />, seed([mine({ status: "PENDING_REVIEW" })]));
+    const review = render(<TutorGroupsTab profile={profile} userId={USER} />, seed([mine({ status: "PENDING_REVIEW" })]));
     expect(review).toContain('data-testid="class-in-review"');
-    const archived = render(<TutorGroupsTab profile={profile} />, seed([mine({ status: "ARCHIVED" })]));
+    const archived = render(<TutorGroupsTab profile={profile} userId={USER} />, seed([mine({ status: "ARCHIVED" })]));
     expect(archived).not.toContain('data-testid="edit-class"');
     expect(archived).not.toContain('data-testid="add-section"');
     expect(archived).not.toContain('data-testid="archive-class"');
   });
 
   it("invites the first class when there is none", () => {
-    expect(render(<TutorGroupsTab profile={profile} />, seed([]))).toContain(esc(en.groupClasses.tutor.empty));
+    expect(render(<TutorGroupsTab profile={profile} userId={USER} />, seed([]))).toContain(esc(en.groupClasses.tutor.empty));
   });
 });
 
@@ -656,7 +659,7 @@ describe("the class form (D64)", () => {
   const view = { currencyCode: "KES", durations: [25, 30, 60], floors: [] };
 
   it("asks who the class is for as adults or children, with the children's age groups, and says a class is never both", () => {
-    const html = render(<ClassFormDialog view={view as never} profile={profile} onClose={() => undefined} />);
+    const html = render(<ClassFormDialog view={view as never} profile={profile} userId={USER} onClose={() => undefined} />);
     expect(html).toContain('data-testid="class-audience"');
     expect(html).toContain(esc(en.groupClasses.tutor.form.audienceOption.CHILDREN));
     expect(html).toContain(esc(en.groupClasses.tutor.form.audienceOption.ADULTS));
@@ -667,10 +670,13 @@ describe("the class form (D64)", () => {
   });
 
   it("has the fields: title, description, subject, classroom, price with the currency, length, learners, and the picture with the review note", () => {
-    const html = render(<ClassFormDialog view={view as never} profile={profile} onClose={() => undefined} />);
+    const html = render(<ClassFormDialog view={view as never} profile={profile} userId={USER} onClose={() => undefined} />);
     const f = en.groupClasses.tutor.form;
     for (const label of [f.title, f.description, f.subject, f.media, f.minutes, f.minLearners, f.maxLearners, f.image, f.price.replace("{currency}", "KES")]) expect(html).toContain(esc(label));
     expect(html).toContain('data-purpose="GROUP_CLASS"');
+    // the upload names the tutor's own account as its context (the API fills a missing one only for an avatar)
+    expect(html).toContain('data-context-type="USER"');
+    expect(html).toContain(`data-context-id="${USER}"`);
     // The image's review note: nobody but the tutor, no children.
     expect(html).toContain('data-testid="class-image-note"');
     expect(html).toContain(esc(f.imageNote));
@@ -678,7 +684,7 @@ describe("the class form (D64)", () => {
 
   it("starts an edit from the class and warns that its words go back to review", () => {
     const klassMine: ClassMine = { id: CLASS, title: "Adults' algebra", description: "x", subjectId: "ts1", ageGroups: ["ADULT"], pricePerSessionMinor: 500000, sessionMinutes: 60, minLearners: 3, maxLearners: 6, mediaFormat: "AUDIO", status: "PUBLISHED" };
-    const html = render(<ClassFormDialog mine={klassMine} view={view as never} profile={profile} onClose={() => undefined} />);
+    const html = render(<ClassFormDialog mine={klassMine} view={view as never} profile={profile} userId={USER} onClose={() => undefined} />);
     expect(html).toContain("Adults&#x27; algebra");
     expect(html).toContain('value="5000.00"');
     // Adults chosen: the children's boxes are not drawn.

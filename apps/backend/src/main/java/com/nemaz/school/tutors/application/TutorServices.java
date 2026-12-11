@@ -736,23 +736,21 @@ public class TutorServices {
 	 * 6.2): the same refusals as a service's price; nothing while the platform takes no commission.
 	 */
 	void checkGroupFloor(String country, ServiceMedia media, int minutes, int payingLearners, long priceMinor) {
-		if (media == null || !PriceFloor.applies(this.settings.commissionEnabled(country), this.settings.commissionBps(country))) {
-			return;
-		}
-		String currency = currencyOf(country);
-		if (this.settings.exchangeRate(currency).isEmpty()) {
-			throw ApiException.unprocessable("tutoring.fx_rate_missing");
-		}
-		long floor = floorMinor(country, currency, media, minutes, Math.max(1, payingLearners));
-		if (priceMinor < floor) {
-			throw ApiException.unprocessable("tutoring.price_below_floor", display(floor, currency))
-				.with("floorMinor", floor)
+		Optional<Long> floor = groupFloor(country, media, minutes, payingLearners);
+		if (floor.isPresent() && priceMinor < floor.get()) {
+			String currency = currencyOf(country);
+			throw ApiException.unprocessable("tutoring.price_below_floor", display(floor.get(), currency))
+				.with("floorMinor", floor.get())
 				.with("durationMinutes", minutes)
 				.with("currencyCode", currency);
 		}
 	}
 
-	/** The floor a group session's price per learner must reach (M47b preview), empty while the platform takes no commission. */
+	/**
+	 * The floor a group session's price per learner must reach (M47b), the one formula for the preview and for creation: empty while the platform
+	 * takes no commission; 422 {@code tutoring.fx_rate_missing} without an exchange rate and {@code tutoring.price_floor_unreachable} for an
+	 * absurd configuration (both mean "a floor applies").
+	 */
 	Optional<Long> groupFloor(String country, ServiceMedia media, int minutes, int payingLearners) {
 		if (media == null || !PriceFloor.applies(this.settings.commissionEnabled(country), this.settings.commissionBps(country))) {
 			return Optional.empty();

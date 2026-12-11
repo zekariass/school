@@ -592,7 +592,11 @@ As a platform administrator, `PUT /api/v1/platform/settings` at platform scope, 
 
 1. `classroom.presets.host_video`, `host_audio`, `learner_video`, `learner_audio`, `observer`, `group_learner_video`,
    `group_learner_audio`, `group_observer`: the exact preset names of 19.1 (eight presets; a group seat never falls back to a one-to-one
-   preset: a blank group preset refuses the join with 503).
+   preset: a blank group preset refuses the join with 503). **Name each preset for what it is** (interim guard, 409
+   `classroom.preset_name_invalid`): the two `group_learner_*` names must contain "learner", `group_observer` must contain "observer", and
+   the `host_*` names must contain neither word (case does not matter), so that swapping a host and a group preset cannot be set by
+   mistake. The join answer also carries `hostRef`, the host seat's opaque id, which the group clients use to show only the tutor
+   (see the as-built note of M47b for what to confirm on staging).
 2. `classroom.provider` = `REALTIMEKIT`. Refused (409 `classroom.provider_not_configured`) while the adapter is not configured on the
    instance, and (409 `classroom.presets_missing`) while a preset is blank; a preset cannot be blanked while REALTIMEKIT is chosen.
    Existing rooms keep the provider they were created with.

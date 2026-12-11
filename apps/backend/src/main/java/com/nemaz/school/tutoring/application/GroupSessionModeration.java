@@ -31,10 +31,13 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>
  * <b>One open case per session</b> (the moderation module keys an open case by target and school), whoever reports: the other families'
- * and the tutor's later reports join it. The person the report is about is the tutor when a family reports first; when the tutor reports
- * first the case has <b>no subject</b>, because a session has several families and the case never names one of them (a conduct finding
- * about a family is taken through the person's own account, not through this target). A subject-less case can be decided with NO_ACTION,
- * ESCALATE and the like; WARN_USER and SUSPEND_USER need a subject (the moderation module answers them as it does for any case without one).
+ * and the tutor's later reports join it. The person the report is about is the tutor when a family reports first. When the tutor reports
+ * first the case starts with <b>no subject</b> (a session has several families and the case never names one of them: a conduct finding
+ * about a family is taken through the person's own account, not through this target), and the <b>first family report that follows sets
+ * the tutor as the subject</b> ({@code ReportService.create}), so the tutor cannot shield themself by reporting first: WARN_USER works and
+ * the case counts as a standing case with the tutor as subject. The tutor's own report stays in the case as evidence, but the tutor is
+ * never sent "reviewed" about a case in which they are the subject ({@code CaseService.closeReports}). Until a family reports, a
+ * subject-less case can be decided with NO_ACTION, ESCALATE and the like; WARN_USER and SUSPEND_USER need a subject.
  *
  * <p>
  * <b>A session has no content to take down</b>: the lesson happened in a live room and nothing of it is stored, and the enrolment is an
