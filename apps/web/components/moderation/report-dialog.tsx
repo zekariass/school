@@ -176,7 +176,7 @@ export function ReportDialog({
     gcTime: 0,
   });
 
-  if (sent) return <ReportSent emergency={emergency} onClose={onClose} platform={platform || target.type === "TUTOR_PROFILE"} />;
+  if (sent) return <ReportSent emergency={emergency} onClose={onClose} platform={platform || target.type === "TUTOR_PROFILE" || target.type === "TUTORING_LESSON"} />;
 
   return (
     <FormDialog

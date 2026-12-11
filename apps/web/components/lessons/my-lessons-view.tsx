@@ -5,6 +5,7 @@ import { CalendarCheckIcon, ChevronRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { EmptyNotice, ErrorNotice, LoadMore, LoadingRows } from "@/components/console/states";
+import { OnlineLessonsSwitch } from "@/components/home/lessons-switch";
 import { ChipGroup } from "@/components/moderation/chips";
 import { PageHeader } from "@/components/school/page-header";
 import { ServiceKindLabel } from "@/components/tutoring/service-kind";
@@ -13,7 +14,7 @@ import { useProblemText } from "@/components/tutors/shared";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { LESSONS_GC_MS, fetchBookings, lk, type LessonScope } from "@/lib/lessons/queries";
-import { learnerFilterOptions, lessonHref } from "@/lib/lessons/rules";
+import { learnerFilterOptions, lessonHref, referenceOf } from "@/lib/lessons/rules";
 import type { Booking } from "@/lib/lessons/types";
 import { LEARNERS_GC_MS, OWN_STALE_MS, fetchLearners, tgk } from "@/lib/tutoring/queries";
 import { StatusChip, useNow, useWhen } from "./hooks";
@@ -52,6 +53,7 @@ function Lessons({ now: nowOverride }: { now?: number }) {
   return (
     <div className="flex flex-col gap-6" data-testid="my-lessons">
       <PageHeader icon={CalendarCheckIcon} title={t("title")} description={t("subtitle")} />
+      <OnlineLessonsSwitch />
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-3">
         <ChipGroup<LessonScope>
           label={t("scope")}
@@ -104,6 +106,7 @@ export function LessonRow({ booking, now }: { booking: Booking; now: number }) {
   const t = useTranslations("lessons.list");
   const when = useWhen();
   const id = booking.id ?? "";
+  const reference = referenceOf(booking.reference);
   return (
     <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="lesson-row" data-status={booking.status}>
       <Link href={lessonHref(id)} className="group flex flex-wrap items-center gap-3">
@@ -116,6 +119,11 @@ export function LessonRow({ booking, now }: { booking: Booking; now: number }) {
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
             <ServiceKindLabel kind={booking.mediaFormat === "AUDIO" ? "ONLINE_AUDIO" : "ONLINE_VIDEO"} />
             <span>{t("minutes", { minutes: booking.durationMinutes ?? 0 })}</span>
+            {reference ? (
+              <span className="font-mono text-xs" data-testid="lesson-row-reference">
+                {reference}
+              </span>
+            ) : null}
           </p>
         </div>
         <StatusChip status={booking.status} />

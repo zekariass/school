@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftIcon, BabyIcon, CalendarClockIcon, GlobeIcon, InfoIcon, PlusIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { ErrorNotice, LoadingRows } from "@/components/console/states";
 import { NothingHere } from "@/components/moderation/nothing-here";
@@ -21,6 +21,7 @@ import { COUNTED_READ, dk, fetchDirectoryTutor } from "@/lib/tutor-directory/que
 import { LEARNERS_GC_MS, OWN_STALE_MS, fetchLearners, tgk } from "@/lib/tutoring/queries";
 import { serviceKind, unavailableReasonOf } from "@/lib/tutoring/services";
 import type { Learner } from "@/lib/tutoring/types";
+import { showsTutorZone, zoneLabel } from "@/lib/tutoring/week";
 import { cn } from "@/lib/utils";
 import { FamilyNoticeStep } from "./family-notice";
 import { useAmount, useNow, useWhen } from "./hooks";
@@ -45,6 +46,7 @@ export interface ConfirmInitial {
 function Confirm({ link, now: nowOverride, initial }: { link: BookingLink; now?: number; initial?: ConfirmInitial }) {
   const t = useTranslations("lessons.confirm");
   const tp = useTranslations("tutoring.panel");
+  const locale = useLocale();
   const problemText = useProblemText();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -142,6 +144,7 @@ function Confirm({ link, now: nowOverride, initial }: { link: BookingLink; now?:
             <GlobeIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden />
             <span>
               {t("yourZone", { zone: when.zoneName(link.startsAt) })}
+              {showsTutorZone(when.zone, data?.timeZone, link.startsAt) && data?.timeZone ? ` ${t("tutorZone", { zone: zoneLabel(data.timeZone, link.startsAt, locale) })}` : ""}
             </span>
           </p>
           {price ? (
@@ -231,7 +234,8 @@ function Confirm({ link, now: nowOverride, initial }: { link: BookingLink; now?:
   );
 }
 
-function LearnerChoice({ learner, checked, onChoose }: { learner: Learner; checked: boolean; onChoose: () => void }) {
+/** One child in the picker (a radio with their first name, age and grade); the home request form uses the same one. */
+export function LearnerChoice({ learner, checked, onChoose, name = "learner" }: { learner: Learner; checked: boolean; onChoose: () => void; name?: string }) {
   const t = useTranslations("lessons.confirm");
   const tl = useTranslations("tutoring.learners");
   const detail = learnerDetail(learner, (years) => tl("age", { years }));
@@ -244,7 +248,7 @@ function LearnerChoice({ learner, checked, onChoose }: { learner: Learner; check
       data-testid="learner-choice"
       data-kind={learner.kind}
     >
-      <input type="radio" name="learner" className="size-5 accent-primary" checked={checked} onChange={onChoose} />
+      <input type="radio" name={name} className="size-5 accent-primary" checked={checked} onChange={onChoose} />
       <span className="flex min-w-0 flex-col">
         <span className="font-semibold break-words">
           {learner.firstName}

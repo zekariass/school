@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeftIcon, CircleCheckIcon, InfoIcon, VideoOffIcon } from "lucide-react";
+import { ArrowLeftIcon, CircleCheckIcon, InfoIcon, ReceiptIcon, VideoOffIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { ErrorNotice, LoadingRows } from "@/components/console/states";
 import { useDataSaver } from "@/components/data-saver";
@@ -14,13 +14,14 @@ import { Link } from "@/i18n/navigation";
 import { ApiRequestError } from "@/lib/api-error";
 import { scaleInterval } from "@/lib/data-saver";
 import { HOLD_POLL_MS, LESSONS_GC_MS, fetchBooking, lk } from "@/lib/lessons/queries";
-import { knownCancelCode, refundLineOf } from "@/lib/lessons/rules";
+import { hasReceipt, isReportableLesson, knownCancelCode, receiptHref, referenceOf, refundLineOf, windowNeedsRefresh } from "@/lib/lessons/rules";
 import type { Booking } from "@/lib/lessons/types";
 import { serviceKind } from "@/lib/tutoring/services";
 import { showsTutorZone, zoneLabel } from "@/lib/tutoring/week";
 import { StatusChip, useAmount, useNow, useWhen } from "./hooks";
 import { CancelLesson, DisputeLesson, JoinControls } from "./lesson-actions";
 import { PayPanel } from "./pay-panel";
+import { ReportLesson } from "./report-lesson";
 
 /**
  * One lesson of the family (`/tutoring/lessons/{bookingId}`): the lesson in a card with its status chip, and below it what the
@@ -44,7 +45,8 @@ function Detail({ bookingId, now: nowOverride }: { bookingId: string; now?: numb
     staleTime: 0,
     refetchOnWindowFocus: false,
     retry: false,
-    refetchInterval: (query) => (query.state.data?.status === "HELD" ? scaleInterval(HOLD_POLL_MS, saver) : false),
+    // A held booking while its hold runs, and a paid one while its join window opens (so Join and Watch follow the API's answer).
+    refetchInterval: (query) => (query.state.data?.status === "HELD" || (query.state.data && windowNeedsRefresh(query.state.data, Date.now())) ? scaleInterval(HOLD_POLL_MS, saver) : false),
   });
 
   if (booking.error instanceof ApiRequestError && booking.error.status === 404) return <NothingHere />;
@@ -109,6 +111,20 @@ export function LessonBody({ booking, now }: { booking: Booking; now: number }) 
 
       {status === "CANCELLED" || status === "REFUNDED" ? <Cancelled booking={booking} /> : null}
       {refund ? <RefundLine booking={booking} line={refund} /> : null}
+
+      {hasReceipt(status) || isReportableLesson(status) ? (
+        <div className="flex flex-wrap items-center gap-2" data-testid="lesson-more">
+          {hasReceipt(status) ? (
+            <Button asChild variant="outline" className="min-h-11" data-testid="lesson-receipt-link">
+              <Link href={receiptHref(id)}>
+                <ReceiptIcon aria-hidden />
+                {t("receipt")}
+              </Link>
+            </Button>
+          ) : null}
+          {isReportableLesson(status) ? <ReportLesson bookingId={id} /> : null}
+        </div>
+      ) : null}
     </>
   );
 }
@@ -121,8 +137,17 @@ export function LessonSummary({ booking }: { booking: Booking }) {
   const amount = useAmount();
   const kind = serviceKind({ deliveryMode: "ONLINE", mediaFormat: booking.mediaFormat === "AUDIO" ? "AUDIO" : "VIDEO", teachingType: "INDIVIDUAL" });
   const tutorZone = booking.timeZone;
+  const reference = referenceOf(booking.reference);
   return (
     <dl className="grid gap-x-6 gap-y-3 rounded-3xl border bg-card p-5 text-sm sm:grid-cols-[10rem_1fr]" data-testid="lesson-summary">
+      {reference ? (
+        <>
+          <dt className="text-muted-foreground">{t("reference")}</dt>
+          <dd className="font-mono font-semibold" data-testid="summary-reference">
+            {reference}
+          </dd>
+        </>
+      ) : null}
       <dt className="text-muted-foreground">{t("learner")}</dt>
       <dd className="font-semibold break-words" data-testid="summary-learner">
         {booking.learner?.firstName}
