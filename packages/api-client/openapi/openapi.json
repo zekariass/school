@@ -10162,7 +10162,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/TutoringCancelRequest"
+                "$ref" : "#/components/schemas/TutoringPlatformCancelRequest"
               }
             }
           },
@@ -49287,6 +49287,16 @@
             },
             "description" : "Created"
           },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringFamilyNoticeRequiredProblem"
+                }
+              }
+            },
+            "description" : "tutoring.family_notice_required (with familyNoticeVersionId), tutoring.slot_taken, tutoring.learner_busy, tutoring.too_many_holds or tutoring.payments_disabled"
+          },
           "default" : {
             "content" : {
               "application/problem+json" : {
@@ -49356,7 +49366,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/TutoringCancelRequest"
+                "$ref" : "#/components/schemas/TutoringFamilyCancelRequest"
               }
             }
           },
@@ -49480,6 +49490,44 @@
           }
         },
         "summary" : "A seat in the lesson's online classroom: the tutor as host, the booking adult as the learner's seat (named with the learner's first \\\nname) or, with observe=true, as an observer. From classroom.join_opens_minutes before the start to the end (409 classroom.join_not_open \\\n/ classroom.join_closed); 409 tutoring.not_joinable, tutoring.learner_unavailable; 503 classroom.unavailable. The token is a credential: \\\nanswered with Cache-Control: no-store, never stored. Not idempotent",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/tutoring/bookings/{bookingId}/receipt" : {
+      "get" : {
+        "operationId" : "getTutoringBookingReceipt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bookingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringLessonReceipt"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The receipt of a lesson the caller paid: the lesson, the amount, when it was paid and the provider's code and reference. Only the booking adult reads it; 404 tutoring.booking_not_found for anybody else's booking and tutoring.receipt_not_found while nothing was paid (a hold, a hold that ran out)",
         "tags" : [ "tutoring" ]
       }
     },
@@ -50185,7 +50233,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/TutoringCancelRequest"
+                "$ref" : "#/components/schemas/TutoringTutorCancelRequest"
               }
             }
           },
@@ -69850,7 +69898,7 @@
           },
           "targetType" : {
             "type" : "string",
-            "enum" : [ "POST", "POST_COMMENT", "STORY", "MESSAGE", "USER", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "TUTOR_PROFILE", "LIBRARY_RESOURCE", "MEDIA" ],
+            "enum" : [ "POST", "POST_COMMENT", "STORY", "MESSAGE", "USER", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "TUTOR_PROFILE", "LIBRARY_RESOURCE", "MEDIA", "TUTORING_LESSON" ],
             "minLength" : 1
           }
         },
@@ -81369,7 +81417,7 @@
       },
       "TutorDirectoryProfile" : {
         "type" : "object",
-        "description" : "saved says whether the caller saved the tutor. The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate, the weekly pattern, the active services with their prices and the verified qualifications (type, title, institution, year). There is no rating. Never a phone number, e-mail address, address, document or note",
+        "description" : "saved says whether the caller saved the tutor; timeZone is the tutor's own zone (the zone of the availability windows, else the country's), the one the slots endpoint answers in. The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate, the weekly pattern, the active services with their prices and the verified qualifications (type, title, institution, year). There is no rating. Never a phone number, e-mail address, address, document or note",
         "properties" : {
           "availability" : {
             "type" : "array",
@@ -81425,6 +81473,9 @@
             "items" : {
               "$ref" : "#/components/schemas/TutorDirectorySubject"
             }
+          },
+          "timeZone" : {
+            "type" : "string"
           },
           "tutorId" : {
             "type" : "string",
@@ -83434,7 +83485,7 @@
       },
       "TutoringBooking" : {
         "type" : "object",
-        "description" : "A lesson as the booking adult sees it. Times are instants; timeZone is the tutor's. payableType/payableId are what POST /payments \\\ntakes while the booking is HELD",
+        "description" : "A lesson as the booking adult sees it. Times are instants; timeZone is the tutor's. payableType/payableId are what POST /payments \\\ntakes while the booking is HELD. reference is the short readable code of the lesson (LSN-XXXX-XXXX) to quote to support",
         "properties" : {
           "cancellation" : {
             "$ref" : "#/components/schemas/TutoringCancellationView"
@@ -83488,6 +83539,9 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "reference" : {
+            "type" : "string"
+          },
           "refund" : {
             "$ref" : "#/components/schemas/TutoringRefundView"
           },
@@ -83514,7 +83568,7 @@
       },
       "TutoringBookingCapabilities" : {
         "type" : "object",
-        "description" : "What the family may do now: pay (a HELD booking), cancel with a full refund (until cancelFreeUntil), join (from joinOpensAt to \\\nthe end), dispute (a completed lesson until disputeUntil)",
+        "description" : "What the family may do now: pay (a HELD booking), cancel with a full refund (until cancelFreeUntil), join (from joinOpensAt to \\\nthe end), observe (the booking adult watches instead of taking the learner's seat: the same window as joining, and only while the \\\nlearner may still take part), dispute (a completed lesson until disputeUntil)",
         "properties" : {
           "canCancel" : {
             "type" : "boolean"
@@ -83523,6 +83577,9 @@
             "type" : "boolean"
           },
           "canJoin" : {
+            "type" : "boolean"
+          },
+          "canObserve" : {
             "type" : "boolean"
           },
           "canPay" : {
@@ -83612,6 +83669,9 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "reference" : {
+            "type" : "string"
+          },
           "serviceId" : {
             "type" : "string",
             "format" : "uuid"
@@ -83634,18 +83694,6 @@
           }
         }
       },
-      "TutoringCancelRequest" : {
-        "type" : "object",
-        "description" : "A reason code; no text",
-        "properties" : {
-          "reasonCode" : {
-            "type" : "string",
-            "description" : "Why a lesson was cancelled (a closed list; no text). A family may give SCHEDULE_CHANGE, NO_LONGER_NEEDED, LEARNER_UNWELL, \\\nTECHNICAL_PROBLEM, OTHER; a tutor TUTOR_UNAVAILABLE, TECHNICAL_PROBLEM, OTHER; platform operations SAFETY, TUTOR_SUSPENDED, \\\nPLATFORM_ERROR, TECHNICAL_PROBLEM, OTHER. LEARNER_LINK_ENDED and ACCOUNT_ERASED are the platform's own (never given by a person)",
-            "enum" : [ "SCHEDULE_CHANGE", "NO_LONGER_NEEDED", "LEARNER_UNWELL", "TUTOR_UNAVAILABLE", "TECHNICAL_PROBLEM", "OTHER", "SAFETY", "TUTOR_SUSPENDED", "PLATFORM_ERROR", "LEARNER_LINK_ENDED", "ACCOUNT_ERASED" ]
-          }
-        },
-        "required" : [ "reasonCode" ]
-      },
       "TutoringCancellationView" : {
         "type" : "object",
         "description" : "Who cancelled (FAMILY, TUTOR, PLATFORM), why and when",
@@ -83658,7 +83706,9 @@
             "type" : "string"
           },
           "reasonCode" : {
-            "type" : "string"
+            "type" : "string",
+            "description" : "Why a lesson was cancelled (a closed list; no text). A family may give SCHEDULE_CHANGE, NO_LONGER_NEEDED, LEARNER_UNWELL, \\\nTECHNICAL_PROBLEM, OTHER; a tutor TUTOR_UNAVAILABLE, TECHNICAL_PROBLEM, OTHER; platform operations SAFETY, TUTOR_SUSPENDED, \\\nPLATFORM_ERROR, TECHNICAL_PROBLEM, OTHER. LEARNER_LINK_ENDED and ACCOUNT_ERASED are the platform's own (never given by a person)",
+            "enum" : [ "SCHEDULE_CHANGE", "NO_LONGER_NEEDED", "LEARNER_UNWELL", "TUTOR_UNAVAILABLE", "TECHNICAL_PROBLEM", "OTHER", "SAFETY", "TUTOR_SUSPENDED", "PLATFORM_ERROR", "LEARNER_LINK_ENDED", "ACCOUNT_ERASED" ]
           }
         }
       },
@@ -83673,7 +83723,8 @@
           },
           "reasonCode" : {
             "type" : "string",
-            "pattern" : "^[A-Z][A-Z0-9_]{1,39}$"
+            "description" : "Why platform operations decided a dispute the way they did (a closed list)",
+            "enum" : [ "TUTOR_ABSENT", "LESSON_CUT_SHORT", "TECHNICAL_PROBLEM", "NOT_AS_DESCRIBED", "CONDUCT", "NO_FAULT_FOUND", "OTHER" ]
           }
         },
         "required" : [ "outcome", "reasonCode" ]
@@ -83684,7 +83735,7 @@
         "properties" : {
           "note" : {
             "type" : "string",
-            "maxLength" : 2000,
+            "maxLength" : 1000,
             "minLength" : 0
           },
           "reasonCode" : {
@@ -83719,6 +83770,18 @@
             "type" : "string"
           }
         }
+      },
+      "TutoringFamilyCancelRequest" : {
+        "type" : "object",
+        "description" : "A family's reason code; no text",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "description" : "The reasons a booking adult may give when cancelling a paid lesson (a closed list; the API checks it)",
+            "enum" : [ "SCHEDULE_CHANGE", "NO_LONGER_NEEDED", "LEARNER_UNWELL", "TECHNICAL_PROBLEM", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
       },
       "TutoringFamilyNotice" : {
         "type" : "object",
@@ -83755,6 +83818,38 @@
           }
         },
         "required" : [ "versionId" ]
+      },
+      "TutoringFamilyNoticeRequiredProblem" : {
+        "type" : "object",
+        "description" : "The problem details of a hold that was refused. Besides the usual members, tutoring.family_notice_required (409) carries \\\nfamilyNoticeVersionId: the version of the family notice to show and accept (POST /tutoring/family-notice/accept) before the hold is asked for again",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "familyNoticeVersionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "instance" : {
+            "type" : "string"
+          },
+          "requestId" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
       },
       "TutoringHomeAddress" : {
         "type" : "object",
@@ -84186,11 +84281,14 @@
       },
       "TutoringJoinTicket" : {
         "type" : "object",
-        "description" : "A seat in the lesson's online classroom: the provider's token (a credential: use it once, never store it), when it expires, an \\\nopaque room reference, the provider (which client kit to open) and the seat's role. Answered with Cache-Control: no-store",
+        "description" : "A seat in the lesson's online classroom: the provider's token (a credential: use it once, never store it), when it expires, an \\\nopaque room reference, the provider (which client kit to open) and the seat's role. Answered with Cache-Control: no-store. mediaFormat (VIDEO or AUDIO) is the lesson's format, so the client opens the right room",
         "properties" : {
           "expiresAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "mediaFormat" : {
+            "type" : "string"
           },
           "provider" : {
             "type" : "string"
@@ -84398,6 +84496,9 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "reference" : {
+            "type" : "string"
+          },
           "serviceId" : {
             "type" : "string",
             "format" : "uuid"
@@ -84452,9 +84553,71 @@
           }
         }
       },
+      "TutoringLessonReceipt" : {
+        "type" : "object",
+        "description" : "The receipt of a paid lesson for the booking adult who paid it: the lesson (reference, tutor's public name, start, end and the tutor's \\\ntime zone, length), the amount and currency, when it was paid and the payment provider's code and reference. number is a readable \\\nreceipt number derived from the payment (LRC-XXXX-XXXX); bookingStatus and refund say whether the lesson was cancelled or refunded \\\nsince (a receipt is never withdrawn). No child's name, no tutor contact, no card or account detail",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "bookingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "bookingReference" : {
+            "type" : "string"
+          },
+          "bookingStatus" : {
+            "type" : "string",
+            "description" : "HELD (slot held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), IN_PROGRESS (somebody joined), \\\nCOMPLETED (settled: the tutor is paid after the dispute window), DISPUTED, CANCELLED (a refund is due) and REFUNDED (the money is \\\nowed back or was returned: see refund.status)",
+            "enum" : [ "HELD", "EXPIRED", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "DISPUTED", "CANCELLED", "REFUNDED" ]
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "mediaFormat" : {
+            "type" : "string"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "paidAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "providerCode" : {
+            "type" : "string"
+          },
+          "providerReference" : {
+            "type" : "string"
+          },
+          "refund" : {
+            "$ref" : "#/components/schemas/TutoringRefundView"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "tutor" : {
+            "$ref" : "#/components/schemas/TutoringTutorRef"
+          }
+        }
+      },
       "TutoringPlatformBooking" : {
         "type" : "object",
-        "description" : "A booking for platform operations and finance: ids, times, money and states only (no names). tutorCancellations counts the lessons \\\nthe tutor cancelled; dispute carries the note only in the single read",
+        "description" : "A booking for platform operations and finance: ids, times, money and states only (no names). tutorCancellations counts the lessons \\\nthe tutor cancelled; dispute carries the note only in the single read; reference is the short readable code of the lesson (LSN-XXXX-XXXX)",
         "properties" : {
           "bookedBy" : {
             "type" : "string",
@@ -84503,6 +84666,9 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "reference" : {
+            "type" : "string"
+          },
           "refund" : {
             "$ref" : "#/components/schemas/TutoringRefundView"
           },
@@ -84530,6 +84696,18 @@
             "format" : "uuid"
           }
         }
+      },
+      "TutoringPlatformCancelRequest" : {
+        "type" : "object",
+        "description" : "Platform operations' reason code; no text",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "description" : "The reasons platform operations may give when cancelling a paid lesson (a closed list; the API checks it)",
+            "enum" : [ "SAFETY", "TUTOR_SUSPENDED", "PLATFORM_ERROR", "TECHNICAL_PROBLEM", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
       },
       "TutoringPlatformDispute" : {
         "type" : "object",
@@ -84634,11 +84812,12 @@
       },
       "TutoringPlatformRefundRequest" : {
         "type" : "object",
-        "description" : "A reason code (upper case)",
+        "description" : "A reason code from the closed list",
         "properties" : {
           "reasonCode" : {
             "type" : "string",
-            "pattern" : "^[A-Z][A-Z0-9_]{1,39}$"
+            "description" : "Why platform operations refund a completed lesson (a closed list)",
+            "enum" : [ "SERVICE_FAILURE", "SAFETY", "PLATFORM_ERROR", "GOODWILL", "OTHER" ]
           }
         },
         "required" : [ "reasonCode" ]
@@ -84727,6 +84906,18 @@
             "enum" : [ "REQUESTED", "APPROVED", "RECORDED" ]
           }
         }
+      },
+      "TutoringTutorCancelRequest" : {
+        "type" : "object",
+        "description" : "A tutor's reason code; no text",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "description" : "The reasons a tutor may give when cancelling a paid lesson (a closed list; the API checks it)",
+            "enum" : [ "TUTOR_UNAVAILABLE", "TECHNICAL_PROBLEM", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
       },
       "TutoringTutorRef" : {
         "type" : "object",

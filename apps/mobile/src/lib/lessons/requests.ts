@@ -2,7 +2,7 @@ import { api } from '@/lib/api';
 import { request, unwrap } from '@/lib/api-error';
 
 import { PAGE_SIZE } from './rules';
-import type { BookingCreate, CancelRequest, DisputeRequest, Scope } from './types';
+import type { BookingCreate, CancelRequest, DisputeRequest, Scope, TutorCancelRequest } from './types';
 
 /**
  * One call per endpoint of the individual lessons, typed from the generated client. Only the hold carries an `Idempotency-Key`
@@ -44,7 +44,7 @@ export const fetchLessons = (scope: Scope, cursor: string | undefined) =>
 
 export const fetchLesson = (bookingId: string) => request(async () => unwrap(await api.GET('/api/v1/tutoring/lessons/{bookingId}', { params: { path: { bookingId } } })));
 
-export const cancelLesson = (bookingId: string, reasonCode: CancelRequest['reasonCode']) =>
+export const cancelLesson = (bookingId: string, reasonCode: TutorCancelRequest['reasonCode']) =>
   request(async () => unwrap(await api.POST('/api/v1/tutoring/lessons/{bookingId}/cancel', { params: { path: { bookingId } }, body: { reasonCode } })));
 
 /** The tutor's join: the same endpoint (the API answers the host seat to the tutor). */
