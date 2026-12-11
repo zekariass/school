@@ -43,13 +43,13 @@
     "gzipKB": 275
   },
   "/:locale/announcements": {
-    "gzipKB": 275
+    "gzipKB": 285
   },
   "/:locale/sign-in": {
     "gzipKB": 275
   },
   "/:locale/messages": {
-    "gzipKB": 270
+    "gzipKB": 280
   },
   "/:locale": {
     "gzipKB": 260

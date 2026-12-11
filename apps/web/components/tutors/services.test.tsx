@@ -79,7 +79,8 @@ describe("the services page", () => {
       expect(html).toContain(`data-testid="switch-${key}"`);
       expect(html).toContain(esc(s.switch.label[key]));
     }
-    expect(html).toContain(esc(s.switch.groupSoon));
+    expect(html).toContain(esc(s.switch.groupOnline));
+    expect(html).toContain(esc(s.switch.groupHome));
     // Two group rows, both off and disabled.
     const group = html.slice(html.indexOf('data-testid="switch-GROUP_ONLINE"'));
     expect(group.match(/role="switch"[^>]*aria-checked="false"[^>]*disabled/g)?.length ?? group.match(/disabled=""/g)?.length).toBeGreaterThanOrEqual(2);

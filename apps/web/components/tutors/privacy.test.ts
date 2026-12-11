@@ -149,7 +149,7 @@ describe("what is read here is not kept", () => {
     for (const call of calls(lists, "useInfiniteQuery")) expect(call).toMatch(/gcTime: REVIEW_LIST_GC_MS/);
     for (const path of TUTOR_SIDE.filter((p) => p.endsWith(".tsx"))) {
       const source = read(path);
-      for (const call of [...calls(source, "useQuery"), ...calls(source, "useInfiniteQuery")]) expect(call, name(path)).toMatch(/gcTime: (TUTOR|DIRECTORY|SUBSCRIPTION)_GC_MS|staleTime/);
+      for (const call of [...calls(source, "useQuery"), ...calls(source, "useInfiniteQuery")]) expect(call, name(path)).toMatch(/gcTime: (TUTOR|DIRECTORY|SUBSCRIPTION|GROUPS)_GC_MS|staleTime/);
     }
   });
 

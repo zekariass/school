@@ -3,7 +3,7 @@
 import { RealtimeKitProvider, useRealtimeKitClient } from "@cloudflare/realtimekit-react";
 import { RtkMeeting, createDefaultConfig } from "@cloudflare/realtimekit-react-ui";
 import { useEffect, useMemo, useRef } from "react";
-import { CLASSROOM_OVERRIDES, bindLeave, clearKitStorage, removeGoogleFontLinks, restrictClassroomConfig, type StorageLike } from "@/lib/lessons/classroom-config";
+import { CLASSROOM_OVERRIDES, bindLeave, clearKitStorage, hostOnlyMeeting, removeGoogleFontLinks, restrictClassroomConfig, restrictGroupSeatConfig, type StorageLike } from "@/lib/lessons/classroom-config";
 
 /** The browser's `localStorage` for removing the kit's keys only, or null when it is blocked. */
 function kitStorage(): StorageLike | null {
@@ -25,6 +25,11 @@ function kitStorage(): StorageLike | null {
  * cleared when the seat ends, and the meeting is **left** on the Leave button (`registerLeave`), when the component goes and when
  * the page is hidden or closed. `onLeft` runs when the person leaves from the kit's own button; `onFailed` when the room could
  * not be opened (the SDK's error text is never read or logged).
+ *
+ * `hostOnly` is a **learner's or observer's seat in a group room** (D64: host-centred): the kit's config also loses every element
+ * that shows who else is in the room (`restrictGroupSeatConfig`: counts, name tags, "joined" notices, captions) and the meeting it
+ * is given lists only the host (`hostOnlyMeeting`), so the grid draws the host's tile and nobody else's. The provider's presets
+ * are the first lock; this is the second.
  */
 export default function RealtimeRoom({
   authToken,
@@ -33,6 +38,7 @@ export default function RealtimeRoom({
   registerLeave,
   label,
   connecting,
+  hostOnly = false,
 }: {
   authToken: string;
   onLeft: () => void;
@@ -40,9 +46,11 @@ export default function RealtimeRoom({
   registerLeave: (leave: (() => void) | null) => void;
   label: string;
   connecting: string;
+  hostOnly?: boolean;
 }) {
   const [meeting, initMeeting] = useRealtimeKitClient();
-  const config = useMemo(() => restrictClassroomConfig(createDefaultConfig()), []);
+  const config = useMemo(() => (hostOnly ? restrictGroupSeatConfig(createDefaultConfig()) : restrictClassroomConfig(createDefaultConfig())), [hostOnly]);
+  const kitMeeting = useMemo(() => (meeting && hostOnly ? hostOnlyMeeting(meeting as never) : meeting), [meeting, hostOnly]);
   // The latest callbacks, so that a new function from the parent never re-runs the effects (which would leave the meeting).
   const failed = useRef(onFailed);
   const leftRef = useRef(onLeft);
@@ -88,14 +96,14 @@ export default function RealtimeRoom({
   return (
     <div className="h-[70dvh] min-h-96 overflow-hidden rounded-3xl border bg-card" role="region" aria-label={label} data-testid="realtime-room">
       <RealtimeKitProvider
-        value={meeting}
+        value={kitMeeting}
         fallback={
           <p role="status" className="p-6 text-sm text-muted-foreground">
             {connecting}
           </p>
         }
       >
-        <RtkMeeting meeting={meeting} mode="fill" showSetupScreen config={config} loadConfigFromPreset={false} leaveOnUnmount overrides={CLASSROOM_OVERRIDES} style={{ height: "100%", width: "100%" }} />
+        <RtkMeeting meeting={kitMeeting} mode="fill" showSetupScreen config={config} loadConfigFromPreset={false} leaveOnUnmount overrides={CLASSROOM_OVERRIDES} style={{ height: "100%", width: "100%" }} />
       </RealtimeKitProvider>
     </div>
   );
