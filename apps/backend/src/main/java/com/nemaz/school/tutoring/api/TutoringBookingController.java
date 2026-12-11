@@ -7,7 +7,10 @@ import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.web.Idempotent;
 import com.nemaz.school.tutoring.application.BookingModels.BookingCreateRequest;
 import com.nemaz.school.tutoring.application.BookingModels.BookingHeldView;
-import com.nemaz.school.tutoring.application.BookingModels.CancelRequest;
+import com.nemaz.school.tutoring.application.BookingModels.FamilyCancelRequest;
+import com.nemaz.school.tutoring.application.BookingModels.FamilyNoticeRequiredProblem;
+import com.nemaz.school.tutoring.application.BookingModels.LessonReceiptView;
+import com.nemaz.school.tutoring.application.BookingModels.TutorCancelRequest;
 import com.nemaz.school.tutoring.application.BookingModels.DisputeRequest;
 import com.nemaz.school.tutoring.application.BookingModels.FamilyBookingView;
 import com.nemaz.school.tutoring.application.BookingModels.JoinRequest;
@@ -22,6 +25,9 @@ import com.nemaz.school.tutoring.application.FamilyNotice;
 import com.nemaz.school.tutoring.application.TutorWallet;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.CacheControl;
@@ -81,6 +87,9 @@ public class TutoringBookingController {
 	@PostMapping("/bookings")
 	@Idempotent
 	@ResponseStatus(HttpStatus.CREATED)
+	@ApiResponse(responseCode = "409", description = "tutoring.family_notice_required (with familyNoticeVersionId), tutoring.slot_taken, tutoring.learner_busy, "
+			+ "tutoring.too_many_holds or tutoring.payments_disabled",
+			content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = FamilyNoticeRequiredProblem.class)))
 	@Operation(operationId = "createTutoringBooking", summary = """
 			Hold a lesson for one of the caller's learners while they pay (tutoring.hold_minutes). Verified adults only (403 tutoring.not_available, \\
 			tutoring.disabled); 409 tutoring.family_notice_required (with familyNoticeVersionId: accept it with POST \\
@@ -108,13 +117,22 @@ public class TutoringBookingController {
 		return this.bookings.familyGet(CurrentUser.require(), bookingId);
 	}
 
+	@GetMapping("/bookings/{bookingId}/receipt")
+	@Operation(operationId = "getTutoringBookingReceipt", summary = """
+			The receipt of a lesson the caller paid: the lesson, the amount, when it was paid and the provider's code and reference. Only the \
+			booking adult reads it; 404 tutoring.booking_not_found for anybody else's booking and tutoring.receipt_not_found while nothing was \
+			paid (a hold, a hold that ran out)""")
+	public LessonReceiptView receipt(@PathVariable UUID bookingId) {
+		return this.bookings.receipt(CurrentUser.require(), bookingId);
+	}
+
 	@PostMapping("/bookings/{bookingId}/cancel")
 	@Operation(operationId = "cancelTutoringBooking", summary = """
 			The booking adult cancels a paid lesson until tutoring.cancel_free_hours before the start, with a family's reason code: a full \\
 			refund, returned by platform finance. 409 tutoring.cancel_window_passed later, tutoring.invalid_state for a lesson that is not paid \\
 			or is over; 400 tutoring.cancel_reason_invalid for a code that is not a family's""")
-	public FamilyBookingView cancel(@PathVariable UUID bookingId, @Valid @RequestBody CancelRequest request) {
-		return this.bookings.cancel(CurrentUser.require(), bookingId, request.reasonCode());
+	public FamilyBookingView cancel(@PathVariable UUID bookingId, @Valid @RequestBody FamilyCancelRequest request) {
+		return this.bookings.cancel(CurrentUser.require(), bookingId, request.reason());
 	}
 
 	@PostMapping("/bookings/{bookingId}/join")
@@ -153,8 +171,8 @@ public class TutoringBookingController {
 	@Operation(operationId = "cancelTutoringLesson", summary = """
 			The tutor cancels a paid lesson, running or not, at any time, with a tutor's reason code: a full refund to the family, counted on \\
 			the tutor. Answers the tutor's view. 409 tutoring.invalid_state; 400 tutoring.cancel_reason_invalid""")
-	public TutorLessonView cancelLesson(@PathVariable UUID bookingId, @Valid @RequestBody CancelRequest request) {
-		return this.bookings.cancelAsTutor(CurrentUser.require(), bookingId, request.reasonCode());
+	public TutorLessonView cancelLesson(@PathVariable UUID bookingId, @Valid @RequestBody TutorCancelRequest request) {
+		return this.bookings.cancelAsTutor(CurrentUser.require(), bookingId, request.reason());
 	}
 
 	@GetMapping("/lessons/{bookingId}")

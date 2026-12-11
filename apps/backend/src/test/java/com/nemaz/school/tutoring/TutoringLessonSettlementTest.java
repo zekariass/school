@@ -184,7 +184,7 @@ class TutoringLessonSettlementTest extends BookingTestSupport {
 		assertThat(code(call(HttpMethod.POST, BOOKINGS + "/" + disputed + "/dispute", adult("dispute-stranger"), map("reasonCode", "OTHER"), 404)))
 			.isEqualTo("tutoring.booking_not_found");
 		assertThat(code(call(HttpMethod.POST, BOOKINGS + "/" + disputed + "/dispute", family, map("reasonCode", "OTHER", "note", "x".repeat(1001)), 400)))
-			.isEqualTo("tutoring.dispute_invalid");
+			.isEqualTo("validation_failed");
 		JsonNode opened = call(HttpMethod.POST, BOOKINGS + "/" + disputed + "/dispute", family, map("reasonCode", "LESSON_CUT_SHORT", "note", "It ended early."), 200);
 		assertThat(opened.get("status").asString()).isEqualTo("DISPUTED");
 		assertThat(opened.get("dispute").get("reasonCode").asString()).isEqualTo("LESSON_CUT_SHORT");
@@ -209,7 +209,7 @@ class TutoringLessonSettlementTest extends BookingTestSupport {
 		assertThat(ledger(disputed, "COMMISSION_REVERSAL")).isEqualTo(5_250);
 		assertThat(this.jdbc.queryForObject("select reason_code from tutoring_refunds where booking_id = ?", String.class, disputed)).isEqualTo("DISPUTE_UPHELD");
 		// the platform refunds the other, released lesson: the reversal comes out of the available balance
-		call(HttpMethod.POST, PLATFORM + "/bookings/" + refunded + "/refund", ops, map("reasonCode", "SAFETY_CASE"), 200);
+		call(HttpMethod.POST, PLATFORM + "/bookings/" + refunded + "/refund", ops, map("reasonCode", "SAFETY"), 200);
 		assertThat(this.jdbc.queryForObject("select from_released from tutor_wallet_entries where booking_id = ? and entry_type = 'REVERSAL'", Boolean.class, refunded))
 			.isTrue();
 		JsonNode wallet = call(HttpMethod.GET, WALLET, tutor.persona(), null, 200).get("balances").get(0);
@@ -219,7 +219,7 @@ class TutoringLessonSettlementTest extends BookingTestSupport {
 		// the ledger never changes a row: every move was a new one
 		assertThat(count("select count(*) from tutor_wallet_entries where booking_id in (?, ?)", disputed, refunded)).isEqualTo(9);
 		// a refunded lesson cannot be refunded again
-		call(HttpMethod.POST, PLATFORM + "/bookings/" + refunded + "/refund", ops, map("reasonCode", "SAFETY_CASE"), 409);
+		call(HttpMethod.POST, PLATFORM + "/bookings/" + refunded + "/refund", ops, map("reasonCode", "SAFETY"), 409);
 	}
 
 	@Test
@@ -235,7 +235,7 @@ class TutoringLessonSettlementTest extends BookingTestSupport {
 		this.clock.moveTo(start.plus(Duration.ofHours(2)));
 		this.jobs.settle();
 		call(HttpMethod.POST, BOOKINGS + "/" + booking + "/dispute", family, map("reasonCode", "TECHNICAL_PROBLEM"), 200);
-		call(HttpMethod.POST, PLATFORM + "/bookings/" + booking + "/dispute-decision", admin("upheld-ops"), map("outcome", "COMPLETED", "reasonCode", "TAUGHT"), 200);
+		call(HttpMethod.POST, PLATFORM + "/bookings/" + booking + "/dispute-decision", admin("upheld-ops"), map("outcome", "COMPLETED", "reasonCode", "NO_FAULT_FOUND"), 200);
 		assertThat(status(booking)).isEqualTo("COMPLETED");
 		this.clock.advance(Duration.ofDays(3).plusMinutes(5));
 		this.jobs.settle();
