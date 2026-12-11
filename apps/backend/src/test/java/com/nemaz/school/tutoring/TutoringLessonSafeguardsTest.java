@@ -139,12 +139,12 @@ class TutoringLessonSafeguardsTest extends BookingTestSupport {
 		reconciled(booking);
 		this.clock.moveTo(start.plus(Duration.ofHours(2)));
 		this.jobs.settle();
-		assertThat(code(call(HttpMethod.POST, PLATFORM + "/bookings/" + booking + "/refund", adminFamily, map("reasonCode", "SAFETY_CASE"), 409)))
+		assertThat(code(call(HttpMethod.POST, PLATFORM + "/bookings/" + booking + "/refund", adminFamily, map("reasonCode", "SAFETY"), 409)))
 			.isEqualTo("tutoring.own_lesson");
 		call(HttpMethod.POST, BOOKINGS + "/" + booking + "/dispute", adminFamily, map("reasonCode", "OTHER"), 200);
-		assertThat(code(call(HttpMethod.POST, PLATFORM + "/bookings/" + booking + "/dispute-decision", adminFamily, map("outcome", "REFUNDED", "reasonCode", "MINE"),
+		assertThat(code(call(HttpMethod.POST, PLATFORM + "/bookings/" + booking + "/dispute-decision", adminFamily, map("outcome", "REFUNDED", "reasonCode", "TUTOR_ABSENT"),
 				409))).isEqualTo("tutoring.own_lesson");
-		call(HttpMethod.POST, PLATFORM + "/bookings/" + booking + "/dispute-decision", admin("own-ops-2"), map("outcome", "COMPLETED", "reasonCode", "TAUGHT"), 200);
+		call(HttpMethod.POST, PLATFORM + "/bookings/" + booking + "/dispute-decision", admin("own-ops-2"), map("outcome", "COMPLETED", "reasonCode", "NO_FAULT_FOUND"), 200);
 	}
 
 	@Test

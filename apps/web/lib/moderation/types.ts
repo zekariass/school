@@ -50,6 +50,7 @@ export const REPORTABLE_TARGETS = [
   "ANNOUNCEMENT",
   "LIBRARY_RESOURCE",
   "TUTOR_PROFILE",
+  "TUTORING_LESSON",
 ] as const satisfies readonly TargetType[];
 export type ReportableTarget = (typeof REPORTABLE_TARGETS)[number];
 
@@ -59,7 +60,7 @@ export const CASE_STATUSES = ["OPEN", "ASSIGNED", "RESOLVED", "ESCALATED", "ALL"
 export type CaseStatusFilter = (typeof CASE_STATUSES)[number];
 
 /** The case's target types the queue can filter by. */
-export const QUEUE_TARGETS = ["POST", "POST_COMMENT", "STORY", "MESSAGE", "USER", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "LIBRARY_RESOURCE", "TUTOR_PROFILE"] as const;
+export const QUEUE_TARGETS = ["POST", "POST_COMMENT", "STORY", "MESSAGE", "USER", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "LIBRARY_RESOURCE", "TUTOR_PROFILE", "TUTORING_LESSON"] as const;
 
 export const INCIDENT_OPEN_REASONS = ["TRIAGE", "INVESTIGATION", "FOLLOW_UP", "REFERRAL", "OVERSIGHT", "LEGAL_REQUEST"] as const satisfies readonly IncidentOpenReason[];
 export const INCIDENT_CATEGORIES = ["CONDUCT", "ONLINE_SAFETY", "WELLBEING", "DATA_BREACH", "OTHER"] as const satisfies readonly IncidentCategory[];

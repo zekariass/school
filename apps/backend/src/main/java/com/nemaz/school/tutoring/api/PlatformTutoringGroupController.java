@@ -5,7 +5,7 @@ import java.util.UUID;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
-import com.nemaz.school.tutoring.application.BookingModels.CancelRequest;
+import com.nemaz.school.tutoring.application.BookingModels.PlatformCancelRequest;
 import com.nemaz.school.tutoring.application.GroupModels.PlatformSectionView;
 import com.nemaz.school.tutoring.application.GroupModels.SectionStatus;
 import com.nemaz.school.tutoring.application.GroupPlatform;
@@ -66,8 +66,8 @@ public class PlatformTutoringGroupController {
 	@Operation(operationId = "cancelPlatformTutoringGroupSection", summary = """
 			Cancel a published weekly time with a reason code: every family is refunded the sessions that have not started. 409 \
 			tutoring.invalid_state, tutoring.own_lesson""")
-	public PlatformSectionView cancelSection(@PathVariable UUID sectionId, @Valid @RequestBody CancelRequest request) {
-		return this.groups.cancelSection(CurrentUser.require(), sectionId, request.reasonCode());
+	public PlatformSectionView cancelSection(@PathVariable UUID sectionId, @Valid @RequestBody PlatformCancelRequest request) {
+		return this.groups.cancelSection(CurrentUser.require(), sectionId, request.reason());
 	}
 
 	@PostMapping("/group-enrolments/{enrolmentId}/cancel")
@@ -75,8 +75,8 @@ public class PlatformTutoringGroupController {
 	@Operation(operationId = "cancelPlatformTutoringGroupEnrolment", summary = """
 			Cancel one paid enrolment with a reason code: refunded for every session that has not started. 409 tutoring.invalid_state, \
 			tutoring.own_lesson""")
-	public PlatformSectionView cancelEnrolment(@PathVariable UUID enrolmentId, @Valid @RequestBody CancelRequest request) {
-		return this.groups.cancelEnrolment(CurrentUser.require(), enrolmentId, request.reasonCode());
+	public PlatformSectionView cancelEnrolment(@PathVariable UUID enrolmentId, @Valid @RequestBody PlatformCancelRequest request) {
+		return this.groups.cancelEnrolment(CurrentUser.require(), enrolmentId, request.reason());
 	}
 
 }

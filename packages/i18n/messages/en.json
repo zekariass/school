@@ -2794,7 +2794,8 @@
         "portfolioItem": "You are reporting this portfolio item.",
         "announcement": "You are reporting this announcement.",
         "libraryResource": "You are reporting this library resource.",
-        "tutorProfile": "You are reporting this tutor's profile."
+        "tutorProfile": "You are reporting this tutor's profile.",
+        "tutoringLesson": "You are reporting this lesson."
       },
       "reasonLabel": "What is the problem?",
       "reason": {
@@ -4067,7 +4068,9 @@
         "TUTOR_SUSPENDED": "The tutor was suspended",
         "PLATFORM_ERROR": "A mistake on our side",
         "LEARNER_LINK_ENDED": "The child is no longer linked to this account",
-        "ACCOUNT_ERASED": "An account was deleted"
+        "ACCOUNT_ERASED": "An account was deleted",
+        "MIN_NOT_REACHED": "Too few learners joined the class",
+        "TUTOR_CHECKS_CHANGED": "The tutor no longer meets the checks for this class"
       },
       "cancelledBy": {
         "FAMILY": "Cancelled by you",
@@ -6041,7 +6044,8 @@
         "PORTFOLIO_ITEM": "Report this portfolio item",
         "ANNOUNCEMENT": "Report this announcement",
         "LIBRARY_RESOURCE": "Report this resource",
-        "TUTOR_PROFILE": "Report this tutor"
+        "TUTOR_PROFILE": "Report this tutor",
+        "TUTORING_LESSON": "Report this lesson"
       },
       "description": "Tell us what is wrong. The person you report is not told that you did.",
       "reasonLabel": "What is the problem?",
@@ -6116,7 +6120,8 @@
         "PORTFOLIO_ITEM": "A portfolio item",
         "ANNOUNCEMENT": "An announcement",
         "LIBRARY_RESOURCE": "A library resource",
-        "TUTOR_PROFILE": "A tutor profile"
+        "TUTOR_PROFILE": "A tutor profile",
+        "TUTORING_LESSON": "A lesson"
       },
       "reason": {
         "INAPPROPRIATE": "Not appropriate",
@@ -6147,7 +6152,8 @@
         "PORTFOLIO_ITEM": "A reported portfolio item",
         "ANNOUNCEMENT": "A reported announcement",
         "LIBRARY_RESOURCE": "A reported library resource",
-        "TUTOR_PROFILE": "A reported tutor profile"
+        "TUTOR_PROFILE": "A reported tutor profile",
+        "TUTORING_LESSON": "A reported lesson"
       },
       "platformQueue": "Platform queue",
       "assignedToYou": "Assigned to you",
@@ -6225,7 +6231,8 @@
         "PORTFOLIO_ITEM": "Portfolio item",
         "ANNOUNCEMENT": "Announcement",
         "LIBRARY_RESOURCE": "Library resource",
-        "TUTOR_PROFILE": "Tutor profile"
+        "TUTOR_PROFILE": "Tutor profile",
+        "TUTORING_LESSON": "Lesson"
       },
       "status": {
         "PUBLISHED": "Published",
@@ -18008,7 +18015,9 @@
         "TUTOR_SUSPENDED": "The tutor was suspended",
         "PLATFORM_ERROR": "A mistake on our side",
         "LEARNER_LINK_ENDED": "The link to the child ended",
-        "ACCOUNT_ERASED": "An account was erased"
+        "ACCOUNT_ERASED": "An account was erased",
+        "MIN_NOT_REACHED": "Too few learners joined the class",
+        "TUTOR_CHECKS_CHANGED": "The tutor no longer meets the checks for this class"
       },
       "dispute": {
         "TUTOR_ABSENT": "The tutor did not come",

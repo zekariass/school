@@ -2794,7 +2794,8 @@
         "portfolioItem": "ይህንን የስብስብ ሥራ ሪፖርት እያደረጉ ነው።",
         "announcement": "ይህንን ማስታወቂያ ሪፖርት እያደረጉ ነው።",
         "libraryResource": "ይህን የቤተ መጻሕፍት ግብዓት ሪፖርት እያደረጉ ነው።",
-        "tutorProfile": "የዚህን አስተማሪ መገለጫ ሪፖርት እያደረጉ ነው።"
+        "tutorProfile": "የዚህን አስተማሪ መገለጫ ሪፖርት እያደረጉ ነው።",
+        "tutoringLesson": "ይህን ትምህርት ሪፖርት እያደረጉ ነው።"
       },
       "reasonLabel": "ችግሩ ምንድን ነው?",
       "reason": {
@@ -4067,7 +4068,9 @@
         "TUTOR_SUSPENDED": "አስተማሪው ታግዷል",
         "PLATFORM_ERROR": "በእኛ በኩል የተፈጠረ ስህተት",
         "LEARNER_LINK_ENDED": "ልጁ ከዚህ መለያ ጋር አልተገናኘም",
-        "ACCOUNT_ERASED": "አንድ መለያ ተሰርዟል"
+        "ACCOUNT_ERASED": "አንድ መለያ ተሰርዟል",
+        "MIN_NOT_REACHED": "ለትምህርቱ በቂ ተማሪዎች አልተመዘገቡም",
+        "TUTOR_CHECKS_CHANGED": "አስተማሪው ለዚህ ትምህርት የሚያስፈልጉትን ማረጋገጫዎች ከእንግዲህ አያሟላም"
       },
       "cancelledBy": {
         "FAMILY": "በእርስዎ ተሰርዟል",
@@ -6041,7 +6044,8 @@
         "PORTFOLIO_ITEM": "ይህን የስብስብ ሥራ ሪፖርት ያድርጉ",
         "ANNOUNCEMENT": "ይህን ማስታወቂያ ሪፖርት ያድርጉ",
         "LIBRARY_RESOURCE": "ይህን የቤተ መጻሕፍት ጽሑፍ ሪፖርት ያድርጉ",
-        "TUTOR_PROFILE": "ይህን አስጠኚ ሪፖርት አድርግ"
+        "TUTOR_PROFILE": "ይህን አስጠኚ ሪፖርት አድርግ",
+        "TUTORING_LESSON": "ይህን ትምህርት ሪፖርት አድርግ"
       },
       "description": "ችግሩ ምን እንደሆነ ይንገሩን። ሪፖርት ያደረጉት ሰው እርስዎ ሪፖርት እንዳደረጉ አይነገረውም።",
       "reasonLabel": "ችግሩ ምንድን ነው?",
@@ -6116,7 +6120,8 @@
         "PORTFOLIO_ITEM": "የስብስብ ሥራ",
         "ANNOUNCEMENT": "ማስታወቂያ",
         "LIBRARY_RESOURCE": "የቤተ መጻሕፍት ጽሑፍ",
-        "TUTOR_PROFILE": "የአስጠኚ መገለጫ"
+        "TUTOR_PROFILE": "የአስጠኚ መገለጫ",
+        "TUTORING_LESSON": "ትምህርት"
       },
       "reason": {
         "INAPPROPRIATE": "ተገቢ አይደለም",
@@ -6147,7 +6152,8 @@
         "PORTFOLIO_ITEM": "ሪፖርት የተደረገ የስብስብ ሥራ",
         "ANNOUNCEMENT": "ሪፖርት የተደረገ ማስታወቂያ",
         "LIBRARY_RESOURCE": "ሪፖርት የተደረገ የቤተ መጻሕፍት ጽሑፍ",
-        "TUTOR_PROFILE": "ሪፖርት የተደረገ የአስጠኚ መገለጫ"
+        "TUTOR_PROFILE": "ሪፖርት የተደረገ የአስጠኚ መገለጫ",
+        "TUTORING_LESSON": "ሪፖርት የተደረገ ትምህርት"
       },
       "platformQueue": "የመድረኩ ወረፋ",
       "assignedToYou": "ለእርስዎ ተመድቧል",
@@ -6225,7 +6231,8 @@
         "PORTFOLIO_ITEM": "የስብስብ ሥራ",
         "ANNOUNCEMENT": "ማስታወቂያ",
         "LIBRARY_RESOURCE": "የቤተ መጻሕፍት ጽሑፍ",
-        "TUTOR_PROFILE": "የአስጠኚ መገለጫ"
+        "TUTOR_PROFILE": "የአስጠኚ መገለጫ",
+        "TUTORING_LESSON": "ትምህርት"
       },
       "status": {
         "PUBLISHED": "ታትሟል",
@@ -18008,7 +18015,9 @@
         "TUTOR_SUSPENDED": "አስተማሪው ታግዷል",
         "PLATFORM_ERROR": "በእኛ በኩል የተፈጠረ ስህተት",
         "LEARNER_LINK_ENDED": "ከልጁ ጋር ያለው ግንኙነት ተቋርጧል",
-        "ACCOUNT_ERASED": "አንድ መለያ ተሰርዟል"
+        "ACCOUNT_ERASED": "አንድ መለያ ተሰርዟል",
+        "MIN_NOT_REACHED": "ለትምህርቱ በቂ ተማሪዎች አልተመዘገቡም",
+        "TUTOR_CHECKS_CHANGED": "አስተማሪው ለዚህ ትምህርት የሚያስፈልጉትን ማረጋገጫዎች ከእንግዲህ አያሟላም"
       },
       "dispute": {
         "TUTOR_ABSENT": "አስተማሪው አልመጣም",

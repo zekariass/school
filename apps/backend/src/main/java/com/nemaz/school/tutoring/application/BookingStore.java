@@ -97,6 +97,20 @@ class BookingStore {
 		return null;
 	}
 
+	/**
+	 * Whether a statement was chosen as the victim of a deadlock (SQLSTATE 40P01). Two transactions that insert conflicting rows under an
+	 * exclusion constraint at the same instant can each wait for the other; the database then aborts one, which lost the race exactly as if
+	 * the constraint had refused it.
+	 */
+	static boolean deadlock(Throwable failure) {
+		for (Throwable t = failure; t != null; t = t.getCause()) {
+			if (t instanceof SQLException sql && "40P01".equals(sql.getSQLState())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	static Timestamp ts(Instant instant) {
 		return (instant == null) ? null : Timestamp.from(instant);
 	}

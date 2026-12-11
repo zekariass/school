@@ -13318,6 +13318,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tutoring/bookings/{bookingId}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The receipt of a lesson the caller paid: the lesson, the amount, when it was paid and the provider's code and reference. Only the booking adult reads it; 404 tutoring.booking_not_found for anybody else's booking and tutoring.receipt_not_found while nothing was paid (a hold, a hold that ran out) */
+        get: operations["getTutoringBookingReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tutoring/family-notice": {
         parameters: {
             query?: never;
@@ -21889,7 +21906,7 @@ export interface components {
             /** Format: uuid */
             targetId: string;
             /** @enum {string} */
-            targetType: "POST" | "POST_COMMENT" | "STORY" | "MESSAGE" | "USER" | "PORTFOLIO_ITEM" | "ANNOUNCEMENT" | "TUTOR_PROFILE" | "LIBRARY_RESOURCE" | "MEDIA";
+            targetType: "POST" | "POST_COMMENT" | "STORY" | "MESSAGE" | "USER" | "PORTFOLIO_ITEM" | "ANNOUNCEMENT" | "TUTOR_PROFILE" | "LIBRARY_RESOURCE" | "MEDIA" | "TUTORING_LESSON";
         };
         ModerationReviewContent: {
             items?: components["schemas"]["ModerationReviewItem"][];
@@ -26711,7 +26728,7 @@ export interface components {
             profile?: components["schemas"]["TutorDirectoryProfile"];
             visible?: boolean;
         };
-        /** @description saved says whether the caller saved the tutor. The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate, the weekly pattern, the active services with their prices and the verified qualifications (type, title, institution, year). There is no rating. Never a phone number, e-mail address, address, document or note */
+        /** @description saved says whether the caller saved the tutor; timeZone is the tutor's own zone (the zone of the availability windows, else the country's), the one the slots endpoint answers in. The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate, the weekly pattern, the active services with their prices and the verified qualifications (type, title, institution, year). There is no rating. Never a phone number, e-mail address, address, document or note */
         TutorDirectoryProfile: {
             availability?: components["schemas"]["TutorAvailabilityView"][];
             bio?: string;
@@ -26727,6 +26744,7 @@ export interface components {
             services?: components["schemas"]["TutorDirectoryService"][];
             settings?: components["schemas"]["TutorDirectorySettingsView"];
             subjects?: components["schemas"]["TutorDirectorySubject"][];
+            timeZone?: string;
             /** Format: uuid */
             tutorId?: string;
             verified?: boolean;
@@ -27546,7 +27564,7 @@ export interface components {
         };
         /**
          * @description A lesson as the booking adult sees it. Times are instants; timeZone is the tutor's. payableType/payableId are what POST /payments \
-         *     takes while the booking is HELD
+         *     takes while the booking is HELD. reference is the short readable code of the lesson (LSN-XXXX-XXXX) to quote to support
          */
         TutoringBooking: {
             cancellation?: components["schemas"]["TutoringCancellationView"];
@@ -27571,6 +27589,7 @@ export interface components {
             paymentId?: string;
             /** Format: int64 */
             priceMinor?: number;
+            reference?: string;
             refund?: components["schemas"]["TutoringRefundView"];
             /** Format: uuid */
             serviceId?: string;
@@ -27588,12 +27607,14 @@ export interface components {
         };
         /**
          * @description What the family may do now: pay (a HELD booking), cancel with a full refund (until cancelFreeUntil), join (from joinOpensAt to \
-         *     the end), dispute (a completed lesson until disputeUntil)
+         *     the end), observe (the booking adult watches instead of taking the learner's seat: the same window as joining, and only while the \
+         *     learner may still take part), dispute (a completed lesson until disputeUntil)
          */
         TutoringBookingCapabilities: {
             canCancel?: boolean;
             canDispute?: boolean;
             canJoin?: boolean;
+            canObserve?: boolean;
             canPay?: boolean;
             /** Format: date-time */
             cancelFreeUntil?: string;
@@ -27640,6 +27661,7 @@ export interface components {
             payableType?: string;
             /** Format: int64 */
             priceMinor?: number;
+            reference?: string;
             /** Format: uuid */
             serviceId?: string;
             /** Format: date-time */
@@ -27655,8 +27677,11 @@ export interface components {
             /** Format: uuid */
             tutorId?: string;
         };
-        /** @description A reason code; no text */
-        TutoringCancelRequest: {
+        /** @description Who cancelled (FAMILY, TUTOR, PLATFORM), why and when */
+        TutoringCancellationView: {
+            /** Format: date-time */
+            at?: string;
+            byRole?: string;
             /**
              * @description Why a lesson was cancelled (a closed list; no text). A family may give SCHEDULE_CHANGE, NO_LONGER_NEEDED, LEARNER_UNWELL, \
              *     TECHNICAL_PROBLEM, OTHER; a tutor TUTOR_UNAVAILABLE, TECHNICAL_PROBLEM, OTHER; platform operations SAFETY, TUTOR_SUSPENDED, \
@@ -27665,14 +27690,7 @@ export interface components {
              *     platform's own (never given by a person)
              * @enum {string}
              */
-            reasonCode: "SCHEDULE_CHANGE" | "NO_LONGER_NEEDED" | "LEARNER_UNWELL" | "TUTOR_UNAVAILABLE" | "TECHNICAL_PROBLEM" | "OTHER" | "SAFETY" | "TUTOR_SUSPENDED" | "PLATFORM_ERROR" | "LEARNER_LINK_ENDED" | "ACCOUNT_ERASED" | "MIN_NOT_REACHED" | "TUTOR_CHECKS_CHANGED";
-        };
-        /** @description Who cancelled (FAMILY, TUTOR, PLATFORM), why and when */
-        TutoringCancellationView: {
-            /** Format: date-time */
-            at?: string;
-            byRole?: string;
-            reasonCode?: string;
+            reasonCode?: "SCHEDULE_CHANGE" | "NO_LONGER_NEEDED" | "LEARNER_UNWELL" | "TUTOR_UNAVAILABLE" | "TECHNICAL_PROBLEM" | "OTHER" | "SAFETY" | "TUTOR_SUSPENDED" | "PLATFORM_ERROR" | "LEARNER_LINK_ENDED" | "ACCOUNT_ERASED" | "MIN_NOT_REACHED" | "TUTOR_CHECKS_CHANGED";
         };
         /** @description COMPLETED (the tutor is paid) or REFUNDED (the family gets the money back), with a reason code */
         TutoringDisputeDecisionRequest: {
@@ -27683,7 +27701,11 @@ export interface components {
              * @enum {string}
              */
             outcome: "HELD" | "EXPIRED" | "CONFIRMED" | "IN_PROGRESS" | "COMPLETED" | "DISPUTED" | "CANCELLED" | "REFUNDED";
-            reasonCode: string;
+            /**
+             * @description Why platform operations decided a dispute the way they did (a closed list)
+             * @enum {string}
+             */
+            reasonCode: "TUTOR_ABSENT" | "LESSON_CUT_SHORT" | "TECHNICAL_PROBLEM" | "NOT_AS_DESCRIBED" | "CONDUCT" | "NO_FAULT_FOUND" | "OTHER";
         };
         /** @description A reason code and, optionally, a note of at most 1,000 characters (read by platform operations only) */
         TutoringDisputeRequest: {
@@ -27708,6 +27730,14 @@ export interface components {
             reasonCode?: "TUTOR_ABSENT" | "LESSON_CUT_SHORT" | "TECHNICAL_PROBLEM" | "NOT_AS_DESCRIBED" | "CONDUCT" | "OTHER";
             status?: string;
         };
+        /** @description A family's reason code; no text */
+        TutoringFamilyCancelRequest: {
+            /**
+             * @description The reasons a booking adult may give when cancelling a paid lesson (a closed list; the API checks it)
+             * @enum {string}
+             */
+            reasonCode: "SCHEDULE_CHANGE" | "NO_LONGER_NEEDED" | "LEARNER_UNWELL" | "TECHNICAL_PROBLEM" | "OTHER";
+        };
         /**
          * @description The notice an adult accepts before an online lesson is held (the lesson's audio and video pass through a third-party provider): \
          *     the current version of the country in the reader's language, and whether the adult accepted a version still in force
@@ -27725,6 +27755,22 @@ export interface components {
         TutoringFamilyNoticeAcceptRequest: {
             /** Format: uuid */
             versionId: string;
+        };
+        /**
+         * @description The problem details of a hold that was refused. Besides the usual members, tutoring.family_notice_required (409) carries \
+         *     familyNoticeVersionId: the version of the family notice to show and accept (POST /tutoring/family-notice/accept) before the hold is asked for again
+         */
+        TutoringFamilyNoticeRequiredProblem: {
+            code?: string;
+            detail?: string;
+            /** Format: uuid */
+            familyNoticeVersionId?: string;
+            instance?: string;
+            requestId?: string;
+            /** Format: int32 */
+            status?: number;
+            title?: string;
+            type?: string;
         };
         /** @description A group class as families read it (the approved words only): description, the rhythm (length, small group up to maxLearners), the age groups, the tutor and the weekly times that take enrolments */
         TutoringGroupClass: {
@@ -28362,11 +28408,12 @@ export interface components {
         };
         /**
          * @description A seat in the lesson's online classroom: the provider's token (a credential: use it once, never store it), when it expires, an \
-         *     opaque room reference, the provider (which client kit to open) and the seat's role. Answered with Cache-Control: no-store
+         *     opaque room reference, the provider (which client kit to open) and the seat's role. Answered with Cache-Control: no-store. mediaFormat (VIDEO or AUDIO) is the lesson's format, so the client opens the right room
          */
         TutoringJoinTicket: {
             /** Format: date-time */
             expiresAt?: string;
+            mediaFormat?: string;
             provider?: string;
             role?: string;
             roomRef?: string;
@@ -28465,6 +28512,7 @@ export interface components {
             mediaFormat?: string;
             /** Format: int64 */
             priceMinor?: number;
+            reference?: string;
             /** Format: uuid */
             serviceId?: string;
             /** Format: date-time */
@@ -28497,8 +28545,44 @@ export interface components {
             gradeLabel?: string;
         };
         /**
+         * @description The receipt of a paid lesson for the booking adult who paid it: the lesson (reference, tutor's public name, start, end and the tutor's \
+         *     time zone, length), the amount and currency, when it was paid and the payment provider's code and reference. number is a readable \
+         *     receipt number derived from the payment (LRC-XXXX-XXXX); bookingStatus and refund say whether the lesson was cancelled or refunded \
+         *     since (a receipt is never withdrawn). No child's name, no tutor contact, no card or account detail
+         */
+        TutoringLessonReceipt: {
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: uuid */
+            bookingId?: string;
+            bookingReference?: string;
+            /**
+             * @description HELD (slot held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), IN_PROGRESS (somebody joined), \
+             *     COMPLETED (settled: the tutor is paid after the dispute window), DISPUTED, CANCELLED (a refund is due) and REFUNDED (the money is \
+             *     owed back or was returned: see refund.status)
+             * @enum {string}
+             */
+            bookingStatus?: "HELD" | "EXPIRED" | "CONFIRMED" | "IN_PROGRESS" | "COMPLETED" | "DISPUTED" | "CANCELLED" | "REFUNDED";
+            currencyCode?: string;
+            /** Format: int32 */
+            durationMinutes?: number;
+            /** Format: date-time */
+            endsAt?: string;
+            mediaFormat?: string;
+            number?: string;
+            /** Format: date-time */
+            paidAt?: string;
+            providerCode?: string;
+            providerReference?: string;
+            refund?: components["schemas"]["TutoringRefundView"];
+            /** Format: date-time */
+            startsAt?: string;
+            timeZone?: string;
+            tutor?: components["schemas"]["TutoringTutorRef"];
+        };
+        /**
          * @description A booking for platform operations and finance: ids, times, money and states only (no names). tutorCancellations counts the lessons \
-         *     the tutor cancelled; dispute carries the note only in the single read
+         *     the tutor cancelled; dispute carries the note only in the single read; reference is the short readable code of the lesson (LSN-XXXX-XXXX)
          */
         TutoringPlatformBooking: {
             /** Format: uuid */
@@ -28522,6 +28606,7 @@ export interface components {
             paymentId?: string;
             /** Format: int64 */
             priceMinor?: number;
+            reference?: string;
             refund?: components["schemas"]["TutoringRefundView"];
             settlement?: string;
             /** Format: date-time */
@@ -28538,6 +28623,14 @@ export interface components {
             tutorCancellations?: number;
             /** Format: uuid */
             tutorId?: string;
+        };
+        /** @description Platform operations' reason code; no text */
+        TutoringPlatformCancelRequest: {
+            /**
+             * @description The reasons platform operations may give when cancelling a paid lesson (a closed list; the API checks it)
+             * @enum {string}
+             */
+            reasonCode: "SAFETY" | "TUTOR_SUSPENDED" | "PLATFORM_ERROR" | "TECHNICAL_PROBLEM" | "OTHER";
         };
         /** @description A dispute for platform operations; note only in the single read (and gone after its retention) */
         TutoringPlatformDispute: {
@@ -28670,9 +28763,13 @@ export interface components {
              */
             status?: "REQUESTED" | "APPROVED" | "RECORDED";
         };
-        /** @description A reason code (upper case) */
+        /** @description A reason code from the closed list */
         TutoringPlatformRefundRequest: {
-            reasonCode: string;
+            /**
+             * @description Why platform operations refund a completed lesson (a closed list)
+             * @enum {string}
+             */
+            reasonCode: "SERVICE_FAILURE" | "SAFETY" | "PLATFORM_ERROR" | "GOODWILL" | "OTHER";
         };
         /** @description The 422 problem details of tutoring.price_below_floor: the usual members plus the floor that was missed (floorMinor, in minor units of currencyCode, for the length durationMinutes). Sent when an online price is below the platform's price floor */
         TutoringPriceBelowFloorProblem: {
@@ -28711,6 +28808,14 @@ export interface components {
              * @enum {string}
              */
             status?: "REQUESTED" | "APPROVED" | "RECORDED";
+        };
+        /** @description A tutor's reason code; no text */
+        TutoringTutorCancelRequest: {
+            /**
+             * @description The reasons a tutor may give when cancelling a paid lesson (a closed list; the API checks it)
+             * @enum {string}
+             */
+            reasonCode: "TUTOR_UNAVAILABLE" | "TECHNICAL_PROBLEM" | "OTHER";
         };
         /** @description The tutor of a booking: the public name of the directory */
         TutoringTutorRef: {
@@ -36625,7 +36730,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TutoringCancelRequest"];
+                "application/json": components["schemas"]["TutoringPlatformCancelRequest"];
             };
         };
         responses: {
@@ -36730,7 +36835,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TutoringCancelRequest"];
+                "application/json": components["schemas"]["TutoringPlatformCancelRequest"];
             };
         };
         responses: {
@@ -36831,7 +36936,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TutoringCancelRequest"];
+                "application/json": components["schemas"]["TutoringPlatformCancelRequest"];
             };
         };
         responses: {
@@ -62031,6 +62136,15 @@ export interface operations {
                     "application/json": components["schemas"]["TutoringBookingHeld"];
                 };
             };
+            /** @description tutoring.family_notice_required (with familyNoticeVersionId), tutoring.slot_taken, tutoring.learner_busy, tutoring.too_many_holds or tutoring.payments_disabled */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["TutoringFamilyNoticeRequiredProblem"];
+                };
+            };
             /** @description Error (RFC 9457 problem details) */
             default: {
                 headers: {
@@ -62084,7 +62198,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TutoringCancelRequest"];
+                "application/json": components["schemas"]["TutoringFamilyCancelRequest"];
             };
         };
         responses: {
@@ -62165,6 +62279,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TutoringJoinTicket"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutoringBookingReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringLessonReceipt"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -62424,7 +62569,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TutoringCancelRequest"];
+                "application/json": components["schemas"]["TutoringFamilyCancelRequest"];
             };
         };
         responses: {
@@ -62981,7 +63126,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TutoringCancelRequest"];
+                "application/json": components["schemas"]["TutoringTutorCancelRequest"];
             };
         };
         responses: {
@@ -63397,7 +63542,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TutoringCancelRequest"];
+                "application/json": components["schemas"]["TutoringTutorCancelRequest"];
             };
         };
         responses: {

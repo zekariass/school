@@ -222,7 +222,7 @@ public class GroupEnrolmentService {
 			if (GroupStore.duplicateSeat(ex)) {
 				throw ApiException.conflict("tutoring.already_enrolled");
 			}
-			if (GroupStore.exclusionViolated(ex) != null) {
+			if (GroupStore.exclusionViolated(ex) != null || BookingStore.deadlock(ex)) {
 				throw ApiException.conflict("tutoring.learner_busy");
 			}
 			throw ex;
@@ -390,7 +390,7 @@ public class GroupEnrolmentService {
 		}
 		JoinTicket ticket = this.classroom.join(GroupLifecycle.OWNER_TYPE, sessionId, new JoinRequest(role, user.userId(), name,
 				MediaFormat.valueOf(p.section().mediaFormat()), p.session().startsAt(), p.session().endsAt()));
-		return new JoinTicketView(ticket.token(), ticket.expiresAt(), ticket.roomRef(), ticket.provider(), role.name());
+		return new JoinTicketView(ticket.token(), ticket.expiresAt(), ticket.roomRef(), ticket.provider(), role.name(), p.section().mediaFormat());
 	}
 
 	/** A name the provider may show: the given one (at most 40 characters), else the localized label of the key. */

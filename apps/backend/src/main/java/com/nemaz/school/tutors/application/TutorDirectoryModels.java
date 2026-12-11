@@ -185,14 +185,15 @@ public final class TutorDirectoryModels {
 	}
 
 	@Schema(name = "TutorDirectoryProfile", description = """
-			saved says whether the caller saved the tutor. The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with \
+			saved says whether the caller saved the tutor; timeZone is the tutor's own zone (the zone of the availability windows, else the \
+			country's), the one the slots endpoint answers in. The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with \
 			GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate, the weekly pattern, \
 			the active services with their prices and the verified qualifications (type, title, institution, year). There is no rating. \
 			Never a phone number, e-mail address, address, document or note""")
 	public record DirectoryProfile(UUID tutorId, String displayName, UUID photoMediaId, boolean verified, String headline, String bio,
 			Integer yearsExperience, List<DirectorySubject> subjects, List<LanguageView> languages, List<LocationView> locations, SettingsView settings,
 			List<AvailabilityView> availability, List<DirectoryService> services, List<DirectoryQualification> qualifications, boolean saved,
-			List<DirectoryGroupClass> groupClasses) {
+			String timeZone, List<DirectoryGroupClass> groupClasses) {
 	}
 
 	@Schema(name = "TutorDirectoryGroupClass", description = """

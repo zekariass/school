@@ -3700,6 +3700,18 @@ class AuthorizationMatrixTest {
 			m46On();
 			return bookings + "/" + m46Booking(this.m25Tutor, null, "CONFIRMED", later.get());
 		}, null, m13(200, "DIRECTORY_ADULT"), 404));
+		// M46b: the receipt of a paid lesson is the booking adult's only (the tutor and everybody else meet the same 404)
+		cases.add(new M13Case("GET the receipt of a tutoring booking", HttpMethod.GET, (f) -> {
+			m46On();
+			return bookings + "/" + m46Booking(this.m25Tutor, null, "CONFIRMED", later.get()) + "/receipt";
+		}, null, m13(200, "DIRECTORY_ADULT"), 404));
+		// M46b: a paid lesson is reportable by its two parties (the booking adult and the tutor) and nobody else (the generic 404)
+		cases.add(new M13Case("POST report a tutoring lesson", HttpMethod.POST, (f) -> {
+			m46On();
+			m25Reset("fresh");
+			return "/api/v1/moderation/reports";
+		}, (f) -> Map.of("targetType", "TUTORING_LESSON", "targetId", m46Booking(this.m25Tutor, null, "CONFIRMED", later.get()), "reasonCode", "SPAM"),
+				m13(201, "DIRECTORY_ADULT", "TUTOR"), 404));
 		// the family cancels its booking (inside the free window), the tutor cancels the lesson (always); nobody else sees either
 		cases.add(new M13Case("POST cancel a tutoring booking", HttpMethod.POST, (f) -> {
 			m46On();
@@ -3760,11 +3772,11 @@ class AuthorizationMatrixTest {
 		cases.add(new M13Case("POST refund a platform tutoring booking", HttpMethod.POST,
 				(f) -> platform + "/bookings/" + m46Booking(this.personas.createUser("m46-refund-tutor", "ACTIVE"), null, "COMPLETED",
 						java.time.Instant.now().minusSeconds(7_200)) + "/refund",
-				(f) -> Map.of("reasonCode", "SAFETY_CASE"), admins, 403));
+				(f) -> Map.of("reasonCode", "SAFETY"), admins, 403));
 		cases.add(new M13Case("POST decide a tutoring dispute", HttpMethod.POST,
 				(f) -> platform + "/bookings/" + m46Booking(this.personas.createUser("m46-dispute-tutor", "ACTIVE"), null, "DISPUTED",
 						java.time.Instant.now().minusSeconds(7_200)) + "/dispute-decision",
-				(f) -> Map.of("outcome", "COMPLETED", "reasonCode", "TAUGHT"), admins, 403));
+				(f) -> Map.of("outcome", "COMPLETED", "reasonCode", "NO_FAULT_FOUND"), admins, 403));
 		cases.add(new M13Case("GET platform tutoring refunds", HttpMethod.GET, (f) -> platform + "/refunds", null, admins, 403));
 		cases.add(new M13Case("POST approve a tutoring refund", HttpMethod.POST, (f) -> platform + "/refunds/" + m46Refund("REQUESTED") + "/approve", null, admins, 403));
 		cases.add(new M13Case("POST record a tutoring refund", HttpMethod.POST, (f) -> platform + "/refunds/" + m46Refund("APPROVED") + "/record",

@@ -531,7 +531,7 @@ public class GroupClassService {
 			}
 		}
 		catch (DataAccessException ex) {
-			if (BookingStore.TUTOR_OVERLAP.equals(GroupStore.exclusionViolated(ex))) {
+			if (BookingStore.TUTOR_OVERLAP.equals(GroupStore.exclusionViolated(ex)) || BookingStore.deadlock(ex)) {
 				throw ApiException.conflict("tutoring.slot_taken");
 			}
 			throw ex;

@@ -147,7 +147,7 @@ public class PlatformLessons {
 			.orElse(null);
 		return new PlatformBookingView(b.id(), b.status(), b.tutorId(), b.bookedBy(), b.learnerId(), b.mediaFormat(), b.startsAt(), b.endsAt(), b.timeZone(),
 				b.priceMinor(), b.currencyCode(), b.countryCode(), b.commissionBps(), b.paymentId(), b.settlement(), BookingService.cancellation(b), refund, dispute,
-				tutorCancellations, b.createdAt());
+				tutorCancellations, b.createdAt(), LessonReferences.booking(b.id()));
 	}
 
 	/** Platform operations cancel a CONFIRMED or running lesson (a suspension, a safety reason, an error): a full refund. */

@@ -766,7 +766,8 @@ public class HomeRequestService {
 			if (BookingStore.LEARNER_OVERLAP.equals(constraint)) {
 				throw ApiException.conflict("tutoring.learner_busy");
 			}
-			if (constraint != null) {
+			if (constraint != null || BookingStore.deadlock(ex)) {
+				// two acceptances racing for the same time may deadlock on the exclusion check: the one aborted lost the race
 				throw ApiException.conflict("tutoring.home_times_busy");
 			}
 			throw ex;

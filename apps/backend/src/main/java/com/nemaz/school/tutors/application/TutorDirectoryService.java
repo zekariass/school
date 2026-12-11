@@ -488,7 +488,7 @@ public class TutorDirectoryService {
 				languages, this.data.locations(tutorId), this.data.settings(tutorId), this.data.availability(tutorId, true),
 				this.serviceReads.services(tutorId, country), this.serviceReads.qualifications(tutorId),
 				this.jdbc.sql("select exists (select 1 from tutor_saves where user_id = :u and tutor_id = :t)").param("u", viewer).param("t", tutorId).query(Boolean.class).single(),
-				groupClassesOf(tutorId, country));
+				this.data.zoneOf(tutorId, country).getId(), groupClassesOf(tutorId, country));
 	}
 
 	/** M47: the tutor's group classes that take enrolments now, soonest first. */

@@ -7,7 +7,8 @@ import java.util.UUID;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.web.Idempotent;
-import com.nemaz.school.tutoring.application.BookingModels.CancelRequest;
+import com.nemaz.school.tutoring.application.BookingModels.FamilyCancelRequest;
+import com.nemaz.school.tutoring.application.BookingModels.TutorCancelRequest;
 import com.nemaz.school.tutoring.application.BookingModels.JoinRequest;
 import com.nemaz.school.tutoring.application.BookingModels.JoinTicketView;
 import com.nemaz.school.tutoring.application.GroupClassService;
@@ -153,8 +154,8 @@ public class TutoringGroupController {
 	@Operation(operationId = "cancelTutoringGroupSection", summary = """
 			The tutor cancels a published weekly time with a tutor's reason code: every family is refunded the sessions that have not started \
 			(returned by platform finance), counted on the tutor. 409 tutoring.invalid_state when nothing is left to start""")
-	public TutorSectionView cancelSection(@PathVariable UUID sectionId, @Valid @RequestBody CancelRequest request) {
-		return this.classes.cancelSection(CurrentUser.require(), sectionId, request.reasonCode());
+	public TutorSectionView cancelSection(@PathVariable UUID sectionId, @Valid @RequestBody TutorCancelRequest request) {
+		return this.classes.cancelSection(CurrentUser.require(), sectionId, request.reason());
 	}
 
 	// --- families: finding classes --------------------------------------------------------------------
@@ -214,8 +215,8 @@ public class TutoringGroupController {
 	@Operation(operationId = "cancelTutoringGroupEnrolment", summary = """
 			The booking adult cancels a paid enrolment with a family's reason code: the sessions starting at least tutoring.cancel_free_hours \
 			later are refunded, the earlier ones stay paid. 409 tutoring.cancel_window_passed when nothing would come back""")
-	public FamilyEnrolmentView cancelEnrolment(@PathVariable UUID enrolmentId, @Valid @RequestBody CancelRequest request) {
-		return this.enrolments.cancel(CurrentUser.require(), enrolmentId, request.reasonCode());
+	public FamilyEnrolmentView cancelEnrolment(@PathVariable UUID enrolmentId, @Valid @RequestBody FamilyCancelRequest request) {
+		return this.enrolments.cancel(CurrentUser.require(), enrolmentId, request.reason());
 	}
 
 	// --- joining a session --------------------------------------------------------------------------------

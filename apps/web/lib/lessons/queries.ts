@@ -7,7 +7,7 @@
  */
 import { getBrowserApi } from "@/lib/api-client";
 import { ensureOk, unwrap } from "@/lib/api-error";
-import type { BookingCreate, CancelReason, DisputeRequest } from "./types";
+import type { BookingCreate, DisputeDecisionReason, DisputeRequest, FamilyCancelReason, PlatformCancelReason, PlatformRefundReason, TutorCancelReason } from "./types";
 
 /** A family's or a tutor's lessons stay in memory for three minutes after the screen is left. */
 export const LESSONS_GC_MS = 3 * 60_000;
@@ -53,7 +53,7 @@ export async function holdBooking(body: BookingCreate, idempotencyKey: string) {
   return unwrap(await api().POST("/api/v1/tutoring/bookings", { body, headers: { "Idempotency-Key": idempotencyKey } }));
 }
 
-export async function cancelBooking(bookingId: string, reasonCode: CancelReason) {
+export async function cancelBooking(bookingId: string, reasonCode: FamilyCancelReason) {
   return unwrap(await api().POST("/api/v1/tutoring/bookings/{bookingId}/cancel", { params: { path: { bookingId } }, body: { reasonCode } }));
 }
 
@@ -79,7 +79,7 @@ export async function fetchLessons(scope: LessonScope, cursor: string | undefine
   return unwrap(await api().GET("/api/v1/tutoring/lessons", { params: { query: { scope, cursor, limit: LESSONS_PAGE } } }));
 }
 
-export async function cancelLesson(bookingId: string, reasonCode: CancelReason) {
+export async function cancelLesson(bookingId: string, reasonCode: TutorCancelReason) {
   return unwrap(await api().POST("/api/v1/tutoring/lessons/{bookingId}/cancel", { params: { path: { bookingId } }, body: { reasonCode } }));
 }
 
@@ -108,15 +108,15 @@ export async function fetchOpsBooking(bookingId: string) {
   return unwrap(await api().GET("/api/v1/platform/tutoring/bookings/{bookingId}", { params: { path: { bookingId } } }));
 }
 
-export async function opsCancelBooking(bookingId: string, reasonCode: CancelReason) {
+export async function opsCancelBooking(bookingId: string, reasonCode: PlatformCancelReason) {
   return unwrap(await api().POST("/api/v1/platform/tutoring/bookings/{bookingId}/cancel", { params: { path: { bookingId } }, body: { reasonCode } }));
 }
 
-export async function opsRefundBooking(bookingId: string, reasonCode: string) {
+export async function opsRefundBooking(bookingId: string, reasonCode: PlatformRefundReason) {
   return unwrap(await api().POST("/api/v1/platform/tutoring/bookings/{bookingId}/refund", { params: { path: { bookingId } }, body: { reasonCode } }));
 }
 
-export async function opsDecideDispute(bookingId: string, outcome: "COMPLETED" | "REFUNDED", reasonCode: string) {
+export async function opsDecideDispute(bookingId: string, outcome: "COMPLETED" | "REFUNDED", reasonCode: DisputeDecisionReason) {
   return unwrap(await api().POST("/api/v1/platform/tutoring/bookings/{bookingId}/dispute-decision", { params: { path: { bookingId } }, body: { outcome, reasonCode } }));
 }
 

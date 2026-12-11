@@ -777,6 +777,7 @@ moderation,POST,/api/v1/moderation/cases/{caseId}/reopen,moderation,POST reopen 
 moderation,POST,/api/v1/moderation/cases/{caseId}/restore,moderation,POST restore hidden content,200,200,404,200,200,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,200,404,404,404,200,404,404,401
 moderation,POST,/api/v1/moderation/reports,moderation,POST report a portfolio item,201,201,404,201,201,404,404,404,401,201,201,404,409,404,404,404,201,404,404,404,404,404,404,404,404,404,404,404,404,401
 moderation,POST,/api/v1/moderation/reports,moderation,POST report a post,201,201,404,201,201,404,404,404,401,409,201,404,201,404,404,404,201,404,404,404,404,404,404,404,404,404,404,404,404,401
+moderation,POST,/api/v1/moderation/reports,moderation,POST report a tutoring lesson,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,201,201,401
 moderation,POST,/api/v1/moderation/reports,moderation,POST report an announcement,404,404,404,404,404,404,404,404,401,409,404,404,404,404,404,404,201,404,404,404,404,404,404,404,404,404,404,404,404,401
 moderation,GET,/api/v1/platform/moderation/cases,moderation,GET the platform moderation queue,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,200,403,200,403,403,401
 moderation,GET,/api/v1/safety/emergency-info,moderation,GET emergency information (public),200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200
@@ -1034,6 +1035,7 @@ tutoring,GET,/api/v1/tutoring/bookings/{bookingId},moderation,GET a tutoring boo
 tutoring,POST,/api/v1/tutoring/bookings/{bookingId}/cancel,moderation,POST cancel a tutoring booking,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,401
 tutoring,POST,/api/v1/tutoring/bookings/{bookingId}/dispute,moderation,POST dispute a tutoring booking,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,401
 tutoring,POST,/api/v1/tutoring/bookings/{bookingId}/join,moderation,POST join a tutoring booking,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,401
+tutoring,GET,/api/v1/tutoring/bookings/{bookingId}/receipt,moderation,GET the receipt of a tutoring booking,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,401
 tutoring,GET,/api/v1/tutoring/family-notice,moderation,GET the tutoring family notice,403,403,403,403,403,403,403,403,401,403,403,403,404,404,404,404,200,403,403,403,200,403,403,403,403,403,403,403,200,401
 tutoring,POST,/api/v1/tutoring/family-notice/accept,moderation,POST accept the tutoring family notice,403,403,403,403,403,403,403,403,401,403,403,403,404,404,404,404,200,403,403,403,200,403,403,403,403,403,403,403,200,401
 tutoring,GET,/api/v1/tutoring/group-classes,moderation,GET tutoring group classes (search),403,403,403,403,403,403,403,403,401,403,403,403,404,404,404,404,200,403,403,403,200,403,403,403,403,403,403,403,200,401

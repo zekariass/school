@@ -25,8 +25,11 @@ public final class TargetTypes {
 
 	public static final String MEDIA = "MEDIA";
 
+	/** A paid individual online lesson (M46b); a platform-scope target. */
+	public static final String TUTORING_LESSON = "TUTORING_LESSON";
+
 	public static final List<String> ALL = List.of(POST, POST_COMMENT, STORY, MESSAGE, USER, PORTFOLIO_ITEM, ANNOUNCEMENT,
-			TUTOR_PROFILE, LIBRARY_RESOURCE, MEDIA);
+			TUTOR_PROFILE, LIBRARY_RESOURCE, MEDIA, TUTORING_LESSON);
 
 	private TargetTypes() {
 	}
