@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
 import { P } from "@/lib/console/permissions";
 import { OPS_GC_MS, fetchOpsRefunds, lk, opsApproveRefund, opsRecordRefund } from "@/lib/lessons/queries";
+import { gk } from "@/lib/groups/queries";
 import { shortId } from "@/lib/lessons/ops";
 import { returnReferenceProblem } from "@/lib/lessons/rules";
 import { REFUND_STATUSES, type PlatformRefund, type RefundStatus } from "@/lib/lessons/types";
@@ -92,10 +93,21 @@ export function RefundRow({ refund }: { refund: PlatformRefund }) {
         <div className="min-w-0">
           <p className="text-lg font-bold tabular-nums">{amount(refund.amountMinor, refund.currencyCode)}</p>
           <p className="text-sm text-muted-foreground">
-            {t("refundRow.lesson")}{" "}
-            <Link href={`/platform/tutoring/bookings/${refund.bookingId}`} className="font-mono text-xs font-semibold text-primary underline-offset-4 hover:underline">
-              {shortId(refund.bookingId)}
-            </Link>
+            {refund.groupEnrolmentId ? (
+              // A group enrolment's refund (M47): the enrolment's id (and the session's, for one session's share); the console has no page by
+              // enrolment id, so it is text, never a link.
+              <span data-testid="refund-group">
+                {t("refundRow.group")} <span className="font-mono text-xs font-semibold">{shortId(refund.groupEnrolmentId)}</span>
+                {refund.groupSessionId ? ` · ${t("refundRow.groupSession")} ${shortId(refund.groupSessionId)}` : ""}
+              </span>
+            ) : (
+              <>
+                {t("refundRow.lesson")}{" "}
+                <Link href={`/platform/tutoring/bookings/${refund.bookingId}`} className="font-mono text-xs font-semibold text-primary underline-offset-4 hover:underline">
+                  {shortId(refund.bookingId)}
+                </Link>
+              </>
+            )}
             {refund.reasonCode ? ` · ${refund.reasonCode}` : ""}
           </p>
           {refund.requestedAt ? <p className="text-sm text-muted-foreground">{t("refundRow.requested", { when: `${when.day(refund.requestedAt)}, ${when.clock(refund.requestedAt)}` })}</p> : null}
@@ -137,6 +149,7 @@ function useRefreshRefunds() {
   return async () => {
     await client.invalidateQueries({ queryKey: [...lk.opsRoot, "refunds"] });
     await client.invalidateQueries({ queryKey: [...lk.opsRoot, "bookings"] });
+    await client.invalidateQueries({ queryKey: gk.opsRoot });
   };
 }
 

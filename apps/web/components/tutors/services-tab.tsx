@@ -99,7 +99,7 @@ function SwitchRow({
   const homeClosed = !group && entry.mode === "HOME" && !homeAvailable(view);
   const noPlaces = !group && entry.mode === "HOME" && !homeClosed && !service && !hasPlaces;
   const disabled = group || (!service && (homeClosed || noPlaces));
-  const hint = group ? t("groupSoon") : homeClosed && !service ? t("homeClosed") : noPlaces ? t("noPlaces") : service?.status === "PAUSED" ? t("paused") : null;
+  const hint = group ? (entry.mode === "ONLINE" ? t("groupOnline") : t("groupHome")) : homeClosed && !service ? t("homeClosed") : noPlaces ? t("noPlaces") : service?.status === "PAUSED" ? t("paused") : null;
 
   return (
     <div className="flex min-h-14 items-center justify-between gap-4 py-2" data-testid={`switch-${entry.key}`}>

@@ -60,23 +60,40 @@ export interface UiConfigLike {
 }
 
 const tagOf = (element: Element): string => (typeof element === "string" ? element : (element[0] ?? "")).split(/[#.[]/)[0] ?? "";
-const isForbidden = (element: Element) => FORBIDDEN_ELEMENTS.includes(tagOf(element));
 
 const isElementLike = (value: unknown): value is Element => typeof value === "string" || Array.isArray(value);
 
-function cleanElements(elements: readonly unknown[]): Element[] {
+function cleanElements(elements: readonly unknown[], forbidden: readonly string[] = FORBIDDEN_ELEMENTS): Element[] {
   const kept: Element[] = [];
   for (const element of elements) {
-    if (!isElementLike(element) || isForbidden(element)) continue;
+    if (!isElementLike(element) || forbidden.includes(tagOf(element))) continue;
     if (typeof element === "string") {
       kept.push(element);
       continue;
     }
     const [tag, props, ...children] = element;
-    const nested = cleanElements(children);
+    const nested = cleanElements(children, forbidden);
     kept.push((props === undefined && nested.length === 0 ? [tag] : [tag, props ?? {}, ...nested]) as Element);
   }
   return kept;
+}
+
+/** The root of a config with every element of `forbidden` taken out (a copy). */
+function withoutElements(root: UiConfigLike["root"], forbidden: readonly string[]): Record<string, Element[] | UiRootEntry> {
+  const out: Record<string, Element[] | UiRootEntry> = {};
+  for (const [selector, value] of Object.entries(root ?? {})) {
+    if (Array.isArray(value)) {
+      out[selector] = cleanElements(value, forbidden);
+      continue;
+    }
+    const entry: UiRootEntry = { ...value };
+    if (entry.children) entry.children = cleanElements(entry.children, forbidden);
+    if (entry.add) entry.add = cleanElements(entry.add, forbidden);
+    if (entry.prepend) entry.prepend = cleanElements(entry.prepend, forbidden);
+    if (entry.addBefore) entry.addBefore = Object.fromEntries(Object.entries(entry.addBefore).map(([key, list]) => [key, cleanElements(list, forbidden)]));
+    out[selector] = entry;
+  }
+  return out;
 }
 
 /**
@@ -87,20 +104,7 @@ export function restrictClassroomConfig<T extends UiConfigLike>(base: T): T {
   const copy = JSON.parse(JSON.stringify(base)) as UiConfigLike;
   copy.designTokens = { ...copy.designTokens, fontFamily: "inherit" };
   delete copy.designTokens.googleFont;
-  const root: Record<string, Element[] | UiRootEntry> = {};
-  for (const [selector, value] of Object.entries(copy.root ?? {})) {
-    if (Array.isArray(value)) {
-      root[selector] = cleanElements(value);
-      continue;
-    }
-    const entry: UiRootEntry = { ...value };
-    if (entry.children) entry.children = cleanElements(entry.children);
-    if (entry.add) entry.add = cleanElements(entry.add);
-    if (entry.prepend) entry.prepend = cleanElements(entry.prepend);
-    if (entry.addBefore) entry.addBefore = Object.fromEntries(Object.entries(entry.addBefore).map(([key, list]) => [key, cleanElements(list)]));
-    root[selector] = entry;
-  }
-  copy.root = root;
+  copy.root = withoutElements(copy.root, FORBIDDEN_ELEMENTS);
   copy.styles = { ...copy.styles, ...Object.fromEntries(FORBIDDEN_ELEMENTS.map((tag) => [tag, { display: "none" }])) };
   copy.config = {
     ...copy.config,
@@ -108,6 +112,144 @@ export function restrictClassroomConfig<T extends UiConfigLike>(base: T): T {
     notification_sounds: { ...(copy.config?.notification_sounds as object | undefined), chat: false, polls: false },
   };
   return copy as T;
+}
+
+// --- a group room's learner and observer seats (D64: host-centred) -----------------------------------------------------------
+
+/**
+ * Elements that tell a learner or an observer **who else is in the room**: the counts of participants and viewers, the names on
+ * tiles (and on a shared screen), the "X joined" and "X left" notices, the captions and transcript (they name the speaker), the
+ * pages of the grid and the host's controls over other people. The provider's group presets already hide the other participants
+ * (docs/ops/Runbook.md 19.1: the first lock); this is the second.
+ */
+export const GROUP_SEAT_FORBIDDEN_ELEMENTS: readonly string[] = [
+  "rtk-participant-count",
+  "rtk-viewer-count",
+  "rtk-transcripts",
+  "rtk-caption-toggle",
+  "rtk-name-tag",
+  "rtk-notifications",
+  "rtk-grid-pagination",
+  "rtk-mute-all-button",
+  "rtk-breakout-rooms-toggle",
+  "rtk-stage-toggle",
+  "rtk-webinar-stage-toggle",
+];
+
+/** The kit's notices and sounds about other participants, all off. */
+const PARTICIPANT_NOTICES = { participant_joined: false, participant_left: false, participant_joined_waitlist: false, chat: false, polls: false } as const;
+
+/**
+ * The config of a **group room's learner or observer seat**: everything `restrictClassroomConfig` removes, plus every element that
+ * shows who else is in the room (`GROUP_SEAT_FORBIDDEN_ELEMENTS`), with the participant-joined and -left notices and their sounds
+ * off. The host's own seat keeps the full kit (a host sees their learners' tiles). The base is copied, never changed.
+ */
+export function restrictGroupSeatConfig<T extends UiConfigLike>(base: T): T {
+  const classroom = restrictClassroomConfig(base);
+  const forbidden = [...FORBIDDEN_ELEMENTS, ...GROUP_SEAT_FORBIDDEN_ELEMENTS];
+  const copy = JSON.parse(JSON.stringify(classroom)) as UiConfigLike;
+  copy.root = withoutElements(copy.root, forbidden);
+  copy.styles = { ...copy.styles, ...Object.fromEntries(GROUP_SEAT_FORBIDDEN_ELEMENTS.map((tag) => [tag, { display: "none" }])) };
+  copy.config = {
+    ...copy.config,
+    notifications: { ...(copy.config?.notifications as object | undefined), ...PARTICIPANT_NOTICES },
+    notification_sounds: { ...(copy.config?.notification_sounds as object | undefined), ...PARTICIPANT_NOTICES },
+    participant_joined_sound_notification_limit: 0,
+  };
+  return copy as T;
+}
+
+/** Preset names that belong to a learner's or an observer's seat (the Runbook's names: "Group learner, video", "Group observer"). */
+export const NON_HOST_PRESET = /learner|observer|viewer|student/i;
+
+/**
+ * Whether a participant is the room's host, as far as the client can tell: its preset is not the seat's own and does not read as a
+ * learner's or an observer's. The provider's presets decide who is hidden (the first lock, verified at the staging gate, Runbook
+ * 19.4); this keeps anything else out of the grid.
+ */
+export function isHostParticipant(participant: { presetName?: string | undefined }, selfPreset: string | undefined): boolean {
+  const name = participant.presetName;
+  if (!name) return false;
+  if (selfPreset !== undefined && name === selfPreset) return false;
+  return !NON_HOST_PRESET.test(name);
+}
+
+interface MapLike<T> {
+  toArray(): T[];
+  [key: string]: unknown;
+}
+
+/**
+ * A view of one of the SDK's participant maps (`active`, `pinned`, `joined`, `waitlisted`) that holds only the host: reads
+ * (`toArray`, `values`, `size`, `get`, `has`, iteration) are filtered, everything else (listeners) is the SDK's own.
+ */
+function hostOnlyMap<T extends { presetName?: string | undefined }>(map: MapLike<T>, selfPreset: () => string | undefined): MapLike<T> {
+  const keep = (participant: T) => isHostParticipant(participant, selfPreset());
+  const kept = () => map.toArray().filter(keep);
+  return new Proxy(map, {
+    get(target, prop) {
+      switch (prop) {
+        case "toArray":
+          return kept;
+        case "values":
+          return () => kept().values();
+        case "size":
+          return kept().length;
+        case "get":
+          return (id: string) => {
+            const found = (target.get as (key: string) => T | undefined)(id);
+            return found && keep(found) ? found : undefined;
+          };
+        case "has":
+          return (id: string) => {
+            const found = (target.get as (key: string) => T | undefined)(id);
+            return !!found && keep(found);
+          };
+        case "forEach":
+          return (callback: (value: T) => void) => kept().forEach(callback);
+        case Symbol.iterator:
+          return () => kept().values();
+        default: {
+          const value = Reflect.get(target, prop, target);
+          return typeof value === "function" ? value.bind(target) : value;
+        }
+      }
+    },
+  });
+}
+
+export interface MeetingLike {
+  self: { presetName?: string | undefined };
+  participants: Record<string, unknown>;
+}
+
+const PARTICIPANT_MAPS = ["active", "pinned", "joined", "waitlisted"] as const;
+
+/**
+ * The meeting a learner or an observer of a group room gives to the kit: the same meeting, but its participant lists hold only
+ * the host, so the grid draws the host's tile and nobody else's, and nothing in the kit can show another participant. Anything
+ * that is not a participant list is the SDK's own. A meeting without the lists is returned as it is.
+ */
+export function hostOnlyMeeting<M extends MeetingLike>(meeting: M): M {
+  const participants = meeting.participants;
+  if (!participants) return meeting;
+  const selfPreset = () => meeting.self?.presetName;
+  const view = new Proxy(participants, {
+    get(target, prop) {
+      const value = Reflect.get(target, prop, target);
+      if (typeof prop === "string" && (PARTICIPANT_MAPS as readonly string[]).includes(prop) && value && typeof (value as MapLike<never>).toArray === "function") {
+        return hostOnlyMap(value as MapLike<{ presetName?: string | undefined }>, selfPreset);
+      }
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+  return new Proxy(meeting, {
+    get(target, prop) {
+      if (prop === "participants") return view;
+      const value = Reflect.get(target, prop, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
 }
 
 /** Every element name that is still in a config (for tests and for a last check before the kit is given the config). */

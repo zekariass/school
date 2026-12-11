@@ -14,9 +14,10 @@ export const RETURN_MEMORY_KEY = "school.payment.return";
 
 /**
  * Whose payment it was: a school's fee invoice (a guardian pays), the platform's invoice for a tutor's listing (M27c) or a held
- * tutoring lesson (M46: `invoiceId` is then the booking's id and the return page leads back to that lesson).
+ * tutoring lesson (M46: `invoiceId` is then the booking's id and the return page leads back to that lesson) or a held group-class
+ * enrolment (M47: `invoiceId` is the enrolment's id).
  */
-export type ReturnKind = "fees" | "tutor" | "lesson";
+export type ReturnKind = "fees" | "tutor" | "lesson" | "group";
 
 export interface RememberedPayment {
   paymentId: string;
@@ -31,8 +32,8 @@ export function parseRemembered(raw: string | null): RememberedPayment | null {
   if (!raw) return null;
   const [paymentId, invoiceId, kind, ...rest] = raw.split("|");
   if (!paymentId || !invoiceId || rest.length > 0 || !UUID.test(paymentId) || !UUID.test(invoiceId)) return null;
-  if (kind !== undefined && kind !== "tutor" && kind !== "lesson") return null;
-  return { paymentId, invoiceId, kind: kind === "tutor" ? "tutor" : kind === "lesson" ? "lesson" : "fees" };
+  if (kind !== undefined && kind !== "tutor" && kind !== "lesson" && kind !== "group") return null;
+  return { paymentId, invoiceId, kind: kind === "tutor" ? "tutor" : kind === "lesson" ? "lesson" : kind === "group" ? "group" : "fees" };
 }
 
 export function rememberPayment({ paymentId, invoiceId, kind = "fees" }: Omit<RememberedPayment, "kind"> & { kind?: ReturnKind }): void {

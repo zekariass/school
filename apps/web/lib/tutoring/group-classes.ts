@@ -1,11 +1,12 @@
 /**
- * The shape of a group class card (M44w shell; M47 builds the API). Nothing here is read from the API yet: the card component
- * takes this view model, so the milestone that adds group classes maps its answer into it (and may replace it by the generated
- * type) without touching the screen.
+ * The shape of a group class card (M44w shell, mapped from the API's answer since M47w). The card component takes this view
+ * model; `useCardModels` (components/tutoring/group-classes-view.tsx) turns `TutoringGroupClassCard` into it with the viewer's
+ * zone, language and number style, so the card itself stays a plain, testable view.
  */
 import type { PriceView } from "./types";
 
 export interface GroupClassTutor {
+  id?: string | undefined;
   name: string;
   photoMediaId?: string | undefined;
   verified: boolean;
@@ -18,8 +19,10 @@ export interface GroupClassCardModel {
   /** The price of one session. */
   pricePerSession?: PriceView | undefined;
   sessionMinutes?: number | undefined;
-  /** The grades or years the class is for, already written ("Grade 3 to Grade 6"). */
+  /** Who the class is for, already written ("For adults", "Primary school, Lower secondary"). */
   levels?: string | undefined;
+  /** The subject, already named. */
+  subject?: string | undefined;
   tutor: GroupClassTutor;
   /** The next weekly times, already written in the viewer's zone ("Tue 16:00"). */
   nextTimes: readonly string[];

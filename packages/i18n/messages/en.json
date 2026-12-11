@@ -4530,7 +4530,8 @@
       "billing": "Tutor billing",
       "sms": "SMS delivery",
       "tutoringBookings": "Lesson bookings",
-      "tutoringRefunds": "Lesson refunds"
+      "tutoringRefunds": "Lesson refunds",
+      "tutoringGroups": "Group classes"
     },
     "overview": {
       "schools": "Create schools, set their plan and choose who administers them.",
@@ -4550,7 +4551,8 @@
       "billing": "Prices, trial, grace and limits of the tutor listing, and the platform's invoices.",
       "sms": "How sign-in codes reach people: providers per country, limits and budgets, alerts and what was delivered. Counts only, never a code or a number.",
       "tutoringBookings": "Individual online lessons: their state, money and disputes. Cancel a lesson, refund a completed one and decide a dispute.",
-      "tutoringRefunds": "Refunds of online lessons: approve, then record the return made outside the system with its reference."
+      "tutoringRefunds": "Refunds of online lessons: approve, then record the return made outside the system with its reference.",
+      "tutoringGroups": "Weekly times of group classes: seats, enrolments and money. Cancel a time or an enrolment with a reason."
     },
     "filters": {
       "status": "Status",
@@ -16964,7 +16966,8 @@
       "services": "Services",
       "lessons": "Lessons",
       "wallet": "Wallet",
-      "home": "Home requests"
+      "home": "Home requests",
+      "groups": "Group classes"
     },
     "returnedToReview": "You changed something that has to be checked again, so your profile went back to review.",
     "create": {
@@ -18026,18 +18029,34 @@
     "groups": {
       "title": "Group classes",
       "subtitle": "Small online classes that meet every week.",
-      "filters": "Filter group classes",
-      "search": "Search group classes",
-      "filtersOff": "Search and filters turn on when group classes open.",
       "results": "Group classes",
       "subjects": "Subjects",
       "all": "All",
-      "coming": "Group classes are coming. When tutors open their first classes you will find them here.",
+      "resultsHeading": "Your search results",
+      "activeFilters": "Active filters",
+      "tutorChip": "Tutor: {name}",
+      "removeFilter": "Remove the filter {name}",
+      "disabled": "Group classes are not open in your country yet.",
+      "searchFailed": "We couldn't search group classes. Please try again.",
+      "empty": "No group class is open for enrolment right now. Check again soon.",
+      "emptyFiltered": "No group class matches these filters. Try fewer filters.",
+      "filters": {
+        "label": "Filter group classes",
+        "words": "Search group classes",
+        "audience": "Who is it for?",
+        "audienceHint": "A class is for adults or for children.",
+        "classroom": "Online classroom",
+        "onlineOnly": "Group classes are online. Classes at a home or venue are not offered yet.",
+        "priceHint": "The price of one class.",
+        "whenHint": "Times are in your time zone.",
+        "seatsAvailable": "Only classes with places left"
+      },
       "card": {
         "imageAlt": "Picture of the class {title}",
         "perSession": "{amount} per class",
         "minutes": "{minutes} min",
-        "pickATime": "Pick a weekly time:"
+        "pickATime": "Pick a weekly time:",
+        "onlyTutor": "Only this tutor's classes"
       }
     }
   },
@@ -18053,10 +18072,11 @@
         "GROUP_ONLINE": "Group classes, online",
         "GROUP_HOME": "Group classes, at a home or venue"
       },
-      "groupSoon": "This arrives with group classes.",
       "homeClosed": "Home lessons are not open yet.",
       "noPlaces": "Add a place where you teach under Teaching first.",
-      "paused": "Paused: families don't see this service."
+      "paused": "Paused: families don't see this service.",
+      "groupOnline": "Create your group classes in the Group classes tab.",
+      "groupHome": "Group classes at a home or venue are not offered yet."
     },
     "card": {
       "pausedBadge": "Paused",
@@ -18416,7 +18436,12 @@
         "OBSERVER": "Observer"
       },
       "connecting": "Connecting to the classroom…",
-      "backTutor": "Back to my lessons"
+      "backTutor": "Back to my lessons",
+      "groupTitle": "Group class",
+      "groupLead": "Join when you are ready.",
+      "groupHostOnly": "In this class you see and hear only the tutor. Other learners are not shown, and there is no chat.",
+      "groupHostNote": "You are the host. Learners and observers see and hear only you, and nobody can chat or share files.",
+      "groupWatchLead": "You are watching this class. You see and hear only the tutor, and you don't take part."
     },
     "tutor": {
       "title": "Lessons",
@@ -18559,7 +18584,9 @@
         "reference": "Return reference: {reference}",
         "secondPerson": "A second person records the return",
         "approve": "Approve",
-        "record": "Record the return"
+        "record": "Record the return",
+        "group": "Group enrolment",
+        "groupSession": "class"
       },
       "approve": {
         "title": "Approve this refund?",
@@ -18658,7 +18685,8 @@
     "switch": {
       "label": "Kinds of lessons",
       "online": "Online lessons",
-      "home": "Home requests"
+      "home": "Home requests",
+      "group": "Group classes"
     },
     "panel": {
       "title": "Request a home lesson",
@@ -18860,6 +18888,451 @@
       "empty": "No home requests yet.",
       "emptyFiltered": "No requests in this state.",
       "withheld": "Request"
+    }
+  },
+  "groupClasses": {
+    "ages": {
+      "adults": "For adults",
+      "children": "For children: {groups}"
+    },
+    "rhythm": {
+      "weekday": "Every {day}",
+      "clockRange": "{from} to {to}",
+      "yourZone": "Times are in your time zone: {zone}.",
+      "classZone": "The class keeps the tutor's clock: {zone}."
+    },
+    "enrolmentStatus": {
+      "HELD": "Place held",
+      "EXPIRED": "Hold ran out",
+      "CONFIRMED": "Booked",
+      "COMPLETED": "Finished",
+      "CANCELLED": "Cancelled",
+      "REFUNDED": "Refunded"
+    },
+    "sectionStatus": {
+      "DRAFT": "Draft",
+      "OPEN": "Open for enrolment",
+      "MIN_REACHED": "Will run",
+      "FULL": "Full",
+      "RUNNING": "Running",
+      "COMPLETED": "Finished",
+      "CANCELLED": "Cancelled"
+    },
+    "sessionStatus": {
+      "SCHEDULED": "Coming up",
+      "COMPLETED": "Taught",
+      "TUTOR_ABSENT": "The tutor did not come",
+      "CANCELLED": "Cancelled"
+    },
+    "classStatus": {
+      "DRAFT": "Draft",
+      "PENDING_REVIEW": "Waiting for review",
+      "PUBLISHED": "Published",
+      "ARCHIVED": "Archived"
+    },
+    "rosterStatus": {
+      "HELD": "Place held, payment pending",
+      "EXPIRED": "Hold ran out",
+      "CONFIRMED": "Paid",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "REFUNDED": "Refunded"
+    },
+    "price": {
+      "perSession": "{amount} per class",
+      "total": "{amount} for {count, plural, one {# class} other {# classes}}"
+    },
+    "detail": {
+      "pageTitle": "Group class",
+      "back": "View all group classes",
+      "loadFailed": "We couldn't load this class. Please try again.",
+      "imageAlt": "Picture of the class {title}",
+      "pricePerSession": "{amount} per class",
+      "about": "About this class",
+      "weekly": "{minutes}-minute weekly class",
+      "weeklyHint": "Meets every week online",
+      "agesHint": "Who the class is made for",
+      "small": "Small group setting",
+      "upTo": "Up to {count} learners in a class",
+      "sessionsInfo": "Every weekly time has a fixed number of classes. You pay for all of them when you enrol, and the price per class is shown with the total.",
+      "expect": "What to expect",
+      "hostOnly": "In the online room you see and hear only the tutor. Other learners are not shown, and there is no chat.",
+      "notRecorded": "Classes are not recorded. The video and audio pass through the classroom provider named in the notice you accept before you enrol.",
+      "tutor": "The tutor",
+      "viewTutor": "See the tutor's profile",
+      "timesTitle": "Select a weekly time",
+      "noTimes": "No weekly time is open for enrolment right now.",
+      "moreTimes": "{count, plural, one {See # more time option} other {See # more time options}}",
+      "nextClass": "First class: {date}",
+      "full": "Full",
+      "placesLeft": "{count, plural, one {# place left} other {# places left}}",
+      "enrol": "Enrol"
+    },
+    "enrol": {
+      "pageTitle": "Confirm your enrolment",
+      "back": "Back to the class",
+      "title": "Confirm your enrolment",
+      "subtitle": "Choose who takes part and check the weekly time. We hold a place while you pay.",
+      "loadFailed": "We couldn't load this class. Please try again.",
+      "theClass": "The class",
+      "imageAlt": "Picture of the class {title}",
+      "perSession": "{amount} per class",
+      "with": "With {tutor}",
+      "blocked": {
+        "gone": "This weekly time is no longer open for enrolment.",
+        "full": "This weekly time is full."
+      },
+      "chooseAnother": "Choose another time",
+      "learner": "Who takes part?",
+      "addChild": "Add a child",
+      "learnersFailed": "We couldn't load your children. Please try again.",
+      "noEligibleChildren": "This class is for children, and you haven't added a child it takes yet. Add the child who will take part to continue.",
+      "noEligibleAdults": "This class is for adults, and you are not on the list of learners yet. Add yourself to continue.",
+      "addSelf": "Add myself",
+      "addSelfFailed": "We couldn't add you. Please try again.",
+      "mismatch": {
+        "adultInChildrenClass": "{name} is an adult, and this class is for children.",
+        "childInAdultClass": "{name} is under 18, and this class is for adults."
+      },
+      "minorNote": "{name} is under 18. You enrol and join the class with {name}; the tutor must have passed the checks to teach children, and we check this again when the place is held.",
+      "schedule": "Your weekly time",
+      "change": "Change",
+      "firstClass": "First class on {date}",
+      "sessions": "{count, plural, one {# class} other {# classes}} in all",
+      "paidInFull": "You pay for every class of this time now, in one payment. There is no automatic charging later.",
+      "holdFailed": "We couldn't hold a place. Please try again.",
+      "fullAction": "Choose another time",
+      "holding": "Holding a place…",
+      "next": "Next",
+      "holdNote": "We hold a place for a few minutes while you pay. You are not charged until you pay.",
+      "existingAction": "See the place you already have"
+    },
+    "pay": {
+      "title": "Pay for the class",
+      "lead": "A place is held for you. Pay before it runs out to take part.",
+      "timeLeft": "Time left to pay:",
+      "lastMinute": "Less than a minute left.",
+      "amount": "Total: {amount}",
+      "pay": "Pay now",
+      "expiredTitle": "The hold ran out",
+      "expiredBody": "You were not charged. Someone else may now take this place. You can start again from the class's times.",
+      "startAgain": "Choose a time again",
+      "confirmTitle": "Go to the payment page?",
+      "confirmBody": "You are paying {amount} for every class of this weekly time. You leave this site for the payment service's own page, which shows the exact amount. You then come back here, and we check the payment with the service.",
+      "continue": "Continue",
+      "opening": "Opening the payment page",
+      "failed": "We couldn't start the payment. Trying again is safe: you are not charged twice.",
+      "unsafeLink": "The payment page could not be opened safely. Nothing was charged. Please try again later.",
+      "cannotOpen": "There is no payment page to open for this payment right now.",
+      "checkStarted": "Check its status",
+      "checkingTitle": "We're checking your payment",
+      "checkingBody": "A payment for this place has started, and we are waiting for the payment service to confirm it. The place stays held while we check. Nothing is confirmed until then, and you should not pay again."
+    },
+    "return": {
+      "checking": "Checking with the payment service",
+      "amountOfPayment": "Amount of this payment:",
+      "checkAgain": "Check again",
+      "toInvoice": "Back to the class",
+      "toLessons": "My group classes",
+      "toListing": "My group classes",
+      "toInvoices": "My group classes",
+      "succeeded": {
+        "title": "Payment confirmed",
+        "body": "The payment service confirmed it. Your place is booked once we have recorded the payment, which takes a moment. Open the class to see it."
+      },
+      "pending": {
+        "title": "Not confirmed yet",
+        "body": "We are still waiting for the payment service. We keep checking, so you can leave this page. If you did not finish paying, open the class and pay before the hold runs out. If you did pay, do not pay again."
+      },
+      "review": {
+        "title": "This payment is being checked",
+        "body": "What the payment service reported does not match, so a person has to look at it. Do not pay again. Your place is not changed until it is checked."
+      },
+      "cancelled": {
+        "title": "The payment was not completed",
+        "body": "It was cancelled or ran out of time. If the hold is still running you can try again from the class. If money left your account, do not pay again: it is recorded once the payment service confirms it."
+      },
+      "failed": {
+        "title": "The payment did not go through",
+        "body": "If money left your account anyway, it is recorded once the payment service confirms it. Check your classes in a few minutes."
+      },
+      "reversed": {
+        "title": "This payment was reversed",
+        "body": "Your classes show where things stand."
+      },
+      "unknown": {
+        "title": "We can't tell which payment this was",
+        "body": "Your classes show what has been confirmed. If you paid and the class does not appear as booked, wait a few minutes, and do not pay again."
+      },
+      "loadFailed": "We couldn't check the payment right now."
+    },
+    "list": {
+      "title": "My group classes",
+      "subtitle": "The group classes you enrolled in, and the places you are holding.",
+      "scope": "Show",
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "loadFailed": "We couldn't load your group classes. Please try again.",
+      "find": "Find a group class",
+      "emptyUpcoming": "You have no group classes coming up. Find one to enrol.",
+      "emptyPast": "You have no past group classes yet.",
+      "with": "With {tutor}",
+      "for": "for {name}",
+      "next": "Next class: {when}",
+      "progress": "{done} of {total} classes taught",
+      "join": "Join the class"
+    },
+    "enrolment": {
+      "pageTitle": "Group class",
+      "back": "My group classes",
+      "loadFailed": "We couldn't load this enrolment. Please try again.",
+      "booked": "Your place is booked. You will get a reminder before each class.",
+      "actions": "What you can do",
+      "hostOnly": "In the online room you see and hear only the tutor. Other learners are not shown, and there is no chat.",
+      "notRecorded": "Classes are not recorded.",
+      "viewClass": "See the class",
+      "report": "Report a problem",
+      "learner": "Takes part",
+      "tutor": "Tutor",
+      "weekly": "Weekly time",
+      "firstClass": "First class: {date}",
+      "classes": "Classes",
+      "progress": "{done} of {total} taught",
+      "sessionsCount": "{count, plural, one {# class} other {# classes}}",
+      "amount": "Paid for the whole time",
+      "sessions": "The classes",
+      "sessionNumber": "Class {number}",
+      "notPaid": "Not paid",
+      "join": "Join the class",
+      "watch": "Watch the class",
+      "opensAt": "Joining opens at {when}.",
+      "cancelledTitle": "Cancelled",
+      "cancelledGeneric": "Cancelled",
+      "refundedLate": "This payment arrived after the place was gone, so it is owed back in full.",
+      "kept": "{count, plural, one {# class stayed} other {# classes stayed}} paid because it was too close to its start to be refunded."
+    },
+    "cancel": {
+      "button": "Cancel my place",
+      "title": "Cancel your place?",
+      "bodyRefund": "The classes that start at least a day from now are refunded. You get back about {amount}, as of now; classes that are sooner stay paid. A reason from the list is required.",
+      "bodyNothing": "No class is far enough away to be refunded, so nothing would come back. The tutor still teaches the paid classes. Please choose a reason if you still want to cancel.",
+      "confirm": "Cancel my place",
+      "reason": "Why are you cancelling?",
+      "failed": "We couldn't cancel your place. Please try again."
+    },
+    "tutor": {
+      "title": "Group classes",
+      "hint": "Small classes that meet every week. Create a class, then add its weekly times. Families see a class once its words and picture are approved with your listing.",
+      "newClass": "New class",
+      "loadFailed": "We couldn't load your classes. Please try again.",
+      "empty": "You have no group classes yet. Create the first one to open a weekly time for families.",
+      "imageAlt": "Picture of the class {title}",
+      "minutes": "{minutes} min",
+      "learners": "{min} to {max} learners",
+      "perSession": "{amount} per class",
+      "inReview": "Waiting for review. Families can't find the class until its words and picture are approved.",
+      "noTimes": "No weekly time yet. Add one to open the class for enrolment.",
+      "times": "Weekly times",
+      "sessionsAndPlaces": "{sessions, plural, one {# class} other {# classes}} · {taken} of {max} places taken · {paid} paid",
+      "edit": "Edit",
+      "submit": "Send for review",
+      "submitFailed": "We couldn't send the class for review. Please try again.",
+      "addTime": "Add a weekly time",
+      "archive": "Archive",
+      "archiveDialog": {
+        "title": "Archive this class?",
+        "body": "No new weekly times can be added. Weekly times that are running go on.",
+        "confirm": "Archive",
+        "failed": "We couldn't archive the class. Please try again."
+      },
+      "form": {
+        "addTitle": "New group class",
+        "editTitle": "Edit the class",
+        "hint": "The title, the description and the picture are reviewed with your listing. Families see them once they are approved.",
+        "add": "Create the class",
+        "saveChanges": "Save changes",
+        "saveFailed": "We couldn't save the class. Please try again.",
+        "title": "Title",
+        "titleHint": "{min} to {max} characters.",
+        "description": "Description",
+        "descriptionHint": "What the learners do and what they need. Plain text, at most {max} characters.",
+        "subject": "Subject",
+        "chooseSubject": "Choose one of your subjects",
+        "media": "Classroom",
+        "mediaHint": "Video or audio only.",
+        "mediaOption": {
+          "VIDEO": "Video",
+          "AUDIO": "Audio only"
+        },
+        "audience": "Who is the class for?",
+        "audienceOption": {
+          "CHILDREN": "Children",
+          "ADULTS": "Adults"
+        },
+        "childGroups": "Children's age groups",
+        "audienceHint": "A class is for adults or for children, never both: learners in a class are not mixed.",
+        "price": "Price of one class per learner ({currency})",
+        "priceNoCurrency": "Price of one class per learner",
+        "priceHint": "Learners pay for every class of a weekly time when they enrol.",
+        "floor": "The lowest price allowed is {amount}.",
+        "minutes": "Length of a class",
+        "chooseMinutes": "Choose a length",
+        "minutesOption": "{minutes} minutes",
+        "minLearners": "Fewest learners",
+        "minLearnersHint": "A weekly time with fewer paid learners at its deadline is cancelled and refunded.",
+        "maxLearners": "Most learners",
+        "image": "Picture",
+        "imageNote": "Show nobody but yourself. Never a child or any identifiable learner. A picture that shows one is rejected in the review.",
+        "imageAlt": "Picture of the class",
+        "imageChoose": "Choose a picture",
+        "imageChange": "Change the picture",
+        "imageRemove": "Remove the picture",
+        "reviewWarning": "Changing the title, the description or the picture sends the class back to review, and families can't find it until it is approved again.",
+        "problem": {
+          "titleShort": "The title needs at least {min} characters.",
+          "titleLong": "The title can have at most {max} characters.",
+          "descriptionRequired": "Describe the class.",
+          "descriptionLong": "The description can have at most {max} characters.",
+          "subjectRequired": "Choose a subject.",
+          "ageGroupsRequired": "Choose who the class is for: adults, or at least one children's age group.",
+          "priceInvalid": "Enter a price greater than zero.",
+          "belowFloor": "This price is below the lowest allowed, {amount}.",
+          "minutesRequired": "Choose one of the lengths offered.",
+          "learnersInvalid": "Enter whole numbers from 1 to {max}.",
+          "learnersOrder": "The fewest learners can't be more than the most."
+        }
+      },
+      "sectionForm": {
+        "addTitle": "Add a weekly time",
+        "editTitle": "Edit the weekly time",
+        "hint": "A weekly time stays a draft until you publish it. Publishing takes these times from your calendar.",
+        "add": "Add the time",
+        "saveChanges": "Save changes",
+        "saveFailed": "We couldn't save the time. Please try again.",
+        "zone": "Times are in your time zone: {zone}.",
+        "firstDate": "Date of the first class",
+        "firstDateHint": "The class then meets on this weekday every week.",
+        "weekly": "The class meets every {day}.",
+        "startTime": "Start time",
+        "sessionCount": "Number of classes",
+        "sessionCountHint": "From 1 to {max}. Learners pay for all of them when they enrol.",
+        "deadline": "Last moment to enrol (optional)",
+        "deadlineDate": "Date",
+        "deadlineTime": "Time",
+        "deadlineHint": "Left empty: a day before the first class. It can't be after the first class. On an existing time, leaving it empty keeps it.",
+        "problem": {
+          "dateRequired": "Choose the date of the first class.",
+          "datePast": "The first class can't be in the past.",
+          "timeRequired": "Enter the start time.",
+          "countInvalid": "Enter a whole number from 1 to {max}.",
+          "deadlineIncomplete": "Enter both the date and the time of the deadline, or neither.",
+          "deadlineInvalid": "That deadline does not exist on your clock (a clock change).",
+          "deadlinePast": "The deadline has to be in the future.",
+          "deadlineAfterFirst": "The deadline can't be after the first class."
+        }
+      },
+      "deadline": {
+        "title": "Move the enrolment deadline",
+        "hint": "You can move the deadline once, to a later moment before the first class. Do it before the deadline passes.",
+        "zone": "Times are in the time's own zone: {zone}.",
+        "date": "New date",
+        "time": "New time",
+        "confirm": "Move the deadline",
+        "failed": "We couldn't move the deadline. Please try again.",
+        "problem": {
+          "invalid": "Enter a date and a time that exist.",
+          "notLater": "The new deadline has to be later than the current one and in the future.",
+          "afterFirst": "The deadline can't be after the first class."
+        }
+      },
+      "cancelSection": {
+        "title": "Cancel this weekly time?",
+        "body": "Every paid class that has not started is refunded to the families in full, and this cancellation is counted on your record. Please say why.",
+        "confirm": "Cancel the time",
+        "reason": "Why are you cancelling?",
+        "failed": "We couldn't cancel the time. Please try again."
+      },
+      "section": {
+        "pageTitle": "Weekly time",
+        "title": "Weekly time",
+        "back": "My group classes",
+        "loadFailed": "We couldn't load this time. Please try again.",
+        "weekly": "Weekly time",
+        "sessionsCount": "Number of classes",
+        "price": "Price per class and in all",
+        "places": "Places",
+        "placesLine": "{taken} of {max} places taken, {paid} paid. At least {min} paid learners are needed.",
+        "deadline": "Enrol until",
+        "deadlineMovable": "You can move this deadline once.",
+        "minNote": "If fewer than {min} learners have paid when the deadline passes, the time is cancelled and every payment is refunded.",
+        "publish": "Publish the time",
+        "publishFailed": "We couldn't publish the time. Please try again.",
+        "edit": "Edit the time",
+        "moveDeadline": "Move the deadline",
+        "cancel": "Cancel the time",
+        "cancelledTitle": "Cancelled",
+        "cancelledGeneric": "Cancelled",
+        "minNotReached": "Too few learners had paid when the deadline passed.",
+        "refundedNote": "Every paid class that had not started was refunded.",
+        "sessions": "Classes",
+        "sessionNumber": "Class {number}",
+        "attended": "{count, plural, one {# learner seat attended} other {# learner seats attended}}",
+        "start": "Start the class",
+        "opensAt": "You can start at {when}.",
+        "roster": "Learners",
+        "rosterEmpty": "Nobody has taken a place yet.",
+        "learner": "First name",
+        "band": "Age",
+        "grade": "Grade",
+        "place": "Place",
+        "didAttend": "Attended",
+        "didNotAttend": "Did not attend"
+      }
+    },
+    "ops": {
+      "title": "Group classes",
+      "subtitle": "Every weekly time of every group class, with its state, seats and money. Ids only: no names.",
+      "back": "Group classes",
+      "loadFailed": "We couldn't load this. Please try again.",
+      "empty": "No weekly times match.",
+      "filters": {
+        "status": "State",
+        "any": "Any"
+      },
+      "row": {
+        "ids": "Time {section} · tutor {tutor}",
+        "seats": "{taken} places taken ({paid} paid), at least {min}, at most {max}",
+        "tutorCancellations": "{count, plural, one {# time cancelled by the tutor} other {# times cancelled by the tutor}}"
+      },
+      "detail": {
+        "title": "Weekly time",
+        "section": "Time",
+        "tutor": "Tutor",
+        "state": "State",
+        "when": "First class",
+        "price": "Price per class × classes",
+        "seats": "Seats",
+        "deadline": "Enrolment deadline",
+        "tutorCancellations": "Times this tutor cancelled",
+        "cancelled": "Cancelled",
+        "cancelledGeneric": "Cancelled",
+        "minNotReached": "too few paid learners at the deadline",
+        "cancelSection": "Cancel the weekly time",
+        "cancelSectionTitle": "Cancel this weekly time?",
+        "cancelSectionBody": "Every paid class that has not started is refunded to the families in full. A reason from the list is required.",
+        "cancelEnrolmentTitle": "Cancel this enrolment?",
+        "cancelEnrolmentBody": "The classes that have not started are refunded to the family in full. A reason from the list is required.",
+        "cancelConfirm": "Cancel",
+        "cancelEnrolment": "Cancel the enrolment",
+        "reason": "Reason",
+        "actionFailed": "That did not work. Please try again.",
+        "sessions": "Classes",
+        "sessionNumber": "Class {number}",
+        "attended": "{count, plural, one {# seat attended} other {# seats attended}}",
+        "enrolments": "Enrolments",
+        "noEnrolments": "No enrolments.",
+        "sessionsPaid": "{count, plural, one {# class paid} other {# classes paid}}, {kept} kept by the tutor"
+      }
     }
   }
 }
