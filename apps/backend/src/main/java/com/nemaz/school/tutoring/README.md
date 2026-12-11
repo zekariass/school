@@ -269,6 +269,26 @@ Rules every change must keep:
     - **A tutor who loses standing or the checks for minors** (`TutorListingChanged` VERIFICATION_CHANGED, `GroupTutorEvents`) loses their live
       times (all of them, or those for children), refunded for the sessions not held, the families told once (`TUTOR_CHECKS_CHANGED` /
       `TUTOR_SUSPENDED`). Sections are locked in id order when several are cancelled at once.
+16. **API gaps closed (M47b, `docs/as-built/M47b.md`; additive, every earlier field stays):**
+    - **`TUTORING_GROUP_SESSION` reportable target** (`GroupSessionModeration`, the twin of `LessonModeration`): reportable by the tutor and by a
+      booking adult whose enrolment **pays for that session** (`Enrolment.pays(seq)`: confirmed, completed, or the kept sessions of a cancelled
+      one), never by a student or managed account, a family that only holds or has had the session refunded, another tutor or the platform's
+      people (the generic 404). Platform queue. **One open case per session** (the moderation module keys it by target), whoever reports; the
+      subject is the tutor when a family reports first and **none** when the tutor does (a session has several families and the case never
+      names one). No HIDE or REMOVE (400 `moderation.decision_not_applicable`). The case read is facts only (`GSS-` reference, status, number,
+      times and zone, length, format, the weekly time's state, the number of paid places, the tutor's id and name): never a family, a learner
+      (not even a first name), an age, a grade or a contact. Own no-text-leak marker test.
+    - **Receipt** `GET /tutoring/group-enrolments/{id}/receipt` (`GroupReceiptView`): booking adult only (404 `tutoring.group_enrolment_not_found` for
+      anybody else, the tutor included), 404 `tutoring.receipt_not_found` without a verified payment; number `GRC-XXXX-XXXX` derived from the payment id;
+      never withdrawn by a cancellation. **References** `GRP-XXXX-XXXX` (`GroupReferences`, derived from ids like the lessons') on the hold answer, the
+      family's enrolment, the tutor's roster entry, the platform's enrolment and the platform refund rows (`reference`: a lesson's `LSN-` or an enrolment's `GRP-`).
+    - **`canObserve`** on the family's session: the join window, a paid session of a running time, a learner who may still take part (`GroupBasis`) and a verified adult.
+    - **Section views carry `ageGroups`** (the copy made at publish, D64) on the public weekly time, the tutor's summary and single time, the family's enrolment and the platform's
+      time; the tutor's own class view carries `mayTeachMinors` (a boolean only).
+    - **Teaching limits** `GET /tutoring/teaching/group-capabilities` (enabled, country, currency, lengths, 1 to `tutoring.group_max_learners`, `tutoring.group_max_sessions`,
+      `floorApplies`, `mayTeachMinors`; answers while group classes are off) and **price floor** `GET /tutoring/teaching/price-floor?minutes&minLearners&mediaFormat`
+      (`tutors.GroupClassOffering.floor`, the one `PriceFloor` that creation checks; `floorMinor` absent while the platform takes no commission).
+    - **Platform**: `PlatformSectionView.firstSessionAt`, `GET /platform/tutoring/group-enrolments/{id}` (`manage` or `finance`, audited, rate limited, ids and states only).
 
 ## Wallet payouts and reports (M49)
 

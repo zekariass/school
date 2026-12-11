@@ -250,7 +250,7 @@ public class PlatformLessons {
 		boolean second = r.amount() > this.settings.refundSecondApprovalMinor(r.country());
 		return new PlatformRefundView(r.id(), r.bookingId(), r.enrolmentId(), r.sessionId(), r.paymentId(), r.payerId(), r.providerCode(), r.amount(),
 				r.currency(), r.reason(), r.status(), r.requestedBy(), r.requestedAt(), r.approvedBy(), r.approvedAt(), r.recordedBy(), r.recordedAt(),
-				r.reference(), second);
+				r.reference(), second, (r.enrolmentId() != null) ? GroupReferences.enrolment(r.enrolmentId()) : LessonReferences.booking(r.bookingId()));
 	}
 
 	@Transactional(readOnly = true)

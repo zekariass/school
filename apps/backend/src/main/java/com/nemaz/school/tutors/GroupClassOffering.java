@@ -45,6 +45,16 @@ public interface GroupClassOffering {
 	void checkFloor(String countryCode, String mediaFormat, int minutes, int payingLearners, long priceMinor);
 
 	/**
+	 * The least price per learner and session of a group session, as {@link #checkFloor} would ask it (M47b, the tutor's preview): the
+	 * floor in minor units of the tutor's currency, or empty while the platform takes no commission in the country (no floor). Same
+	 * refusals as {@link #checkFloor}: 422 {@code tutoring.fx_rate_missing}, 422 {@code tutoring.price_floor_unreachable}.
+	 *
+	 * @param mediaFormat {@code VIDEO} or {@code AUDIO}
+	 * @param payingLearners the class's least number of learners (at least 1)
+	 */
+	Optional<Long> floor(String countryCode, String mediaFormat, int minutes, int payingLearners);
+
+	/**
 	 * Words or a picture that families will read changed (a group class's title, description or image): the listing's content revision
 	 * goes up and a LISTED listing goes back to review, exactly like a change of the bio or a service's description. Locks the profile row.
 	 */

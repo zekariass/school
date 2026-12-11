@@ -3,7 +3,7 @@
 import { RealtimeKitProvider, useRealtimeKitClient } from "@cloudflare/realtimekit-react";
 import { RtkMeeting, createDefaultConfig } from "@cloudflare/realtimekit-react-ui";
 import { useEffect, useMemo, useRef } from "react";
-import { CLASSROOM_OVERRIDES, bindLeave, clearKitStorage, hostOnlyMeeting, removeGoogleFontLinks, restrictClassroomConfig, restrictGroupSeatConfig, type StorageLike } from "@/lib/lessons/classroom-config";
+import { CLASSROOM_OVERRIDES, bindLeave, clearKitStorage, hostOnlyMeeting, removeGoogleFontLinks, restrictClassroomConfig, restrictGroupSeatConfig, silenceOthers, type StorageLike, type SilenceableMeeting } from "@/lib/lessons/classroom-config";
 
 /** The browser's `localStorage` for removing the kit's keys only, or null when it is blocked. */
 function kitStorage(): StorageLike | null {
@@ -28,8 +28,9 @@ function kitStorage(): StorageLike | null {
  *
  * `hostOnly` is a **learner's or observer's seat in a group room** (D64: host-centred): the kit's config also loses every element
  * that shows who else is in the room (`restrictGroupSeatConfig`: counts, name tags, "joined" notices, captions) and the meeting it
- * is given lists only the host (`hostOnlyMeeting`), so the grid draws the host's tile and nobody else's. The provider's presets
- * are the first lock; this is the second.
+ * is given lists only the host (`hostOnlyMeeting`, the participant whose `customParticipantId` is the join answer's `hostRef`;
+ * nobody when there is none), so the grid draws the host's tile and nobody else's, and every other participant's audio, video and
+ * screen is switched off locally (`silenceOthers`). The provider's presets are the first lock; this is the second and third.
  */
 export default function RealtimeRoom({
   authToken,
@@ -39,6 +40,7 @@ export default function RealtimeRoom({
   label,
   connecting,
   hostOnly = false,
+  hostRef,
 }: {
   authToken: string;
   onLeft: () => void;
@@ -47,10 +49,11 @@ export default function RealtimeRoom({
   label: string;
   connecting: string;
   hostOnly?: boolean;
+  hostRef?: string | undefined;
 }) {
   const [meeting, initMeeting] = useRealtimeKitClient();
   const config = useMemo(() => (hostOnly ? restrictGroupSeatConfig(createDefaultConfig()) : restrictClassroomConfig(createDefaultConfig())), [hostOnly]);
-  const kitMeeting = useMemo(() => (meeting && hostOnly ? hostOnlyMeeting(meeting as never) : meeting), [meeting, hostOnly]);
+  const kitMeeting = useMemo(() => (meeting && hostOnly ? hostOnlyMeeting(meeting as never, hostRef) : meeting), [meeting, hostOnly, hostRef]);
   // The latest callbacks, so that a new function from the parent never re-runs the effects (which would leave the meeting).
   const failed = useRef(onFailed);
   const leftRef = useRef(onLeft);
@@ -72,6 +75,12 @@ export default function RealtimeRoom({
     // The token is read once, when the seat is opened.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // A learner's or observer's seat in a group room also switches off, locally, the audio, video and screen of everybody but the host.
+  useEffect(() => {
+    if (!meeting || !hostOnly) return;
+    return silenceOthers(meeting as unknown as SilenceableMeeting, hostRef);
+  }, [meeting, hostOnly, hostRef]);
 
   // One seat, one way out: the Leave button, the component going away and the page being hidden or closed all leave the meeting.
   useEffect(() => {

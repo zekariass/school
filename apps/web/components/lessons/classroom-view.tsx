@@ -138,7 +138,7 @@ export function Stage({ ticket, bookingId, host, group = false, onLeave, onFaile
       {isSimulatedProvider(ticket.provider) || !ticket.token ? (
         <SimulatedRoom role={ticket.role} expiresAt={ticket.expiresAt} />
       ) : (
-        <RealtimeRoom authToken={ticket.token} onLeft={finish} onFailed={onFailed ?? onLeave} registerLeave={register} label={t("roomLabel")} connecting={t("connecting")} hostOnly={group && ticket.role !== "HOST"} />
+        <RealtimeRoom authToken={ticket.token} onLeft={finish} onFailed={onFailed ?? onLeave} registerLeave={register} label={t("roomLabel")} connecting={t("connecting")} hostOnly={group && ticket.role !== "HOST"} hostRef={ticket.hostRef} />
       )}
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" className="min-h-11" onClick={finish} data-testid="classroom-leave">
