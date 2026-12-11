@@ -112,7 +112,7 @@ function ProfileArea({ userId, initialTab }: { userId: string; initialTab: strin
           <ServicesTab profile={data} />
         </TabsContent>
         <TabsContent value="groups">
-          <TutorGroupsTab profile={data} />
+          <TutorGroupsTab profile={data} userId={userId} />
         </TabsContent>
         <TabsContent value="lessons">
           <TutorLessonsTab />

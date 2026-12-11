@@ -390,12 +390,12 @@ public class BookingService {
 			name = displayName(learnerNow.firstName(), "tutoring.classroom.learner_name", user.userId());
 		}
 		JoinTicket ticket = this.classroom.join(LessonLifecycle.OWNER_TYPE, b.id(),
-				new com.nemaz.school.classroom.JoinRequest(role, user.userId(), name, MediaFormat.valueOf(b.mediaFormat()), b.startsAt(), b.endsAt()));
+				new com.nemaz.school.classroom.JoinRequest(role, user.userId(), name, MediaFormat.valueOf(b.mediaFormat()), b.startsAt(), b.endsAt(), b.tutorId()));
 		// the first join starts the lesson
 		this.tx.executeWithoutResult((status) -> this.store.find(b.id(), true)
 			.filter((current) -> current.status() == BookingStatus.CONFIRMED)
 			.ifPresent((current) -> this.store.move(current, BookingStatus.IN_PROGRESS, this.clock.instant(), "started_at = :at", "at", this.clock.instant())));
-		return new JoinTicketView(ticket.token(), ticket.expiresAt(), ticket.roomRef(), ticket.provider(), role.name(), b.mediaFormat());
+		return new JoinTicketView(ticket.token(), ticket.expiresAt(), ticket.roomRef(), ticket.provider(), role.name(), b.mediaFormat(), ticket.hostRef());
 	}
 
 	/** A name the provider may show: the given one (at most 40 characters), else the localized label of the key. */

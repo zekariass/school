@@ -40,6 +40,7 @@ import com.nemaz.school.tutoring.application.GroupModels.EnrolmentHeldView;
 import com.nemaz.school.tutoring.application.GroupModels.EnrolmentStatus;
 import com.nemaz.school.tutoring.application.GroupModels.FamilyEnrolmentView;
 import com.nemaz.school.tutoring.application.GroupModels.FamilySessionView;
+import com.nemaz.school.tutoring.application.GroupModels.GroupReceiptView;
 import com.nemaz.school.tutoring.application.GroupModels.SectionStatus;
 import com.nemaz.school.tutoring.application.GroupModels.SessionStatus;
 import com.nemaz.school.tutoring.application.GroupStore.Enrolment;
@@ -121,15 +122,18 @@ public class GroupEnrolmentService {
 
 	private final GroupParticipation participation;
 
+	private final GroupBasis basis;
+
 	GroupEnrolmentService(JdbcClient jdbc, GroupStore store, GroupLifecycle lifecycle, GroupAudience audience, LessonSettings settings,
 			LearnerService learners, FamilyNotice familyNotice, TutorListingStatus listings, TutorSafeguardingChecks safeguarding, TutorContacts tutors,
 			Classroom classroom, UserDirectory users, MessageSource messages, RateLimiter limiter, AuditLog audit, Clock clock,
-			GroupParticipation participation) {
+			GroupParticipation participation, GroupBasis basis) {
 		this.jdbc = jdbc;
 		this.store = store;
 		this.lifecycle = lifecycle;
 		this.audience = audience;
 		this.participation = participation;
+		this.basis = basis;
 		this.settings = settings;
 		this.learners = learners;
 		this.familyNotice = familyNotice;
@@ -233,7 +237,7 @@ public class GroupEnrolmentService {
 			.metadata("tutor", s.tutorId().toString())
 			.metadata("learnerKind", learner.kind().name()));
 		return new EnrolmentHeldView(id, EnrolmentStatus.HELD, learner.id(), s.id(), s.classId(), s.priceMinor(), s.sessionCount(), amount, s.currencyCode(),
-				holdEnds, GroupPayments.PAYABLE_TYPE, id);
+				holdEnds, GroupPayments.PAYABLE_TYPE, id, GroupReferences.enrolment(id));
 	}
 
 	// --- cancelling ----------------------------------------------------------------------------------
@@ -320,11 +324,21 @@ public class GroupEnrolmentService {
 		TutorRef tutor = new TutorRef(e.tutorId(), this.tutors.displayName(e.tutorId()));
 		boolean joinableSection = s.status() == SectionStatus.MIN_REACHED || s.status() == SectionStatus.FULL || s.status() == SectionStatus.RUNNING;
 		List<FamilySessionView> sessionViews = new ArrayList<>();
+		// the observer seat is the same window as the learner's and what the join checks first (the learner may still take part, the adult is
+		// verified); asked only inside the window so that lists stay cheap, and once per enrolment
+		Boolean mayObserve = null;
 		for (Session x : sessions) {
 			Instant joinOpens = x.startsAt().minus(Duration.ofMinutes(this.settings.joinOpensMinutes()));
 			boolean paid = e.pays(x.seq());
 			boolean joinable = paid && joinableSection && x.status() == SessionStatus.SCHEDULED && !now.isBefore(joinOpens) && now.isBefore(x.endsAt());
-			sessionViews.add(new FamilySessionView(x.id(), x.seq(), x.startsAt(), x.endsAt(), x.status(), paid, joinable, joinOpens));
+			boolean canObserve = false;
+			if (joinable) {
+				if (mayObserve == null) {
+					mayObserve = this.basis.learnerMayTakePart(e, s) && this.audience.verifiedAdult(e.bookedBy());
+				}
+				canObserve = mayObserve;
+			}
+			sessionViews.add(new FamilySessionView(x.id(), x.seq(), x.startsAt(), x.endsAt(), x.status(), paid, joinable, joinOpens, canObserve));
 		}
 		long refundNow = 0;
 		boolean canCancel = false;
@@ -340,7 +354,43 @@ public class GroupEnrolmentService {
 		return new FamilyEnrolmentView(e.id(), e.status(), learner, tutor, c.id(), title, s.id(), s.status(), s.dayOfWeek(), s.startTime(), s.timeZone(),
 				s.mediaFormat(), e.sessionsPaid(), e.amountMinor(), e.currencyCode(), (e.status() == EnrolmentStatus.HELD) ? e.holdExpiresAt() : null,
 				GroupPayments.PAYABLE_TYPE, e.id(), e.paymentId(), cancellation(e), e.keptSessions(), refunds(e.id()), sessionViews,
-				new EnrolmentCapabilities(canPay, canCancel, refundNow));
+				new EnrolmentCapabilities(canPay, canCancel, refundNow), GroupReferences.enrolment(e.id()), s.ageGroups());
+	}
+
+	/**
+	 * The receipt of an enrolment the caller paid (M47b, the lessons' receipt for a group enrolment): the booking adult only (the tutor,
+	 * anybody else and an enrolment that does not exist are the same 404 {@code tutoring.group_enrolment_not_found}) and only for an
+	 * enrolment with a verified successful payment of its own (404 {@code tutoring.receipt_not_found} otherwise: a hold, a hold that ran
+	 * out). Number and reference are derived from ids ({@link GroupReferences}); a receipt stays readable after a cancellation or refund and
+	 * says so through the status, the kept sessions and the refunds. Nothing is stored for it; no child's name.
+	 */
+	@Transactional(readOnly = true)
+	public GroupReceiptView receipt(CurrentUser user, UUID enrolmentId) {
+		this.audience.requireNotChild(user);
+		this.audience.limitReads(user);
+		Enrolment e = booked(user, enrolmentId);
+		record Paid(long amountMinor, String currencyCode, Instant paidAt, String providerCode, String providerReference) {
+		}
+		Paid paid = (e.paymentId() == null) ? null
+				: this.jdbc.sql("""
+						select amount_minor, currency_code, completed_at, provider_code, provider_reference from payments
+						 where id = :p and payer_id = :u and status in ('SUCCEEDED', 'REVERSED') and completed_at is not null""")
+					.param("p", e.paymentId())
+					.param("u", user.userId())
+					.query((rs, i) -> new Paid(rs.getLong("amount_minor"), rs.getString("currency_code").trim(), Rows.instant(rs, "completed_at"),
+							rs.getString("provider_code"), rs.getString("provider_reference")))
+					.optional()
+					.orElse(null);
+		if (paid == null) {
+			throw ApiException.notFound("tutoring.receipt_not_found");
+		}
+		Section s = this.store.findSection(e.sectionId(), false).orElseThrow();
+		GroupClass c = this.store.findClass(s.classId(), false).orElseThrow();
+		Instant first = this.store.sessions(s.id()).stream().findFirst().map(Session::startsAt).orElse(null);
+		return new GroupReceiptView(e.id(), GroupReferences.enrolment(e.id()), GroupReferences.receipt(e.paymentId()),
+				new TutorRef(e.tutorId(), this.tutors.displayName(e.tutorId())), c.id(), (c.erasedAt() == null) ? c.title() : null, s.id(), s.dayOfWeek(),
+				s.startTime(), s.timeZone(), first, s.mediaFormat(), e.sessionsPaid(), paid.amountMinor(), paid.currencyCode(), paid.paidAt(),
+				paid.providerCode(), paid.providerReference(), e.status(), e.keptSessions(), refunds(e.id()));
 	}
 
 	static BookingModels.CancellationView cancellation(Enrolment e) {
@@ -389,8 +439,8 @@ public class GroupEnrolmentService {
 					: displayName(String.join(", ", p.learnerNames()), "tutoring.classroom.learner_name", user.userId());
 		}
 		JoinTicket ticket = this.classroom.join(GroupLifecycle.OWNER_TYPE, sessionId, new JoinRequest(role, user.userId(), name,
-				MediaFormat.valueOf(p.section().mediaFormat()), p.session().startsAt(), p.session().endsAt()));
-		return new JoinTicketView(ticket.token(), ticket.expiresAt(), ticket.roomRef(), ticket.provider(), role.name(), p.section().mediaFormat());
+				MediaFormat.valueOf(p.section().mediaFormat()), p.session().startsAt(), p.session().endsAt(), p.section().tutorId()));
+		return new JoinTicketView(ticket.token(), ticket.expiresAt(), ticket.roomRef(), ticket.provider(), role.name(), p.section().mediaFormat(), ticket.hostRef());
 	}
 
 	/** A name the provider may show: the given one (at most 40 characters), else the localized label of the key. */

@@ -10290,6 +10290,44 @@
         "tags" : [ "tutoring" ]
       }
     },
+    "/api/v1/platform/tutoring/group-enrolments/{enrolmentId}" : {
+      "get" : {
+        "operationId" : "getPlatformTutoringGroupEnrolment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "enrolmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringPlatformGroupEnrolment"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One enrolment by id with its money, states, refunds and reference (ids and codes only, no names); audited, rate limited. 404 tutoring.group_enrolment_not_found",
+        "tags" : [ "tutoring" ]
+      }
+    },
     "/api/v1/platform/tutoring/group-enrolments/{enrolmentId}/cancel" : {
       "post" : {
         "operationId" : "cancelPlatformTutoringGroupEnrolment",
@@ -51332,6 +51370,44 @@
         "tags" : [ "tutoring" ]
       }
     },
+    "/api/v1/tutoring/group-enrolments/{enrolmentId}/receipt" : {
+      "get" : {
+        "operationId" : "getTutoringGroupEnrolmentReceipt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "enrolmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringGroupReceipt"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The receipt of an enrolment the caller paid: the class, the weekly time, the amount, when it was paid and the provider's code and reference. Only the booking adult reads it; 404 tutoring.group_enrolment_not_found for anybody else's enrolment and tutoring.receipt_not_found while nothing was paid (a hold, a hold that ran out)",
+        "tags" : [ "tutoring" ]
+      }
+    },
     "/api/v1/tutoring/group-sessions/{sessionId}/join" : {
       "post" : {
         "operationId" : "joinTutoringGroupSession",
@@ -52150,6 +52226,35 @@
         "tags" : [ "tutoring" ]
       }
     },
+    "/api/v1/tutoring/teaching/group-capabilities" : {
+      "get" : {
+        "operationId" : "getMyTutoringGroupTeachingCapabilities",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringGroupTeachingCapabilities"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "What the caller may set for a group class now: whether group classes are on in their country, the session lengths, the fewest and most learners, the most sessions of a weekly time, whether a price floor is asked and whether they pass the checks for minors (a yes or no). Answers even while group classes are off (enabled=false). 404 tutor.profile_not_found without a tutor profile",
+        "tags" : [ "tutoring" ]
+      }
+    },
     "/api/v1/tutoring/teaching/group-classes" : {
       "get" : {
         "operationId" : "listMyTutoringGroupClasses",
@@ -52594,6 +52699,63 @@
           }
         },
         "summary" : "Publish a DRAFT weekly time: the class's price, length and seats are copied, the sessions written and the tutor's time taken for each. 409 tutoring.group_class_not_published, tutoring.slot_taken (a session overlaps the tutor's lessons or another weekly time)",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/tutoring/teaching/price-floor" : {
+      "get" : {
+        "operationId" : "getMyTutoringGroupPriceFloor",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "minutes",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "minLearners",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "mediaFormat",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "VIDEO",
+            "description" : "VIDEO or AUDIO (online)",
+            "enum" : [ "VIDEO", "AUDIO" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringGroupPriceFloor"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The least price per learner and session for a group class of the given length, media format and fewest learners (the floor a class's creation is checked against; floorMinor is null while the platform takes no commission). 400 tutoring.duration_invalid, tutoring.group_seats_invalid; 422 tutoring.fx_rate_missing; 404 tutor.profile_not_found without a tutor profile",
         "tags" : [ "tutoring" ]
       }
     },
@@ -72540,7 +72702,7 @@
           },
           "targetType" : {
             "type" : "string",
-            "enum" : [ "POST", "POST_COMMENT", "STORY", "MESSAGE", "USER", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "TUTOR_PROFILE", "LIBRARY_RESOURCE", "MEDIA", "TUTORING_LESSON" ],
+            "enum" : [ "POST", "POST_COMMENT", "STORY", "MESSAGE", "USER", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "TUTOR_PROFILE", "LIBRARY_RESOURCE", "MEDIA", "TUTORING_LESSON", "TUTORING_GROUP_SESSION" ],
             "minLength" : 1
           }
         },
@@ -87294,7 +87456,7 @@
       },
       "TutoringGroupClassMine" : {
         "type" : "object",
-        "description" : "A group class as its tutor sees it, with its weekly times (summaries). The words are the tutor's own (approved or waiting for review)",
+        "description" : "A group class as its tutor sees it, with its weekly times (summaries). The words are the tutor's own (approved or waiting for review). mayTeachMinors is whether the tutor now passes the checks for minors (a class or time for children needs it): a yes or no, nothing about documents",
         "properties" : {
           "ageGroups" : {
             "type" : "array",
@@ -87328,6 +87490,9 @@
           "maxLearners" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "mayTeachMinors" : {
+            "type" : "boolean"
           },
           "mediaFormat" : {
             "type" : "string",
@@ -87460,8 +87625,16 @@
       },
       "TutoringGroupEnrolment" : {
         "type" : "object",
-        "description" : "An enrolment as the booking adult sees it: the learner (first name), the tutor, the class's title, the weekly time and its sessions, the money paid (amountMinor for sessionsPaid sessions), the refunds and what may be done now. payableType/payableId are what POST /payments takes while it is HELD",
+        "description" : "An enrolment as the booking adult sees it: the learner (first name), the tutor, the class's title, the weekly time and its sessions, the money paid (amountMinor for sessionsPaid sessions), the refunds and what may be done now. payableType/payableId are what POST /payments takes while it is HELD. reference is the short readable code of the enrolment (GRP-XXXX-XXXX) to quote to support; ageGroups are the groups the weekly time admits",
         "properties" : {
+          "ageGroups" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "description" : "Who a group class is for (the directory's age groups)",
+              "enum" : [ "PRIMARY", "LOWER_SECONDARY", "UPPER_SECONDARY", "ADULT" ]
+            }
+          },
           "amountMinor" : {
             "type" : "integer",
             "format" : "int64"
@@ -87514,6 +87687,9 @@
           "paymentId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "reference" : {
+            "type" : "string"
           },
           "refunds" : {
             "type" : "array",
@@ -87626,6 +87802,9 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "reference" : {
+            "type" : "string"
+          },
           "sectionId" : {
             "type" : "string",
             "format" : "uuid"
@@ -87641,9 +87820,122 @@
           }
         }
       },
+      "TutoringGroupPriceFloor" : {
+        "type" : "object",
+        "description" : "The least price per learner and session for a group class of the given length, format and fewest learners, in minor units of the tutor's currency (the same floor a class's creation is checked against). floorMinor is null while the platform takes no commission in the country (applies=false: nothing is asked)",
+        "properties" : {
+          "applies" : {
+            "type" : "boolean"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "floorMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "mediaFormat" : {
+            "type" : "string",
+            "description" : "VIDEO or AUDIO (online)",
+            "enum" : [ "VIDEO", "AUDIO" ]
+          },
+          "minLearners" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "TutoringGroupReceipt" : {
+        "type" : "object",
+        "description" : "The receipt of a paid group enrolment for the booking adult who paid it: the enrolment (reference), the class's title and the tutor's public name, the weekly time (day, start and zone), the sessions paid for and the first session, the amount and currency, when it was paid and the payment provider's code and reference. number is a readable receipt number derived from the payment (GRC-XXXX-XXXX); enrolmentStatus, keptSessions and refunds say whether it was cancelled or refunded since (a receipt is never withdrawn). No child's name, no other family, no tutor contact, no card or account detail",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "classTitle" : {
+            "type" : "string"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "dayOfWeek" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "enrolmentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "enrolmentReference" : {
+            "type" : "string"
+          },
+          "enrolmentStatus" : {
+            "type" : "string",
+            "description" : "HELD (a place held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), COMPLETED (every session settled), CANCELLED (ended early: the sessions not kept were refunded, see keptSessions and refunds), REFUNDED (a payment that arrived after the place was gone: owed back in full)",
+            "enum" : [ "HELD", "EXPIRED", "CONFIRMED", "COMPLETED", "CANCELLED", "REFUNDED" ]
+          },
+          "firstSessionAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "keptSessions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mediaFormat" : {
+            "type" : "string"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "paidAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "providerCode" : {
+            "type" : "string"
+          },
+          "providerReference" : {
+            "type" : "string"
+          },
+          "refunds" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutoringRefundView"
+            }
+          },
+          "sectionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sessionsPaid" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "startTime" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "tutor" : {
+            "$ref" : "#/components/schemas/TutoringTutorRef"
+          }
+        }
+      },
       "TutoringGroupRosterEntry" : {
         "type" : "object",
-        "description" : "One learner of a weekly time as the tutor sees them: first name, age band and grade only, the enrolment's status (never a family's payment details) and the sessions (numbers) the learner's seat attended",
+        "description" : "One learner of a weekly time as the tutor sees them: first name, age band and grade only, the enrolment's status (never a family's payment details), the sessions (numbers) the learner's seat attended and the enrolment's reference (GRP-XXXX-XXXX) to quote to support",
         "properties" : {
           "ageBand" : {
             "type" : "string",
@@ -87673,6 +87965,9 @@
           "keptSessions" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "reference" : {
+            "type" : "string"
           },
           "status" : {
             "type" : "string",
@@ -87719,8 +88014,16 @@
       },
       "TutoringGroupSectionMine" : {
         "type" : "object",
-        "description" : "A weekly time as its tutor sees it: the rhythm, the money per session and in total, places, the deadline (and whether it can still be moved), the sessions and the roster",
+        "description" : "A weekly time as its tutor sees it: the rhythm, the money per session and in total, places, the deadline (and whether it can still be moved), the sessions and the roster. ageGroups are the groups copied from the class when the time was published (null for a draft)",
         "properties" : {
+          "ageGroups" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "description" : "Who a group class is for (the directory's age groups)",
+              "enum" : [ "PRIMARY", "LOWER_SECONDARY", "UPPER_SECONDARY", "ADULT" ]
+            }
+          },
           "canCancel" : {
             "type" : "boolean"
           },
@@ -87809,8 +88112,16 @@
       },
       "TutoringGroupSectionSummary" : {
         "type" : "object",
-        "description" : "A weekly time of a class: status, rhythm, first session, places taken (held and paid) and paid",
+        "description" : "A weekly time of a class: status, rhythm, first session, places taken (held and paid) and paid; ageGroups are the groups copied from the class when the time was published (null for a draft)",
         "properties" : {
+          "ageGroups" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "description" : "Who a group class is for (the directory's age groups)",
+              "enum" : [ "PRIMARY", "LOWER_SECONDARY", "UPPER_SECONDARY", "ADULT" ]
+            }
+          },
           "confirmed" : {
             "type" : "integer",
             "format" : "int32"
@@ -87890,9 +88201,12 @@
       },
       "TutoringGroupSession" : {
         "type" : "object",
-        "description" : "A session of the family's weekly time: times, status, whether this enrolment paid for it (false for sessions refunded after a cancellation) and whether it may be joined now",
+        "description" : "A session of the family's weekly time: times, status, whether this enrolment paid for it (false for sessions refunded after a cancellation), whether it may be joined now and whether the adult may sit in as an observer now (canObserve: the same window, a learner who may still take part and a verified adult)",
         "properties" : {
           "canJoin" : {
+            "type" : "boolean"
+          },
+          "canObserve" : {
             "type" : "boolean"
           },
           "endsAt" : {
@@ -87963,6 +88277,46 @@
           }
         }
       },
+      "TutoringGroupTeachingCapabilities" : {
+        "type" : "object",
+        "description" : "What a tutor may set for a group class now: whether group classes are on in the tutor's country, the country and currency, the session lengths (tutoring.durations), the fewest and most learners (1 to tutoring.group_max_learners), the most sessions of a weekly time (tutoring.group_max_sessions), whether the platform asks a price floor at all (it asks none while it takes no commission; a missing exchange rate or a floor that cannot be computed counts as \"a floor applies\": floorApplies is true and the price-floor read or the creation answers 422 tutoring.fx_rate_missing or tutoring.price_floor_unreachable) and mayTeachMinors (whether the tutor now passes the checks for minors; a yes or no, nothing about documents)",
+        "properties" : {
+          "countryCode" : {
+            "type" : "string"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "durations" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "floorApplies" : {
+            "type" : "boolean"
+          },
+          "maxLearners" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxSessions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mayTeachMinors" : {
+            "type" : "boolean"
+          },
+          "minLearners" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "TutoringGroupTutor" : {
         "type" : "object",
         "description" : "The tutor of a group class as the directory shows them: id, public name, photo (a media id) and the VERIFIED badge",
@@ -87988,8 +88342,16 @@
       },
       "TutoringGroupWeeklyTime" : {
         "type" : "object",
-        "description" : "A weekly time that takes enrolments: day (ISO) and start time in timeZone, the first session, sessions, places left (max minus held and paid), the price of a session and of the whole time, and the deadline to enrol",
+        "description" : "A weekly time that takes enrolments: day (ISO) and start time in timeZone, the first session, sessions, places left (max minus held and paid), the price of a session and of the whole time, the deadline to enrol and the age groups the time admits (copied from the class when the time was published: either [ADULT] or children's groups, D64), so a client can say who may enrol",
         "properties" : {
+          "ageGroups" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "description" : "Who a group class is for (the directory's age groups)",
+              "enum" : [ "PRIMARY", "LOWER_SECONDARY", "UPPER_SECONDARY", "ADULT" ]
+            }
+          },
           "currencyCode" : {
             "type" : "string"
           },
@@ -88464,11 +88826,14 @@
       },
       "TutoringJoinTicket" : {
         "type" : "object",
-        "description" : "A seat in the lesson's online classroom: the provider's token (a credential: use it once, never store it), when it expires, an \\\nopaque room reference, the provider (which client kit to open) and the seat's role. Answered with Cache-Control: no-store. mediaFormat (VIDEO or AUDIO) is the lesson's format, so the client opens the right room",
+        "description" : "A seat in the lesson's online classroom: the provider's token (a credential: use it once, never store it), when it expires, an \\\nopaque room reference, the provider (which client kit to open) and the seat's role. Answered with Cache-Control: no-store. mediaFormat (VIDEO or AUDIO) is the lesson's format, so the client opens the right room. hostRef is the tutor's seat reference, the opaque id the provider shows for the tutor (never a user id, not a credential): in a group class a learner's or observer's client shows and hears only the participant with this id",
         "properties" : {
           "expiresAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "hostRef" : {
+            "type" : "string"
           },
           "mediaFormat" : {
             "type" : "string"
@@ -88925,7 +89290,7 @@
       },
       "TutoringPlatformGroupEnrolment" : {
         "type" : "object",
-        "description" : "An enrolment for platform operations and finance: ids, money and states (no names)",
+        "description" : "An enrolment for platform operations and finance: ids, money and states (no names); reference is the short readable code of the enrolment (GRP-XXXX-XXXX) a family quotes",
         "properties" : {
           "amountMinor" : {
             "type" : "integer",
@@ -88965,11 +89330,18 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "reference" : {
+            "type" : "string"
+          },
           "refunds" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/TutoringRefundView"
             }
+          },
+          "sectionId" : {
+            "type" : "string",
+            "format" : "uuid"
           },
           "sessionsPaid" : {
             "type" : "integer",
@@ -88984,8 +89356,16 @@
       },
       "TutoringPlatformGroupSection" : {
         "type" : "object",
-        "description" : "A weekly time of a group class for platform operations: ids, the rhythm, money per session, seats, states and (in the single read) the sessions and enrolments; tutorCancellations counts the weekly times the tutor cancelled",
+        "description" : "A weekly time of a group class for platform operations: ids, the rhythm, money per session, seats, states and (in the single read) the sessions and enrolments; tutorCancellations counts the weekly times the tutor cancelled; firstSessionAt is the first session's start (null for a draft) and ageGroups the groups copied from the class when the time was published",
         "properties" : {
+          "ageGroups" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "description" : "Who a group class is for (the directory's age groups)",
+              "enum" : [ "PRIMARY", "LOWER_SECONDARY", "UPPER_SECONDARY", "ADULT" ]
+            }
+          },
           "cancellation" : {
             "$ref" : "#/components/schemas/TutoringCancellationView"
           },
@@ -89020,6 +89400,10 @@
             "items" : {
               "$ref" : "#/components/schemas/TutoringPlatformGroupEnrolment"
             }
+          },
+          "firstSessionAt" : {
+            "type" : "string",
+            "format" : "date-time"
           },
           "firstSessionOn" : {
             "type" : "string",
@@ -89125,7 +89509,7 @@
       },
       "TutoringPlatformRefund" : {
         "type" : "object",
-        "description" : "A refund for platform finance: the booking (an individual lesson) or the group enrolment (and, for a session's share, the group \\\nsession) it belongs to, the payment it returns, the amount, the state and its people (ids)",
+        "description" : "A refund for platform finance: the booking (an individual lesson) or the group enrolment (and, for a session's share, the group \\\nsession) it belongs to, the payment it returns, the amount, the state and its people (ids). reference is the short readable code of the lesson (LSN-XXXX-XXXX) or the group enrolment (GRP-XXXX-XXXX) the refund belongs to",
         "properties" : {
           "amountMinor" : {
             "type" : "integer",
@@ -89179,6 +89563,9 @@
           "recordedBy" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "reference" : {
+            "type" : "string"
           },
           "requestedAt" : {
             "type" : "string",

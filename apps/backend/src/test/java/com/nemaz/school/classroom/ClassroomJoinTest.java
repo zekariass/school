@@ -412,6 +412,18 @@ class ClassroomJoinTest extends ClassroomTestSupport {
 	}
 
 	@Test
+	void theGroupPresetNamesMustSayWhatTheyAreSoASwapCannotBeSet() {
+		// a group learner preset named for the host or an observer, a group observer preset named for a learner, and a host preset named for
+		// a learner or an observer are refused (the clients cannot yet tell them apart by anything but the name)
+		for (String[] swapped : new String[][] { { "classroom.presets.group_learner_video", "tutor_host_v" },
+				{ "classroom.presets.group_learner_audio", "Group-Observer" }, { "classroom.presets.group_observer", "group_learner_v" },
+				{ "classroom.presets.host_video", "group_learner_v" }, { "classroom.presets.host_audio", "the_OBSERVER" } }) {
+			assertThatThrownBy(() -> platformSetting(swapped[0], swapped[1])).as(swapped[0] + "=" + swapped[1]).isInstanceOf(ApiException.class)
+				.hasMessageContaining("classroom.preset_name_invalid");
+		}
+	}
+
+	@Test
 	void theDataSubjectHookExportsSeatsWithoutNamesAndErasureUnlinksThem() throws Exception {
 		Persona parent = person("subject-parent");
 		UUID lesson = this.owner.lesson(parent.userId(), SeatRole.LEARNER);

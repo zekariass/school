@@ -159,19 +159,13 @@ export function restrictGroupSeatConfig<T extends UiConfigLike>(base: T): T {
   return copy as T;
 }
 
-/** Preset names that belong to a learner's or an observer's seat (the Runbook's names: "Group learner, video", "Group observer"). */
-export const NON_HOST_PRESET = /learner|observer|viewer|student/i;
-
 /**
- * Whether a participant is the room's host, as far as the client can tell: its preset is not the seat's own and does not read as a
- * learner's or an observer's. The provider's presets decide who is hidden (the first lock, verified at the staging gate, Runbook
- * 19.4); this keeps anything else out of the grid.
+ * Whether a participant is the room's host: its `customParticipantId` (the seat reference the API sent to the provider when it minted
+ * the seat's token) is the `hostRef` of the join answer. **Nothing else counts**: not a preset name, not a display name. Without a
+ * `hostRef` nobody is the host, so the seat sees nobody (it fails closed; the earlier guess from preset names failed open).
  */
-export function isHostParticipant(participant: { presetName?: string | undefined }, selfPreset: string | undefined): boolean {
-  const name = participant.presetName;
-  if (!name) return false;
-  if (selfPreset !== undefined && name === selfPreset) return false;
-  return !NON_HOST_PRESET.test(name);
+export function isHostParticipant(participant: { customParticipantId?: string | undefined }, hostRef: string | undefined): boolean {
+  return !!hostRef && !!participant.customParticipantId && participant.customParticipantId === hostRef;
 }
 
 interface MapLike<T> {
@@ -180,11 +174,12 @@ interface MapLike<T> {
 }
 
 /**
- * A view of one of the SDK's participant maps (`active`, `pinned`, `joined`, `waitlisted`) that holds only the host: reads
+ * A view of one of the SDK's participant maps (`active`, `pinned`, `joined`, `waitlisted`) that holds only the participant whose
+ * `customParticipantId` is `hostRef` (nobody when there is none): reads
  * (`toArray`, `values`, `size`, `get`, `has`, iteration) are filtered, everything else (listeners) is the SDK's own.
  */
-function hostOnlyMap<T extends { presetName?: string | undefined }>(map: MapLike<T>, selfPreset: () => string | undefined): MapLike<T> {
-  const keep = (participant: T) => isHostParticipant(participant, selfPreset());
+function hostOnlyMap<T extends { customParticipantId?: string | undefined }>(map: MapLike<T>, hostRef: string | undefined): MapLike<T> {
+  const keep = (participant: T) => isHostParticipant(participant, hostRef);
   const kept = () => map.toArray().filter(keep);
   return new Proxy(map, {
     get(target, prop) {
@@ -219,7 +214,7 @@ function hostOnlyMap<T extends { presetName?: string | undefined }>(map: MapLike
 }
 
 export interface MeetingLike {
-  self: { presetName?: string | undefined };
+  self: unknown;
   participants: Record<string, unknown>;
 }
 
@@ -227,18 +222,18 @@ const PARTICIPANT_MAPS = ["active", "pinned", "joined", "waitlisted"] as const;
 
 /**
  * The meeting a learner or an observer of a group room gives to the kit: the same meeting, but its participant lists hold only
- * the host, so the grid draws the host's tile and nobody else's, and nothing in the kit can show another participant. Anything
- * that is not a participant list is the SDK's own. A meeting without the lists is returned as it is.
+ * the host (the participant whose `customParticipantId` is `hostRef`; nobody without one), so the grid draws the host's tile and
+ * nobody else's, and nothing in the kit can show another participant. Anything that is not a participant list is the SDK's own. A
+ * meeting without the lists is returned as it is.
  */
-export function hostOnlyMeeting<M extends MeetingLike>(meeting: M): M {
+export function hostOnlyMeeting<M extends MeetingLike>(meeting: M, hostRef: string | undefined): M {
   const participants = meeting.participants;
   if (!participants) return meeting;
-  const selfPreset = () => meeting.self?.presetName;
   const view = new Proxy(participants, {
     get(target, prop) {
       const value = Reflect.get(target, prop, target);
       if (typeof prop === "string" && (PARTICIPANT_MAPS as readonly string[]).includes(prop) && value && typeof (value as MapLike<never>).toArray === "function") {
-        return hostOnlyMap(value as MapLike<{ presetName?: string | undefined }>, selfPreset);
+        return hostOnlyMap(value as MapLike<{ customParticipantId?: string | undefined }>, hostRef);
       }
       return typeof value === "function" ? value.bind(target) : value;
     },
@@ -250,6 +245,73 @@ export function hostOnlyMeeting<M extends MeetingLike>(meeting: M): M {
       return typeof value === "function" ? value.bind(target) : value;
     },
   });
+}
+
+// --- the media of everybody but the host -------------------------------------------------------------------------------------
+
+/** What `silenceOthers` needs of a remote participant (the SDK's `Participant`). */
+export interface RemoteParticipantLike {
+  customParticipantId?: string | undefined;
+  audioEnabled?: boolean;
+  videoEnabled?: boolean;
+  screenShareEnabled?: boolean;
+  setAudioEnabled?: (enabled: boolean, emitEvent?: boolean) => void;
+  setVideoEnabled?: (enabled: boolean, emitEvent?: boolean) => void;
+  setScreenShareEnabled?: (enabled: boolean, emitEvent?: boolean) => void;
+  on?: (event: string, listener: () => void) => unknown;
+  removeListener?: (event: string, listener: () => void) => unknown;
+}
+
+export interface SilenceableMeeting {
+  participants: { joined?: { toArray(): RemoteParticipantLike[]; on?: (event: string, listener: (participant: RemoteParticipantLike) => void) => unknown; removeListener?: (event: string, listener: (participant: RemoteParticipantLike) => void) => unknown } };
+}
+
+const MEDIA_EVENTS = ["audioUpdate", "videoUpdate", "screenShareUpdate"] as const;
+
+/**
+ * The third lock of D64, for a learner's or observer's seat in a group room: **locally switch off the audio, the video and the shared
+ * screen of every participant who is not the host** (`customParticipantId !== hostRef`; everybody when there is no `hostRef`), now and
+ * whenever one joins or the SDK says their media changed (it turns them on again on every update from the provider). The lists of
+ * `hostOnlyMeeting` already keep other participants out of the grid and out of the kit's audio element; this stops their media at
+ * the SDK's own flags for anything that reads them. It never calls the host-only `disableAudio()` / `disableVideo()` / `kick()` (those
+ * act on the other person), and a failure of the SDK is swallowed. Returns the function that removes the listeners.
+ *
+ * What the SDK does with `setAudioEnabled(false, false)` on a remote participant (whether it also stops the sound) cannot be seen
+ * without a real room: it is one of the checks of the staging gate (docs/as-built/M47b.md).
+ */
+export function silenceOthers(meeting: SilenceableMeeting, hostRef: string | undefined): () => void {
+  const joined = meeting.participants?.joined;
+  if (!joined) return () => undefined;
+  const watched = new Map<RemoteParticipantLike, () => void>();
+  const silence = (participant: RemoteParticipantLike) => {
+    if (isHostParticipant(participant, hostRef)) return;
+    try {
+      if (participant.audioEnabled !== false) participant.setAudioEnabled?.(false, false);
+      if (participant.videoEnabled !== false) participant.setVideoEnabled?.(false, false);
+      if (participant.screenShareEnabled) participant.setScreenShareEnabled?.(false, false);
+    } catch {
+      // The SDK's own failure is never read.
+    }
+  };
+  const watch = (participant: RemoteParticipantLike) => {
+    if (isHostParticipant(participant, hostRef) || watched.has(participant)) return;
+    silence(participant);
+    const again = () => silence(participant);
+    MEDIA_EVENTS.forEach((event) => participant.on?.(event, again));
+    watched.set(participant, () => MEDIA_EVENTS.forEach((event) => participant.removeListener?.(event, again)));
+  };
+  const unwatch = (participant: RemoteParticipantLike) => {
+    watched.get(participant)?.();
+    watched.delete(participant);
+  };
+  joined.toArray().forEach(watch);
+  joined.on?.("participantJoined", watch);
+  joined.on?.("participantLeft", unwatch);
+  return () => {
+    joined.removeListener?.("participantJoined", watch);
+    joined.removeListener?.("participantLeft", unwatch);
+    [...watched.keys()].forEach(unwatch);
+  };
 }
 
 /** Every element name that is still in a config (for tests and for a last check before the kit is given the config). */

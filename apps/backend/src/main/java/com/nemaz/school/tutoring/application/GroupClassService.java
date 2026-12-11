@@ -34,6 +34,8 @@ import com.nemaz.school.tutoring.application.GroupModels.AgeGroup;
 import com.nemaz.school.tutoring.application.GroupModels.ClassCreateRequest;
 import com.nemaz.school.tutoring.application.GroupModels.ClassStatus;
 import com.nemaz.school.tutoring.application.GroupModels.ClassUpdateRequest;
+import com.nemaz.school.tutoring.application.GroupModels.PriceFloorView;
+import com.nemaz.school.tutoring.application.GroupModels.TeachingCapabilities;
 import com.nemaz.school.tutoring.application.GroupModels.EnrolmentStatus;
 import com.nemaz.school.tutoring.application.GroupModels.RosterEntry;
 import com.nemaz.school.tutoring.application.GroupModels.SectionCreateRequest;
@@ -51,6 +53,7 @@ import com.nemaz.school.tutoring.application.GroupStore.Session;
 import com.nemaz.school.tutors.GroupClassOffering;
 import com.nemaz.school.tutors.GroupClassOffering.TutorBasics;
 import com.nemaz.school.tutors.TutorContacts;
+import com.nemaz.school.tutors.TutorSafeguardingChecks;
 
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -110,12 +113,15 @@ public class GroupClassService {
 
 	private final Classroom classroom;
 
+	private final TutorSafeguardingChecks safeguarding;
+
 	private final AuditLog audit;
 
 	private final Clock clock;
 
 	GroupClassService(JdbcClient jdbc, GroupStore store, GroupLifecycle lifecycle, GroupAudience audience, GroupClassOffering offering, TutorContacts tutors,
-			LessonSettings settings, LearnerService learners, MediaService media, Classroom classroom, AuditLog audit, Clock clock) {
+			LessonSettings settings, LearnerService learners, MediaService media, Classroom classroom, TutorSafeguardingChecks safeguarding, AuditLog audit,
+			Clock clock) {
 		this.jdbc = jdbc;
 		this.store = store;
 		this.lifecycle = lifecycle;
@@ -126,6 +132,7 @@ public class GroupClassService {
 		this.learners = learners;
 		this.media = media;
 		this.classroom = classroom;
+		this.safeguarding = safeguarding;
 		this.audit = audit;
 		this.clock = clock;
 	}
@@ -360,9 +367,10 @@ public class GroupClassService {
 	public List<TutorClassView> mine(CurrentUser user) {
 		TutorBasics tutor = this.audience.requireTutor(user, false);
 		this.audience.limitReads(user);
+		boolean mayTeachMinors = this.safeguarding.mayTeachMinors(tutor.tutorId());
 		return this.store.classes("where c.tutor_id = :t and c.erased_at is null order by c.created_at desc, c.id desc limit 200", Map.of("t", tutor.tutorId()))
 			.stream()
-			.map(this::view)
+			.map((c) -> view(c, mayTeachMinors))
 			.toList();
 	}
 
@@ -373,16 +381,66 @@ public class GroupClassService {
 		return view(ownClass(user, classId, false));
 	}
 
+	/**
+	 * What the tutor may set for a group class now (M47b): the platform's limits and whether the tutor passes the checks for minors. Answers
+	 * even while group classes are off in the tutor's country ({@code enabled=false}), so a client learns "off" without an error.
+	 */
+	@Transactional(readOnly = true)
+	public TeachingCapabilities capabilities(CurrentUser user) {
+		TutorBasics tutor = this.audience.requireTutor(user, false);
+		this.audience.limitReads(user);
+		boolean floorApplies = floor(tutor, "VIDEO", this.offering.durations(tutor.countryCode()).stream().findFirst().orElse(60), 1, true) != null;
+		return new TeachingCapabilities(this.settings.groupClassesEnabled(tutor.countryCode()), tutor.countryCode(), tutor.currencyCode(),
+				this.offering.durations(tutor.countryCode()), 1, this.settings.groupMaxLearners(), this.settings.groupMaxSessions(), floorApplies,
+				this.safeguarding.mayTeachMinors(tutor.tutorId()));
+	}
+
+	/**
+	 * The price floor for the given length, format and fewest learners (M47b), the same {@link GroupClassOffering#floor} that a class's price
+	 * is checked against (400 {@code tutoring.duration_invalid} for a length that is not offered, {@code tutoring.group_seats_invalid} for a
+	 * number of learners outside 1 to the platform's most; 422 {@code tutoring.fx_rate_missing} as the creation would answer).
+	 */
+	@Transactional(readOnly = true)
+	public PriceFloorView priceFloor(CurrentUser user, int minutes, int minLearners, GroupModels.MediaFormat media) {
+		TutorBasics tutor = this.audience.requireTutor(user, false);
+		this.audience.limitReads(user);
+		if (!this.offering.durations(tutor.countryCode()).contains(minutes)) {
+			throw ApiException.badRequest("tutoring.duration_invalid");
+		}
+		if (minLearners < 1 || minLearners > this.settings.groupMaxLearners()) {
+			throw ApiException.badRequest("tutoring.group_seats_invalid");
+		}
+		Long floor = floor(tutor, media.name(), minutes, minLearners, false);
+		return new PriceFloorView(floor != null, floor, tutor.currencyCode(), minutes, minLearners, media);
+	}
+
+	/** The floor, or null while the platform takes no commission; with {@code lenient} a missing exchange rate counts as "a floor applies". */
+	private Long floor(TutorBasics tutor, String media, int minutes, int learners, boolean lenient) {
+		try {
+			return this.offering.floor(tutor.countryCode(), media, minutes, learners).orElse(null);
+		}
+		catch (ApiException ex) {
+			if (lenient) {
+				return 0L;
+			}
+			throw ex;
+		}
+	}
+
 	TutorClassView view(GroupClass c) {
+		return view(c, this.safeguarding.mayTeachMinors(c.tutorId()));
+	}
+
+	private TutorClassView view(GroupClass c, boolean mayTeachMinors) {
 		Instant now = this.clock.instant();
 		List<TutorSectionSummary> sections = this.store.sections("where s.class_id = :c order by s.first_session_on, s.id", Map.of("c", c.id()))
 			.stream()
 			.map((s) -> new TutorSectionSummary(s.id(), s.status(), s.dayOfWeek(), s.startTime(), s.timeZone(), s.firstSessionOn(), s.sessionCount(),
-					s.enrolmentDeadline(), this.store.seatsTaken(s.id(), now), this.store.confirmed(s.id())))
+					s.enrolmentDeadline(), this.store.seatsTaken(s.id(), now), this.store.confirmed(s.id()), s.ageGroups()))
 			.toList();
 		return new TutorClassView(c.id(), c.status(), c.title(), c.description(), c.subjectId(), this.offering.subjectName(c.subjectId()), c.ageGroups(),
 				"ONLINE", GroupModels.MediaFormat.valueOf(c.mediaFormat()), c.priceMinor(), c.currencyCode(), c.sessionMinutes(), c.minLearners(),
-				c.maxLearners(), c.imageMediaId(), sections, c.submittedAt(), c.publishedAt(), c.createdAt());
+				c.maxLearners(), c.imageMediaId(), sections, c.submittedAt(), c.publishedAt(), c.createdAt(), mayTeachMinors);
 	}
 
 	// --- weekly times ------------------------------------------------------------------------------
@@ -605,14 +663,14 @@ public class GroupClassService {
 			List<Integer> attended = sessions.stream().filter((x) -> e.bookedBy() != null && attendedBy.get(x.id()).contains(e.bookedBy())).map(Session::seq).toList();
 			roster.add(new RosterEntry(e.id(), (learner == null) ? null : learner.firstName(),
 					(learner == null) ? null : BookingModels.AgeBand.of(learner.ageYears(), learner.minor()), (learner == null) ? null : learner.grade(),
-					(learner == null) ? null : learner.gradeLabel(), e.status(), e.keptSessions(), attended));
+					(learner == null) ? null : learner.gradeLabel(), e.status(), e.keptSessions(), attended, GroupReferences.enrolment(e.id())));
 		}
 		Long total = (s.priceMinor() == null) ? null : s.priceMinor() * s.sessionCount();
 		boolean movable = s.status().beforeStart() && s.deadlineMovedAt() == null && now.isBefore(s.enrolmentDeadline());
 		boolean canCancel = s.status().live() && sessions.stream().anyMatch((x) -> x.status() == SessionStatus.SCHEDULED && x.startsAt().isAfter(now));
 		return new TutorSectionView(s.id(), s.classId(), s.status(), s.dayOfWeek(), s.startTime(), s.timeZone(), s.firstSessionOn(), s.sessionCount(),
 				s.enrolmentDeadline(), movable, s.priceMinor(), total, s.currencyCode(), s.minLearners(), s.maxLearners(), this.store.seatsTaken(s.id(), now),
-				this.store.confirmed(s.id()), sessionViews, roster, cancellation(s), canCancel);
+				this.store.confirmed(s.id()), sessionViews, roster, cancellation(s), canCancel, s.ageGroups());
 	}
 
 	static BookingModels.CancellationView cancellation(Section s) {

@@ -14,9 +14,16 @@ import java.util.UUID;
  * @param mediaFormat the lesson's format (it must match the room once the room exists)
  * @param windowStart when the lesson starts (joining opens {@code classroom.join_opens_minutes} before)
  * @param windowEnd when the lesson ends (joining closes then; the token expires 15 minutes later)
+ * @param hostUserId the user of the HOST seat of this owner (the tutor), or null when the owner names none: the classroom then makes sure
+ * the host's seat exists (with its random reference) so that a learner's join can answer {@link JoinTicket#hostRef()} before the tutor
+ * has joined; a seat that never joined has no presence and no cost. Never answered to anybody
  */
 public record JoinRequest(SeatRole role, UUID subjectUserId, String displayName, MediaFormat mediaFormat, Instant windowStart,
-		Instant windowEnd) {
+		Instant windowEnd, UUID hostUserId) {
+
+	public JoinRequest(SeatRole role, UUID subjectUserId, String displayName, MediaFormat mediaFormat, Instant windowStart, Instant windowEnd) {
+		this(role, subjectUserId, displayName, mediaFormat, windowStart, windowEnd, null);
+	}
 
 	@Override
 	public String toString() {

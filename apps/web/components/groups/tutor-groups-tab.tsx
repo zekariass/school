@@ -32,7 +32,7 @@ type Dialog = { kind: "create" } | { kind: "edit"; mine: ClassMine } | { kind: "
  * review, add a weekly time, archive. A class is for adults or for children (D64). The API decides every action again and its
  * refusals are shown in its own words; what is typed lives in the dialogs' state only.
  */
-export function TutorGroupsTab({ profile }: { profile: TutorProfile }) {
+export function TutorGroupsTab({ profile, userId }: { profile: TutorProfile; userId: string }) {
   const t = useTranslations("groupClasses.tutor");
   const problemText = useProblemText();
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -64,8 +64,8 @@ export function TutorGroupsTab({ profile }: { profile: TutorProfile }) {
           </ul>
         </CardContent>
       </Card>
-      {dialog?.kind === "create" ? <ClassFormDialog view={services.data} profile={profile} onClose={() => setDialog(null)} /> : null}
-      {dialog?.kind === "edit" ? <ClassFormDialog mine={dialog.mine} view={services.data} profile={profile} onClose={() => setDialog(null)} /> : null}
+      {dialog?.kind === "create" ? <ClassFormDialog view={services.data} profile={profile} userId={userId} onClose={() => setDialog(null)} /> : null}
+      {dialog?.kind === "edit" ? <ClassFormDialog mine={dialog.mine} view={services.data} profile={profile} userId={userId} onClose={() => setDialog(null)} /> : null}
       {dialog?.kind === "section" ? <SectionFormDialog classId={dialog.classId} onClose={() => setDialog(null)} /> : null}
       {dialog?.kind === "archive" ? <ArchiveDialog mine={dialog.mine} onClose={() => setDialog(null)} /> : null}
     </div>

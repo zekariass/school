@@ -232,6 +232,16 @@ public class ReportService implements ReportIntake {
 		}
 		else {
 			caseId = existing.id();
+			if (existing.subjectUserId() == null && ref.subjectUserId() != null) {
+				// A target whose first report named nobody (a tutor reporting their own session: the ref of the person who owns it carries
+				// no subject) must not stay subject-less when a later report names the person, or the owner could shield themself
+				// from WARN_USER and from the standing-case checks (EvidenceCaseLookup.standingCaseWithSubject).
+				this.jdbc.sql("update moderation_cases set subject_user_id = :u, updated_at = :now where id = :id and subject_user_id is null")
+					.param("u", ref.subjectUserId())
+					.param("now", Timestamp.from(now))
+					.param("id", caseId)
+					.update();
+			}
 		}
 		String role = this.people.roleAt(reporterId, ref.schoolId());
 		this.jdbc.sql("""

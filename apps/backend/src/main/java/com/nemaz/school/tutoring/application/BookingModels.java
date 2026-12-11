@@ -305,8 +305,9 @@ public final class BookingModels {
 
 	@Schema(name = "TutoringJoinTicket", description = """
 			A seat in the lesson's online classroom: the provider's token (a credential: use it once, never store it), when it expires, an \\
-			opaque room reference, the provider (which client kit to open) and the seat's role. Answered with Cache-Control: no-store. mediaFormat (VIDEO or AUDIO) is the lesson's format, so the client opens the right room""")
-	public record JoinTicketView(String token, Instant expiresAt, String roomRef, String provider, String role, String mediaFormat) {
+			opaque room reference, the provider (which client kit to open) and the seat's role. Answered with Cache-Control: no-store. mediaFormat (VIDEO or AUDIO) is the lesson's format, so the client opens the right room. hostRef is the tutor's seat \
+			reference, the opaque id the provider shows for the tutor (never a user id, not a credential): in a group class a learner's or observer's client shows and hears only the participant with this id""")
+	public record JoinTicketView(String token, Instant expiresAt, String roomRef, String provider, String role, String mediaFormat, String hostRef) {
 
 		@Override
 		public String toString() {
@@ -366,10 +367,11 @@ public final class BookingModels {
 
 	@Schema(name = "TutoringPlatformRefund", description = """
 			A refund for platform finance: the booking (an individual lesson) or the group enrolment (and, for a session's share, the group \\
-			session) it belongs to, the payment it returns, the amount, the state and its people (ids)""")
+			session) it belongs to, the payment it returns, the amount, the state and its people (ids). reference is the short readable code of \
+			the lesson (LSN-XXXX-XXXX) or the group enrolment (GRP-XXXX-XXXX) the refund belongs to""")
 	public record PlatformRefundView(UUID id, UUID bookingId, UUID groupEnrolmentId, UUID groupSessionId, UUID paymentId, UUID payerId, String providerCode,
 			long amountMinor, String currencyCode, String reasonCode, RefundStatus status, UUID requestedBy, Instant requestedAt, UUID approvedBy,
-			Instant approvedAt, UUID recordedBy, Instant recordedAt, String returnReference, boolean secondPersonRequired) {
+			Instant approvedAt, UUID recordedBy, Instant recordedAt, String returnReference, boolean secondPersonRequired, String reference) {
 	}
 
 }

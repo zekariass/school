@@ -24,7 +24,10 @@ has, so joins answer 503), and no product module joins anybody until M46. The on
    rooms** (M47 group sessions, `ClassroomOwnerPolicy.hostCentred()`, D64): learners and observers get the group presets
    (`classroom.presets.group_learner_video|group_learner_audio|group_observer`), in which they see and hear only the host, see no
    participant list and no other participant's name, and have no chat, polls, files or plugins; a blank group preset refuses the join
-   (503) like any other, never a fallback to a one-to-one preset. The owner still passes first names only.
+   (503) like any other, never a fallback to a one-to-one preset. The owner still passes first names only. **Host reference:** the owner may pass
+   `JoinRequest.hostUserId`; the join then makes sure the host's seat exists and answers `JoinTicket.hostRef` (that seat's `seat_ref`, the provider's
+   `custom_participant_id` of the host; never a user id) so a client keeps only that participant. The settings guard refuses `group_learner_*` /
+   `group_observer` preset names without "learner" / "observer" and `host_*` names with either (`classroom.preset_name_invalid`, interim).
 5. **Presence comes only from verified notices** (and the provider's session report). The webhook checks the RSA signature over the raw
    body before parsing (`RealtimeKitWebhookVerifier`), records each `rtk-uuid` once and writes presence only for seats we created, of the
    room the notice names, of the provider whose key verified. Everything of one notice happens in one transaction; a failure is a 5xx so
