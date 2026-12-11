@@ -138,6 +138,14 @@ school:
       # hashes new markers and every listed one still matches. The tutor directory ships switched off: while no key is configured no
       # tutor profile can be created. The development key lives in application-local.yaml only.
       active-key-id: ${SCHOOL_TUTORS_BAN_MARKERS_ACTIVE_KEY_ID:}
+  tutoring:
+    encryption:
+      # Home tutorials (M48, docs/ops/Runbook.md section 6): the AES-256 keys that seal the address a family gives a home tutor are a map
+      # (SCHOOL_TUTORING_ENCRYPTION_KEYS_K1=<base64 of 32 random bytes>, ..._K2 for rotation; key ids are lower case), the ACTIVE one seals
+      # new addresses and every listed one still opens what it sealed. Home tutorials ship switched off, so no value is required: while no key
+      # is configured an address can neither be given nor read (503), and it is never stored in the clear. The development key lives in
+      # application-local.yaml only.
+      active-key-id: ${SCHOOL_TUTORING_ENCRYPTION_ACTIVE_KEY_ID:}
   documents:
     # Report cards and transcripts (M41, docs/ops/Runbook.md section 6): the HMAC keys of the verification tokens are a map
     # (SCHOOL_DOCUMENTS_SECRETS_KEYS_K1=<base64 of 32 random bytes>, ..._K2 for rotation; key ids are lower case), the ACTIVE

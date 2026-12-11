@@ -657,6 +657,8 @@ from (values
    'The lesson lengths in minutes a tutor may price'),
   ('tutoring.home_address_retention_days', 'tutoring', '{"type": "integer", "minimum": 1, "maximum": 365}', '30', array['PLATFORM'],
    'Days after a home lesson that the family''s address is kept before it is erased'),
+  ('tutoring.home_request_expiry_hours', 'tutoring', '{"type": "integer", "minimum": 1, "maximum": 720}', '72', array['PLATFORM'],
+   'Hours a home tutorial request (and a tutor''s proposal of other times) waits for an answer before it is cancelled by the system'),
   ('tutor_listing.mode', 'tutors', '{"type": "string", "enum": ["FREE", "PAID"]}', '"PAID"', array['PLATFORM', 'COUNTRY'],
    'PAID: a tutor needs a live listing subscription to be in the directory; FREE: the directory does not ask for one and no trial or invoice can be started (a country''s value wins)'),
   ('classroom.cost.video_per_minute_micro_usd', 'classroom', '{"type": "integer", "minimum": 0, "maximum": 1000000}', '2000', array['PLATFORM'],

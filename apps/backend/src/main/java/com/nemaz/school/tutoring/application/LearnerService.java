@@ -356,11 +356,19 @@ public class LearnerService {
 	public void delete(CurrentUser user, UUID learnerId) {
 		requireAdult(user, true);
 		Row row = own(user.userId(), learnerId, true);
-		if (this.bookings.hasFutureBookings(row.id())) {
+		if (this.bookings.hasFutureBookings(row.id()) || hasLiveHomeRequest(row.id())) {
 			throw ApiException.conflict("tutoring.learner_has_bookings");
 		}
 		this.jdbc.sql("delete from tutoring_learners where id = :id").param("id", learnerId).update();
 		this.audit.record(AuditEntry.of("tutoring.learner.delete", AuditOutcome.SUCCESS).target("tutoring_learner", learnerId).metadata("kind", row.kind().name()));
+	}
+
+	/** A home tutorial request (M48) that is still going on (asked, proposed or accepted) keeps its learner. */
+	private boolean hasLiveHomeRequest(UUID learnerId) {
+		return this.jdbc.sql("select exists (select 1 from tutoring_home_requests where learner_id = :l and status in ('REQUESTED', 'PROPOSED', 'ACCEPTED'))")
+			.param("l", learnerId)
+			.query(Boolean.class)
+			.single();
 	}
 
 	// --- validation --------------------------------------------------------------------------------

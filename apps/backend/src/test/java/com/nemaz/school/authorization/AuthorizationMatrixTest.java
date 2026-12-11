@@ -101,6 +101,9 @@ class AuthorizationMatrixTest {
 	MockMvc mvc;
 
 	@Autowired
+	org.springframework.context.ApplicationContext applicationContext;
+
+	@Autowired
 	JsonMapper json;
 
 	@Autowired
@@ -3877,6 +3880,169 @@ class AuthorizationMatrixTest {
 		return cases;
 	}
 
+	// ---- t4 tutor marketplace: home tutorials (M48) -------------------------------------------------------------------------
+
+	/** The marketplace and home tutorials are open (and the platform takes no commission). */
+	private void m48On() {
+		m44On();
+		this.settingsService.set("tutoring.home_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+	}
+
+	/** A seeded region of the tutor country (the matrix adds no row to the reference data: other tests count them). */
+	private UUID m48Area() {
+		return this.jdbc.queryForObject("select id from administrative_areas where country_code = 'ET' and level = 1 order by id limit 1", UUID.class);
+	}
+
+	/**
+	 * The matrix's tutor in the directory (verified, listed, subscribed, the terms accepted) with an ACTIVE HOME service covering the matrix area:
+	 * the answer is the service id.
+	 */
+	private UUID m48Tutor() {
+		m48On();
+		m25Reset("verified");
+		UUID tutor = this.m25Tutor;
+		this.jdbc.update("update tutor_profiles set listing_status = 'LISTED', listing_approved_rev = listing_content_rev where user_id = ?", tutor);
+		m27aSubscribe(tutor);
+		try {
+			m27AcceptTerms(tutor);
+		}
+		catch (RuntimeException ex) {
+			// accepted already
+		}
+		this.jdbc.update("delete from tutoring_home_requests where tutor_id = ?", tutor);
+		this.jdbc.update("delete from tutor_services where tutor_id = ?", tutor);
+		this.jdbc.update("delete from tutor_subjects where tutor_id = ?", tutor);
+		this.jdbc.update("delete from tutor_locations where tutor_id = ?", tutor);
+		UUID subject = Ids.newId();
+		this.jdbc.update("insert into tutor_subjects (id, tutor_id, subject_name) values (?, ?, 'Matrix maths')", subject, tutor);
+		UUID location = Ids.newId();
+		this.jdbc.update("insert into tutor_locations (id, tutor_id, administrative_area_id, is_primary) values (?, ?, ?, true)", location, tutor, m48Area());
+		UUID service = Ids.newId();
+		this.jdbc.update("insert into tutor_services (id, tutor_id, delivery_mode, status) values (?, ?, 'HOME', 'ACTIVE')", service, tutor);
+		this.jdbc.update("insert into tutor_service_subjects (service_id, tutor_subject_id) values (?, ?)", service, subject);
+		this.jdbc.update("insert into tutor_service_locations (service_id, tutor_location_id) values (?, ?)", service, location);
+		this.jdbc.update("insert into tutor_service_prices (service_id, duration_minutes, price_minor, currency_code) values (?, 60, 2000, 'ETB')", service);
+		return service;
+	}
+
+	/** The adult learner (SELF) of DIRECTORY_ADULT: an adult needs no safeguarding checks of the tutor. */
+	private UUID m48SelfLearner() {
+		this.jdbc.update("""
+				insert into tutoring_learners (id, owner_user_id, kind) select ?, ?, 'SELF'
+				 where not exists (select 1 from tutoring_learners where owner_user_id = ? and kind = 'SELF')""", Ids.newId(), this.m27Adult, this.m27Adult);
+		return this.jdbc.queryForObject("select id from tutoring_learners where owner_user_id = ? and kind = 'SELF'", UUID.class, this.m27Adult);
+	}
+
+	private static java.sql.Timestamp m48At(java.time.Instant instant) {
+		return java.sql.Timestamp.from(instant.truncatedTo(java.time.temporal.ChronoUnit.MINUTES));
+	}
+
+	private static java.time.Instant m48Day(int days) {
+		return java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.DAYS).plus(days, java.time.temporal.ChronoUnit.DAYS).plus(10, java.time.temporal.ChronoUnit.HOURS);
+	}
+
+	/**
+	 * A request of DIRECTORY_ADULT to the matrix's tutor in the given state (REQUESTED, PROPOSED or ACCEPTED; an ACCEPTED one with its first lesson
+	 * already begun when {@code started}); the pair's earlier requests are removed first. An ACCEPTED request also gets an address through the API.
+	 */
+	private UUID m48Request(String status, boolean started, boolean address) {
+		UUID service = m48Tutor();
+		UUID tutor = this.m25Tutor;
+		UUID family = this.m27Adult;
+		UUID learner = m48SelfLearner();
+		UUID id = Ids.newId();
+		java.time.Instant now = java.time.Instant.now();
+		boolean open = status.equals("REQUESTED") || status.equals("PROPOSED");
+		boolean accepted = status.equals("ACCEPTED");
+		java.time.Instant lesson = started ? now.minus(2, java.time.temporal.ChronoUnit.HOURS) : m48Day(3);
+		this.jdbc.update("""
+				insert into tutoring_home_requests (id, learner_id, requested_by, tutor_id, service_id, area_id, time_zone, buffer_minutes, status, expires_at, proposed_at,
+				                                    accepted_at, last_lesson_end_at)
+				values (?, ?, ?, ?, ?, ?, 'UTC', 0, ?, ?, ?, ?, ?)""", id, learner, family, tutor, service, m48Area(), status,
+				open ? m48At(now.plus(3, java.time.temporal.ChronoUnit.DAYS)) : null, status.equals("PROPOSED") ? m48At(now) : null, accepted ? m48At(now) : null,
+				accepted ? m48At(lesson.plus(60, java.time.temporal.ChronoUnit.MINUTES)) : null);
+		if (open) {
+			this.jdbc.update("insert into tutoring_home_request_times (request_id, kind, position, starts_at, duration_minutes) values (?, 'PREFERRED', 1, ?, 60)", id,
+					m48At(m48Day(3)));
+		}
+		if (status.equals("PROPOSED")) {
+			this.jdbc.update("insert into tutoring_home_request_times (request_id, kind, position, starts_at, duration_minutes) values (?, 'PROPOSED', 1, ?, 60)", id,
+					m48At(m48Day(5)));
+		}
+		if (accepted) {
+			this.jdbc.update("insert into tutoring_home_request_times (request_id, kind, position, starts_at, duration_minutes) values (?, 'AGREED', 1, ?, 60)", id, m48At(lesson));
+			if (address) {
+				// sealed with the module's own cipher (package-private, so by reflection): the address endpoint is limited per person and the cases are many
+				try {
+					Class<?> type = Class.forName("com.nemaz.school.tutoring.application.HomeAddressCipher");
+					Object cipher = this.applicationContext.getBean(type);
+					java.lang.reflect.Method context = type.getDeclaredMethod("contextOf", UUID.class);
+					java.lang.reflect.Method encrypt = type.getDeclaredMethod("encrypt", String.class, String.class);
+					context.setAccessible(true);
+					encrypt.setAccessible(true);
+					String envelope = (String) encrypt.invoke(cipher, "Matrix street 1, the blue gate", context.invoke(null, id));
+					this.jdbc.update("update tutoring_home_requests set address_envelope = ?, address_set_at = now() where id = ?", envelope, id);
+				}
+				catch (ReflectiveOperationException ex) {
+					throw new IllegalStateException(ex);
+				}
+			}
+		}
+		return id;
+	}
+
+	List<M13Case> homeTutorialCases() {
+		List<M13Case> cases = new ArrayList<>();
+		String family = "/api/v1/tutoring/home-requests";
+		String tutor = "/api/v1/tutors/me/home-requests";
+		// --- the family's side: verified adults only (a student is 404, any other account 403); somebody else's request is 404
+		Map<String, Integer> students = m13(404, "STUDENT_A1", "STUDENT_A2", "STUDENT_FORMER_A", "STUDENT_B1");
+		Map<String, Integer> notOwners = m13(m13(404, "GUARDIAN_A1", "GUARDIAN_OF_A2"), students);
+		cases.add(new M13Case("GET my home tutorial requests", HttpMethod.GET, (f) -> {
+			m48On();
+			return family;
+		}, null, m13(m13(200, "GUARDIAN_A1", "GUARDIAN_OF_A2", "DIRECTORY_ADULT"), students), 403));
+		cases.add(new M13Case("POST a home tutorial request", HttpMethod.POST, (f) -> {
+			UUID service = m48Tutor();
+			this.m48Service = service;
+			return family;
+		}, (f) -> Map.of("tutorId", this.m25Tutor, "serviceId", this.m48Service, "learnerId", m48SelfLearner(), "areaId", m48Area(), "preferredTimes",
+				List.of(Map.of("startsAt", m48At(m48Day(3)).toInstant().toString(), "durationMinutes", 60))),
+				m13(m13(201, "DIRECTORY_ADULT"), m13(m13(404, "GUARDIAN_A1", "GUARDIAN_OF_A2"), students)), 403));
+		cases.add(new M13Case("GET a home tutorial request", HttpMethod.GET, (f) -> family + "/" + m48Request("REQUESTED", false, false), null,
+				m13(m13(200, "DIRECTORY_ADULT"), notOwners), 403));
+		cases.add(new M13Case("POST accept a home tutorial proposal", HttpMethod.POST, (f) -> family + "/" + m48Request("PROPOSED", false, false) + "/accept-proposal", null,
+				m13(m13(200, "DIRECTORY_ADULT"), notOwners), 403));
+		cases.add(new M13Case("POST decline a home tutorial proposal", HttpMethod.POST, (f) -> family + "/" + m48Request("PROPOSED", false, false) + "/decline", null,
+				m13(m13(200, "DIRECTORY_ADULT"), notOwners), 403));
+		cases.add(new M13Case("POST cancel a home tutorial request", HttpMethod.POST, (f) -> family + "/" + m48Request("REQUESTED", false, false) + "/cancel", null,
+				m13(m13(200, "DIRECTORY_ADULT"), notOwners), 403));
+		cases.add(new M13Case("PUT the address of a home tutorial", HttpMethod.PUT, (f) -> family + "/" + m48Request("ACCEPTED", false, false) + "/address",
+				(f) -> Map.of("address", "Matrix street 2, the red gate"), m13(m13(204, "DIRECTORY_ADULT"), notOwners), 403));
+		cases.add(new M13Case("GET the address of a home tutorial", HttpMethod.GET, (f) -> family + "/" + m48Request("ACCEPTED", false, true) + "/address", null,
+				m13(m13(200, "DIRECTORY_ADULT"), notOwners), 403));
+		// --- the tutor's side: the tutor succeeds, everybody else (students included) meets 404 "no tutor profile"
+		cases.add(new M13Case("GET home requests addressed to me", HttpMethod.GET, (f) -> {
+			m48Tutor();
+			return tutor;
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("GET a home request addressed to me", HttpMethod.GET, (f) -> tutor + "/" + m48Request("REQUESTED", false, false), null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST accept a home request", HttpMethod.POST, (f) -> tutor + "/" + m48Request("REQUESTED", false, false) + "/accept", null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST decline a home request", HttpMethod.POST, (f) -> tutor + "/" + m48Request("REQUESTED", false, false) + "/decline",
+				(f) -> Map.of("reasonCode", "OTHER"), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST propose other times for a home request", HttpMethod.POST, (f) -> tutor + "/" + m48Request("REQUESTED", false, false) + "/propose",
+				(f) -> Map.of("proposedTimes", List.of(Map.of("startsAt", m48At(m48Day(6)).toInstant().toString(), "durationMinutes", 60))), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST complete a home tutorial", HttpMethod.POST, (f) -> tutor + "/" + m48Request("ACCEPTED", true, false) + "/complete", null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST cancel a home tutorial as the tutor", HttpMethod.POST, (f) -> tutor + "/" + m48Request("ACCEPTED", false, false) + "/cancel", null,
+				m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("GET the address of a home tutorial as the tutor", HttpMethod.GET, (f) -> tutor + "/" + m48Request("ACCEPTED", false, true) + "/address", null,
+				m13(200, "TUTOR"), 404));
+		return cases;
+	}
+
+	/** The HOME service of the matrix's tutor made by the last {@link #m48Tutor()} (read by the body of the create case). */
+	private UUID m48Service;
+
 	List<M13Case> tutorCases() {
 		List<M13Case> cases = new ArrayList<>();
 		String me = TUTORS + "/me";
@@ -4067,6 +4233,7 @@ class AuthorizationMatrixTest {
 				+ "/void", (f) -> Map.of("reasonCode", "OTHER"), m13(200, "PLATFORM_ADMIN"), 403));
 		// --- t4 tutor marketplace (M44): before the case below, which gives every adult who calls it a tutor profile
 		cases.addAll(tutoringCases());
+		cases.addAll(homeTutorialCases());
 		// --- last, because every adult who calls it gets a profile: students are refused, the matrix's tutor already has one
 		Map<String, Integer> notAdults = m13(403, "STUDENT_A1", "STUDENT_A2", "STUDENT_FORMER_A", "STUDENT_B1");
 		Map<String, Integer> adults = new HashMap<>();
