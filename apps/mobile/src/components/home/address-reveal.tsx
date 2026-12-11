@@ -1,7 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
+import { usePreventScreenCapture } from 'expo-screen-capture';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -20,7 +21,8 @@ import { InlineProblem } from './parts';
  * notification or a log. It leaves the screen when the person hides it, after two minutes (or when its reading window closes
  * sooner), when the app leaves the foreground (the task switcher takes a picture of the screen), when the screen loses focus
  * (another screen is pushed over it) and when this component goes. The tutor also reads the requesting adult's given name here,
- * and nowhere else. `shown` (the starting state) is for tests only.
+ * and nowhere else. The text is not a live region (a screen reader does not read it out on its own: it reads it when the person
+ * focuses it), a read that finishes after the person left is dropped, and screenshots are blocked while it is shown.
  */
 export function AddressReveal({ requestId, role, shown: initial }: { requestId: string; role: 'family' | 'tutor'; shown?: ShownAddress }) {
   const t = useTranslations();
@@ -28,6 +30,8 @@ export function AddressReveal({ requestId, role, shown: initial }: { requestId: 
   const [shown, setShown] = useState<ShownAddress | null>(initial ?? null);
   const read = useMutation(addressReadOptions(() => (role === 'tutor' ? readTutorAddress(requestId) : readFamilyAddress(requestId))));
   const hide = useCallback(() => setShown(null), []);
+  // Whether this screen is in front: a late answer for a screen nobody is looking at is dropped, not shown.
+  const focused = useRef(false);
 
   useEffect(() => {
     if (!shown) return undefined;
@@ -43,12 +47,21 @@ export function AddressReveal({ requestId, role, shown: initial }: { requestId: 
   }, [shown, hide]);
 
   // Another screen pushed over this one: the address is not left on a screen nobody is looking at.
-  useFocusEffect(useCallback(() => hide, [hide]));
+  useFocusEffect(
+    useCallback(() => {
+      focused.current = true;
+      return () => {
+        focused.current = false;
+        hide();
+      };
+    }, [hide]),
+  );
 
   const show = () => {
     read.mutate(undefined, {
       onSuccess: (answer) => {
-        setShown(toShown(answer));
+        // An answer that arrives after the person left the screen or put the app away is dropped, never shown.
+        if (focused.current && AppState.currentState === 'active') setShown(toShown(answer));
         // The mutation's own copy of the answer is dropped now: only this component's state holds it.
         read.reset();
       },
@@ -62,9 +75,10 @@ export function AddressReveal({ requestId, role, shown: initial }: { requestId: 
         <Text variant="heading">{t('mobile.home.address.title')}</Text>
       </View>
       {shown ? (
-        <View accessibilityLiveRegion="polite" style={{ gap: spacing[2] }}>
+        <View style={{ gap: spacing[2] }}>
+          <CaptureGuard />
           {shown.requesterName ? <Text>{t('mobile.home.address.requestedBy', { name: shown.requesterName })}</Text> : null}
-          <View accessible accessibilityLabel={t('mobile.home.address.shownLabel')} style={{ padding: spacing[4], borderRadius: radii.xl, backgroundColor: colors.muted }}>
+          <View accessible accessibilityLabel={`${t('mobile.home.address.shownLabel')}: ${shown.address}`} style={{ padding: spacing[4], borderRadius: radii.xl, backgroundColor: colors.muted }}>
             <Text variant="label">{shown.address}</Text>
           </View>
           <Text variant="caption">{t('mobile.home.address.shownNote')}</Text>
@@ -79,4 +93,13 @@ export function AddressReveal({ requestId, role, shown: initial }: { requestId: 
       {read.isError ? <InlineProblem error={read.error} fallback={t('mobile.home.address.failed')} /> : null}
     </Card>
   );
+}
+
+/**
+ * Rendered only while an address is on the screen: screenshots and screen recordings are blocked for exactly that time (FLAG_SECURE
+ * on Android; on iOS the recording and mirroring are blocked and a screenshot is blanked), then allowed again.
+ */
+function CaptureGuard() {
+  usePreventScreenCapture('home-address');
+  return null;
 }

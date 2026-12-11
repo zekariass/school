@@ -11,6 +11,7 @@ import { holdAttemptAfter, holdAttemptFor, holdBody, type HoldAttempt } from '@/
 import { bookingsRoot } from '@/lib/lessons/keys';
 import { createBooking } from '@/lib/lessons/requests';
 import { confirmStateAfter, defaultLearnerId, holdProblemOf, type BookingLink, type ConfirmState } from '@/lib/lessons/rules';
+import { onlineServices } from '@/lib/home/services';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { localName } from '@/lib/tutor-directory/model';
 import { useTutorProfile } from '@/lib/tutor-directory/queries';
@@ -54,7 +55,8 @@ export function ConfirmView({ link }: { link: BookingLink }) {
 
   const list = learners.data?.items ?? [];
   const learnerId = chosen ?? defaultLearnerId(list);
-  const service = profile.data?.services?.find((candidate) => candidate.id === link.serviceId);
+  // An online service only: a HOME service is asked for with a request, never held.
+  const service = onlineServices(profile.data?.services).find((candidate) => candidate.id === link.serviceId);
   const price = service?.prices?.find((candidate) => candidate.durationMinutes === link.durationMinutes);
 
   const hold = useMutation({

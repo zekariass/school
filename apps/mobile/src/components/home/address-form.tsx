@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AppState, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { addressSaveOptions, saveAddressThrough } from '@/lib/home/address';
+import { addressSaveOptions, dropsAddressIn, saveAddressThrough } from '@/lib/home/address';
 import { hk } from '@/lib/home/keys';
 import { putAddress } from '@/lib/home/requests';
 import { ADDRESS_MAX, ADDRESS_MIN, addressProblem, addressToSend } from '@/lib/home/rules';
@@ -29,6 +29,18 @@ export function AddressForm({ requestId, given }: { requestId: string; given: bo
   const [outcome, setOutcome] = useState<{ kind: 'saved' } | { kind: 'failed'; error: unknown } | null>(null);
   const save = useMutation(addressSaveOptions((address: string) => putAddress(requestId, address)));
   const problem = shown ? addressProblem(text) : null;
+
+  // What is typed does not wait in a form while the app is put away (the task switcher shows the screen): it is the family's own text,
+  // and typing it again is the price of leaving.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (dropsAddressIn(state)) {
+        setText('');
+        setShown(false);
+      }
+    });
+    return () => subscription.remove();
+  }, []);
 
   const send = async () => {
     const address = addressToSend(text);

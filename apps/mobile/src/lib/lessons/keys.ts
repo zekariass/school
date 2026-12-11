@@ -9,7 +9,7 @@ export const bookingsKey = (scope: string, learnerId: string) => [TUTORING_ROOT,
 export const bookingKey = (bookingId: string) => [TUTORING_ROOT, 'booking', bookingId] as const;
 export const bookingsRoot = [TUTORING_ROOT, 'bookings'] as const;
 export const receiptKey = (bookingId: string) => [TUTORING_ROOT, 'receipt', bookingId] as const;
-export const noticeKey =[TUTORING_ROOT, 'family-notice'] as const;
+export const noticeKey = [TUTORING_ROOT, 'family-notice'] as const;
 export const lessonsKey = (scope: string) => [TUTORING_ROOT, 'lessons', scope] as const;
 export const lessonKey = (bookingId: string) => [TUTORING_ROOT, 'lesson', bookingId] as const;
 export const lessonsRoot = [TUTORING_ROOT, 'lessons'] as const;

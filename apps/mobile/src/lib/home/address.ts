@@ -4,7 +4,9 @@
  * a short while. It is never a query (`useQuery` would keep it in the cache and refetch it), never in a mutation that is kept
  * (`gcTime` 0 and the mutation is reset at once), and never in a route, storage, a notification, a log or a screenshot-able
  * resting state (it is dropped when the app leaves the foreground). This file holds the pure parts: the options of the one-shot
- * read and of the one-shot save, and for how long an address stays on the screen.
+ * read and of the one-shot save (both `networkMode: 'always'`: offline they fail at once and the error is shown, instead of the call being
+ * **paused with its variables** until the network returns, which is how an address could reach a persisted cache; the persisted
+ * cache also drops every mutation, `shouldDehydrateMutation`), and for how long an address stays on the screen.
  */
 import type { HomeAddress } from './types';
 
@@ -16,7 +18,7 @@ export const ADDRESS_SHOWN_MS = 2 * 60_000;
  * observes it; the component copies the answer into its own state and resets the mutation, so the cache never holds it.
  */
 export function addressReadOptions(read: () => Promise<HomeAddress>) {
-  return { gcTime: 0, retry: false, mutationFn: read } as const;
+  return { gcTime: 0, retry: false, networkMode: 'always', mutationFn: read } as const;
 }
 
 /**
@@ -24,7 +26,7 @@ export function addressReadOptions(read: () => Promise<HomeAddress>) {
  * is the mutation's **variable**, so it must not outlive the call (see `saveAddressThrough`).
  */
 export function addressSaveOptions(put: (address: string) => Promise<unknown>) {
-  return { gcTime: 0, retry: false, mutationFn: put } as const;
+  return { gcTime: 0, retry: false, networkMode: 'always', mutationFn: put } as const;
 }
 
 export type SaveResult = { ok: true } | { ok: false; error: unknown };

@@ -87,6 +87,13 @@ describe('home tutorials privacy (a child\'s first name, the family\'s words, a 
     expect(mutations.filter((line) => !/gcTime: 0|address(Read|Save)Options\(/.test(line))).toEqual([]);
   });
 
+  it('never waits for the network with a family\'s words or address in hand: every mutation is networkMode always (offline it fails, is shown and reset; it is not paused with its variables)', () => {
+    const blocks = FILES.flatMap((file) => [...text(file).matchAll(/useMutation\(\{[\s\S]{0,220}/g)].map((match) => `${rel(file)}: ${match[0]}`));
+    expect(blocks.length).toBeGreaterThanOrEqual(1);
+    expect(blocks.filter((block) => !/networkMode: 'always'/.test(block))).toEqual([]);
+    expect(code(join(SRC, 'lib', 'home', 'address.ts')).match(/networkMode: 'always'/g)).toHaveLength(2);
+  });
+
   it('sends an Idempotency-Key only on the request itself', () => {
     const requests = text(REQUESTS);
     expect(requests.match(/'Idempotency-Key'/g)).toHaveLength(1);
@@ -142,9 +149,40 @@ describe('the address (the most sensitive field of the marketplace)', () => {
     expect(reveal).toMatch(/setTimeout\(hide, shownForMs\(shown\.readableUntil, Date\.now\(\)\)\)/);
     expect(reveal).toMatch(/AppState\.addEventListener\('change'/);
     expect(reveal).toMatch(/dropsAddressIn\(state\)/);
-    expect(reveal).toMatch(/useFocusEffect\(useCallback\(\(\) => hide, \[hide\]\)\)/);
+    expect(reveal).toMatch(/useFocusEffect\(\s*useCallback\(\(\) => \{\s*focused\.current = true;\s*return \(\) => \{\s*focused\.current = false;\s*hide\(\);/);
     expect(reveal).toMatch(/clearTimeout\(timer\)/);
+    expect(reveal).toMatch(/focused\.current && AppState\.currentState === 'active'/);
     expect(reveal).toMatch(/subscription\.remove\(\)/);
+  });
+
+  it('is shown with screenshots and recordings blocked, only while it is on the screen', () => {
+    const reveal = code(REVEAL);
+    expect(reveal).toMatch(/from 'expo-screen-capture'/);
+    expect(reveal).toMatch(/usePreventScreenCapture\('home-address'\)/);
+    // The guard is rendered inside the branch that shows the address, so the block ends with it.
+    expect(reveal).toMatch(/\{shown \? \([\s\S]*<CaptureGuard \/>/);
+    expect(reveal.match(/usePreventScreenCapture\(/g)).toHaveLength(1);
+  });
+
+  it('adds no permission with the screen-capture package: only the blocker is used, never the screenshot listener, so its media and detection permissions are blocked', () => {
+    const app = JSON.parse(text(join(SRC, '..', 'app.json'))) as { expo: { android: { blockedPermissions: string[] }; plugins: (string | [string, unknown])[] } };
+    expect(app.expo.android.blockedPermissions).toEqual(expect.arrayContaining(['android.permission.READ_EXTERNAL_STORAGE', 'android.permission.READ_MEDIA_IMAGES', 'android.permission.DETECT_SCREEN_CAPTURE']));
+    expect(offenders(/addScreenshotListener|useScreenshot|addScreenRecordingListener|requestPermissionsAsync/, [REVEAL])).toEqual([]);
+    const pkg = JSON.parse(text(join(SRC, '..', 'package.json'))) as { dependencies: Record<string, string> };
+    expect(pkg.dependencies['expo-screen-capture']).toMatch(/^~?\d/);
+  });
+
+  it('is read out by a screen reader only when it is focused, never announced by itself', () => {
+    const reveal = code(REVEAL);
+    expect(reveal).not.toMatch(/accessibilityLiveRegion/);
+    expect(reveal).toMatch(/accessibilityLabel=\{`\$\{t\('mobile\.home\.address\.shownLabel'\)\}: \$\{shown\.address\}`\}/);
+    expect(offenders(/useAnnounce\([^)]*(address|requesterName)/i)).toEqual([]);
+  });
+
+  it('is cleared from the form too when the app leaves the foreground', () => {
+    const form = code(FORM);
+    expect(form).toMatch(/AppState\.addEventListener\('change'/);
+    expect(form).toMatch(/dropsAddressIn\(state\)/);
   });
 
   it('is typed in a field that is not remembered, suggested or autofilled', () => {

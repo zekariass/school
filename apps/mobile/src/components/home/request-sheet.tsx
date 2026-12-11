@@ -5,7 +5,6 @@ import { useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { useAnnounce } from '@/lib/a11y/use-announce';
 import { ApiRequestError } from '@/lib/api-error';
 import { dayIn, zoneNote as zoneName } from '@/lib/tutoring/week';
 import { requestAttemptAfter, requestAttemptFor, type RequestAttempt } from '@/lib/home/attempt';
@@ -81,6 +80,8 @@ export function HomeRequestSheet({ tutorId, service, onClose }: { tutorId: strin
 
   const send = useMutation({
     gcTime: 0,
+    // Offline it fails at once and says so, instead of being paused with the family's words and replayed (or persisted) later.
+    networkMode: 'always',
     mutationFn: async (body: NonNullable<ReturnType<typeof buildRequest>>) => {
       const current = requestAttemptFor(attempt.current, body, randomUUID);
       attempt.current = current;
@@ -101,7 +102,6 @@ export function HomeRequestSheet({ tutorId, service, onClose }: { tutorId: strin
   });
   const problem = send.isError ? homeProblemOf(send.error) : null;
   const failure = send.isError ? problemText(send.error, t('mobile.home.form.failed')) : null;
-  useAnnounce(failure);
 
   const submit = () => {
     // The clock is read again at the moment of sending: a form left open must not accept a time that has passed since.
