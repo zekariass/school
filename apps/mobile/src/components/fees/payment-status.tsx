@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useCallback, useEffect, useRef } from 'react';
@@ -13,6 +13,7 @@ import { confirmKey } from '@/lib/fees/keys';
 import { isPaymentGone, needsConnection } from '@/lib/fees/model';
 import { forgetPendingPayment } from '@/lib/fees/pending';
 import { useRefreshFees, useStoredPayment } from '@/lib/fees/queries';
+import { bookingKey, bookingsRoot } from '@/lib/lessons/keys';
 import { markPaid } from '@/lib/fees/receipt-watch';
 import { confirmPayment } from '@/lib/fees/requests';
 import type { PaymentStatusView } from '@/lib/fees/types';
@@ -22,6 +23,9 @@ import { ProblemBanner } from '../problem-banner';
 import { Button, Card, Text } from '../ui';
 
 import { useMoney } from './fee-ui';
+
+/** The words of the status screen: the school fees' or the lesson's (the same keys under each root). */
+type ReturnWords = 'family.fees.paymentReturn' | 'mobile.lessons.return';
 
 const ICONS: Record<Outcome, { ios: string; android: string }> = {
   succeeded: { ios: 'checkmark.circle.fill', android: 'check_circle' },
@@ -39,10 +43,14 @@ const ICONS: Record<Outcome, { ios: string; android: string }> = {
  * open. "Payment confirmed" appears only for a stored status SUCCEEDED that needs no review; a status this screen does not know reads
  * as not confirmed. A dropped connection says "we will confirm and show it when it is paid" and never claims either result.
  */
-export function PaymentStatus({ paymentId, invoiceId }: { paymentId: string; invoiceId: string | null }) {
+export function PaymentStatus({ paymentId, invoiceId, lessonId }: { paymentId: string; invoiceId: string | null; lessonId?: string | null }) {
   const t = useTranslations();
   const { colors, spacing } = useAppTheme();
   const refreshFees = useRefreshFees();
+  const client = useQueryClient();
+  // A tutoring lesson's payment (M46) is read, confirmed and worded the same way; only its words and its way out differ.
+  const lesson = lessonId ?? null;
+  const prefix: ReturnWords = lesson ? 'mobile.lessons.return' : 'family.fees.paymentReturn';
 
   // The server asks the provider once on arrival, again on request and when the app returns to the foreground. When each payment
   // was last asked about is kept for the whole app (`asked.ts`), and a running ask is joined, never started a second time.
@@ -86,24 +94,36 @@ export function PaymentStatus({ paymentId, invoiceId }: { paymentId: string; inv
     if (gone || (outcome !== null && isSettled(outcome))) forgetPendingPayment(paymentId);
     // The invoices and receipts change: read them again, and offer no "Pay" for this invoice until the ledger caught up.
     if (outcome === 'succeeded') {
-      markPaid(paymentId);
-      void refreshFees();
+      if (lesson) {
+        // The booking is paid and confirmed on the server: read the lesson and the lists again.
+        void client.invalidateQueries({ queryKey: bookingKey(lesson) });
+        void client.invalidateQueries({ queryKey: bookingsRoot });
+      } else {
+        markPaid(paymentId);
+        void refreshFees();
+      }
     }
-  }, [gone, outcome, paymentId, refreshFees]);
+  }, [client, gone, lesson, outcome, paymentId, refreshFees]);
 
-  const announcement = outcome ? t(`family.fees.paymentReturn.${outcome}.title`) : gone ? t('family.fees.paymentReturn.unknown.title') : null;
+  const announcement = outcome ? t(`${prefix}.${outcome}.title`) : gone ? t(`${prefix}.unknown.title`) : null;
   useAnnounce(announcement);
 
-  const toInvoice = () => (invoiceId ? router.replace({ pathname: '/fees/invoice/[invoiceId]', params: { invoiceId } }) : router.replace('/fees'));
-  const toReceipts = () => router.replace('/fees/receipts');
+  const toInvoice = () =>
+    lesson
+      ? // The lesson's page is usually already open under this screen: go back to it, never stack a second copy.
+        router.dismissTo({ pathname: '/tutor-directory/lesson/[bookingId]', params: { bookingId: lesson } })
+      : invoiceId
+        ? router.replace({ pathname: '/fees/invoice/[invoiceId]', params: { invoiceId } })
+        : router.replace('/fees');
+  const toReceipts = () => (lesson ? router.replace('/tutor-directory/lessons') : router.replace('/fees/receipts'));
 
-  if (gone) return <Unknown />;
+  if (gone) return <Unknown lesson={lesson !== null} />;
   if (!view || !outcome) {
     if (asked.isPending && !offline) {
       return (
         <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: spacing[3], alignItems: 'center', padding: spacing[4], borderRadius: 16, backgroundColor: colors.muted }}>
           <ActivityIndicator color={colors.primary} />
-          <Text style={{ flex: 1 }}>{t('family.fees.paymentReturn.checking')}</Text>
+          <Text style={{ flex: 1 }}>{t(`${prefix}.checking`)}</Text>
         </View>
       );
     }
@@ -111,24 +131,25 @@ export function PaymentStatus({ paymentId, invoiceId }: { paymentId: string; inv
       <View style={{ gap: spacing[3] }}>
         {offline ? (
           <Card accessibilityRole="alert">
-            <Text variant="heading">{t('family.fees.paymentReturn.pending.title')}</Text>
+            <Text variant="heading">{t(`${prefix}.pending.title`)}</Text>
             <Text>{t('mobile.fees.status.offlineNote')}</Text>
           </Card>
         ) : (
           <ProblemBanner
             error={asked.error ?? stored.error}
             fallbackTitle={t('status.errorTitle')}
-            fallbackBody={t('family.fees.paymentReturn.loadFailed')}
+            fallbackBody={t(`${prefix}.loadFailed`)}
           />
         )}
-        <Button label={t('family.fees.paymentReturn.checkAgain')} loading={asked.isFetching} onPress={askAgain} />
-        <Links onInvoice={toInvoice} onReceipts={toReceipts} />
+        <Button label={t(`${prefix}.checkAgain`)} loading={asked.isFetching} onPress={askAgain} />
+        <Links prefix={prefix} onInvoice={toInvoice} onReceipts={toReceipts} />
       </View>
     );
   }
 
   return (
     <OutcomeCard
+      prefix={prefix}
       view={view}
       outcome={outcome}
       error={asked.isError ? asked.error : null}
@@ -141,6 +162,7 @@ export function PaymentStatus({ paymentId, invoiceId }: { paymentId: string; inv
 }
 
 function OutcomeCard({
+  prefix,
   view,
   outcome,
   error,
@@ -149,6 +171,7 @@ function OutcomeCard({
   onInvoice,
   onReceipts,
 }: {
+  prefix: ReturnWords;
   view: PaymentStatusView;
   outcome: Outcome;
   error: unknown;
@@ -164,7 +187,7 @@ function OutcomeCard({
   const dropped = error instanceof ApiRequestError && needsConnection(error);
   return (
     <View style={{ gap: spacing[4] }}>
-      {error && !dropped ? <ProblemBanner error={error} fallbackTitle={t('status.errorTitle')} fallbackBody={t('family.fees.paymentReturn.loadFailed')} /> : null}
+      {error && !dropped ? <ProblemBanner error={error} fallbackTitle={t('status.errorTitle')} fallbackBody={t(`${prefix}.loadFailed`)} /> : null}
       <Card style={{ alignItems: 'center', paddingVertical: spacing[6] }}>
         <View
           accessibilityElementsHidden
@@ -178,38 +201,39 @@ function OutcomeCard({
         </View>
         <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ gap: spacing[2], alignItems: 'center' }}>
           <Text variant="heading" style={{ textAlign: 'center' }}>
-            {t(`family.fees.paymentReturn.${outcome}.title`)}
+            {t(`${prefix}.${outcome}.title`)}
           </Text>
           <Text tone="muted" style={{ textAlign: 'center' }}>
-            {t(`family.fees.paymentReturn.${outcome}.body`)}
+            {t(`${prefix}.${outcome}.body`)}
           </Text>
         </View>
         {view.amountMinor === undefined ? null : (
           <Text>
-            {t('family.fees.paymentReturn.amountOfPayment')} <Text variant="label">{money(view.amountMinor, view.currencyCode)}</Text>
+            {t(`${prefix}.amountOfPayment`)} <Text variant="label">{money(view.amountMinor, view.currencyCode)}</Text>
           </Text>
         )}
         {dropped ? <Text tone="muted" style={{ textAlign: 'center' }}>{t('mobile.fees.status.offlineNote')}</Text> : null}
-        {canCheck ? <Button variant="ghost" label={t('family.fees.paymentReturn.checkAgain')} loading={checking} onPress={onCheck} /> : null}
+        {canCheck ? <Button variant="ghost" label={t(`${prefix}.checkAgain`)} loading={checking} onPress={onCheck} /> : null}
       </Card>
-      <Links onInvoice={onInvoice} onReceipts={onReceipts} />
+      <Links prefix={prefix} onInvoice={onInvoice} onReceipts={onReceipts} />
     </View>
   );
 }
 
-function Links({ onInvoice, onReceipts }: { onInvoice: () => void; onReceipts: () => void }) {
+function Links({ prefix, onInvoice, onReceipts }: { prefix: ReturnWords; onInvoice: () => void; onReceipts: () => void }) {
   const t = useTranslations();
   return (
     <View style={{ gap: 12 }}>
-      <Button label={t('family.fees.paymentReturn.toInvoice')} onPress={onInvoice} />
-      <Button variant="ghost" label={t('family.fees.paymentReturn.toReceipts')} onPress={onReceipts} />
+      <Button label={t(`${prefix}.toInvoice`)} onPress={onInvoice} />
+      <Button variant="ghost" label={t(`${prefix}.toReceipts`)} onPress={onReceipts} />
     </View>
   );
 }
 
 /** Another phone, a cleared session or another account: the screen does not guess. The invoices show what the server recorded. */
-export function Unknown() {
+export function Unknown({ lesson = false }: { lesson?: boolean }) {
   const t = useTranslations();
+  const prefix: ReturnWords = lesson ? 'mobile.lessons.return' : 'family.fees.paymentReturn';
   const { colors, radii, spacing } = useAppTheme();
   return (
     <View style={{ gap: spacing[4] }}>
@@ -222,15 +246,15 @@ export function Unknown() {
         </View>
         <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ gap: spacing[2], alignItems: 'center' }}>
           <Text variant="heading" style={{ textAlign: 'center' }}>
-            {t('family.fees.paymentReturn.unknown.title')}
+            {t(`${prefix}.unknown.title`)}
           </Text>
           <Text tone="muted" style={{ textAlign: 'center' }}>
-            {t('family.fees.paymentReturn.unknown.body')}
+            {t(`${prefix}.unknown.body`)}
           </Text>
         </View>
       </Card>
-      <Button label={t('family.fees.paymentReturn.toFees')} onPress={() => router.replace('/fees')} />
-      <Button variant="ghost" label={t('family.fees.paymentReturn.toReceipts')} onPress={() => router.replace('/fees/receipts')} />
+      <Button label={t(`${prefix}.toFees`)} onPress={() => router.replace(lesson ? '/tutor-directory/lessons' : '/fees')} />
+      {lesson ? null : <Button variant="ghost" label={t(`${prefix}.toReceipts`)} onPress={() => router.replace('/fees/receipts')} />}
     </View>
   );
 }

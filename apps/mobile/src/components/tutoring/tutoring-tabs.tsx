@@ -7,17 +7,18 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Text } from '../ui';
 
-export type TutoringTab = 'find' | 'groups' | 'saved' | 'children';
+export type TutoringTab = 'find' | 'groups' | 'lessons' | 'saved' | 'children';
 
 const TABS = [
   { key: 'find', href: '/tutor-directory', label: 'mobile.tutoring.tabs.find', ios: 'magnifyingglass', android: 'search' },
   { key: 'groups', href: '/tutor-directory/group-classes', label: 'mobile.tutoring.tabs.groups', ios: 'person.3.fill', android: 'groups' },
+  { key: 'lessons', href: '/tutor-directory/lessons', label: 'mobile.tutoring.tabs.lessons', ios: 'calendar', android: 'calendar_month' },
   { key: 'saved', href: '/tutor-directory/saved', label: 'mobile.tutoring.tabs.saved', ios: 'heart.fill', android: 'favorite' },
   { key: 'children', href: '/tutor-directory/children', label: 'mobile.tutoring.tabs.children', ios: 'figure.and.child.holdinghands', android: 'family_restroom' },
 ] as const satisfies readonly { key: TutoringTab; href: Href; label: string; ios: string; android: string }[];
 
 /**
- * The four segments of the Tutors area: Find a tutor, Group classes, Saved, My children. One row of pills that scrolls on a small
+ * The segments of the Tutors area: Find a tutor, Group classes, My lessons, Saved, My children. One row of pills that scrolls on a small
  * phone; every pill is a screen of its own (a switch replaces the screen, so Back leaves the area). The active pill is the soft
  * brand colour with a primary-coloured icon, as in the signed-in shell. Drawn only inside `DirectoryGate`, i.e. when the API
  * says this person may use the directory.

@@ -6,6 +6,7 @@
  * known (the invoices and receipts show what the server recorded). Both are dropped at sign-out and when the session ends.
  */
 
+import { clearStartedKind, noteStartedKind } from './last-started';
 import { isUuid } from './model';
 
 export interface PendingPayment {
@@ -26,6 +27,7 @@ export function rememberPendingPayment(next: PendingPayment): void {
   if (!isUuid(next.paymentId) || !isUuid(next.invoiceId)) return;
   pending = { paymentId: next.paymentId, invoiceId: next.invoiceId };
   last = pending;
+  noteStartedKind('fees');
   emit();
 }
 
@@ -49,6 +51,7 @@ export function forgetPendingPayment(paymentId: string): void {
 export function clearPendingPayments(): void {
   pending = null;
   last = null;
+  clearStartedKind();
   emit();
 }
 

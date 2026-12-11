@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ScreenBand } from '@/components/band';
+import { TutorAreaTabs } from '@/components/lessons/tutor-area-tabs';
 import { ServicesList } from '@/components/tutor-services/services-view';
 import { TutorGate } from '@/components/tutor-services/tutor-gate';
 import { Screen } from '@/components/ui';
@@ -17,6 +18,7 @@ export default function TutorServices() {
         {() => (
           <View style={{ gap: spacing[4] }}>
             <ScreenBand title={t('mobile.tutorServices.title')} subtitle={t('mobile.tutorServices.subtitle')} icon={{ ios: 'slider.horizontal.3', android: 'tune' }} />
+            <TutorAreaTabs active="services" />
             <ServicesList />
           </View>
         )}

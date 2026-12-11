@@ -3668,7 +3668,8 @@
         "find": "Find a tutor",
         "groups": "Group classes",
         "saved": "Saved",
-        "children": "My children"
+        "children": "My children",
+        "lessons": "My lessons"
       },
       "entry": {
         "title": "Tutors",
@@ -3766,13 +3767,13 @@
         "zone": "Times are in {zone}.",
         "tutorZone": "The tutor's own time zone is {zone}.",
         "cannotBook": "This tutor can't be booked yet. You can still message them.",
-        "opensSoon": "Booking opens soon. You can message the tutor now.",
         "reason": {
           "MARKETPLACE_OFF": "Booking is not open yet. You can message the tutor now.",
           "MINORS_REQUIREMENTS_MISSING": "This tutor has not yet met the requirements to teach children, so can't be booked for a child yet.",
           "SERVICE_PAUSED": "The tutor has paused this lesson for now.",
           "PAYMENTS_OFF": "Booking is not open yet because payments are switched off."
-        }
+        },
+        "chooseTime": "Choose a time to continue."
       },
       "saved": {
         "list": "Saved tutors",
@@ -3929,6 +3930,276 @@
           "windowOneDay": "Hours can be set for one day only.",
           "windowBoth": "Choose both times.",
           "windowOrder": "The end must be after the start."
+        }
+      }
+    },
+    "lessons": {
+      "when": {
+        "zone": "Times are in {zone}.",
+        "tutorZone": "The tutor's own time zone is {zone}."
+      },
+      "status": {
+        "HELD": "Waiting for payment",
+        "EXPIRED": "Hold ran out",
+        "CONFIRMED": "Booked",
+        "IN_PROGRESS": "In progress",
+        "COMPLETED": "Completed",
+        "DISPUTED": "Under review",
+        "CANCELLED": "Cancelled",
+        "REFUNDED": "Refunded"
+      },
+      "confirm": {
+        "loadFailed": "We couldn't load this lesson. Please try again.",
+        "lesson": "Your lesson",
+        "tutorFallback": "The tutor",
+        "length": "{minutes} min",
+        "price": "Price: {amount}",
+        "schedule": "Schedule",
+        "change": "Change",
+        "changeLabel": "Change the time of the lesson",
+        "who": "Who is the lesson for?",
+        "noLearners": "Add the child or the person who will take the lesson.",
+        "minorNote": "This is a lesson for a child. You stay the booking adult and can watch the lesson.",
+        "chooseLearner": "Choose who the lesson is for.",
+        "chooseAnother": "Choose another time",
+        "next": "Next",
+        "nextHint": "The time is held for you while you pay. Nothing is charged until you pay.",
+        "holdFailed": "We couldn't hold this time.",
+        "slotTakenHint": "Somebody else took this time. Choose another one.",
+        "retryAfter": "Please wait {seconds} seconds and try again."
+      },
+      "notice": {
+        "title": "Before your lesson",
+        "intro": "Please read this and accept it before you book. The lesson's audio and video pass through a video provider.",
+        "loadFailed": "We couldn't load the notice.",
+        "accept": "I accept",
+        "acceptFailed": "We couldn't save your answer."
+      },
+      "pay": {
+        "title": "Pay to confirm the lesson",
+        "holdLabel": "Time left to pay: {time}",
+        "holdHint": "The time is held for you until the countdown ends.",
+        "lastMinute": "Less than a minute left to pay.",
+        "expiredTitle": "The hold ran out",
+        "expiredBody": "The hold ran out. If you did not pay, nothing was charged. You can choose a time again.",
+        "again": "Choose a time",
+        "confirmTitle": "Pay on the payment page",
+        "confirmBody": "You will leave the app and pay on the payment provider's page. When you come back, we ask the payment service and show the result.",
+        "continue": "Continue",
+        "failed": "We couldn't start the payment.",
+        "failedBody": "Nothing was charged. Please try again.",
+        "unsafe": "We could not open the payment page. Please try again, and contact support if it keeps happening.",
+        "pay": "Pay",
+        "payAmount": "Pay {amount}",
+        "checkingTitle": "Checking your time",
+        "checking": "We are checking with the server whether your time is still held or a payment arrived. If you did not pay, nothing was charged."
+      },
+      "return": {
+        "checking": "Checking with the payment service",
+        "amountOfPayment": "Amount of this payment:",
+        "checkAgain": "Check again",
+        "toInvoice": "Back to the lesson",
+        "toReceipts": "My lessons",
+        "toFees": "My lessons",
+        "loadFailed": "We couldn't check the payment right now.",
+        "succeeded": {
+          "title": "Payment confirmed",
+          "body": "The payment service confirmed it. Your lesson is booked once we have recorded the payment, which takes a moment. Open the lesson to see it."
+        },
+        "pending": {
+          "title": "Not confirmed yet",
+          "body": "We are still waiting for the payment service. We keep checking, so you can leave this page. If you did not finish paying, open the lesson and pay before the hold runs out. If you did pay, do not pay again."
+        },
+        "review": {
+          "title": "This payment is being checked",
+          "body": "What the payment service reported does not match, so a person has to look at it. Do not pay again. The lesson is not changed until it is checked."
+        },
+        "failed": {
+          "title": "The payment did not go through",
+          "body": "If money left your account anyway, it is recorded once the payment service confirms it. Check your lesson in a few minutes."
+        },
+        "cancelled": {
+          "title": "The payment was not completed",
+          "body": "It was cancelled or ran out of time. If the hold is still running you can try again from the lesson. If money left your account, do not pay again: it is recorded once the payment service confirms it."
+        },
+        "reversed": {
+          "title": "This payment was reversed",
+          "body": "Your lessons show where things stand."
+        },
+        "unknown": {
+          "title": "We can't tell which payment this was",
+          "body": "Your lessons show what has been confirmed. If you paid and the lesson does not appear as booked, wait a few minutes, and do not pay again."
+        }
+      },
+      "detail": {
+        "loadFailed": "We couldn't load this lesson.",
+        "for": "For {name}",
+        "forGone": "For a learner who is no longer listed",
+        "cancelledTitle": "This lesson was cancelled"
+      },
+      "join": {
+        "title": "The lesson",
+        "join": "Join the lesson",
+        "watch": "Watch the lesson",
+        "opensAt": "You can join from {time}.",
+        "opensSoon": "You can join from ten minutes before the start.",
+        "closed": "The lesson is over.",
+        "notRecorded": "The lesson is not recorded."
+      },
+      "cancel": {
+        "open": "Cancel the lesson",
+        "title": "Cancel this lesson?",
+        "body": "A cancellation before the free period ends returns the full amount. Platform finance returns the money.",
+        "freeUntil": "Free cancellation until {time}.",
+        "reason": "Reason",
+        "failed": "We couldn't cancel the lesson.",
+        "confirm": "Cancel the lesson",
+        "keep": "Keep the lesson"
+      },
+      "reasons": {
+        "SCHEDULE_CHANGE": "My plans changed",
+        "NO_LONGER_NEEDED": "The lesson is no longer needed",
+        "LEARNER_UNWELL": "The learner is unwell",
+        "TUTOR_UNAVAILABLE": "I am not available",
+        "TECHNICAL_PROBLEM": "A technical problem",
+        "OTHER": "Another reason",
+        "SAFETY": "A safety reason",
+        "TUTOR_SUSPENDED": "The tutor was suspended",
+        "PLATFORM_ERROR": "A mistake on our side",
+        "LEARNER_LINK_ENDED": "The child is no longer linked to this account",
+        "ACCOUNT_ERASED": "An account was deleted"
+      },
+      "cancelledBy": {
+        "FAMILY": "Cancelled by you",
+        "TUTOR": "Cancelled by the tutor",
+        "PLATFORM": "Cancelled by the platform"
+      },
+      "refund": {
+        "title": "Refund",
+        "owed": "A refund is owed to you. Finance will return the money.",
+        "approved": "Finance approved the refund. The money is on its way back to you.",
+        "returned": "The money was returned to you."
+      },
+      "dispute": {
+        "open": "Report a problem with the lesson",
+        "title": "Report a problem",
+        "body": "Tell us what went wrong. Platform operations read this and decide.",
+        "reason": "What went wrong?",
+        "reasons": {
+          "TUTOR_ABSENT": "The tutor did not come",
+          "LESSON_CUT_SHORT": "The lesson was cut short",
+          "TECHNICAL_PROBLEM": "A technical problem",
+          "NOT_AS_DESCRIBED": "Not what was described",
+          "CONDUCT": "A problem with the tutor's conduct",
+          "OTHER": "Another problem"
+        },
+        "note": "More details (optional)",
+        "noteHint": "At most 1,000 characters.",
+        "send": "Send",
+        "failed": "We couldn't send your report.",
+        "openTitle": "Your report",
+        "underReview": "We are looking at it.",
+        "outcome": {
+          "COMPLETED": "Decided: the lesson counts as given.",
+          "REFUNDED": "Decided: you get your money back."
+        }
+      },
+      "list": {
+        "scope": "Which lessons",
+        "upcoming": "Upcoming",
+        "past": "Past",
+        "child": "Show lessons of",
+        "rows": "Lessons",
+        "loadFailed": "We couldn't load your lessons.",
+        "emptyUpcomingTitle": "No lessons coming up",
+        "emptyUpcomingBody": "When you book a lesson it appears here.",
+        "emptyPastTitle": "No past lessons yet",
+        "emptyPastBody": "Lessons that are over appear here.",
+        "find": "Find a tutor"
+      },
+      "classroom": {
+        "title": "Lesson",
+        "people": "People in the lesson",
+        "waiting": "Waiting for the others to join.",
+        "mediaProblem": "We could not turn that on. Check that this app may use the camera and the microphone in your phone settings.",
+        "micOn": "Turn the microphone on",
+        "micOff": "Turn the microphone off",
+        "cameraOn": "Turn the camera on",
+        "cameraOff": "Turn the camera off",
+        "leave": "Leave the lesson",
+        "speaking": "microphone on",
+        "muted": "microphone off",
+        "simulatedTitle": "Practice room",
+        "simulatedBody": "This is a placeholder room for testing. There is no video or sound.",
+        "left": "You left the lesson",
+        "leftBody": "If you left by mistake, you can join again until the lesson ends.",
+        "backTutor": "Back to my lessons",
+        "backFamily": "Back to my lessons",
+        "report": "Report a problem with the tutor",
+        "updateTitle": "Update the app to join",
+        "updateBody": "This version of the app cannot open the lesson room. Update the app from the store, then join again.",
+        "connecting": "Connecting to the lesson",
+        "introTitle": "Before you join",
+        "introBody": "When you join, you enter the lesson room with the tutor. Your camera and microphone stay off until you turn them on.",
+        "notRecorded": "The lesson is not recorded.",
+        "watchNote": "You watch as an observer. You cannot speak or show a video.",
+        "permissionNote": "Your phone asks for permission to use the camera or the microphone only when you turn one on, and only while you are in the lesson.",
+        "noChat": "There is no chat, file sharing or screen sharing in the lesson.",
+        "joinFailed": "We couldn't give you a seat in the lesson.",
+        "connectFailed": "We couldn't connect to the lesson. Please try again.",
+        "notOpenHint": "You can join from ten minutes before the start."
+      },
+      "tutor": {
+        "tabs": {
+          "label": "Tutor sections",
+          "services": "Services",
+          "lessons": "Lessons",
+          "wallet": "Wallet"
+        },
+        "lessonsSubtitle": "Your paid lessons.",
+        "loadFailed": "We couldn't load your lessons.",
+        "emptyUpcomingTitle": "No lessons coming up",
+        "emptyUpcomingBody": "A lesson appears here once a family has booked and paid.",
+        "emptyPastTitle": "No past lessons yet",
+        "emptyPastBody": "Lessons that are over appear here.",
+        "ageBand": {
+          "UNDER_6": "Under 6",
+          "AGE_6_TO_9": "Age 6 to 9",
+          "AGE_10_TO_12": "Age 10 to 12",
+          "AGE_13_TO_15": "Age 13 to 15",
+          "AGE_16_TO_17": "Age 16 to 17",
+          "MINOR": "Under 18",
+          "ADULT": "Adult"
+        },
+        "learnerFallback": "The learner",
+        "start": "Start the lesson",
+        "cancel": "Cancel the lesson",
+        "cancelTitle": "Cancel this lesson?",
+        "cancelBody": "The family is refunded in full and the cancellation counts on your record."
+      },
+      "wallet": {
+        "subtitle": "What you earned from lessons.",
+        "loadFailed": "We couldn't load your wallet.",
+        "emptyTitle": "Nothing earned yet",
+        "emptyBody": "Your earnings appear here after your first completed lesson.",
+        "payoutsSoon": "Payouts to your bank are not available yet. They arrive in a later update.",
+        "balance": "Balance",
+        "available": "Available",
+        "pending": "Pending (inside the dispute period)",
+        "commission": "The platform's commission",
+        "payouts": "Paid out so far",
+        "ledger": "Entries",
+        "ledgerFailed": "We couldn't load the entries.",
+        "ledgerEmpty": "No entries yet.",
+        "entry": {
+          "EARNING_PENDING": "Earning (pending)",
+          "COMMISSION": "Commission",
+          "EARNING_RELEASED": "Earning released",
+          "REVERSAL": "Reversal (refund)",
+          "COMMISSION_REVERSAL": "Commission returned",
+          "PAYOUT": "Payout",
+          "PAYOUT_RETURNED": "Payout returned",
+          "OTHER": "Other entry"
         }
       }
     }
