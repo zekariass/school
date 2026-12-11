@@ -290,8 +290,13 @@ finance's `/platform/tutoring/payout-methods[/{code}]`, `/payout-accounts[/{id}/
    (`TutorWallet.lock`, a transaction-scoped advisory lock) which every debit of the available balance takes too (a `REVERSAL` of a released earning, a `PAYOUT`).
    Nothing is reserved in the ledger: `PAYOUT` is written when finance marks the request PAID (with the transfer reference) and `PAYOUT_RETURNED` when it is
    marked FAILED, once per request and type (unique index). One open request per tutor (partial unique index: the loser of a race is 409
-   `tutoring.payout_open_exists`); at least `tutoring.payout_min_minor`; a VERIFIED account. Approving and paying ask again that the amount fits (a refund after
-   release may have taken it: 409 `tutoring.payout_exceeds_balance`, finance rejects it); a negative available balance blocks requests.
+   `tutoring.payout_open_exists`); at least `tutoring.payout_min_minor`; a VERIFIED account; **the currency of the tutor's country** (422
+   `tutoring.payout_currency_invalid`: the minimum and the second-approval amount are per country). Approving and the second approval ask again that the
+   amount fits (409 `tutoring.payout_exceeds_balance`). **A transfer that was made is always recordable**: PAID from APPROVED has no balance check (a refund
+   after the approval makes the available balance negative, which blocks requests until earned back), and an APPROVED request is rejected only with
+   `NOT_TRANSFERRED` (400 `tutoring.payout_reject_reason_invalid`). A FAILED payout with `WRONG_ACCOUNT` or `ACCOUNT_CLOSED` sends the account back to
+   UNVERIFIED. The tutor's own views carry no finance staff ids. A method's account pattern is checked when saved and matched within a step budget
+   (`BoundedRegex`: catastrophic backtracking is refused); an account number is always upper-case letters and digits.
 5. **States** (`Payouts`, the trigger refuses anything else): REQUESTED → UNDER_REVIEW | APPROVED | REJECTED; UNDER_REVIEW → APPROVED | REJECTED; APPROVED →
    PAID | REJECTED; PAID → FAILED. A first approval of a request that needs two leaves it UNDER_REVIEW. Notices (`TUTORING_PAYOUT_*`) are generic: never an amount,
    a number, a bank or a reference.
@@ -300,7 +305,8 @@ finance's `/platform/tutoring/payout-methods[/{code}]`, `/payout-accounts[/{id}/
    live in SQL per currency (family payments, commission net of `COMMISSION_REVERSAL`, earnings, balances at the range's end, payouts, refunds, the provider's
    cost from `classroom_usage` converted with `classroom.cost.fx.<CUR>` (null without a rate, never a constant), the processing estimate
    `tutoring.processing_cost_bps`, contribution = commission − provider cost − processing cost). Never a row about a person. At most 366 days.
-7. Erasure (`TutoringDataSubject`): accounts erased, an open request rejected (`ACCOUNT_ERASED`, by the system), requests and the ledger kept (`LEGAL_RECORD`).
+7. Erasure (`TutoringDataSubject`): accounts erased, a REQUESTED or UNDER_REVIEW request rejected (`ACCOUNT_ERASED`, by the system), an APPROVED one left for
+   finance (it may have been transferred), requests and the ledger kept (`LEGAL_RECORD`).
 8. New endpoints need their case in `AuthorizationMatrixTest.payoutCases()`.
 
 ## Not here

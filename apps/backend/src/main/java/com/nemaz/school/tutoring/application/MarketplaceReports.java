@@ -274,7 +274,7 @@ public class MarketplaceReports {
 				     - coalesce(sum(amount_minor) filter (where entry_type = 'PAYOUT'), 0)
 				     + coalesce(sum(amount_minor) filter (where entry_type = 'PAYOUT_RETURNED'), 0) as available,
 				       count(*) filter (where entry_type = 'PAYOUT' and created_at >= :a)
-				     - count(*) filter (where entry_type = 'PAYOUT_RETURNED' and created_at >= :a) as paid_n,
+				       as paid_n,
 				       coalesce(sum(amount_minor) filter (where entry_type = 'PAYOUT' and created_at >= :a), 0)
 				     - coalesce(sum(amount_minor) filter (where entry_type = 'PAYOUT_RETURNED' and created_at >= :a), 0) as paid
 				  from w group by currency_code""")
@@ -308,8 +308,8 @@ public class MarketplaceReports {
 		String refundTyped = teachingSql(f.teachingType(), "r.booking_id", "r.group_enrolment_id");
 		this.jdbc.sql("""
 				select r.currency_code,
-				       count(*) filter (where r.requested_at >= :a and r.requested_at < :b) as n,
-				       coalesce(sum(r.amount_minor) filter (where r.requested_at >= :a and r.requested_at < :b), 0) as total,
+				       count(*) filter (where r.approved_at >= :a and r.approved_at < :b) as n,
+				       coalesce(sum(r.amount_minor) filter (where r.approved_at >= :a and r.approved_at < :b), 0) as total,
 				       coalesce(sum(r.amount_minor) filter (where r.status = 'RECORDED' and r.recorded_at >= :a and r.recorded_at < :b), 0) as recorded
 				  from tutoring_refunds r
 				  left join tutoring_bookings bk on bk.id = r.booking_id
@@ -339,8 +339,16 @@ public class MarketplaceReports {
 			Acc acc = e.getValue();
 			Optional<BigDecimal> fx = exchangeRate(currency);
 			int units = minorUnits(currency);
-			Long cost = fx.map((rate) -> microToMinor(acc.costMicro, rate, units)).orElse(null);
-			Long reconciled = fx.map((rate) -> microToMinor(acc.reconciledMicro, rate, units)).orElse(null);
+			Long cost;
+			Long reconciled;
+			try {
+				cost = fx.map((rate) -> microToMinor(acc.costMicro, rate, units)).orElse(null);
+				reconciled = fx.map((rate) -> microToMinor(acc.reconciledMicro, rate, units)).orElse(null);
+			}
+			catch (ArithmeticException ex) {
+				// an absurd exchange rate: the cost does not fit a number, so no figure is invented
+				throw ApiException.unprocessable("tutoring.report_cost_overflow");
+			}
 			Long contribution = (cost == null) ? null : acc.commission - cost - acc.processingMinor;
 			out.add(new MoneyLine(currency, acc.paymentsCount, acc.paymentsMinor, acc.commission, acc.accrued, acc.pending, acc.available, acc.paidCount,
 					acc.paidMinor, acc.pendingCount, acc.pendingMinor, acc.refundsCount, acc.refundsMinor, acc.refundsRecorded, cost, reconciled,

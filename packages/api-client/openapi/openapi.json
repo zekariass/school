@@ -11071,7 +11071,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Record the transfer made outside the system with its reference: PAID and the PAYOUT ledger entry. 400 tutoring.payout_reference_invalid; \\\n409 tutoring.payout_invalid_state, tutoring.payout_exceeds_balance (a refund after release took the money: reject it)",
+        "summary" : "Record the transfer made outside the system with its reference: PAID and the PAYOUT ledger entry. Always allowed from APPROVED (a \\\ntransfer that was made is recorded even if a refund since made the available balance negative). 400 tutoring.payout_reference_invalid; \\\n409 tutoring.payout_invalid_state",
         "tags" : [ "tutoring" ]
       }
     },
@@ -11119,7 +11119,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Reject an open payout with a reason code: nothing is paid and the amount is available again",
+        "summary" : "Reject an open payout with a reason code: nothing is paid and the amount is available again. An APPROVED one only with \\\nNOT_TRANSFERRED (400 tutoring.payout_reject_reason_invalid)",
         "tags" : [ "tutoring" ]
       }
     },
@@ -52881,7 +52881,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Ask for a payout to a VERIFIED account (409 tutoring.payout_account_unverified): at least tutoring.payout_min_minor (422 \\\ntutoring.payout_below_minimum with minimumMinor), at most the available balance less any open request (409 \\\ntutoring.payout_exceeds_balance with availableMinor; a negative balance after a refund blocks requests), one open request at a time \\\n(409 tutoring.payout_open_exists)",
+        "summary" : "Ask for a payout to a VERIFIED account (409 tutoring.payout_account_unverified): at least tutoring.payout_min_minor (422 \\\ntutoring.payout_below_minimum with minimumMinor), at most the available balance less any open request (409 \\\ntutoring.payout_exceeds_balance with availableMinor; a negative balance after a refund blocks requests), one open request at a time \\\n(409 tutoring.payout_open_exists), in the currency of the tutor's country (422 tutoring.payout_currency_invalid)",
         "tags" : [ "tutoring" ]
       }
     },
@@ -85509,8 +85509,8 @@
         "properties" : {
           "reasonCode" : {
             "type" : "string",
-            "description" : "Why finance rejected a payout request (a closed list)",
-            "enum" : [ "ACCOUNT_PROBLEM", "BALANCE_CHANGED", "UNDER_INVESTIGATION", "DUPLICATE", "OTHER" ]
+            "description" : "Why finance rejected a payout request (a closed list). An APPROVED request is rejected only with NOT_TRANSFERRED: finance states \\\nthat no money left (a transfer that was made is always recorded as PAID)",
+            "enum" : [ "ACCOUNT_PROBLEM", "BALANCE_CHANGED", "UNDER_INVESTIGATION", "DUPLICATE", "NOT_TRANSFERRED", "OTHER" ]
           }
         },
         "required" : [ "reasonCode" ]
@@ -89372,7 +89372,7 @@
       },
       "TutoringReportMoney" : {
         "type" : "object",
-        "description" : "Money of one currency over the range, read live from the ledgers and tables (SQL sums; minor units). familyPayments: verified \\\npayments received; commissionMinor: commission credited less commission reversed (no commission on refunded lessons); \\\nearningsAccruedMinor: tutors' net earnings credited in the range; tutorPendingMinor and tutorAvailableMinor: the tutors' balances at \\\nthe end of the range; payoutsPaid: recorded transfers less returned ones; payoutsPending: payout requests open now; refunds: refunds \\\ndecided in the range (and recorded, returned); providerCost: the classroom provider's cost of the range's rooms converted with \\\nclassroom.cost.fx.<currency> (null when no rate is set), estimated and the part reconciled with the provider's report; \\\nprocessingCostMinor: the payment providers' fee as an estimate (tutoring.processing_cost_bps); contributionMinor = commission − \\\nprovider cost − processing cost (null without a rate)",
+        "description" : "Money of one currency over the range, read live from the ledgers and tables (SQL sums; minor units). familyPayments: verified \\\npayments received; commissionMinor: commission credited less commission reversed (no commission on refunded lessons); \\\nearningsAccruedMinor: tutors' net earnings credited in the range; tutorPendingMinor and tutorAvailableMinor: the tutors' balances at \\\nthe end of the range; payoutsPaidCount: transfers recorded in the range, payoutsPaidMinor: their amount less transfers that came back in \\\nthe range; payoutsPending: payout requests open now; refunds: refunds finance approved in the range, refundsRecordedMinor those \\\nrecorded (returned) in the range; providerCost: the classroom provider's cost of the range's rooms converted with \\\nclassroom.cost.fx.<currency> (null when no rate is set), estimated and the part reconciled with the provider's report; \\\nprocessingCostMinor: the payment providers' fee as an estimate (tutoring.processing_cost_bps); contributionMinor = commission − \\\nprovider cost − processing cost (null without a rate)",
         "properties" : {
           "commissionMinor" : {
             "type" : "integer",

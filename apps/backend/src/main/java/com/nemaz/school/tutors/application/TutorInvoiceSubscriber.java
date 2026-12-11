@@ -145,7 +145,10 @@ class TutorInvoiceSubscriber implements PlatformInvoiceSubscriber {
 			return;
 		}
 		Profile p = this.access.require(invoice.subscriberId(), true);
-		TutorSubscription run = this.subscriptions.current(p.userId()).filter(TutorSubscription::live).orElse(null);
+		// a suspended run (M49) loses the period too and stays suspended (or ends when nothing paid is left)
+		TutorSubscription run = this.subscriptions.current(p.userId())
+			.filter((r) -> r.live() || r.status() == SubscriptionStatus.SUSPENDED)
+			.orElse(null);
 		if (run == null || (invoice.subscriptionId() != null && !invoice.subscriptionId().equals(run.id()))) {
 			return;
 		}
@@ -162,7 +165,8 @@ class TutorInvoiceSubscriber implements PlatformInvoiceSubscriber {
 		else {
 			end = newEnd;
 			grace = newEnd.plus(Duration.ofDays(this.settings.graceDays(p.countryCode())));
-			status = now.isBefore(end) ? SubscriptionStatus.ACTIVE : now.isBefore(grace) ? SubscriptionStatus.PAST_DUE : SubscriptionStatus.EXPIRED;
+			status = (run.status() == SubscriptionStatus.SUSPENDED) ? SubscriptionStatus.SUSPENDED
+					: now.isBefore(end) ? SubscriptionStatus.ACTIVE : now.isBefore(grace) ? SubscriptionStatus.PAST_DUE : SubscriptionStatus.EXPIRED;
 		}
 		this.subscriptions.restore(run.id(), status, run.periodStart(), end, grace, now);
 		this.audit.record(AuditEntry.of("tutor.listing.reversed", AuditOutcome.SUCCESS)

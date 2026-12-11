@@ -345,7 +345,8 @@ class TutoringDataSubject implements PersonalDataHook {
 			.param("now", now)
 			.update();
 		// M49: the tutor's payout accounts lose the name and the sealed number (the bank and the last four stay for the payouts made); an open
-		// payout request is rejected (nothing was paid), the paid ones stay as accounting records
+		// payout request that was not approved is rejected; an APPROVED one may have been transferred already, so it is left for finance to
+		// record as PAID or reject as NOT_TRANSFERRED (M49 review); the paid ones stay as accounting records
 		int accounts = this.jdbc.sql("""
 				update tutor_payout_accounts set holder_name = null, account_envelope = null, removed_at = :now, updated_at = now(), version = version + 1
 				 where tutor_id = :id and removed_at is null""")
@@ -355,7 +356,7 @@ class TutoringDataSubject implements PersonalDataHook {
 		this.jdbc.sql("""
 				update tutor_payout_requests set status = 'REJECTED', rejected_by = null, rejected_at = :now, reject_reason_code = 'ACCOUNT_ERASED',
 				       version = version + 1
-				 where tutor_id = :id and status in ('REQUESTED', 'UNDER_REVIEW', 'APPROVED')""")
+				 where tutor_id = :id and status in ('REQUESTED', 'UNDER_REVIEW')""")
 			.param("id", id)
 			.param("now", now)
 			.update();

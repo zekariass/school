@@ -300,14 +300,43 @@ public class TutorListingAdmin {
 		}
 		String note = note(request.note());
 		Instant now = this.clock.instant();
-		SubscriptionStatus status = run.periodEnd().isAfter(now) ? (run.trial() ? SubscriptionStatus.TRIALING : SubscriptionStatus.ACTIVE)
-				: run.graceEndsAt().isAfter(now) ? SubscriptionStatus.PAST_DUE : SubscriptionStatus.EXPIRED;
+		SubscriptionStatus status = reinstatedStatus(run, now);
 		this.subscriptions.restore(run.id(), status, run.periodStart(), run.periodEnd(), run.graceEndsAt(), now);
 		recordAction(user, run, status, run.periodEnd(), ListingAction.REINSTATE, request.reasonCode().name(), note, null);
 		if (status != SubscriptionStatus.EXPIRED) {
 			this.events.changed(run.tutorId(), Reason.SUBSCRIPTION_RENEWED);
 		}
 		return one(run.id());
+	}
+
+	/**
+	 * What a suspended run becomes again (M49 review): it was a <b>trial</b> when it was TRIALING before its latest suspension
+	 * ({@code tutor_listing_actions.status_before}) and no listing invoice was paid for it since (a payment while suspended turns it into a
+	 * paid run, {@code TutorInvoiceSubscriber.settledWhileSuspended}). A trial has no grace: it is TRIALING while its period runs, else
+	 * EXPIRED. A paid run is ACTIVE while its period runs, PAST_DUE in its grace, else EXPIRED. ({@link TutorSubscription#trial} only says
+	 * that the run began as a trial.)
+	 */
+	SubscriptionStatus reinstatedStatus(TutorSubscription run, Instant now) {
+		record Suspension(String before, Instant at) {
+		}
+		Suspension last = this.jdbc.sql("""
+				select status_before, acted_at from tutor_listing_actions where subscription_id = :s and action = 'SUSPEND'
+				 order by acted_at desc, id desc limit 1""")
+			.param("s", run.id())
+			.query((rs, i) -> new Suspension(rs.getString("status_before"), Rows.instant(rs, "acted_at")))
+			.optional()
+			.orElse(null);
+		boolean paidSince = (last != null) && this.jdbc.sql("""
+				select exists (select 1 from platform_invoices where subscription_id = :s and status = 'PAID' and paid_at >= :at)""")
+			.param("s", run.id())
+			.param("at", java.sql.Timestamp.from(last.at()))
+			.query(Boolean.class)
+			.single();
+		boolean trial = (last != null) ? ("TRIALING".equals(last.before()) && !paidSince) : run.trial();
+		if (run.periodEnd().isAfter(now)) {
+			return trial ? SubscriptionStatus.TRIALING : SubscriptionStatus.ACTIVE;
+		}
+		return (!trial && run.graceEndsAt().isAfter(now)) ? SubscriptionStatus.PAST_DUE : SubscriptionStatus.EXPIRED;
 	}
 
 	private ListingRunView one(UUID subscriptionId) {

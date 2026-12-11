@@ -18,6 +18,7 @@ import java.util.stream.Stream;
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.common.security.AccessScope;
+import com.nemaz.school.common.security.Permissions;
 import com.nemaz.school.support.ClientAddress;
 import com.nemaz.school.support.NotificationFanoutSupport;
 import com.nemaz.school.support.Persona;
@@ -3022,6 +3023,9 @@ class AuthorizationMatrixTest {
 		this.personas.setDateOfBirth(directoryAdult, java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusYears(40));
 		personas.put("DIRECTORY_ADULT", this.personas.personaFor("matrix-directory-adult", directoryAdult));
 		this.m27Adult = directoryAdult;
+		// M49: the marketplace's two platform permissions apart (operations cannot reach money, finance cannot act on listings)
+		personas.put("TUTORING_OPS", this.personas.withPlatformPermissions(Permissions.PLATFORM_TUTORING_MANAGE));
+		personas.put("TUTORING_FINANCE", this.personas.withPlatformPermissions(Permissions.PLATFORM_TUTORING_FINANCE));
 		return personas;
 	}
 
@@ -3762,25 +3766,27 @@ class AuthorizationMatrixTest {
 			return "/api/v1/tutoring/wallet/entries";
 		}, null, m13(200, "TUTOR"), 404));
 		// --- the platform: operations and finance are platform administrators only
-		Map<String, Integer> admins = m13(200, "PLATFORM_ADMIN");
-		cases.add(new M13Case("GET platform tutoring bookings", HttpMethod.GET, (f) -> platform + "/bookings", null, admins, 403));
+		Map<String, Integer> readers = m13(200, "PLATFORM_ADMIN", "TUTORING_OPS", "TUTORING_FINANCE");
+		Map<String, Integer> ops = m13(200, "PLATFORM_ADMIN", "TUTORING_OPS");
+		Map<String, Integer> finance = m13(200, "PLATFORM_ADMIN", "TUTORING_FINANCE");
+		cases.add(new M13Case("GET platform tutoring bookings", HttpMethod.GET, (f) -> platform + "/bookings", null, readers, 403));
 		cases.add(new M13Case("GET a platform tutoring booking", HttpMethod.GET,
-				(f) -> platform + "/bookings/" + m46Booking(this.personas.createUser("m46-get-tutor", "ACTIVE"), null, "CONFIRMED", later.get()), null, admins, 403));
+				(f) -> platform + "/bookings/" + m46Booking(this.personas.createUser("m46-get-tutor", "ACTIVE"), null, "CONFIRMED", later.get()), null, readers, 403));
 		cases.add(new M13Case("POST cancel a platform tutoring booking", HttpMethod.POST,
 				(f) -> platform + "/bookings/" + m46Booking(this.personas.createUser("m46-cancel-tutor", "ACTIVE"), null, "CONFIRMED", later.get()) + "/cancel",
-				(f) -> Map.of("reasonCode", "SAFETY"), admins, 403));
+				(f) -> Map.of("reasonCode", "SAFETY"), ops, 403));
 		cases.add(new M13Case("POST refund a platform tutoring booking", HttpMethod.POST,
 				(f) -> platform + "/bookings/" + m46Booking(this.personas.createUser("m46-refund-tutor", "ACTIVE"), null, "COMPLETED",
 						java.time.Instant.now().minusSeconds(7_200)) + "/refund",
-				(f) -> Map.of("reasonCode", "SAFETY"), admins, 403));
+				(f) -> Map.of("reasonCode", "SAFETY"), ops, 403));
 		cases.add(new M13Case("POST decide a tutoring dispute", HttpMethod.POST,
 				(f) -> platform + "/bookings/" + m46Booking(this.personas.createUser("m46-dispute-tutor", "ACTIVE"), null, "DISPUTED",
 						java.time.Instant.now().minusSeconds(7_200)) + "/dispute-decision",
-				(f) -> Map.of("outcome", "COMPLETED", "reasonCode", "NO_FAULT_FOUND"), admins, 403));
-		cases.add(new M13Case("GET platform tutoring refunds", HttpMethod.GET, (f) -> platform + "/refunds", null, admins, 403));
-		cases.add(new M13Case("POST approve a tutoring refund", HttpMethod.POST, (f) -> platform + "/refunds/" + m46Refund("REQUESTED") + "/approve", null, admins, 403));
+				(f) -> Map.of("outcome", "COMPLETED", "reasonCode", "NO_FAULT_FOUND"), ops, 403));
+		cases.add(new M13Case("GET platform tutoring refunds", HttpMethod.GET, (f) -> platform + "/refunds", null, finance, 403));
+		cases.add(new M13Case("POST approve a tutoring refund", HttpMethod.POST, (f) -> platform + "/refunds/" + m46Refund("REQUESTED") + "/approve", null, finance, 403));
 		cases.add(new M13Case("POST record a tutoring refund", HttpMethod.POST, (f) -> platform + "/refunds/" + m46Refund("APPROVED") + "/record",
-				(f) -> Map.of("returnReference", "MATRIX-1"), admins, 403));
+				(f) -> Map.of("returnReference", "MATRIX-1"), finance, 403));
 		return cases;
 	}
 
@@ -3986,22 +3992,24 @@ class AuthorizationMatrixTest {
 			return "/api/v1/tutoring/group-sessions/" + session + "/join";
 		}, (f) -> Map.of("observe", false), m13(200, "DIRECTORY_ADULT"), 404));
 		// --- the platform: operations (and finance for the reads) are platform administrators only
-		Map<String, Integer> admins = m13(200, "PLATFORM_ADMIN");
-		cases.add(new M13Case("GET platform tutoring group sections", HttpMethod.GET, (f) -> platform + "/group-sections", null, admins, 403));
+		Map<String, Integer> readers = m13(200, "PLATFORM_ADMIN", "TUTORING_OPS", "TUTORING_FINANCE");
+		Map<String, Integer> ops = m13(200, "PLATFORM_ADMIN", "TUTORING_OPS");
+		Map<String, Integer> finance = m13(200, "PLATFORM_ADMIN", "TUTORING_FINANCE");
+		cases.add(new M13Case("GET platform tutoring group sections", HttpMethod.GET, (f) -> platform + "/group-sections", null, readers, 403));
 		cases.add(new M13Case("GET a platform tutoring group section", HttpMethod.GET, (f) -> {
 			m47On();
 			UUID tutor = this.personas.createUser("m47-get-tutor", "ACTIVE");
 			m25Profile(tutor, "VERIFIED", "LISTED");
 			return platform + "/group-sections/" + m47Section(m47Class(tutor, "PUBLISHED"), tutor, "OPEN", m47Start());
-		}, null, admins, 403));
+		}, null, readers, 403));
 		cases.add(new M13Case("POST cancel a platform tutoring group section", HttpMethod.POST, (f) -> {
 			m47On();
 			return platform + "/group-sections/" + m47Enrolled(m47Start())[0] + "/cancel";
-		}, (f) -> Map.of("reasonCode", "SAFETY"), admins, 403));
+		}, (f) -> Map.of("reasonCode", "SAFETY"), ops, 403));
 		cases.add(new M13Case("POST cancel a platform tutoring group enrolment", HttpMethod.POST, (f) -> {
 			m47On();
 			return platform + "/group-enrolments/" + m47Enrolled(m47Start())[1] + "/cancel";
-		}, (f) -> Map.of("reasonCode", "SAFETY"), admins, 403));
+		}, (f) -> Map.of("reasonCode", "SAFETY"), ops, 403));
 		return cases;
 	}
 
@@ -4258,44 +4266,46 @@ class AuthorizationMatrixTest {
 			return wallet + "/payouts";
 		}, (f) -> Map.of("accountId", m49Account(this.m25Tutor, "VERIFIED"), "amountMinor", 10_000, "currencyCode", "ETB"), m13(201, "TUTOR"), 404));
 		// --- finance: platform administrators only
-		Map<String, Integer> admins = m13(200, "PLATFORM_ADMIN");
-		cases.add(new M13Case("GET platform payout methods", HttpMethod.GET, (f) -> platform + "/payout-methods", null, admins, 403));
+		Map<String, Integer> readers = m13(200, "PLATFORM_ADMIN", "TUTORING_OPS", "TUTORING_FINANCE");
+		Map<String, Integer> ops = m13(200, "PLATFORM_ADMIN", "TUTORING_OPS");
+		Map<String, Integer> finance = m13(200, "PLATFORM_ADMIN", "TUTORING_FINANCE");
+		cases.add(new M13Case("GET platform payout methods", HttpMethod.GET, (f) -> platform + "/payout-methods", null, finance, 403));
 		cases.add(new M13Case("PUT a platform payout method", HttpMethod.PUT, (f) -> platform + "/payout-methods/M49_MATRIX_PUT",
-				(f) -> Map.of("countryCode", "ET", "kind", "MOBILE_WALLET", "name", "Matrix wallet"), admins, 403));
-		cases.add(new M13Case("GET platform payout accounts", HttpMethod.GET, (f) -> platform + "/payout-accounts?status=UNVERIFIED", null, admins, 403));
+				(f) -> Map.of("countryCode", "ET", "kind", "MOBILE_WALLET", "name", "Matrix wallet"), finance, 403));
+		cases.add(new M13Case("GET platform payout accounts", HttpMethod.GET, (f) -> platform + "/payout-accounts?status=UNVERIFIED", null, finance, 403));
 		cases.add(new M13Case("GET a platform payout account number", HttpMethod.GET,
-				(f) -> platform + "/payout-accounts/" + m49SealedAccount(m49Tutor()) + "/number", null, admins, 403));
+				(f) -> platform + "/payout-accounts/" + m49SealedAccount(m49Tutor()) + "/number", null, finance, 403));
 		cases.add(new M13Case("POST verify a platform payout account", HttpMethod.POST,
-				(f) -> platform + "/payout-accounts/" + m49Account(m49Tutor(), "UNVERIFIED") + "/verify", null, admins, 403));
+				(f) -> platform + "/payout-accounts/" + m49Account(m49Tutor(), "UNVERIFIED") + "/verify", null, finance, 403));
 		cases.add(new M13Case("POST reject a platform payout account", HttpMethod.POST,
-				(f) -> platform + "/payout-accounts/" + m49Account(m49Tutor(), "UNVERIFIED") + "/reject", (f) -> Map.of("reasonCode", "NAME_MISMATCH"), admins, 403));
-		cases.add(new M13Case("GET platform payouts", HttpMethod.GET, (f) -> platform + "/payouts?status=REQUESTED", null, admins, 403));
-		cases.add(new M13Case("GET a platform payout", HttpMethod.GET, (f) -> platform + "/payouts/" + m49Payout("REQUESTED"), null, admins, 403));
-		cases.add(new M13Case("POST review a platform payout", HttpMethod.POST, (f) -> platform + "/payouts/" + m49Payout("REQUESTED") + "/review", null, admins, 403));
-		cases.add(new M13Case("POST approve a platform payout", HttpMethod.POST, (f) -> platform + "/payouts/" + m49Payout("REQUESTED") + "/approve", null, admins, 403));
+				(f) -> platform + "/payout-accounts/" + m49Account(m49Tutor(), "UNVERIFIED") + "/reject", (f) -> Map.of("reasonCode", "NAME_MISMATCH"), finance, 403));
+		cases.add(new M13Case("GET platform payouts", HttpMethod.GET, (f) -> platform + "/payouts?status=REQUESTED", null, finance, 403));
+		cases.add(new M13Case("GET a platform payout", HttpMethod.GET, (f) -> platform + "/payouts/" + m49Payout("REQUESTED"), null, finance, 403));
+		cases.add(new M13Case("POST review a platform payout", HttpMethod.POST, (f) -> platform + "/payouts/" + m49Payout("REQUESTED") + "/review", null, finance, 403));
+		cases.add(new M13Case("POST approve a platform payout", HttpMethod.POST, (f) -> platform + "/payouts/" + m49Payout("REQUESTED") + "/approve", null, finance, 403));
 		cases.add(new M13Case("POST second-approve a platform payout", HttpMethod.POST, (f) -> platform + "/payouts/" + m49Payout("SECOND") + "/second-approve", null,
-				admins, 403));
+				finance, 403));
 		cases.add(new M13Case("POST reject a platform payout", HttpMethod.POST, (f) -> platform + "/payouts/" + m49Payout("REQUESTED") + "/reject",
-				(f) -> Map.of("reasonCode", "OTHER"), admins, 403));
+				(f) -> Map.of("reasonCode", "OTHER"), finance, 403));
 		cases.add(new M13Case("POST mark a platform payout paid", HttpMethod.POST, (f) -> platform + "/payouts/" + m49Payout("APPROVED") + "/paid",
-				(f) -> Map.of("transferReference", "MATRIX-1"), admins, 403));
+				(f) -> Map.of("transferReference", "MATRIX-1"), finance, 403));
 		cases.add(new M13Case("POST mark a platform payout failed", HttpMethod.POST, (f) -> platform + "/payouts/" + m49Payout("PAID") + "/failed",
-				(f) -> Map.of("reasonCode", "RETURNED_BY_BANK"), admins, 403));
-		cases.add(new M13Case("GET the platform tutoring report", HttpMethod.GET, (f) -> platform + "/reports?from=2021-01-01&to=2021-01-31", null, admins, 403));
-		cases.add(new M13Case("GET the platform tutoring report as CSV", HttpMethod.GET, (f) -> platform + "/reports.csv?from=2021-01-01&to=2021-01-31", null, admins,
+				(f) -> Map.of("reasonCode", "RETURNED_BY_BANK"), finance, 403));
+		cases.add(new M13Case("GET the platform tutoring report", HttpMethod.GET, (f) -> platform + "/reports?from=2021-01-01&to=2021-01-31", null, finance, 403));
+		cases.add(new M13Case("GET the platform tutoring report as CSV", HttpMethod.GET, (f) -> platform + "/reports.csv?from=2021-01-01&to=2021-01-31", null, finance,
 				403));
 		// --- operations: platform administrators only
-		cases.add(new M13Case("GET platform tutoring home requests", HttpMethod.GET, (f) -> platform + "/home-requests", null, admins, 403));
-		cases.add(new M13Case("GET platform tutor listing runs", HttpMethod.GET, (f) -> tutors + "/listing-runs", null, admins, 403));
-		cases.add(new M13Case("GET a platform tutor listing history", HttpMethod.GET, (f) -> tutors + "/" + m49Tutor() + "/listing-history", null, admins, 403));
+		cases.add(new M13Case("GET platform tutoring home requests", HttpMethod.GET, (f) -> platform + "/home-requests", null, ops, 403));
+		cases.add(new M13Case("GET platform tutor listing runs", HttpMethod.GET, (f) -> tutors + "/listing-runs", null, readers, 403));
+		cases.add(new M13Case("GET a platform tutor listing history", HttpMethod.GET, (f) -> tutors + "/" + m49Tutor() + "/listing-history", null, readers, 403));
 		cases.add(new M13Case("POST extend a platform tutor listing run", HttpMethod.POST, (f) -> tutors + "/listing-runs/" + m49Run("ACTIVE") + "/extend",
-				(f) -> Map.of("days", 7, "reasonCode", "GOODWILL"), admins, 403));
+				(f) -> Map.of("days", 7, "reasonCode", "GOODWILL"), ops, 403));
 		cases.add(new M13Case("POST suspend a platform tutor listing run", HttpMethod.POST, (f) -> tutors + "/listing-runs/" + m49Run("ACTIVE") + "/suspend",
-				(f) -> Map.of("reasonCode", "POLICY_VIOLATION"), admins, 403));
+				(f) -> Map.of("reasonCode", "POLICY_VIOLATION"), ops, 403));
 		cases.add(new M13Case("POST reinstate a platform tutor listing run", HttpMethod.POST, (f) -> tutors + "/listing-runs/" + m49Run("SUSPENDED") + "/reinstate",
-				(f) -> Map.of("reasonCode", "RESOLVED"), admins, 403));
+				(f) -> Map.of("reasonCode", "RESOLVED"), ops, 403));
 		cases.add(new M13Case("GET the platform tutoring price floor", HttpMethod.GET, (f) -> tutors + "/price-floor?countryCode=ET&mediaFormat=VIDEO&minutes=60", null,
-				admins, 403));
+				readers, 403));
 		return cases;
 	}
 

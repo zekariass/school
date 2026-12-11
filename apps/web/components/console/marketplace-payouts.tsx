@@ -57,6 +57,7 @@ import {
   canRevealNumber,
   methodProblems,
   payoutActions,
+  rejectReasonsFor,
   transferReferenceProblem,
   TRANSFER_REFERENCE_MAX,
   type MethodDraft,
@@ -327,7 +328,7 @@ function PayoutRejectDialog({ payout, onClose }: { payout: Payout; onClose: () =
       description={t("reject.body", { amount: amount(payout.amountMinor, payout.currencyCode) })}
       confirmLabel={t("reject.confirm")}
       reasonLabel={t("reason")}
-      codes={PAYOUT_REJECT_REASONS}
+      codes={rejectReasonsFor(payout)}
       codeText={(code) => tr(code)}
       pending={reject.isPending}
       error={reject.isError ? problemText(reject.error, t("actionFailed")) : null}

@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
 import type { Payout } from "./marketplace";
-import { canRevealNumber, isOpenPayout, methodProblems, payoutActions, transferReferenceProblem, type MethodDraft } from "./marketplace-payouts";
+import { canRevealNumber, isOpenPayout, methodProblems, payoutActions, rejectReasonsFor, transferReferenceProblem, type MethodDraft } from "./marketplace-payouts";
 
 const ME = "0195f3a0-0000-7000-8000-00000000000a";
 const OTHER = "0195f3a0-0000-7000-8000-00000000000b";
 const TUTOR = "0195f3a0-0000-7000-8000-00000000000c";
 
 const payout = (over: Partial<Payout>): Payout => ({ id: "p", tutorId: TUTOR, amountMinor: 100000, currencyCode: "KES", status: "REQUESTED", secondApprovalRequired: false, ...over });
+
+describe("the reasons offered when rejecting a payout", () => {
+  it("offers only 'not transferred' once a payout is approved (a transfer that was made is recorded as paid)", () => {
+    expect(rejectReasonsFor(payout({ status: "APPROVED" }))).toEqual(["NOT_TRANSFERRED"]);
+    expect(rejectReasonsFor(payout({ status: "REQUESTED" }))).not.toContain("NOT_TRANSFERRED");
+    expect(rejectReasonsFor(payout({ status: "UNDER_REVIEW" }))).toContain("BALANCE_CHANGED");
+  });
+});
 
 describe("the steps offered on a payout", () => {
   it("follows the status", () => {

@@ -3448,8 +3448,9 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Record the transfer made outside the system with its reference: PAID and the PAYOUT ledger entry. 400 tutoring.payout_reference_invalid; \
-         *     409 tutoring.payout_invalid_state, tutoring.payout_exceeds_balance (a refund after release took the money: reject it)
+         * Record the transfer made outside the system with its reference: PAID and the PAYOUT ledger entry. Always allowed from APPROVED (a \
+         *     transfer that was made is recorded even if a refund since made the available balance negative). 400 tutoring.payout_reference_invalid; \
+         *     409 tutoring.payout_invalid_state
          */
         post: operations["markPlatformPayoutPaid"];
         delete?: never;
@@ -3467,7 +3468,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Reject an open payout with a reason code: nothing is paid and the amount is available again */
+        /**
+         * Reject an open payout with a reason code: nothing is paid and the amount is available again. An APPROVED one only with \
+         *     NOT_TRANSFERRED (400 tutoring.payout_reject_reason_invalid)
+         */
         post: operations["rejectPlatformPayout"];
         delete?: never;
         options?: never;
@@ -14414,7 +14418,7 @@ export interface paths {
          * Ask for a payout to a VERIFIED account (409 tutoring.payout_account_unverified): at least tutoring.payout_min_minor (422 \
          *     tutoring.payout_below_minimum with minimumMinor), at most the available balance less any open request (409 \
          *     tutoring.payout_exceeds_balance with availableMinor; a negative balance after a refund blocks requests), one open request at a time \
-         *     (409 tutoring.payout_open_exists)
+         *     (409 tutoring.payout_open_exists), in the currency of the tutor's country (422 tutoring.payout_currency_invalid)
          */
         post: operations["createTutorPayout"];
         delete?: never;
@@ -27927,10 +27931,11 @@ export interface components {
         /** @description A reason code; no text */
         TutorPayoutRejectRequest: {
             /**
-             * @description Why finance rejected a payout request (a closed list)
+             * @description Why finance rejected a payout request (a closed list). An APPROVED request is rejected only with NOT_TRANSFERRED: finance states \
+             *     that no money left (a transfer that was made is always recorded as PAID)
              * @enum {string}
              */
-            reasonCode: "ACCOUNT_PROBLEM" | "BALANCE_CHANGED" | "UNDER_INVESTIGATION" | "DUPLICATE" | "OTHER";
+            reasonCode: "ACCOUNT_PROBLEM" | "BALANCE_CHANGED" | "UNDER_INVESTIGATION" | "DUPLICATE" | "NOT_TRANSFERRED" | "OTHER";
         };
         /** @description The least price of an online lesson of this media format and length (minor units of currencyCode) */
         TutorPriceFloorView: {
@@ -29748,8 +29753,9 @@ export interface components {
          * @description Money of one currency over the range, read live from the ledgers and tables (SQL sums; minor units). familyPayments: verified \
          *     payments received; commissionMinor: commission credited less commission reversed (no commission on refunded lessons); \
          *     earningsAccruedMinor: tutors' net earnings credited in the range; tutorPendingMinor and tutorAvailableMinor: the tutors' balances at \
-         *     the end of the range; payoutsPaid: recorded transfers less returned ones; payoutsPending: payout requests open now; refunds: refunds \
-         *     decided in the range (and recorded, returned); providerCost: the classroom provider's cost of the range's rooms converted with \
+         *     the end of the range; payoutsPaidCount: transfers recorded in the range, payoutsPaidMinor: their amount less transfers that came back in \
+         *     the range; payoutsPending: payout requests open now; refunds: refunds finance approved in the range, refundsRecordedMinor those \
+         *     recorded (returned) in the range; providerCost: the classroom provider's cost of the range's rooms converted with \
          *     classroom.cost.fx.<currency> (null when no rate is set), estimated and the part reconciled with the provider's report; \
          *     processingCostMinor: the payment providers' fee as an estimate (tutoring.processing_cost_bps); contributionMinor = commission − \
          *     provider cost − processing cost (null without a rate)

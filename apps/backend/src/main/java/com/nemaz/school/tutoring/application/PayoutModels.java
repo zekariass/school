@@ -56,10 +56,12 @@ public final class PayoutModels {
 
 	}
 
-	@Schema(name = "TutorPayoutRejectReason", description = "Why finance rejected a payout request (a closed list)")
+	@Schema(name = "TutorPayoutRejectReason", description = """
+			Why finance rejected a payout request (a closed list). An APPROVED request is rejected only with NOT_TRANSFERRED: finance states \\
+			that no money left (a transfer that was made is always recorded as PAID)""")
 	public enum PayoutRejectReason {
 
-		ACCOUNT_PROBLEM, BALANCE_CHANGED, UNDER_INVESTIGATION, DUPLICATE, OTHER
+		ACCOUNT_PROBLEM, BALANCE_CHANGED, UNDER_INVESTIGATION, DUPLICATE, NOT_TRANSFERRED, OTHER
 
 	}
 

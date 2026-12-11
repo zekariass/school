@@ -133,6 +133,58 @@ class TutorListingAdminTest extends TutorListingTestSupport {
 		assertThat(this.jdbc.queryForObject("select current_period_end from subscriptions where id = ?", java.sql.Timestamp.class, run).toInstant()).isAfter(end);
 	}
 
+	private Instant instantOf(UUID run, String column) {
+		return this.jdbc.queryForObject("select " + column + " from subscriptions where id = ?", java.sql.Timestamp.class, run).toInstant();
+	}
+
+	@Test
+	void aSuspendedTrialComesBackAsATrialWithoutGraceAndAsAPaidRunOnceItWasPaid() throws Exception {
+		price(150_000);
+		Persona tutor = approved("admin-trial-tutor");
+		startTrial(tutor);
+		UUID run = run(tutor);
+		Persona ops = this.personas.withRole("admin-trial-ops", "PLATFORM_ADMIN", AccessScope.platform());
+		// a trial suspended and reinstated is a trial again: no grace after its end
+		call(HttpMethod.POST, RUNS + "/" + run + "/suspend", ops, map("reasonCode", "UNDER_REVIEW"), 200);
+		JsonNode back = call(HttpMethod.POST, RUNS + "/" + run + "/reinstate", ops, map("reasonCode", "RESOLVED"), 200);
+		assertThat(back.get("status").asString()).isEqualTo("TRIALING");
+		assertThat(instantOf(run, "grace_ends_at")).isEqualTo(instantOf(run, "current_period_end"));
+		// an invoice issued during the trial and paid while suspended makes it a paid run with its grace
+		UUID invoice = id(invoice(tutor, 201), "id");
+		call(HttpMethod.POST, RUNS + "/" + run + "/suspend", ops, map("reasonCode", "UNDER_REVIEW"), 200);
+		payInvoice(tutor, invoice);
+		assertThat(this.jdbc.queryForObject("select status from subscriptions where id = ?", String.class, run)).isEqualTo("SUSPENDED");
+		JsonNode paid = call(HttpMethod.POST, RUNS + "/" + run + "/reinstate", ops, map("reasonCode", "RESOLVED"), 200);
+		assertThat(paid.get("status").asString()).isEqualTo("ACTIVE");
+		assertThat(Duration.between(instantOf(run, "current_period_end"), instantOf(run, "grace_ends_at"))).isEqualTo(Duration.ofDays(7));
+		// past the end of the paid period the run is in its grace (shown), past the grace it is expired
+		Instant end = instantOf(run, "current_period_end");
+		call(HttpMethod.POST, RUNS + "/" + run + "/suspend", ops, map("reasonCode", "UNDER_REVIEW"), 200);
+		this.clock.moveTo(end.plus(Duration.ofDays(2)));
+		assertThat(call(HttpMethod.POST, RUNS + "/" + run + "/reinstate", ops, map("reasonCode", "RESOLVED"), 200).get("status").asString())
+			.isEqualTo("PAST_DUE");
+		this.clock.reset();
+	}
+
+	@Test
+	void aPaidInvoiceVoidedWhileTheRunIsSuspendedShortensItAndItStaysSuspended() throws Exception {
+		price(150_000);
+		Persona tutor = listed("admin-void-tutor");
+		this.jdbc.update("""
+				update subscriptions set current_period_end = now() + interval '5 days', grace_ends_at = now() + interval '12 days'
+				 where subscriber_type = 'TUTOR' and tutor_id = ?""", tutor.userId());
+		UUID invoice = id(invoice(tutor, 201), "id");
+		payInvoice(tutor, invoice);
+		UUID run = run(tutor);
+		Instant paidEnd = instantOf(run, "current_period_end");
+		Persona ops = this.personas.withRole("admin-void-ops", "PLATFORM_ADMIN", AccessScope.platform());
+		call(HttpMethod.POST, RUNS + "/" + run + "/suspend", ops, map("reasonCode", "PAYMENT_PROBLEM"), 200);
+		call(HttpMethod.POST, BILLING + "/invoices/" + invoice + "/void", admin(), map("reasonCode", "MISTAKE"), 200);
+		// the period it bought is taken back; the run stays suspended
+		assertThat(this.jdbc.queryForObject("select status from subscriptions where id = ?", String.class, run)).isEqualTo("SUSPENDED");
+		assertThat(instantOf(run, "current_period_end")).isBefore(paidEnd);
+	}
+
 	@Test
 	void theConsoleShowsThePriceFloorOfASampleLessonWithTheSettingsInForce() throws Exception {
 		Persona ops = admin();

@@ -6348,6 +6348,7 @@
           "BALANCE_CHANGED": "The balance changed",
           "UNDER_INVESTIGATION": "Under investigation",
           "DUPLICATE": "A duplicate request",
+          "NOT_TRANSFERRED": "Not transferred (no money was sent)",
           "OTHER": "Another reason"
         },
         "failReasons": {

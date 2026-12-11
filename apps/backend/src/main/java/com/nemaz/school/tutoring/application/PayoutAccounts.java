@@ -59,6 +59,9 @@ public class PayoutAccounts {
 
 	private static final Pattern DEFAULT_ACCOUNT = Pattern.compile("^[A-Za-z0-9]{4,34}$");
 
+	/** Whatever a method's pattern says, an account number is upper-case letters and digits only (after normalising). */
+	private static final Pattern ACCOUNT_CHARS = Pattern.compile("^[A-Z0-9]+$");
+
 	private static final Pattern METHOD_CODE = Pattern.compile("^[A-Z][A-Z0-9_]{1,39}$");
 
 	private final JdbcClient jdbc;
@@ -133,13 +136,9 @@ public class PayoutAccounts {
 			throw ApiException.badRequest("tutoring.payout_method_invalid");
 		}
 		String pattern = (r.accountPattern() == null || r.accountPattern().isBlank()) ? null : r.accountPattern().strip();
-		if (pattern != null) {
-			try {
-				Pattern.compile(pattern);
-			}
-			catch (PatternSyntaxException ex) {
-				throw ApiException.badRequest("tutoring.payout_method_invalid");
-			}
+		if (pattern != null && !BoundedRegex.acceptable(pattern)) {
+			// it must compile and must not backtrack catastrophically (checked on adversarial inputs within a step budget)
+			throw ApiException.badRequest("tutoring.payout_method_invalid");
 		}
 		boolean known = this.jdbc.sql("select exists (select 1 from countries where code = :c)").param("c", r.countryCode()).query(Boolean.class).single();
 		if (!known) {
@@ -242,7 +241,17 @@ public class PayoutAccounts {
 				throw ApiException.badRequest("tutoring.payout_method_invalid");
 			}
 		}
-		if (number == null || number.length() > 34 || !pattern.matcher(number).matches()) {
+		if (number == null || number.length() < 4 || number.length() > 34 || !ACCOUNT_CHARS.matcher(number).matches()) {
+			throw ApiException.badRequest("tutoring.payout_account_number_invalid");
+		}
+		boolean fits;
+		try {
+			fits = BoundedRegex.matches(pattern, number);
+		}
+		catch (BoundedRegex.BudgetExceeded ex) {
+			fits = false;
+		}
+		if (!fits) {
 			throw ApiException.badRequest("tutoring.payout_account_number_invalid");
 		}
 		String holder = PlainText.clean(r.holderName());
@@ -332,6 +341,15 @@ public class PayoutAccounts {
 				 where id = :id and removed_at is null""")
 			.param("id", accountId)
 			.param("now", BookingStore.ts(now))
+			.update();
+	}
+
+	/** A recorded transfer came back because the account was wrong or closed: finance must check the account again. */
+	void unverify(UUID accountId) {
+		this.jdbc.sql("""
+				update tutor_payout_accounts set status = 'UNVERIFIED', verified_by = null, verified_at = null, updated_at = now(), version = version + 1
+				 where id = :id and status = 'VERIFIED' and removed_at is null""")
+			.param("id", accountId)
 			.update();
 	}
 

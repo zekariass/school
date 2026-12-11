@@ -18,7 +18,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 | Endpoints outside the matrix on the justified allow-list | 13 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 31 |
 | Matrix cases | 1170 (941 in the main suite, 229 in the moderation and safeguarding suite) |
-| Personas | 29 (22 fixture personas, 7 more in the moderation suite) plus the anonymous caller |
+| Personas | 31 (22 fixture personas, 9 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
 
@@ -64,6 +64,8 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `PLATFORM_LEAD` | PLATFORM_SAFEGUARDING_LEAD | platform | none (moderation cases only) |
 | `TUTOR` | none | none | an adult with a tutor profile, not yet verified (tutor cases only) |
 | `DIRECTORY_ADULT` | none | none | a verified adult for the tutor directory: verified phone, date of birth 40 years ago, no link to a child (tutor directory cases only) |
+| `TUTORING_OPS` | a test role with platform.tutoring.manage only | platform | none (moderation and marketplace cases only) |
+| `TUTORING_FINANCE` | a test role with platform.tutoring.finance only | platform | none (moderation and marketplace cases only) |
 | anonymous | no token | | |
 
 ## Endpoints by module
@@ -1365,35 +1367,35 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | Endpoint | Case | Expected status |
 |---|---|---|
-| `GET /api/v1/platform/tutoring/bookings` | GET platform tutoring bookings | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `GET /api/v1/platform/tutoring/bookings/{bookingId}` | GET a platform tutoring booking | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/tutoring/bookings/{bookingId}/cancel` | POST cancel a platform tutoring booking | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/tutoring/bookings/{bookingId}/dispute-decision` | POST decide a tutoring dispute | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/tutoring/bookings/{bookingId}/refund` | POST refund a platform tutoring booking | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/tutoring/group-enrolments/{enrolmentId}/cancel` | POST cancel a platform tutoring group enrolment | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `GET /api/v1/platform/tutoring/group-sections` | GET platform tutoring group sections | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `GET /api/v1/platform/tutoring/group-sections/{sectionId}` | GET a platform tutoring group section | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/tutoring/group-sections/{sectionId}/cancel` | POST cancel a platform tutoring group section | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `GET /api/v1/platform/tutoring/home-requests` | GET platform tutoring home requests | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `GET /api/v1/platform/tutoring/payout-accounts` | GET platform payout accounts | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `GET /api/v1/platform/tutoring/payout-accounts/{accountId}/number` | GET a platform payout account number | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/tutoring/payout-accounts/{accountId}/reject` | POST reject a platform payout account | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/tutoring/payout-accounts/{accountId}/verify` | POST verify a platform payout account | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `GET /api/v1/platform/tutoring/payout-methods` | GET platform payout methods | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `PUT /api/v1/platform/tutoring/payout-methods/{code}` | PUT a platform payout method | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `GET /api/v1/platform/tutoring/payouts` | GET platform payouts | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `GET /api/v1/platform/tutoring/payouts/{payoutId}` | GET a platform payout | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/tutoring/payouts/{payoutId}/approve` | POST approve a platform payout | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/tutoring/payouts/{payoutId}/failed` | POST mark a platform payout failed | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/tutoring/payouts/{payoutId}/paid` | POST mark a platform payout paid | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/tutoring/payouts/{payoutId}/reject` | POST reject a platform payout | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/tutoring/payouts/{payoutId}/review` | POST review a platform payout | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/tutoring/payouts/{payoutId}/second-approve` | POST second-approve a platform payout | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `GET /api/v1/platform/tutoring/refunds` | GET platform tutoring refunds | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/tutoring/refunds/{refundId}/approve` | POST approve a tutoring refund | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/tutoring/refunds/{refundId}/record` | POST record a tutoring refund | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `GET /api/v1/platform/tutoring/reports` | GET the platform tutoring report | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `GET /api/v1/platform/tutoring/reports.csv` | GET the platform tutoring report as CSV | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutoring/bookings` | GET platform tutoring bookings | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutoring/bookings/{bookingId}` | GET a platform tutoring booking | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutoring/bookings/{bookingId}/cancel` | POST cancel a platform tutoring booking | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutoring/bookings/{bookingId}/dispute-decision` | POST decide a tutoring dispute | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutoring/bookings/{bookingId}/refund` | POST refund a platform tutoring booking | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutoring/group-enrolments/{enrolmentId}/cancel` | POST cancel a platform tutoring group enrolment | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutoring/group-sections` | GET platform tutoring group sections | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutoring/group-sections/{sectionId}` | GET a platform tutoring group section | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutoring/group-sections/{sectionId}/cancel` | POST cancel a platform tutoring group section | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutoring/home-requests` | GET platform tutoring home requests | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutoring/payout-accounts` | GET platform payout accounts | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutoring/payout-accounts/{accountId}/number` | GET a platform payout account number | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutoring/payout-accounts/{accountId}/reject` | POST reject a platform payout account | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutoring/payout-accounts/{accountId}/verify` | POST verify a platform payout account | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutoring/payout-methods` | GET platform payout methods | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `PUT /api/v1/platform/tutoring/payout-methods/{code}` | PUT a platform payout method | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutoring/payouts` | GET platform payouts | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutoring/payouts/{payoutId}` | GET a platform payout | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutoring/payouts/{payoutId}/approve` | POST approve a platform payout | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutoring/payouts/{payoutId}/failed` | POST mark a platform payout failed | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutoring/payouts/{payoutId}/paid` | POST mark a platform payout paid | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutoring/payouts/{payoutId}/reject` | POST reject a platform payout | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutoring/payouts/{payoutId}/review` | POST review a platform payout | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutoring/payouts/{payoutId}/second-approve` | POST second-approve a platform payout | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutoring/refunds` | GET platform tutoring refunds | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutoring/refunds/{refundId}/approve` | POST approve a tutoring refund | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutoring/refunds/{refundId}/record` | POST record a tutoring refund | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutoring/reports` | GET the platform tutoring report | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutoring/reports.csv` | GET the platform tutoring report as CSV | **200**: `PLATFORM_ADMIN`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/tutoring/bookings` | GET tutoring bookings | **401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`<br>**200**: all others<br>anonymous **401** |
 | `POST /api/v1/tutoring/bookings` | POST a tutoring booking (hold) | **201**: `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`, `GUARDIAN_A1`, `GUARDIAN_OF_A2`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/tutoring/bookings/{bookingId}` | GET a tutoring booking | **200**: `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
@@ -1464,11 +1466,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `GET /api/v1/platform/tutors/ban-markers` | GET the tutor ban markers of a case | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`, `PLATFORM_LEAD`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/tutors/ban-markers/{markerId}/clear` | POST clear a tutor ban marker | **204**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`, `PLATFORM_LEAD`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/platform/tutors/listing-reviews` | GET tutor listing reviews | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `GET /api/v1/platform/tutors/listing-runs` | GET platform tutor listing runs | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/tutors/listing-runs/{subscriptionId}/extend` | POST extend a platform tutor listing run | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/tutors/listing-runs/{subscriptionId}/reinstate` | POST reinstate a platform tutor listing run | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/tutors/listing-runs/{subscriptionId}/suspend` | POST suspend a platform tutor listing run | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `GET /api/v1/platform/tutors/price-floor` | GET the platform tutoring price floor | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutors/listing-runs` | GET platform tutor listing runs | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutors/listing-runs/{subscriptionId}/extend` | POST extend a platform tutor listing run | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutors/listing-runs/{subscriptionId}/reinstate` | POST reinstate a platform tutor listing run | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutors/listing-runs/{subscriptionId}/suspend` | POST suspend a platform tutor listing run | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutors/price-floor` | GET the platform tutoring price floor | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/platform/tutors/requirements/{countryCode}` | GET a country's tutor requirements | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `PATCH /api/v1/platform/tutors/requirements/{countryCode}/{requirementCode}` | PATCH a country's tutor requirement | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/platform/tutors/verification-requests` | GET tutor verification requests | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
@@ -1476,7 +1478,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `POST /api/v1/platform/tutors/verification-requests/{requestId}/decision` | POST a tutor verification decision | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `PUT /api/v1/platform/tutors/verification-requests/{requestId}/documents/{requirementCode}` | PUT a tutor document decision | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `PUT /api/v1/platform/tutors/verification-requests/{requestId}/qualifications/{qualificationId}` | PUT a tutor qualification decision | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `GET /api/v1/platform/tutors/{tutorId}/listing-history` | GET a platform tutor listing history | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutors/{tutorId}/listing-history` | GET a platform tutor listing history | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/tutors/{tutorId}/listing/decision` | POST a tutor listing decision | **204**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/tutors/{tutorId}/reinstate` | POST reinstate a tutor | **204**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/tutors/{tutorId}/suspend` | POST suspend a tutor | **204**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |

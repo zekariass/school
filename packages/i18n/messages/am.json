@@ -6348,6 +6348,7 @@
           "BALANCE_CHANGED": "ቀሪ ሂሳቡ ተለውጧል",
           "UNDER_INVESTIGATION": "በምርመራ ላይ",
           "DUPLICATE": "የተደገመ ጥያቄ",
+          "NOT_TRANSFERRED": "አልተላለፈም (ምንም ገንዘብ አልተላከም)",
           "OTHER": "ሌላ ምክንያት"
         },
         "failReasons": {

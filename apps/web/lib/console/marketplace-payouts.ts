@@ -4,7 +4,10 @@
  * only keeps buttons that cannot work off the screen: nobody is offered to approve their own payout, and the first approver is not
  * offered the second approval.
  */
-import type { AccountStatus, Payout } from "./marketplace";
+import type { AccountStatus, Payout, PayoutRejectReason } from "./marketplace";
+
+/** The reasons before the approval (NOT_TRANSFERRED is only for an APPROVED payout). Kept here so this module stays free of API code. */
+const REASONS_BEFORE_APPROVAL: readonly PayoutRejectReason[] = ["ACCOUNT_PROBLEM", "BALANCE_CHANGED", "UNDER_INVESTIGATION", "DUPLICATE", "OTHER"];
 
 export type PayoutAction = "review" | "approve" | "secondApprove" | "reject" | "paid" | "failed";
 
@@ -36,6 +39,15 @@ export function payoutActions(payout: Payout, viewerId?: string): PayoutAction[]
       break;
   }
   return out;
+}
+
+/**
+ * The reasons offered when rejecting: an APPROVED payout may have been transferred already, so it is rejected only as NOT_TRANSFERRED
+ * (a transfer that was made is recorded as paid); before the approval every other reason.
+ */
+export function rejectReasonsFor(payout: Payout): readonly PayoutRejectReason[] {
+  if (payout.status === "APPROVED") return ["NOT_TRANSFERRED"];
+  return REASONS_BEFORE_APPROVAL;
 }
 
 /** True while a payout is still open (its amount is held from the tutor's available balance). */

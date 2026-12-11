@@ -37,8 +37,9 @@ public final class ReportModels {
 			Money of one currency over the range, read live from the ledgers and tables (SQL sums; minor units). familyPayments: verified \\
 			payments received; commissionMinor: commission credited less commission reversed (no commission on refunded lessons); \\
 			earningsAccruedMinor: tutors' net earnings credited in the range; tutorPendingMinor and tutorAvailableMinor: the tutors' balances at \\
-			the end of the range; payoutsPaid: recorded transfers less returned ones; payoutsPending: payout requests open now; refunds: refunds \\
-			decided in the range (and recorded, returned); providerCost: the classroom provider's cost of the range's rooms converted with \\
+			the end of the range; payoutsPaidCount: transfers recorded in the range, payoutsPaidMinor: their amount less transfers that came back in \\
+			the range; payoutsPending: payout requests open now; refunds: refunds finance approved in the range, refundsRecordedMinor those \\
+			recorded (returned) in the range; providerCost: the classroom provider's cost of the range's rooms converted with \\
 			classroom.cost.fx.<currency> (null when no rate is set), estimated and the part reconciled with the provider's report; \\
 			processingCostMinor: the payment providers' fee as an estimate (tutoring.processing_cost_bps); contributionMinor = commission − \\
 			provider cost − processing cost (null without a rate)""")

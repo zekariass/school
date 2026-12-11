@@ -155,7 +155,9 @@ public class PlatformPayoutController {
 
 	@PostMapping("/payouts/{payoutId}/reject")
 	@PreAuthorize(FINANCE)
-	@Operation(operationId = "rejectPlatformPayout", summary = "Reject an open payout with a reason code: nothing is paid and the amount is available again")
+	@Operation(operationId = "rejectPlatformPayout", summary = """
+			Reject an open payout with a reason code: nothing is paid and the amount is available again. An APPROVED one only with \\
+			NOT_TRANSFERRED (400 tutoring.payout_reject_reason_invalid)""")
 	public PayoutView reject(@PathVariable UUID payoutId, @Valid @RequestBody PayoutRejectRequest request) {
 		return this.payouts.reject(CurrentUser.require(), payoutId, request.reasonCode());
 	}
@@ -163,8 +165,9 @@ public class PlatformPayoutController {
 	@PostMapping("/payouts/{payoutId}/paid")
 	@PreAuthorize(FINANCE)
 	@Operation(operationId = "markPlatformPayoutPaid", summary = """
-			Record the transfer made outside the system with its reference: PAID and the PAYOUT ledger entry. 400 tutoring.payout_reference_invalid; \\
-			409 tutoring.payout_invalid_state, tutoring.payout_exceeds_balance (a refund after release took the money: reject it)""")
+			Record the transfer made outside the system with its reference: PAID and the PAYOUT ledger entry. Always allowed from APPROVED (a \\
+			transfer that was made is recorded even if a refund since made the available balance negative). 400 tutoring.payout_reference_invalid; \\
+			409 tutoring.payout_invalid_state""")
 	public PayoutView paid(@PathVariable UUID payoutId, @Valid @RequestBody PayoutPaidRequest request) {
 		return this.payouts.markPaid(CurrentUser.require(), payoutId, request.transferReference());
 	}

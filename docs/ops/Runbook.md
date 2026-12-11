@@ -726,9 +726,17 @@ payout API. Everything is in the console's **Marketplace** section (`/platform/m
    approval → make the transfer → **Mark paid** with the transfer's reference (only after the money left). Paying writes the `PAYOUT` ledger
    entry; the tutor gets a generic notice. **Reject** (with a reason code) any open request you will not pay: nothing was paid and the amount
    is available again. If the bank returns the money, **Mark failed** with a reason: the amount is credited back (`PAYOUT_RETURNED`).
-4. **409 `tutoring.payout_exceeds_balance` when approving or paying** means a refund after release took money back since the request was
-   made: reject the request (`BALANCE_CHANGED`); the tutor can ask again for what is left. A negative available balance blocks new requests
-   until lessons earn it back. Nobody may act on their own payout (409 `tutoring.payout_own`).
+4. **A transfer that was made is always recorded.** Marking an APPROVED payout PAID is never refused for the balance: if a refund after release
+   took money back after the approval, the tutor's available balance goes negative, which blocks new requests until lessons earn it back (follow
+   up with the tutor if needed). **409 `tutoring.payout_exceeds_balance` when approving** means the money is no longer there before anything was
+   sent: reject the request (`BALANCE_CHANGED`); the tutor can ask again for what is left. An APPROVED payout can be rejected **only** with
+   `NOT_TRANSFERRED`, and only when you are sure no money left. A payout that comes back as `WRONG_ACCOUNT` or `ACCOUNT_CLOSED` sends the account
+   back to UNVERIFIED: check it again before the next payout. When a tutor's account is erased, requests not yet approved are rejected by the
+   system; an APPROVED one stays for you to record (PAID) or reject (`NOT_TRANSFERRED`). Payouts are only in the currency of the tutor's
+   country. Nobody may act on their own payout (409 `tutoring.payout_own`).
+4a. **Keys.** Account numbers are sealed with the tutoring keys (`school.tutoring.encryption.*`, Runbook section 6). When the active key
+   rotates, existing accounts are **not re-sealed**: keep every old key listed until no live account uses it (the accounts are removed or
+   erased); a key that is gone makes those numbers unreadable (503) even for finance.
 5. **Settings** (Marketplace → Settings, `platform.settings.manage` plus `platform.tutoring.finance` for money keys):
    `tutoring.payout_min_minor`, `tutoring.payout_second_approval_minor`, `tutoring.refund_second_approval_minor`, the commission, the classroom
    cost rates and **the exchange rate of every currency a country prices lessons in** (`classroom.cost.fx.<CUR>`: without it online prices in

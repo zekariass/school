@@ -97,7 +97,7 @@ public class TutorPayoutController {
 			Ask for a payout to a VERIFIED account (409 tutoring.payout_account_unverified): at least tutoring.payout_min_minor (422 \\
 			tutoring.payout_below_minimum with minimumMinor), at most the available balance less any open request (409 \\
 			tutoring.payout_exceeds_balance with availableMinor; a negative balance after a refund blocks requests), one open request at a time \\
-			(409 tutoring.payout_open_exists)""")
+			(409 tutoring.payout_open_exists), in the currency of the tutor's country (422 tutoring.payout_currency_invalid)""")
 	public PayoutView request(@Valid @RequestBody PayoutCreateRequest request) {
 		return this.payouts.request(CurrentUser.require(), request);
 	}

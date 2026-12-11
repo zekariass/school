@@ -41,6 +41,9 @@ class PayoutsTest extends BookingTestSupport {
 	/** An account number that must never appear in a log, an audit row, an event, a notification or an answer but the audited read. */
 	static final String NUMBER = "9988776655443322";
 
+	@org.springframework.beans.factory.annotation.Autowired
+	List<com.nemaz.school.governance.PersonalDataHook> hooks;
+
 	@BeforeEach
 	void method() {
 		this.jdbc.update("""
@@ -293,7 +296,7 @@ class PayoutsTest extends BookingTestSupport {
 	}
 
 	@Test
-	void aRefundAfterTheRequestBlocksPayingAndANegativeBalanceBlocksRequests() throws Exception {
+	void aTransferMadeIsAlwaysRecordableAndANegativeBalanceBlocksRequests() throws Exception {
 		set("tutoring.payout_min_minor", 100);
 		Tutor tutor = tutor("payout-negative-tutor");
 		UUID booking = released(tutor, 10_000);
@@ -301,19 +304,97 @@ class PayoutsTest extends BookingTestSupport {
 		UUID payout = id(request(tutor, account, 10_000, 201));
 		Persona finance = admin("payout-negative-finance");
 		call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/approve", finance, null, 200);
-		// a refund after release takes the earning back: the approved payout no longer fits and cannot be paid
+		// a refund after release takes the earning back after the approval; finance may already have transferred the money
 		reversed(tutor, booking, 10_000);
-		assertThat(code(call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/paid", finance, map("transferReference", "TRX-3"), 409)))
-			.isEqualTo("tutoring.payout_exceeds_balance");
-		call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/reject", finance, map("reasonCode", "BALANCE_CHANGED"), 200);
-		// a reversal larger than what is left makes the balance negative: no request at all until it is earned back
-		UUID other = released(tutor, 1_000);
-		reversed(tutor, other, 3_000);
-		assertThat(available(tutor)).isEqualTo(-2_000);
+		// an approved payout is rejected only as "not transferred"
+		assertThat(code(call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/reject", finance, map("reasonCode", "BALANCE_CHANGED"), 400)))
+			.isEqualTo("tutoring.payout_reject_reason_invalid");
+		// the transfer was made: recording it is always allowed; the balance goes negative
+		assertThat(call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/paid", finance, map("transferReference", "TRX-3"), 200).get("status").asString())
+			.isEqualTo("PAID");
+		assertThat(available(tutor)).isEqualTo(-10_000);
+		// a negative balance blocks requests until it is earned back
 		assertThat(code(request(tutor, account, 100, 409))).isEqualTo("tutoring.payout_exceeds_balance");
-		released(tutor, 2_500);
+		released(tutor, 10_500);
 		assertThat(available(tutor)).isEqualTo(500);
-		request(tutor, account, 500, 201);
+		// an approved request that was not transferred is rejected with NOT_TRANSFERRED: the amount is available again
+		UUID second = id(request(tutor, account, 500, 201));
+		call(HttpMethod.POST, PLATFORM + "/payouts/" + second + "/approve", finance, null, 200);
+		call(HttpMethod.POST, PLATFORM + "/payouts/" + second + "/reject", finance, map("reasonCode", "NOT_TRANSFERRED"), 200);
+		assertThat(available(tutor)).isEqualTo(500);
+		// approving still checks the balance: a reversal before the approval makes it refuse
+		UUID third = id(request(tutor, account, 500, 201));
+		UUID gone = released(tutor, 1);
+		reversed(tutor, gone, 101);
+		assertThat(code(call(HttpMethod.POST, PLATFORM + "/payouts/" + third + "/approve", finance, null, 409))).isEqualTo("tutoring.payout_exceeds_balance");
+	}
+
+	@Test
+	void payoutsAreInTheCountrysCurrencyTheTutorSeesNoStaffAndAWrongAccountIsCheckedAgain() throws Exception {
+		set("tutoring.payout_min_minor", 100);
+		Tutor tutor = tutor("payout-currency-tutor");
+		released(tutor, 20_000);
+		UUID account = verifiedAccount(tutor);
+		assertThat(code(call(HttpMethod.POST, TUTOR_WALLET + "/payouts", tutor.persona(), map("accountId", account, "amountMinor", 1_000, "currencyCode", "USD"),
+				422))).isEqualTo("tutoring.payout_currency_invalid");
+		UUID payout = id(request(tutor, account, 10_000, 201));
+		Persona finance = admin("payout-currency-finance");
+		call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/approve", finance, null, 200);
+		call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/paid", finance, map("transferReference", "TRX-9"), 200);
+		// the tutor sees states and times, never who in finance acted
+		JsonNode mine = call(HttpMethod.GET, TUTOR_WALLET + "/payouts/" + payout, tutor.persona(), null, 200);
+		assertThat(mine.get("status").asString()).isEqualTo("PAID");
+		assertThat(absent(mine, "approvedBy")).isTrue();
+		assertThat(absent(mine, "paidBy")).isTrue();
+		assertThat(call(HttpMethod.GET, TUTOR_WALLET + "/payouts", tutor.persona(), null, 200).get("items").get(0).has("paidBy")).isFalse();
+		assertThat(call(HttpMethod.GET, PLATFORM + "/payouts/" + payout, finance, null, 200).get("paidBy").asString()).isEqualTo(finance.userId().toString());
+		// the money came back because the account was wrong: the account must be checked again
+		call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/failed", finance, map("reasonCode", "WRONG_ACCOUNT"), 200);
+		assertThat(this.jdbc.queryForObject("select status from tutor_payout_accounts where id = ?", String.class, account)).isEqualTo("UNVERIFIED");
+		assertThat(code(request(tutor, account, 1_000, 409))).isEqualTo("tutoring.payout_account_unverified");
+	}
+
+	@Test
+	void financeCannotSaveAPatternThatBacktracksAndNumbersAreLettersAndDigits() throws Exception {
+		Persona finance = admin("payout-pattern-finance");
+		assertThat(code(call(HttpMethod.PUT, PLATFORM + "/payout-methods/M49_EVIL", finance,
+				map("countryCode", COUNTRY, "kind", "BANK", "name", "Evil bank", "accountPattern", "^((0+)*)*1$"), 400))).isEqualTo("tutoring.payout_method_invalid");
+		assertThat(code(call(HttpMethod.PUT, PLATFORM + "/payout-methods/M49_BROKEN", finance,
+				map("countryCode", COUNTRY, "kind", "BANK", "name", "Broken bank", "accountPattern", "^[0-9"), 400))).isEqualTo("tutoring.payout_method_invalid");
+		call(HttpMethod.PUT, PLATFORM + "/payout-methods/M49_LOOSE", finance, map("countryCode", COUNTRY, "kind", "MOBILE_WALLET", "name", "Loose wallet",
+				"accountPattern", ".*"), 200);
+		Tutor tutor = tutor("payout-pattern-tutor");
+		// a pattern that lets anything through still never stores more than letters and digits (lower case is made upper case)
+		assertThat(code(call(HttpMethod.POST, TUTOR_WALLET + "/payout-accounts", tutor.persona(),
+				map("methodCode", "M49_LOOSE", "holderName", "Abebe", "accountNumber", "1234#5678"), 400))).isEqualTo("tutoring.payout_account_number_invalid");
+		assertThat(call(HttpMethod.POST, TUTOR_WALLET + "/payout-accounts", tutor.persona(),
+				map("methodCode", "M49_LOOSE", "holderName", "Abebe", "accountNumber", "ab12cd34"), 201).get("accountMasked").asString()).isEqualTo("****CD34");
+	}
+
+	@Test
+	void anErasureLeavesAnApprovedPayoutForFinanceAndRejectsOnlyThoseNotApproved() throws Exception {
+		set("tutoring.payout_min_minor", 100);
+		Tutor tutor = tutor("payout-erased-tutor");
+		released(tutor, 20_000);
+		UUID account = verifiedAccount(tutor);
+		UUID approved = id(request(tutor, account, 5_000, 201));
+		Persona finance = admin("payout-erased-finance");
+		call(HttpMethod.POST, PLATFORM + "/payouts/" + approved + "/approve", finance, null, 200);
+		com.nemaz.school.governance.PersonalDataHook hook = this.hooks.stream().filter((h) -> h.module().equals("tutoring")).findFirst().orElseThrow();
+		this.tx.executeWithoutResult((s) -> hook.erase(new com.nemaz.school.governance.ErasureContext(Ids.newId(), tutor.id(), tutor.id(), java.util.Set.of())));
+		// the approved one may have been transferred: it waits for finance, and can still be recorded
+		assertThat(this.jdbc.queryForObject("select status from tutor_payout_requests where id = ?", String.class, approved)).isEqualTo("APPROVED");
+		call(HttpMethod.POST, PLATFORM + "/payouts/" + approved + "/paid", finance, map("transferReference", "TRX-E"), 200);
+		// the account kept only what accounting needs
+		assertThat(this.jdbc.queryForObject("select holder_name is null and account_envelope is null from tutor_payout_accounts where id = ?", Boolean.class,
+				account)).isTrue();
+		// a request that was not approved is rejected by the system at the erasure
+		Tutor other = tutor("payout-erased-other");
+		released(other, 20_000);
+		UUID requested = id(request(other, verifiedAccount(other), 5_000, 201));
+		this.tx.executeWithoutResult((s) -> hook.erase(new com.nemaz.school.governance.ErasureContext(Ids.newId(), other.id(), other.id(), java.util.Set.of())));
+		assertThat(this.jdbc.queryForObject("select status || ' ' || reject_reason_code from tutor_payout_requests where id = ?", String.class, requested))
+			.isEqualTo("REJECTED ACCOUNT_ERASED");
 	}
 
 }

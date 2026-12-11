@@ -78,8 +78,11 @@ public class Payouts {
 
 	private final Clock clock;
 
+	private final PayoutAccounts accounts;
+
 	Payouts(JdbcClient jdbc, TutorWallet wallet, TutorContacts tutors, GroupClassOffering offering, SettingsService settings, RateLimiter limiter,
-			AuditLog audit, PayoutNotices notices, Clock clock) {
+			AuditLog audit, PayoutNotices notices, Clock clock, PayoutAccounts accounts) {
+		this.accounts = accounts;
 		this.jdbc = jdbc;
 		this.wallet = wallet;
 		this.tutors = tutors;
@@ -124,6 +127,13 @@ public class Payouts {
 				Rows.instant(rs, "approved_at"), Rows.uuid(rs, "second_approved_by"), Rows.instant(rs, "second_approved_at"), Rows.uuid(rs, "paid_by"),
 				Rows.instant(rs, "paid_at"), rs.getString("transfer_reference"), Rows.uuid(rs, "rejected_by"), Rows.instant(rs, "rejected_at"),
 				rs.getString("reject_reason_code"), Rows.uuid(rs, "failed_by"), Rows.instant(rs, "failed_at"), rs.getString("fail_reason_code"));
+	}
+
+	/** The tutor's own view: the money and the states, never who in platform finance acted (staff ids are left out). */
+	private static PayoutView tutorView(Row r) {
+		return new PayoutView(r.id(), r.tutorId(), r.accountId(), PayoutAccounts.masked(r.last4()), r.methodName(), r.country(), r.amount(), r.currency(),
+				r.status(), r.secondRequired(), r.requestedAt(), null, r.reviewedAt(), null, r.approvedAt(), null, r.secondApprovedAt(), null, r.paidAt(),
+				r.reference(), null, r.rejectedAt(), r.rejectReason(), null, r.failedAt(), r.failReason(), null);
 	}
 
 	private static PayoutView view(Row r, Long available) {
@@ -190,12 +200,17 @@ public class Payouts {
 		if (!r.tutorId().equals(user.userId())) {
 			throw ApiException.notFound("tutoring.payout_not_found");
 		}
-		return view(r, null);
+		return tutorView(r);
 	}
 
 	/** The tutor asks for a payout (one open at a time, to a verified account, at least the minimum, at most what may be paid out). */
 	public PayoutView request(CurrentUser user, PayoutCreateRequest req) {
 		String country = requireTutorCountry(user);
+		// the minimum and the second-approval amount are per country, in its currency: a payout is only in that currency
+		String currency = this.offering.basics(user.userId()).map(GroupClassOffering.TutorBasics::currencyCode).orElse(null);
+		if (!req.currencyCode().equals(currency)) {
+			throw ApiException.unprocessable("tutoring.payout_currency_invalid");
+		}
 		this.limiter.consume("tutoring-payout-write", user.userId().toString(), 30, Duration.ofHours(1), RATE_CODE, RateLimiter.FailureMode.CLOSED);
 		UUID tutorId = user.userId();
 		record Account(UUID tutorId, String status, boolean removed) {
@@ -247,7 +262,7 @@ public class Payouts {
 			.target("tutor_payout_request", id)
 			.metadata("amountMinor", req.amountMinor())
 			.metadata("currency", req.currencyCode()));
-		return view(find(id), null);
+		return tutorView(find(id));
 	}
 
 	// --- finance -------------------------------------------------------------------------------------
@@ -269,7 +284,7 @@ public class Payouts {
 		}
 		String keyset = newestFirst ? "(r.requested_at, r.id) < (:at, :after)" : "(r.requested_at, r.id) > (:at, :after)";
 		String order = newestFirst ? "r.requested_at desc, r.id desc" : "r.requested_at, r.id";
-		List<PayoutView> rows = this.jdbc.sql("select " + COLUMNS + " where (cast(:st as text) is null or r.status = :st) "
+		List<Row> found = this.jdbc.sql("select " + COLUMNS + " where (cast(:st as text) is null or r.status = :st) "
 				+ "and (cast(:t as uuid) is null or r.tutor_id = :t) and (cast(:cur as text) is null or r.currency_code = :cur) "
 				+ "and (cast(:at as timestamptz) is null or " + keyset + ") order by " + order + " limit :n")
 			.param("st", (status == null) ? null : status.name())
@@ -279,11 +294,45 @@ public class Payouts {
 			.param("after", after)
 			.param("n", n + 1)
 			.query(Payouts::row)
-			.list()
-			.stream()
-			.map((r) -> view(r, withAvailable && r.status().open() ? spendable(r.tutorId(), r.currency(), r.id()) : null))
-			.toList();
+			.list();
+		List<PayoutView> rows;
+		if (!withAvailable) {
+			rows = found.stream().map(Payouts::tutorView).toList();
+		}
+		else {
+			java.util.Map<String, Long> spendable = spendableOf(found.stream().filter((r) -> r.status().open()).map(Row::tutorId).distinct().toList());
+			rows = found.stream()
+				.map((r) -> view(r, r.status().open()
+						? spendable.getOrDefault(r.tutorId() + "/" + r.currency(), 0L) + r.amount() : null))
+				.toList();
+		}
 		return CursorPage.fromOverfetch(rows, n, (v) -> Cursors.encode(v.requestedAt().toString(), v.id().toString()));
+	}
+
+	/**
+	 * For a page of the queue, in one query: per tutor and currency, the ledger's available balance less <b>all</b> open requests (the
+	 * caller adds back the row's own amount, so each open row shows what may be paid besides the others).
+	 */
+	private java.util.Map<String, Long> spendableOf(List<UUID> tutors) {
+		java.util.Map<String, Long> out = new java.util.HashMap<>();
+		if (tutors.isEmpty()) {
+			return out;
+		}
+		this.jdbc.sql("""
+				select t.tutor_id, t.currency_code, sum(t.amount) as spendable from (
+				  select tutor_id, currency_code,
+				         case entry_type when 'EARNING_RELEASED' then amount_minor when 'PAYOUT_RETURNED' then amount_minor
+				                         when 'PAYOUT' then -amount_minor when 'REVERSAL' then case when from_released then -amount_minor else 0 end
+				                         else 0 end as amount
+				    from tutor_wallet_entries where tutor_id in (:t)
+				  union all
+				  select tutor_id, currency_code, -amount_minor from tutor_payout_requests
+				   where tutor_id in (:t) and status in ('REQUESTED', 'UNDER_REVIEW', 'APPROVED')) t
+				 group by t.tutor_id, t.currency_code""")
+			.param("t", tutors)
+			.query((rs, i) -> out.put(Rows.uuid(rs, "tutor_id") + "/" + rs.getString("currency_code").trim(), rs.getLong("spendable")))
+			.list();
+		return out;
 	}
 
 	/** The queue for finance: oldest first, with what each tutor may still be paid out beside each open request. */
@@ -381,12 +430,18 @@ public class Payouts {
 		return get(id);
 	}
 
-	/** Rejected before money moved (from REQUESTED, UNDER_REVIEW or APPROVED): the amount is available again. */
+	/**
+	 * Rejected before money moved (from REQUESTED, UNDER_REVIEW or APPROVED): the amount is available again. An APPROVED request may have
+	 * been transferred already, so it is rejected only with {@code NOT_TRANSFERRED} (400 {@code tutoring.payout_reject_reason_invalid}).
+	 */
 	public PayoutView reject(CurrentUser user, UUID id, PayoutRejectReason reason) {
 		Row r = lock(id);
 		requireNotOwn(user, r);
 		if (!r.status().open()) {
 			throw ApiException.conflict("tutoring.payout_invalid_state");
+		}
+		if (r.status() == PayoutStatus.APPROVED && reason != PayoutRejectReason.NOT_TRANSFERRED) {
+			throw ApiException.badRequest("tutoring.payout_reject_reason_invalid");
 		}
 		move(r, "status = 'REJECTED', rejected_by = :by, rejected_at = :now, reject_reason_code = :r",
 				(s) -> s.param("by", user.userId()).param("now", BookingStore.ts(this.clock.instant())).param("r", reason.name()));
@@ -396,8 +451,9 @@ public class Payouts {
 	}
 
 	/**
-	 * The transfer was made outside the system: PAID with its reference and the {@code PAYOUT} ledger entry, in one transaction. The amount
-	 * must still fit the available balance (a refund after release may have taken it).
+	 * The transfer was made outside the system: PAID with its reference and the {@code PAYOUT} ledger entry, in one transaction. A transfer
+	 * that was made is <b>always</b> recordable from APPROVED: there is no balance check here (the balance was checked at the approvals; a
+	 * refund after release since then makes the available balance negative, which blocks new requests until it is earned back).
 	 */
 	public PayoutView markPaid(CurrentUser user, UUID id, String transferReference) {
 		String reference = (transferReference == null) ? "" : transferReference.strip();
@@ -409,7 +465,6 @@ public class Payouts {
 		if (r.status() != PayoutStatus.APPROVED) {
 			throw ApiException.conflict("tutoring.payout_invalid_state");
 		}
-		requireFits(r);
 		Instant now = this.clock.instant();
 		move(r, "status = 'PAID', paid_by = :by, paid_at = :now, transfer_reference = :ref",
 				(s) -> s.param("by", user.userId()).param("now", BookingStore.ts(now)).param("ref", reference));
@@ -430,6 +485,10 @@ public class Payouts {
 		move(r, "status = 'FAILED', failed_by = :by, failed_at = :now, fail_reason_code = :r",
 				(s) -> s.param("by", user.userId()).param("now", BookingStore.ts(now)).param("r", reason.name()));
 		this.wallet.payoutReturned(r.tutorId(), r.id(), r.amount(), r.currency(), now);
+		if (reason == PayoutFailReason.WRONG_ACCOUNT || reason == PayoutFailReason.ACCOUNT_CLOSED) {
+			// the account cannot take money: finance checks it again before another payout goes to it
+			this.accounts.unverify(r.accountId());
+		}
 		audited("failed", r, reason.name());
 		this.notices.payout(r.tutorId(), r.id(), PayoutNotices.FAILED);
 		return get(id);
