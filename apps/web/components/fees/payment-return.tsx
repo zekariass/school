@@ -12,6 +12,8 @@ import { Link } from "@/i18n/navigation";
 import { errorMessage, hasProblemCode } from "@/lib/console/errors";
 import { scaleInterval } from "@/lib/data-saver";
 import { fk } from "@/lib/fees/queries";
+import { ENROLMENTS_HREF, enrolmentHref } from "@/lib/groups/rules";
+import { gk } from "@/lib/groups/queries";
 import { lessonHref } from "@/lib/lessons/rules";
 import { lk } from "@/lib/lessons/queries";
 import { outcomeOf, type Outcome } from "@/lib/payments/checkout";
@@ -57,8 +59,9 @@ function useReturnText(kind: ReturnKind): (key: string) => string {
   const fees = useTranslations("family.fees.paymentReturn");
   const tutor = useTranslations("tutors.subscription.return");
   const lesson = useTranslations("lessons.return");
+  const group = useTranslations("groupClasses.return");
   // Every namespace has the outcome keys (`<outcome>.title|body`, `checking`, ...); the links have a few of their own.
-  return (key) => (kind === "tutor" ? tutor(key as never) : kind === "lesson" ? lesson(key as never) : fees(key as never));
+  return (key) => (kind === "tutor" ? tutor(key as never) : kind === "lesson" ? lesson(key as never) : kind === "group" ? group(key as never) : fees(key as never));
 }
 
 function Status({ paymentId, invoiceId, kind }: { paymentId: string; invoiceId: string; kind: ReturnKind }) {
@@ -97,7 +100,7 @@ function Status({ paymentId, invoiceId, kind }: { paymentId: string; invoiceId: 
   useEffect(() => {
     // Invoices and receipts changed: read them again when the person goes to them.
     if (outcome !== "succeeded") return;
-    void client.invalidateQueries({ queryKey: kind === "tutor" ? tk.profile : kind === "lesson" ? lk.family : fk.family });
+    void client.invalidateQueries({ queryKey: kind === "tutor" ? tk.profile : kind === "lesson" ? lk.family : kind === "group" ? gk.root : fk.family });
     if (kind === "tutor") void client.invalidateQueries({ queryKey: sk.state });
   }, [outcome, client, kind]);
 
@@ -189,10 +192,12 @@ function Links({ invoiceId, kind }: { invoiceId: string; kind: ReturnKind }) {
   return (
     <div className="flex flex-wrap gap-2">
       <Button asChild className="min-h-11">
-        <Link href={kind === "tutor" ? invoicePath(invoiceId) : kind === "lesson" ? lessonHref(invoiceId) : `/family/fees/invoices/${invoiceId}`}>{t("toInvoice")}</Link>
+        <Link href={kind === "tutor" ? invoicePath(invoiceId) : kind === "lesson" ? lessonHref(invoiceId) : kind === "group" ? enrolmentHref(invoiceId) : `/family/fees/invoices/${invoiceId}`}>{t("toInvoice")}</Link>
       </Button>
       <Button asChild variant="outline" className="min-h-11">
-        <Link href={kind === "tutor" ? "/tutor" : kind === "lesson" ? "/tutoring/lessons" : "/family/fees/receipts"}>{kind === "tutor" ? t("toListing") : kind === "lesson" ? t("toLessons") : t("toReceipts")}</Link>
+        <Link href={kind === "tutor" ? "/tutor" : kind === "lesson" ? "/tutoring/lessons" : kind === "group" ? ENROLMENTS_HREF : "/family/fees/receipts"}>
+          {kind === "tutor" ? t("toListing") : kind === "lesson" || kind === "group" ? t("toLessons") : t("toReceipts")}
+        </Link>
       </Button>
     </div>
   );
@@ -213,9 +218,11 @@ function Unknown({ kind }: { kind: ReturnKind }) {
         </div>
         <div className="flex flex-wrap justify-center gap-2">
           <Button asChild className="min-h-11">
-            <Link href={kind === "tutor" ? "/tutor" : kind === "lesson" ? "/tutoring/lessons" : "/family/fees"}>{kind === "tutor" ? t("toListing") : kind === "lesson" ? t("toLessons") : t("toFees")}</Link>
+            <Link href={kind === "tutor" ? "/tutor" : kind === "lesson" ? "/tutoring/lessons" : kind === "group" ? ENROLMENTS_HREF : "/family/fees"}>
+              {kind === "tutor" ? t("toListing") : kind === "lesson" || kind === "group" ? t("toLessons") : t("toFees")}
+            </Link>
           </Button>
-          {kind === "lesson" ? null : (
+          {kind === "lesson" || kind === "group" ? null : (
             <Button asChild variant="outline" className="min-h-11">
               <Link href={kind === "tutor" ? "/tutor/invoices" : "/family/fees/receipts"}>{kind === "tutor" ? t("toInvoices") : t("toReceipts")}</Link>
             </Button>

@@ -1,3 +1,4 @@
+import { homeRequestRoute } from '@/lib/home/notifications';
 import { GROUPS_PATH, conversationIdFromPath } from '@/lib/messaging/notifications';
 import { isModerationPath } from '@/lib/moderation/notifications';
 import { inquiryIdFromPath } from '@/lib/tutor-inquiries/notifications';
@@ -130,6 +131,10 @@ export function routeForPath(path: unknown, homeRoute: string | null, data?: unk
   // screen asks the API, which answers 404 to anybody who may not read it, so no id is trusted here and nothing else is put in the route.
   const inquiryId = inquiryIdFromPath(trimmed);
   if (inquiryId) return homeRoute ? `/tutor-inquiries/${inquiryId}` : null;
+  // Home tutorials (TUTORING_HOME_*): the family's `/tutoring/home-requests/{id}` and the tutor's `/tutors/me/home-requests/{id}`. The id
+  // (checked as a UUID) is the only thing that reaches the route; the screen asks the API, which answers 404 to anybody who may not read it.
+  const homeRequest = homeRequestRoute(trimmed);
+  if (homeRequest) return homeRoute ? homeRequest : null;
   const event = CALENDAR_EVENT.exec(trimmed);
   if (event) {
     if (!homeRoute) return null;

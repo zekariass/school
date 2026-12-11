@@ -19,7 +19,11 @@ export const fetchBookings = (scope: Scope, learnerId: string | undefined, curso
 
 export const fetchBooking = (bookingId: string) => request(async () => unwrap(await api.GET('/api/v1/tutoring/bookings/{bookingId}', { params: { path: { bookingId } } })));
 
-export const createBooking = (body: BookingCreate, idempotencyKey: string) =>
+/** The receipt of a paid lesson (booking adult only; 404 `tutoring.receipt_not_found` for a lesson without a payment of its own). Read once, kept only in memory. */
+export const fetchReceipt = (bookingId: string) =>
+  request(async () => unwrap(await api.GET('/api/v1/tutoring/bookings/{bookingId}/receipt', { params: { path: { bookingId } } })));
+
+export const createBooking =(body: BookingCreate, idempotencyKey: string) =>
   request(async () => unwrap(await api.POST('/api/v1/tutoring/bookings', { body, headers: { 'Idempotency-Key': idempotencyKey } })));
 
 export const cancelBooking = (bookingId: string, reasonCode: CancelRequest['reasonCode']) =>

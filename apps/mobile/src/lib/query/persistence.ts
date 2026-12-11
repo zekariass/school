@@ -58,3 +58,11 @@ export function isPersistableQuery(queryKey: readonly unknown[]): boolean {
     isPersistableModerationQuery(queryKey)
   );
 }
+
+/**
+ * Mutations are never written to the persisted cache. A mutation paused offline would be dehydrated **with its variables** (the home
+ * address a family typed, the words of a request, a child's form) into the SQLite kv store and replayed on the next start. The
+ * default keeps paused mutations, so this says no for every one of them (no mutation uses `setMutationDefaults`, so nothing relies on
+ * being resumed after a restart; what must survive offline is the outbox of `lib/sync`, which has its own sealed storage).
+ */
+export const shouldDehydrateMutation = (): boolean => false;

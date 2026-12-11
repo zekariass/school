@@ -5,17 +5,17 @@ import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useAnnounce } from '@/lib/a11y/use-announce';
-import { classroomReducer, knownSeatRole, roomControls, type SeatRole } from '@/lib/lessons/classroom';
+import { classroomReducer, knownSeatRole, roomControls, seatMediaFormat, type SeatRole } from '@/lib/lessons/classroom';
 import { useBooking, useLesson } from '@/lib/lessons/queries';
 import { joinBooking } from '@/lib/lessons/requests';
 import { isRealtimeKitProvider, isSimulatedProvider, joinProblemOf, type JoinProblem } from '@/lib/lessons/rules';
 import type { JoinTicket } from '@/lib/lessons/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { ReportSheet } from '../moderation/report-sheet';
 import { ProblemBanner } from '../problem-banner';
 import { Button, Card, Text } from '../ui';
 
+import { ReportLesson } from './report-lesson';
 import { loadRealtimeRoom, type RealtimeRoomProps } from './room/load-room';
 import { SimulatedRoom } from './room/simulated-room';
 
@@ -26,6 +26,8 @@ export type Seat = 'family' | 'watch' | 'tutor';
 interface Held {
   provider: string | undefined;
   role: SeatRole;
+  /** The room's kind as the join answer states it (M46b): an audio lesson draws no camera and no video. */
+  mediaFormat: 'VIDEO' | 'AUDIO' | undefined;
 }
 
 /**
@@ -42,13 +44,11 @@ export function ClassroomView({ bookingId, seat }: { bookingId: string; seat: Se
   const [held, setHeld] = useState<Held | null>(null);
   // The provider's token: this state is its only home, and it is dropped as soon as the kit has taken it or the seat is gone.
   const [token, setToken] = useState<string | null>(null);
-  const [reporting, setReporting] = useState(false);
   const [Room, setRoom] = useState<ComponentType<RealtimeRoomProps> | null>(null);
   const host = seat === 'tutor';
   const family = useBooking(bookingId, !host);
   const lesson = useLesson(bookingId, host);
   const mediaFormat = host ? lesson.data?.mediaFormat : family.data?.mediaFormat;
-  const tutorId = family.data?.tutor?.id;
 
   const join = useMutation({
     gcTime: 0,
@@ -58,7 +58,7 @@ export function ClassroomView({ bookingId, seat }: { bookingId: string; seat: Se
       const kit = isRealtimeKitProvider(ticket.provider) ? loadRealtimeRoom() : null;
       setRoom(() => kit);
       setToken(kit ? (ticket.token ?? null) : null);
-      setHeld({ provider: ticket.provider, role: knownSeatRole(ticket.role) });
+      setHeld({ provider: ticket.provider, role: knownSeatRole(ticket.role), mediaFormat: seatMediaFormat(ticket.mediaFormat, undefined) });
       dispatch({ type: 'ticket', ticket: { provider: ticket.provider }, kitAvailable: kit !== null });
       join.reset();
     },
@@ -67,7 +67,7 @@ export function ClassroomView({ bookingId, seat }: { bookingId: string; seat: Se
   const problem: JoinProblem | null = join.isError ? joinProblemOf(join.error) : null;
   useAnnounce(phase === 'left' ? t('mobile.lessons.classroom.left') : phase === 'update' ? t('mobile.lessons.classroom.updateTitle') : null);
 
-  const controls = useMemo(() => roomControls(held?.role ?? (host ? 'HOST' : seat === 'watch' ? 'OBSERVER' : 'LEARNER'), mediaFormat === 'AUDIO' ? 'AUDIO' : mediaFormat === 'VIDEO' ? 'VIDEO' : undefined), [held?.role, host, seat, mediaFormat]);
+  const controls = useMemo(() => roomControls(held?.role ?? (host ? 'HOST' : seat === 'watch' ? 'OBSERVER' : 'LEARNER'), seatMediaFormat(held?.mediaFormat, mediaFormat)), [held?.role, held?.mediaFormat, host, seat, mediaFormat]);
   const dropTicket = useCallback(() => {
     setToken(null);
     setHeld(null);
@@ -101,8 +101,7 @@ export function ClassroomView({ bookingId, seat }: { bookingId: string; seat: Se
           <Text>{t('mobile.lessons.classroom.leftBody')}</Text>
         </Card>
         <Button label={t(host ? 'mobile.lessons.classroom.backTutor' : 'mobile.lessons.classroom.backFamily')} onPress={back} />
-        {!host && tutorId ? <Button variant="ghost" label={t('mobile.lessons.classroom.report')} onPress={() => setReporting(true)} /> : null}
-        {tutorId ? <ReportSheet target={reporting ? { type: 'TUTOR_PROFILE', id: tutorId, schoolId: null } : null} onClose={() => setReporting(false)} /> : null}
+        {!host ? <ReportLesson bookingId={bookingId} /> : null}
       </>,
     );
   }
@@ -167,8 +166,7 @@ export function ClassroomView({ bookingId, seat }: { bookingId: string; seat: Se
       ) : null}
       <Button label={t(seat === 'watch' ? 'mobile.lessons.join.watch' : host ? 'mobile.lessons.tutor.start' : 'mobile.lessons.join.join')} loading={busy} disabled={busy} onPress={goJoin} />
       <Button variant="ghost" label={t('common.back')} onPress={back} />
-      {!host && tutorId ? <Button variant="ghost" label={t('mobile.lessons.classroom.report')} onPress={() => setReporting(true)} /> : null}
-      {tutorId ? <ReportSheet target={reporting ? { type: 'TUTOR_PROFILE', id: tutorId, schoolId: null } : null} onClose={() => setReporting(false)} /> : null}
+      {!host ? <ReportLesson bookingId={bookingId} /> : null}
     </>,
   );
 }

@@ -23,6 +23,13 @@ describe("resolveDeepLink", () => {
     expect(resolveDeepLink({ path: "/tutors/me/home-requests/not-an-id" })).not.toContain("/tutor/home-requests/");
   });
 
+  it("opens a group class: the family's enrolment as it is, the tutor's weekly time as the tutor's own page", () => {
+    const id = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f70";
+    expect(resolveDeepLink({ path: `/tutoring/group-enrolments/${id}` })).toBe(`/tutoring/group-enrolments/${id}`);
+    expect(resolveDeepLink({ path: `/tutoring/teaching/group-sections/${id}` })).toBe(`/tutor/group-sections/${id}`);
+    expect(resolveDeepLink({ path: "/tutoring/teaching/group-sections/not-an-id" })).not.toContain("/tutor/group-sections/");
+  });
+
   it("opens the families page for a connection waiting to be checked", () => {
     expect(resolveDeepLink({ path: "/s/hope/guardian-links" })).toBe("/s/hope/families");
     expect(resolveDeepLink({ path: "/s/hope/guardian-links/x" })).toBe("/s/hope/guardian-links/x");

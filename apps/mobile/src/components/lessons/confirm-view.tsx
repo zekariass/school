@@ -11,6 +11,7 @@ import { holdAttemptAfter, holdAttemptFor, holdBody, type HoldAttempt } from '@/
 import { bookingsRoot } from '@/lib/lessons/keys';
 import { createBooking } from '@/lib/lessons/requests';
 import { confirmStateAfter, defaultLearnerId, holdProblemOf, type BookingLink, type ConfirmState } from '@/lib/lessons/rules';
+import { onlineServices } from '@/lib/home/services';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { localName } from '@/lib/tutor-directory/model';
 import { useTutorProfile } from '@/lib/tutor-directory/queries';
@@ -54,7 +55,8 @@ export function ConfirmView({ link }: { link: BookingLink }) {
 
   const list = learners.data?.items ?? [];
   const learnerId = chosen ?? defaultLearnerId(list);
-  const service = profile.data?.services?.find((candidate) => candidate.id === link.serviceId);
+  // An online service only: a HOME service is asked for with a request, never held.
+  const service = onlineServices(profile.data?.services).find((candidate) => candidate.id === link.serviceId);
   const price = service?.prices?.find((candidate) => candidate.durationMinutes === link.durationMinutes);
 
   const hold = useMutation({
@@ -96,7 +98,8 @@ export function ConfirmView({ link }: { link: BookingLink }) {
     return profile.fetchStatus === 'paused' || learners.fetchStatus === 'paused' ? <NeedsConnection onRetry={() => void profile.refetch()} /> : <ActivityIndicator color={colors.primary} />;
   }
 
-  const time = lessonTime(link.startsAt);
+  // The tutor's own zone (the profile's, M46b) is named when its clock differs from the person's at that moment.
+  const time = lessonTime(link.startsAt, profile.data.timeZone);
   const kind = service ? t(KIND_LABEL[serviceKind(service)]) : '';
   const chosenLearner = list.find((learner) => learner.id === learnerId);
   const canNext = !!learnerId && !hold.isPending && step !== 'notice';
@@ -115,6 +118,7 @@ export function ConfirmView({ link }: { link: BookingLink }) {
         <Text variant="heading">{t('mobile.lessons.confirm.schedule')}</Text>
         <Text variant="label">{time.when}</Text>
         <Text variant="caption">{time.zone}</Text>
+        {time.tutorZone ? <Text variant="caption">{time.tutorZone}</Text> : null}
         <Button variant="ghost" fullWidth={false} label={t('mobile.lessons.confirm.change')} accessibilityLabel={t('mobile.lessons.confirm.changeLabel')} onPress={() => router.back()} />
       </Card>
 
@@ -151,7 +155,7 @@ export function ConfirmView({ link }: { link: BookingLink }) {
   );
 }
 
-function LearnerChoice({ learner, selected, locale, onPress, minTouch, radius }: { learner: Learner; selected: boolean; locale: string; onPress: () => void; minTouch: number; radius: number }) {
+export function LearnerChoice({ learner, selected, locale, onPress, minTouch, radius }: { learner: Learner; selected: boolean; locale: string; onPress: () => void; minTouch: number; radius: number }) {
   const t = useTranslations();
   const { colors, spacing } = useAppTheme();
   const name = learner.kind === 'SELF' ? t('mobile.tutoring.children.you') : (learner.firstName ?? '');

@@ -629,6 +629,16 @@ At start the log says, by name only, when the chosen provider has no adapter (IN
   holds no `rtk-*`, `Realtimekit::*` or `[Realtimekit]*` key after Leave. **Leave:** after Leave, closing the tab and navigating
   away, the seat shows as left in the provider's dashboard and `classroom_presence` has the leave interval of that seat. Nothing in the address, in `localStorage`/`sessionStorage` or in the network panel's
   page requests carries the seat's token other than the one join call and the provider's own connection.
+- **A group room (M47w, `/{locale}/tutoring/classroom/{sessionId}?group=1`) is host-centred (D64), checked with a tutor and two
+  learners (one video, one audio) and an observer in staging.** The preset is the first lock (19.1: other participants hidden, only
+  the host subscribed); the web adds a second (`restrictGroupSeatConfig`, `hostOnlyMeeting` in `apps/web/lib/lessons/classroom-config.ts`).
+  Check from each learner's and the observer's browser: the grid shows **only the host's tile**; there is **no participant count, no
+  viewer count, no name tag on any tile or shared screen, no "X joined" or "X left" notice, no captions or transcript, no participant
+  list**; the tutor sees their learners' tiles. The web recognises the host as the participant whose preset name is not the seat's
+  own and does not read as a learner or an observer (`NON_HOST_PRESET`: the words *learner*, *observer*, *viewer*, *student*), so **name
+  the group presets with those words** (19.1 does) and confirm that the host's tile is the one shown; if the tutor's preset name
+  contains one of them, the host's tile would be hidden. A learner who edits the address to `host=1` still gets the restricted seat
+  (it follows the role the API put in the ticket).
 - The family notice of the video provider (`TUTORING_FAMILY_NOTICE`, counsel) exists before any family joins (D56, M46).
 
 ### 19.5 What the provider keeps (data retention, as documented on 10 December 2026)

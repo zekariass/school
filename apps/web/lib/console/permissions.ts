@@ -53,6 +53,7 @@ export type SectionId =
   | "billing"
   | "sms"
   | "tutoringBookings"
+  | "tutoringGroups"
   | "tutoringRefunds"
   | "marketplace";
 
@@ -98,6 +99,8 @@ export const SECTIONS: readonly Section[] = [
   { id: "billing", group: "billing", href: "/platform/billing", anyOf: [P.billingManage] },
   // Individual online lessons: the bookings (operations and finance read them; the API gates each action again).
   { id: "tutoringBookings", group: "operations", href: "/platform/tutoring/bookings", anyOf: [P.tutoringManage, P.tutoringFinance] },
+  // Group classes (M47): the weekly times and their enrolments, for operations and finance to read; cancelling needs manage (the API checks again).
+  { id: "tutoringGroups", group: "operations", href: "/platform/tutoring/groups", anyOf: [P.tutoringManage, P.tutoringFinance] },
   // The refund queue of those lessons: finance only (approve, then record the return made outside the system).
   { id: "tutoringRefunds", group: "billing", href: "/platform/tutoring/refunds", anyOf: [P.tutoringFinance] },
   // M49: the tutor marketplace's settings, listing runs, payouts, group classes and home requests, and the finance report

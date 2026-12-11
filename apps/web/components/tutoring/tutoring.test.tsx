@@ -16,7 +16,6 @@ import { DirectoryTutor } from "../tutor-directory/directory-tutor";
 import { SearchFilters } from "../tutor-directory/search-filters";
 import { BookingPanel } from "./booking-panel";
 import { GroupClassCard } from "./group-class-card";
-import { GroupClassesView } from "./group-classes-view";
 import { LearnerDialog } from "./learner-dialog";
 import { LearnersView } from "./learners-view";
 import { SavedView } from "./saved-view";
@@ -489,25 +488,7 @@ describe("my children", () => {
 });
 
 describe("group classes", () => {
-  const seed = (client: QueryClient) => client.setQueryData(dk.capabilities, caps());
-
-  it("is the page of the final design with every control off, and asks the API for nothing", () => {
-    let cache: QueryClient | undefined;
-    const html = render(<GroupClassesView />, (client) => {
-      seed(client);
-      cache = client;
-    });
-    expect(html).toContain('data-testid="group-classes"');
-    expect(html).toContain(esc(en.tutoring.groups.coming));
-    expect(html).toContain("<fieldset disabled");
-    expect(html).toContain('role="search"');
-    expect(html).toContain('data-testid="tutoring-tabs"');
-    // Only the gate's own capabilities (and the place of the country) are in memory: no search, no list, no learners.
-    const keys = (cache?.getQueryCache().getAll() ?? []).map((q) => JSON.stringify(q.queryKey));
-    expect(keys.filter((key) => !key.includes("capabilities") && !key.includes("meta") && !key.includes("reference"))).toEqual([]);
-  });
-
-  it("draws cards from a view model, with the picture as a THUMB, a tutor badge only for a verified tutor and no rating", () => {
+  it("draws a card from a view model, with the picture as a THUMB, a tutor badge only for a verified tutor and no rating", () => {
     const model = {
       id: "c1",
       title: "Multiplication boot camp",
@@ -524,12 +505,10 @@ describe("group classes", () => {
     expect(html).toContain("1,250.00");
     expect(html).toContain("Grade 3 to Grade 6");
     expect(html).toContain("Tue 16:00");
+    expect(html).toContain('href="/tutoring/group-classes/c1"');
     expect(html).toContain(en.tutorDirectory.verified);
     expect(render(<GroupClassCard model={{ ...model, tutor: { name: "Amina W.", verified: false } }} />)).not.toContain(en.tutorDirectory.verified);
     expect(html.toLowerCase()).not.toMatch(/rating|stars?\b/);
-    const cards = render(<GroupClassesView classes={[model]} />, seed);
-    expect(cards).toContain('data-testid="group-class-card"');
-    expect(cards).not.toContain(esc(en.tutoring.groups.coming));
   });
 });
 

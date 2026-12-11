@@ -5,18 +5,22 @@ import { useTranslations } from "next-intl";
 import { MediaImage } from "@/components/media/media-image";
 import { TutorPhoto, VerifiedBadge } from "@/components/tutor-directory/profile-view";
 import { Card, CardContent } from "@/components/ui/card";
+import { Link } from "@/i18n/navigation";
+import { groupClassHref } from "@/lib/groups/rules";
 import type { GroupClassCardModel } from "@/lib/tutoring/group-classes";
 import { useMoneyText } from "./service-kind";
 
 /**
- * One group class in the grid: image, title, price per session, length, grades, the tutor and the next weekly times. It takes a
- * view model (`GroupClassCardModel`), so the group classes milestone only maps its answer into it. The picture is a THUMB
- * rendition in the list; the VERIFIED badge shows only when the tutor is verified; there are no ratings.
+ * One group class in the grid: image, title, price per session, length, who it is for, the tutor and the next weekly times. It
+ * takes a view model (`GroupClassCardModel`). The picture is a THUMB rendition in the list (the approved image only: the API sends
+ * no other); the VERIFIED badge shows only when the tutor is verified; there are no ratings. The title and the
+ * times lead to the class (its address holds the class id only). `onlyTutor` offers "only this tutor's classes" (the search's tutor filter).
  */
-export function GroupClassCard({ model }: { model: GroupClassCardModel }) {
+export function GroupClassCard({ model, onlyTutor }: { model: GroupClassCardModel; onlyTutor?: (tutor: { id: string; name: string }) => void }) {
   const t = useTranslations("tutoring.groups.card");
   const money = useMoneyText();
   const price = money(model.pricePerSession);
+  const href = groupClassHref(model.id);
   return (
     <Card data-testid="group-class-card">
       <CardContent className="flex flex-col gap-3">
@@ -35,15 +39,30 @@ export function GroupClassCard({ model }: { model: GroupClassCardModel }) {
             }
           />
         </div>
-        <h3 className="text-lg leading-snug font-bold break-words">{model.title}</h3>
+        <h3 className="text-lg leading-snug font-bold break-words">
+          <Link href={href} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
+            {model.title}
+          </Link>
+        </h3>
         <p className="text-sm text-muted-foreground">
           {[price ? t("perSession", { amount: price }) : "", model.sessionMinutes ? t("minutes", { minutes: model.sessionMinutes }) : "", model.levels ?? ""].filter(Boolean).join(" · ")}
         </p>
+        {model.subject ? <p className="text-sm text-muted-foreground">{model.subject}</p> : null}
         <div className="flex items-center gap-3">
           <TutorPhoto mediaId={model.tutor.photoMediaId} name={model.tutor.name} size="small" />
           <div className="flex min-w-0 flex-col gap-1">
             <p className="font-semibold break-words">{model.tutor.name}</p>
             {model.tutor.verified ? <VerifiedBadge /> : null}
+            {onlyTutor && model.tutor.id ? (
+              <button
+                type="button"
+                className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+                onClick={() => onlyTutor({ id: model.tutor.id ?? "", name: model.tutor.name })}
+                data-testid="only-this-tutor"
+              >
+                {t("onlyTutor")}
+              </button>
+            ) : null}
           </div>
         </div>
         {model.nextTimes.length > 0 ? (
@@ -54,8 +73,10 @@ export function GroupClassCard({ model }: { model: GroupClassCardModel }) {
             </p>
             <ul className="flex flex-wrap gap-2">
               {model.nextTimes.map((time) => (
-                <li key={time} className="rounded-full border px-3 py-1 text-sm">
-                  {time}
+                <li key={time}>
+                  <Link href={href} className="inline-flex min-h-11 items-center rounded-full border px-3 py-1 text-sm hover:bg-muted">
+                    {time}
+                  </Link>
                 </li>
               ))}
             </ul>
