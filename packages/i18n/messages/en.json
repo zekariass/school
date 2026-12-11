@@ -2795,7 +2795,8 @@
         "announcement": "You are reporting this announcement.",
         "libraryResource": "You are reporting this library resource.",
         "tutorProfile": "You are reporting this tutor's profile.",
-        "tutoringLesson": "You are reporting this lesson."
+        "tutoringLesson": "You are reporting this lesson.",
+        "tutoringGroupSession": "You are reporting this class session."
       },
       "reasonLabel": "What is the problem?",
       "reason": {
@@ -6319,7 +6320,8 @@
         "ANNOUNCEMENT": "Report this announcement",
         "LIBRARY_RESOURCE": "Report this resource",
         "TUTOR_PROFILE": "Report this tutor",
-        "TUTORING_LESSON": "Report this lesson"
+        "TUTORING_LESSON": "Report this lesson",
+        "TUTORING_GROUP_SESSION": "Report this class session"
       },
       "description": "Tell us what is wrong. The person you report is not told that you did.",
       "reasonLabel": "What is the problem?",
@@ -6395,7 +6397,8 @@
         "ANNOUNCEMENT": "An announcement",
         "LIBRARY_RESOURCE": "A library resource",
         "TUTOR_PROFILE": "A tutor profile",
-        "TUTORING_LESSON": "A lesson"
+        "TUTORING_LESSON": "A lesson",
+        "TUTORING_GROUP_SESSION": "A class session"
       },
       "reason": {
         "INAPPROPRIATE": "Not appropriate",
@@ -6427,7 +6430,8 @@
         "ANNOUNCEMENT": "A reported announcement",
         "LIBRARY_RESOURCE": "A reported library resource",
         "TUTOR_PROFILE": "A reported tutor profile",
-        "TUTORING_LESSON": "A reported lesson"
+        "TUTORING_LESSON": "A reported lesson",
+        "TUTORING_GROUP_SESSION": "A reported class session"
       },
       "platformQueue": "Platform queue",
       "assignedToYou": "Assigned to you",
@@ -6506,7 +6510,8 @@
         "ANNOUNCEMENT": "Announcement",
         "LIBRARY_RESOURCE": "Library resource",
         "TUTOR_PROFILE": "Tutor profile",
-        "TUTORING_LESSON": "Lesson"
+        "TUTORING_LESSON": "Lesson",
+        "TUTORING_GROUP_SESSION": "Class session"
       },
       "status": {
         "PUBLISHED": "Published",

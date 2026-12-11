@@ -365,10 +365,11 @@ public final class BookingModels {
 
 	@Schema(name = "TutoringPlatformRefund", description = """
 			A refund for platform finance: the booking (an individual lesson) or the group enrolment (and, for a session's share, the group \\
-			session) it belongs to, the payment it returns, the amount, the state and its people (ids)""")
+			session) it belongs to, the payment it returns, the amount, the state and its people (ids). reference is the short readable code of \
+			the lesson (LSN-XXXX-XXXX) or the group enrolment (GRP-XXXX-XXXX) the refund belongs to""")
 	public record PlatformRefundView(UUID id, UUID bookingId, UUID groupEnrolmentId, UUID groupSessionId, UUID paymentId, UUID payerId, String providerCode,
 			long amountMinor, String currencyCode, String reasonCode, RefundStatus status, UUID requestedBy, Instant requestedAt, UUID approvedBy,
-			Instant approvedAt, UUID recordedBy, Instant recordedAt, String returnReference, boolean secondPersonRequired) {
+			Instant approvedAt, UUID recordedBy, Instant recordedAt, String returnReference, boolean secondPersonRequired, String reference) {
 	}
 
 }

@@ -65,6 +65,10 @@ class GroupAudience {
 		}
 	}
 
+	boolean verifiedAdult(UUID userId) {
+		return this.adults.isVerifiedAdult(userId);
+	}
+
 	String homeCountry(UUID userId) {
 		String home = Optional.ofNullable(this.users.preferences(List.of(userId)).get(userId)).map(UserDirectory.UserPreferences::homeCountryCode).orElse(null);
 		return this.countries.forUser(home).code();

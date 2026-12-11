@@ -3978,6 +3978,41 @@ class AuthorizationMatrixTest {
 			m47On();
 			return "/api/v1/tutoring/group-enrolments/" + m47Enrolled(m47Start())[1] + "/cancel";
 		}, (f) -> Map.of("reasonCode", "OTHER"), m13(200, "DIRECTORY_ADULT"), 404));
+		// M47b: the receipt of a paid enrolment is the booking adult's only (the tutor and everybody else meet the same 404)
+		cases.add(new M13Case("GET the receipt of a tutoring group enrolment", HttpMethod.GET, (f) -> {
+			m47On();
+			return "/api/v1/tutoring/group-enrolments/" + m47Enrolled(m47Start())[1] + "/receipt";
+		}, null, m13(200, "DIRECTORY_ADULT"), 404));
+		// M47b: the tutor's teaching limits and the price-floor preview are the tutor's own (everybody else meets "no profile")
+		cases.add(new M13Case("GET my tutoring group teaching capabilities", HttpMethod.GET, (f) -> {
+			m47On();
+			m25Reset("fresh");
+			return teaching + "/group-capabilities";
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("GET my tutoring group price floor", HttpMethod.GET, (f) -> {
+			m47On();
+			m25Reset("fresh");
+			return teaching + "/price-floor?minutes=60&minLearners=2&mediaFormat=VIDEO";
+		}, null, m13(200, "TUTOR"), 404));
+		// M47b: a session of a weekly time is reportable by its tutor and by a booking adult whose enrolment paid for it, and nobody else
+		cases.add(new M13Case("POST report a tutoring group session (the family)", HttpMethod.POST, (f) -> {
+			m47On();
+			m25Reset("fresh");
+			return "/api/v1/moderation/reports";
+		}, (f) -> {
+			UUID section = m47Enrolled(m47Start())[0];
+			UUID session = this.jdbc.queryForObject("select id from tutoring_group_sessions where section_id = ? and seq = 1", UUID.class, section);
+			return Map.of("targetType", "TUTORING_GROUP_SESSION", "targetId", session, "reasonCode", "SPAM");
+		}, m13(201, "DIRECTORY_ADULT"), 404));
+		cases.add(new M13Case("POST report a tutoring group session (the tutor)", HttpMethod.POST, (f) -> {
+			m47On();
+			m25Reset("fresh");
+			return "/api/v1/moderation/reports";
+		}, (f) -> {
+			UUID section = m47Section(m47Class(this.m25Tutor, "PUBLISHED"), this.m25Tutor, "OPEN", m47Start());
+			UUID session = this.jdbc.queryForObject("select id from tutoring_group_sessions where section_id = ? and seq = 1", UUID.class, section);
+			return Map.of("targetType", "TUTORING_GROUP_SESSION", "targetId", session, "reasonCode", "SPAM");
+		}, m13(201, "TUTOR"), 404));
 		// joining: the booking adult of a paid enrolment takes the learner's seat; the matrix's tutor is not this time's
 		cases.add(new M13Case("POST join a tutoring group session", HttpMethod.POST, (f) -> {
 			m47On();
@@ -3993,6 +4028,10 @@ class AuthorizationMatrixTest {
 			UUID tutor = this.personas.createUser("m47-get-tutor", "ACTIVE");
 			m25Profile(tutor, "VERIFIED", "LISTED");
 			return platform + "/group-sections/" + m47Section(m47Class(tutor, "PUBLISHED"), tutor, "OPEN", m47Start());
+		}, null, admins, 403));
+		cases.add(new M13Case("GET a platform tutoring group enrolment", HttpMethod.GET, (f) -> {
+			m47On();
+			return platform + "/group-enrolments/" + m47Enrolled(m47Start())[1];
 		}, null, admins, 403));
 		cases.add(new M13Case("POST cancel a platform tutoring group section", HttpMethod.POST, (f) -> {
 			m47On();

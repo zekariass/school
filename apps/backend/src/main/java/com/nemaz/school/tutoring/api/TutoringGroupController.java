@@ -22,6 +22,9 @@ import com.nemaz.school.tutoring.application.GroupModels.ClassUpdateRequest;
 import com.nemaz.school.tutoring.application.GroupModels.EnrolmentCreateRequest;
 import com.nemaz.school.tutoring.application.GroupModels.EnrolmentHeldView;
 import com.nemaz.school.tutoring.application.GroupModels.FamilyEnrolmentView;
+import com.nemaz.school.tutoring.application.GroupModels.GroupReceiptView;
+import com.nemaz.school.tutoring.application.GroupModels.PriceFloorView;
+import com.nemaz.school.tutoring.application.GroupModels.TeachingCapabilities;
 import com.nemaz.school.tutoring.application.GroupModels.MediaFormat;
 import com.nemaz.school.tutoring.application.GroupModels.SectionCreateRequest;
 import com.nemaz.school.tutoring.application.GroupModels.SectionUpdateRequest;
@@ -68,6 +71,25 @@ public class TutoringGroupController {
 	}
 
 	// --- the tutor -----------------------------------------------------------------------------------
+
+	@GetMapping("/teaching/group-capabilities")
+	@Operation(operationId = "getMyTutoringGroupTeachingCapabilities", summary = """
+			What the caller may set for a group class now: whether group classes are on in their country, the session lengths, the fewest and most \
+			learners, the most sessions of a weekly time, whether a price floor is asked and whether they pass the checks for minors (a yes or no). \
+			Answers even while group classes are off (enabled=false). 404 tutor.profile_not_found without a tutor profile""")
+	public TeachingCapabilities teachingCapabilities() {
+		return this.classes.capabilities(CurrentUser.require());
+	}
+
+	@GetMapping("/teaching/price-floor")
+	@Operation(operationId = "getMyTutoringGroupPriceFloor", summary = """
+			The least price per learner and session for a group class of the given length, media format and fewest learners (the floor a class's \
+			creation is checked against; floorMinor is null while the platform takes no commission). 400 tutoring.duration_invalid, \
+			tutoring.group_seats_invalid; 422 tutoring.fx_rate_missing; 404 tutor.profile_not_found without a tutor profile""")
+	public PriceFloorView priceFloor(@RequestParam int minutes, @RequestParam(defaultValue = "1") int minLearners,
+			@RequestParam(defaultValue = "VIDEO") MediaFormat mediaFormat) {
+		return this.classes.priceFloor(CurrentUser.require(), minutes, minLearners, mediaFormat);
+	}
 
 	@GetMapping("/teaching/group-classes")
 	@Operation(operationId = "listMyTutoringGroupClasses", summary = "The caller's group classes with their weekly times (newest first). 404 tutor.profile_not_found without a tutor profile")
@@ -209,6 +231,15 @@ public class TutoringGroupController {
 	@Operation(operationId = "getTutoringGroupEnrolment", summary = "One of the caller's enrolments with its sessions. 404 tutoring.group_enrolment_not_found for anybody else's")
 	public FamilyEnrolmentView getEnrolment(@PathVariable UUID enrolmentId) {
 		return this.enrolments.get(CurrentUser.require(), enrolmentId);
+	}
+
+	@GetMapping("/group-enrolments/{enrolmentId}/receipt")
+	@Operation(operationId = "getTutoringGroupEnrolmentReceipt", summary = """
+			The receipt of an enrolment the caller paid: the class, the weekly time, the amount, when it was paid and the provider's code and \
+			reference. Only the booking adult reads it; 404 tutoring.group_enrolment_not_found for anybody else's enrolment and \
+			tutoring.receipt_not_found while nothing was paid (a hold, a hold that ran out)""")
+	public GroupReceiptView enrolmentReceipt(@PathVariable UUID enrolmentId) {
+		return this.enrolments.receipt(CurrentUser.require(), enrolmentId);
 	}
 
 	@PostMapping("/group-enrolments/{enrolmentId}/cancel")
