@@ -3,29 +3,34 @@ import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Pressable, ScrollView } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { homeAvailable } from '@/lib/tutoring/service-form';
+import { useOwnServices } from '@/lib/tutoring/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Text } from '../ui';
 
-export type TutorAreaTab = 'services' | 'lessons' | 'wallet';
+export type TutorAreaTab = 'services' | 'lessons' | 'home' | 'wallet';
 
 const TABS = [
   { key: 'services', href: '/tutor-services', label: 'mobile.lessons.tutor.tabs.services', ios: 'slider.horizontal.3', android: 'tune' },
   { key: 'lessons', href: '/tutor-services/lessons', label: 'mobile.lessons.tutor.tabs.lessons', ios: 'calendar', android: 'calendar_month' },
+  { key: 'home', href: '/tutor-services/home-requests', label: 'mobile.lessons.tutor.tabs.home', ios: 'house.fill', android: 'home' },
   { key: 'wallet', href: '/tutor-services/wallet', label: 'mobile.lessons.tutor.tabs.wallet', ios: 'creditcard.fill', android: 'account_balance_wallet' },
 ] as const satisfies readonly { key: TutorAreaTab; href: Href; label: string; ios: string; android: string }[];
 
 /**
- * The tutor's own area: Services, Lessons, Wallet. One scrolling row of 44 pt pills, the active one the soft brand colour with a
+ * The tutor's own area: Services, Lessons, Home requests, Wallet (Home requests only where the services answer says home lessons are on, or when the screen is open on it). One scrolling row of 44 pt pills, the active one the soft brand colour with a
  * primary icon (the same look as the family's segments); a switch replaces the screen, so Back leaves the area. Drawn only inside
  * `TutorGate`, i.e. when the API says this person is a tutor with a profile.
  */
 export function TutorAreaTabs({ active }: { active: TutorAreaTab }) {
   const t = useTranslations();
   const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const services = useOwnServices();
+  const tabs = TABS.filter((tab) => tab.key !== 'home' || active === 'home' || homeAvailable(services.data));
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" accessibilityLabel={t('mobile.lessons.tutor.tabs.label')} contentContainerStyle={{ gap: spacing[2], paddingVertical: 2 }} style={{ flexGrow: 0 }}>
-      {TABS.map((tab) => {
+      {tabs.map((tab) => {
         const on = tab.key === active;
         return (
           <Pressable

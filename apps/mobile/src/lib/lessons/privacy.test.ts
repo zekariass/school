@@ -24,6 +24,7 @@ const FILES = [
   ...sources(join(SRC, 'app', 'tutor-directory', 'lesson')),
   ...sources(join(SRC, 'app', 'tutor-directory', 'lesson-payment')),
   ...sources(join(SRC, 'app', 'tutor-directory', 'book')),
+  ...sources(join(SRC, 'app', 'tutor-directory', 'receipt')),
   join(SRC, 'app', 'tutor-directory', 'lessons.tsx'),
   join(SRC, 'app', 'tutor-services', 'lessons.tsx'),
   join(SRC, 'app', 'tutor-services', 'wallet.tsx'),

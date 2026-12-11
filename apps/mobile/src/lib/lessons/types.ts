@@ -14,6 +14,7 @@ export type TutorCancelRequest = S['TutoringTutorCancelRequest'];
 export type DisputeRequest = S['TutoringDisputeRequest'];
 export type JoinTicket = S['TutoringJoinTicket'];
 export type FamilyNotice = S['TutoringFamilyNotice'];
+export type Receipt = S['TutoringLessonReceipt'];
 
 /** The tutor's side: a lesson as its tutor sees it (first name, age band and grade only). */
 export type Lesson = S['TutoringLesson'];
@@ -37,3 +38,12 @@ export const DISPUTE_REASONS = ['TUTOR_ABSENT', 'LESSON_CUT_SHORT', 'TECHNICAL_P
 export type FamilyCancelReason = (typeof FAMILY_CANCEL_REASONS)[number];
 export type TutorCancelReason = (typeof TUTOR_CANCEL_REASONS)[number];
 export type DisputeReason = (typeof DISPUTE_REASONS)[number];
+
+/**
+ * Compile-time proof that each list is the whole enum of its request (M46b made the three cancel requests closed enums, one per
+ * role): a new code of the API fails `typecheck` here until the screens have words for it.
+ */
+type Whole<Union extends string, List extends readonly string[]> = [Exclude<Union, List[number]>] extends [never] ? true : never;
+export const _familyReasonsAreWhole: Whole<CancelRequest['reasonCode'], typeof FAMILY_CANCEL_REASONS> = true;
+export const _tutorReasonsAreWhole: Whole<TutorCancelRequest['reasonCode'], typeof TUTOR_CANCEL_REASONS> = true;
+export const _disputeReasonsAreWhole: Whole<DisputeRequest['reasonCode'], typeof DISPUTE_REASONS> = true;

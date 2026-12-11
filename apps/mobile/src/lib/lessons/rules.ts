@@ -9,7 +9,7 @@ import { ApiRequestError } from '@/lib/api-error';
 import { isUuid } from '@/lib/fees/model';
 import type { Learner } from '@/lib/tutoring/types';
 
-import type { Booking, BookingCapabilities, BookingStatus, LessonLearner, RefundView } from './types';
+import type { Booking, BookingCapabilities, BookingStatus, LessonLearner, Receipt, RefundView } from './types';
 
 export { isUuid };
 
@@ -195,6 +195,66 @@ export const BOOKING_STATUSES: readonly BookingStatus[] = ['HELD', 'EXPIRED', 'C
 
 /** A status this app has words for; one it does not know is shown as the neutral "held" word, never a raw code. */
 export const knownStatus = (status: string | undefined): BookingStatus => (BOOKING_STATUSES.includes(status as BookingStatus) ? (status as BookingStatus) : 'HELD');
+
+/** The statuses of a lesson that was paid for at some point (a receipt exists, the API answers 404 for any without a payment of its own, and the lesson can be reported). */
+const PAID_STATUSES: readonly BookingStatus[] = ['CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'DISPUTED', 'CANCELLED', 'REFUNDED'];
+
+/** Whether a receipt link is offered: the lesson was paid. A hold that ran out never was. */
+export const hasReceipt = (status: BookingStatus | undefined): boolean => !!status && PAID_STATUSES.includes(status);
+
+/** Whether "Report this lesson" is offered: a lesson (paid), never a hold (nobody paid, it is not a lesson yet). */
+export const isReportableLesson = hasReceipt;
+
+const REFERENCE = /^LSN-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+
+/** The short readable code of a lesson (`LSN-XXXX-XXXX`) when the API sent one in that shape, else nothing (a code of another shape is never shown). */
+export const referenceOf = (reference: string | undefined): string => (reference && REFERENCE.test(reference) ? reference : '');
+
+/**
+ * Whether "Watch the lesson" is offered: the API says so (`canObserve`: the join window, a learner who may still take part and a
+ * verified booking adult) and the lesson's window is open. Nothing is derived from a role.
+ */
+export const canWatch = (lesson: { capabilities?: Pick<BookingCapabilities, 'canObserve'> | undefined }, state: JoinState): boolean => state === 'open' && lesson.capabilities?.canObserve === true;
+
+/**
+ * Whether a lesson screen should read the booking again soon: the join window is about to open (or just did) while the answer on the
+ * screen still says "not yet", so `canJoin` and `canObserve` would otherwise stay stale until the person leaves and returns. The API
+ * decides every join again; this only keeps the buttons honest.
+ */
+export function windowNeedsRefresh(lesson: { status?: BookingStatus | undefined; endsAt?: string | undefined; capabilities?: Pick<BookingCapabilities, 'canJoin' | 'joinOpensAt'> | undefined }, now: number): boolean {
+  if (lesson.status !== 'CONFIRMED' && lesson.status !== 'IN_PROGRESS') return false;
+  if (lesson.capabilities?.canJoin !== false) return false;
+  const opens = lesson.capabilities.joinOpensAt ? Date.parse(lesson.capabilities.joinOpensAt) : Number.NaN;
+  const end = lesson.endsAt ? Date.parse(lesson.endsAt) : Number.NaN;
+  return !Number.isNaN(opens) && now >= opens - 60_000 && (Number.isNaN(end) || now < end);
+}
+
+export const RECEIPT_FIELDS = ['number', 'reference', 'service', 'tutor', 'when', 'length', 'amount', 'paid', 'provider', 'providerReference', 'status', 'refund'] as const;
+export type ReceiptField = (typeof RECEIPT_FIELDS)[number];
+
+/**
+ * The facts of a receipt in the order a receipt is read, only those the API sent (a reference of another shape is left out; no
+ * child's name and no contact are part of a receipt). Service, tutor, when, length, amount and status are always there.
+ */
+export function receiptFields(receipt: Pick<Receipt, 'number' | 'bookingReference' | 'paidAt' | 'providerCode' | 'providerReference' | 'refund'>): ReceiptField[] {
+  return [
+    ...(receipt.number ? (['number'] as const) : []),
+    ...(referenceOf(receipt.bookingReference) ? (['reference'] as const) : []),
+    'service',
+    'tutor',
+    'when',
+    'length',
+    'amount',
+    ...(receipt.paidAt ? (['paid'] as const) : []),
+    ...(receipt.providerCode ? (['provider'] as const) : []),
+    ...(receipt.providerReference ? (['providerReference'] as const) : []),
+    'status',
+    ...(refundLineOf(receipt.refund) ? (['refund'] as const) : []),
+  ];
+}
+
+/** Whether a receipt read failed because the lesson has no payment of its own (the API's 404 `tutoring.receipt_not_found`), as opposed to any other 404 ("nothing here"). */
+export const isReceiptMissing = (error: unknown): boolean => error instanceof ApiRequestError && error.status === 404 && error.problem?.code === 'tutoring.receipt_not_found';
 
 /** Every reason code a cancellation can carry (a person's, the platform's and the system's own). */
 export const CANCEL_CODES = ['SCHEDULE_CHANGE', 'NO_LONGER_NEEDED', 'LEARNER_UNWELL', 'TUTOR_UNAVAILABLE', 'TECHNICAL_PROBLEM', 'OTHER', 'SAFETY', 'TUTOR_SUSPENDED', 'PLATFORM_ERROR', 'LEARNER_LINK_ENDED', 'ACCOUNT_ERASED'] as const;

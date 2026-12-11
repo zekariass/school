@@ -35,7 +35,9 @@
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.CAPTURE_VIDEO_OUTPUT",
         "android.permission.BLUETOOTH",
-        "android.permission.BLUETOOTH_CONNECT"
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.DETECT_SCREEN_CAPTURE"
       ]
     },
     "plugins": [

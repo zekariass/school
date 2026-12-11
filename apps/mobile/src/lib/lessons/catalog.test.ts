@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { messages } from '@school/i18n';
 
-import { AGE_BANDS, BOOKING_STATUSES, CANCEL_CODES, ENTRY_TYPES } from './rules';
+import { AGE_BANDS, BOOKING_STATUSES, CANCEL_CODES, ENTRY_TYPES, RECEIPT_FIELDS } from './rules';
 import { DISPUTE_REASONS } from './types';
 
 type Tree = { [key: string]: string | Tree };
@@ -52,6 +52,7 @@ const RUN_TIME: Record<string, readonly string[]> = {
   'mobile.lessons.wallet.entry': [...ENTRY_TYPES, 'OTHER'],
   'mobile.lessons.cancelledBy': ['FAMILY', 'TUTOR', 'PLATFORM'],
   'mobile.lessons.refund': ['owed', 'approved', 'returned'],
+  'mobile.lessons.receipt.fields': RECEIPT_FIELDS,
   'mobile.lessons.dispute.outcome': ['COMPLETED', 'REFUNDED'],
 };
 const RETURN_WORDS = ['checking', 'amountOfPayment', 'checkAgain', 'toInvoice', 'toReceipts', 'toFees', 'loadFailed', 'succeeded.title', 'succeeded.body', 'pending.title', 'pending.body', 'review.title', 'review.body', 'failed.title', 'failed.body', 'cancelled.title', 'cancelled.body', 'reversed.title', 'reversed.body', 'unknown.title', 'unknown.body'];
