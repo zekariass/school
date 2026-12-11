@@ -197,12 +197,15 @@ export function buildRequest(draft: RequestDraft, ctx: RequestContext): HomeRequ
 /** The remaining characters of the requirements (negative when over). */
 export const requirementsRemaining = (text: string): number => REQUIREMENTS_MAX - text.trim().length;
 
-/** The lengths the form offers: the service's own, else the platform's list, else an hour. */
-export function lengthsFor(serviceLengths: readonly (number | undefined)[] | undefined, platform: readonly number[] | undefined): number[] {
-  const own = [...new Set((serviceLengths ?? []).filter((n): n is number => typeof n === "number" && n > 0))].sort((a, b) => a - b);
-  if (own.length > 0) return own;
-  const list = [...new Set((platform ?? []).filter((n) => n > 0))].sort((a, b) => a - b);
-  return list.length > 0 ? list : [DEFAULT_LENGTH];
+const distinct = (values: readonly (number | undefined)[] | undefined): number[] => [...new Set((values ?? []).filter((n): n is number => typeof n === "number" && n > 0))].sort((a, b) => a - b);
+
+/**
+ * The lengths a form offers, so a person cannot pick one the API refuses (it accepts the platform's `tutoring.durations`): the
+ * service's own priced lengths, else the platform's list, else the lengths of the request being answered (`fallback`), else an hour.
+ */
+export function lengthsFor(serviceLengths: readonly (number | undefined)[] | undefined, platform: readonly number[] | undefined, fallback?: readonly (number | undefined)[]): number[] {
+  for (const list of [distinct(serviceLengths), distinct(platform), distinct(fallback)]) if (list.length > 0) return list;
+  return [DEFAULT_LENGTH];
 }
 
 /** The length a new row starts with: an hour when it is offered, else the shortest. */

@@ -258,7 +258,7 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
 
       <PaymentNote />
 
-      {proposing ? <ProposeDialog requestId={requestId} onClose={() => setProposing(false)} onDone={replace} /> : null}
+      {proposing ? <ProposeDialog request={request} requestId={requestId} onClose={() => setProposing(false)} onDone={replace} /> : null}
       {completing ? (
         <ConfirmDialog
           title={t("completeTitle")}
@@ -279,14 +279,23 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
 }
 
 /** Propose other times (one to five, on the tutor's own wall clock in their zone, with the zone named). Sent once; the API checks notice, horizon and lengths. */
-function ProposeDialog({ requestId, onClose, onDone }: { requestId: string; onClose: () => void; onDone: (answer?: TutorRequest) => Promise<void> }) {
+function ProposeDialog({ request, requestId, onClose, onDone }: { request: TutorRequest; requestId: string; onClose: () => void; onDone: (answer?: TutorRequest) => Promise<void> }) {
   const t = useTranslations("home.propose");
   const problemText = useHomeProblemText();
   const when = useWhen();
   const services = useQuery({ queryKey: tgk.services, queryFn: fetchMyServices, gcTime: TUTOR_GC_MS, retry: false });
-  const lengths = lengthsFor(undefined, services.data?.durations);
+  // Lengths the API accepts: the tutor's own home service's, else the platform's list, else those of the request being answered
+  // (never a guess such as an hour that may not be offered).
+  const homeService = (services.data?.services ?? []).find((service) => service.deliveryMode === "HOME" && service.status !== "PAUSED");
+  const lengths = lengthsFor(
+    (homeService?.prices ?? []).map((price) => price.durationMinutes),
+    services.data?.durations,
+    [...(request.preferredTimes ?? []), ...(request.proposedTimes ?? [])].map((time) => time.durationMinutes),
+  );
   const [now] = useState(() => Date.now());
-  const [rows, setRows] = useState<TimeRow[]>(() => [blankRow(defaultLength(lengths))]);
+  const [picked, setRows] = useState<TimeRow[]>(() => [blankRow(defaultLength(lengths))]);
+  // A length that is not (or no longer) offered, because the lengths arrived after the row was made, becomes the default one.
+  const rows = picked.map((row) => (row.minutes && lengths.includes(row.minutes) ? row : { ...row, minutes: defaultLength(lengths) }));
   const [shown, setShown] = useState<ReturnType<typeof timeProblems> | null>(null);
   const ctx = { zone: when.zone, now };
   const send = useMutation({
@@ -311,9 +320,11 @@ function ProposeDialog({ requestId, onClose, onDone }: { requestId: string; onCl
         onClose();
       }}
       onSubmit={() => {
-        const times = buildProposal(rows, ctx);
+        // The clock is read again at the moment of sending.
+        const sending = { ...ctx, now: Date.now() };
+        const times = buildProposal(rows, sending);
         if (!times) {
-          setShown(timeProblems(rows, ctx));
+          setShown(timeProblems(rows, sending));
           return;
         }
         setShown(null);

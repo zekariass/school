@@ -48,7 +48,7 @@ export function LessonsSwitch({ current }: { current: "online" | "home" }) {
 export function OnlineLessonsSwitch() {
   const probe = useQuery({
     queryKey: hk.familyProbe,
-    queryFn: () => fetchFamilyRequests(undefined, undefined),
+    queryFn: () => fetchFamilyRequests(undefined, undefined, 1),
     gcTime: HOME_GC_MS,
     refetchOnWindowFocus: false,
     retry: false,

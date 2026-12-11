@@ -187,13 +187,15 @@ export function RequestDialog({
         error={send.isError ? problemText(send.error, t("failed")) : null}
         onClose={onClose}
         onSubmit={() => {
-          const check = requestProblems(effective, ctx);
+          // The clock is read again at the moment of sending: a form left open must not accept a time that has passed since.
+          const sending: RequestContext = { ...ctx, now: nowOverride ?? Date.now() };
+          const check = requestProblems(effective, sending);
           if (hasRequestProblems(check)) {
             setShown(check);
             return;
           }
           setShown(null);
-          const body = buildRequest(effective, ctx);
+          const body = buildRequest(effective, sending);
           if (body) send.mutate(body);
         }}
       >

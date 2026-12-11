@@ -15,7 +15,7 @@ import { useHomeProblemText } from "./hooks";
  * a mutation of `addressReadOptions` (`gcTime: 0`, never a query), the answer is copied into this component's own state and the
  * mutation is reset at once, so **nothing keeps it**: not the query cache, not storage, an address bar, the document title, a
  * toast or a log. It leaves the screen when the person hides it, after two minutes (or when its reading window closes sooner),
- * when the page is left or put away (`pagehide`) and when this component goes. The tutor also reads the requesting adult's given
+ * when the page is left (`pagehide`) or put away (`visibilitychange` to hidden) and when this component goes; it is never printed (`print:hidden`). The tutor also reads the requesting adult's given
  * name here, and nowhere else. `shown` (the starting state) is for tests only.
  */
 export function AddressReveal({ requestId, role, shown: initial }: { requestId: string; role: "family" | "tutor"; shown?: ShownAddress }) {
@@ -28,10 +28,16 @@ export function AddressReveal({ requestId, role, shown: initial }: { requestId: 
   useEffect(() => {
     if (!shown) return;
     const timer = window.setTimeout(hide, shownForMs(shown.readableUntil, Date.now()));
+    // Put away (another tab, the screen locked, the app in the background) is as good as left: the address goes.
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") hide();
+    };
     window.addEventListener("pagehide", hide);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("pagehide", hide);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [shown, hide]);
 
@@ -52,7 +58,7 @@ export function AddressReveal({ requestId, role, shown: initial }: { requestId: 
         {t("title")}
       </h2>
       {shown ? (
-        <div className="flex flex-col gap-2" role="region" aria-live="polite" aria-label={t("shownLabel")}>
+        <div className="flex flex-col gap-2 print:hidden" role="region" aria-live="polite" aria-label={t("shownLabel")}>
           {shown.requesterName ? (
             <p className="text-sm" data-testid="address-requester">
               {t("requestedBy", { name: shown.requesterName })}

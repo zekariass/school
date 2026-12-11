@@ -72,6 +72,7 @@ export function TutorRequestsTab() {
 export function TutorRequestRow({ request }: { request: TutorRequest }) {
   const t = useTranslations("home.tutorList");
   const td = useTranslations("home.list");
+  const tt = useTranslations("home.times");
   const ageText = useAgeBandText();
   const when = useWhen();
   const learner = request.learner;
@@ -87,6 +88,11 @@ export function TutorRequestRow({ request }: { request: TutorRequest }) {
             {detail ? <span className="font-normal text-muted-foreground"> · {detail}</span> : null}
           </p>
           {first ? <p className="mt-0.5 text-sm text-muted-foreground">{td(`first.${times.kind}`, { when: when.range(first.startsAt, first.endsAt) })}</p> : null}
+          {first ? (
+            <p className="text-xs text-muted-foreground" data-testid="tutor-home-row-zone">
+              {tt("yourZone", { zone: when.zoneName(first.startsAt) })}
+            </p>
+          ) : null}
         </div>
         <HomeStatusChip status={request.status} />
         <ChevronRightIcon className="size-5 text-muted-foreground rtl:rotate-180" aria-hidden />

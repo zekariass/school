@@ -243,6 +243,9 @@ describe("My home requests", () => {
     expect(html).toContain(en.home.status.REQUESTED);
     expect(html).toContain(en.home.status.ACCEPTED);
     expect(html).toContain("10:00 AM to 11:00 AM");
+    // The zone is named on every row.
+    expect(html.match(/data-testid="home-row-zone"/g)).toHaveLength(2);
+    expect(html).toContain("Africa/Nairobi (GMT+3)");
     expect(html).toContain('href="/tutoring/home-requests/' + REQUEST + '"');
     expect(html).toContain(esc(en.home.list.first.agreed.split("{when}")[0]!));
     expect(html).toContain("10:00 AM to 11:30 AM");
@@ -371,6 +374,7 @@ describe("the address on demand", () => {
     expect(family).toContain("Zz-Canary Street 99 &lt;script&gt;x&lt;/script&gt; Door 4");
     expect(family).not.toContain("<script>x</script>");
     expect(family).toContain('data-testid="address-hide"');
+    expect(family).toContain("print:hidden");
     expect(family).not.toContain('data-testid="address-requester"');
     const tutor = render(<AddressReveal requestId={REQUEST} role="tutor" shown={{ address: "A street 1", requesterName: "Hana", readableUntil: undefined }} />);
     expect(tutor).toContain("Asked by Hana");
@@ -408,6 +412,8 @@ describe("the tutor's home requests", () => {
     expect(html).toContain("Sara");
     expect(html).toContain(en.home.ageBand.FROM_6_TO_9);
     expect(html).toContain("Grade 4");
+    expect(html).toContain('data-testid="tutor-home-row-zone"');
+    expect(html).toContain("Africa/Nairobi (GMT+3)");
     expect(html).toContain('href="/tutor/home-requests/' + REQUEST + '"');
     // A request that ended shows no learner at all.
     expect(html).toContain(en.home.tutorList.withheld);

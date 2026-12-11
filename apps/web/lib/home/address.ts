@@ -19,6 +19,32 @@ export function addressReadOptions(read: () => Promise<HomeAddress>) {
 }
 
 /**
+ * The options of the mutation that gives an address (`PUT .../address`). `gcTime: 0` and no retry, like the read: the typed address
+ * is the mutation's **variable**, so it must not outlive the call (see `saveAddressThrough`).
+ */
+export function addressSaveOptions(put: (address: string) => Promise<unknown>) {
+  return { gcTime: 0, retry: false, mutationFn: put } as const;
+}
+
+export type SaveResult = { ok: true } | { ok: false; error: unknown };
+
+/**
+ * Sends the typed address through a mutation and **resets the mutation whatever happened**, so neither its variables (the address)
+ * nor its error stay in the mutation cache while the form stays on the screen. The caller keeps only the outcome (and, after a
+ * failure, the error to show) in its own state.
+ */
+export async function saveAddressThrough(save: { run: (address: string) => Promise<unknown>; reset: () => void }, address: string): Promise<SaveResult> {
+  try {
+    await save.run(address);
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error };
+  } finally {
+    save.reset();
+  }
+}
+
+/**
  * How long to show an address that is readable until `readableUntil` at `now`: the usual two minutes, or less when the
  * window closes sooner; 0 when it has closed already.
  */

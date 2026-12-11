@@ -126,6 +126,9 @@ describe("the request form", () => {
     expect(lengthsFor([90, 60, undefined, 60], [30])).toEqual([60, 90]);
     expect(lengthsFor([], [60, 30])).toEqual([30, 60]);
     expect(lengthsFor(undefined, undefined)).toEqual([60]);
+    // Answering a request: never an hour that the platform may not offer.
+    expect(lengthsFor([], undefined, [90, 45, 90])).toEqual([45, 90]);
+    expect(lengthsFor([], [30, 60], [90])).toEqual([30, 60]);
     expect(defaultLength([30, 90])).toBe(30);
     expect(defaultLength([30, 60])).toBe(60);
   });

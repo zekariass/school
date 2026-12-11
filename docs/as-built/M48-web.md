@@ -31,7 +31,11 @@
 2. **Reason lists** for decline and cancel are offered per role (family: changed mind, found another tutor, times don't fit, other; tutor decline: not available, outside the area, subject not offered, times don't fit, other; tutor cancel: unavailable, times don't fit, other): the API accepts any code of its enum, so these are the web's choice.
 3. The **tutor's Home requests tab** shows only when the services answer says `homeEnabled`; the family's switch only when the family has a request.
 4. The **area picker** offers the service's own areas; a family living in an area inside one of them picks the covering area (the API accepts "the area or one inside it" but offers no read of children by id for a family, so a finer choice is not built).
-5. The classroom's **Report** still uses `TUTOR_PROFILE`; switching it to `TUTORING_LESSON` is one line, left because M46's tests and notes pin it.
+5. The classroom's **Report** now uses `TUTORING_LESSON` with the booking's id too (review fix, below).
+
+## Review fixes (Opus review of PR #252)
+
+(1) The address form resets its mutation after every outcome (`saveAddressThrough`, `addressSaveOptions` in `lib/home/address.ts`), so the typed address (the mutation's variable) and its error never stay in the mutation cache; the form keeps only "saved" and the error to show in its own state; `lib/home/address.test.ts` runs the real `MutationObserver` for success and failure and asserts both caches are empty. (2) The classroom's Report is `TUTORING_LESSON` (`classroom-view.tsx`). (3) The address also goes on `visibilitychange` to hidden and is `print:hidden`. (4) The zone is named on every list row (family and tutor). (5) The switch's probe asks for one row. (6) The propose dialog offers the lengths the API accepts: the tutor's home service's priced lengths, else the platform's `tutoring.durations`, else the lengths of the request being answered (the API validates against `tutoring.durations`, so the old "an hour" fallback could be refused); a row whose length is not offered becomes the default one. (7) Both dialogs read the clock again when the form is sent. (8) `ITEM_TYPE_KEYS` has `TUTORING_LESSON` (the catalog label `moderation.content.type.TUTORING_LESSON` already existed in en and am).
 
 ## API gaps found (web adapted, nothing faked)
 

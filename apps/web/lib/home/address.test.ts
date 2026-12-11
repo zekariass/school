@@ -1,6 +1,6 @@
 import { MutationObserver, QueryClient } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
-import { ADDRESS_SHOWN_MS, addressReadOptions, shownForMs, toShown } from "./address";
+import { ADDRESS_SHOWN_MS, addressReadOptions, addressSaveOptions, saveAddressThrough, shownForMs, toShown } from "./address";
 
 /** The address is a canary: it must never be found in the client's caches after the reveal component has copied it and reset. */
 const CANARY = "Zz-Canary Street 99, Door 4 (address canary)";
@@ -41,5 +41,44 @@ describe("reading an address", () => {
     expect(shownForMs("2026-12-20T00:00:00Z", now)).toBe(ADDRESS_SHOWN_MS);
     expect(shownForMs("2026-12-10T10:00:30Z", now)).toBe(30_000);
     expect(shownForMs("2026-12-10T09:00:00Z", now)).toBe(0);
+  });
+});
+
+describe("giving an address", () => {
+  const run = async (put: (address: string) => Promise<unknown>) => {
+    const client = new QueryClient();
+    const observer = new MutationObserver(client, addressSaveOptions(put));
+    // As the form does: the mutation's `mutate` and `reset`, and the typed address as its variable.
+    const result = await saveAddressThrough({ run: (address) => observer.mutate(address), reset: () => observer.reset() }, CANARY);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    return { client, result };
+  };
+  const nothingKept = (client: QueryClient) => {
+    expect(client.getMutationCache().getAll()).toEqual([]);
+    expect(client.getQueryCache().getAll()).toEqual([]);
+    expect(JSON.stringify(client.getMutationCache().getAll())).not.toContain("Canary");
+  };
+
+  it("leaves no address in the mutation cache after a success", async () => {
+    const sent: string[] = [];
+    const { client, result } = await run(async (address) => void sent.push(address));
+    expect(result).toEqual({ ok: true });
+    expect(sent).toEqual([CANARY]);
+    nothingKept(client);
+  });
+
+  it("leaves no address and no error in the mutation cache after a failure, and hands the error back to the form", async () => {
+    const failure = new Error("refused");
+    const { client, result } = await run(async () => {
+      throw failure;
+    });
+    expect(result).toEqual({ ok: false, error: failure });
+    nothingKept(client);
+  });
+
+  it("is a mutation that is dropped at once and never retried", () => {
+    const options = addressSaveOptions(async () => undefined);
+    expect(options.gcTime).toBe(0);
+    expect(options.retry).toBe(false);
   });
 });

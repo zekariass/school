@@ -83,6 +83,7 @@ function Requests() {
 /** One request: the tutor, the child's first name, the status and the first time that applies (in the person's own zone). */
 export function RequestRow({ request }: { request: FamilyRequest }) {
   const t = useTranslations("home.list");
+  const tt = useTranslations("home.times");
   const when = useWhen();
   const times = currentTimes(request);
   const first = times.times[0];
@@ -95,6 +96,11 @@ export function RequestRow({ request }: { request: FamilyRequest }) {
             {request.learner?.firstName ? t("for", { name: request.learner.firstName }) : ""}
             {first ? `${request.learner?.firstName ? " · " : ""}${t(`first.${times.kind}`, { when: when.range(first.startsAt, first.endsAt) })}` : ""}
           </p>
+          {first ? (
+            <p className="text-xs text-muted-foreground" data-testid="home-row-zone">
+              {tt("yourZone", { zone: when.zoneName(first.startsAt) })}
+            </p>
+          ) : null}
         </div>
         <HomeStatusChip status={request.status} />
         <ChevronRightIcon className="size-5 text-muted-foreground rtl:rotate-180" aria-hidden />

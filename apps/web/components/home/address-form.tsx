@@ -7,6 +7,7 @@ import { useState } from "react";
 import { FormField } from "@/components/console/form-field";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { addressSaveOptions, saveAddressThrough } from "@/lib/home/address";
 import { hk, putAddress } from "@/lib/home/queries";
 import { ADDRESS_MAX, ADDRESS_MIN, addressProblem, addressToSend } from "@/lib/home/rules";
 import { useHomeProblemText } from "./hooks";
@@ -24,16 +25,25 @@ export function AddressForm({ requestId, given }: { requestId: string; given: bo
   const [text, setText] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [saved, setSaved] = useState(false);
-  const save = useMutation({
-    gcTime: 0,
-    mutationFn: (address: string) => putAddress(requestId, address),
-    onSuccess: async () => {
+  // The typed address is the mutation's variable: `saveAddressThrough` resets the mutation after every outcome, so the mutation
+  // cache never holds it while the form stays on the screen; only the outcome and, after a failure, the error stay here.
+  const save = useMutation(addressSaveOptions((address: string) => putAddress(requestId, address)));
+  const [failure, setFailure] = useState<{ error: unknown } | null>(null);
+  const [sending, setSending] = useState(false);
+  const send = async (value: string) => {
+    setSending(true);
+    setFailure(null);
+    const result = await saveAddressThrough({ run: save.mutateAsync, reset: save.reset }, value);
+    setSending(false);
+    if (result.ok) {
       setText("");
       setSubmitted(false);
       setSaved(true);
       await client.invalidateQueries({ queryKey: hk.familyOne(requestId) });
-    },
-  });
+    } else {
+      setFailure({ error: result.error });
+    }
+  };
   const problem = addressProblem(text);
   const shownProblem = submitted ? problem : null;
 
@@ -52,7 +62,7 @@ export function AddressForm({ requestId, given }: { requestId: string; given: bo
           setSubmitted(true);
           setSaved(false);
           const value = addressToSend(text);
-          if (value) save.mutate(value);
+          if (value) void send(value);
         }}
       >
         <FormField label={t("field")} hint={t("fieldHint", { min: ADDRESS_MIN, max: ADDRESS_MAX })} error={shownProblem ? t(`problem.${shownProblem}`, { min: ADDRESS_MIN, max: ADDRESS_MAX }) : null}>
@@ -73,9 +83,9 @@ export function AddressForm({ requestId, given }: { requestId: string; given: bo
             />
           )}
         </FormField>
-        {save.isError ? (
+        {failure ? (
           <p role="alert" className="text-sm font-medium text-destructive" data-testid="address-save-problem">
-            {problemText(save.error, t("saveFailed"))}
+            {problemText(failure.error, t("saveFailed"))}
           </p>
         ) : null}
         {saved ? (
@@ -84,8 +94,8 @@ export function AddressForm({ requestId, given }: { requestId: string; given: bo
             {t("saved")}
           </p>
         ) : null}
-        <Button type="submit" className="min-h-11 self-start" disabled={save.isPending} data-testid="address-send">
-          {save.isPending ? t("sending") : given ? t("change") : t("send")}
+        <Button type="submit" className="min-h-11 self-start" disabled={sending} data-testid="address-send">
+          {sending ? t("sending") : given ? t("change") : t("send")}
         </Button>
       </form>
     </section>

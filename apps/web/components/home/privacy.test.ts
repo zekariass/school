@@ -60,6 +60,9 @@ describe("what the home screens never do", () => {
     expect(reveal).toContain("useMutation(addressReadOptions(");
     expect(reveal).not.toMatch(/useQuery|useInfiniteQuery|queryKey|setQueryData|prefetch|fetchQuery/);
     expect(reveal).toMatch(/read\.reset\(\)/);
+    // It goes when the page is put away, not only when it is left, and never reaches paper.
+    expect(reveal).toContain('document.addEventListener("visibilitychange"');
+    expect(reveal).toContain("print:hidden");
     expect(read(file("lib", "home", "address.ts"))).toMatch(/gcTime: 0/);
   });
 
@@ -71,6 +74,8 @@ describe("what the home screens never do", () => {
     }
     const form = read(file("components", "home", "address-form.tsx"));
     expect(form).toContain("setText(\"\")");
+    expect(form).toContain("useMutation(addressSaveOptions(");
+    expect(form).toContain("saveAddressThrough(");
     expect(form).toContain('autoComplete="off"');
     expect(form).not.toMatch(/setQueryData|\buseQuery\b|fetchQuery/);
     // The only key it touches is the request's own (an id), to read it again.
@@ -84,6 +89,16 @@ describe("what the home screens never do", () => {
       for (const match of source.matchAll(/useQuery(<[^>]*>)?\(\{([\s\S]*?)\}\)/g)) expect(match[2], name(path)).toMatch(/gcTime/);
     }
     expect(read(file("lib", "home", "queries.ts"))).toContain("HOME_GC_MS = 3 * 60_000");
+  });
+
+  it("probes My lessons' switch with one row", () => {
+    expect(read(file("components", "home", "lessons-switch.tsx"))).toContain("fetchFamilyRequests(undefined, undefined, 1)");
+  });
+
+  it("reports a lesson from the classroom as a lesson (TUTORING_LESSON, the booking's id)", () => {
+    const classroom = read(file("components", "lessons", "classroom-view.tsx"));
+    expect(classroom).toContain('type: "TUTORING_LESSON", id: bookingId');
+    expect(classroom).not.toContain("TUTOR_PROFILE");
   });
 
   it("puts only ids in an address", () => {
