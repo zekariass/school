@@ -1,3 +1,4 @@
+import { groupNotificationRoute } from '@/lib/groups/notifications';
 import { homeRequestRoute } from '@/lib/home/notifications';
 import { GROUPS_PATH, conversationIdFromPath } from '@/lib/messaging/notifications';
 import { isModerationPath } from '@/lib/moderation/notifications';
@@ -135,6 +136,9 @@ export function routeForPath(path: unknown, homeRoute: string | null, data?: unk
   // (checked as a UUID) is the only thing that reaches the route; the screen asks the API, which answers 404 to anybody who may not read it.
   const homeRequest = homeRequestRoute(trimmed);
   if (homeRequest) return homeRoute ? homeRequest : null;
+  // Group classes (TUTORING_GROUP_*): the family's `/tutoring/group-enrolments/{id}` and the tutor's `/tutoring/teaching/group-sections/{id}`; the id only.
+  const groupRoute = groupNotificationRoute(trimmed);
+  if (groupRoute) return homeRoute ? groupRoute : null;
   const event = CALENDAR_EVENT.exec(trimmed);
   if (event) {
     if (!homeRoute) return null;

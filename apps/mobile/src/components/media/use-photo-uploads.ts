@@ -9,7 +9,8 @@ import { policyFor, typeLabels, validateFile, type FileProblem, type MediaPurpos
 import { UploadError, deletePrepared, discardUpload, pickPhoto, prepareImage, uploadImage, type PickSource, type PreparedImage } from '@/lib/media/upload';
 import { useMediaPolicies } from '@/lib/media/use-media';
 
-export type PhotoTarget = { purpose: Extract<MediaPurpose, 'POST' | 'STORY' | 'PORTFOLIO'>; context: { type: 'CLASS' | 'SCHOOL'; id: string } };
+/** A post, story or portfolio photo belongs to a class or the school; a group class's picture (GROUP_CLASS) belongs to the tutor and has no context. */
+export type PhotoTarget = { purpose: Extract<MediaPurpose, 'POST' | 'STORY' | 'PORTFOLIO'>; context: { type: 'CLASS' | 'SCHOOL'; id: string } } | { purpose: Extract<MediaPurpose, 'GROUP_CLASS'>; context?: undefined };
 
 /**
  * Picks, converts and uploads photos for a post, a story or a portfolio item, one at a time per photo, keeping the screen's composer state in
@@ -75,7 +76,7 @@ export function usePhotoUploads({ dispatch, target }: { dispatch: Dispatch<Attac
         dispatch({ type: 'attachStatus', key, status: 'uploading' });
         const mediaId = await uploadImage({
           purpose: target.purpose,
-          context: target.context,
+          ...(target.context ? { context: target.context } : {}),
           image,
           signal: controller.signal,
           onProgress: (sent, total) => dispatch({ type: 'attachProgress', key, percent: total > 0 ? (sent / total) * 100 : 0 }),

@@ -1,30 +1,41 @@
 import { router } from 'expo-router';
 import { useTranslations } from 'use-intl';
 
+import { useHasGroupEnrolments } from '@/lib/groups/queries';
 import { useHasFamilyRequests } from '@/lib/home/queries';
 
 import { SegmentedControl } from '../ui';
 
+type Kind = 'online' | 'home' | 'groups';
+
+const HREF = { online: '/tutor-directory/lessons', home: '/tutor-directory/home-requests', groups: '/tutor-directory/group-enrolments' } as const;
+
 /**
- * "Online lessons | Home requests": joins the two lists of the family. On My lessons it appears only when the family has at least
- * one home request (probed once with one row), so a country with home lessons off never shows it; on the home requests list it is
- * always there, so the way back is one tap. A switch replaces the screen, so Back leaves the area.
+ * "Online lessons | Home requests | Group classes": joins the family's lists. Each page beside the online lessons is offered only once
+ * the family has something there (home: at least one request; group: at least one enrolment; both probed once with one row, and a
+ * country where home lessons or group classes are off never shows them: the group probe is not repeated while the API says they
+ * are off). The page the person is on is always offered, so the way back is one tap. A switch replaces the screen, so Back leaves
+ * the area.
  */
-export function LessonsSwitch({ active }: { active: 'online' | 'home' }) {
+export function LessonsSwitch({ active }: { active: Kind }) {
   const t = useTranslations();
-  const probe = useHasFamilyRequests(active === 'online');
-  if (active === 'online' && probe.data !== true) return null;
+  const home = useHasFamilyRequests(true);
+  const groups = useHasGroupEnrolments(true);
+  const showHome = active === 'home' || home.data === true;
+  const showGroups = active === 'groups' || groups.data === true;
+  if (!showHome && !showGroups) return null;
   return (
     <SegmentedControl
       accessibilityLabel={t('mobile.home.switch.label')}
       options={[
         { value: 'online', label: t('mobile.home.switch.online') },
-        { value: 'home', label: t('mobile.home.switch.home') },
+        ...(showHome ? [{ value: 'home' as const, label: t('mobile.home.switch.home') }] : []),
+        ...(showGroups ? [{ value: 'groups' as const, label: t('mobile.home.switch.groups') }] : []),
       ]}
       value={active}
       onChange={(next) => {
         if (next === active) return;
-        router.replace(next === 'home' ? '/tutor-directory/home-requests' : '/tutor-directory/lessons');
+        router.replace(HREF[next]);
       }}
     />
   );

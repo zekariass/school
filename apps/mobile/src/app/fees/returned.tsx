@@ -5,6 +5,7 @@ import { ActivityIndicator } from 'react-native';
 import { Screen } from '@/components/ui';
 import { lastStartedKind } from '@/lib/fees/last-started';
 import { getLastPayment } from '@/lib/fees/pending';
+import { getLastGroupPayment } from '@/lib/groups/pending';
 import { getLastLessonPayment } from '@/lib/lessons/pending';
 
 /**
@@ -18,9 +19,15 @@ export default function Returned() {
   useEffect(() => {
     const payment = getLastPayment();
     const lesson = getLastLessonPayment();
-    // The kind of the payment this phone started last decides: a lesson's goes back to its own status screen.
+    const group = getLastGroupPayment();
+    // The kind of the payment this phone started last decides: a lesson's or a group place's goes back to its own status screen.
     if (lesson && lastStartedKind() === 'lesson') {
       router.dismissTo({ pathname: '/tutor-directory/lesson-payment/[paymentId]', params: { paymentId: lesson.paymentId, bookingId: lesson.bookingId } });
+      return;
+    }
+    // A group-class place's payment goes back to its own status screen (the server confirms, the page never claims success).
+    if (group && lastStartedKind() === 'group') {
+      router.dismissTo({ pathname: '/tutor-directory/group-payment/[paymentId]', params: { paymentId: group.paymentId, enrolmentId: group.enrolmentId } });
       return;
     }
     router.dismissTo(
