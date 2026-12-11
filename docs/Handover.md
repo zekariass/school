@@ -2,7 +2,7 @@
 
 This guide is for the owner of the platform, and for a developer the owner may hire. It uses plain English.
 
-Written on 9 December 2026 from the code at that date. Where this guide and the code disagree, the code is right.
+Written on 9 December 2026 from the code at that date, and updated on 11 December 2026 with the tutor marketplace (section 10). Where this guide and the code disagree, the code is right.
 
 **How sure is each part?**
 
@@ -70,7 +70,8 @@ Some parts inside these features are still off by default. The main examples are
 | Student numbers and ID cards | `idcards` | yes | no | Basic or higher |
 | School fees, invoices, cash, receipts, fee reports | `fees` | yes | guardians | Premium or Enterprise |
 | Paying online | `payments` (and `fees`) | yes | guardians | Premium or Enterprise |
-| Tutor directory | setting `tutor_directory.enabled` | yes | browsing only | none |
+| Tutor directory and contacting a tutor | setting `tutor_directory.enabled` | yes | yes | none |
+| Tutor marketplace: online lessons, group classes, home tutorials, payouts | settings `tutoring.*` (section 10) | yes | yes (group classes: web only so far) | none |
 | Data requests and automatic deletion | settings `governance.*` | yes | no | none |
 
 The annual academic plan is part of the timetable feature. It has an API but **no screen**.
@@ -165,7 +166,8 @@ Then switch the student settings on, school by school.
 | ID cards | The school sets up its number format first |
 | Fees | The school gives people the Bursar and Finance manager roles (School > Fees > Roles). Nobody can give a role to themselves |
 | Paying online | A signed payment provider, its keys, and a database row per country (`docs/ops/Runbook.md` section 16). There is no screen for that row |
-| Tutor directory | `tutor_directory.enabled` (platform or country). Parents cannot contact a tutor yet: that part is not built |
+| Tutor directory | `tutor_directory.enabled` (platform or country) and the tutor terms and family notice texts (placeholders until a lawyer writes them) |
+| Tutor marketplace | Everything in section 10.3, in that order |
 | Data requests and deletion | A lawyer's review of the process and the time limits first |
 | Announcements by SMS | A configured SMS provider (section 6.3) |
 
@@ -429,7 +431,7 @@ Weekly: look at the security checks in GitHub Actions and the Dependabot pull re
 
 ### 9.3 Features still to build
 
-- Parents contacting tutors, tutor listing fees (needs a legal view first).
+- The rest of the tutor marketplace (section 10.6).
 - Reconciliation of payments, payouts to schools, billing schools for their plan.
 - Checking payments made outside the app (needs the provider's terms).
 - Web screens for the annual academic plan, lesson-plan templates and lesson-plan reviewers (the server has them).
@@ -443,7 +445,7 @@ Weekly: look at the security checks in GitHub Actions and the Dependabot pull re
 - Plan prices.
 - Official formats from the Ministry or Bureau of Education for lesson plans and report cards, and the pass and promotion rules.
 - The curriculum source and its licence.
-- Whether a tutor directory for children is acceptable.
+- The tutor marketplace's legal questions (section 10.3, step 1) and the choices in section 10.5.
 
 ### 9.5 Open items found by the browser walks (all non-urgent)
 
@@ -465,4 +467,72 @@ Two long walks of a seeded school as every role (details in `docs/as-built/e2e-l
 - Guardians cannot see the other members of a student's group, only the status.
 - Exams: no screen-capture protection yet (recommended before real exams); the student side sends an attempt id so that another sign-in on a shared computer cannot write into a classmate's attempt.
 
-Do **not** build the items that were removed from the plan (booking and tutoring sessions, live video and others). See `docs/Spec_Review.md` decisions D32 to D40.
+Do **not** build the items that were removed from the plan (online courses, recorded video, AI tutors and others). See `docs/Spec_Review.md` decisions D32 to D40. The tutor marketplace (lessons, group classes, live video for lessons only) was brought back on purpose by decisions D55 to D64; see section 10.
+
+## 10. The tutor marketplace (added 11 December 2026)
+
+The tutor directory became a marketplace. Families find a tutor, book and pay for online lessons, enrol a child in a group class, or ask a tutor to come home. Tutors are paid out from their earnings, less the platform's commission. The full design and every rule are in `docs/Tutor_Marketplace.md`, the decisions are D55 to D64 in `docs/Spec_Review.md`, and each part has an as-built note (`docs/as-built/M44*.md` to `M49.md`).
+
+**Everything is switched off.** Nothing can take real money until the steps in 10.3 are done. Nothing here was clicked through in a browser or on a phone, and no real Cloudflare, Chapa or ArifPay account was used: it is tested by automated tests and by independent reviews of every part.
+
+### 10.1 What is built
+
+| Part | What a person can do | Server | Website | Phone |
+|---|---|---|---|---|
+| M44 Services and discovery | Tutors set up individual lessons (online or at home), prices per length, time off. Families search with filters, read a tutor's profile, save tutors, add their children, see free times | yes | yes | yes |
+| M45 Online classroom | Live video or audio lessons through Cloudflare RealtimeKit; joining only during the lesson; attendance and video cost recorded | yes | — | — |
+| M46 Online lessons | Book a time (held 15 minutes), pay, join, cancel, dispute; receipts and lesson references; the tutor's lessons and earnings; finance handles refunds and disputes | yes | yes | yes |
+| M47 Group classes | Tutors publish classes with weekly times; families enrol a child and pay for all sessions at once; seats can never be oversold; the tutor is paid per session held | yes | yes | **not yet** |
+| M48 Home tutorials | Families ask a tutor to come home; the tutor accepts, declines or proposes other times; the home address is encrypted and shown only to that tutor, only on request | yes | yes | yes |
+| M49 Payouts, console and reports | Tutors' payout accounts and requests; finance approves (a second person above a set amount) and records the transfer; the Marketplace console for every price and setting; reports of revenue, payouts, video cost and the platform's net contribution | yes | yes (console) | **tutor payout screens not yet** |
+
+The listing subscription (monthly, six-monthly or yearly, a free trial, a grace period, renewal by hand) and contacting a tutor were built before (M27) and are part of the marketplace. The directory can also be made free (`tutor_listing.mode` = `FREE`).
+
+### 10.2 How money works
+
+- **Commission** is one percentage for every online lesson and group class (15 %, setting `tutoring.commission_bps` = 1500). It is copied onto each booking when it is paid, so a later change never alters a paid booking. Home tutorials are paid directly to the tutor and the platform takes nothing.
+- **Earnings** are credited when a lesson is completed and released after 3 days (the dispute window). Everything is an append-only ledger; balances are always sums of it.
+- **Price floor:** an online price below what the video minutes cost the platform (Cloudflare's rates × length × people × a safety factor ÷ commission) is refused. It needs an exchange rate for the currency, set in the console; **until a rate is set, no tutor can save an online price**.
+- **Refunds and payouts are recorded, not automatic.** Finance sends the money through the provider's dashboard or the bank, then records it with its reference. A second finance person approves above a set amount, and nobody approves their own lesson or payout.
+- **Cloudflare costs** are recorded per lesson for the reports and never taken from a tutor.
+
+### 10.3 Before switching it on (in this order)
+
+1. **Lawyer and accountant.** May the platform collect lesson money on behalf of tutors (a payment licence, or the provider's split settlement)? How are commission and payouts taxed? Write the real tutor terms, the family notice about the video provider (`TUTORING_FAMILY_NOTICE`) and the refund policy; the texts in the database are placeholders.
+2. **Cloudflare.** Open a Cloudflare account and a RealtimeKit app; create the eight presets exactly as Runbook section 19 says (no recording, no chat, files, polls or plugins for anyone; group learners see and hear only the tutor); register the webhook; put the API token in the secrets store by name. Then do the staging checks in Runbook 19.4 (leaving a lesson really ends it, the exact socket address for the security policy, nothing left in the browser).
+3. **Keys.** Set `school.tutoring.encryption.*` (it seals home addresses and payout account numbers). Keep old keys configured until everything sealed with them is gone: nothing is re-sealed.
+4. **Payment provider** for the country (as for school fees, Runbook 16) and **SMS** (section 6.3).
+5. **In the Marketplace console** (platform administrator with the finance permission): the exchange rate for the country's currency, the commission, listing prices, payout methods for the country, payout and refund second-approval amounts, the payment processing fee.
+6. **Tutor checks:** decide which documents a tutor must have to teach children. A police clearance is already marked as required (your decision).
+7. **Phones:** rebuild the development and store apps (new native packages for video and for screenshot protection), then test on real phones.
+8. **Switches** (platform administrators; a country administrator cannot switch these): `tutor_directory.enabled`, `tutoring.enabled`, then `tutoring.payments_enabled`, `tutoring.home_enabled`, `tutoring.group_classes_enabled` as each part is ready.
+9. Native Amharic review of every marketplace text.
+
+### 10.4 Child safety, in short
+
+- Only verified adults search, book and pay. A child never has a marketplace account and never messages a tutor; the child joins a lesson from the parent's account, and the parent may watch.
+- A tutor who loses their verification, their police clearance or their standing is stopped at once: no joining, future lessons and classes cancelled and refunded, home arrangements ended and the address erased.
+- Group rooms show a child only the tutor. A class is for adults or for children, never both (D64). Class pictures must show nobody but the tutor.
+- No lesson is recorded. The provider's whiteboard and chat are off (the provider keeps whiteboards forever).
+- Home addresses and payout account numbers are encrypted, shown only on request, never cached, and blocked from screenshots on the phone.
+
+### 10.5 Choices made for you (change them if you disagree)
+
+- 15 % commission, free cancellation until 24 hours before, earnings released after 3 days (you confirmed these).
+- A tutor is paid only when present for at least half of the lesson; if neither side came, the family is refunded; a family cannot cancel inside 24 hours (only the tutor can, with a full refund).
+- Group classes: the 24-hour rule per session; enrolment closes before the first session (one day before by default); siblings in the same class join from one parent seat.
+- Home tutorials: one open request per parent, tutor and child; the tutor sees the address only until 2 hours after the last agreed lesson and the parent's first name only next to it.
+- Payouts: one open request per tutor, in the country's currency only; an approved payout can be rejected only as "not transferred"; a transfer already made can always be recorded.
+- Bluetooth headsets are not used in phone lessons (the permission is blocked in a children's app).
+- A home service's prices stay visible on the tutor's profile with "payment is arranged directly".
+
+### 10.6 Still to build
+
+- **In progress:** a small follow-up for group classes (reporting a session, receipts, the "may watch" flag, age groups and limits on screen, a price preview), branch `m47b/group-api-gaps`, not merged.
+- Group classes on the phone; the tutor's payout screens (web and phone).
+- Before real money for group classes: disputes of a group session and a refund of a session already paid out.
+- Group classes at home (only online groups exist).
+- Reviews and ratings from completed lessons (M50). Until then no rating is shown anywhere.
+- A tutor withdrawing their own payout request; real payment-fee data; lesson notifications that open the right phone screen; printing or sharing a receipt on the phone; area names on home requests.
+- Rescheduling a lesson by the operations team.
+- Demo data for the marketplace and a walk through every screen in a browser and on phones.

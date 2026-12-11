@@ -192,12 +192,12 @@ PR numbers refer to `github.com/zekariass/school/pull/<n>`. The order in which t
 | M26 Directory profile & search | ✅ Backend, web and phone done (shipped off) | As-built: M26 | — |
 | M27 Inquiries, listing subscription & safety | ✅ Done (shipped off) | #232–#234, #236, #237, #239 | Terms and notice texts (counsel), Amharic review |
 | **Phase 4b — Tutor marketplace (D55–D63, `Tutor_Marketplace.md`)** | | | |
-| M44 Services, learners & discovery | 🟡 In progress | — | — |
-| M45 Online classroom core (RealtimeKit) | 🟡 In progress | — | Operator: Cloudflare account, presets, webhook |
-| M46 Individual online lessons | ⬜ To do | — | M44, M45 |
-| M47 Group classes | ⬜ To do | — | M46 |
-| M48 Home tutorials | ⬜ To do | — | M44 |
-| M49 Wallet, payouts, finance console & reports | ⬜ To do | — | M46 |
+| M44 Services, learners & discovery | ✅ Done (shipped off) | #244, #245, #246 | — |
+| M45 Online classroom core (RealtimeKit) | ✅ Backend done (shipped off) | #243 | Operator: Cloudflare account, presets, webhook; staging checks (Runbook 19.4) |
+| M46 Individual online lessons | ✅ Done (shipped off) | #247, #249, #250, #251 (M46b) | Rescheduling by ops; lesson push paths on the phone |
+| M47 Group classes | 🟡 Backend and web done (shipped off) | #253, #255 | M47b API follow-up (in progress), phone screens, group disputes and settled-session refunds, HOME group classes |
+| M48 Home tutorials | ✅ Done (shipped off) | #248, #252, #254 | Area names on requests |
+| M49 Wallet, payouts, finance console & reports | 🟡 Backend and console done (shipped off) | #256 | Tutor payout screens (web, phone), payout withdrawal by the tutor |
 | M50 Reviews | ⬜ To do | — | M46 |
 | **Phase 5 — Platform billing & reconciliation** | | | |
 | M29 Reconciliation | ⬜ To do | — | Needs M22 |

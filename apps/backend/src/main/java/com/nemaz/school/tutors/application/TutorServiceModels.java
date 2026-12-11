@@ -121,6 +121,16 @@ public final class TutorServiceModels {
 	public record FloorView(ServiceMedia mediaFormat, int durationMinutes, long floorMinor) {
 	}
 
+	@Schema(name = "TutoringPriceFloorPreview", description = """
+			The price floor of a sample online lesson with the settings in force for the country (docs 6.2): the inputs, the estimated classroom \\
+			cost of one session (millionths of the cost currency) and the least price per learner in minor units of the country's currency, \\
+			rounded up. floorMinor is absent with unavailableReason COMMISSION_OFF (no floor: the platform carries the cost), FX_RATE_MISSING \\
+			(online prices in the currency are refused until classroom.cost.fx.<currency> is set) or UNREACHABLE""")
+	public record FloorPreview(String countryCode, String currencyCode, int minorUnits, ServiceMedia mediaFormat, int minutes, int payingLearners,
+			long ratePerMinuteMicro, int safetyFactorPct, int commissionBps, boolean commissionEnabled, String costCurrency,
+			java.math.BigDecimal exchangeRate, long costMicro, Long floorMinor, String unavailableReason) {
+	}
+
 	@Schema(name = "TutorServicesView", description = """
 			The tutor's services and what they need to set them up: the lesson lengths the platform allows, the currency of prices, whether home \
 			services are open, whether the marketplace is open for booking, and the price floors (empty when the platform takes no commission; \

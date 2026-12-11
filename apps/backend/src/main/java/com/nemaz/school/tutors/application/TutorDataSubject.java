@@ -334,6 +334,8 @@ class TutorDataSubject implements PersonalDataHook {
 		// with no link to the person (the foreign keys set the tutor to null with the profile)
 		this.subscriptions.cancelLive(id, this.clock.instant());
 		this.invoices.voidOpen("TUTOR", id, "ERASED");
+		// M49: what operations did to the tutor's runs stays as a record without the person or the operator's words about them
+		this.jdbc.sql("update tutor_listing_actions set tutor_id = null, note = null where tutor_id = :id").param("id", id).update();
 		this.jdbc.sql("delete from tutor_verification_requests where tutor_id = :id").param("id", id).update();
 		this.jdbc.sql("delete from tutor_qualifications where tutor_id = :id returning document_media_id").param("id", id).query(UUID.class).list().stream()
 			.filter(java.util.Objects::nonNull).forEach(files::add);

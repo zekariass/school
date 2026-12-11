@@ -241,3 +241,21 @@ on conflict (code) do update
       description = excluded.description,
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+-- M49 wallet payouts: GENERIC texts to the tutor, the request id in the path only: never an amount, an account number, a bank, a transfer
+-- reference or a reason. Each once per source (alreadyNotified).
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('TUTORING_PAYOUT_ACCOUNT_VERIFIED', 'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'Platform finance checked a payout account of the tutor (generic text: never the number or the bank)', true, false),
+  ('TUTORING_PAYOUT_ACCOUNT_REJECTED', 'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'Platform finance did not accept a payout account of the tutor (generic text: never the reason)', true, false),
+  ('TUTORING_PAYOUT_PAID',             'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A payout was transferred and recorded (to the tutor; generic text: never the amount or the reference)', true, false),
+  ('TUTORING_PAYOUT_REJECTED',         'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A payout request was not approved; the amount is available again (to the tutor; generic text)', true, false),
+  ('TUTORING_PAYOUT_FAILED',           'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A recorded payout came back; the amount is available again (to the tutor; generic text)', true, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;
