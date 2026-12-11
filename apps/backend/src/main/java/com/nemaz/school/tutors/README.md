@@ -210,6 +210,21 @@ A tutor pays the platform to be listed (D35). **Paying buys a listing, never ran
    live run, voids an open invoice (`ERASED`) and deletes the profile; paid invoices and finished runs stay as accounting records, their foreign
    keys set to null. The retention purge never touches them (the periods are for counsel, U-10).
 
+### Listing administration (M49)
+
+Platform operations (`platform.tutoring.manage`; the reads also `platform.tutoring.finance`) see each tutor's latest run by status and country with its
+**directory visibility** (`DRAFT`, `PENDING_REVIEW`, `VISIBLE`, `GRACE`, `HIDDEN_UNPAID`, `REJECTED`, `SUSPENDED`: from the profile, the run and the one
+`VISIBLE` definition), one tutor's history (runs, invoices, acts) and act on the latest run (`TutorListingAdmin`, `/platform/tutors/listing-runs[/{id}/extend|suspend|reinstate]`,
+`/platform/tutors/{tutorId}/listing-history`), each with a reason code and an optional note (at most 500 characters, kept only in `tutor_listing_actions`):
+**extend** a live run by 1 to 366 days (no charge), **suspend** it (`SUSPENDED`: hidden at once, frozen by the lifecycle job, no trial or invoice beside it,
+published as `SUBSCRIPTION_EXPIRED`; paid lessons are kept), **reinstate** it (`TutorListingAdmin.reinstatedStatus`: a run that was TRIALING before its
+latest suspension, with no listing invoice paid since, is a trial again, TRIALING or EXPIRED, no grace; otherwise ACTIVE, PAST_DUE in its grace or EXPIRED;
+`SUBSCRIPTION_RENEWED` when shown again). An invoice issued before a suspension and paid after it extends the same suspended run
+(`TutorInvoiceSubscriber.settledWhileSuspended`, with the paid grace), and a paid invoice voided while the run is suspended shortens it (it stays SUSPENDED,
+or ends CANCELLED when nothing paid is left). Nobody acts on their own listing
+(409 `tutor.listing_own`). Renewal stays manual. `GET /platform/tutors/price-floor` answers the floor of a sample lesson with the settings in force
+(`TutorServices.floorPreview`, the same `PriceFloor` arithmetic). `TutorListingFigures` counts visible listings per country for the reports.
+
 ### The port for the inquiry and messaging module (M27 part A)
 
 Stable, in the module's top-level package (`com.nemaz.school.tutors`), the only things that module may use:

@@ -149,7 +149,9 @@ public class TutorListingSubscriptionService {
 		if (this.settings.free(p.countryCode())) {
 			return Block.LISTING_FREE;
 		}
-		if (p.verification() == VerificationStatus.SUSPENDED || p.listing() == ListingStatus.SUSPENDED) {
+		if (p.verification() == VerificationStatus.SUSPENDED || p.listing() == ListingStatus.SUSPENDED
+				|| (run != null && run.status() == SubscriptionStatus.SUSPENDED)) {
+			// M49: platform operations suspended the run: neither a trial nor an invoice until they reinstate it
 			return Block.SUSPENDED;
 		}
 		if (p.verification() != VerificationStatus.VERIFIED) {

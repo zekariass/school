@@ -3233,6 +3233,289 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/tutoring/home-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Home tutorial requests by status, tutor and country: ids, codes and times only (never an address, the requirements, a name or the \
+         *     lesson times); newest first, keyset paging
+         */
+        get: operations["listPlatformTutoringHomeRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/payout-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tutors' payout accounts by status (masked numbers), oldest first, keyset paging */
+        get: operations["listPlatformPayoutAccounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/payout-accounts/{accountId}/number": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The full number of an UNVERIFIED account, to check it with the bank or wallet (audited, rate limited, Cache-Control no-store; \
+         *     409 tutoring.payout_account_decided once decided, tutoring.payout_own for one's own). Keep it on screen only
+         */
+        get: operations["getPlatformPayoutAccountNumber"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/payout-accounts/{accountId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refuse an account with a reason code (also a VERIFIED one that turned out wrong, unless a payout to it is open: 409 \
+         *     tutoring.payout_account_in_use)
+         */
+        post: operations["rejectPlatformPayoutAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/payout-accounts/{accountId}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark an UNVERIFIED account as checked. 409 tutoring.payout_account_decided, tutoring.payout_own */
+        post: operations["verifyPlatformPayoutAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/payout-methods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The payout methods (banks and wallets) of every country, or of one */
+        get: operations["listPlatformPayoutMethods"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/payout-methods/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Add or change a payout method (code: upper-case letters, digits and _). A method stays in its country (409 \
+         *     tutoring.payout_method_country_fixed); switch it off instead of removing it. 400 tutoring.payout_method_invalid
+         */
+        put: operations["putPlatformPayoutMethod"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Payout requests by status, tutor and currency, oldest first, keyset paging; an open one carries availableMinor (what the tutor may \
+         *     still be paid out besides it)
+         */
+        get: operations["listPlatformPayouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/payouts/{payoutId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One payout request */
+        get: operations["getPlatformPayout"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/payouts/{payoutId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve (the first approval when two are needed: it stays UNDER_REVIEW). 409 tutoring.payout_invalid_state, tutoring.payout_own, \
+         *     tutoring.payout_exceeds_balance, tutoring.payout_account_unverified
+         */
+        post: operations["approvePlatformPayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/payouts/{payoutId}/failed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A PAID transfer came back: FAILED and the PAYOUT_RETURNED ledger entry (the amount is available again) */
+        post: operations["markPlatformPayoutFailed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/payouts/{payoutId}/paid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record the transfer made outside the system with its reference: PAID and the PAYOUT ledger entry. Always allowed from APPROVED (a \
+         *     transfer that was made is recorded even if a refund since made the available balance negative). 400 tutoring.payout_reference_invalid; \
+         *     409 tutoring.payout_invalid_state
+         */
+        post: operations["markPlatformPayoutPaid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/payouts/{payoutId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject an open payout with a reason code: nothing is paid and the amount is available again. An APPROVED one only with \
+         *     NOT_TRANSFERRED (400 tutoring.payout_reject_reason_invalid)
+         */
+        post: operations["rejectPlatformPayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/payouts/{payoutId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a REQUESTED payout into review. 409 tutoring.payout_invalid_state, tutoring.payout_own */
+        post: operations["reviewPlatformPayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/payouts/{payoutId}/second-approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The second approval of a payout above tutoring.payout_second_approval_minor, by a finance person other than the first approver (409 \
+         *     tutoring.payout_second_person)
+         */
+        post: operations["secondApprovePlatformPayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/tutoring/refunds": {
         parameters: {
             query?: never;
@@ -3291,6 +3574,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/tutoring/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The marketplace report for a range of dates (from, to: dates of the country's zone, UTC without a country; at most 366 days), a \
+         *     country, a teaching type and a delivery mode: counts from the nightly aggregates, money summed live from the ledgers per currency. \
+         *     Audited, rate limited. 400 tutoring.report_range_invalid, tutoring.country_unknown
+         */
+        get: operations["getPlatformTutoringReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/reports.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The same report as CSV (section, metric, dimension, currency, value). Audited, rate limited */
+        get: operations["exportPlatformTutoringReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/tutors/ban-markers": {
         parameters: {
             query?: never;
@@ -3334,6 +3655,106 @@ export interface paths {
         };
         /** Listings waiting for review (headline, bio, photo, subjects), oldest first, keyset paged */
         get: operations["listTutorListingReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutors/listing-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Each tutor's latest listing run by status (TRIALING, ACTIVE, PAST_DUE, EXPIRED, SUSPENDED, CANCELLED), country and tutor, with the \
+         *     directory visibility; newest first, keyset paging. Renewal is manual: nothing renews by itself
+         */
+        get: operations["listPlatformTutorListingRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutors/listing-runs/{subscriptionId}/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Extend the tutor's live run by 1 to 366 days with a reason code and a note (no charge). 409 tutor.subscription_not_live, \
+         *     tutor.subscription_not_current, tutor.listing_own
+         */
+        post: operations["extendPlatformTutorListingRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutors/listing-runs/{subscriptionId}/reinstate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lift a suspension: the run takes the status its dates give (ACTIVE or TRIALING, PAST_DUE in the grace, else EXPIRED). 409 \
+         *     tutor.subscription_not_suspended
+         */
+        post: operations["reinstatePlatformTutorListingRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutors/listing-runs/{subscriptionId}/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suspend the tutor's live run with a reason code and a note: hidden at once, frozen, no trial or invoice beside it; paid lessons are \
+         *     kept. 409 tutor.subscription_not_live
+         */
+        post: operations["suspendPlatformTutorListingRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutors/price-floor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The price floor of a sample online lesson with the settings in force for the country (the formula every price check uses). 400 \
+         *     tutoring.country_unknown
+         */
+        get: operations["getPlatformTutoringPriceFloor"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3454,6 +3875,23 @@ export interface paths {
         get?: never;
         /** Verify or reject one qualification of the tutor of a pending request (a rejection needs a reason code). 409 tutor.request_not_pending */
         put: operations["decideTutorQualification"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutors/{tutorId}/listing-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One tutor's runs, invoices and the acts of platform operations (with their notes) */
+        get: operations["getPlatformTutorListingHistory"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -13906,6 +14344,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tutoring/wallet/payout-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The tutor's payout accounts, the numbers masked (****1234) */
+        get: operations["listTutorPayoutAccounts"];
+        put?: never;
+        /**
+         * Add a payout account (UNVERIFIED until platform finance checks it). The number is sealed when stored and never shown again in full. \
+         *     Not idempotent on purpose (the number would be hashed into the idempotency store): a repeat of the same number is 409 \
+         *     tutoring.payout_account_exists. 400 tutoring.payout_method_invalid, tutoring.payout_account_number_invalid, tutoring.payout_holder_invalid; \
+         *     409 tutoring.payout_account_limit (3); 503 tutoring.encryption_unavailable
+         */
+        post: operations["createTutorPayoutAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/wallet/payout-accounts/{accountId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a payout account: the name and number are erased (the payouts made to it keep the bank and the last four). 409 \
+         *     tutoring.payout_account_in_use while a payout to it is open
+         */
+        delete: operations["deleteTutorPayoutAccount"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/wallet/payout-methods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The banks and wallets of the tutor's country that payouts can go to */
+        get: operations["listTutorPayoutMethods"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/wallet/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The tutor's payout requests, newest first, keyset paging */
+        get: operations["listTutorPayouts"];
+        put?: never;
+        /**
+         * Ask for a payout to a VERIFIED account (409 tutoring.payout_account_unverified): at least tutoring.payout_min_minor (422 \
+         *     tutoring.payout_below_minimum with minimumMinor), at most the available balance less any open request (409 \
+         *     tutoring.payout_exceeds_balance with availableMinor; a negative balance after a refund blocks requests), one open request at a time \
+         *     (409 tutoring.payout_open_exists), in the currency of the tutor's country (422 tutoring.payout_currency_invalid)
+         */
+        post: operations["createTutorPayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/wallet/payouts/{payoutId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of the tutor's payout requests */
+        get: operations["getTutorPayout"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tutors/capabilities": {
         parameters: {
             query?: never;
@@ -15071,7 +15609,7 @@ export interface components {
             currentPeriodEnd?: string;
             planCode: string;
             /** @enum {string} */
-            status?: "TRIALING" | "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED";
+            status?: "TRIALING" | "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED" | "SUSPENDED";
         };
         /** @description What the caller may do with the assignment, decided by the server (a client never derives it from a role) */
         AssignmentCapabilities: {
@@ -17834,6 +18372,21 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageTutorListingRun: {
+            items: components["schemas"]["TutorListingRun"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageTutorPayout: {
+            items: components["schemas"]["TutorPayout"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageTutorPayoutAccount: {
+            items: components["schemas"]["TutorPayoutAccount"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageTutorReviewQueueItem: {
             items: components["schemas"]["TutorReviewQueueItem"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -17876,6 +18429,11 @@ export interface components {
         };
         CursorPageTutoringPlatformGroupSection: {
             items: components["schemas"]["TutoringPlatformGroupSection"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageTutoringPlatformHomeRequest: {
+            items: components["schemas"]["TutoringPlatformHomeRequest"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -25642,7 +26200,7 @@ export interface components {
             /** Format: uuid */
             schoolId: string;
             /** @enum {string} */
-            status: "TRIALING" | "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED";
+            status: "TRIALING" | "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED" | "SUSPENDED";
             /** Format: date-time */
             trialEndsAt?: string;
         };
@@ -27013,6 +27571,41 @@ export interface components {
             /** Format: int32 */
             sequence?: number;
         };
+        /** @description One act of platform operations on a run, with its reason code and note */
+        TutorListingActionEntry: {
+            /** Format: date-time */
+            actedAt?: string;
+            /** Format: uuid */
+            actedBy?: string;
+            /**
+             * @description What platform operations did to a run
+             * @enum {string}
+             */
+            action?: "EXTEND" | "SUSPEND" | "REINSTATE";
+            /** Format: int32 */
+            days?: number;
+            /** Format: uuid */
+            id?: string;
+            note?: string;
+            /** Format: date-time */
+            periodEndAfter?: string;
+            /** Format: date-time */
+            periodEndBefore?: string;
+            reasonCode?: string;
+            statusAfter?: string;
+            statusBefore?: string;
+            /** Format: uuid */
+            subscriptionId?: string;
+        };
+        /** @description A reason code and an optional note (at most 500 characters, plain text) */
+        TutorListingActionRequest: {
+            note?: string;
+            /**
+             * @description Why (a closed list; details in the note)
+             * @enum {string}
+             */
+            reasonCode: "GOODWILL" | "SERVICE_OUTAGE" | "PAYMENT_PROBLEM" | "BILLING_ERROR" | "POLICY_VIOLATION" | "UNDER_REVIEW" | "RESOLVED" | "OTHER";
+        };
         /** @description Approve or reject the listing text and photo of one revision (409 tutor.listing_changed when the tutor changed it meanwhile); a rejection needs a reason code */
         TutorListingDecisionRequest: {
             /** Format: int32 */
@@ -27021,6 +27614,25 @@ export interface components {
             decision: "APPROVE" | "REJECT";
             /** @enum {string} */
             reasonCode?: "INCOMPLETE" | "UNREADABLE" | "MISMATCH" | "EXPIRED" | "NOT_ACCEPTED" | "NOT_ELIGIBLE" | "OTHER";
+        };
+        /** @description Extend a live run by 1 to 366 days, with a reason code and an optional note (at most 500 characters) */
+        TutorListingExtendRequest: {
+            /** Format: int32 */
+            days: number;
+            note?: string;
+            /**
+             * @description Why (a closed list; details in the note)
+             * @enum {string}
+             */
+            reasonCode: "GOODWILL" | "SERVICE_OUTAGE" | "PAYMENT_PROBLEM" | "BILLING_ERROR" | "POLICY_VIOLATION" | "UNDER_REVIEW" | "RESOLVED" | "OTHER";
+        };
+        /** @description One tutor's runs (newest first), invoices (the latest 50) and the acts of platform operations */
+        TutorListingHistory: {
+            actions?: components["schemas"]["TutorListingActionEntry"][];
+            invoices?: components["schemas"]["PlatformInvoice"][];
+            runs?: components["schemas"]["TutorListingRun"][];
+            /** Format: uuid */
+            tutorId?: string;
         };
         /** @description What one period of the listing costs this tutor now (their country's price, a promotion when one is in force). An invoice keeps the price it is issued at */
         TutorListingPrice: {
@@ -27070,6 +27682,38 @@ export interface components {
             /** Format: int32 */
             yearsExperience?: number;
         };
+        /**
+         * @description A tutor's listing run for platform operations: ids, the country, the plan code, the status and dates, the profile's verification \
+         *     and listing status and the directory visibility they give together (renewal is always manual: nothing renews by itself)
+         */
+        TutorListingRun: {
+            countryCode?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            graceEndsAt?: string;
+            listingStatus?: string;
+            /** Format: date-time */
+            periodEnd?: string;
+            /** Format: date-time */
+            periodStart?: string;
+            planCode?: string;
+            /** @enum {string} */
+            status?: "TRIALING" | "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED" | "SUSPENDED";
+            /** Format: uuid */
+            subscriptionId?: string;
+            /** Format: date-time */
+            trialEndsAt?: string;
+            /** Format: uuid */
+            tutorId?: string;
+            verificationStatus?: string;
+            /**
+             * @description What a tutor's listing is in the directory now (docs section 5): DRAFT, PENDING_REVIEW, VISIBLE, GRACE (shown in the grace after a \
+             *     missed payment), HIDDEN_UNPAID (approved and verified but no live run), REJECTED, SUSPENDED (the profile, the listing or the run)
+             * @enum {string}
+             */
+            visibility?: "DRAFT" | "PENDING_REVIEW" | "VISIBLE" | "GRACE" | "HIDDEN_UNPAID" | "REJECTED" | "SUSPENDED";
+        };
         /** @description The tutor's own listing subscription: the state, the dates, whether the listing shows now (visible), whether a free trial can be started, the price of the next period and the open invoice if there is one. Paying buys a listing, never rank */
         TutorListingSubscription: {
             /** @enum {string} */
@@ -27116,6 +27760,182 @@ export interface components {
         /** @description The whole list of places (at most 5, each area once); exactly one is the primary one (the first when none is marked) */
         TutorLocationsRequest: {
             locations: components["schemas"]["TutorLocationRequest"][];
+        };
+        /**
+         * @description A payout request: ids, money, states and who acted (ids); the account masked. A tutor sees their own; finance sees every one with \
+         *     secondApprovalRequired and the available balance of the tutor in its currency (availableMinor, the ledger less other open requests)
+         */
+        TutorPayout: {
+            /** Format: uuid */
+            accountId?: string;
+            accountMasked?: string;
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: date-time */
+            approvedAt?: string;
+            /** Format: uuid */
+            approvedBy?: string;
+            /** Format: int64 */
+            availableMinor?: number;
+            countryCode?: string;
+            currencyCode?: string;
+            failReasonCode?: string;
+            /** Format: date-time */
+            failedAt?: string;
+            /** Format: uuid */
+            failedBy?: string;
+            /** Format: uuid */
+            id?: string;
+            methodName?: string;
+            /** Format: date-time */
+            paidAt?: string;
+            /** Format: uuid */
+            paidBy?: string;
+            rejectReasonCode?: string;
+            /** Format: date-time */
+            rejectedAt?: string;
+            /** Format: uuid */
+            rejectedBy?: string;
+            /** Format: date-time */
+            requestedAt?: string;
+            /** Format: date-time */
+            reviewedAt?: string;
+            /** Format: uuid */
+            reviewedBy?: string;
+            secondApprovalRequired?: boolean;
+            /** Format: date-time */
+            secondApprovedAt?: string;
+            /** Format: uuid */
+            secondApprovedBy?: string;
+            /**
+             * @description REQUESTED (the tutor asked), UNDER_REVIEW (a finance person took it), APPROVED (approved, by a second person above \
+             *     tutoring.payout_second_approval_minor), PAID (the transfer was made outside the system and recorded with its reference), REJECTED \
+             *     (nothing is paid; the amount is available again), FAILED (the transfer came back after PAID: the amount is credited again)
+             * @enum {string}
+             */
+            status?: "REQUESTED" | "UNDER_REVIEW" | "APPROVED" | "PAID" | "REJECTED" | "FAILED";
+            transferReference?: string;
+            /** Format: uuid */
+            tutorId?: string;
+        };
+        /**
+         * @description A payout account as the tutor and finance see it: the number masked (****1234), never in full (finance reads it once, audited, \
+         *     while verifying)
+         */
+        TutorPayoutAccount: {
+            accountMasked?: string;
+            countryCode?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            holderName?: string;
+            /** Format: uuid */
+            id?: string;
+            /**
+             * @description A bank account or a mobile wallet
+             * @enum {string}
+             */
+            kind?: "BANK" | "MOBILE_WALLET";
+            methodCode?: string;
+            methodName?: string;
+            rejectReasonCode?: string;
+            removed?: boolean;
+            /**
+             * @description UNVERIFIED (added, finance has not checked it), VERIFIED (payouts may go to it), REJECTED
+             * @enum {string}
+             */
+            status?: "UNVERIFIED" | "VERIFIED" | "REJECTED";
+            /** Format: uuid */
+            tutorId?: string;
+            /** Format: date-time */
+            verifiedAt?: string;
+        };
+        /**
+         * @description Add a payout account: a method of the tutor's country, the account holder's name and the account number (spaces and dashes \
+         *     are removed; sealed when stored, never shown again in full)
+         */
+        TutorPayoutAccountCreateRequest: {
+            accountNumber: string;
+            holderName: string;
+            methodCode: string;
+        };
+        /** @description The full account number, for finance while verifying (audited; Cache-Control no-store) */
+        TutorPayoutAccountNumber: {
+            accountNumber?: string;
+            holderName?: string;
+            /** Format: uuid */
+            id?: string;
+        };
+        /** @description A reason code; no text */
+        TutorPayoutAccountRejectRequest: {
+            /**
+             * @description Why finance refused a payout account (a closed list)
+             * @enum {string}
+             */
+            reasonCode: "NAME_MISMATCH" | "ACCOUNT_NOT_FOUND" | "METHOD_NOT_SUPPORTED" | "DOCUMENTS_NEEDED" | "OTHER";
+        };
+        /**
+         * @description Ask for a payout to one of the tutor's VERIFIED accounts: an amount in minor units of a currency the wallet holds, at least \
+         *     tutoring.payout_min_minor and at most the available balance (less any open request)
+         */
+        TutorPayoutCreateRequest: {
+            /** Format: uuid */
+            accountId: string;
+            /** Format: int64 */
+            amountMinor: number;
+            currencyCode: string;
+        };
+        /** @description Why the recorded transfer came back (a reason code; no text) */
+        TutorPayoutFailedRequest: {
+            /**
+             * @description Why a recorded transfer came back (a closed list)
+             * @enum {string}
+             */
+            reasonCode: "RETURNED_BY_BANK" | "ACCOUNT_CLOSED" | "WRONG_ACCOUNT" | "OTHER";
+        };
+        /** @description A bank or wallet a tutor of the country may be paid to (data kept by platform finance) */
+        TutorPayoutMethod: {
+            accountPattern?: string;
+            code?: string;
+            countryCode?: string;
+            enabled?: boolean;
+            /**
+             * @description A bank account or a mobile wallet
+             * @enum {string}
+             */
+            kind?: "BANK" | "MOBILE_WALLET";
+            name?: string;
+            /** Format: int32 */
+            sortOrder?: number;
+        };
+        /**
+         * @description Add or change a payout method of a country. accountPattern is a regular expression the account number (letters and digits, \
+         *     spaces and dashes removed) must match; empty = 4 to 34 letters and digits
+         */
+        TutorPayoutMethodRequest: {
+            accountPattern?: string;
+            countryCode: string;
+            enabled?: boolean;
+            /**
+             * @description A bank account or a mobile wallet
+             * @enum {string}
+             */
+            kind: "BANK" | "MOBILE_WALLET";
+            name: string;
+            /** Format: int32 */
+            sortOrder?: number;
+        };
+        /** @description The reference of the transfer made outside the system (bank or wallet reference) */
+        TutorPayoutPaidRequest: {
+            transferReference: string;
+        };
+        /** @description A reason code; no text */
+        TutorPayoutRejectRequest: {
+            /**
+             * @description Why finance rejected a payout request (a closed list). An APPROVED request is rejected only with NOT_TRANSFERRED: finance states \
+             *     that no money left (a transfer that was made is always recorded as PAID)
+             * @enum {string}
+             */
+            reasonCode: "ACCOUNT_PROBLEM" | "BALANCE_CHANGED" | "UNDER_INVESTIGATION" | "DUPLICATE" | "NOT_TRANSFERRED" | "OTHER";
         };
         /** @description The least price of an online lesson of this media format and length (minor units of currencyCode) */
         TutorPriceFloorView: {
@@ -27543,7 +28363,8 @@ export interface components {
         /**
          * @description One ledger row: EARNING_PENDING (net of commission), COMMISSION (the platform's share, for the record), EARNING_RELEASED, REVERSAL \
          *     (a refund after completion; fromReleased says whether it came out of the available balance), COMMISSION_REVERSAL. Amounts are positive. \
-         *     bookingId names an individual lesson; groupEnrolmentId and groupSessionId one enrolment's share of a group session (M47)
+         *     bookingId names an individual lesson; groupEnrolmentId and groupSessionId one enrolment's share of a group session (M47); \
+         *     payoutRequestId a PAYOUT (paid out) or PAYOUT_RETURNED (a transfer that came back) of a payout request (M49)
          */
         TutorWalletEntry: {
             /** Format: int64 */
@@ -27561,6 +28382,8 @@ export interface components {
             groupSessionId?: string;
             /** Format: uuid */
             id?: string;
+            /** Format: uuid */
+            payoutRequestId?: string;
         };
         /**
          * @description A lesson as the booking adult sees it. Times are instants; timeZone is the tutor's. payableType/payableId are what POST /payments \
@@ -28722,6 +29545,30 @@ export interface components {
             tutorId?: string;
         };
         /**
+         * @description A home tutorial request for platform operations: ids, the tutor's country, the state, who closed it and why (codes), when; never an \
+         *     address, the requirements, a name or the lesson times
+         */
+        TutoringPlatformHomeRequest: {
+            /** Format: date-time */
+            acceptedAt?: string;
+            /** Format: date-time */
+            closedAt?: string;
+            closedBy?: string;
+            countryCode?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: uuid */
+            id?: string;
+            reasonCode?: string;
+            /** Format: uuid */
+            requestedBy?: string;
+            status?: string;
+            /** Format: uuid */
+            tutorId?: string;
+        };
+        /**
          * @description A refund for platform finance: the booking (an individual lesson) or the group enrolment (and, for a session's share, the group \
          *     session) it belongs to, the payment it returns, the amount, the state and its people (ids)
          */
@@ -28787,6 +29634,41 @@ export interface components {
             title?: string;
             type?: string;
         };
+        /**
+         * @description The price floor of a sample online lesson with the settings in force for the country (docs 6.2): the inputs, the estimated classroom \
+         *     cost of one session (millionths of the cost currency) and the least price per learner in minor units of the country's currency, \
+         *     rounded up. floorMinor is absent with unavailableReason COMMISSION_OFF (no floor: the platform carries the cost), FX_RATE_MISSING \
+         *     (online prices in the currency are refused until classroom.cost.fx.<currency> is set) or UNREACHABLE
+         */
+        TutoringPriceFloorPreview: {
+            /** Format: int32 */
+            commissionBps?: number;
+            commissionEnabled?: boolean;
+            costCurrency?: string;
+            /** Format: int64 */
+            costMicro?: number;
+            countryCode?: string;
+            currencyCode?: string;
+            exchangeRate?: number;
+            /** Format: int64 */
+            floorMinor?: number;
+            /**
+             * @description The online classroom with VIDEO (audio and video) or AUDIO only; HOME services have none
+             * @enum {string}
+             */
+            mediaFormat?: "VIDEO" | "AUDIO";
+            /** Format: int32 */
+            minorUnits?: number;
+            /** Format: int32 */
+            minutes?: number;
+            /** Format: int32 */
+            payingLearners?: number;
+            /** Format: int64 */
+            ratePerMinuteMicro?: number;
+            /** Format: int32 */
+            safetyFactorPct?: number;
+            unavailableReason?: string;
+        };
         /** @description The reference of the return made outside the system (bank or wallet transfer), 1 to 100 characters */
         TutoringRefundRecordRequest: {
             returnReference: string;
@@ -28808,6 +29690,113 @@ export interface components {
              * @enum {string}
              */
             status?: "REQUESTED" | "APPROVED" | "RECORDED";
+        };
+        /**
+         * @description The marketplace report for a range of dates (at most 366 days), a country, a teaching type and a delivery mode. Counts come from the \
+         *     nightly aggregates (through yesterday); money is live. Nothing in it is about one person
+         */
+        TutoringReport: {
+            classroom?: components["schemas"]["TutoringReportClassroom"];
+            countryCode?: string;
+            counts?: components["schemas"]["TutoringReportCount"][];
+            /**
+             * @description ONLINE (through the platform, with money) or HOME (no money passes through the platform)
+             * @enum {string}
+             */
+            deliveryMode?: "ONLINE" | "HOME";
+            /** Format: date */
+            from?: string;
+            /** Format: date-time */
+            generatedAt?: string;
+            money?: components["schemas"]["TutoringReportMoney"][];
+            /** Format: int32 */
+            processingCostBps?: number;
+            /**
+             * @description INDIVIDUAL lessons or GROUP classes
+             * @enum {string}
+             */
+            teachingType?: "INDIVIDUAL" | "GROUP";
+            /** Format: date */
+            to?: string;
+            /** Format: int64 */
+            visibleListings?: number;
+        };
+        /**
+         * @description Classroom use of the range's rooms, read live: provider cost in millionths of the cost currency (estimated and reconciled) and the \
+         *     monthly free minutes of the provider's plan (classroom.cost.included_minutes_*, shown for reference: costs are not reduced by them)
+         */
+        TutoringReportClassroom: {
+            costCurrency?: string;
+            /** Format: int64 */
+            estimatedCostMicro?: number;
+            /** Format: int64 */
+            includedMinutesAudio?: number;
+            /** Format: int64 */
+            includedMinutesVideo?: number;
+            /** Format: int64 */
+            reconciledCostMicro?: number;
+        };
+        /**
+         * @description A daily count summed over the range (a snapshot: its latest day), from the analytics store: metric, dimension code (e.g. \
+         *     INDIVIDUAL_ONLINE, GROUP_VIDEO, a run status) and the count; sum is the total seconds for classroom time
+         */
+        TutoringReportCount: {
+            /** Format: int64 */
+            count?: number;
+            description?: string;
+            dimension?: string;
+            metric?: string;
+            /** Format: int64 */
+            sum?: number;
+        };
+        /**
+         * @description Money of one currency over the range, read live from the ledgers and tables (SQL sums; minor units). familyPayments: verified \
+         *     payments received; commissionMinor: commission credited less commission reversed (no commission on refunded lessons); \
+         *     earningsAccruedMinor: tutors' net earnings credited in the range; tutorPendingMinor and tutorAvailableMinor: the tutors' balances at \
+         *     the end of the range; payoutsPaidCount: transfers recorded in the range, payoutsPaidMinor: their amount less transfers that came back in \
+         *     the range; payoutsPending: payout requests open now; refunds: refunds finance approved in the range, refundsRecordedMinor those \
+         *     recorded (returned) in the range; providerCost: the classroom provider's cost of the range's rooms converted with \
+         *     classroom.cost.fx.<currency> (null when no rate is set), estimated and the part reconciled with the provider's report; \
+         *     processingCostMinor: the payment providers' fee as an estimate (tutoring.processing_cost_bps); contributionMinor = commission − \
+         *     provider cost − processing cost (null without a rate)
+         */
+        TutoringReportMoney: {
+            /** Format: int64 */
+            commissionMinor?: number;
+            /** Format: int64 */
+            contributionMinor?: number;
+            currencyCode?: string;
+            /** Format: int64 */
+            earningsAccruedMinor?: number;
+            exchangeRate?: number;
+            /** Format: int64 */
+            familyPaymentsCount?: number;
+            /** Format: int64 */
+            familyPaymentsMinor?: number;
+            /** Format: int64 */
+            payoutsPaidCount?: number;
+            /** Format: int64 */
+            payoutsPaidMinor?: number;
+            /** Format: int64 */
+            payoutsPendingCount?: number;
+            /** Format: int64 */
+            payoutsPendingMinor?: number;
+            /** Format: int64 */
+            processingCostMinor?: number;
+            /** Format: int64 */
+            providerCostEstimatedMinor?: number;
+            /** Format: int64 */
+            providerCostReconciledMinor?: number;
+            /** Format: int64 */
+            refundsCount?: number;
+            /** Format: int64 */
+            refundsMinor?: number;
+            /** Format: int64 */
+            refundsRecordedMinor?: number;
+            /** Format: int64 */
+            tutorAvailableMinor?: number;
+            /** Format: int64 */
+            tutorPendingMinor?: number;
         };
         /** @description A tutor's reason code; no text */
         TutoringTutorCancelRequest: {
@@ -36960,6 +37949,502 @@ export interface operations {
             };
         };
     };
+    listPlatformTutoringHomeRequests: {
+        parameters: {
+            query?: {
+                status?: string;
+                tutorId?: string;
+                countryCode?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutoringPlatformHomeRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformPayoutAccounts: {
+        parameters: {
+            query?: {
+                status?: "UNVERIFIED" | "VERIFIED" | "REJECTED";
+                tutorId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutorPayoutAccount"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPlatformPayoutAccountNumber: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayoutAccountNumber"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rejectPlatformPayoutAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorPayoutAccountRejectRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayoutAccount"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    verifyPlatformPayoutAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayoutAccount"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformPayoutMethods: {
+        parameters: {
+            query?: {
+                countryCode?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayoutMethod"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    putPlatformPayoutMethod: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorPayoutMethodRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayoutMethod"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformPayouts: {
+        parameters: {
+            query?: {
+                status?: "REQUESTED" | "UNDER_REVIEW" | "APPROVED" | "PAID" | "REJECTED" | "FAILED";
+                tutorId?: string;
+                currencyCode?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutorPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPlatformPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    approvePlatformPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    markPlatformPayoutFailed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorPayoutFailedRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    markPlatformPayoutPaid: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorPayoutPaidRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rejectPlatformPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorPayoutRejectRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    reviewPlatformPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    secondApprovePlatformPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listPlatformTutoringRefunds: {
         parameters: {
             query?: {
@@ -37059,6 +38544,76 @@ export interface operations {
             };
         };
     };
+    getPlatformTutoringReport: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                countryCode?: string;
+                teachingType?: "INDIVIDUAL" | "GROUP";
+                deliveryMode?: "ONLINE" | "HOME";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringReport"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    exportPlatformTutoringReport: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                countryCode?: string;
+                teachingType?: "INDIVIDUAL" | "GROUP";
+                deliveryMode?: "ONLINE" | "HOME";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listTutorBanMarkers: {
         parameters: {
             query: {
@@ -37142,6 +38697,180 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CursorPageTutorListingReviewItem"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformTutorListingRuns: {
+        parameters: {
+            query?: {
+                status?: "TRIALING" | "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED" | "SUSPENDED";
+                countryCode?: string;
+                tutorId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutorListingRun"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    extendPlatformTutorListingRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorListingExtendRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorListingRun"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    reinstatePlatformTutorListingRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorListingActionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorListingRun"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    suspendPlatformTutorListingRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorListingActionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorListingRun"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPlatformTutoringPriceFloor: {
+        parameters: {
+            query: {
+                countryCode: string;
+                mediaFormat: "VIDEO" | "AUDIO";
+                minutes: number;
+                payingLearners?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringPriceFloorPreview"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -37380,6 +39109,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TutorReviewDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPlatformTutorListingHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tutorId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorListingHistory"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -63645,6 +65405,222 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CursorPageTutorWalletEntry"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTutorPayoutAccounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayoutAccount"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createTutorPayoutAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorPayoutAccountCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayoutAccount"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteTutorPayoutAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTutorPayoutMethods: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayoutMethod"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTutorPayouts: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutorPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createTutorPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorPayoutCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutorPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayout"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

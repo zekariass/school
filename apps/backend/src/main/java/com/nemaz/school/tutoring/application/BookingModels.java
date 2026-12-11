@@ -336,9 +336,10 @@ public final class BookingModels {
 	@Schema(name = "TutorWalletEntry", description = """
 			One ledger row: EARNING_PENDING (net of commission), COMMISSION (the platform's share, for the record), EARNING_RELEASED, REVERSAL \\
 			(a refund after completion; fromReleased says whether it came out of the available balance), COMMISSION_REVERSAL. Amounts are positive. \\
-			bookingId names an individual lesson; groupEnrolmentId and groupSessionId one enrolment's share of a group session (M47)""")
+			bookingId names an individual lesson; groupEnrolmentId and groupSessionId one enrolment's share of a group session (M47); \\
+			payoutRequestId a PAYOUT (paid out) or PAYOUT_RETURNED (a transfer that came back) of a payout request (M49)""")
 	public record WalletEntryView(UUID id, String entryType, long amountMinor, String currencyCode, Boolean fromReleased, UUID bookingId,
-			UUID groupEnrolmentId, UUID groupSessionId, Instant createdAt) {
+			UUID groupEnrolmentId, UUID groupSessionId, Instant createdAt, UUID payoutRequestId) {
 	}
 
 	// --- platform ----------------------------------------------------------------------------------

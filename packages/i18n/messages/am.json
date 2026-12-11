@@ -4530,7 +4530,8 @@
       "sms": "የኤስኤምኤስ አቅርቦት",
       "tutoringBookings": "የትምህርት ቦታ ማስያዣዎች",
       "tutoringRefunds": "የትምህርት ተመላሾች",
-      "tutoringGroups": "የቡድን ክፍሎች"
+      "tutoringGroups": "የቡድን ክፍሎች",
+      "marketplace": "የአስተማሪዎች ገበያ"
     },
     "overview": {
       "schools": "ትምህርት ቤቶችን ይፍጠሩ፣ እቅዳቸውን ይወስኑ እና የሚያስተዳድሯቸውን ይምረጡ።",
@@ -4551,7 +4552,8 @@
       "sms": "የመግቢያ ኮዶች ሰዎች ጋር እንዴት እንደሚደርሱ፦ በአገር አቅራቢዎች፣ ገደቦችና በጀቶች፣ ማንቂያዎችና የደረሰው። ቆጠራ ብቻ፣ ኮድ ወይም ቁጥር በጭራሽ።",
       "tutoringBookings": "የግል የመስመር ላይ ትምህርቶች፦ ሁኔታቸው፣ ገንዘባቸው እና ቅሬታዎቻቸው። ትምህርት መሰረዝ፣ የተጠናቀቀን መመለስ እና ቅሬታ መወሰን።",
       "tutoringRefunds": "የመስመር ላይ ትምህርቶች ተመላሾች፦ ማጽደቅ፣ ከዚያ ከሥርዓቱ ውጭ የተደረገውን መመለስ ከማጣቀሻው ጋር መመዝገብ።",
-      "tutoringGroups": "የቡድን ክፍሎች ሳምንታዊ ሰዓቶች፦ መቀመጫዎች፣ ምዝገባዎች እና ገንዘብ። ሰዓት ወይም ምዝገባ በምክንያት ሰርዝ።"
+      "tutoringGroups": "የቡድን ክፍሎች ሳምንታዊ ሰዓቶች፦ መቀመጫዎች፣ ምዝገባዎች እና ገንዘብ። ሰዓት ወይም ምዝገባ በምክንያት ሰርዝ።",
+      "marketplace": "የአስተማሪዎች ገበያ ኮሚሽን፣ ዝቅተኛ ዋጋ፣ የዝርዝር ጊዜያት፣ የአስተማሪዎች ገንዘብ ማውጣት፣ የቡድን ክፍሎች፣ የቤት ጥያቄዎችና የፋይናንስ ሪፖርት።"
     },
     "filters": {
       "status": "ሁኔታ",
@@ -6001,6 +6003,576 @@
           "NOT_CONFIGURED": "መተግበሪያው ያለ ዝግጁ አገር ተጀምሯል። አቅራቢና አገር ያዘጋጁ።",
           "OTHER": "የአቅርቦት ማጠቃለያውን ይመልከቱ።",
           "DEFERRAL_STILL_SET": "ሁሉም ዝግጁ ነው፤ ነገር ግን የመጀመሪያ ጅምር ልዩ ሁኔታ አሁንም ተቀምጧል። ወደፊት ውቅሩ ተበላሽቶ ሲጀመር እንዲከለከል SCHOOL_SMS_DEFER_CONFIG_CHECK ያስወግዱ።"
+        }
+      }
+    },
+    "marketplace": {
+      "title": "የአስተማሪዎች ገበያ",
+      "subtitle": "የአስተማሪዎች ገበያ ቅንብሮች፣ የዝርዝር ጊዜያት፣ ገንዘብ ማውጣት፣ ክፍሎችና የፋይናንስ ሪፖርት።",
+      "tabsLabel": "የገበያው ገጾች",
+      "loadFailed": "ይህን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+      "tabs": {
+        "overview": "አጠቃላይ እይታ",
+        "settings": "ቅንብሮች",
+        "subscriptions": "የዝርዝር ጊዜያት",
+        "payouts": "ገንዘብ ማውጣት",
+        "classes": "ክፍሎች",
+        "reports": "ሪፖርት"
+      },
+      "filters": {
+        "status": "ሁኔታ",
+        "any": "ሁሉም",
+        "country": "አገር",
+        "anyCountry": "ሁሉም አገሮች",
+        "tutorId": "የአስተማሪ መለያ",
+        "tutorIdHint": "በረድፍ ላይ እንደሚታየው የአስተማሪው መለያ። ስሞችና ስልክ ቁጥሮች እዚህ አይፈለጉም።",
+        "tutorIdInvalid": "ይህ ትክክለኛ መለያ አይደለም።",
+        "apply": "ተግብር",
+        "currency": "ገንዘብ",
+        "currencyHint": "ሦስት ፊደላት፣ ለምሳሌ በረድፍ ላይ የሚታየው ኮድ።",
+        "currencyInvalid": "የገንዘቡን ባለ ሦስት ፊደል ኮድ ይጠቀሙ።"
+      },
+      "overview": {
+        "settings": "ኮሚሽን፣ የመማሪያ ክፍሉ ወጪና ዝቅተኛ ዋጋ፣ የዝርዝሩ ሙከራና የትዕግሥት ጊዜ፣ የገንዘብ ማውጣት ወሰኖች፣ የትምህርት ደንቦችና ማብሪያዎች፣ በመድረክ ወይም በአገር።",
+        "subscriptions": "የእያንዳንዱ አስተማሪ የዝርዝር ጊዜ፦ በምክንያት ያራዝሙ፣ ያግዱ ወይም ይመልሱ፣ የአስተማሪውንም ታሪክ ያንብቡ።",
+        "payouts": "የአስተማሪዎች የገንዘብ ማውጣት ጥያቄዎች፣ የክፍያ ሂሳቦቻቸውና የእያንዳንዱ አገር የክፍያ ዘዴዎች።",
+        "classes": "የቡድን ክፍሎች ሳምንታዊ ጊዜያት ከምዝገባዎቻቸው ጋር፣ እና የቤት ትምህርት ጥያቄዎች።",
+        "reports": "የገበያው ቁጥሮችና ገንዘብ ለተመረጡ ቀናት፣ በየገንዘቡ፣ በCSV ማውረድ።",
+        "related": "ተዛማጅ ገጾች",
+        "relatedTitle": {
+          "bookings": "የትምህርት ቦታ ማስያዣዎች",
+          "refunds": "የትምህርት ተመላሾች",
+          "prices": "የዝርዝር ዕቅድ ዋጋዎች"
+        },
+        "relatedBody": {
+          "bookings": "የግል የመስመር ላይ ትምህርቶች፦ ሁኔታቸው፣ ገንዘባቸውና አለመግባባቶቻቸው።",
+          "refunds": "የትምህርት ተመላሾችን ያጽድቁ፣ ከሥርዓቱ ውጭ የተደረጉ መመለሻዎችንም ይመዝግቡ።",
+          "prices": "በአስተማሪ ክፍያዎች የሚወሰነው የአስተማሪ ዝርዝር ዋጋ በየአገሩ።"
+        }
+      },
+      "kind": {
+        "BANK": "ባንክ",
+        "MOBILE_WALLET": "የሞባይል ገንዘብ ቦርሳ"
+      },
+      "settings": {
+        "title": "የገበያ ቅንብሮች",
+        "subtitle": "ገበያው በሚሠራበት ጊዜ የሚያነባቸው ቁጥሮችና ማብሪያዎች። የአገር እሴት ከመድረኩ እሴት ይበልጣል።",
+        "intro": "እያንዳንዱ እሴት ኤፒአይው የሚያስከብረው ዝቅተኛና ከፍተኛ ወሰን አለው። የገንዘብ ቅንብሮች የፋይናንስ ፈቃድ፣ ማብሪያዎች ደግሞ የሥራ ክንውን ፈቃድ ያስፈልጋቸዋል፤ እምቢታ በካርዱ ላይ ይታያል።",
+        "pickCountry": "አገር ይምረጡ።",
+        "auditLink": "ቅንብሮችን ማን እንደለወጠ በኦዲት መዝገብ ይመልከቱ",
+        "groups": {
+          "commission": {
+            "title": "ኮሚሽንና ዝቅተኛ ዋጋ",
+            "body": "የመድረኩ ኮሚሽን፣ የመማሪያ ክፍሉ አቅራቢ ወጪ፣ እና ያንን ወጪ አስተማሪ ሊያስቀምጠው ወደሚችለው ዝቅተኛ ዋጋ ለመቀየር የሚያገለግሉ የምንዛሪ ተመኖች።"
+          },
+          "listing": {
+            "title": "ማውጫና ዝርዝር",
+            "body": "ዝርዝሩ የሚከፈልበት መሆኑ፣ ነፃ ሙከራው፣ ክፍያ ከተዘለለ በኋላ ያለው የትዕግሥት ጊዜ፣ ማስታወሻዎቹና ደረሰኝ የሚከፈልበት ጊዜ።"
+          },
+          "money": {
+            "title": "ገንዘብና ማውጣት",
+            "body": "ዝቅተኛው የገንዘብ ማውጣት መጠን፣ ሁለተኛ የፋይናንስ ሰው ማጽደቅ የሚያስፈልግባቸው መጠኖች፣ ገቢ የሚቆይበት ጊዜና የማስኬጃ ወጪ።"
+          },
+          "lessons": {
+            "title": "ትምህርቶች",
+            "body": "ነፃ ስረዛ፣ የአስተማሪው መገኘት፣ የትምህርት ርዝመቶች፣ ቤተሰብ እስኪከፍል ጊዜ መያዝ፣ እና የቡድን ክፍሎች መጠን።"
+          },
+          "switches": {
+            "title": "ማብሪያዎች",
+            "body": "ገበያውንና ክፍሎቹን ያብሩ ወይም ያጥፉ። ሁሉም ጠፍቶ ይለቀቃል።"
+          }
+        },
+        "renewalStatement": "ራስ-ሰር እድሳት፦ ተሰናክሏል · እድሳት፦ በእጅ",
+        "renewalBody": "ዝርዝር በራሱ አይታደስም፤ አስተማሪው ለእያንዳንዱ ጊዜ ደረሰኝ ይከፍላል። የዕቅዱ ዋጋዎች በአስተማሪ ክፍያዎች ይወሰናሉ።",
+        "pricesLink": "የዝርዝሩን የዕቅድ ዋጋዎች ይወስኑ",
+        "groupEmpty": "ከእነዚህ ቅንብሮች አንዱም በዚህ ደረጃ ሊወሰን አይችልም።",
+        "decimalRange": "ከ{min} እስከ {max} ያለ ቁጥር።",
+        "decimal": "ቁጥር።",
+        "emptyIsUnset": "እሴት እንዳይኖር ባዶ ይተዉ።",
+        "patternHint": "ከ{pattern} ጋር መመሳሰል አለበት።",
+        "fxName": "የ{currency} የምንዛሪ ተመን",
+        "saveFailed": "ይህን ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "notSet": "አልተወሰነም",
+        "on": "በርቷል",
+        "off": "ጠፍቷል",
+        "modes": {
+          "FREE": "ነፃ (የዝርዝር ክፍያ የለም)",
+          "PAID": "የሚከፈልበት (ንቁ የዝርዝር ጊዜ ያስፈልጋል)"
+        },
+        "problems": {
+          "notNumber": "በሚታየው ቅርጽ ቁጥር ያስገቡ።",
+          "range": "ከወሰን ውጭ፦ {range}",
+          "count": "የእሴቶቹ ብዛት ትክክል አይደለም፦ {range}",
+          "duplicate": "እያንዳንዱ እሴት አንድ ጊዜ ብቻ ሊታይ ይችላል።",
+          "choice": "ከአማራጮቹ አንዱን ይምረጡ።",
+          "pattern": "ይህ የሚፈለገው ቅርጽ የለውም፦ {range}",
+          "required": "እሴት ያስገቡ።"
+        },
+        "names": {
+          "tutoring__commission_enabled": "ኮሚሽን በርቷል",
+          "tutoring__commission_bps": "ኮሚሽን (የመቶኛ መቶኛ)",
+          "classroom__cost__video_per_minute_micro_usd": "የቪዲዮ ወጪ በተሳታፊ-ደቂቃ (በሚሊዮንኛ)",
+          "classroom__cost__audio_per_minute_micro_usd": "የድምፅ ወጪ በተሳታፊ-ደቂቃ (በሚሊዮንኛ)",
+          "classroom__cost__safety_factor_pct": "የወጪ ግምቱ የደህንነት ብዜት (በመቶኛ)",
+          "classroom__cost__currency": "የመማሪያ ክፍሉ አቅራቢ የሚያስከፍልበት ገንዘብ",
+          "classroom__cost__included_minutes_video": "በየወሩ የተካተቱ የቪዲዮ ደቂቃዎች",
+          "classroom__cost__included_minutes_audio": "በየወሩ የተካተቱ የድምፅ ደቂቃዎች",
+          "tutor_listing__mode": "የዝርዝር ዓይነት",
+          "tutor_listing__trial_days": "ነፃ ሙከራ (ቀናት፣ 0 = ሙከራ የለም)",
+          "tutor_listing__grace_days": "ክፍያ ከተዘለለ በኋላ ያለ የትዕግሥት ጊዜ (ቀናት)",
+          "tutor_listing__renewal_reminder_days": "የማደስ ማስታወሻዎች (ከማብቂያው ስንት ቀን በፊት)",
+          "tutor_listing__grace_reminder_days": "ዝርዝሩ ከመደበቁ በፊት ማስታወሻ (ትዕግሥቱ ከማብቃቱ ስንት ቀን በፊት)",
+          "tutor_listing__invoice_valid_days": "ደረሰኝ የሚከፈልባቸው ቀናት",
+          "tutoring__payout_min_minor": "ዝቅተኛው የገንዘብ ማውጣት (በትንሹ አሃድ)",
+          "tutoring__payout_second_approval_minor": "ከዚህ በላይ የሆነ ማውጣት ሁለተኛ አጽዳቂ ያስፈልገዋል (በትንሹ አሃድ)",
+          "tutoring__refund_second_approval_minor": "ከዚህ በላይ የሆነ ተመላሽ ሁለተኛ ሰው ያስፈልገዋል (በትንሹ አሃድ)",
+          "tutoring__earnings_hold_days": "ገቢ በመጠባበቅ ላይ የሚቆይባቸው ቀናት",
+          "tutoring__settlement_wait_hours": "የትምህርት ገንዘብ ከመወሰኑ በፊት ያሉ ሰዓታት",
+          "tutoring__processing_cost_bps": "የማስኬጃ ወጪ (የመቶኛ መቶኛ)",
+          "tutoring__cancel_free_hours": "ነፃ ስረዛ እስከ (ከትምህርቱ ስንት ሰዓት በፊት)",
+          "tutoring__min_tutor_presence_pct": "ለተካሄደ ትምህርት የአስተማሪው ዝቅተኛ መገኘት (በመቶኛ)",
+          "tutoring__durations": "የትምህርት ርዝመቶች (ደቂቃዎች)",
+          "tutoring__hold_minutes": "ቤተሰብ እስኪከፍል ጊዜው የሚያዝባቸው ደቂቃዎች",
+          "tutoring__holds_per_hour": "በአንድ ሰው በሰዓት የሚያዙ ጊዜያት",
+          "tutoring__max_live_holds": "አንድ ሰው በአንድ ጊዜ ሊይዛቸው የሚችላቸው ጊዜያት",
+          "tutoring__group_max_learners": "በቡድን ክፍል ከፍተኛው የተማሪዎች ብዛት",
+          "tutoring__group_max_sessions": "በቡድን ክፍል ከፍተኛው የክፍለ ጊዜዎች ብዛት",
+          "tutoring__enabled": "የአስተማሪዎች ገበያ",
+          "tutoring__payments_enabled": "ለትምህርቶች ክፍያ",
+          "tutoring__home_enabled": "የቤት ትምህርቶች",
+          "tutoring__group_classes_enabled": "የቡድን ክፍሎች",
+          "tutoring__reviews_enabled": "የአስተማሪዎች ግምገማዎች"
+        }
+      },
+      "floor": {
+        "title": "የዝቅተኛ ዋጋ ናሙና",
+        "intro": "ኤፒአይው ከላይ ካሉት ቅንብሮች የሚያሰላው፣ አስተማሪ ለአንድ ትምህርት ሊያስቀምጠው የሚችለው ዝቅተኛ ዋጋ።",
+        "country": "አገር",
+        "countryRequired": "አገር ይምረጡ።",
+        "minutes": "የትምህርት ርዝመት",
+        "minutesValue": "{minutes} ደቂቃ",
+        "noDurations": "የትምህርት ርዝመቶች አልተወሰኑም።",
+        "learners": "የሚከፍሉ ተማሪዎች",
+        "learnersHint": "ከ1 እስከ {max}።",
+        "learnersInvalid": "በሚታየው ወሰን ውስጥ ሙሉ ቁጥር ያስገቡ።",
+        "media": "ሚዲያ",
+        "mediaFormat": {
+          "VIDEO": "ቪዲዮ",
+          "AUDIO": "ድምፅ ብቻ"
+        },
+        "calculate": "ዝቅተኛውን ዋጋ አስላ",
+        "failed": "ዝቅተኛውን ዋጋ ማስላት አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "floor": "ዝቅተኛ ዋጋ፦ {amount}",
+        "unavailable": {
+          "COMMISSION_OFF": "ዝቅተኛ ዋጋ የለም፦ ኮሚሽኑ ጠፍቷል፣ ስለዚህ የመማሪያ ክፍሉን ወጪ መድረኩ ይሸፍናል።",
+          "FX_RATE_MISSING": "ዝቅተኛ ዋጋ የለም፦ ለዚህ አገር ገንዘብ የምንዛሪ ተመን አልተወሰነም፣ ስለዚህ በዚህ ገንዘብ የመስመር ላይ ዋጋዎች አይቀበሉም።",
+          "UNREACHABLE": "ዝቅተኛ ዋጋ የለም፦ በእነዚህ ቅንብሮች ወጪውን የሚሸፍን ዋጋ የለም።",
+          "other": "ዝቅተኛ ዋጋ የለም ({code})።"
+        },
+        "rate": "የአቅራቢው ተመን በደቂቃ",
+        "safety": "የደህንነት ብዜት",
+        "percent": "{value} %",
+        "commission": "ኮሚሽን",
+        "commissionOff": "ጠፍቷል",
+        "exchangeRate": "የምንዛሪ ተመን",
+        "rateValue": "{rate} {currency} ለ1 {cost}",
+        "noRate": "አልተወሰነም",
+        "cost": "የመማሪያ ክፍሉ የተገመተ ወጪ",
+        "inputs": "ለ",
+        "inputsValue": "{minutes} ደቂቃ፣ {learners} የሚከፍሉ፣ {media}"
+      },
+      "subscriptions": {
+        "title": "የዝርዝር ጊዜያት",
+        "subtitle": "የእያንዳንዱ አስተማሪ የቅርብ ጊዜ ዝርዝር፣ አዲሱ መጀመሪያ። በምክንያት ያራዝሙ፣ ያግዱ ወይም ይመልሱ።",
+        "empty": "የሚመሳሰል የዝርዝር ጊዜ የለም።",
+        "manualRenewal": "እድሳት በእጅ ነው፦ ዝርዝር በራሱ አይታደስም። ጊዜን ማራዘም ያለ ደረሰኝ ቀናትን ይሰጣል።",
+        "tutor": "አስተማሪ …{id}",
+        "visibilityLine": "በማውጫው ውስጥ፦ {visibility}",
+        "trialEnds": "ሙከራው የሚያበቃው",
+        "periodEnd": "ጊዜው የሚያበቃው",
+        "graceEnds": "የትዕግሥት ጊዜው የሚያበቃው",
+        "verification": "ማረጋገጫ",
+        "reason": "ምክንያት",
+        "actionFailed": "ያ አልሠራም። እባክዎ እንደገና ይሞክሩ።",
+        "status": {
+          "TRIALING": "ነፃ ሙከራ",
+          "ACTIVE": "ንቁ",
+          "PAST_DUE": "ክፍያ ዘግይቷል",
+          "SUSPENDED": "ታግዷል",
+          "EXPIRED": "አብቅቷል",
+          "CANCELLED": "ተሰርዟል"
+        },
+        "visibility": {
+          "DRAFT": "ረቂቅ",
+          "PENDING_REVIEW": "ግምገማ በመጠበቅ ላይ",
+          "VISIBLE": "ይታያል",
+          "GRACE": "ይታያል፣ ክፍያ ዘግይቷል",
+          "HIDDEN_UNPAID": "ተደብቋል፣ አልተከፈለም",
+          "REJECTED": "ውድቅ ተደርጓል",
+          "SUSPENDED": "ታግዷል"
+        },
+        "actions": {
+          "extend": "አራዝም",
+          "suspend": "አግድ",
+          "reinstate": "መልስ",
+          "history": "ታሪክ"
+        },
+        "reasons": {
+          "GOODWILL": "በበጎ ፈቃድ",
+          "SERVICE_OUTAGE": "የአገልግሎት መቋረጥ",
+          "PAYMENT_PROBLEM": "የክፍያ ችግር",
+          "BILLING_ERROR": "የደረሰኝ ስህተት",
+          "POLICY_VIOLATION": "የፖሊሲ ጥሰት",
+          "UNDER_REVIEW": "በግምገማ ላይ",
+          "RESOLVED": "ተፈትቷል",
+          "OTHER": "ሌላ ምክንያት"
+        },
+        "extend": {
+          "title": "የዝርዝሩን ጊዜ አራዝም",
+          "body": "ጊዜውና የትዕግሥት ጊዜው በሰጡት ቀናት ልክ ያለ ደረሰኝ ይራዘማሉ። አስተማሪው ለእነሱ አይከፍልም።",
+          "confirm": "አራዝም",
+          "days": "ቀናት",
+          "daysHint": "ከ{min} እስከ {max} ቀናት።",
+          "daysInvalid": "ከ{min} እስከ {max} ያለ ሙሉ የቀናት ቁጥር ያስገቡ።"
+        },
+        "suspend": {
+          "title": "የዝርዝሩን ጊዜ አግድ",
+          "body": "አስተማሪው ወዲያውኑ ከማውጫው ይወጣል። መረጃው ይቀመጣል፤ ጊዜውም ሊመለስ ይችላል።",
+          "confirm": "አግድ"
+        },
+        "reinstate": {
+          "title": "የዝርዝሩን ጊዜ መልስ",
+          "body": "ጊዜው ቀናቱ ወደሚፈቅዱት ሁኔታ ይመለሳል፦ ሙከራ፣ ንቁ፣ የዘገየ ወይም ያበቃ።",
+          "confirm": "መልስ"
+        }
+      },
+      "history": {
+        "title": "የአስተማሪ …{id} የዝርዝር ታሪክ",
+        "subtitle": "የአስተማሪው የዝርዝር ጊዜያት፣ በእነሱ ላይ የተወሰዱ የሥራ ክንውን እርምጃዎችና ደረሰኞቹ።",
+        "back": "ወደ የዝርዝር ጊዜያት ተመለስ",
+        "runs": "የዝርዝር ጊዜያት",
+        "noRuns": "የዝርዝር ጊዜያት የሉም።",
+        "actions": "የሥራ ክንውን እርምጃዎች",
+        "noActions": "ማንም ጊዜን አላራዘመም፣ አላገደም ወይም አልመለሰም።",
+        "invoices": "ደረሰኞች",
+        "noInvoices": "ደረሰኞች የሉም።",
+        "action": {
+          "EXTEND": "ተራዝሟል",
+          "SUSPEND": "ታግዷል",
+          "REINSTATE": "ተመልሷል"
+        },
+        "days": "ቀናት፦ {days}",
+        "statusChange": "ሁኔታ፦ {from} → {to}",
+        "endChange": "ማብቂያ፦ {from} → {to}",
+        "by": "በ…{id}",
+        "invoicePeriod": "ከ{from} እስከ {to}"
+      },
+      "payouts": {
+        "title": "ገንዘብ ማውጣት",
+        "subtitle": "የአስተማሪዎች የገንዘብ ማውጣት ጥያቄዎች፣ የክፍያ ሂሳቦቻቸውና የእያንዳንዱ አገር የክፍያ ዘዴዎች። ማስተላለፉ ራሱ ከሥርዓቱ ውጭ ይደረጋል።",
+        "tabsLabel": "የገንዘብ ማውጣት ገጾች",
+        "tabs": {
+          "requests": "ጥያቄዎች",
+          "accounts": "ሂሳቦች",
+          "methods": "ዘዴዎች"
+        },
+        "empty": "የሚመሳሰል የገንዘብ ማውጣት ጥያቄ የለም።",
+        "tutor": "አስተማሪ …{id}",
+        "secondApproval": "ሁለተኛ አጽዳቂ ያስፈልገዋል",
+        "account": "ሂሳብ",
+        "requested": "የተጠየቀው",
+        "available": "ከዚህ በተጨማሪ አሁንም ያለ",
+        "approvedBy": "ያጸደቀው",
+        "secondApprovedBy": "ሁለተኛ ያጸደቀው",
+        "paidAt": "የተከፈለው",
+        "reference": "የማስተላለፊያ ማጣቀሻ",
+        "rejectReason": "ውድቅ የተደረገበት ምክንያት",
+        "failReason": "የተመለሰበት ምክንያት",
+        "reason": "ምክንያት",
+        "actionFailed": "ያ አልሠራም። እባክዎ እንደገና ይሞክሩ።",
+        "status": {
+          "REQUESTED": "ተጠይቋል",
+          "UNDER_REVIEW": "በግምገማ ላይ",
+          "APPROVED": "ጸድቋል",
+          "PAID": "ተከፍሏል",
+          "REJECTED": "ውድቅ ተደርጓል",
+          "FAILED": "ተመልሷል"
+        },
+        "actions": {
+          "review": "ወደ ግምገማ ውሰድ",
+          "approve": "አጽድቅ",
+          "secondApprove": "ሁለተኛ ማጽደቅ",
+          "reject": "ውድቅ አድርግ",
+          "paid": "ማስተላለፉን መዝግብ",
+          "failed": "እንደተመለሰ ምልክት አድርግ"
+        },
+        "review": {
+          "title": "የገንዘብ ማውጣቱን ወደ ግምገማ ውሰድ",
+          "body": "{amount} ወደ ግምገማ ይሄዳል። ገና ምንም አልተከፈለም።",
+          "confirm": "ወደ ግምገማ ውሰድ"
+        },
+        "approve": {
+          "title": "የገንዘብ ማውጣቱን አጽድቅ",
+          "body": "{amount} ያጽድቁ። ከሁለተኛ ማጽደቂያ መጠን በላይ ከሆነ ሌላ የፋይናንስ ሰውም ማጽደቅ አለበት።",
+          "confirm": "አጽድቅ"
+        },
+        "secondApprove": {
+          "title": "ሁለተኛውን ማጽደቅ ይስጡ",
+          "body": "{amount} እንደ ሁለተኛ የፋይናንስ ሰው ያጽድቁ። የመጀመሪያውን ማጽደቅ የሰጡት እርስዎ መሆን አይችሉም።",
+          "confirm": "አጽድቅ"
+        },
+        "reject": {
+          "title": "የገንዘብ ማውጣቱን ውድቅ አድርግ",
+          "body": "{amount} አይከፈልም፤ ለአስተማሪው እንደገና ይገኛል።",
+          "confirm": "ውድቅ አድርግ"
+        },
+        "failed": {
+          "title": "ማስተላለፉ ተመልሷል",
+          "body": "{amount} አልደረሰም። መጠኑ ለአስተማሪው እንደገና ይገኛል።",
+          "confirm": "እንደተመለሰ ምልክት አድርግ"
+        },
+        "paid": {
+          "title": "ማስተላለፉን መዝግብ",
+          "body": "{amount} ከሥርዓቱ ውጭ መተላለፉን ከማስተላለፊያው ማጣቀሻ ጋር ይመዝግቡ።",
+          "confirm": "መዝግብ",
+          "reference": "የማስተላለፊያ ማጣቀሻ",
+          "referenceHint": "ፊደላት፣ አሃዞች፣ ክፍተቶችና . _ / # : - ብቻ፣ ቢበዛ {max} ፊደላት።",
+          "problems": {
+            "required": "የማስተላለፊያውን ማጣቀሻ ያስገቡ።",
+            "tooLong": "ቢበዛ {max} ፊደላት ይጠቀሙ።",
+            "characters": "ፊደላት፣ አሃዞች፣ ክፍተቶችና . _ / # : - ብቻ ይጠቀሙ።"
+          }
+        },
+        "rejectReasons": {
+          "ACCOUNT_PROBLEM": "በሂሳቡ ላይ ችግር",
+          "BALANCE_CHANGED": "ቀሪ ሂሳቡ ተለውጧል",
+          "UNDER_INVESTIGATION": "በምርመራ ላይ",
+          "DUPLICATE": "የተደገመ ጥያቄ",
+          "NOT_TRANSFERRED": "አልተላለፈም (ምንም ገንዘብ አልተላከም)",
+          "OTHER": "ሌላ ምክንያት"
+        },
+        "failReasons": {
+          "RETURNED_BY_BANK": "በባንኩ ተመልሷል",
+          "ACCOUNT_CLOSED": "ሂሳቡ ተዘግቷል",
+          "WRONG_ACCOUNT": "የተሳሳተ ሂሳብ",
+          "OTHER": "ሌላ ምክንያት"
+        }
+      },
+      "accounts": {
+        "empty": "የሚመሳሰል የክፍያ ሂሳብ የለም።",
+        "tutor": "አስተማሪ …{id}",
+        "removed": "በአስተማሪው ተወግዷል",
+        "holder": "ባለቤት",
+        "number": "ቁጥር",
+        "added": "የታከለው",
+        "verifiedAt": "የተረጋገጠው",
+        "rejectReason": "ያልተቀበለበት ምክንያት",
+        "fullNumber": "ሙሉ ቁጥር",
+        "holderLine": "ባለቤት፦ {name}",
+        "show": "ሙሉ ቁጥሩን አሳይ",
+        "hide": "ደብቅ",
+        "revealNote": "እስኪደብቁት ድረስ እዚህ ብቻ ይታያል። እያንዳንዱ መክፈት ይመዘገባል።",
+        "revealFailed": "ቁጥሩን ማሳየት አልቻልንም።",
+        "reason": "ምክንያት",
+        "actionFailed": "ያ አልሠራም። እባክዎ እንደገና ይሞክሩ።",
+        "status": {
+          "UNVERIFIED": "አልተረጋገጠም",
+          "VERIFIED": "ተረጋግጧል",
+          "REJECTED": "አልተቀበለም"
+        },
+        "verify": {
+          "action": "እንደተረጋገጠ ምልክት አድርግ",
+          "title": "ሂሳቡን እንደተረጋገጠ ምልክት አድርግ",
+          "body": "ይህን የሚያደርጉት ባለቤቱና ቁጥሩ ከባንኩ ወይም ከቦርሳው ጋር ከተረጋገጡ በኋላ ብቻ ነው።",
+          "confirm": "አረጋግጥ"
+        },
+        "reject": {
+          "action": "አትቀበል",
+          "title": "ሂሳቡን አትቀበል",
+          "body": "አስተማሪው ሌላ ሂሳብ እንዲያክል ይጠየቃል። ክፍት የገንዘብ ማውጣት የሚጠብቀው ሂሳብ ውድቅ ሊደረግ አይችልም።",
+          "confirm": "አትቀበል"
+        },
+        "rejectReasons": {
+          "NAME_MISMATCH": "ስሙ አይመሳሰልም",
+          "ACCOUNT_NOT_FOUND": "ሂሳቡ አልተገኘም",
+          "METHOD_NOT_SUPPORTED": "ዘዴው አይደገፍም",
+          "DOCUMENTS_NEEDED": "ሰነዶች ያስፈልጋሉ",
+          "OTHER": "ሌላ ምክንያት"
+        }
+      },
+      "methods": {
+        "add": "ዘዴ አክል",
+        "intro": "አስተማሪዎች ሊከፈሉባቸው የሚችሉ ባንኮችና ቦርሳዎች፣ በየአገሩ። ዘዴን ከማስወገድ ይልቅ ያጥፉት።",
+        "empty": "እስካሁን የክፍያ ዘዴዎች የሉም።",
+        "sortValue": "ቅደም ተከተል {order}",
+        "on": "በርቷል",
+        "off": "ጠፍቷል",
+        "edit": "አርትዕ",
+        "editLabel": "{name} አርትዕ",
+        "addTitle": "የክፍያ ዘዴ አክል",
+        "editTitle": "የክፍያ ዘዴውን ቀይር",
+        "formBody": "ዘዴ በአገሩ ውስጥ ይቆያል። የሂሳብ ቅርጹ አስተማሪዎች የሚጽፏቸውን ቁጥሮች ያረጋግጣል።",
+        "save": "አስቀምጥ",
+        "saveFailed": "ዘዴውን ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "code": "ኮድ",
+        "codeHint": "ትልልቅ ፊደላት፣ አሃዞችና _፣ በፊደል የሚጀምር። በኋላ ሊቀየር አይችልም።",
+        "country": "አገር",
+        "countryFixed": "አገር፦ {country} (ቋሚ)",
+        "kindLabel": "ዓይነት",
+        "name": "ስም",
+        "pattern": "የሂሳብ ቅርጽ (አማራጭ)",
+        "patternHint": "የሂሳብ ቁጥሩ መመሳሰል ያለበት መደበኛ አገላለጽ። ባዶ ከሆነ፦ ከ4 እስከ 34 ፊደላትና አሃዞች።",
+        "sortOrder": "ቅደም ተከተል (አማራጭ)",
+        "enabled": "ለአስተማሪዎች ይቀርባል",
+        "problems": {
+          "code": "ትልልቅ ፊደላት፣ አሃዞችና _ ይጠቀሙ፣ በፊደል ይጀምሩ (ከ2 እስከ 40)።",
+          "country": "አገር ይምረጡ።",
+          "kind": "ዓይነት ይምረጡ።",
+          "name": "ከ2 እስከ {max} ፊደላት ይጠቀሙ።",
+          "pattern": "ቢበዛ {max} ፊደላት ያለው ትክክለኛ መደበኛ አገላለጽ ያስገቡ።",
+          "sortOrder": "ከ0 እስከ 1000 ያለ ሙሉ ቁጥር ያስገቡ።"
+        }
+      },
+      "classes": {
+        "title": "ክፍሎች",
+        "subtitle": "የቡድን ክፍሎች ሳምንታዊ ጊዜያትና የቤት ትምህርት ጥያቄዎች። መለያዎች፣ ጊዜያት፣ ቦታዎችና ገንዘብ ብቻ፦ ስም፣ አድራሻ ወይም ቤተሰብ የጻፈው ፈጽሞ አይታይም።",
+        "tabsLabel": "የክፍል ዓይነቶች",
+        "tabs": {
+          "groups": "የቡድን ክፍሎች",
+          "home": "የቤት ጥያቄዎች"
+        },
+        "groupsEmpty": "የሚመሳሰል የቡድን ክፍል የለም።",
+        "sectionStatus": {
+          "DRAFT": "ረቂቅ",
+          "OPEN": "ለምዝገባ ክፍት",
+          "MIN_REACHED": "ይካሄዳል",
+          "FULL": "ሞልቷል",
+          "RUNNING": "በመካሄድ ላይ",
+          "COMPLETED": "ተጠናቋል",
+          "CANCELLED": "ተሰርዟል"
+        },
+        "sessionStatus": {
+          "SCHEDULED": "ታቅዷል",
+          "COMPLETED": "ተካሂዷል",
+          "TUTOR_ABSENT": "አስተማሪው አልተገኘም",
+          "CANCELLED": "ተሰርዟል"
+        },
+        "when": "{day} በ{time} ({zone})",
+        "ids": "ክፍል …{section} · አስተማሪ …{tutor}",
+        "places": "ቦታዎች",
+        "placesValue": "{taken} ተይዘዋል (ቢያንስ {min}፣ ቢበዛ {max})",
+        "pricePerSession": "ዋጋ በክፍለ ጊዜ",
+        "sessions": "ክፍለ ጊዜዎች",
+        "firstSession": "የመጀመሪያው ክፍለ ጊዜ",
+        "showDetails": "ክፍለ ጊዜዎችንና ምዝገባዎችን አሳይ",
+        "hideDetails": "ዝርዝሩን ደብቅ",
+        "detailFailed": "ዝርዝሩን መጫን አልቻልንም።",
+        "tutorCancellations": "ይህ አስተማሪ የሰረዛቸው ሳምንታዊ ጊዜያት፦ {count}",
+        "sessionsHeading": "ክፍለ ጊዜዎች",
+        "noSessions": "እስካሁን ክፍለ ጊዜዎች የሉም።",
+        "sessionLine": "ክፍለ ጊዜ {seq}፦ {when}",
+        "attended": "የተገኙ ተማሪዎች፦ {count}",
+        "enrolmentsHeading": "ምዝገባዎች",
+        "noEnrolments": "እስካሁን ምዝገባዎች የሉም።",
+        "enrolmentIds": "ምዝገባ …{enrolment} · ተማሪ …{learner}",
+        "sessionsPaid": "የተከፈሉ ክፍለ ጊዜዎች፦ {paid}፣ የተያዙ፦ {kept}",
+        "refunds": "ተመላሾች፦ {count}",
+        "reason": "ምክንያት",
+        "actionFailed": "ያ አልሠራም። እባክዎ እንደገና ይሞክሩ።",
+        "cancelSection": {
+          "action": "ክፍሉን ሰርዝ",
+          "title": "ሳምንታዊውን ጊዜ ሰርዝ",
+          "body": "እያንዳንዱ ቤተሰብ ያልጀመሩትን ክፍለ ጊዜዎች ገንዘብ ይመለስለታል። ይህ ሊቀለበስ አይችልም።",
+          "confirm": "ክፍሉን ሰርዝ"
+        },
+        "cancelEnrolment": {
+          "action": "ምዝገባውን ሰርዝ",
+          "title": "አንድ ምዝገባ ሰርዝ",
+          "body": "ቤተሰቡ ያልጀመሩትን ክፍለ ጊዜዎች ገንዘብ ይመለስለታል።",
+          "confirm": "ምዝገባውን ሰርዝ"
+        },
+        "homeNote": "አድራሻዎች፣ መስፈርቶችና ስሞች እዚህ ፈጽሞ አይታዩም።",
+        "homeEmpty": "የሚመሳሰል የቤት ጥያቄ የለም።",
+        "homeIds": "ጥያቄ …{request} · አስተማሪ …{tutor} · ቤተሰብ …{family}",
+        "created": "የቀረበው",
+        "expires": "የሚያበቃው",
+        "accepted": "የተቀበለው",
+        "closed": "የተዘጋው"
+      },
+      "reports": {
+        "title": "የገበያ ሪፖርት",
+        "subtitle": "የገበያው ቁጥሮችና ገንዘብ ለተመረጡ ቀናት። እያንዳንዱ ንባብ ይመዘገባል።",
+        "from": "ከ",
+        "to": "እስከ",
+        "country": "አገር",
+        "anyCountry": "ሁሉም አገሮች (ቀናት በUTC)",
+        "rangeHint": "ቀናቱ የአገሩ የሰዓት ክልል ቀናት ናቸው፣ ቢበዛ 366 ቀናት።",
+        "rangeProblems": {
+          "invalid": "ሁለቱንም ቀናት ይምረጡ።",
+          "order": "የመጀመሪያው ቀን ከመጨረሻው በኋላ መሆን የለበትም።",
+          "tooLong": "ቢበዛ 366 ቀናት ይምረጡ።"
+        },
+        "teachingType": "የማስተማር ዓይነት",
+        "deliveryMode": "የአሰጣጥ ዘዴ",
+        "any": "ሁሉም",
+        "teaching": {
+          "INDIVIDUAL": "የግል",
+          "GROUP": "ቡድን"
+        },
+        "delivery": {
+          "ONLINE": "በመስመር ላይ",
+          "HOME": "በቤት"
+        },
+        "show": "ሪፖርቱን አሳይ",
+        "csv": "CSV አውርድ",
+        "csvFailed": "CSVውን ማውረድ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "pick": "ቀናቱንና ማጣሪያዎቹን ይምረጡ፣ ከዚያም ሪፖርቱን ያሳዩ።",
+        "loadFailed": "ሪፖርቱን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "generated": "ከ{from} እስከ {to} · የተዘጋጀው {when}",
+        "countsHeading": "ዋና ቁጥሮች",
+        "visibleListings": "አሁን የሚታዩ አስተማሪዎች",
+        "headline": {
+          "tutorsRegistered": "የተመዘገቡ አስተማሪዎች",
+          "trialsStarted": "የተጀመሩ ሙከራዎች",
+          "runsPaid": "የተከፈሉ የዝርዝር ጊዜያት",
+          "bookingsPaid": "የተከፈሉ የግል ትምህርቶች",
+          "groupSectionsPublished": "የታተሙ የቡድን ክፍሎች",
+          "groupEnrolmentsPaid": "የተከፈሉ የቡድን ምዝገባዎች",
+          "homeRequestsCreated": "የቀረቡ የቤት ጥያቄዎች"
+        },
+        "runsHeading": "አስተማሪዎች በዝርዝር ሁኔታ",
+        "none": "በዚህ ጊዜ ውስጥ ምንም የለም።",
+        "classroomHeading": "የመማሪያ ክፍል አጠቃቀም",
+        "totalMinutes": "ጠቅላላ ደቂቃዎች፦ {minutes}",
+        "classroom": {
+          "INDIVIDUAL_VIDEO": "የግል፣ ቪዲዮ",
+          "INDIVIDUAL_AUDIO": "የግል፣ ድምፅ",
+          "GROUP_VIDEO": "ቡድን፣ ቪዲዮ",
+          "GROUP_AUDIO": "ቡድን፣ ድምፅ"
+        },
+        "seatsMinutes": "መቀመጫዎች፦ {seats} · ደቂቃዎች፦ {minutes}",
+        "providerCost": "የመማሪያ ክፍል አቅራቢ ወጪ፦ የተገመተ {estimated}፣ የተረጋገጠ {reconciled}",
+        "included": "በየወሩ የተካተቱ፦ የቪዲዮ ደቂቃዎች {video}፣ የድምፅ ደቂቃዎች {audio}",
+        "moneyHeading": "ገንዘብ በየገንዘብ ዓይነቱ",
+        "moneyNote": "መጠኖች በተለያዩ ገንዘቦች መካከል ፈጽሞ አይደመሩም። የማስኬጃ ወጪ፦ {pct} %።",
+        "noMoney": "በዚህ ጊዜ ውስጥ ምንም ገንዘብ አልተንቀሳቀሰም።",
+        "otherHeading": "ሌሎች ቁጥሮች",
+        "money": {
+          "familyPayments": "የቤተሰብ ክፍያዎች ({count})",
+          "commission": "ኮሚሽን",
+          "earningsAccrued": "የአስተማሪዎች ገቢ",
+          "tutorPending": "የአስተማሪዎች በመጠባበቅ ላይ ያለ ቀሪ",
+          "tutorAvailable": "የአስተማሪዎች የሚገኝ ቀሪ",
+          "payoutsPaid": "የተከፈሉ ማውጣቶች ({count})",
+          "payoutsPending": "ክፍት ማውጣቶች ({count})",
+          "refunds": "የተወሰኑ ተመላሾች ({count})",
+          "refundsRecorded": "የተመለሱ ተመላሾች",
+          "processingCost": "የማስኬጃ ወጪ",
+          "providerEstimated": "የመማሪያ ክፍል ወጪ፣ የተገመተ",
+          "providerReconciled": "የመማሪያ ክፍል ወጪ፣ የተረጋገጠ",
+          "contribution": "አስተዋጽኦ",
+          "exchangeRate": "የምንዛሪ ተመን",
+          "rateMissing": "ለ{currency} የምንዛሪ ተመን አልተወሰነም፦ የመማሪያ ክፍሉ ወጪና አስተዋጽኦው አይታዩም።"
         }
       }
     }
