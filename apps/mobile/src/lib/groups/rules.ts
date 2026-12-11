@@ -268,13 +268,27 @@ export const ENROLMENT_STATUSES: readonly EnrolmentStatus[] = ['HELD', 'EXPIRED'
 export const SECTION_STATUSES: readonly SectionStatus[] = ['DRAFT', 'OPEN', 'MIN_REACHED', 'FULL', 'RUNNING', 'COMPLETED', 'CANCELLED'];
 export const SESSION_STATUSES: readonly SessionStatus[] = ['SCHEDULED', 'COMPLETED', 'TUTOR_ABSENT', 'CANCELLED'];
 
-export const knownEnrolmentStatus = (status: string | undefined): EnrolmentStatus => (ENROLMENT_STATUSES.includes(status as EnrolmentStatus) ? (status as EnrolmentStatus) : 'HELD');
+/** A status this app knows, else null: the screen then shows a neutral label (never "Place held" for something it cannot read). */
+export const knownEnrolmentStatus = (status: string | undefined): EnrolmentStatus | null => (ENROLMENT_STATUSES.includes(status as EnrolmentStatus) ? (status as EnrolmentStatus) : null);
 export const knownSectionStatus = (status: string | undefined): SectionStatus => (SECTION_STATUSES.includes(status as SectionStatus) ? (status as SectionStatus) : 'DRAFT');
 export const knownSessionStatus = (status: string | undefined): SessionStatus => (SESSION_STATUSES.includes(status as SessionStatus) ? (status as SessionStatus) : 'SCHEDULED');
 
 export type Tone = 'good' | 'bad' | 'neutral';
 
-export function enrolmentTone(status: EnrolmentStatus | undefined): Tone {
+/** Whether a payment is the one of this enrolment (a route that names another payable is shown without the way back to the place). */
+export const paymentIsForEnrolment = (payment: { payableType?: string | undefined; payableId?: string | undefined }, enrolmentId: string): boolean => payment.payableType === 'GROUP_ENROLMENT' && payment.payableId === enrolmentId;
+
+/** How long after its hold ended an EXPIRED enrolment that has a payment is still read again: a payment may have arrived late and be returned. */
+export const EXPIRED_WATCH_MS = 10 * 60_000;
+
+/** An EXPIRED enrolment with a payment is read again for a little while, so a late payment (REFUNDED) shows up without a reload. */
+export function expiredNeedsWatch(enrolment: Pick<GroupEnrolment, 'status' | 'paymentId' | 'holdExpiresAt'>, now: number): boolean {
+  if (enrolment.status !== 'EXPIRED' || !isUuid(enrolment.paymentId)) return false;
+  const end = enrolment.holdExpiresAt ? Date.parse(enrolment.holdExpiresAt) : Number.NaN;
+  return !Number.isNaN(end) && now - end < EXPIRED_WATCH_MS;
+}
+
+export function enrolmentTone(status: EnrolmentStatus | null | undefined): Tone {
   if (status === 'CONFIRMED' || status === 'COMPLETED') return 'good';
   if (status === 'CANCELLED' || status === 'REFUNDED') return 'bad';
   return 'neutral';
@@ -377,6 +391,9 @@ export function groupJoinProblemOf(error: unknown): GroupJoinProblem {
   if (hasProblemCode(error, 'classroom.unavailable') || error.status === 503) return 'unavailable';
   return 'other';
 }
+
+/** The upload target of a class's picture: purpose GROUP_CLASS in the tutor's own USER context (the API refuses one without it). Null until the person's id is known. */
+export const classImageTarget = (userId: string | undefined): { purpose: 'GROUP_CLASS'; context: { type: 'USER'; id: string } } | null => (isUuid(userId) ? { purpose: 'GROUP_CLASS', context: { type: 'USER', id: userId } } : null);
 
 // --- the tutor's class form ---------------------------------------------------------------------------------------------------------------------------
 

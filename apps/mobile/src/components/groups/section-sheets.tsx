@@ -10,6 +10,7 @@ import { ApiRequestError } from '@/lib/api-error';
 import { addDays } from '@/lib/calendar/civil';
 import { dateIn } from '@/lib/calendar/zone';
 import { gk } from '@/lib/groups/keys';
+import { holdAttemptAfter } from '@/lib/lessons/hold';
 import { cancelSection, createSection, updateSection } from '@/lib/groups/requests';
 import { SESSIONS_MAX, deadlineParts, draftOfSection, emptySection, movedDeadline, sectionProblems, toSectionCreate, type SectionDraft, type SectionProblem } from '@/lib/groups/rules';
 import type { SectionMine } from '@/lib/groups/types';
@@ -67,8 +68,15 @@ export function SectionSheet({ classId, section, onClose, onSaved }: { classId: 
     mutationFn: async () => {
       const body = toSectionCreate(withDeadline ? draft : { ...draft, deadlineDate: '', deadlineTime: '' }, zone);
       if (section?.id) return updateSection(section.id, body);
-      attempt.current = attemptFor(attempt.current, body, randomUUID);
-      return createSection(classId, body, attempt.current.key);
+      const current = attemptFor(attempt.current, body, randomUUID);
+      attempt.current = current;
+      try {
+        return await createSection(classId, body, current.key);
+      } catch (error) {
+        // The key stays only while it is not known whether the time was made (no answer, a 5xx); a refusal the server gave renews it.
+        attempt.current = holdAttemptAfter(current, { ok: false, status: error instanceof ApiRequestError ? error.status : undefined, code: error instanceof ApiRequestError ? error.problem?.code : undefined });
+        throw error;
+      }
     },
     onSuccess: (saved) => {
       attempt.current = null;

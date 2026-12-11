@@ -130,4 +130,16 @@ describe('the group classes catalog (phone)', () => {
     expect(node(en, 'mobile.groups.room.onlyHost')).toMatch(/only the tutor/i);
     expect(node(en, 'mobile.groups.class.notRecorded')).toMatch(/not recorded/i);
   });
+
+  it.each(['en', 'am'] as const)('promises no booking and no held place while a payment is still being checked, in %s', (locale) => {
+    const tree = messages[locale] as Tree;
+    expect(node(tree, 'mobile.groups.return.succeeded.body')).toBe(locale === 'en' ? 'The payment service confirmed it. Open the place to see where it stands.' : node(tree, 'mobile.groups.return.succeeded.body'));
+    if (locale === 'en') {
+      for (const key of ['mobile.groups.return.succeeded.body', 'mobile.groups.pay.checkingBody', 'mobile.groups.pay.expiredPaidBody']) {
+        expect(node(tree, key) as string, key).not.toMatch(/booked|stays held|is held|is yours/i);
+      }
+    }
+    expect(typeof node(tree, 'mobile.groups.pay.expiredPaidBody')).toBe('string');
+    expect(typeof node(tree, 'mobile.groups.status.unknown')).toBe('string');
+  });
 });

@@ -76,7 +76,7 @@ function Body({ enrolment }: { enrolment: GroupEnrolment }) {
   return (
     <View style={{ gap: spacing[4] }}>
       <Card>
-        <Pill label={t(`mobile.groups.status.enrolment.${status}`)} tone={enrolmentTone(status)} />
+        <Pill label={t(status ? `mobile.groups.status.enrolment.${status}` : 'mobile.groups.status.unknown')} tone={enrolmentTone(status)} />
         <Text variant="heading">{enrolment.classTitle ?? ''}</Text>
         <Text>{t('mobile.groups.list.with', { name: enrolment.tutor?.displayName ?? t('mobile.lessons.confirm.tutorFallback') })}</Text>
         <Text variant="label">{learner ? t('mobile.groups.enrolment.for', { name: learner }) : t('mobile.groups.enrolment.forGone')}</Text>
@@ -196,11 +196,19 @@ function PayStep({ enrolment }: { enrolment: GroupEnrolment }) {
 
   if (!held && enrolment.status !== 'EXPIRED') return null;
   if (step === 'expired') {
+    // A payment started for this place: if money left the account it is returned, so the payment's status leads and "choose a time again"
+    // is only the quiet way on (the enrolment is read again for a while: a late payment turns it into REFUNDED).
+    const paymentId = isUuid(enrolment.paymentId) ? enrolment.paymentId : null;
     return (
       <Card accessibilityRole="alert">
         <Text variant="heading">{t('mobile.groups.pay.expiredTitle')}</Text>
-        <Text>{t('mobile.groups.pay.expiredBody')}</Text>
-        {enrolment.classId ? <Button label={t('mobile.groups.pay.again')} onPress={() => router.replace({ pathname: '/tutor-directory/group-class/[classId]', params: { classId: enrolment.classId! } })} /> : null}
+        <Text>{t(paymentId ? 'mobile.groups.pay.expiredPaidBody' : 'mobile.groups.pay.expiredBody')}</Text>
+        {paymentId && enrolment.id ? (
+          <Button label={t('mobile.groups.pay.checkStarted')} onPress={() => router.push({ pathname: '/tutor-directory/group-payment/[paymentId]', params: { paymentId, enrolmentId: enrolment.id! } })} />
+        ) : null}
+        {enrolment.classId ? (
+          <Button variant={paymentId ? 'ghost' : 'primary'} label={t('mobile.groups.pay.again')} onPress={() => router.replace({ pathname: '/tutor-directory/group-class/[classId]', params: { classId: enrolment.classId! } })} />
+        ) : null}
       </Card>
     );
   }

@@ -7,9 +7,12 @@ import { useTranslations } from 'use-intl';
 import { usePhotoUploads } from '@/components/media/use-photo-uploads';
 import { useAnnounce } from '@/lib/a11y/use-announce';
 import { currencyDigits, currencyUnits, formatMoney } from '@/lib/fees/money';
+import { ApiRequestError } from '@/lib/api-error';
 import { gk } from '@/lib/groups/keys';
+import { holdAttemptAfter } from '@/lib/lessons/hold';
 import { createClass, updateClass } from '@/lib/groups/requests';
-import { CLASS_LIMITS, EMPTY_CLASS, classProblems, draftOfClass, returnsToReview, toClassCreate, toClassUpdate, type ClassDraft, type ClassProblem } from '@/lib/groups/rules';
+import { useMe } from '@/lib/auth/use-me';
+import { CLASS_LIMITS, EMPTY_CLASS, classImageTarget, classProblems, draftOfClass, returnsToReview, toClassCreate, toClassUpdate, type ClassDraft, type ClassProblem } from '@/lib/groups/rules';
 import { CHILD_AGE_GROUPS, type ClassMine } from '@/lib/groups/types';
 import { reduceAttachments, readyAttachments, type Attachment } from '@/lib/media/attachments';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
@@ -66,7 +69,10 @@ export function ClassSheet({ mine, onClose }: { mine: ClassMine | null; onClose:
   const [draft, setDraft] = useState<ClassDraft>(() => (mine ? draftOfClass(mine, currency, digits) : EMPTY_CLASS));
   const [tried, setTried] = useState(false);
   const [attachments, dispatch] = useReducer(imageReducer, []);
-  const photos = usePhotoUploads({ dispatch, target: { purpose: 'GROUP_CLASS' } });
+  // The picture belongs to the tutor: purpose GROUP_CLASS in their own USER context (the API refuses an upload without it).
+  const me = useMe();
+  const imageTarget = classImageTarget(me.data?.id);
+  const photos = usePhotoUploads({ dispatch, target: imageTarget ?? { purpose: 'GROUP_CLASS', context: { type: 'USER', id: '' } } });
   const attempt = useRef<Attempt | null>(null);
   // The upload that became READY is the class's picture (derived, not copied into the draft by an effect).
   const ready = readyAttachments(attachments)[0]?.mediaId;
@@ -82,8 +88,15 @@ export function ClassSheet({ mine, onClose }: { mine: ClassMine | null; onClose:
     mutationFn: async () => {
       if (mine?.id) return update ? updateClass(mine.id, update) : mine;
       const body = toClassCreate(form, digits);
-      attempt.current = attemptFor(attempt.current, body, randomUUID);
-      return createClass(body, attempt.current.key);
+      const current = attemptFor(attempt.current, body, randomUUID);
+      attempt.current = current;
+      try {
+        return await createClass(body, current.key);
+      } catch (error) {
+        // The key stays only while it is not known whether the class was made (no answer, a 5xx); a refusal the server gave renews it.
+        attempt.current = holdAttemptAfter(current, { ok: false, status: error instanceof ApiRequestError ? error.status : undefined, code: error instanceof ApiRequestError ? error.problem?.code : undefined });
+        throw error;
+      }
     },
     onSuccess: () => {
       attempt.current = null;
@@ -218,7 +231,7 @@ export function ClassSheet({ mine, onClose }: { mine: ClassMine | null; onClose:
         </View>
       </View>
 
-      <ClassImageField value={form.imageMediaId} attachments={attachments} photos={photos} onChange={(imageMediaId) => set({ imageMediaId })} />
+      <ClassImageField canAdd={imageTarget !== null} value={form.imageMediaId} attachments={attachments} photos={photos} onChange={(imageMediaId) => set({ imageMediaId })} />
 
       {mine && returnsToReview(update) ? (
         <Text variant="caption" accessibilityRole="alert">

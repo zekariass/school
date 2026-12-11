@@ -117,7 +117,7 @@ describe('the join token (a credential)', () => {
     expect(offenders(/\bjoinBooking\(|joinLessonAsHost\(/, FILES.filter((file) => !file.endsWith('requests.ts')))).toEqual(['/components/lessons/classroom-view.tsx']);
     const view = code(CLASSROOM_VIEW);
     // One mutation asks for the seat; a group class's room (M47) asks `POST /tutoring/group-sessions/{id}/join` from the same one.
-    expect(view).toMatch(/useMutation\(\{\s*gcTime: 0,\s*mutationFn: \(\) => \(group \? joinGroupSession\(bookingId, seat === 'watch'\) : joinBooking\(bookingId, seat === 'watch'\)\)/);
+    expect(view).toMatch(/useMutation\(\{\s*gcTime: 0,\s*networkMode: 'always',\s*mutationFn: \(\) => \(group \? joinGroupSession\(bookingId, seat === 'watch'\) : joinBooking\(bookingId, seat === 'watch'\)\)/);
     expect(offenders(/\bjoinGroupSession\(/, FILES.filter((file) => !file.endsWith('requests.ts')))).toEqual(['/components/lessons/classroom-view.tsx']);
     expect(view).toMatch(/join\.reset\(\)/);
   });

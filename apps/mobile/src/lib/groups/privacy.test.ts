@@ -68,6 +68,10 @@ describe('group classes privacy (a child\'s first name, a tutor, a price, a join
     }
   });
 
+  it('makes the join (a credential) fail at once when offline, for a lesson and a group class alike', () => {
+    expect(code(CLASSROOM_VIEW)).toMatch(/useMutation\(\{\s*gcTime: 0,\s*networkMode: 'always',\s*mutationFn: \(\) => \(group \?/);
+  });
+
   it('puts only ids and a plain seat flag into a route, never a name, a child, a price or a token', () => {
     const allowed = new Set(['classId', 'section', 'enrolmentId', 'sessionId', 'sectionId', 'paymentId', 'tutorId', 'watch', 'host']);
     const bad: string[] = [];
@@ -96,7 +100,8 @@ describe('group classes privacy (a child\'s first name, a tutor, a price, a join
 
   it('asks for no larger picture than a screen needs (THUMB in lists, SMALL on the class) and never reads a signed link itself', () => {
     expect(offenders(/variant=["']MEDIUM["']|useMediaUrl|<Avatar/)).toEqual([]);
-    const images = FILES.flatMap((file) => [...code(file).matchAll(/variant=\{([^}]*)\}|variant: '(\w+)'/g)].map((match) => `${rel(file)} ${match[1] ?? match[2]}`));
+    const images = FILES.flatMap((file) => [...code(file).matchAll(/<FeedImage[^>]*?variant=(?:\{([^}]*)\}|"(\w+)")/g)].map((match) => `${rel(file)} ${match[1] ?? match[2]}`));
+    expect(images.length).toBeGreaterThanOrEqual(2);
     for (const line of images) expect(line).toMatch(/THUMB|SMALL|large/);
   });
 
@@ -108,12 +113,22 @@ describe('group classes privacy (a child\'s first name, a tutor, a price, a join
   });
 
   it('keeps one key per unchanged body: a hold, a class and a time reuse their attempt and renew it after an answer', () => {
-    for (const name of ['enrol-view.tsx', 'class-sheet.tsx', 'section-sheets.tsx']) expect(code(join(SRC, 'components', 'groups', name))).toMatch(/attemptFor\(attempt\.current, body, randomUUID\)/);
-    expect(code(join(SRC, 'components', 'groups', 'enrol-view.tsx'))).toMatch(/holdAttemptAfter\(current,/);
+    for (const name of ['enrol-view.tsx', 'class-sheet.tsx', 'section-sheets.tsx']) {
+      const source = code(join(SRC, 'components', 'groups', name));
+      expect(source, name).toMatch(/attemptFor\(attempt\.current, body, randomUUID\)/);
+      expect(source, name).toMatch(/holdAttemptAfter\(current,/);
+    }
   });
 
   it('does arithmetic on no amount (the API\'s minor units are written, never computed)', () => {
     expect(offenders(/\w*Minor\)?\s*[-+*/]\s*[\w(]|[\w)]\s*[-+*/]\s*\w+\.\w*Minor/)).toEqual([]);
+  });
+
+  it('uploads a class picture in the tutor\'s own USER context (the API refuses one without it)', () => {
+    const sheet = code(join(SRC, 'components', 'groups', 'class-sheet.tsx'));
+    expect(sheet).toMatch(/classImageTarget\(me\.data\?\.id\)/);
+    expect(sheet).not.toMatch(/target: \{ purpose: 'GROUP_CLASS' \}/);
+    expect(code(join(SRC, 'components', 'media', 'use-photo-uploads.ts'))).toMatch(/context: \{ type: 'USER'; id: string \}/);
   });
 
   it('is cleared at sign-out with the other private roots', () => {

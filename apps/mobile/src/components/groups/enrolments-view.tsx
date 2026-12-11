@@ -84,7 +84,7 @@ function Row({ enrolment }: { enrolment: GroupEnrolment }) {
   const tutor = enrolment.tutor?.displayName ?? t('mobile.lessons.confirm.tutorFallback');
   const joinable = !!next && sessionJoinState(next, now) === 'open';
   const open = () => enrolment.id && router.push({ pathname: '/tutor-directory/group-enrolments/[enrolmentId]', params: { enrolmentId: enrolment.id } });
-  const statusText = t(`mobile.groups.status.enrolment.${status}`);
+  const statusText = t(status ? `mobile.groups.status.enrolment.${status}` : 'mobile.groups.status.unknown');
 
   return (
     <View style={{ gap: spacing[2] }}>

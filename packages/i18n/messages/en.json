@@ -4525,7 +4525,8 @@
           "COMPLETED": "Completed",
           "CANCELLED": "Cancelled",
           "REFUNDED": "Refunded"
-        }
+        },
+        "unknown": "Status unknown"
       },
       "list": {
         "words": "Search group classes",
@@ -4647,8 +4648,9 @@
         "failedBody": "Trying again is safe: you are not charged twice.",
         "unsafe": "The payment page could not be opened safely. Nothing was charged. Please try again later.",
         "checkingTitle": "We're checking your payment",
-        "checkingBody": "A payment for this place has started, or the time ran out on this phone, and we are waiting for the server to say what became of it. The place stays held while we check. Nothing is confirmed until then, and you should not pay again.",
-        "checkStarted": "Check the payment"
+        "checkingBody": "A payment for this place has started, or the time ran out on this phone, and we are waiting for the server to say what became of it. Nothing is confirmed until then, and you should not pay again. Open the payment to see where it stands.",
+        "checkStarted": "Check the payment",
+        "expiredPaidBody": "The hold ran out. If you paid, the payment is returned to you: open the payment to see where it stands. Someone else may now take this place."
       },
       "return": {
         "checking": "Checking with the payment service",
@@ -4660,7 +4662,7 @@
         "loadFailed": "We couldn't check the payment right now.",
         "succeeded": {
           "title": "Payment confirmed",
-          "body": "The payment service confirmed it. Your place is booked once we have recorded the payment, which takes a moment. Open the place to see it."
+          "body": "The payment service confirmed it. Open the place to see where it stands."
         },
         "pending": {
           "title": "Not confirmed yet",

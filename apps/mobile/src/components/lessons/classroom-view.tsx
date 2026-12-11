@@ -59,6 +59,8 @@ export function ClassroomView({ bookingId, seat, group = false }: { bookingId: s
 
   const join = useMutation({
     gcTime: 0,
+    // A join answer is a credential: offline it fails at once, and a seat is never asked for later on its own.
+    networkMode: 'always',
     mutationFn: () => (group ? joinGroupSession(bookingId, seat === 'watch') : joinBooking(bookingId, seat === 'watch')),
     onSuccess: (ticket: JoinTicket) => {
       // The token leaves the mutation's own copy at once; this state is its only home.

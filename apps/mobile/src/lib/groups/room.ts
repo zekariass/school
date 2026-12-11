@@ -12,7 +12,8 @@ import type { SeatRole } from '@/lib/lessons/classroom';
 export const NON_HOST_PRESET = /learner|observer|viewer|student/i;
 
 /**
- * Whether a participant is the room's host, as far as the phone can tell: its preset is not this seat's own and does not read as a
+ * **The one place that decides whether a participant is the host.** (When the API's join answer carries the host's opaque seat reference, only this function changes:
+ * keep the participant whose custom id equals it and nobody if it is absent.) Whether a participant is the room's host, as far as the phone can tell: its preset is not this seat's own and does not read as a
  * learner's or an observer's. The provider's presets decide who is hidden (the first lock, verified at the staging gate, Runbook
  * 19.4); this keeps anything else out of the room. A participant without a preset is never the host.
  */

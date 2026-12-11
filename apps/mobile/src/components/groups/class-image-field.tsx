@@ -19,11 +19,14 @@ import { Button, Text } from '../ui';
  */
 export function ClassImageField({
   value,
+  canAdd,
   attachments,
   photos,
   onChange,
 }: {
   value: string;
+  /** The person's id is known (it is the upload's context): without it no photo is added. */
+  canAdd: boolean;
   attachments: readonly Attachment[];
   photos: ReturnType<typeof usePhotoUploads>;
   onChange: (mediaId: string) => void;
@@ -85,8 +88,8 @@ export function ClassImageField({
       ) : null}
       {!current || current.status === 'ready' ? (
         <View style={{ gap: spacing[2] }}>
-          <Button variant="ghost" label={t('media.picker.takePhoto')} disabled={busy} onPress={() => pick('camera')} />
-          <Button variant="ghost" label={t(value || current ? 'mobile.groups.tutor.form.imageChange' : 'media.picker.chooseFromLibrary')} disabled={busy} onPress={() => pick('library')} />
+          <Button variant="ghost" label={t('media.picker.takePhoto')} disabled={busy || !canAdd} onPress={() => pick('camera')} />
+          <Button variant="ghost" label={t(value || current ? 'mobile.groups.tutor.form.imageChange' : 'media.picker.chooseFromLibrary')} disabled={busy || !canAdd} onPress={() => pick('library')} />
         </View>
       ) : null}
       {message ? (

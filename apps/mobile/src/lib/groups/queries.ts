@@ -6,7 +6,7 @@ import { scaledInterval } from '@/lib/data-saver/rules';
 import { clearGroupsOff, groupsKnownOff, noteGroupsOff } from './availability';
 import { GROUP_CHECK_MS, GROUP_POLL_MS, GROUPS_GC_MS, GROUPS_PAGE, GROUPS_STALE_MS, gk, nextGroupPage } from './keys';
 import { fetchEnrolment, fetchEnrolments, fetchGroupClass, fetchMyClasses, fetchMySection, searchGroupClasses } from './requests';
-import { groupPayStepOf, isGroupsDisabled, sectionNeedsRefresh, sessionsNeedRefresh } from './rules';
+import { expiredNeedsWatch, groupPayStepOf, isGroupsDisabled, sectionNeedsRefresh, sessionsNeedRefresh } from './rules';
 import type { EnrolmentScope, GroupClassPage, GroupEnrolment, GroupEnrolmentPage, GroupSearchParams, SectionMine } from './types';
 
 const MEMORY = { gcTime: GROUPS_GC_MS, networkMode: 'online', retry: false } as const;
@@ -72,7 +72,7 @@ export const useEnrolment = (enrolmentId: string | undefined, enabled = true) =>
     refetchInterval: (query) => {
       const enrolment = query.state.data as GroupEnrolment | undefined;
       if (!enrolment) return false;
-      if (sessionsNeedRefresh(enrolment.sessions, Date.now())) return scaledInterval(GROUP_POLL_MS, getDataSaver());
+      if (sessionsNeedRefresh(enrolment.sessions, Date.now()) || expiredNeedsWatch(enrolment, Date.now())) return scaledInterval(GROUP_POLL_MS, getDataSaver());
       if (enrolment.status !== 'HELD') return false;
       return scaledInterval(groupPayStepOf(enrolment, Date.now()) === 'checking' ? GROUP_CHECK_MS : GROUP_POLL_MS, getDataSaver());
     },

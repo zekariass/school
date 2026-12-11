@@ -14,6 +14,7 @@ import { isPaymentGone, needsConnection } from '@/lib/fees/model';
 import { forgetPendingPayment } from '@/lib/fees/pending';
 import { useRefreshFees, useStoredPayment } from '@/lib/fees/queries';
 import { gk } from '@/lib/groups/keys';
+import { paymentIsForEnrolment } from '@/lib/groups/rules';
 import { bookingKey, bookingsRoot } from '@/lib/lessons/keys';
 import { markPaid } from '@/lib/fees/receipt-watch';
 import { confirmPayment } from '@/lib/fees/requests';
@@ -75,6 +76,8 @@ export function PaymentStatus({ paymentId, invoiceId, lessonId, groupId }: { pay
   // Whichever answer is newer.
   const view: PaymentStatusView | undefined = asked.data && asked.dataUpdatedAt >= stored.dataUpdatedAt ? asked.data : (stored.data ?? asked.data);
   const outcome = view ? outcomeOf(view) : null;
+  // The enrolment named in the route must be what this payment is for; otherwise the status is shown without the way back to the place.
+  const otherPayable = group !== null && !!view && !paymentIsForEnrolment(view, group);
   const gone = isPaymentGone(asked.error) || isPaymentGone(stored.error);
   const offline = !view && (needsConnection(asked.error) || asked.fetchStatus === 'paused');
 
@@ -97,7 +100,7 @@ export function PaymentStatus({ paymentId, invoiceId, lessonId, groupId }: { pay
     if (gone || (outcome !== null && isSettled(outcome))) forgetPendingPayment(paymentId);
     // The invoices and receipts change: read them again, and offer no "Pay" for this invoice until the ledger caught up.
     if (outcome === 'succeeded') {
-      if (group) {
+      if (group && !otherPayable) {
         // The place is paid and confirmed on the server: read the enrolment and the lists again.
         void client.invalidateQueries({ queryKey: gk.enrolment(group) });
         void client.invalidateQueries({ queryKey: gk.enrolmentsRoot });
@@ -110,7 +113,7 @@ export function PaymentStatus({ paymentId, invoiceId, lessonId, groupId }: { pay
         void refreshFees();
       }
     }
-  }, [client, gone, group, lesson, outcome, paymentId, refreshFees]);
+  }, [client, gone, group, lesson, otherPayable, outcome, paymentId, refreshFees]);
 
   const announcement = outcome ? t(`${prefix}.${outcome}.title`) : gone ? t(`${prefix}.unknown.title`) : null;
   useAnnounce(announcement);
@@ -152,7 +155,7 @@ export function PaymentStatus({ paymentId, invoiceId, lessonId, groupId }: { pay
           />
         )}
         <Button label={t(`${prefix}.checkAgain`)} loading={asked.isFetching} onPress={askAgain} />
-        <Links prefix={prefix} onInvoice={toInvoice} onReceipts={toReceipts} />
+        <Links prefix={prefix} onInvoice={otherPayable ? undefined : toInvoice} onReceipts={toReceipts} />
       </View>
     );
   }
@@ -165,7 +168,7 @@ export function PaymentStatus({ paymentId, invoiceId, lessonId, groupId }: { pay
       error={asked.isError ? asked.error : null}
       checking={asked.isFetching}
       onCheck={askAgain}
-      onInvoice={toInvoice}
+      onInvoice={otherPayable ? undefined : toInvoice}
       onReceipts={toReceipts}
     />
   );
@@ -187,7 +190,7 @@ function OutcomeCard({
   error: unknown;
   checking: boolean;
   onCheck: () => void;
-  onInvoice: () => void;
+  onInvoice: (() => void) | undefined;
   onReceipts: () => void;
 }) {
   const t = useTranslations();
@@ -230,12 +233,12 @@ function OutcomeCard({
   );
 }
 
-function Links({ prefix, onInvoice, onReceipts }: { prefix: ReturnWords; onInvoice: () => void; onReceipts: () => void }) {
+function Links({ prefix, onInvoice, onReceipts }: { prefix: ReturnWords; onInvoice: (() => void) | undefined; onReceipts: () => void }) {
   const t = useTranslations();
   return (
     <View style={{ gap: 12 }}>
-      <Button label={t(`${prefix}.toInvoice`)} onPress={onInvoice} />
-      <Button variant="ghost" label={t(`${prefix}.toReceipts`)} onPress={onReceipts} />
+      {onInvoice ? <Button label={t(`${prefix}.toInvoice`)} onPress={onInvoice} /> : null}
+      <Button variant={onInvoice ? 'ghost' : 'primary'} label={t(`${prefix}.toReceipts`)} onPress={onReceipts} />
     </View>
   );
 }

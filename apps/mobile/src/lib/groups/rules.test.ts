@@ -4,6 +4,11 @@ import { ApiRequestError } from '@/lib/api-error';
 
 import {
   EMPTY_CLASS,
+  EXPIRED_WATCH_MS,
+  classImageTarget,
+  expiredNeedsWatch,
+  knownEnrolmentStatus,
+  paymentIsForEnrolment,
   EMPTY_GROUP_FILTERS,
   ageKind,
   activeGroupFilters,
@@ -514,5 +519,38 @@ describe('the tutor\'s weekly-time form', () => {
     expect(attended({ attendedSessions: [1, 3] }, 3)).toBe(true);
     expect(attended({ attendedSessions: [1, 3] }, 2)).toBe(false);
     expect(attended({}, 1)).toBe(false);
+  });
+});
+
+describe('the class picture\'s upload target', () => {
+  it('is GROUP_CLASS in the tutor\'s own USER context, and nothing before their id is known', () => {
+    expect(classImageTarget(A)).toEqual({ purpose: 'GROUP_CLASS', context: { type: 'USER', id: A } });
+    expect(classImageTarget(undefined)).toBeNull();
+    expect(classImageTarget('not-an-id')).toBeNull();
+  });
+});
+
+describe('a payment and its enrolment', () => {
+  it('belong together only when the payable is this enrolment', () => {
+    expect(paymentIsForEnrolment({ payableType: 'GROUP_ENROLMENT', payableId: A }, A)).toBe(true);
+    expect(paymentIsForEnrolment({ payableType: 'GROUP_ENROLMENT', payableId: B }, A)).toBe(false);
+    expect(paymentIsForEnrolment({ payableType: 'TUTORING_BOOKING', payableId: A }, A)).toBe(false);
+    expect(paymentIsForEnrolment({}, A)).toBe(false);
+  });
+
+  it('watches an EXPIRED enrolment with a payment for a while, never one without or a long-ended one', () => {
+    const ended = Date.parse('2026-12-11T10:00:00Z');
+    const e = { status: 'EXPIRED' as const, paymentId: A, holdExpiresAt: '2026-12-11T10:00:00Z' };
+    expect(expiredNeedsWatch(e, ended + 60_000)).toBe(true);
+    expect(expiredNeedsWatch(e, ended + EXPIRED_WATCH_MS)).toBe(false);
+    expect(expiredNeedsWatch({ ...e, paymentId: undefined }, ended + 60_000)).toBe(false);
+    expect(expiredNeedsWatch({ ...e, status: 'HELD' as never }, ended + 60_000)).toBe(false);
+  });
+
+  it('gives an unknown status no label of a known one (never "Place held")', () => {
+    expect(knownEnrolmentStatus('HELD')).toBe('HELD');
+    expect(knownEnrolmentStatus('SOMETHING_NEW')).toBeNull();
+    expect(knownEnrolmentStatus(undefined)).toBeNull();
+    expect(enrolmentTone(null)).toBe('neutral');
   });
 });
