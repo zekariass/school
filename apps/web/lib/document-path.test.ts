@@ -8,7 +8,8 @@ describe("the address of a page loaded as a whole document", () => {
   it("puts the language first and keeps a query of plain strings", () => {
     expect(documentPath("/student-code", "en")).toBe("/en/student-code");
     expect(documentPath({ pathname: "/tutoring/classroom/abc" }, "am")).toBe("/am/tutoring/classroom/abc");
-    expect(documentPath({ pathname: "/tutor", query: { tab: "lessons" } }, "en")).toBe("/en/tutor?tab=lessons");
+    expect(documentPath({ pathname: "/tutor/lessons" }, "en")).toBe("/en/tutor/lessons");
+    expect(documentPath({ pathname: "/tutoring/classroom/abc", query: { host: "1" } }, "en")).toBe("/en/tutoring/classroom/abc?host=1");
     expect(documentPath({ pathname: "/tutoring/classroom/abc", query: { watch: "1", host: "1" } }, "en")).toBe("/en/tutoring/classroom/abc?watch=1&host=1");
     expect(documentPath("/", "en")).toBe("/en");
   });

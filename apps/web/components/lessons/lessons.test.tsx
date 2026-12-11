@@ -399,7 +399,7 @@ describe("the classroom", () => {
     expect(family).toMatch(/<a [^>]*href="\/en\/tutoring\/lessons"/);
     expect(family).toContain(en.lessons.classroom.back);
     const tutor = render(<ClassroomView bookingId={BOOKING} watch={false} host />);
-    expect(tutor).toMatch(/<a [^>]*href="\/en\/tutor\?tab=lessons"/);
+    expect(tutor).toMatch(/<a [^>]*href="\/en\/tutor\/lessons"/);
     expect(tutor).toContain(en.lessons.classroom.backTutor);
   });
 

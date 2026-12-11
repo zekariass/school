@@ -58,7 +58,7 @@ export interface PathAndQuery {
  * Lessons tab of the tutor area. Both are loaded as whole documents (`components/document-link.tsx`).
  */
 export function backAfterClassroom(host: boolean): PathAndQuery {
-  return host ? { pathname: "/tutor", query: { tab: "lessons" } } : { pathname: "/tutoring/lessons" };
+  return host ? { pathname: "/tutor/lessons" } : { pathname: "/tutoring/lessons" };
 }
 
 /** The classroom's address for a seat: the tutor's carries `host=1` and the observer's `watch=1` (they only decide where Back and Leave go, and which seat is asked for). */

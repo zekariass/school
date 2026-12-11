@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 // The kit's own default config (what the provider's UI would use if nothing restricted it), read without loading the kit's components.
+// @ts-expect-error -- a plain JavaScript file of the kit, which ships no declaration for this path
 import { createDefaultConfig } from "../../../../node_modules/@cloudflare/realtimekit-ui/dist/collection/lib/default-ui-config.js";
 import {
   CLASSROOM_OVERRIDES,

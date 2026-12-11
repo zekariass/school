@@ -12,24 +12,22 @@ export async function generateMetadata() {
 }
 
 /** The signed-in adult's own tutor area (profile, qualifications, verification, listing). The API decides what is offered. */
-export default function TutorPage({ searchParams }: PageProps<"/[locale]/tutor">) {
+export default function TutorPage() {
   return (
     <Suspense fallback={<SiteHeader />}>
-      <Tutor searchParams={searchParams} />
+      <Tutor />
     </Suspense>
   );
 }
 
-async function Tutor({ searchParams }: { searchParams: PageProps<"/[locale]/tutor">["searchParams"] }) {
-  const [me, query] = await Promise.all([requireSession(), searchParams]);
-  // `?tab=lessons` is where the classroom sends a tutor back to (a tab name of the hub, nothing else).
-  const tab = typeof query.tab === "string" ? query.tab : undefined;
+async function Tutor() {
+  const me = await requireSession();
   return (
     <>
       <SiteHeader user={{ name: me.displayName }} />
       <main id="main" className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8">
         <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
-          <TutorHub userId={me.id} initialTab={tab} />
+          <TutorHub userId={me.id} />
         </Suspense>
       </main>
     </>
