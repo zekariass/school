@@ -32,6 +32,13 @@ school:
       keys:
         t1: Qm9uZGVkLXR1dG9yLWJhbi1tYXJrZXItdGVzdC1rZXk=
         t0: dHV0b3ItYmFuLW1hcmtlci1vbGQtdGVzdC1rZXktMDA=
+  tutoring:
+    encryption:
+      # Test-only keys (two, so the tests can rotate): never used outside the test profile.
+      active-key-id: t1
+      keys:
+        t1: urQai1TcwjLmK0x6UAUTTZ4n0gN46Fbx9usZewqzBAk=
+        t0: qM3g+rWGIc6NvJ/gXTwzcnbjZKioMjAVkH/HU1Voh7o=
   documents:
     secrets:
       # Test-only keys (two, so the tests can rotate): never used outside the test profile.

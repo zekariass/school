@@ -35,6 +35,8 @@ import org.springframework.stereotype.Component;
  * (booking adult, canceller, refund requester) and their learners and the learners that point at them as a linked child are deleted
  * (the bookings keep their rows, the learner set to null). <b>Kept, as {@link RetainedReason#LEGAL_RECORD}</b>: the accounting rows
  * themselves (bookings with money, refunds, the append-only wallet ledger of a tutor, who approved or recorded a refund). Idempotent.</li>
+ * <li><b>Home tutorials (M48):</b> see {@link HomeRequestData}: the requesting adult's own requests and address, a tutor's received requests as
+ * ids and times only; erasure deletes both sides' requests.</li>
  * </ul>
  */
 @Component
@@ -42,14 +44,17 @@ class TutoringDataSubject implements PersonalDataHook {
 
 	private final JdbcClient jdbc;
 
+	private final HomeRequestData homeRequests;
+
 	private final LessonCancellations cancellations;
 
 	private final Clock clock;
 
 	private final ApplicationEventPublisher events;
 
-	TutoringDataSubject(JdbcClient jdbc, LessonCancellations cancellations, Clock clock, ApplicationEventPublisher events) {
+	TutoringDataSubject(JdbcClient jdbc, HomeRequestData homeRequests, LessonCancellations cancellations, Clock clock, ApplicationEventPublisher events) {
 		this.jdbc = jdbc;
+		this.homeRequests = homeRequests;
 		this.cancellations = cancellations;
 		this.clock = clock;
 		this.events = events;
@@ -143,6 +148,15 @@ class TutoringDataSubject implements PersonalDataHook {
 		if (!wallet.isEmpty()) {
 			sections.put("walletEntries", wallet);
 		}
+		// home tutorials (M48): as the family, the whole request and (while it can still be read) the address they gave; as a tutor, ids, state and times only
+		List<Map<String, Object>> asFamily = this.homeRequests.exportAsFamily(id);
+		if (!asFamily.isEmpty()) {
+			sections.put("homeRequests", asFamily);
+		}
+		List<Map<String, Object>> asTutor = this.homeRequests.exportAsTutor(id);
+		if (!asTutor.isEmpty()) {
+			sections.put("homeRequestsReceived", asTutor);
+		}
 		return sections.isEmpty() ? ExportSection.empty(module()) : new ExportSection(module(), sections);
 	}
 
@@ -187,7 +201,9 @@ class TutoringDataSubject implements PersonalDataHook {
 		int booked = this.jdbc.sql("update tutoring_bookings set booked_by = null where booked_by = :id").param("id", id).update();
 		this.jdbc.sql("update tutoring_bookings set cancelled_by = null where cancelled_by = :id").param("id", id).update();
 		this.jdbc.sql("update tutoring_refunds set requested_by = null where requested_by = :id").param("id", id).update();
-		int removed = this.jdbc.sql("delete from tutoring_learners where owner_user_id = :id or student_id = :id").param("id", id).update();
+		// the home requests of the person (with their sealed addresses and calendar blocks) first (M48)
+		int removed = this.homeRequests.erase(id);
+		removed += this.jdbc.sql("delete from tutoring_learners where owner_user_id = :id or student_id = :id").param("id", id).update();
 		// 3. what is kept: the accounting rows (money taken, refunds decided, the tutor's ledger)
 		boolean records = this.jdbc.sql("""
 				select exists (select 1 from tutor_wallet_entries where tutor_id = :id)

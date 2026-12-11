@@ -53,10 +53,10 @@ export function defaultDuration(service: Pick<ProfileService, "prices"> | undefi
  * for them (`GET /tutor-directory/tutors/{id}/services/{serviceId}/slots`), shown **in the viewer's zone with the zone
  * named** (the tutor's zone too when it differs), "Continue", "Message tutor" and "From X per lesson".
  *
- * Nothing is booked from here (booking is a later milestone): "Continue" stays off, with its reason, while the service's
- * `canBook` is false (the marketplace is off or the tutor has not met the requirements to teach children) and also while no
- * `onContinue` is wired. Slots are not even asked for a service that cannot be booked. There is no panel for a tutor
- * without an offered individual service.
+ * Nothing is booked from here: "Continue" (wired by `LessonBookingPanel` to the confirm page, M46) stays off, with its reason,
+ * while the service's `canBook` is false (the marketplace is off or the tutor has not met the requirements to teach children)
+ * and until a time is chosen; without an `onContinue` it says booking opens soon. Slots are not even asked for a service that
+ * cannot be booked. There is no panel for a tutor without an offered individual service.
  */
 export function BookingPanel({
   tutorId,
@@ -75,7 +75,7 @@ export function BookingPanel({
   viewerZone: string;
   /** The civil date "today" in `viewerZone`; the panel's clock in tests. */
   today?: string;
-  /** Wired by the booking milestone; absent, the button stays off. */
+  /** Wired by `LessonBookingPanel` (the confirm page); absent, the button stays off. */
   onContinue?: (choice: BookingChoice) => void;
 }) {
   const t = useTranslations("tutoring.panel");

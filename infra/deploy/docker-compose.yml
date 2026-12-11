@@ -61,6 +61,10 @@ services:
       # rotation slots: passed through only when set in .env
       SCHOOL_ATTENDANCE_SECRETS_KEYS_K2:
       SCHOOL_ATTENDANCE_SECRETS_KEYS_K3:
+      # home tutorials (M48): optional, passed through only when set in .env
+      SCHOOL_TUTORING_ENCRYPTION_ACTIVE_KEY_ID:
+      SCHOOL_TUTORING_ENCRYPTION_KEYS_K1:
+      SCHOOL_TUTORING_ENCRYPTION_KEYS_K2:
       # report cards (M41): optional, passed through only when set in .env
       SCHOOL_DOCUMENTS_SECRETS_ACTIVE_KEY_ID:
       SCHOOL_DOCUMENTS_SECRETS_KEYS_K1:

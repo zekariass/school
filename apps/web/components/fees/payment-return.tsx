@@ -12,6 +12,8 @@ import { Link } from "@/i18n/navigation";
 import { errorMessage, hasProblemCode } from "@/lib/console/errors";
 import { scaleInterval } from "@/lib/data-saver";
 import { fk } from "@/lib/fees/queries";
+import { lessonHref } from "@/lib/lessons/rules";
+import { lk } from "@/lib/lessons/queries";
 import { outcomeOf, type Outcome } from "@/lib/payments/checkout";
 import { confirmPayment, fetchPayment, pk, type PaymentStatusView } from "@/lib/payments/queries";
 import { forgetPayment, parseRemembered, readRememberedRaw, type ReturnKind } from "@/lib/payments/return-memory";
@@ -54,8 +56,9 @@ export function PaymentReturn() {
 function useReturnText(kind: ReturnKind): (key: string) => string {
   const fees = useTranslations("family.fees.paymentReturn");
   const tutor = useTranslations("tutors.subscription.return");
-  // Both namespaces have the outcome keys (`<outcome>.title|body`, `checking`, ...); the links have a few of their own.
-  return (key) => (kind === "tutor" ? tutor(key as never) : fees(key as never));
+  const lesson = useTranslations("lessons.return");
+  // Every namespace has the outcome keys (`<outcome>.title|body`, `checking`, ...); the links have a few of their own.
+  return (key) => (kind === "tutor" ? tutor(key as never) : kind === "lesson" ? lesson(key as never) : fees(key as never));
 }
 
 function Status({ paymentId, invoiceId, kind }: { paymentId: string; invoiceId: string; kind: ReturnKind }) {
@@ -94,7 +97,7 @@ function Status({ paymentId, invoiceId, kind }: { paymentId: string; invoiceId: 
   useEffect(() => {
     // Invoices and receipts changed: read them again when the person goes to them.
     if (outcome !== "succeeded") return;
-    void client.invalidateQueries({ queryKey: kind === "tutor" ? tk.profile : fk.family });
+    void client.invalidateQueries({ queryKey: kind === "tutor" ? tk.profile : kind === "lesson" ? lk.family : fk.family });
     if (kind === "tutor") void client.invalidateQueries({ queryKey: sk.state });
   }, [outcome, client, kind]);
 
@@ -186,10 +189,10 @@ function Links({ invoiceId, kind }: { invoiceId: string; kind: ReturnKind }) {
   return (
     <div className="flex flex-wrap gap-2">
       <Button asChild className="min-h-11">
-        <Link href={kind === "tutor" ? invoicePath(invoiceId) : `/family/fees/invoices/${invoiceId}`}>{t("toInvoice")}</Link>
+        <Link href={kind === "tutor" ? invoicePath(invoiceId) : kind === "lesson" ? lessonHref(invoiceId) : `/family/fees/invoices/${invoiceId}`}>{t("toInvoice")}</Link>
       </Button>
       <Button asChild variant="outline" className="min-h-11">
-        <Link href={kind === "tutor" ? "/tutor" : "/family/fees/receipts"}>{kind === "tutor" ? t("toListing") : t("toReceipts")}</Link>
+        <Link href={kind === "tutor" ? "/tutor" : kind === "lesson" ? "/tutoring/lessons" : "/family/fees/receipts"}>{kind === "tutor" ? t("toListing") : kind === "lesson" ? t("toLessons") : t("toReceipts")}</Link>
       </Button>
     </div>
   );
@@ -210,11 +213,13 @@ function Unknown({ kind }: { kind: ReturnKind }) {
         </div>
         <div className="flex flex-wrap justify-center gap-2">
           <Button asChild className="min-h-11">
-            <Link href={kind === "tutor" ? "/tutor" : "/family/fees"}>{kind === "tutor" ? t("toListing") : t("toFees")}</Link>
+            <Link href={kind === "tutor" ? "/tutor" : kind === "lesson" ? "/tutoring/lessons" : "/family/fees"}>{kind === "tutor" ? t("toListing") : kind === "lesson" ? t("toLessons") : t("toFees")}</Link>
           </Button>
-          <Button asChild variant="outline" className="min-h-11">
-            <Link href={kind === "tutor" ? "/tutor/invoices" : "/family/fees/receipts"}>{kind === "tutor" ? t("toInvoices") : t("toReceipts")}</Link>
-          </Button>
+          {kind === "lesson" ? null : (
+            <Button asChild variant="outline" className="min-h-11">
+              <Link href={kind === "tutor" ? "/tutor/invoices" : "/family/fees/receipts"}>{kind === "tutor" ? t("toInvoices") : t("toReceipts")}</Link>
+            </Button>
+          )}
         </div>
       </CardContent>
     </Card>

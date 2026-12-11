@@ -20,6 +20,8 @@ vi.mock("@/i18n/navigation", () => ({
     </a>
   ),
   usePathname: () => "/tutor-directory",
+  // The booking panel of the profile goes to the confirm page with it (M46).
+  useRouter: () => ({ push: () => undefined, back: () => undefined }),
 }));
 vi.mock("@/components/media/media-image", () => ({
   MediaImage: ({ mediaId, alt, variant, fallback }: { mediaId?: string; alt: string; variant: string; fallback?: React.ReactNode }) =>

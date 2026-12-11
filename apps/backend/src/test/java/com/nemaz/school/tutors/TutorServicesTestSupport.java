@@ -42,10 +42,26 @@ abstract class TutorServicesTestSupport extends TutorTestSupport {
 	}
 
 	@AfterEach
-	void marketplaceCleanUp() {
+	void marketplaceCleanUp() throws InterruptedException {
 		resetMarketplace();
 		this.busy.reset();
 		this.clock.reset();
+		awaitSwitchEvents();
+	}
+
+	/**
+	 * A change of {@code tutoring.home_enabled} (a test's own, and the clearing above) is delivered to an asynchronous listener that recomputes the
+	 * tutors' summaries: a test must not end while a delivery is still on its way, or it could write into the next test's tutors.
+	 */
+	protected void awaitSwitchEvents() throws InterruptedException {
+		for (int i = 0; i < 100; i++) {
+			Integer open = this.jdbc.queryForObject(
+					"select count(*) from event_publication where completion_date is null and serialized_event like '%tutoring.home_enabled%'", Integer.class);
+			if (open == null || open == 0) {
+				return;
+			}
+			Thread.sleep(100);
+		}
 	}
 
 	protected void resetMarketplace() {
