@@ -3888,13 +3888,9 @@ class AuthorizationMatrixTest {
 		this.settingsService.set("tutoring.home_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
 	}
 
-	/** An administrative area of the tutor country that belongs to the matrix (made once). */
+	/** A seeded region of the tutor country (the matrix adds no row to the reference data: other tests count them). */
 	private UUID m48Area() {
-		this.jdbc.update("""
-				insert into administrative_areas (id, country_code, level, code, name_i18n)
-				select ?, 'ET', 3, 'M48MATRIX', '{"en": "Matrix area"}'::jsonb
-				 where not exists (select 1 from administrative_areas where country_code = 'ET' and level = 3 and code = 'M48MATRIX')""", Ids.newId());
-		return this.jdbc.queryForObject("select id from administrative_areas where country_code = 'ET' and level = 3 and code = 'M48MATRIX'", UUID.class);
+		return this.jdbc.queryForObject("select id from administrative_areas where country_code = 'ET' and level = 1 order by id limit 1", UUID.class);
 	}
 
 	/**

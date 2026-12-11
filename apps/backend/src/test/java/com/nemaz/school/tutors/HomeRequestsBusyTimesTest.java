@@ -137,6 +137,8 @@ class HomeRequestsBusyTimesTest extends HomeRequestTestSupport {
 	@Test
 	void aTimeThatHasPassedByTheTimeTheTutorAcceptsCannotBeAgreedAndAPausedServiceCannotAccept() throws Exception {
 		World w = world("passed");
+		// the request must still be waiting when its time has passed (the default wait is 72 hours, which can end before the time of day asked for)
+		set("tutoring.home_request_expiry_hours", 720);
 		UUID id = askAt(w, day(3));
 		this.clock.moveTo(day(3).plus(Duration.ofMinutes(5)));
 		assertThat(code(call(HttpMethod.POST, TUTOR_HOME + "/" + id + "/accept", w.tutor(), null, 409))).isEqualTo("tutoring.home_times_passed");
