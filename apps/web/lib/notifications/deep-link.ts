@@ -98,6 +98,11 @@ export function resolveDeepLink(
     const slug = context.schoolSlug;
     return slug && SLUG.test(slug) ? `/s/${slug}/feed/approvals` : null;
   }
+  // Home tutorials (`TUTORING_HOME_REQUEST_*`, `TUTORING_HOME_ADDRESS_SHARED`): the family's path is already a page of the web
+  // (`/tutoring/home-requests/{id}`); the tutor's is an API path (`/tutors/me/home-requests/{id}`) and opens the tutor's own page.
+  // The id is checked as a UUID and nothing else (never a name, an area or an address) is in the link.
+  const tutorHome = TUTOR_HOME_REQUEST.exec(base);
+  if (tutorHome) return `/tutor/home-requests/${tutorHome[1]}`;
   // Messaging: `/messages/{conversation}`, the approvals queue and the reviewers' page (ids are checked as UUIDs).
   const messaging = messagingDeepLink(base);
   if (messaging) return messaging;
@@ -135,6 +140,7 @@ const FEED_STORY = /^\/feed\/stories\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a
 const PORTFOLIO_ITEM = /^\/portfolio\/items\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const PORTFOLIO_COLLECTION = /^\/portfolio\/collections\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const ASSIGNMENT = /^\/assignments\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const TUTOR_HOME_REQUEST = /^\/tutors\/me\/home-requests\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const GRADES = "/grades";
 const DOCUMENTS = "/documents";
 const FEE_INVOICE = /^\/fees\/invoices\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;

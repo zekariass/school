@@ -11,7 +11,7 @@ type TabKey = "find" | "groups" | "lessons" | "saved" | "children";
 export const TUTORING_TABS: readonly { key: TabKey; href: string; icon: LucideIcon; prefixes: readonly string[] }[] = [
   { key: "find", href: "/tutor-directory", icon: SearchIcon, prefixes: ["/tutor-directory", "/tutoring/book"] },
   { key: "groups", href: "/tutoring/group-classes", icon: UsersIcon, prefixes: ["/tutoring/group-classes"] },
-  { key: "lessons", href: "/tutoring/lessons", icon: CalendarCheckIcon, prefixes: ["/tutoring/lessons"] },
+  { key: "lessons", href: "/tutoring/lessons", icon: CalendarCheckIcon, prefixes: ["/tutoring/lessons", "/tutoring/home-requests"] },
   { key: "saved", href: "/tutoring/saved", icon: HeartIcon, prefixes: ["/tutoring/saved"] },
   { key: "children", href: "/tutoring/children", icon: BabyIcon, prefixes: ["/tutoring/children"] },
 ];
@@ -31,7 +31,7 @@ export function TutoringTabs() {
   const pathname = usePathname();
   const current = activeTab(pathname);
   return (
-    <nav aria-label={t("label")} className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0" data-testid="tutoring-tabs">
+    <nav aria-label={t("label")} className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0 print:hidden" data-testid="tutoring-tabs">
       <ul className="flex flex-nowrap gap-1">
         {TUTORING_TABS.map((tab) => {
           const active = current === tab.key;

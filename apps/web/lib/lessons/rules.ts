@@ -44,6 +44,29 @@ export function parseBookingLink(input: { tutorId: string | undefined; serviceId
 
 /** The address of one lesson of the family (the pay step and the details). */
 export const lessonHref = (bookingId: string) => `/tutoring/lessons/${bookingId}`;
+/** The address of the receipt of one paid lesson. */
+export const receiptHref = (bookingId: string) => `/tutoring/lessons/${bookingId}/receipt`;
+
+/** The statuses of a lesson that was paid for at some point (a receipt exists, the API answers 404 for any without a payment of its own, and the lesson can be reported). */
+const PAID_STATUSES: readonly BookingStatus[] = ["CONFIRMED", "IN_PROGRESS", "COMPLETED", "DISPUTED", "CANCELLED", "REFUNDED"];
+
+/** Whether a receipt link is offered: the lesson was paid. A hold that ran out never was. */
+export const hasReceipt = (status: BookingStatus | undefined): boolean => !!status && PAID_STATUSES.includes(status);
+
+/** Whether "Report this lesson" is offered: a lesson (paid), never a hold (nobody paid, it is not a lesson yet). */
+export const isReportableLesson = hasReceipt;
+
+const REFERENCE = /^LSN-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+
+/** The short readable code of a lesson (`LSN-XXXX-XXXX`) when the API sent one in that shape, else nothing (a code of another shape is never shown). */
+export const referenceOf = (reference: string | undefined): string => (reference && REFERENCE.test(reference) ? reference : "");
+
+/**
+ * Whether "Watch the lesson" is offered: the API says so (`canObserve`: the join window, a learner who may still take part and a
+ * verified booking adult) and the lesson's window is open. Nothing is derived from a role.
+ */
+export const canWatch = (lesson: { capabilities?: Pick<BookingCapabilities, "canObserve"> }, state: JoinState): boolean => state === "open" && lesson.capabilities?.canObserve === true;
+
 /** The address of the classroom of one lesson. */
 export const classroomHref = (bookingId: string) => `/tutoring/classroom/${bookingId}`;
 
@@ -144,6 +167,19 @@ export function joinStateOf(lesson: { status?: BookingStatus; endsAt?: string; c
   const opens = lesson.capabilities?.joinOpensAt ? Date.parse(lesson.capabilities.joinOpensAt) : Number.NaN;
   if (!Number.isNaN(opens) && now >= opens) return "open";
   return "later";
+}
+
+/**
+ * Whether a lesson page should read the booking again soon: the join window is about to open (or just did) while the answer on the
+ * screen still says "not yet", so `canJoin` and `canObserve` would otherwise stay stale until the person reloads. The API decides
+ * every join again; this only keeps the buttons honest.
+ */
+export function windowNeedsRefresh(lesson: { status?: BookingStatus; endsAt?: string; capabilities?: Pick<BookingCapabilities, "canJoin" | "joinOpensAt"> }, now: number): boolean {
+  if (lesson.status !== "CONFIRMED" && lesson.status !== "IN_PROGRESS") return false;
+  if (lesson.capabilities?.canJoin !== false) return false;
+  const opens = lesson.capabilities.joinOpensAt ? Date.parse(lesson.capabilities.joinOpensAt) : Number.NaN;
+  const end = lesson.endsAt ? Date.parse(lesson.endsAt) : Number.NaN;
+  return !Number.isNaN(opens) && now >= opens - 60_000 && (Number.isNaN(end) || now < end);
 }
 
 export type JoinProblem = "notOpen" | "closed" | "notJoinable" | "learnerUnavailable" | "unavailable" | "rateLimited" | "other";

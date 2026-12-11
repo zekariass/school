@@ -25,6 +25,7 @@ export const lk = {
   family: ["lessons", "family"] as const,
   list: (scope: LessonScope, learnerId: string | undefined) => ["lessons", "family", "list", scope, learnerId ?? "all"] as const,
   booking: (bookingId: string) => ["lessons", "family", "booking", bookingId] as const,
+  receipt: (bookingId: string) => ["lessons", "family", "receipt", bookingId] as const,
   notice: ["lessons", "family-notice"] as const,
   tutorList: (scope: LessonScope) => ["lessons", "tutor", "list", scope] as const,
   tutorRoot: ["lessons", "tutor"] as const,
@@ -65,6 +66,11 @@ export async function disputeBooking(bookingId: string, body: DisputeRequest) {
 /** A seat in the classroom. The answer holds the provider's token: the caller keeps it in memory and nowhere else. */
 export async function joinLesson(bookingId: string, observe: boolean) {
   return unwrap(await api().POST("/api/v1/tutoring/bookings/{bookingId}/join", { params: { path: { bookingId } }, body: { observe } }));
+}
+
+/** The receipt of a paid lesson: reference, receipt number, tutor, times, amount, provider and refund. No child's name, no contact. */
+export async function fetchReceipt(bookingId: string) {
+  return unwrap(await api().GET("/api/v1/tutoring/bookings/{bookingId}/receipt", { params: { path: { bookingId } } }));
 }
 
 export const fetchFamilyNotice = async () => unwrap(await api().GET("/api/v1/tutoring/family-notice"));

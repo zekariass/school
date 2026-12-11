@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { GraduationCapIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ErrorNotice, EmptyNotice, LoadingRows } from "@/components/console/states";
+import { TutorRequestsTab } from "@/components/home/tutor-requests-tab";
 import { NothingHere } from "@/components/moderation/nothing-here";
 import { TutorLessonsTab } from "@/components/lessons/tutor-lessons-tab";
 import { TutorWalletTab } from "@/components/lessons/tutor-wallet-tab";
@@ -13,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { errorMessage } from "@/lib/console/errors";
 import { TUTOR_GC_MS, fetchCapabilities, fetchProfile, tk } from "@/lib/tutors/queries";
 import { tutorGate, verificationTone } from "@/lib/tutors/view";
+import { fetchMyServices, tgk } from "@/lib/tutoring/queries";
 import { CreateProfile } from "./create-profile";
 import { ListingTab } from "./listing-tab";
 import { ProfileTab } from "./profile-tab";
@@ -50,17 +52,22 @@ export function TutorHub({ userId, initialTab }: { userId: string; initialTab?: 
   return <ProfileArea userId={userId} initialTab={initialTab} />;
 }
 
-const TABS = ["profile", "teaching", "services", "lessons", "wallet", "qualifications", "verification", "listing"] as const;
+const TABS = ["profile", "teaching", "services", "lessons", "home", "wallet", "qualifications", "verification", "listing"] as const;
 
 function ProfileArea({ userId, initialTab }: { userId: string; initialTab: string | undefined }) {
   const t = useTranslations("tutors");
   const profile = useQuery({ queryKey: tk.profile, queryFn: fetchProfile, gcTime: TUTOR_GC_MS, retry: false });
+  const services = useQuery({ queryKey: tgk.services, queryFn: fetchMyServices, gcTime: TUTOR_GC_MS, retry: false });
+  const homeOpen = services.data?.homeEnabled === true;
 
   if (profile.isError) {
     return <ErrorNotice message={errorMessage(profile.error, t("loadFailed"))} onRetry={() => void profile.refetch()} />;
   }
   if (!profile.data) return <LoadingRows rows={3} />;
   const data = profile.data;
+  // "Home requests" is offered once the platform has home lessons open (the services answer's `homeEnabled`) and where a link (a
+  // notification, Back) opens it directly. The API decides every call again.
+  const tabs = TABS.filter((tab) => tab !== "home" || homeOpen || initialTab === "home");
 
   return (
     <div className="flex flex-col gap-6" data-testid="tutor-area">
@@ -82,7 +89,7 @@ function ProfileArea({ userId, initialTab }: { userId: string; initialTab: strin
       ) : null}
       <Tabs defaultValue={TABS.find((tab) => tab === initialTab) ?? "profile"}>
         <TabsList aria-label={t("tabs.label")} className="w-full flex-wrap justify-start gap-1 group-data-[orientation=horizontal]/tabs:h-auto">
-          {TABS.map((tab) => (
+          {tabs.map((tab) => (
             <TabsTrigger key={tab} value={tab} className="h-11 flex-none px-4">
               {t(`tabs.${tab}`)}
             </TabsTrigger>
@@ -99,6 +106,9 @@ function ProfileArea({ userId, initialTab }: { userId: string; initialTab: strin
         </TabsContent>
         <TabsContent value="lessons">
           <TutorLessonsTab />
+        </TabsContent>
+        <TabsContent value="home">
+          <TutorRequestsTab />
         </TabsContent>
         <TabsContent value="wallet">
           <TutorWalletTab />

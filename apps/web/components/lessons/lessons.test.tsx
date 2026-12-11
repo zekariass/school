@@ -95,7 +95,7 @@ const booking = (over: Partial<Booking> = {}): Booking => ({
   currencyCode: "KES",
   mediaFormat: "VIDEO",
   timeZone: "Africa/Nairobi",
-  capabilities: { canCancel: true, canJoin: false, canPay: false, canDispute: false, cancelFreeUntil: "2026-12-11T09:00:00.000Z", joinOpensAt: "2026-12-12T08:50:00.000Z" },
+  capabilities: { canCancel: true, canJoin: false, canObserve: true, canPay: false, canDispute: false, cancelFreeUntil: "2026-12-11T09:00:00.000Z", joinOpensAt: "2026-12-12T08:50:00.000Z" },
   ...over,
 });
 
@@ -312,9 +312,10 @@ describe("a lesson's page", () => {
     expect(html).not.toContain('data-testid="dispute-lesson"');
   });
 
-  it("leaves a learner's age out of what the family reads here and offers no receipt link (the payment core has none for lessons)", () => {
+  it("leaves a learner's age out of what the family reads here, and offers the receipt link of a paid lesson (M46b)", () => {
     const html = render(<LessonDetail bookingId={BOOKING} now={NOW} />, seed(booking()));
-    expect(html).not.toMatch(/receipt/i);
+    expect(html).toContain('data-testid="lesson-receipt-link"');
+    expect(html).not.toMatch(/ageYears|\b9 years\b/);
   });
 });
 
@@ -363,7 +364,7 @@ describe("my lessons", () => {
 });
 
 describe("join controls", () => {
-  const lesson = { id: BOOKING, status: "CONFIRMED" as const, endsAt: END, capabilities: { canJoin: false, joinOpensAt: "2026-12-12T08:50:00.000Z" } };
+  const lesson = { id: BOOKING, status: "CONFIRMED" as const, endsAt: END, capabilities: { canJoin: false, canObserve: true, joinOpensAt: "2026-12-12T08:50:00.000Z" } };
 
   it("is disabled with the opening time before it opens, on during the lesson and gone after it", () => {
     const before = render(<JoinControls lesson={lesson} role="family" now={Date.parse("2026-12-12T08:00:00.000Z")} />);

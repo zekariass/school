@@ -80,6 +80,7 @@ describe("report form checks", () => {
     expect(reasonsFor("LIBRARY_RESOURCE")).toContain("COPYRIGHT");
     expect(isContentTarget("LIBRARY_RESOURCE")).toBe(true);
     expect(itemTypeKey("LIBRARY_RESOURCE")).toBe("LIBRARY_RESOURCE");
+    expect(itemTypeKey("TUTORING_LESSON")).toBe("TUTORING_LESSON");
     expect(checkReport({ type: "LIBRARY_RESOURCE", id: "r1" }, { reason: "COPYRIGHT", details: " mine " })).toEqual({
       ok: true,
       request: { targetType: "LIBRARY_RESOURCE", targetId: "r1", reasonCode: "COPYRIGHT", details: "mine" },

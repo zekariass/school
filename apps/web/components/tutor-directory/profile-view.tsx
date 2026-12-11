@@ -215,6 +215,11 @@ function ServiceBlock({ service }: { service: ProfileService }) {
           ))}
         </ul>
       ) : null}
+      {service.deliveryMode === "HOME" ? (
+        <p className="text-sm text-muted-foreground" data-testid="profile-home-payment">
+          {t("homePayment")}
+        </p>
+      ) : null}
       {service.minNoticeHours ? <p className="text-sm text-muted-foreground">{t("notice", { hours: service.minNoticeHours })}</p> : null}
       {places.length > 0 ? <p className="text-sm text-muted-foreground">{t("servicePlaces", { places: places.join(" · ") })}</p> : null}
       {service.travelDescription ? <p className="text-sm break-words text-muted-foreground">{service.travelDescription}</p> : null}

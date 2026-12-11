@@ -10,10 +10,11 @@ import { ServiceKindLabel } from "@/components/tutoring/service-kind";
 import { useProblemText } from "@/components/tutors/shared";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LESSONS_GC_MS, fetchLessons, lk, type LessonScope } from "@/lib/lessons/queries";
-import { knownStatus } from "@/lib/lessons/rules";
+import { isReportableLesson, knownStatus, referenceOf } from "@/lib/lessons/rules";
 import type { Lesson } from "@/lib/lessons/types";
 import { StatusChip, useNow, useWhen } from "./hooks";
 import { CancelLesson, JoinControls } from "./lesson-actions";
+import { ReportLesson } from "./report-lesson";
 
 const AGE_BANDS = ["UNDER_6", "AGE_6_TO_9", "AGE_10_TO_12", "AGE_13_TO_15", "AGE_16_TO_17", "MINOR", "ADULT"] as const;
 
@@ -82,6 +83,7 @@ export function TutorLessonRow({ lesson, now }: { lesson: Lesson; now: number })
   const detail = [band ? tb(band) : "", learner?.gradeLabel ?? ""].filter(Boolean).join(" · ");
   const status = knownStatus(lesson.status);
   const paid = status === "CONFIRMED" || status === "IN_PROGRESS";
+  const reference = referenceOf(lesson.reference);
   return (
     <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="tutor-lesson-row" data-status={status}>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -94,6 +96,11 @@ export function TutorLessonRow({ lesson, now }: { lesson: Lesson; now: number })
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
             <ServiceKindLabel kind={lesson.mediaFormat === "AUDIO" ? "ONLINE_AUDIO" : "ONLINE_VIDEO"} />
             <span>{t("minutes", { minutes: lesson.durationMinutes ?? 0 })}</span>
+            {reference ? (
+              <span className="font-mono text-xs" data-testid="tutor-lesson-reference">
+                {reference}
+              </span>
+            ) : null}
           </p>
         </div>
         <StatusChip status={status} />
@@ -102,6 +109,11 @@ export function TutorLessonRow({ lesson, now }: { lesson: Lesson; now: number })
         <div className="flex flex-col gap-3">
           <JoinControls lesson={lesson} role="tutor" now={now} />
           {lesson.capabilities?.canCancel && lesson.id ? <CancelLesson id={lesson.id} role="tutor" /> : null}
+        </div>
+      ) : null}
+      {isReportableLesson(status) && lesson.id ? (
+        <div className="flex">
+          <ReportLesson bookingId={lesson.id} />
         </div>
       ) : null}
     </li>

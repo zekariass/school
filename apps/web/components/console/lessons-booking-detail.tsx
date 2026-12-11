@@ -15,7 +15,7 @@ import { ApiRequestError } from "@/lib/api-error";
 import { P } from "@/lib/console/permissions";
 import { fetchOpsBooking, lk, opsCancelBooking, opsDecideDispute, opsRefundBooking } from "@/lib/lessons/queries";
 import { opsActionsFor } from "@/lib/lessons/ops";
-import { knownCancelCode, knownDecisionReason, knownOutcome, knownSettlement, refundLineOf } from "@/lib/lessons/rules";
+import { knownCancelCode, knownDecisionReason, knownOutcome, knownSettlement, referenceOf, refundLineOf } from "@/lib/lessons/rules";
 import { DECISION_REASONS, PLATFORM_CANCEL_REASONS, REFUND_REASONS, type DisputeDecisionReason, type PlatformBooking, type PlatformCancelReason, type PlatformRefundReason } from "@/lib/lessons/types";
 import { useCan } from "./console-context";
 import { ErrorNotice, LoadingRows } from "./states";
@@ -105,6 +105,14 @@ function Detail({ booking, canManage }: { booking: PlatformBooking; canManage: b
         {knownSettlement(booking.settlement) ? <span className="text-sm text-muted-foreground">{t("settlement", { settlement: t(`settlementValues.${knownSettlement(booking.settlement)!}`) })}</span> : null}
       </div>
       <dl className="grid gap-x-6 gap-y-3 rounded-3xl border bg-card p-5 text-sm sm:grid-cols-[12rem_1fr]" data-testid="ops-booking-detail">
+        {referenceOf(booking.reference) ? (
+          <>
+            <dt className="text-muted-foreground">{t("reference")}</dt>
+            <dd className="font-mono font-semibold" data-testid="ops-detail-reference">
+              {referenceOf(booking.reference)}
+            </dd>
+          </>
+        ) : null}
         <dt className="text-muted-foreground">{t("booking")}</dt>
         <dd className="font-mono text-xs break-all">{booking.id}</dd>
         <dt className="text-muted-foreground">{t("tutor")}</dt>

@@ -12,6 +12,7 @@ import { Link } from "@/i18n/navigation";
 import { P } from "@/lib/console/permissions";
 import { OPS_GC_MS, fetchOpsBookings, lk } from "@/lib/lessons/queries";
 import { shortId } from "@/lib/lessons/ops";
+import { referenceOf } from "@/lib/lessons/rules";
 import { BOOKING_STATUSES, type PlatformBooking } from "@/lib/lessons/types";
 import { useCan } from "./console-context";
 import { ProblemNotice } from "./problem-notice";
@@ -87,12 +88,18 @@ export function BookingRow({ booking }: { booking: PlatformBooking }) {
   const t = useTranslations("lessons.ops");
   const when = useWhen();
   const amount = useAmount();
+  const reference = referenceOf(booking.reference);
   return (
     <li data-testid="ops-booking-row" data-status={booking.status}>
       <Link href={`/platform/tutoring/bookings/${booking.id}`} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 hover:bg-accent/40">
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{when.range(booking.startsAt, booking.endsAt)}</p>
           <p className="mt-1 text-sm text-muted-foreground">
+            {reference ? (
+              <span className="font-mono font-semibold text-foreground" data-testid="ops-booking-reference">
+                {reference} ·{" "}
+              </span>
+            ) : null}
             {t("row.ids", { booking: shortId(booking.id), tutor: shortId(booking.tutorId) })}
             {booking.countryCode ? ` · ${booking.countryCode}` : ""}
           </p>

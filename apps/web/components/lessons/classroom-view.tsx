@@ -115,9 +115,9 @@ export function Stage({ ticket, bookingId, host, onLeave, onFailed }: { ticket: 
     leaveRoom.current = leave;
   }, []);
   const seatIsHost = host === true || ticket.role === "HOST";
-  // A family seat can report the tutor (the booking names the tutor's id); the tutor's seat has nothing to report here.
+  // A family seat can report the lesson (target TUTORING_LESSON, the booking's id, once the booking is known); the tutor's seat reports from its lessons list.
   const booking = useQuery({ queryKey: lk.booking(bookingId), queryFn: () => fetchBooking(bookingId), enabled: !seatIsHost, gcTime: LESSONS_GC_MS, staleTime: 60_000, refetchOnWindowFocus: false, retry: false });
-  const tutorId = booking.data?.tutor?.id;
+  const hasBooking = Boolean(booking.data?.id);
   const finish = useCallback(() => {
     leaveRoom.current?.();
     onLeave();
@@ -136,14 +136,14 @@ export function Stage({ ticket, bookingId, host, onLeave, onFailed }: { ticket: 
           <LogOutIcon aria-hidden />
           {t("leave")}
         </Button>
-        {!seatIsHost && tutorId ? (
+        {!seatIsHost && hasBooking ? (
           <Button type="button" variant="outline" className="min-h-11" onClick={() => setReporting(true)} data-testid="classroom-report">
             <FlagIcon aria-hidden />
             {t("report")}
           </Button>
         ) : null}
       </div>
-      {reporting && tutorId ? <ReportDialog target={{ type: "TUTOR_PROFILE", id: tutorId }} platform onClose={() => setReporting(false)} /> : null}
+      {reporting && hasBooking ? <ReportDialog target={{ type: "TUTORING_LESSON", id: bookingId }} platform onClose={() => setReporting(false)} /> : null}
     </div>
   );
 }

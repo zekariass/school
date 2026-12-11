@@ -12,7 +12,7 @@ export function roleKey(role: string | null | undefined): RoleKey {
 }
 
 /** The kinds of content a reviewed item can be. */
-export const ITEM_TYPE_KEYS = ["POST", "COMMENT", "STORY", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "LIBRARY_RESOURCE", "TUTOR_PROFILE"] as const;
+export const ITEM_TYPE_KEYS = ["POST", "COMMENT", "STORY", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "LIBRARY_RESOURCE", "TUTOR_PROFILE", "TUTORING_LESSON"] as const;
 export type ItemTypeKey = (typeof ITEM_TYPE_KEYS)[number];
 
 export function itemTypeKey(type: string | null | undefined): ItemTypeKey {
