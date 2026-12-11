@@ -12,10 +12,10 @@ export type BookingCapabilities = S["TutoringBookingCapabilities"];
 export type FamilyCancelReason = S["TutoringFamilyCancelRequest"]["reasonCode"];
 export type TutorCancelReason = S["TutoringTutorCancelRequest"]["reasonCode"];
 export type PlatformCancelReason = S["TutoringPlatformCancelRequest"]["reasonCode"];
+export type PlatformRefundReason = S["TutoringPlatformRefundRequest"]["reasonCode"];
+export type DisputeDecisionReason = S["TutoringDisputeDecisionRequest"]["reasonCode"];
 /** Every code of a cancellation as it is read back (the system's own included). */
 export type CancelReason = NonNullable<S["TutoringCancellationView"]["reasonCode"]>;
-export type RefundReason = S["TutoringPlatformRefundRequest"]["reasonCode"];
-export type DecisionReason = S["TutoringDisputeDecisionRequest"]["reasonCode"];
 export type DisputeRequest = S["TutoringDisputeRequest"];
 export type DisputeReason = DisputeRequest["reasonCode"];
 export type JoinTicket = S["TutoringJoinTicket"];
@@ -47,8 +47,8 @@ export const TUTOR_CANCEL_REASONS = ["TUTOR_UNAVAILABLE", "TECHNICAL_PROBLEM", "
 export const PLATFORM_CANCEL_REASONS = ["SAFETY", "TUTOR_SUSPENDED", "PLATFORM_ERROR", "TECHNICAL_PROBLEM", "OTHER"] as const satisfies readonly PlatformCancelReason[];
 export const DISPUTE_REASONS = ["TUTOR_ABSENT", "LESSON_CUT_SHORT", "TECHNICAL_PROBLEM", "NOT_AS_DESCRIBED", "CONDUCT", "OTHER"] as const satisfies readonly DisputeReason[];
 /** The API's closed lists for these two (`TutoringPlatformRefundReason`, `TutoringDisputeDecisionReason`). */
-export const REFUND_REASONS = ["SERVICE_FAILURE", "SAFETY", "PLATFORM_ERROR", "GOODWILL", "OTHER"] as const satisfies readonly RefundReason[];
-export const DECISION_REASONS = ["TUTOR_ABSENT", "LESSON_CUT_SHORT", "TECHNICAL_PROBLEM", "NOT_AS_DESCRIBED", "CONDUCT", "NO_FAULT_FOUND", "OTHER"] as const satisfies readonly DecisionReason[];
+export const REFUND_REASONS = ["SERVICE_FAILURE", "SAFETY", "PLATFORM_ERROR", "GOODWILL", "OTHER"] as const satisfies readonly PlatformRefundReason[];
+export const DECISION_REASONS = ["TUTOR_ABSENT", "LESSON_CUT_SHORT", "TECHNICAL_PROBLEM", "NOT_AS_DESCRIBED", "CONDUCT", "NO_FAULT_FOUND", "OTHER"] as const satisfies readonly DisputeDecisionReason[];
 /**
  * Compile-time proof that each reason list the lesson screens and the console offer is the **whole** enum of the API (M46b
  * published them): a new code in the API fails the build here until the screens (and their words) have it.
@@ -58,6 +58,6 @@ export const _familyCancelIsWhole: Whole<FamilyCancelReason, typeof FAMILY_CANCE
 export const _tutorCancelIsWhole: Whole<TutorCancelReason, typeof TUTOR_CANCEL_REASONS> = true;
 export const _platformCancelIsWhole: Whole<PlatformCancelReason, typeof PLATFORM_CANCEL_REASONS> = true;
 export const _disputeIsWhole: Whole<DisputeReason, typeof DISPUTE_REASONS> = true;
-export const _refundIsWhole: Whole<RefundReason, typeof REFUND_REASONS> = true;
-export const _decisionIsWhole: Whole<DecisionReason, typeof DECISION_REASONS> = true;
-export const WALLET_ENTRY_TYPES =["EARNING_PENDING", "COMMISSION", "EARNING_RELEASED", "REVERSAL", "COMMISSION_REVERSAL", "PAYOUT", "PAYOUT_RETURNED"] as const;
+export const _refundIsWhole: Whole<PlatformRefundReason, typeof REFUND_REASONS> = true;
+export const _decisionIsWhole: Whole<DisputeDecisionReason, typeof DECISION_REASONS> = true;
+export const WALLET_ENTRY_TYPES = ["EARNING_PENDING", "COMMISSION", "EARNING_RELEASED", "REVERSAL", "COMMISSION_REVERSAL", "PAYOUT", "PAYOUT_RETURNED"] as const;

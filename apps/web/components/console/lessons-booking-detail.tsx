@@ -16,7 +16,7 @@ import { P } from "@/lib/console/permissions";
 import { fetchOpsBooking, lk, opsCancelBooking, opsDecideDispute, opsRefundBooking } from "@/lib/lessons/queries";
 import { opsActionsFor } from "@/lib/lessons/ops";
 import { knownCancelCode, knownDecisionReason, knownOutcome, knownSettlement, referenceOf, refundLineOf } from "@/lib/lessons/rules";
-import { DECISION_REASONS, PLATFORM_CANCEL_REASONS, REFUND_REASONS, type CancelReason, type PlatformBooking } from "@/lib/lessons/types";
+import { DECISION_REASONS, PLATFORM_CANCEL_REASONS, REFUND_REASONS, type DisputeDecisionReason, type PlatformBooking, type PlatformCancelReason, type PlatformRefundReason } from "@/lib/lessons/types";
 import { useCan } from "./console-context";
 import { ErrorNotice, LoadingRows } from "./states";
 import { SECTION_ICONS } from "./section-icons";
@@ -84,9 +84,9 @@ function Detail({ booking, canManage }: { booking: PlatformBooking; canManage: b
     await client.invalidateQueries({ queryKey: [...lk.opsRoot, "refunds"] });
     setDialog(null);
   };
-  const cancel = useMutation({ gcTime: 0, mutationFn: (code: CancelReason) => opsCancelBooking(id, code), onSuccess: done });
-  const refund = useMutation({ gcTime: 0, mutationFn: (code: string) => opsRefundBooking(id, code), onSuccess: done });
-  const decide = useMutation({ gcTime: 0, mutationFn: (vars: { outcome: "COMPLETED" | "REFUNDED"; code: string }) => opsDecideDispute(id, vars.outcome, vars.code), onSuccess: done });
+  const cancel = useMutation({ gcTime: 0, mutationFn: (code: string) => opsCancelBooking(id, code as PlatformCancelReason), onSuccess: done });
+  const refund = useMutation({ gcTime: 0, mutationFn: (code: string) => opsRefundBooking(id, code as PlatformRefundReason), onSuccess: done });
+  const decide = useMutation({ gcTime: 0, mutationFn: (vars: { outcome: "COMPLETED" | "REFUNDED"; code: string }) => opsDecideDispute(id, vars.outcome, vars.code as DisputeDecisionReason), onSuccess: done });
   const close = () => {
     cancel.reset();
     refund.reset();
