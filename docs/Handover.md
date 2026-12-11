@@ -536,4 +536,3 @@ The listing subscription (monthly, six-monthly or yearly, a free trial, a grace 
 - A tutor withdrawing their own payout request; real payment-fee data; lesson notifications that open the right phone screen; printing or sharing a receipt on the phone; area names on home requests.
 - Rescheduling a lesson by the operations team.
 - Demo data for the marketplace and a walk through every screen in a browser and on phones.
-- A flaky test to fix: `SmsNoLeakTest` can fail when a random id happens to contain the sign-in code (seen once on 11 December 2026).

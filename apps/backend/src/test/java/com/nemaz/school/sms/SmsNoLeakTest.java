@@ -164,9 +164,13 @@ class SmsNoLeakTest extends AuthTestSupport {
 		this.retention.purgeExpired();
 
 		for (String canary : canaries(phone)) {
-			assertThat(logText()).as("log, canary %s", canary).doesNotContain(canary);
-			assertThat(tables()).as("tables, canary %s", canary).doesNotContain(canary);
-			assertThat(answers.toString()).as("answers, canary %s", canary).doesNotContain(canary);
+			// a canary counts only as a token of its own: a six-digit code may otherwise turn up by chance inside a random id
+			// (a UUID ending ...d731942) or a timestamp fraction (.4731942), which is no leak
+			java.util.regex.Pattern token = java.util.regex.Pattern
+				.compile("(?<![0-9A-Za-z])" + java.util.regex.Pattern.quote(canary) + "(?![0-9A-Za-z])");
+			assertThat(logText()).as("log, canary %s", canary).doesNotContainPattern(token);
+			assertThat(tables()).as("tables, canary %s", canary).doesNotContainPattern(token);
+			assertThat(answers.toString()).as("answers, canary %s", canary).doesNotContainPattern(token);
 		}
 		// the ledger is not empty: the test did produce rows of every kind
 		assertThat(this.jdbc.queryForList("select distinct status from sms_delivery_attempts", String.class))
