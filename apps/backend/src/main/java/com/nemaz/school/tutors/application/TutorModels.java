@@ -229,10 +229,17 @@ public final class TutorModels {
 
 	@Schema(name = "TutorListingReviewItem", description = """
 			A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name. serviceTexts are \
-			the descriptions and travel descriptions of all the tutor's services, paused ones included (M44), read by families like the bio""")
+			the descriptions and travel descriptions of all the tutor's services, paused ones included (M44), read by families like the bio. \
+			otherContent is what other parts of the listing wait for (M47: the title, description and image of each group class submitted for review)""")
 	public record ListingReviewItem(UUID tutorId, String displayName, String countryCode, String headline, String bio, Integer yearsExperience,
 			UUID photoMediaId, List<String> subjects, List<String> neighbourhoods, List<String> serviceTexts, Instant submittedAt, int contentRev,
-			VerificationStatus verificationStatus) {
+			VerificationStatus verificationStatus, List<ReviewContentItem> otherContent) {
+	}
+
+	@Schema(name = "TutorListingReviewContent", description = """
+			Reviewed content of the listing beyond the profile: its kind (GROUP_CLASS), id, title, longer words and picture (a media id the \
+			reviewer may read)""")
+	public record ReviewContentItem(String kind, UUID id, String title, String text, UUID mediaId) {
 	}
 
 	@Schema(name = "TutorListingDecisionRequest", description = "Approve or reject the listing text and photo of one revision (409 tutor.listing_changed when the tutor changed it meanwhile); a rejection needs a reason code")

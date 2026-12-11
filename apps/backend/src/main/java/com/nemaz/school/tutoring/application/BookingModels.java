@@ -38,12 +38,14 @@ public final class BookingModels {
 	@Schema(name = "TutoringCancelReason", description = """
 			Why a lesson was cancelled (a closed list; no text). A family may give SCHEDULE_CHANGE, NO_LONGER_NEEDED, LEARNER_UNWELL, \\
 			TECHNICAL_PROBLEM, OTHER; a tutor TUTOR_UNAVAILABLE, TECHNICAL_PROBLEM, OTHER; platform operations SAFETY, TUTOR_SUSPENDED, \\
-			PLATFORM_ERROR, TECHNICAL_PROBLEM, OTHER. LEARNER_LINK_ENDED and ACCOUNT_ERASED are the platform's own (never given by a person)""")
+			PLATFORM_ERROR, TECHNICAL_PROBLEM, OTHER. LEARNER_LINK_ENDED, ACCOUNT_ERASED and MIN_NOT_REACHED (a group class's weekly time below its \\
+			minimum at the enrolment deadline) and TUTOR_CHECKS_CHANGED (the tutor no longer passes the checks a weekly time needs) are the \\
+			platform's own (never given by a person)""")
 	public enum CancelReason {
 
 		SCHEDULE_CHANGE("FAMILY"), NO_LONGER_NEEDED("FAMILY"), LEARNER_UNWELL("FAMILY"), TUTOR_UNAVAILABLE("TUTOR"),
 		TECHNICAL_PROBLEM("FAMILY", "TUTOR", "PLATFORM"), OTHER("FAMILY", "TUTOR", "PLATFORM"), SAFETY("PLATFORM"), TUTOR_SUSPENDED("PLATFORM"),
-		PLATFORM_ERROR("PLATFORM"), LEARNER_LINK_ENDED(), ACCOUNT_ERASED();
+		PLATFORM_ERROR("PLATFORM"), LEARNER_LINK_ENDED(), ACCOUNT_ERASED(), MIN_NOT_REACHED(), TUTOR_CHECKS_CHANGED();
 
 		private final java.util.Set<String> roles;
 
@@ -333,8 +335,10 @@ public final class BookingModels {
 
 	@Schema(name = "TutorWalletEntry", description = """
 			One ledger row: EARNING_PENDING (net of commission), COMMISSION (the platform's share, for the record), EARNING_RELEASED, REVERSAL \\
-			(a refund after completion; fromReleased says whether it came out of the available balance), COMMISSION_REVERSAL. Amounts are positive""")
-	public record WalletEntryView(UUID id, String entryType, long amountMinor, String currencyCode, Boolean fromReleased, UUID bookingId, Instant createdAt) {
+			(a refund after completion; fromReleased says whether it came out of the available balance), COMMISSION_REVERSAL. Amounts are positive. \\
+			bookingId names an individual lesson; groupEnrolmentId and groupSessionId one enrolment's share of a group session (M47)""")
+	public record WalletEntryView(UUID id, String entryType, long amountMinor, String currencyCode, Boolean fromReleased, UUID bookingId,
+			UUID groupEnrolmentId, UUID groupSessionId, Instant createdAt) {
 	}
 
 	// --- platform ----------------------------------------------------------------------------------
@@ -359,10 +363,12 @@ public final class BookingModels {
 
 	}
 
-	@Schema(name = "TutoringPlatformRefund", description = "A refund for platform finance: the booking, the payment it returns, the amount, the state and its people (ids)")
-	public record PlatformRefundView(UUID id, UUID bookingId, UUID paymentId, UUID payerId, String providerCode, long amountMinor, String currencyCode,
-			String reasonCode, RefundStatus status, UUID requestedBy, Instant requestedAt, UUID approvedBy, Instant approvedAt, UUID recordedBy, Instant recordedAt,
-			String returnReference, boolean secondPersonRequired) {
+	@Schema(name = "TutoringPlatformRefund", description = """
+			A refund for platform finance: the booking (an individual lesson) or the group enrolment (and, for a session's share, the group \\
+			session) it belongs to, the payment it returns, the amount, the state and its people (ids)""")
+	public record PlatformRefundView(UUID id, UUID bookingId, UUID groupEnrolmentId, UUID groupSessionId, UUID paymentId, UUID payerId, String providerCode,
+			long amountMinor, String currencyCode, String reasonCode, RefundStatus status, UUID requestedBy, Instant requestedAt, UUID approvedBy,
+			Instant approvedAt, UUID recordedBy, Instant recordedAt, String returnReference, boolean secondPersonRequired) {
 	}
 
 }

@@ -200,6 +200,29 @@ on conflict (code) do update
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
 
+-- M47 tutor marketplace, group classes: GENERIC texts, an enrolment or weekly-time id in the path only: never a child's name, a class
+-- title, a price, a tutor's name, a time or anything typed. Each is sent once per recipient and source (alreadyNotified). The payment-failed,
+-- refund-recorded and earnings-released notices are the lessons' types.
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('TUTORING_GROUP_ENROLMENT_CONFIRMED', 'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A place in a group class was paid and confirmed (to the booking adult; generic text)', true, false),
+  ('TUTORING_GROUP_NEW_ENROLMENT',       'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A family paid for a place in a weekly time of the tutor''s group class (to the tutor; generic text: never the learner or the price)', true, false),
+  ('TUTORING_GROUP_MIN_REACHED',         'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A weekly time of the tutor''s group class reached its least number of learners and will run (to the tutor; generic text)', true, false),
+  ('TUTORING_GROUP_FULL',                'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A weekly time of the tutor''s group class is full (to the tutor; generic text)', true, false),
+  ('TUTORING_GROUP_BELOW_MINIMUM',       'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A weekly time is still below its least number of learners a day before its enrolment deadline (to the tutor, who may move the deadline once; generic text)', true, false),
+  ('TUTORING_GROUP_SECTION_CANCELLED',   'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A weekly time of a group class was cancelled and the sessions not held are refunded (to the families and the tutor, never to who cancelled it; generic text: never why)', false, false),
+  ('TUTORING_GROUP_ENROLMENT_CANCELLED', 'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'An enrolment in a group class was cancelled (to the side that did not cancel it; generic text: never who or why)', false, false),
+  ('TUTORING_GROUP_SESSION_REMINDER',    'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A group class session starts within a day (the first one) or within 15 minutes (to the tutor and the paying families; generic text)', false, false),
+  ('TUTORING_GROUP_SESSION_REFUNDED',    'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'The tutor did not hold a group class session, so its share is refunded (to the booking adult; generic text: never the amount)', true, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
 -- m48 home tutorials: generic texts, never an address, a child's name, a time or the requirements text; the path carries the request id only
 insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
                                 defer_in_quiet_hours, urgent_overrides_preferences) values

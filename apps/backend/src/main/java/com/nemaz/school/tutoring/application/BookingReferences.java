@@ -63,7 +63,9 @@ class BookingReferences implements BusyTimes, ServiceBookings, LearnerBookings {
 	public boolean hasFutureBookings(UUID learnerId) {
 		return this.jdbc.sql("""
 				select exists (select 1 from tutoring_bookings
-				                where learner_id = :l and (status in ('CONFIRMED', 'IN_PROGRESS') or (status = 'HELD' and hold_expires_at > :now)))""")
+				                where learner_id = :l and (status in ('CONFIRMED', 'IN_PROGRESS') or (status = 'HELD' and hold_expires_at > :now)))
+				    or exists (select 1 from tutoring_group_enrolments e
+				                where e.learner_id = :l and (e.status = 'CONFIRMED' or (e.status = 'HELD' and e.hold_expires_at > :now)))""")
 			.param("l", learnerId)
 			.param("now", Timestamp.from(this.clock.instant()))
 			.query(Boolean.class)

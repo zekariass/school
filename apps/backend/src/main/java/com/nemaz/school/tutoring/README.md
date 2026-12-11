@@ -189,6 +189,87 @@ Rules every change must keep:
       through the person's `TUTOR_PROFILE` path. The case-bound read is facts only (reference, state, times, zone, length, format, the two role labels and ids, the
       tutor's public name and the learner's first name; never age, grade, school or contact). Canary: `TutoringLessonReportNoTextLeakTest`.
 
+## Group classes (M47)
+
+`docs/Tutor_Marketplace.md` 1 (rows 6, 8, 10, 11), 4.4, 5, 6, 7.2 and 11; decisions D55 to D61; `docs/as-built/M47.md`. **ONLINE only**: a group class at
+home (no money, a venue note shared with the confirmed families) is a later milestone. Ships off (`tutoring.enabled`, `tutoring.group_classes_enabled`,
+`tutoring.payments_enabled`). Endpoints: the tutor's `/tutoring/teaching/group-classes[/{id}[/submit|archive|sections]]` and
+`/tutoring/teaching/group-sections/{id}[/publish|cancel]`; families' `GET /tutoring/group-classes[/{id}]`, `POST|GET /tutoring/group-enrolments`,
+`GET /tutoring/group-enrolments/{id}`, `POST /tutoring/group-enrolments/{id}/cancel`; both sides' `POST /tutoring/group-sessions/{id}/join`; the platform's
+`/platform/tutoring/group-sections[/{id}[/cancel]]` and `POST /platform/tutoring/group-enrolments/{id}/cancel` (refunds are the lessons' finance endpoints).
+
+Rules every change must keep:
+
+1. **A class** is the tutor's own (another's is 404): a reviewed title (3 to 80) and description (at most 2,000, plain text), one of the tutor's subjects, age
+   groups, VIDEO or AUDIO, a price per learner and session (at least the floor computed with `min_learners` as the paying learners:
+   `tutors.GroupClassOffering.checkFloor`), a length from `tutoring.durations`, 1 ≤ min ≤ max ≤ `tutoring.group_max_learners` (12), an optional image (media
+   purpose GROUP_CLASS). DRAFT → PENDING_REVIEW (submitted) → PUBLISHED → ARCHIVED.
+2. **Reviewed with the listing.** Submitting a class, or changing its title, description or image while it waits or is published, calls
+   `tutors.GroupClassOffering.reviewedContentChanged`: the listing's content revision goes up and a LISTED listing goes back to review (exactly like a
+   service's description). Only the reviewer's approval of the listing publishes the class (`GroupClassReview`, the `tutors.ReviewedListingContent` SPI:
+   the queue shows the words and image in `otherContent`); a rejection returns it to DRAFT. A class back in review is not offered; its running times go on.
+3. **A weekly time** (a section) is a DRAFT until published (only from a PUBLISHED class, by a tutor in good standing): the class's price, length and seats
+   are copied onto it, its sessions are written (one a week at the same wall-clock time in its zone, `GroupMoney.schedule`: daylight saving moves the
+   instants, a time in a spring gap moves forward, the earlier instant in an autumn overlap) and **each session takes the tutor's time through
+   `tutor_time_blocks`** (GROUP_SESSION; the exclusion constraint refuses a clash with a lesson or another time: 409 `tutoring.slot_taken`). Afterwards only
+   the enrolment deadline may move: later, once, before it passed, never after the first session.
+4. **Seats are counted under the section's row lock** (the module's lock order: the section, then its enrolments): held (not run out) and paid places below
+   `max_learners`, else 409 `tutoring.section_full`. Holds that ran out in the section are expired first. One live place per learner and time (unique index,
+   409 `tutoring.already_enrolled`); a learner is never in two things at once: **`tutoring_learner_blocks`** holds individual lessons (a trigger on
+   `tutoring_bookings` keeps them) and every session of an enrolment, with a GiST exclusion constraint (409 `tutoring.learner_busy` either way).
+5. **A hold** (`Idempotency-Key`; ids and money only): a family as for lessons (the family notice, the learner usable, the minors rule against the class's
+   age groups and `mayTeachMinors`, the tutor in the directory of the family's country), before the deadline and the first session (409
+   `tutoring.enrolment_closed`); individual and group holds share `tutoring.max_live_holds` and `tutoring.holds_per_hour` (fail closed). The amount is the
+   snapshot price × sessions; the whole time is paid at once (D61), payable `GROUP_ENROLMENT` (typed column `payments.group_enrolment_id`).
+6. **Settling a payment** (`GroupPayments`, idempotent by payment id, under the section's lock): HELD → CONFIRMED with the commission copied; a late
+   payment confirms only while the time takes enrolments and a place is free (never over capacity) and the learner blocks can be reactivated (savepoint),
+   else REFUNDED (`LATE_PAYMENT_SEAT_GONE`); a gone basis (`BASIS_GONE`), a second success and a wrong amount are refunded on their own.
+7. **Seats move the section:** OPEN below the minimum, MIN_REACHED, FULL at the maximum (the tutor is told once each); after the deadline it never goes
+   back to OPEN. **At the deadline** a section still OPEN is CANCELLED (`MIN_NOT_REACHED`) with full refunds, the families and the tutor told
+   (`tutoring.group-sections`, every minute, which also warns the tutor a day before and moves a section to RUNNING when its first session starts).
+8. **Joining** (no-store, never idempotent): the tutor as HOST only while every paying learner may still be taught by them (the minors rule); the booking
+   adult of an enrolment that paid for the session as the LEARNER seat named with the first names of their learners in it (one seat per adult and room),
+   or as OBSERVER; `GroupClassroomPolicy` (owner type `GROUP_SESSION`) asks again at every join. **The provider shows each participant's display name to
+   the others in the room: first names only** (and the tutor's public name), never a surname, a family or a contact; families never see each other's
+   adults, money or anything but those first names in the room.
+9. **Settlement per session** (`tutoring.group-settlement`, the lessons' wait for the reconciliation or 26 hours): the tutor present (at least
+   `tutoring.min_tutor_presence_pct`) → each paying enrolment's share (amount ÷ sessions, remainder on the last) is earned: `EARNING_PENDING` (share −
+   commission) and `COMMISSION`, unique per enrolment, session and type; absent → each share refunded (`TUTOR_ABSENT`, a refund per payment and session) and
+   the time goes on; a learner's absence refunds nothing. Released after `tutoring.earnings_hold_days`. The last session settled completes the time.
+10. **Cancelling** (the simplest fair rule, the lessons' rule session by session): a family's cancellation refunds the sessions that start at least
+    `tutoring.cancel_free_hours` later and keeps the earlier ones paid (`keptSessions`; 409 `tutoring.cancel_window_passed` when nothing would come back);
+    the tutor or operations cancelling a time refund every session that has not started (sessions that started are settled from the tutor's presence);
+    operations cancelling one enrolment refund its sessions not started. Nobody decides about their own class (409 `tutoring.own_lesson`). A suspended or
+    erased tutor's times, an ended link's and an erased person's enrolments are cancelled the same way (`GroupCancellations`, from `LessonCancellations`).
+11. **What each side sees:** the family its own learner (first name), the tutor's public name, the time, sessions, money and refunds; the tutor the roster
+    as first name, age band and grade with the enrolment's status and the sessions attended, never an adult, a payment or a contact; operations ids, codes
+    and money. Families find classes under the directory's rules (`GroupDirectoryService`: verified adults of the country, the directory's limits in
+    buckets of their own, at most 20 a page, no total, ordered by relevance and a daily rotation, never by money; `OFFERED` is the one definition used by
+    the search, a class, the image's policy and the directory's GROUP filter and profile classes through `tutors.GroupClassDirectory`).
+12. **Notifications** (generic, `TUTORING_GROUP_*`, once per recipient and source): enrolment confirmed / new enrolment, minimum reached, full, below the
+    minimum, time cancelled, enrolment cancelled, session reminder (24 hours before the first session, 15 minutes before each), session refunded; the
+    lessons' payment-failed, refund-recorded and earnings-released types are reused. Never a title, a name, a price or a time.
+13. **Governance:** `TutoringDataSubject` exports the person's enrolments (their own money only) and, for a tutor, their classes and times; erasure cancels
+    what has not happened quietly (then `GroupEnrolmentsErased` tells the other side), nulls the person's links, erases a tutor's class words and image
+    and deletes draft times; accounting rows stay (`LEGAL_RECORD`). The canary is `GroupSessionsTest#aLearnersFirstNameAndAClassTitleStayInTheirOwnRows`.
+14. A new endpoint needs its case in `AuthorizationMatrixTest.groupCases()`.
+15. **Since the review (D64):**
+    - **A class is for adults OR for children**: `age_groups` is required and either exactly `ADULT` or children's groups only (400
+      `tutoring.group_age_groups_invalid`; a CHECK on the class and the section). The age groups are **copied onto the section when it is published**
+      and every rule reads the section's (hold, payment settlement, join, the minors rule, `tutorMayHost`), so a later edit of the class never
+      changes who may take part in a time families paid for.
+    - **Group rooms are host-centred** (`GroupClassroomPolicy.hostCentred()`): learners and observers get the group presets (they see and hear
+      only the tutor, no participant list, no other names, no chat, polls, files or plugins); a blank group preset is 503. Seat names stay first
+      names only.
+    - **A payment for a HELD enrolment whose hold ran out** (the job not run yet) takes the late-payment path with its full re-checks.
+    - **Images:** families see only the image the last listing approval saw (`approved_image_media_id`), the enrolled ones included; the
+      reviewers refuse an image showing anybody but the tutor.
+    - **Home lessons (M48) are learner blocks too:** an AGREED home time writes its `tutoring_learner_blocks` row by trigger (live while the request
+      is ACCEPTED, deleted with the time); a clash is 409 `tutoring.learner_busy` in `HomeRequestService`.
+    - **A tutor who loses standing or the checks for minors** (`TutorListingChanged` VERIFICATION_CHANGED, `GroupTutorEvents`) loses their live
+      times (all of them, or those for children), refunded for the sessions not held, the families told once (`TUTOR_CHECKS_CHANGED` /
+      `TUTOR_SUSPENDED`). Sections are locked in id order when several are cancelled at once.
+
 ## Not here
 
 Saved tutors, the services of a tutor, the price floor, the slots and discovery are in `tutors` (the list returns directory cards, so it lives with the directory); see its

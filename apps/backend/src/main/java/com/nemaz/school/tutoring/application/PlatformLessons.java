@@ -67,8 +67,11 @@ public class PlatformLessons {
 
 	private final Clock clock;
 
+	private final GroupNotices groupNotices;
+
 	PlatformLessons(JdbcClient jdbc, BookingStore store, LessonLifecycle lifecycle, LessonSettings settings, LessonNotices notices, RateLimiter limiter,
-			AuditLog audit, Clock clock) {
+			AuditLog audit, Clock clock, GroupNotices groupNotices) {
+		this.groupNotices = groupNotices;
 		this.jdbc = jdbc;
 		this.store = store;
 		this.lifecycle = lifecycle;
@@ -220,28 +223,34 @@ public class PlatformLessons {
 
 	// --- refunds (finance) ---------------------------------------------------------------------------
 
-	private record RefundRow(UUID id, UUID bookingId, UUID paymentId, UUID payerId, String providerCode, long amount, String currency, String reason,
-			RefundStatus status, UUID requestedBy, Instant requestedAt, UUID approvedBy, Instant approvedAt, UUID recordedBy, Instant recordedAt, String reference,
-			String country, UUID tutorId, UUID bookedBy) {
+	private record RefundRow(UUID id, UUID bookingId, UUID enrolmentId, UUID sessionId, UUID paymentId, UUID payerId, String providerCode, long amount,
+			String currency, String reason, RefundStatus status, UUID requestedBy, Instant requestedAt, UUID approvedBy, Instant approvedAt, UUID recordedBy,
+			Instant recordedAt, String reference, String country, UUID tutorId, UUID bookedBy) {
 	}
 
+	/** A refund of an individual lesson (booking) or of a group enrolment (M47): the same finance steps for both. */
 	private static final String REFUND_COLUMNS = """
-			r.id, r.booking_id, r.payment_id, p.payer_id, p.provider_code, r.amount_minor, r.currency_code, r.reason_code, r.status, r.requested_by,
-			r.requested_at, r.approved_by, r.approved_at, r.recorded_by, r.recorded_at, r.return_reference, b.country_code, b.tutor_id, b.booked_by
-			  from tutoring_refunds r join tutoring_bookings b on b.id = r.booking_id join payments p on p.id = r.payment_id""";
+			r.id, r.booking_id, r.group_enrolment_id, r.group_session_id, r.payment_id, p.payer_id, p.provider_code, r.amount_minor, r.currency_code,
+			r.reason_code, r.status, r.requested_by, r.requested_at, r.approved_by, r.approved_at, r.recorded_by, r.recorded_at, r.return_reference,
+			coalesce(b.country_code, e.country_code) as country_code, coalesce(b.tutor_id, e.tutor_id) as tutor_id,
+			coalesce(b.booked_by, e.booked_by) as booked_by
+			  from tutoring_refunds r left join tutoring_bookings b on b.id = r.booking_id
+			  left join tutoring_group_enrolments e on e.id = r.group_enrolment_id join payments p on p.id = r.payment_id""";
 
 	private static RefundRow refundRow(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
-		return new RefundRow(Rows.uuid(rs, "id"), Rows.uuid(rs, "booking_id"), Rows.uuid(rs, "payment_id"), Rows.uuid(rs, "payer_id"), rs.getString("provider_code"),
-				rs.getLong("amount_minor"), rs.getString("currency_code").trim(), rs.getString("reason_code"), RefundStatus.valueOf(rs.getString("status")),
-				Rows.uuid(rs, "requested_by"), Rows.instant(rs, "requested_at"), Rows.uuid(rs, "approved_by"), Rows.instant(rs, "approved_at"),
-				Rows.uuid(rs, "recorded_by"), Rows.instant(rs, "recorded_at"), rs.getString("return_reference"), rs.getString("country_code").trim(),
-				Rows.uuid(rs, "tutor_id"), Rows.uuid(rs, "booked_by"));
+		return new RefundRow(Rows.uuid(rs, "id"), Rows.uuid(rs, "booking_id"), Rows.uuid(rs, "group_enrolment_id"), Rows.uuid(rs, "group_session_id"),
+				Rows.uuid(rs, "payment_id"), Rows.uuid(rs, "payer_id"), rs.getString("provider_code"), rs.getLong("amount_minor"),
+				rs.getString("currency_code").trim(), rs.getString("reason_code"), RefundStatus.valueOf(rs.getString("status")), Rows.uuid(rs, "requested_by"),
+				Rows.instant(rs, "requested_at"), Rows.uuid(rs, "approved_by"), Rows.instant(rs, "approved_at"), Rows.uuid(rs, "recorded_by"),
+				Rows.instant(rs, "recorded_at"), rs.getString("return_reference"), rs.getString("country_code").trim(), Rows.uuid(rs, "tutor_id"),
+				Rows.uuid(rs, "booked_by"));
 	}
 
 	private PlatformRefundView refundView(RefundRow r) {
 		boolean second = r.amount() > this.settings.refundSecondApprovalMinor(r.country());
-		return new PlatformRefundView(r.id(), r.bookingId(), r.paymentId(), r.payerId(), r.providerCode(), r.amount(), r.currency(), r.reason(), r.status(),
-				r.requestedBy(), r.requestedAt(), r.approvedBy(), r.approvedAt(), r.recordedBy(), r.recordedAt(), r.reference(), second);
+		return new PlatformRefundView(r.id(), r.bookingId(), r.enrolmentId(), r.sessionId(), r.paymentId(), r.payerId(), r.providerCode(), r.amount(),
+				r.currency(), r.reason(), r.status(), r.requestedBy(), r.requestedAt(), r.approvedBy(), r.approvedAt(), r.recordedBy(), r.recordedAt(),
+				r.reference(), second);
 	}
 
 	@Transactional(readOnly = true)
@@ -300,7 +309,8 @@ public class PlatformLessons {
 			.update();
 		this.audit.record(AuditEntry.of("tutoring.refund.approve", AuditOutcome.SUCCESS)
 			.target("tutoring_refund", refundId)
-			.metadata("booking", r.bookingId().toString())
+			.metadata("booking", (r.bookingId() == null) ? null : r.bookingId().toString())
+			.metadata("groupEnrolment", (r.enrolmentId() == null) ? null : r.enrolmentId().toString())
 			.metadata("amountMinor", r.amount())
 			.metadata("currency", r.currency()));
 		return refundView(lockRefund(refundId));
@@ -328,16 +338,24 @@ public class PlatformLessons {
 			.param("ref", cleaned)
 			.param("id", refundId)
 			.update();
-		Booking b = this.store.find(r.bookingId(), true).orElseThrow();
-		if (b.status() == BookingStatus.CANCELLED && Objects.equals(b.paymentId(), r.paymentId())) {
-			this.store.move(b, BookingStatus.REFUNDED, now, null);
+		if (r.bookingId() != null) {
+			Booking b = this.store.find(r.bookingId(), true).orElseThrow();
+			if (b.status() == BookingStatus.CANCELLED && Objects.equals(b.paymentId(), r.paymentId())) {
+				this.store.move(b, BookingStatus.REFUNDED, now, null);
+			}
 		}
 		this.audit.record(AuditEntry.of("tutoring.refund.record", AuditOutcome.SUCCESS)
 			.target("tutoring_refund", refundId)
-			.metadata("booking", r.bookingId().toString())
+			.metadata("booking", (r.bookingId() == null) ? null : r.bookingId().toString())
+			.metadata("groupEnrolment", (r.enrolmentId() == null) ? null : r.enrolmentId().toString())
 			.metadata("amountMinor", r.amount())
 			.metadata("currency", r.currency()));
-		this.notices.refundRecorded(r.payerId(), r.bookingId(), refundId);
+		if (r.bookingId() != null) {
+			this.notices.refundRecorded(r.payerId(), r.bookingId(), refundId);
+		}
+		else {
+			this.groupNotices.refundRecorded(r.payerId(), r.enrolmentId(), refundId);
+		}
 		return refundView(lockRefund(refundId));
 	}
 

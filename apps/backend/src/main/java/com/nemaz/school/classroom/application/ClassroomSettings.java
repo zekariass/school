@@ -73,15 +73,34 @@ public class ClassroomSettings {
 		};
 	}
 
+	/**
+	 * The preset key of a role in a format in a <b>host-centred</b> room (M47 group sessions): the learners and observers of such a room
+	 * see and hear only the host (no participant list, no chat, polls, files or plugins, the other participants' names hidden), so their
+	 * presets are their own ({@code classroom.presets.group_learner_video|group_learner_audio|group_observer}); the host's is the usual one.
+	 */
+	public static String presetKey(SeatRole role, MediaFormat format, boolean hostCentred) {
+		if (!hostCentred || role == SeatRole.HOST) {
+			return presetKey(role, format);
+		}
+		String suffix = (format == MediaFormat.AUDIO) ? "_audio" : "_video";
+		return PRESET_PREFIX + ((role == SeatRole.LEARNER) ? "group_learner" + suffix : "group_observer");
+	}
+
 	/** Every preset key. */
 	public static List<String> presetKeys() {
 		return List.of(PRESET_PREFIX + "host_video", PRESET_PREFIX + "host_audio", PRESET_PREFIX + "learner_video",
-				PRESET_PREFIX + "learner_audio", PRESET_PREFIX + "observer");
+				PRESET_PREFIX + "learner_audio", PRESET_PREFIX + "observer", PRESET_PREFIX + "group_learner_video",
+				PRESET_PREFIX + "group_learner_audio", PRESET_PREFIX + "group_observer");
 	}
 
 	/** The preset name of a role in a format; empty when the operator has not named it. */
 	public String preset(SeatRole role, MediaFormat format) {
-		return this.settings.getString(presetKey(role, format), SettingScope.platform()).orElse("").trim();
+		return preset(role, format, false);
+	}
+
+	/** The preset name of a role in a format, in a host-centred room or not; empty when the operator has not named it. */
+	public String preset(SeatRole role, MediaFormat format, boolean hostCentred) {
+		return this.settings.getString(presetKey(role, format, hostCentred), SettingScope.platform()).orElse("").trim();
 	}
 
 	/** The preset keys that are still blank. */

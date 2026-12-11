@@ -4068,7 +4068,9 @@
         "TUTOR_SUSPENDED": "The tutor was suspended",
         "PLATFORM_ERROR": "A mistake on our side",
         "LEARNER_LINK_ENDED": "The child is no longer linked to this account",
-        "ACCOUNT_ERASED": "An account was deleted"
+        "ACCOUNT_ERASED": "An account was deleted",
+        "MIN_NOT_REACHED": "Too few learners joined the class",
+        "TUTOR_CHECKS_CHANGED": "The tutor no longer meets the checks for this class"
       },
       "cancelledBy": {
         "FAMILY": "Cancelled by you",
@@ -18016,7 +18018,9 @@
         "TUTOR_SUSPENDED": "The tutor was suspended",
         "PLATFORM_ERROR": "A mistake on our side",
         "LEARNER_LINK_ENDED": "The link to the child ended",
-        "ACCOUNT_ERASED": "An account was erased"
+        "ACCOUNT_ERASED": "An account was erased",
+        "MIN_NOT_REACHED": "Too few learners joined the class",
+        "TUTOR_CHECKS_CHANGED": "The tutor no longer meets the checks for this class"
       },
       "dispute": {
         "TUTOR_ABSENT": "The tutor did not come",

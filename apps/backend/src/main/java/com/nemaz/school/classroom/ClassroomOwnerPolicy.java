@@ -21,4 +21,13 @@ public interface ClassroomOwnerPolicy {
 	 */
 	boolean mayJoin(UUID ownerId, UUID userId, SeatRole role, Instant now);
 
+	/**
+	 * Whether the rooms of this owner type are <b>host-centred</b> (M47 group sessions, several families in one room): learners and
+	 * observers then get the group presets, in which they see and hear only the host, see no participant list and no other participant's
+	 * name, and have no chat, polls, files or plugins. A missing group preset name refuses the join (503) like any other.
+	 */
+	default boolean hostCentred() {
+		return false;
+	}
+
 }

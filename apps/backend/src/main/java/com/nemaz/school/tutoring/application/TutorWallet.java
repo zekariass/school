@@ -94,6 +94,69 @@ public class TutorWallet {
 		}
 	}
 
+	// --- group sessions (M47): one entry per enrolment, session and type ---------------------------------
+
+	private boolean groupEntry(UUID tutorId, UUID enrolmentId, UUID sessionId, String type, long amount, String currency, Instant now) {
+		if (amount <= 0) {
+			return false;
+		}
+		return this.jdbc.sql("""
+				insert into tutor_wallet_entries (tutor_id, group_enrolment_id, group_session_id, entry_type, amount_minor, currency_code, created_at)
+				values (:t, :e, :s, :type, :a, :c, :now)
+				on conflict (group_enrolment_id, group_session_id, entry_type) where group_enrolment_id is not null do nothing""")
+			.param("t", tutorId)
+			.param("e", enrolmentId)
+			.param("s", sessionId)
+			.param("type", type)
+			.param("a", amount)
+			.param("c", currency)
+			.param("now", BookingStore.ts(now))
+			.update() == 1;
+	}
+
+	/**
+	 * A group session was taught: this enrolment's share of it, net of the commission copied when the enrolment was paid (pending), and the
+	 * commission. False when it was written before.
+	 */
+	boolean earnedSession(GroupStore.Enrolment e, UUID sessionId, long share, Instant now) {
+		int bps = (e.commissionBps() != null) ? e.commissionBps() : 0;
+		long commission = LessonMoney.commission(share, bps);
+		boolean written = groupEntry(e.tutorId(), e.id(), sessionId, "EARNING_PENDING", share - commission, e.currencyCode(), now);
+		groupEntry(e.tutorId(), e.id(), sessionId, "COMMISSION", commission, e.currencyCode(), now);
+		return written;
+	}
+
+	/** One group earning released: the tutor and the session it belongs to. */
+	record GroupRelease(UUID tutorId, UUID sessionId) {
+	}
+
+	/**
+	 * The pending group earnings written before {@code before} that were not released yet, released now (each enrolment and session once);
+	 * answers one row per entry released.
+	 */
+	List<GroupRelease> releaseGroupEarnings(Instant before, Instant now, int limit) {
+		record Pending(UUID tutorId, UUID enrolmentId, UUID sessionId, long amount, String currency) {
+		}
+		List<Pending> due = this.jdbc.sql("""
+				select w.tutor_id, w.group_enrolment_id, w.group_session_id, w.amount_minor, w.currency_code from tutor_wallet_entries w
+				 where w.entry_type = 'EARNING_PENDING' and w.group_enrolment_id is not null and w.created_at <= :before
+				   and not exists (select 1 from tutor_wallet_entries r where r.group_enrolment_id = w.group_enrolment_id
+				                    and r.group_session_id = w.group_session_id and r.entry_type in ('EARNING_RELEASED', 'REVERSAL'))
+				 order by w.created_at, w.id limit :n""")
+			.param("before", BookingStore.ts(before))
+			.param("n", limit)
+			.query((rs, i) -> new Pending(Rows.uuid(rs, "tutor_id"), Rows.uuid(rs, "group_enrolment_id"), Rows.uuid(rs, "group_session_id"),
+					rs.getLong("amount_minor"), rs.getString("currency_code").trim()))
+			.list();
+		List<GroupRelease> released = new java.util.ArrayList<>();
+		for (Pending p : due) {
+			if (groupEntry(p.tutorId(), p.enrolmentId(), p.sessionId(), "EARNING_RELEASED", p.amount(), p.currency(), now)) {
+				released.add(new GroupRelease(p.tutorId(), p.sessionId()));
+			}
+		}
+		return released;
+	}
+
 	private Long amount(UUID bookingId, String type) {
 		return this.jdbc.sql("select amount_minor from tutor_wallet_entries where booking_id = :b and entry_type = :t")
 			.param("b", bookingId)
@@ -161,7 +224,7 @@ public class TutorWallet {
 			}
 		}
 		List<WalletEntryView> rows = this.jdbc.sql("""
-				select id, entry_type, amount_minor, currency_code, from_released, booking_id, created_at from tutor_wallet_entries
+				select id, entry_type, amount_minor, currency_code, from_released, booking_id, group_enrolment_id, group_session_id, created_at from tutor_wallet_entries
 				 where tutor_id = :t and (cast(:at as timestamptz) is null or (created_at, id) < (:at, :after))
 				 order by created_at desc, id desc limit :n""")
 			.param("t", user.userId())
@@ -169,7 +232,8 @@ public class TutorWallet {
 			.param("after", after)
 			.param("n", n + 1)
 			.query((rs, i) -> new WalletEntryView(Rows.uuid(rs, "id"), rs.getString("entry_type"), rs.getLong("amount_minor"),
-					rs.getString("currency_code").trim(), (Boolean) rs.getObject("from_released"), Rows.uuid(rs, "booking_id"), Rows.instant(rs, "created_at")))
+					rs.getString("currency_code").trim(), (Boolean) rs.getObject("from_released"), Rows.uuid(rs, "booking_id"), Rows.uuid(rs, "group_enrolment_id"),
+					Rows.uuid(rs, "group_session_id"), Rows.instant(rs, "created_at")))
 			.list();
 		return CursorPage.fromOverfetch(rows, n, (e) -> Cursors.encode(e.createdAt().toString(), e.id().toString()));
 	}

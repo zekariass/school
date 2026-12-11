@@ -20,7 +20,11 @@ has, so joins answer 503), and no product module joins anybody until M46. The on
    the token is revoked at the provider before the error is answered.
 4. **The provider sees as little as possible.** `custom_participant_id` is the seat's random reference (`seat_ref`, 32 random bytes),
    never a user id; `name` is the first name (learner) or display name (tutor) the owner supplied (1 to 40 characters, no control or
-   format characters); no picture; the meeting title is our opaque room id; `record_on_start` is always `false`.
+   format characters); no picture; the meeting title is our opaque room id; `record_on_start` is always `false`. **Host-centred
+   rooms** (M47 group sessions, `ClassroomOwnerPolicy.hostCentred()`, D64): learners and observers get the group presets
+   (`classroom.presets.group_learner_video|group_learner_audio|group_observer`), in which they see and hear only the host, see no
+   participant list and no other participant's name, and have no chat, polls, files or plugins; a blank group preset refuses the join
+   (503) like any other, never a fallback to a one-to-one preset. The owner still passes first names only.
 5. **Presence comes only from verified notices** (and the provider's session report). The webhook checks the RSA signature over the raw
    body before parsing (`RealtimeKitWebhookVerifier`), records each `rtk-uuid` once and writes presence only for seats we created, of the
    room the notice names, of the provider whose key verified. Everything of one notice happens in one transaction; a failure is a 5xx so

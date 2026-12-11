@@ -4283,6 +4283,83 @@ alter table payments add tutoring_booking_id uuid references tutoring_bookings; 
 - **Authorization:** the booking adult and the tutor of a booking only (anything else 404); platform operations
   (`platform.tutoring.manage`) and finance (`platform.tutoring.finance`) at platform scope.
 
+### 4.42 Group classes (tutor marketplace, M47, D55 to D61)
+
+Module `tutoring` (rules: its README, "Group classes"; design: `docs/Tutor_Marketplace.md` 4.4, 5, 6; the migration
+`…__group_classes.sql`). ONLINE only: a home group class (no money, a venue note) is a later milestone. Nothing stores a child's name, a
+surname, a phone number, an address or a family's words.
+
+```sql
+tutoring_group_classes (
+  id uuid pk, tutor_id uuid not null references users,
+  title text (3..80), description text (1..2000),        -- reviewed with the listing; null only after the tutor's erasure (erased_at)
+  tutor_subject_id uuid references tutor_subjects on delete set null, age_groups text[] not null (D64: exactly {ADULT} or children's groups only),
+  delivery_mode text check = 'ONLINE', media_format text check in ('VIDEO','AUDIO'),
+  price_per_session_minor bigint > 0, currency_code, country_code (the tutor's), session_minutes (5..480),
+  min_learners >= 1, max_learners (>= min; the cap is tutoring.group_max_learners), image_media_id uuid references media (purpose GROUP_CLASS), approved_image_media_id (what the last approval saw),
+  status text check in ('DRAFT','PENDING_REVIEW','PUBLISHED','ARCHIVED'), submitted_at, published_at, archived_at, erased_at,
+  created_at, updated_at, version
+);
+
+tutoring_group_sections (                                -- one weekly time: paid in full at enrolment (D61)
+  id uuid pk, class_id uuid not null references tutoring_group_classes, tutor_id uuid not null references users,
+  day_of_week smallint (1..7, ISO), start_time time, time_zone text, first_session_on date, session_count smallint (1..52),
+  enrolment_deadline timestamptz, deadline_moved_at timestamptz (moved once),
+  -- copied from the class when published (null while DRAFT): price_per_session_minor, currency_code, country_code, media_format,
+  -- session_minutes, min_learners, max_learners, age_groups (D64; every rule reads the section's)
+  status text check in ('DRAFT','OPEN','MIN_REACHED','FULL','RUNNING','COMPLETED','CANCELLED'), published_at, completed_at,
+  cancelled_at, cancelled_by, cancelled_by_role text check in ('TUTOR','PLATFORM'), cancel_reason (code), below_minimum_noticed_at,
+  created_at, updated_at, version
+);  -- trigger tutoring_group_sections_transition: only the moves of docs §5
+
+tutoring_group_sessions (
+  id uuid pk, section_id uuid not null references tutoring_group_sections, seq smallint, unique (section_id, seq),
+  starts_at, ends_at,                                    -- instants: the wall-clock time in the section's zone, daylight saving applied
+  status text check in ('SCHEDULED','COMPLETED','TUTOR_ABSENT','CANCELLED'), settled_at
+);  -- each published session holds a tutor_time_blocks row (source_type GROUP_SESSION, source_id = the session)
+
+tutoring_group_enrolments (
+  id uuid pk, section_id uuid not null references tutoring_group_sections,
+  learner_id uuid references tutoring_learners on delete set null, booked_by uuid references users (null after erasure),
+  tutor_id uuid not null references users, amount_minor bigint > 0 (price x sessions, the snapshot), currency_code, country_code,
+  sessions_paid smallint, commission_bps int (copied when paid),
+  status text check in ('HELD','EXPIRED','CONFIRMED','COMPLETED','CANCELLED','REFUNDED'), hold_expires_at, payment_id uuid references payments,
+  confirmed_at, completed_at, cancelled_at, cancelled_by, cancelled_by_role text check in ('FAMILY','TUTOR','PLATFORM'), cancel_reason,
+  kept_sessions smallint (after a cancellation: sessions 1..kept stay paid to the tutor), created_at, updated_at, version,
+  unique (section_id, learner_id) where status in ('HELD','CONFIRMED','COMPLETED')     -- one live place per learner and time
+);  -- trigger tutoring_group_enrolments_transition
+
+tutoring_learner_blocks (                                -- a learner's committed times, whatever their kind
+  id uuid pk, learner_id uuid not null references tutoring_learners on delete cascade, period tstzrange,
+  source_type text check in ('BOOKING','GROUP_ENROLMENT','HOME_LESSON'), source_id uuid, session_id uuid references tutoring_group_sessions,
+  active boolean,
+  exclude using gist (learner_id with =, period with &&) where (active)
+);  -- BOOKING rows are kept by a trigger on tutoring_bookings (live while HELD, CONFIRMED, IN_PROGRESS); GROUP_ENROLMENT rows per session;
+   -- HOME_LESSON rows by triggers on the AGREED tutoring_home_request_times (live while the request is ACCEPTED)
+
+alter table tutor_wallet_entries add group_enrolment_id uuid references tutoring_group_enrolments,
+                                 add group_session_id uuid references tutoring_group_sessions;
+  -- a source CHECK: a booking, or an enrolment and a session (payouts neither); unique (group_enrolment_id, group_session_id, entry_type)
+alter table tutoring_refunds alter booking_id drop not null, add group_enrolment_id uuid references tutoring_group_enrolments,
+                             add group_session_id uuid references tutoring_group_sessions;
+  -- owner CHECK: a booking or an enrolment; unique (payment_id) where group_session_id is null (the whole payment or what is left of it)
+  -- and unique (payment_id, group_session_id) where group_session_id is not null (one session's share)
+alter table payments add group_enrolment_id uuid references tutoring_group_enrolments;   -- = payable_id for GROUP_ENROLMENT (trigger + CHECKs)
+-- media.purpose gains 'GROUP_CLASS'
+```
+
+- **Money:** a session's share of an enrolment is amount ÷ sessions, the remainder on the last. A session the tutor taught writes, per
+  paying enrolment, `EARNING_PENDING` (share − commission) and `COMMISSION`; one the tutor missed writes a refund of each share; release
+  after `tutoring.earnings_hold_days` per enrolment and session. Balances stay sums of the one ledger.
+- **Written** by `tutoring.application.GroupClassService` (classes and weekly times), `GroupEnrolmentService` (holds, cancellations, joins),
+  `GroupPayments` (the payable and its settlement), `GroupLifecycle` (every move that changes money, seats or a classroom), `GroupJobs`
+  (`tutoring.group-sections`, `tutoring.group-settlement`, `tutoring.group-reminders`), `GroupPlatform`, `GroupCancellations` and
+  `GroupClassReview` (the listing review's approval publishes classes).
+- **Retention:** enrolments, refunds and the ledger are accounting records (`LEGAL_RECORD`); an erasure nulls the person's links, erases a
+  tutor's class words and image and deletes their draft times.
+- **Authorization:** the tutor of a class, the booking adult of an enrolment (anything else 404); families find classes under the
+  directory's audience rules; platform operations and finance at platform scope.
+
 ---
 
 ## 5. Authorization paths (server-side, §82, §99–§103)

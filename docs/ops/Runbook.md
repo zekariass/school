@@ -540,7 +540,7 @@ confirmed: `docs/as-built/M45.md`.
 
 1. A Cloudflare account (the same one as the edge, or a separate one for media), with RealtimeKit enabled. Note the **account id**.
 2. Create a **RealtimeKit app** (one per environment: staging and production never share an app). Note the **app id**.
-3. Create the **five presets** in the app and write their exact names down. Every preset: **no recording permission**, no
+3. Create the **eight presets** in the app and write their exact names down. Every preset: **no recording permission**, no
    livestream, no transcription; **chat, polls, file upload and plugins OFF in every preset (host, learner and observer)**: the kit's
    chat is an unmoderated side channel between an adult and a child (it can carry files and keeps drafts in the browser), so
    nothing in a lesson may let participants message each other. The web classroom also removes those elements from the kit's UI
@@ -552,6 +552,11 @@ confirmed: `docs/as-built/M45.md`.
      microphone; **no private chat, no kicking, no muting others, no screen share, no recording**; meeting type Video or Audio.
    - **Observer** (an adult who watches): view only: no camera, no microphone, no chat, no kicking, no recording. The cost estimate
      counts observers at the video rate.
+   - **Group learner, video** and **group learner, audio**, and **group observer** (M47 group sessions: several families in one room;
+     D64): **host-centred**. The participant sees and hears **only the host**: subscribe to the host's audio and video only, **no
+     participant list, the names of the other participants hidden**, no chat, no polls, no files, no plugins, no private chat, no kicking,
+     no muting others, no screen share, no recording. The learner presets keep the camera (video only) and microphone for the host to
+     see and hear; the group observer has neither. Meeting type Video or Audio. Never reuse the one-to-one learner presets for groups.
    - **Whiteboard plugin: not enabled** in any preset (D62: the provider keeps boards indefinitely and cannot delete them; the platform
      refuses `classroom.whiteboard_enabled` in this release).
 4. Create an **API token** with the RealtimeKit permission of this account only (no other Cloudflare permission). Store it in the
@@ -585,7 +590,9 @@ message names variables, never values).
 
 As a platform administrator, `PUT /api/v1/platform/settings` at platform scope, in this order:
 
-1. `classroom.presets.host_video`, `host_audio`, `learner_video`, `learner_audio`, `observer`: the exact preset names of 19.1.
+1. `classroom.presets.host_video`, `host_audio`, `learner_video`, `learner_audio`, `observer`, `group_learner_video`,
+   `group_learner_audio`, `group_observer`: the exact preset names of 19.1 (eight presets; a group seat never falls back to a one-to-one
+   preset: a blank group preset refuses the join with 503).
 2. `classroom.provider` = `REALTIMEKIT`. Refused (409 `classroom.provider_not_configured`) while the adapter is not configured on the
    instance, and (409 `classroom.presets_missing`) while a preset is blank; a preset cannot be blanked while REALTIMEKIT is chosen.
    Existing rooms keep the provider they were created with.
@@ -669,3 +676,24 @@ refund (D30, D60): **a refund is a record** that finance approves, pays back out
    blocks payouts until it is earned back (M49).
 6. **Settlement waits** for the classroom's nightly reconciliation (04:10 UTC) or `tutoring.settlement_wait_hours` (26) after a lesson's end. A
    lesson stuck in IN_PROGRESS a day later means the job `tutoring.lesson-settlement` is failing: check it in the health overview.
+
+### 20.1 Group classes (M47)
+
+A family pays for a whole weekly time of a group class at once; refunds use the same queue and steps as above. What is different:
+
+1. **Partial refunds exist.** A refund row names the enrolment (`groupEnrolmentId`) and, when it returns one session's share, the session
+   (`groupSessionId`). Reasons: `CANCELLED_BY_FAMILY` (the sessions starting at least `tutoring.cancel_free_hours` later; the earlier ones stay
+   paid), `CANCELLED_BY_PLATFORM` (operations cancelled one enrolment: the sessions not started), `SECTION_CANCELLED` (the tutor, operations, a
+   suspension, an erasure or the minimum not reached at the deadline: the sessions not started), `TUTOR_ABSENT` (one session the tutor missed,
+   its share only), `LATE_PAYMENT_SEAT_GONE` (a payment after the place was given to somebody else: in full), `BASIS_GONE`, `DUPLICATE_PAYMENT`,
+   `AMOUNT_MISMATCH`. One payment can therefore have several refunds (one per missed session plus at most one for the rest): add them up before
+   returning money, never return more than the payment.
+2. **Cancelling** (`platform.tutoring.manage`): a whole weekly time with `POST /api/v1/platform/tutoring/group-sections/{id}/cancel` or one
+   enrolment with `POST /api/v1/platform/tutoring/group-enrolments/{id}/cancel`, with a reason code; every session that has not started is
+   refunded and the families and the tutor are told (generic texts). Sessions that started are still settled from the tutor's presence. You
+   cannot cancel a time in which you booked, paid or teach (ask a colleague).
+3. **Reading** a weekly time (`GET .../group-sections/{id}`, audited): ids, money, states, refunds and how many times the tutor cancelled; no
+   names. Families' first names are never shown to operations.
+4. **Jobs:** `tutoring.group-sections` (every minute: holds, deadlines, the minimum, RUNNING), `tutoring.group-settlement` (every five minutes:
+   sessions, then releases) and `tutoring.group-reminders`. A session still SCHEDULED a day after its end means the settlement job is failing:
+   check the health overview.

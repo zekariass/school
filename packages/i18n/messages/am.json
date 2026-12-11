@@ -4068,7 +4068,9 @@
         "TUTOR_SUSPENDED": "አስተማሪው ታግዷል",
         "PLATFORM_ERROR": "በእኛ በኩል የተፈጠረ ስህተት",
         "LEARNER_LINK_ENDED": "ልጁ ከዚህ መለያ ጋር አልተገናኘም",
-        "ACCOUNT_ERASED": "አንድ መለያ ተሰርዟል"
+        "ACCOUNT_ERASED": "አንድ መለያ ተሰርዟል",
+        "MIN_NOT_REACHED": "ለትምህርቱ በቂ ተማሪዎች አልተመዘገቡም",
+        "TUTOR_CHECKS_CHANGED": "አስተማሪው ለዚህ ትምህርት የሚያስፈልጉትን ማረጋገጫዎች ከእንግዲህ አያሟላም"
       },
       "cancelledBy": {
         "FAMILY": "በእርስዎ ተሰርዟል",
@@ -18016,7 +18018,9 @@
         "TUTOR_SUSPENDED": "አስተማሪው ታግዷል",
         "PLATFORM_ERROR": "በእኛ በኩል የተፈጠረ ስህተት",
         "LEARNER_LINK_ENDED": "ከልጁ ጋር ያለው ግንኙነት ተቋርጧል",
-        "ACCOUNT_ERASED": "አንድ መለያ ተሰርዟል"
+        "ACCOUNT_ERASED": "አንድ መለያ ተሰርዟል",
+        "MIN_NOT_REACHED": "ለትምህርቱ በቂ ተማሪዎች አልተመዘገቡም",
+        "TUTOR_CHECKS_CHANGED": "አስተማሪው ለዚህ ትምህርት የሚያስፈልጉትን ማረጋገጫዎች ከእንግዲህ አያሟላም"
       },
       "dispute": {
         "TUTOR_ABSENT": "አስተማሪው አልመጣም",

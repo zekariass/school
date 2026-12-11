@@ -49,6 +49,8 @@ final class PurposeRules {
 		Map<String, Long> images = mimeLimits(IMAGE_MAX, MimeCatalog.JPEG, MimeCatalog.PNG, MimeCatalog.WEBP);
 		RULES.put(MediaPurpose.AVATAR, new Rule(Set.of(ContextType.USER), images));
 		RULES.put(MediaPurpose.BRANDING, new Rule(Set.of(ContextType.SCHOOL, ContextType.ORGANIZATION), images));
+		// A group class's image (M47): the tutor's own context, images only (re-encoded variants, like the listing photo).
+		RULES.put(MediaPurpose.GROUP_CLASS, new Rule(Set.of(ContextType.USER), images));
 		// Purposes of later milestones: limits are fixed now, their policies arrive with their modules.
 		Set<ContextType> school = Set.of(ContextType.SCHOOL);
 		Map<String, Long> imagesAndVideo = merge(images, mimeLimits(VIDEO_MAX, MimeCatalog.MP4, MimeCatalog.MOV, MimeCatalog.WEBM));

@@ -52,7 +52,11 @@ class TutoringDataSubject implements PersonalDataHook {
 
 	private final ApplicationEventPublisher events;
 
-	TutoringDataSubject(JdbcClient jdbc, HomeRequestData homeRequests, LessonCancellations cancellations, Clock clock, ApplicationEventPublisher events) {
+	private final GroupCancellations groups;
+
+	TutoringDataSubject(JdbcClient jdbc, HomeRequestData homeRequests, LessonCancellations cancellations, Clock clock, ApplicationEventPublisher events,
+			GroupCancellations groups) {
+		this.groups = groups;
 		this.jdbc = jdbc;
 		this.homeRequests = homeRequests;
 		this.cancellations = cancellations;
@@ -130,13 +134,15 @@ class TutoringDataSubject implements PersonalDataHook {
 			sections.put("lessonsTaught", taught);
 		}
 		List<Map<String, Object>> wallet = this.jdbc.sql("""
-				select id, booking_id, entry_type, amount_minor, currency_code, from_released, created_at from tutor_wallet_entries
-				 where tutor_id = :id order by created_at, id""")
+				select id, booking_id, group_enrolment_id, group_session_id, entry_type, amount_minor, currency_code, from_released, created_at
+				  from tutor_wallet_entries where tutor_id = :id order by created_at, id""")
 			.param("id", id)
 			.query((rs, i) -> {
 				Map<String, Object> row = new LinkedHashMap<>();
 				row.put("id", rs.getObject("id").toString());
 				put(row, "bookingId", rs.getObject("booking_id"));
+				put(row, "groupEnrolmentId", rs.getObject("group_enrolment_id"));
+				put(row, "groupSessionId", rs.getObject("group_session_id"));
 				row.put("entryType", rs.getString("entry_type"));
 				row.put("amountMinor", rs.getLong("amount_minor"));
 				row.put("currencyCode", rs.getString("currency_code").trim());
@@ -147,6 +153,78 @@ class TutoringDataSubject implements PersonalDataHook {
 			.list();
 		if (!wallet.isEmpty()) {
 			sections.put("walletEntries", wallet);
+		}
+		// M47: the person's group enrolments (their own money and refunds; never another family) and, as a tutor, their classes and weekly times
+		List<Map<String, Object>> enrolments = this.jdbc.sql("""
+				select e.id, e.section_id, s.class_id, e.status, e.learner_id, e.amount_minor, e.currency_code, e.sessions_paid, e.kept_sessions,
+				       e.cancelled_by_role, e.cancel_reason, e.created_at,
+				       (select coalesce(sum(r.amount_minor), 0) from tutoring_refunds r where r.group_enrolment_id = e.id) as refunded_minor
+				  from tutoring_group_enrolments e join tutoring_group_sections s on s.id = e.section_id where e.booked_by = :id order by e.created_at, e.id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("id", rs.getObject("id").toString());
+				row.put("sectionId", rs.getObject("section_id").toString());
+				row.put("classId", rs.getObject("class_id").toString());
+				row.put("status", rs.getString("status"));
+				put(row, "learnerId", rs.getObject("learner_id"));
+				row.put("amountMinor", rs.getLong("amount_minor"));
+				row.put("currencyCode", rs.getString("currency_code").trim());
+				row.put("sessionsPaid", rs.getInt("sessions_paid"));
+				put(row, "keptSessions", rs.getObject("kept_sessions"));
+				put(row, "cancelledBy", rs.getString("cancelled_by_role"));
+				put(row, "cancelReason", rs.getString("cancel_reason"));
+				row.put("refundedMinor", rs.getLong("refunded_minor"));
+				row.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
+				return row;
+			})
+			.list();
+		if (!enrolments.isEmpty()) {
+			sections.put("groupEnrolments", enrolments);
+		}
+		List<Map<String, Object>> classes = this.jdbc.sql("""
+				select c.id, c.status, c.title, c.description, c.media_format, c.price_per_session_minor, c.currency_code, c.session_minutes, c.min_learners,
+				       c.max_learners, c.created_at from tutoring_group_classes c where c.tutor_id = :id order by c.created_at, c.id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("id", rs.getObject("id").toString());
+				row.put("status", rs.getString("status"));
+				put(row, "title", rs.getString("title"));
+				put(row, "description", rs.getString("description"));
+				row.put("mediaFormat", rs.getString("media_format"));
+				row.put("pricePerSessionMinor", rs.getLong("price_per_session_minor"));
+				row.put("currencyCode", rs.getString("currency_code").trim());
+				row.put("sessionMinutes", rs.getInt("session_minutes"));
+				row.put("minLearners", rs.getInt("min_learners"));
+				row.put("maxLearners", rs.getInt("max_learners"));
+				row.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
+				return row;
+			})
+			.list();
+		if (!classes.isEmpty()) {
+			sections.put("groupClasses", classes);
+		}
+		List<Map<String, Object>> taughtSections = this.jdbc.sql("""
+				select s.id, s.class_id, s.status, s.day_of_week, s.start_time, s.time_zone, s.first_session_on, s.session_count, s.created_at
+				  from tutoring_group_sections s where s.tutor_id = :id order by s.created_at, s.id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("id", rs.getObject("id").toString());
+				row.put("classId", rs.getObject("class_id").toString());
+				row.put("status", rs.getString("status"));
+				row.put("dayOfWeek", rs.getInt("day_of_week"));
+				row.put("startTime", rs.getString("start_time"));
+				row.put("timeZone", rs.getString("time_zone"));
+				row.put("firstSessionOn", rs.getString("first_session_on"));
+				row.put("sessionCount", rs.getInt("session_count"));
+				row.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
+				return row;
+			})
+			.list();
+		if (!taughtSections.isEmpty()) {
+			sections.put("groupSectionsTaught", taughtSections);
 		}
 		// home tutorials (M48): as the family, the whole request and (while it can still be read) the address they gave; as a tutor, ids, state and times only
 		List<Map<String, Object>> asFamily = this.homeRequests.exportAsFamily(id);
@@ -184,6 +262,14 @@ class TutoringDataSubject implements PersonalDataHook {
 		// 1. lessons that cannot happen any more: the person booked them, teaches them, or their learner (or the person as a linked child) goes
 		List<UUID> learners = this.jdbc.sql("select id from tutoring_learners where owner_user_id = :id or student_id = :id").param("id", id).query(UUID.class).list();
 		// quietly: a hook sends no notification; the event (ids only) lets this module's listener tell the remaining person after the commit
+		// M47 first, so its ids are known: group enrolments of the person, of their learners and of the tutor's weekly times
+		java.util.Set<UUID> groupIds = new java.util.LinkedHashSet<>();
+		groupIds.addAll(this.groups.forBookingAdult(id, CancelReason.ACCOUNT_ERASED, false));
+		groupIds.addAll(this.groups.forTutor(id, CancelReason.ACCOUNT_ERASED, false));
+		groupIds.addAll(this.groups.forLearners(learners, CancelReason.ACCOUNT_ERASED, false));
+		if (!groupIds.isEmpty()) {
+			this.events.publishEvent(new GroupCancellations.GroupEnrolmentsErased(List.copyOf(groupIds), id));
+		}
 		java.util.Set<UUID> cancelledIds = new java.util.LinkedHashSet<>();
 		cancelledIds.addAll(this.cancellations.forBookingAdult(id, CancelReason.ACCOUNT_ERASED, false));
 		cancelledIds.addAll(this.cancellations.forTutor(id, CancelReason.ACCOUNT_ERASED, false));
@@ -201,6 +287,21 @@ class TutoringDataSubject implements PersonalDataHook {
 		int booked = this.jdbc.sql("update tutoring_bookings set booked_by = null where booked_by = :id").param("id", id).update();
 		this.jdbc.sql("update tutoring_bookings set cancelled_by = null where cancelled_by = :id").param("id", id).update();
 		this.jdbc.sql("update tutoring_refunds set requested_by = null where requested_by = :id").param("id", id).update();
+		// M47: the person's links on enrolments and weekly times; a tutor's own words and images of their group classes, and their drafts
+		int enrolled = this.jdbc.sql("update tutoring_group_enrolments set booked_by = null where booked_by = :id").param("id", id).update();
+		this.jdbc.sql("update tutoring_group_enrolments set cancelled_by = null where cancelled_by = :id").param("id", id).update();
+		this.jdbc.sql("update tutoring_group_sections set cancelled_by = null where cancelled_by = :id").param("id", id).update();
+		this.jdbc.sql("""
+				delete from tutoring_group_sections s where s.tutor_id = :id and s.status = 'DRAFT'
+				   and not exists (select 1 from tutoring_group_sessions x where x.section_id = s.id)""").param("id", id).update();
+		Timestamp now = Timestamp.from(this.clock.instant());
+		int classes = this.jdbc.sql("""
+				update tutoring_group_classes set title = null, description = null, image_media_id = null, approved_image_media_id = null, erased_at = coalesce(erased_at, :now),
+				       status = 'ARCHIVED', archived_at = coalesce(archived_at, :now), updated_at = :now, version = version + 1
+				 where tutor_id = :id and erased_at is null""")
+			.param("id", id)
+			.param("now", now)
+			.update();
 		// the home requests of the person (with their sealed addresses and calendar blocks) first (M48)
 		int removed = this.homeRequests.erase(id);
 		removed += this.jdbc.sql("delete from tutoring_learners where owner_user_id = :id or student_id = :id").param("id", id).update();
@@ -208,12 +309,13 @@ class TutoringDataSubject implements PersonalDataHook {
 		boolean records = this.jdbc.sql("""
 				select exists (select 1 from tutor_wallet_entries where tutor_id = :id)
 				    or exists (select 1 from tutoring_bookings where tutor_id = :id and payment_id is not null)
+				    or exists (select 1 from tutoring_group_enrolments where tutor_id = :id and payment_id is not null)
 				    or exists (select 1 from tutoring_refunds where approved_by = :id or recorded_by = :id)""")
 			.param("id", id)
 			.query(Boolean.class)
 			.single();
 		Set<RetainedReason> kept = records ? EnumSet.of(RetainedReason.LEGAL_RECORD) : Set.of();
-		return ErasureResult.of(cancelled + notes + booked + removed > 0, kept);
+		return ErasureResult.of(cancelled + groupIds.size() + notes + booked + enrolled + classes + removed > 0, kept);
 	}
 
 	private static void put(Map<String, Object> row, String key, Object value) {

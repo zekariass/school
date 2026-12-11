@@ -129,7 +129,8 @@ The first slice of the tutor marketplace (`docs/Tutor_Marketplace.md`, `docs/as-
    `tutoring.cancel_free_hours`, `tutoring.durations`) needs `platform.tutoring.finance`; the switches (`tutoring.enabled`, `tutoring.home_enabled`,
    `tutoring.group_classes_enabled`) need `platform.tutoring.manage`. A country administrator cannot open the marketplace. A HOME service counts towards the profile summary
    only while `tutoring.home_enabled` is on in the tutor's country (`TutorHomeSwitchListener` recomputes when it changes).
-6. **Discovery by service.** New search filters describe **one ACTIVE service**: `teachingType` (GROUP matches nothing until M47), `deliveryMode`, `mediaFormat`,
+6. **Discovery by service.** New search filters describe **one ACTIVE service**: `teachingType` (GROUP: since M47 the tutors with a group class open for
+   enrolment, asked of `tutors.GroupClassDirectory`; the other service filters do not apply to it), `deliveryMode`, `mediaFormat`,
    `duration`, `minPrice`/`maxPrice` (a lesson's price: **at the chosen duration, else normalised to 60 minutes**, so lessons of different lengths compare; in minor
    units of `currencyCode`, default the country's), `timeFrom`/`timeTo` (a window of the tutor's weekly pattern in the tutor's own time, on `day` when given) and, with
    `deliveryMode=HOME`, `areaId` through the places of the home services. The older `mode`, `minRate`/`maxRate` and `rateUnit` keep reading the profile summary.
@@ -148,10 +149,26 @@ The first slice of the tutor marketplace (`docs/Tutor_Marketplace.md`, `docs/as-
 9. **Saved tutors** (`SavedTutorService`, `/tutoring/saved-tutors`): saving is the directory's audience (a verified adult); a tutor can be saved only while visible;
    reading and removing one's own rows needs no verification (a student has none: 404); the list shows only the tutors visible now (the row of one who is not is kept); at most 200 per person; rate limit `tutor-saved`. The table and service live here because the list returns
    directory cards.
-
 10. **The home port (M48).** `tutors.HomeServiceOffers` is how the home requests of the `tutoring` module read a tutor's HOME service, live: the service when it is the tutor's own, ACTIVE and
     `tutoring.home_enabled` is on in the tutor's country (notice, horizon, buffer, age groups, the tutor's zone), whether an administrative area is one of its places or inside one, and the tutor's
     country. It names no address, coordinate or family. The lessons agreed in an ACCEPTED home request come back to the slot computation through the `BusyTimes` port (rule 8 above).
+
+## Group classes in the listing and the directory (M47)
+
+Group classes live in the `tutoring` module (its README, "Group classes"); this module answers through ports and owns their review and discovery:
+
+1. **`GroupClassOffering`** (port, `DefaultGroupClassOffering`): the tutor's country, currency and zone, `tutoring.durations`, whether a subject is the
+   tutor's own, the **price floor of a group session** (`TutorServices.checkGroupFloor`: the service rule with the class's `min_learners` as the paying
+   learners, the same 422s) and `reviewedContentChanged` (the class's title, description or image changed: `ListingRevision.textChanged` under the profile's
+   row lock, so a LISTED listing goes back to review).
+2. **`ReviewedListingContent`** (SPI, implemented by `tutoring`): the listing queue's `otherContent` shows every bean's pending items (a group class's title,
+   description and image); `decideListing` tells every bean in the reviewer's transaction (approve publishes, reject returns to draft). The decision still
+   names the content revision, so nothing is approved unseen. **Reviewers' guidance (like the listing photo): a class image shows nobody but the
+   tutor, never an identifiable child (no pupils, no classroom photo with children); reject the listing otherwise.** Only the image an approval saw is
+   shown to families (`approved_image_media_id`), also to families already enrolled while a new one waits.
+3. **`GroupClassDirectory`** (SPI, implemented by `tutoring`): the `teachingType=GROUP` filter (a SQL subquery over `p` from `offeringPredicate`, the booking
+   module's one definition, with `groupCountry`/`groupNow` bound: tutors offering a class open for enrolment in the visitor's country), the card's `groupClassCount` and the profile's `groupClasses` (published title, price of a session, length, next first session). Ids,
+   reviewed words, numbers and instants only; the order is unchanged (no money in it).
 
 ## Listing mode and the half-yearly period (M44)
 

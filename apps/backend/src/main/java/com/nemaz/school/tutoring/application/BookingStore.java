@@ -87,13 +87,28 @@ class BookingStore {
 				if (message.contains(TUTOR_OVERLAP)) {
 					return TUTOR_OVERLAP;
 				}
-				if (message.contains(LEARNER_OVERLAP)) {
+				// M47: a learner's group sessions are in the learner blocks, which the bookings' trigger also writes
+				if (message.contains(LEARNER_OVERLAP) || message.contains(GroupStore.LEARNER_BLOCK_OVERLAP)) {
 					return LEARNER_OVERLAP;
 				}
 				return "unknown";
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Whether a statement was chosen as the victim of a deadlock (SQLSTATE 40P01). Two transactions that insert conflicting rows under an
+	 * exclusion constraint at the same instant can each wait for the other; the database then aborts one, which lost the race exactly as if
+	 * the constraint had refused it.
+	 */
+	static boolean deadlock(Throwable failure) {
+		for (Throwable t = failure; t != null; t = t.getCause()) {
+			if (t instanceof SQLException sql && "40P01".equals(sql.getSQLState())) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	static Timestamp ts(Instant instant) {
@@ -228,7 +243,7 @@ class BookingStore {
 		return this.jdbc.sql("""
 				insert into tutoring_refunds (booking_id, payment_id, amount_minor, currency_code, reason_code, requested_by, requested_at)
 				values (:b, :p, :a, :c, :r, :by, :now)
-				on conflict (payment_id) do nothing""")
+				on conflict (payment_id) where group_session_id is null do nothing""")
 			.param("b", bookingId)
 			.param("p", paymentId)
 			.param("a", amount)

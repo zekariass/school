@@ -1,0 +1,131 @@
+package com.nemaz.school.tutoring.application;
+
+import java.util.Objects;
+import java.util.UUID;
+
+import com.nemaz.school.notifications.NotificationRequest;
+import com.nemaz.school.notifications.NotificationService;
+import com.nemaz.school.tutoring.application.GroupStore.Enrolment;
+import com.nemaz.school.tutoring.application.GroupStore.Section;
+
+import org.springframework.stereotype.Component;
+
+/**
+ * The notifications of group classes (docs section 9; types in {@code R__50_notification_types.sql}, texts in both bundles). The texts are
+ * <b>generic</b>: never a child's name, a class title, a price, a tutor's name, a time or anything typed; the path carries an id only.
+ * Each is sent once per recipient and source ({@link NotificationService#alreadyNotified}), so listeners and jobs that run again send
+ * nothing new. A family's notices go to the booking adult, never to the child.
+ */
+@Component
+class GroupNotices {
+
+	static final String SOURCE_ENROLMENT = "tutoring_group_enrolment";
+
+	static final String SOURCE_SECTION = "tutoring_group_section";
+
+	static final String SOURCE_SESSION = "tutoring_group_session";
+
+	static final String ENROLMENT_CONFIRMED = "TUTORING_GROUP_ENROLMENT_CONFIRMED";
+
+	static final String NEW_ENROLMENT = "TUTORING_GROUP_NEW_ENROLMENT";
+
+	static final String MIN_REACHED = "TUTORING_GROUP_MIN_REACHED";
+
+	static final String FULL = "TUTORING_GROUP_FULL";
+
+	static final String BELOW_MINIMUM = "TUTORING_GROUP_BELOW_MINIMUM";
+
+	static final String SECTION_CANCELLED = "TUTORING_GROUP_SECTION_CANCELLED";
+
+	static final String ENROLMENT_CANCELLED = "TUTORING_GROUP_ENROLMENT_CANCELLED";
+
+	static final String SESSION_REMINDER = "TUTORING_GROUP_SESSION_REMINDER";
+
+	static final String SESSION_REFUNDED = "TUTORING_GROUP_SESSION_REFUNDED";
+
+	private final NotificationService notifications;
+
+	GroupNotices(NotificationService notifications) {
+		this.notifications = notifications;
+	}
+
+	static String familyPath(UUID enrolmentId) {
+		return "/tutoring/group-enrolments/" + enrolmentId;
+	}
+
+	static String tutorPath(UUID sectionId) {
+		return "/tutoring/teaching/group-sections/" + sectionId;
+	}
+
+	/** Sends once per recipient, type and source; true when it was new. */
+	private boolean send(String type, UUID recipient, String path, String sourceType, UUID sourceId) {
+		if (recipient == null || this.notifications.alreadyNotified(recipient, type, sourceType, sourceId)) {
+			return false;
+		}
+		this.notifications.notify(NotificationRequest.to(type, recipient).path(path).source(sourceType, sourceId).build());
+		return true;
+	}
+
+	void confirmed(Enrolment e) {
+		send(ENROLMENT_CONFIRMED, e.bookedBy(), familyPath(e.id()), SOURCE_ENROLMENT, e.id());
+		send(NEW_ENROLMENT, e.tutorId(), tutorPath(e.sectionId()), SOURCE_ENROLMENT, e.id());
+	}
+
+	void paymentFailed(Enrolment e, UUID paymentId) {
+		send(LessonNotices.PAYMENT_FAILED, e.bookedBy(), familyPath(e.id()), "payment", paymentId);
+	}
+
+	void minReached(Section s) {
+		send(MIN_REACHED, s.tutorId(), tutorPath(s.id()), SOURCE_SECTION, s.id());
+	}
+
+	void full(Section s) {
+		send(FULL, s.tutorId(), tutorPath(s.id()), SOURCE_SECTION, s.id());
+	}
+
+	void belowMinimum(Section s) {
+		send(BELOW_MINIMUM, s.tutorId(), tutorPath(s.id()), SOURCE_SECTION, s.id());
+	}
+
+	/** The section was cancelled: to the tutor unless they did it. */
+	void sectionCancelledToTutor(Section s, UUID actor) {
+		if (!Objects.equals(actor, s.tutorId())) {
+			send(SECTION_CANCELLED, s.tutorId(), tutorPath(s.id()), SOURCE_SECTION, s.id());
+		}
+	}
+
+	/** The family of an enrolment of a cancelled section. */
+	void sectionCancelledToFamily(Enrolment e) {
+		send(SECTION_CANCELLED, e.bookedBy(), familyPath(e.id()), SOURCE_ENROLMENT, e.id());
+	}
+
+	/** One enrolment was cancelled: to the side that did not cancel it (both when the platform did). */
+	void enrolmentCancelled(Enrolment e, UUID actor) {
+		if (!Objects.equals(actor, e.bookedBy())) {
+			send(ENROLMENT_CANCELLED, e.bookedBy(), familyPath(e.id()), SOURCE_ENROLMENT, e.id());
+		}
+		if (!Objects.equals(actor, e.tutorId())) {
+			send(ENROLMENT_CANCELLED, e.tutorId(), tutorPath(e.sectionId()), SOURCE_ENROLMENT, e.id());
+		}
+	}
+
+	/** A session the tutor missed was refunded: to the family (one notice per enrolment and session). */
+	void sessionRefunded(Enrolment e, UUID sessionId) {
+		send(SESSION_REFUNDED, e.bookedBy(), familyPath(e.id()), SOURCE_SESSION, LessonNotices.sourceOf(sessionId, "refunded-" + e.id()));
+	}
+
+	void refundRecorded(UUID payerId, UUID enrolmentId, UUID refundId) {
+		send(LessonNotices.REFUND_RECORDED, payerId, familyPath(enrolmentId), "tutoring_refund", refundId);
+	}
+
+	/** A reminder of a session to one person (the tutor or a family); true when it was new. */
+	boolean reminder(UUID person, String path, UUID sessionId, String kind) {
+		return send(SESSION_REMINDER, person, path, SOURCE_SESSION, LessonNotices.sourceOf(sessionId, "reminder-" + kind));
+	}
+
+	/** The earnings of a session were released: once per session. */
+	void released(UUID tutorId, UUID sessionId) {
+		send(LessonNotices.RELEASED, tutorId, "/tutoring/wallet", SOURCE_SESSION, LessonNotices.sourceOf(sessionId, "released"));
+	}
+
+}

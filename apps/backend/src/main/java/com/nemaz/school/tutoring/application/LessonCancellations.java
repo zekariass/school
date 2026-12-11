@@ -41,7 +41,11 @@ public class LessonCancellations {
 
 	private final Clock clock;
 
-	LessonCancellations(BookingStore store, LessonLifecycle lifecycle, LessonNotices notices, Clock clock) {
+	/** M47: the group classes of the same people go with the lessons (enrolments and weekly times; ids are the group module's own). */
+	private final GroupCancellations groups;
+
+	LessonCancellations(BookingStore store, LessonLifecycle lifecycle, LessonNotices notices, Clock clock, GroupCancellations groups) {
+		this.groups = groups;
 		this.store = store;
 		this.lifecycle = lifecycle;
 		this.notices = notices;
@@ -75,23 +79,26 @@ public class LessonCancellations {
 		}
 	}
 
-	/** Every lesson of the tutor that has not happened; the paid ones cancelled. */
+	/** Every lesson of the tutor that has not happened; the paid ones cancelled (and, M47, the tutor's group classes). Answers the bookings. */
 	List<UUID> forTutor(UUID tutorId, CancelReason reason, boolean notify) {
+		this.groups.forTutor(tutorId, reason, notify);
 		return cancelAll(this.store.list("where b.tutor_id = :t and b.status in ('HELD', 'CONFIRMED', 'IN_PROGRESS') order by b.starts_at, b.id",
 				Map.of("t", tutorId)), reason, notify);
 	}
 
-	/** Every lesson of these learners that has not happened; the paid ones cancelled. */
+	/** Every lesson of these learners that has not happened; the paid ones cancelled (and, M47, their group enrolments). */
 	List<UUID> forLearners(Collection<UUID> learnerIds, CancelReason reason, boolean notify) {
 		if (learnerIds.isEmpty()) {
 			return List.of();
 		}
+		this.groups.forLearners(learnerIds, reason, notify);
 		return cancelAll(this.store.list("where b.learner_id = any(:l) and b.status in ('HELD', 'CONFIRMED', 'IN_PROGRESS') order by b.starts_at, b.id",
 				Map.of("l", learnerIds.toArray(UUID[]::new))), reason, notify);
 	}
 
-	/** Every lesson the adult booked that has not happened; the paid ones cancelled. */
+	/** Every lesson the adult booked that has not happened; the paid ones cancelled (and, M47, their group enrolments). */
 	List<UUID> forBookingAdult(UUID userId, CancelReason reason, boolean notify) {
+		this.groups.forBookingAdult(userId, reason, notify);
 		return cancelAll(this.store.list("where b.booked_by = :u and b.status in ('HELD', 'CONFIRMED', 'IN_PROGRESS') order by b.starts_at, b.id",
 				Map.of("u", userId)), reason, notify);
 	}

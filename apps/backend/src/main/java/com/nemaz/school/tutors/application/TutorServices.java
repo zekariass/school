@@ -690,10 +690,35 @@ public class TutorServices {
 		}
 	}
 
+	/**
+	 * A group session's price per learner against the floor, with the class's least number of learners as the paying learners (M47, docs
+	 * 6.2): the same refusals as a service's price; nothing while the platform takes no commission.
+	 */
+	void checkGroupFloor(String country, ServiceMedia media, int minutes, int payingLearners, long priceMinor) {
+		if (media == null || !PriceFloor.applies(this.settings.commissionEnabled(country), this.settings.commissionBps(country))) {
+			return;
+		}
+		String currency = currencyOf(country);
+		if (this.settings.exchangeRate(currency).isEmpty()) {
+			throw ApiException.unprocessable("tutoring.fx_rate_missing");
+		}
+		long floor = floorMinor(country, currency, media, minutes, Math.max(1, payingLearners));
+		if (priceMinor < floor) {
+			throw ApiException.unprocessable("tutoring.price_below_floor", display(floor, currency))
+				.with("floorMinor", floor)
+				.with("durationMinutes", minutes)
+				.with("currencyCode", currency);
+		}
+	}
+
 	/** The floor of one length; a configuration whose floor does not fit a number (an absurd rate) is 422 {@code tutoring.price_floor_unreachable}. */
 	private long floorMinor(String country, String currency, ServiceMedia media, int minutes) {
+		return floorMinor(country, currency, media, minutes, 1);
+	}
+
+	private long floorMinor(String country, String currency, ServiceMedia media, int minutes, int payingLearners) {
 		try {
-			return PriceFloor.minimumMinor(new PriceFloor.Inputs(this.settings.ratePerMinuteMicro(media), minutes, 1, this.settings.safetyFactorPct(),
+			return PriceFloor.minimumMinor(new PriceFloor.Inputs(this.settings.ratePerMinuteMicro(media), minutes, payingLearners, this.settings.safetyFactorPct(),
 					this.settings.commissionBps(country), this.settings.exchangeRate(currency).orElseThrow(), minorUnits(currency)));
 		}
 		catch (ArithmeticException ex) {

@@ -3165,6 +3165,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/tutoring/group-enrolments/{enrolmentId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel one paid enrolment with a reason code: refunded for every session that has not started. 409 tutoring.invalid_state, tutoring.own_lesson */
+        post: operations["cancelPlatformTutoringGroupEnrolment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/group-sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Weekly times of group classes by status, tutor and class: ids, rhythm, money per session, places and states only (no names); newest first, keyset paging */
+        get: operations["listPlatformTutoringGroupSections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/group-sections/{sectionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One weekly time with its sessions, enrolments (ids, money, states, refunds) and the number of weekly times the tutor cancelled (audited, rate limited) */
+        get: operations["getPlatformTutoringGroupSection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/group-sections/{sectionId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a published weekly time with a reason code: every family is refunded the sessions that have not started. 409 tutoring.invalid_state, tutoring.own_lesson */
+        post: operations["cancelPlatformTutoringGroupSection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/tutoring/refunds": {
         parameters: {
             query?: never;
@@ -13301,6 +13369,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tutoring/group-classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Group classes of the caller's country that take enrolments now (verified adults; 403 tutoring.disabled, tutoring.group_classes_disabled, tutoring.not_available): words on the title and subject, subject and level of the curriculum, age group, price per session (minor units), delivery (ONLINE), media format, tutor, ISO day and a start-time window in the class's zone, places available. At most 20 a page, no total, ordered without money (relevance, then a daily rotation). 429 tutoring.rate_limited */
+        get: operations["searchTutoringGroupClasses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/group-classes/{classId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One group class that takes enrolments now, with its weekly times (places left, price per session and in total). 404 tutoring.group_class_not_found for any other */
+        get: operations["getTutoringGroupClass"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/group-enrolments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's enrolments: scope UPCOMING (held or paid) or PAST; newest first, keyset paging */
+        get: operations["listTutoringGroupEnrolments"];
+        put?: never;
+        /** Hold a place in a weekly time for one of the caller's learners while they pay the whole time (tutoring.hold_minutes). 409 tutoring.family_notice_required, tutoring.section_full, tutoring.enrolment_closed, tutoring.learner_busy, tutoring.already_enrolled, tutoring.too_many_holds, tutoring.payments_disabled; 422 tutoring.learner_not_eligible; 404 tutoring.group_section_not_found, tutoring.learner_not_found. Then pay with POST /payments {payableType: GROUP_ENROLMENT, payableId}. Idempotent by Idempotency-Key */
+        post: operations["createTutoringGroupEnrolment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/group-enrolments/{enrolmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of the caller's enrolments with its sessions. 404 tutoring.group_enrolment_not_found for anybody else's */
+        get: operations["getTutoringGroupEnrolment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/group-enrolments/{enrolmentId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The booking adult cancels a paid enrolment with a family's reason code: the sessions starting at least tutoring.cancel_free_hours later are refunded, the earlier ones stay paid. 409 tutoring.cancel_window_passed when nothing would come back */
+        post: operations["cancelTutoringGroupEnrolment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/group-sessions/{sessionId}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A seat in a group session's classroom: the tutor as host, the booking adult of an enrolment that paid for the session as the learner seat (named with the learners' first names) or, with observe=true, as an observer. From classroom.join_opens_minutes before the start to the end; 409 tutoring.not_joinable, tutoring.learner_unavailable; 404 tutoring.group_session_not_found. The token is a credential: Cache-Control no-store, never stored. Not idempotent */
+        post: operations["joinTutoringGroupSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tutoring/home-requests": {
         parameters: {
             query?: never;
@@ -13554,6 +13725,145 @@ export interface paths {
         post?: never;
         /** Remove a saved tutor (idempotent; works for a tutor who is no longer in the directory and for a person who lost verification) */
         delete: operations["unsaveTutor"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/teaching/group-classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's group classes with their weekly times (newest first). 404 tutor.profile_not_found without a tutor profile */
+        get: operations["listMyTutoringGroupClasses"];
+        put?: never;
+        /** A new group class (DRAFT). 400 tutoring.group_class_invalid (title, description, subject), tutoring.duration_invalid, tutoring.group_seats_invalid; 422 tutoring.price_below_floor (with floorMinor), tutoring.fx_rate_missing; 403 tutoring.group_classes_disabled; 409 media.scan_pending for an image not ready. Idempotent by Idempotency-Key */
+        post: operations["createTutoringGroupClass"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/teaching/group-classes/{classId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of the caller's group classes. 404 tutoring.group_class_not_found for anybody else's */
+        get: operations["getMyTutoringGroupClass"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a group class. A new title, description or image sends a submitted or published class (and a listed listing) back to the review; numbers apply to weekly times published afterwards. 409 tutoring.invalid_state for an archived class */
+        patch: operations["updateTutoringGroupClass"];
+        trace?: never;
+    };
+    "/api/v1/tutoring/teaching/group-classes/{classId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive a class (no new weekly times, out of the search). 409 tutoring.group_class_has_sections while a weekly time is published and not over */
+        post: operations["archiveTutoringGroupClass"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/teaching/group-classes/{classId}/sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A new weekly time of a class (DRAFT). 400 tutoring.group_section_invalid (the day must match the first date, the first session ahead, at most tutoring.group_max_sessions sessions), tutoring.group_deadline_invalid. Idempotent by Idempotency-Key */
+        post: operations["createTutoringGroupSection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/teaching/group-classes/{classId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit a DRAFT class for the listing review (its title, description and image are approved with the listing; a listed listing goes back to review). 409 tutoring.invalid_state */
+        post: operations["submitTutoringGroupClass"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/teaching/group-sections/{sectionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of the caller's weekly times: sessions (with attendance and join), places and the roster (learners by first name, age band and grade with the enrolment's status only). 404 tutoring.group_section_not_found for anybody else's */
+        get: operations["getMyTutoringGroupSection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a DRAFT weekly time, or move a published one's enrolment deadline later, once, before it passed and never after the first session (409 tutoring.group_deadline_not_movable) */
+        patch: operations["updateTutoringGroupSection"];
+        trace?: never;
+    };
+    "/api/v1/tutoring/teaching/group-sections/{sectionId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The tutor cancels a published weekly time with a tutor's reason code: every family is refunded the sessions that have not started (returned by platform finance), counted on the tutor. 409 tutoring.invalid_state when nothing is left to start */
+        post: operations["cancelTutoringGroupSection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/teaching/group-sections/{sectionId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish a DRAFT weekly time: the class's price, length and seats are copied, the sessions written and the tutor's time taken for each. 409 tutoring.group_class_not_published, tutoring.slot_taken (a session overlaps the tutor's lessons or another weekly time) */
+        post: operations["publishTutoringGroupSection"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -17539,6 +17849,11 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageTutoringGroupEnrolment: {
+            items: components["schemas"]["TutoringGroupEnrolment"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageTutoringHomeRequest: {
             items: components["schemas"]["TutoringHomeRequest"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -17556,6 +17871,11 @@ export interface components {
         };
         CursorPageTutoringPlatformBooking: {
             items: components["schemas"]["TutoringPlatformBooking"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageTutoringPlatformGroupSection: {
+            items: components["schemas"]["TutoringPlatformGroupSection"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -21364,7 +21684,7 @@ export interface components {
             /** Format: int32 */
             pageCount?: number;
             /** @enum {string} */
-            purpose: "AVATAR" | "POST" | "STORY" | "MESSAGE" | "PORTFOLIO" | "SUBMISSION" | "ASSIGNMENT" | "LIBRARY" | "COURSE" | "RECORDING" | "TRANSCRIPT" | "VERIFICATION_DOC" | "IMPORT_FILE" | "REPORT" | "BRANDING" | "SAFEGUARDING" | "ID_PHOTO";
+            purpose: "AVATAR" | "POST" | "STORY" | "MESSAGE" | "PORTFOLIO" | "SUBMISSION" | "ASSIGNMENT" | "LIBRARY" | "COURSE" | "RECORDING" | "TRANSCRIPT" | "VERIFICATION_DOC" | "IMPORT_FILE" | "REPORT" | "BRANDING" | "SAFEGUARDING" | "ID_PHOTO" | "GROUP_CLASS";
             /** Format: int64 */
             sizeBytes?: number;
             /** @enum {string} */
@@ -22809,7 +23129,7 @@ export interface components {
                 [key: string]: number;
             };
             /** @enum {string} */
-            purpose: "AVATAR" | "POST" | "STORY" | "MESSAGE" | "PORTFOLIO" | "SUBMISSION" | "ASSIGNMENT" | "LIBRARY" | "COURSE" | "RECORDING" | "TRANSCRIPT" | "VERIFICATION_DOC" | "IMPORT_FILE" | "REPORT" | "BRANDING" | "SAFEGUARDING" | "ID_PHOTO";
+            purpose: "AVATAR" | "POST" | "STORY" | "MESSAGE" | "PORTFOLIO" | "SUBMISSION" | "ASSIGNMENT" | "LIBRARY" | "COURSE" | "RECORDING" | "TRANSCRIPT" | "VERIFICATION_DOC" | "IMPORT_FILE" | "REPORT" | "BRANDING" | "SAFEGUARDING" | "ID_PHOTO" | "GROUP_CLASS";
         };
         PushDeviceResponse: {
             appVersion?: string;
@@ -26335,7 +26655,7 @@ export interface components {
             ordering?: components["schemas"]["TutorSearchOrdering"];
             reason?: string;
         };
-        /** @description One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing change; services, startingPrice (the lowest price of an active service, with its length) and mediaFormats come from the active services. subjectLevels are the subjects with the curriculum subject and the level range the tutor linked (as on the profile); availableDays are the ISO days (1 = Monday) that have an active weekly window; saved says whether the caller saved the tutor */
+        /** @description One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing change; services, startingPrice (the lowest price of an active service, with its length) and mediaFormats come from the active services. subjectLevels are the subjects with the curriculum subject and the level range the tutor linked (as on the profile); availableDays are the ISO days (1 = Monday) that have an active weekly window; saved says whether the caller saved the tutor; groupClassCount is the number of the tutor's group classes that take enrolments now (M47) */
         TutorDirectoryCard: {
             acceptingLearners?: boolean;
             /** Format: date */
@@ -26343,6 +26663,8 @@ export interface components {
             areas?: components["schemas"]["TutorAreaRef"][];
             availableDays?: number[];
             displayName?: string;
+            /** Format: int32 */
+            groupClassCount?: number;
             headline?: string;
             languages?: string[];
             mediaFormats?: ("VIDEO" | "AUDIO")[];
@@ -26382,6 +26704,19 @@ export interface components {
              */
             teachingType?: "INDIVIDUAL" | "GROUP";
         };
+        /** @description A group class of the tutor that takes enrolments now (M47): the published title, the price of one session, its length and the next first session of a weekly time with places; open it with GET /tutoring/group-classes/{classId} */
+        TutorDirectoryGroupClass: {
+            /** Format: uuid */
+            classId?: string;
+            currencyCode?: string;
+            /** Format: date-time */
+            nextStartsAt?: string;
+            /** Format: int64 */
+            pricePerSessionMinor?: number;
+            /** Format: int32 */
+            sessionMinutes?: number;
+            title?: string;
+        };
         /** @description The tutor's own listing as families would see it, and whether (and, if not, why not) it is in the directory. listingMode says whether the directory asks for a listing subscription in the tutor's country (FREE: it does not) */
         TutorDirectoryPreview: {
             hiddenReasons?: ("DIRECTORY_OFF" | "NOT_VERIFIED" | "SUSPENDED" | "LISTING_NOT_APPROVED" | "ACCOUNT_INACTIVE" | "NO_SUBSCRIPTION" | "SUBSCRIPTION_ENDED")[];
@@ -26398,6 +26733,7 @@ export interface components {
             availability?: components["schemas"]["TutorAvailabilityView"][];
             bio?: string;
             displayName?: string;
+            groupClasses?: components["schemas"]["TutorDirectoryGroupClass"][];
             headline?: string;
             languages?: components["schemas"]["TutorLanguageView"][];
             locations?: components["schemas"]["TutorLocationView"][];
@@ -26701,7 +27037,17 @@ export interface components {
             /** Format: int64 */
             standardAmountMinor?: number;
         };
-        /** @description A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name. serviceTexts are the descriptions and travel descriptions of all the tutor's services, paused ones included (M44), read by families like the bio */
+        /** @description Reviewed content of the listing beyond the profile: its kind (GROUP_CLASS), id, title, longer words and picture (a media id the reviewer may read) */
+        TutorListingReviewContent: {
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            /** Format: uuid */
+            mediaId?: string;
+            text?: string;
+            title?: string;
+        };
+        /** @description A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name. serviceTexts are the descriptions and travel descriptions of all the tutor's services, paused ones included (M44), read by families like the bio. otherContent is what other parts of the listing wait for (M47: the title, description and image of each group class submitted for review) */
         TutorListingReviewItem: {
             bio?: string;
             /** Format: int32 */
@@ -26710,6 +27056,7 @@ export interface components {
             displayName?: string;
             headline?: string;
             neighbourhoods?: string[];
+            otherContent?: components["schemas"]["TutorListingReviewContent"][];
             /** Format: uuid */
             photoMediaId?: string;
             serviceTexts?: string[];
@@ -27195,7 +27542,8 @@ export interface components {
         };
         /**
          * @description One ledger row: EARNING_PENDING (net of commission), COMMISSION (the platform's share, for the record), EARNING_RELEASED, REVERSAL \
-         *     (a refund after completion; fromReleased says whether it came out of the available balance), COMMISSION_REVERSAL. Amounts are positive
+         *     (a refund after completion; fromReleased says whether it came out of the available balance), COMMISSION_REVERSAL. Amounts are positive. \
+         *     bookingId names an individual lesson; groupEnrolmentId and groupSessionId one enrolment's share of a group session (M47)
          */
         TutorWalletEntry: {
             /** Format: int64 */
@@ -27207,6 +27555,10 @@ export interface components {
             currencyCode?: string;
             entryType?: string;
             fromReleased?: boolean;
+            /** Format: uuid */
+            groupEnrolmentId?: string;
+            /** Format: uuid */
+            groupSessionId?: string;
             /** Format: uuid */
             id?: string;
         };
@@ -27333,10 +27685,12 @@ export interface components {
             /**
              * @description Why a lesson was cancelled (a closed list; no text). A family may give SCHEDULE_CHANGE, NO_LONGER_NEEDED, LEARNER_UNWELL, \
              *     TECHNICAL_PROBLEM, OTHER; a tutor TUTOR_UNAVAILABLE, TECHNICAL_PROBLEM, OTHER; platform operations SAFETY, TUTOR_SUSPENDED, \
-             *     PLATFORM_ERROR, TECHNICAL_PROBLEM, OTHER. LEARNER_LINK_ENDED and ACCOUNT_ERASED are the platform's own (never given by a person)
+             *     PLATFORM_ERROR, TECHNICAL_PROBLEM, OTHER. LEARNER_LINK_ENDED, ACCOUNT_ERASED and MIN_NOT_REACHED (a group class's weekly time below its \
+             *     minimum at the enrolment deadline) and TUTOR_CHECKS_CHANGED (the tutor no longer passes the checks a weekly time needs) are the \
+             *     platform's own (never given by a person)
              * @enum {string}
              */
-            reasonCode?: "SCHEDULE_CHANGE" | "NO_LONGER_NEEDED" | "LEARNER_UNWELL" | "TUTOR_UNAVAILABLE" | "TECHNICAL_PROBLEM" | "OTHER" | "SAFETY" | "TUTOR_SUSPENDED" | "PLATFORM_ERROR" | "LEARNER_LINK_ENDED" | "ACCOUNT_ERASED";
+            reasonCode?: "SCHEDULE_CHANGE" | "NO_LONGER_NEEDED" | "LEARNER_UNWELL" | "TUTOR_UNAVAILABLE" | "TECHNICAL_PROBLEM" | "OTHER" | "SAFETY" | "TUTOR_SUSPENDED" | "PLATFORM_ERROR" | "LEARNER_LINK_ENDED" | "ACCOUNT_ERASED" | "MIN_NOT_REACHED" | "TUTOR_CHECKS_CHANGED";
         };
         /** @description COMPLETED (the tutor is paid) or REFUNDED (the family gets the money back), with a reason code */
         TutoringDisputeDecisionRequest: {
@@ -27417,6 +27771,428 @@ export interface components {
             status?: number;
             title?: string;
             type?: string;
+        };
+        /** @description A group class as families read it (the approved words only): description, the rhythm (length, small group up to maxLearners), the age groups, the tutor and the weekly times that take enrolments */
+        TutoringGroupClass: {
+            ageGroups?: ("PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT")[];
+            currencyCode?: string;
+            description?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            imageMediaId?: string;
+            /** Format: int32 */
+            maxLearners?: number;
+            /**
+             * @description VIDEO or AUDIO (online)
+             * @enum {string}
+             */
+            mediaFormat?: "VIDEO" | "AUDIO";
+            /** Format: int32 */
+            minLearners?: number;
+            /** Format: int64 */
+            pricePerSessionMinor?: number;
+            /** Format: int32 */
+            sessionMinutes?: number;
+            subjectName?: string;
+            title?: string;
+            tutor?: components["schemas"]["TutoringGroupTutor"];
+            weeklyTimes?: components["schemas"]["TutoringGroupWeeklyTime"][];
+        };
+        /** @description One group class of the search: title, image, subject, age groups, the price of a session, its length, the most learners, the tutor and the weekly times that take enrolments (soonest first). relevance is 0 to 100 (0 without words); the order never depends on money */
+        TutoringGroupClassCard: {
+            ageGroups?: ("PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT")[];
+            currencyCode?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            imageMediaId?: string;
+            /** Format: int32 */
+            maxLearners?: number;
+            /**
+             * @description VIDEO or AUDIO (online)
+             * @enum {string}
+             */
+            mediaFormat?: "VIDEO" | "AUDIO";
+            /** Format: int64 */
+            pricePerSessionMinor?: number;
+            /** Format: int32 */
+            relevance?: number;
+            /** Format: int32 */
+            sessionMinutes?: number;
+            subjectName?: string;
+            title?: string;
+            tutor?: components["schemas"]["TutoringGroupTutor"];
+            weeklyTimes?: components["schemas"]["TutoringGroupWeeklyTime"][];
+        };
+        /** @description A new group class (DRAFT): title (3 to 80 characters) and description (at most 2,000) are reviewed with the listing; subjectId is one of the tutor's subjects; sessionMinutes one of tutoring.durations; minLearners at least 1, maxLearners at most tutoring.group_max_learners; the price of one session per learner in minor units of the tutor's currency (at least the price floor); ageGroups is required and either [ADULT] or children's groups only (400 tutoring.group_age_groups_invalid); imageMediaId an upload of purpose GROUP_CLASS (it must show nobody but the tutor: no identifiable child) */
+        TutoringGroupClassCreateRequest: {
+            ageGroups?: ("PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT")[];
+            description: string;
+            /** Format: uuid */
+            imageMediaId?: string;
+            /** Format: int32 */
+            maxLearners: number;
+            /**
+             * @description VIDEO or AUDIO (online)
+             * @enum {string}
+             */
+            mediaFormat: "VIDEO" | "AUDIO";
+            /** Format: int32 */
+            minLearners: number;
+            /** Format: int64 */
+            pricePerSessionMinor: number;
+            /** Format: int32 */
+            sessionMinutes: number;
+            /** Format: uuid */
+            subjectId: string;
+            title: string;
+        };
+        /** @description A group class as its tutor sees it, with its weekly times (summaries). The words are the tutor's own (approved or waiting for review) */
+        TutoringGroupClassMine: {
+            ageGroups?: ("PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT")[];
+            /** Format: date-time */
+            createdAt?: string;
+            currencyCode?: string;
+            deliveryMode?: string;
+            description?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            imageMediaId?: string;
+            /** Format: int32 */
+            maxLearners?: number;
+            /**
+             * @description VIDEO or AUDIO (online)
+             * @enum {string}
+             */
+            mediaFormat?: "VIDEO" | "AUDIO";
+            /** Format: int32 */
+            minLearners?: number;
+            /** Format: int64 */
+            pricePerSessionMinor?: number;
+            /** Format: date-time */
+            publishedAt?: string;
+            sections?: components["schemas"]["TutoringGroupSectionSummary"][];
+            /** Format: int32 */
+            sessionMinutes?: number;
+            /**
+             * @description DRAFT (the tutor's own), PENDING_REVIEW (submitted: the title, description and image wait for the listing review), PUBLISHED (families can find it), ARCHIVED (no new times)
+             * @enum {string}
+             */
+            status?: "DRAFT" | "PENDING_REVIEW" | "PUBLISHED" | "ARCHIVED";
+            /** Format: uuid */
+            subjectId?: string;
+            subjectName?: string;
+            /** Format: date-time */
+            submittedAt?: string;
+            title?: string;
+        };
+        /** @description A page of group classes (at most 20, no total); nextCursor continues it */
+        TutoringGroupClassPage: {
+            items?: components["schemas"]["TutoringGroupClassCard"][];
+            nextCursor?: string;
+        };
+        /** @description Changes to a group class (absent fields stay). A change of the title, description or image sends the class (and a listed listing) back to the review; removeImage=true removes the image. Numbers apply to weekly times published afterwards */
+        TutoringGroupClassUpdateRequest: {
+            ageGroups?: ("PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT")[];
+            description?: string;
+            /** Format: uuid */
+            imageMediaId?: string;
+            /** Format: int32 */
+            maxLearners?: number;
+            /**
+             * @description VIDEO or AUDIO (online)
+             * @enum {string}
+             */
+            mediaFormat?: "VIDEO" | "AUDIO";
+            /** Format: int32 */
+            minLearners?: number;
+            /** Format: int64 */
+            pricePerSessionMinor?: number;
+            removeImage?: boolean;
+            /** Format: int32 */
+            sessionMinutes?: number;
+            /** Format: uuid */
+            subjectId?: string;
+            title?: string;
+        };
+        /** @description An enrolment as the booking adult sees it: the learner (first name), the tutor, the class's title, the weekly time and its sessions, the money paid (amountMinor for sessionsPaid sessions), the refunds and what may be done now. payableType/payableId are what POST /payments takes while it is HELD */
+        TutoringGroupEnrolment: {
+            /** Format: int64 */
+            amountMinor?: number;
+            cancellation?: components["schemas"]["TutoringCancellationView"];
+            capabilities?: components["schemas"]["TutoringGroupEnrolmentCapabilities"];
+            /** Format: uuid */
+            classId?: string;
+            classTitle?: string;
+            currencyCode?: string;
+            /** Format: int32 */
+            dayOfWeek?: number;
+            /** Format: date-time */
+            holdExpiresAt?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            keptSessions?: number;
+            learner?: components["schemas"]["TutoringLearnerRef"];
+            mediaFormat?: string;
+            /** Format: uuid */
+            payableId?: string;
+            payableType?: string;
+            /** Format: uuid */
+            paymentId?: string;
+            refunds?: components["schemas"]["TutoringRefundView"][];
+            /** Format: uuid */
+            sectionId?: string;
+            /**
+             * @description DRAFT (the tutor's own, no sessions yet), OPEN (published: taking enrolments, below the minimum), MIN_REACHED, FULL, RUNNING (the first session started), COMPLETED, CANCELLED (every paid session that had not started was refunded)
+             * @enum {string}
+             */
+            sectionStatus?: "DRAFT" | "OPEN" | "MIN_REACHED" | "FULL" | "RUNNING" | "COMPLETED" | "CANCELLED";
+            sessions?: components["schemas"]["TutoringGroupSession"][];
+            /** Format: int32 */
+            sessionsPaid?: number;
+            /** Format: time-local */
+            startTime?: string;
+            /**
+             * @description HELD (a place held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), COMPLETED (every session settled), CANCELLED (ended early: the sessions not kept were refunded, see keptSessions and refunds), REFUNDED (a payment that arrived after the place was gone: owed back in full)
+             * @enum {string}
+             */
+            status?: "HELD" | "EXPIRED" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "REFUNDED";
+            timeZone?: string;
+            tutor?: components["schemas"]["TutoringTutorRef"];
+        };
+        /** @description What the family may do now: pay (a HELD enrolment, before holdExpiresAt), cancel (refundIfCancelledNowMinor is what would come back: the sessions starting at least tutoring.cancel_free_hours from now) */
+        TutoringGroupEnrolmentCapabilities: {
+            canCancel?: boolean;
+            canPay?: boolean;
+            /** Format: int64 */
+            refundIfCancelledNowMinor?: number;
+        };
+        /** @description Hold a place in a weekly time of a group class for one of the caller's learners while they pay (the whole time is paid at once) */
+        TutoringGroupEnrolmentCreateRequest: {
+            /** Format: uuid */
+            learnerId: string;
+            /** Format: uuid */
+            sectionId: string;
+        };
+        /** @description The answer of a new hold (ids, the money and the hold's end only: it is kept by the idempotency store). Pay it with POST /payments {payableType: GROUP_ENROLMENT, payableId: id} before holdExpiresAt */
+        TutoringGroupEnrolmentHeld: {
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: uuid */
+            classId?: string;
+            currencyCode?: string;
+            /** Format: date-time */
+            holdExpiresAt?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            learnerId?: string;
+            /** Format: uuid */
+            payableId?: string;
+            payableType?: string;
+            /** Format: int64 */
+            pricePerSessionMinor?: number;
+            /** Format: uuid */
+            sectionId?: string;
+            /** Format: int32 */
+            sessionsPaid?: number;
+            /**
+             * @description HELD (a place held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), COMPLETED (every session settled), CANCELLED (ended early: the sessions not kept were refunded, see keptSessions and refunds), REFUNDED (a payment that arrived after the place was gone: owed back in full)
+             * @enum {string}
+             */
+            status?: "HELD" | "EXPIRED" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "REFUNDED";
+        };
+        /** @description One learner of a weekly time as the tutor sees them: first name, age band and grade only, the enrolment's status (never a family's payment details) and the sessions (numbers) the learner's seat attended */
+        TutoringGroupRosterEntry: {
+            /**
+             * @description A learner's age as a tutor sees it: a band, never a date
+             * @enum {string}
+             */
+            ageBand?: "UNDER_6" | "AGE_6_TO_9" | "AGE_10_TO_12" | "AGE_13_TO_15" | "AGE_16_TO_17" | "MINOR" | "ADULT";
+            attendedSessions?: number[];
+            /** Format: uuid */
+            enrolmentId?: string;
+            firstName?: string;
+            grade?: components["schemas"]["TutoringLearnerLevelRef"];
+            gradeLabel?: string;
+            /** Format: int32 */
+            keptSessions?: number;
+            /**
+             * @description HELD (a place held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), COMPLETED (every session settled), CANCELLED (ended early: the sessions not kept were refunded, see keptSessions and refunds), REFUNDED (a payment that arrived after the place was gone: owed back in full)
+             * @enum {string}
+             */
+            status?: "HELD" | "EXPIRED" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "REFUNDED";
+        };
+        /** @description A weekly time of a class (DRAFT until published): the ISO day (1 = Monday) and start time in timeZone (default: the tutor's zone), the date of the first session (on that day), the number of sessions (1 to tutoring.group_max_sessions) and, optionally, the enrolment deadline (default: a day before the first session; never after it) */
+        TutoringGroupSectionCreateRequest: {
+            /** Format: int32 */
+            dayOfWeek: number;
+            /** Format: date-time */
+            enrolmentDeadline?: string;
+            /** Format: date */
+            firstSessionOn: string;
+            /** Format: int32 */
+            sessionCount: number;
+            /** Format: time-local */
+            startTime: string;
+            timeZone?: string;
+        };
+        /** @description A weekly time as its tutor sees it: the rhythm, the money per session and in total, places, the deadline (and whether it can still be moved), the sessions and the roster */
+        TutoringGroupSectionMine: {
+            canCancel?: boolean;
+            cancellation?: components["schemas"]["TutoringCancellationView"];
+            /** Format: uuid */
+            classId?: string;
+            /** Format: int32 */
+            confirmed?: number;
+            currencyCode?: string;
+            /** Format: int32 */
+            dayOfWeek?: number;
+            deadlineMovable?: boolean;
+            /** Format: date-time */
+            enrolmentDeadline?: string;
+            /** Format: date */
+            firstSessionOn?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            maxLearners?: number;
+            /** Format: int32 */
+            minLearners?: number;
+            /** Format: int64 */
+            pricePerSessionMinor?: number;
+            roster?: components["schemas"]["TutoringGroupRosterEntry"][];
+            /** Format: int32 */
+            seatsTaken?: number;
+            /** Format: int32 */
+            sessionCount?: number;
+            sessions?: components["schemas"]["TutoringGroupSessionMine"][];
+            /** Format: time-local */
+            startTime?: string;
+            /**
+             * @description DRAFT (the tutor's own, no sessions yet), OPEN (published: taking enrolments, below the minimum), MIN_REACHED, FULL, RUNNING (the first session started), COMPLETED, CANCELLED (every paid session that had not started was refunded)
+             * @enum {string}
+             */
+            status?: "DRAFT" | "OPEN" | "MIN_REACHED" | "FULL" | "RUNNING" | "COMPLETED" | "CANCELLED";
+            timeZone?: string;
+            /** Format: int64 */
+            totalMinor?: number;
+        };
+        /** @description A weekly time of a class: status, rhythm, first session, places taken (held and paid) and paid */
+        TutoringGroupSectionSummary: {
+            /** Format: int32 */
+            confirmed?: number;
+            /** Format: int32 */
+            dayOfWeek?: number;
+            /** Format: date-time */
+            enrolmentDeadline?: string;
+            /** Format: date */
+            firstSessionOn?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            seatsTaken?: number;
+            /** Format: int32 */
+            sessionCount?: number;
+            /** Format: time-local */
+            startTime?: string;
+            /**
+             * @description DRAFT (the tutor's own, no sessions yet), OPEN (published: taking enrolments, below the minimum), MIN_REACHED, FULL, RUNNING (the first session started), COMPLETED, CANCELLED (every paid session that had not started was refunded)
+             * @enum {string}
+             */
+            status?: "DRAFT" | "OPEN" | "MIN_REACHED" | "FULL" | "RUNNING" | "COMPLETED" | "CANCELLED";
+            timeZone?: string;
+        };
+        /** @description Changes to a weekly time. A DRAFT takes every field; a published time takes only a later enrolmentDeadline, once, before the deadline passed and never after the first session */
+        TutoringGroupSectionUpdateRequest: {
+            /** Format: int32 */
+            dayOfWeek?: number;
+            /** Format: date-time */
+            enrolmentDeadline?: string;
+            /** Format: date */
+            firstSessionOn?: string;
+            /** Format: int32 */
+            sessionCount?: number;
+            /** Format: time-local */
+            startTime?: string;
+            timeZone?: string;
+        };
+        /** @description A session of the family's weekly time: times, status, whether this enrolment paid for it (false for sessions refunded after a cancellation) and whether it may be joined now */
+        TutoringGroupSession: {
+            canJoin?: boolean;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: date-time */
+            joinOpensAt?: string;
+            paid?: boolean;
+            /** Format: int32 */
+            seq?: number;
+            /** Format: date-time */
+            startsAt?: string;
+            /**
+             * @description SCHEDULED; COMPLETED (the tutor taught it: paid); TUTOR_ABSENT (the tutor did not come: each family's share refunded); CANCELLED (the weekly time was cancelled before it: refunded)
+             * @enum {string}
+             */
+            status?: "SCHEDULED" | "COMPLETED" | "TUTOR_ABSENT" | "CANCELLED";
+        };
+        /** @description A session as the tutor sees it: times, status, how many learner seats attended and whether it may be joined now */
+        TutoringGroupSessionMine: {
+            canJoin?: boolean;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: date-time */
+            joinOpensAt?: string;
+            /** Format: int32 */
+            learnersAttended?: number;
+            /** Format: int32 */
+            seq?: number;
+            /** Format: date-time */
+            startsAt?: string;
+            /**
+             * @description SCHEDULED; COMPLETED (the tutor taught it: paid); TUTOR_ABSENT (the tutor did not come: each family's share refunded); CANCELLED (the weekly time was cancelled before it: refunded)
+             * @enum {string}
+             */
+            status?: "SCHEDULED" | "COMPLETED" | "TUTOR_ABSENT" | "CANCELLED";
+        };
+        /** @description The tutor of a group class as the directory shows them: id, public name, photo (a media id) and the VERIFIED badge */
+        TutoringGroupTutor: {
+            displayName?: string;
+            headline?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            photoMediaId?: string;
+            verified?: boolean;
+        };
+        /** @description A weekly time that takes enrolments: day (ISO) and start time in timeZone, the first session, sessions, places left (max minus held and paid), the price of a session and of the whole time, and the deadline to enrol */
+        TutoringGroupWeeklyTime: {
+            currencyCode?: string;
+            /** Format: int32 */
+            dayOfWeek?: number;
+            /** Format: date-time */
+            enrolmentDeadline?: string;
+            /** Format: date-time */
+            firstSessionAt?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int64 */
+            pricePerSessionMinor?: number;
+            /** Format: int32 */
+            seatsLeft?: number;
+            /** Format: int32 */
+            sessionCount?: number;
+            /** Format: time-local */
+            startTime?: string;
+            timeZone?: string;
+            /** Format: int64 */
+            totalMinor?: number;
         };
         /** @description The address (the only place it is ever returned; Cache-Control: no-store), until when it can be read by the caller (the tutor's window ends shortly after the last agreed lesson, the family's at the end of the retention period) and, for the tutor only, the given name of the adult who asked (read live; it appears nowhere else for a tutor) */
         TutoringHomeAddress: {
@@ -27872,7 +28648,83 @@ export interface components {
             reasonCode?: "TUTOR_ABSENT" | "LESSON_CUT_SHORT" | "TECHNICAL_PROBLEM" | "NOT_AS_DESCRIBED" | "CONDUCT" | "OTHER";
             status?: string;
         };
-        /** @description A refund for platform finance: the booking, the payment it returns, the amount, the state and its people (ids) */
+        /** @description An enrolment for platform operations and finance: ids, money and states (no names) */
+        TutoringPlatformGroupEnrolment: {
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: uuid */
+            bookedBy?: string;
+            cancellation?: components["schemas"]["TutoringCancellationView"];
+            /** Format: int32 */
+            commissionBps?: number;
+            /** Format: date-time */
+            createdAt?: string;
+            currencyCode?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            keptSessions?: number;
+            /** Format: uuid */
+            learnerId?: string;
+            /** Format: uuid */
+            paymentId?: string;
+            refunds?: components["schemas"]["TutoringRefundView"][];
+            /** Format: int32 */
+            sessionsPaid?: number;
+            /**
+             * @description HELD (a place held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), COMPLETED (every session settled), CANCELLED (ended early: the sessions not kept were refunded, see keptSessions and refunds), REFUNDED (a payment that arrived after the place was gone: owed back in full)
+             * @enum {string}
+             */
+            status?: "HELD" | "EXPIRED" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "REFUNDED";
+        };
+        /** @description A weekly time of a group class for platform operations: ids, the rhythm, money per session, seats, states and (in the single read) the sessions and enrolments; tutorCancellations counts the weekly times the tutor cancelled */
+        TutoringPlatformGroupSection: {
+            cancellation?: components["schemas"]["TutoringCancellationView"];
+            /** Format: uuid */
+            classId?: string;
+            /** Format: int32 */
+            confirmed?: number;
+            countryCode?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            currencyCode?: string;
+            /** Format: int32 */
+            dayOfWeek?: number;
+            /** Format: date-time */
+            enrolmentDeadline?: string;
+            enrolments?: components["schemas"]["TutoringPlatformGroupEnrolment"][];
+            /** Format: date */
+            firstSessionOn?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            maxLearners?: number;
+            /** Format: int32 */
+            minLearners?: number;
+            /** Format: int64 */
+            pricePerSessionMinor?: number;
+            /** Format: int32 */
+            seatsTaken?: number;
+            /** Format: int32 */
+            sessionCount?: number;
+            sessions?: components["schemas"]["TutoringGroupSessionMine"][];
+            /** Format: time-local */
+            startTime?: string;
+            /**
+             * @description DRAFT (the tutor's own, no sessions yet), OPEN (published: taking enrolments, below the minimum), MIN_REACHED, FULL, RUNNING (the first session started), COMPLETED, CANCELLED (every paid session that had not started was refunded)
+             * @enum {string}
+             */
+            status?: "DRAFT" | "OPEN" | "MIN_REACHED" | "FULL" | "RUNNING" | "COMPLETED" | "CANCELLED";
+            timeZone?: string;
+            /** Format: int64 */
+            tutorCancellations?: number;
+            /** Format: uuid */
+            tutorId?: string;
+        };
+        /**
+         * @description A refund for platform finance: the booking (an individual lesson) or the group enrolment (and, for a session's share, the group \
+         *     session) it belongs to, the payment it returns, the amount, the state and its people (ids)
+         */
         TutoringPlatformRefund: {
             /** Format: int64 */
             amountMinor?: number;
@@ -27883,6 +28735,10 @@ export interface components {
             /** Format: uuid */
             bookingId?: string;
             currencyCode?: string;
+            /** Format: uuid */
+            groupEnrolmentId?: string;
+            /** Format: uuid */
+            groupSessionId?: string;
             /** Format: uuid */
             id?: string;
             /** Format: uuid */
@@ -28212,7 +29068,7 @@ export interface components {
             filename: string;
             mimeType: string;
             /** @enum {string} */
-            purpose: "AVATAR" | "POST" | "STORY" | "MESSAGE" | "PORTFOLIO" | "SUBMISSION" | "ASSIGNMENT" | "LIBRARY" | "COURSE" | "RECORDING" | "TRANSCRIPT" | "VERIFICATION_DOC" | "IMPORT_FILE" | "REPORT" | "BRANDING" | "SAFEGUARDING" | "ID_PHOTO";
+            purpose: "AVATAR" | "POST" | "STORY" | "MESSAGE" | "PORTFOLIO" | "SUBMISSION" | "ASSIGNMENT" | "LIBRARY" | "COURSE" | "RECORDING" | "TRANSCRIPT" | "VERIFICATION_DOC" | "IMPORT_FILE" | "REPORT" | "BRANDING" | "SAFEGUARDING" | "ID_PHOTO" | "GROUP_CLASS";
             /** @description Lower-case hex SHA-256 of the file; verified during processing */
             sha256?: string;
             /**
@@ -35955,6 +36811,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TutoringPlatformBooking"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cancelPlatformTutoringGroupEnrolment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrolmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringPlatformCancelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringPlatformGroupSection"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformTutoringGroupSections: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "OPEN" | "MIN_REACHED" | "FULL" | "RUNNING" | "COMPLETED" | "CANCELLED";
+                tutorId?: string;
+                classId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutoringPlatformGroupSection"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPlatformTutoringGroupSection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringPlatformGroupSection"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cancelPlatformTutoringGroupSection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringPlatformCancelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringPlatformGroupSection"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -61393,6 +62385,249 @@ export interface operations {
             };
         };
     };
+    searchTutoringGroupClasses: {
+        parameters: {
+            query?: {
+                q?: string;
+                subjectId?: string;
+                levelId?: string;
+                ageGroup?: "PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT";
+                minPrice?: number;
+                maxPrice?: number;
+                deliveryMode?: string;
+                mediaFormat?: "VIDEO" | "AUDIO";
+                tutorId?: string;
+                day?: number;
+                timeFrom?: string;
+                timeTo?: string;
+                seatsAvailable?: boolean;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringGroupClassPage"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutoringGroupClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringGroupClass"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTutoringGroupEnrolments: {
+        parameters: {
+            query?: {
+                scope?: "UPCOMING" | "PAST";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutoringGroupEnrolment"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createTutoringGroupEnrolment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringGroupEnrolmentCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringGroupEnrolmentHeld"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutoringGroupEnrolment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrolmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringGroupEnrolment"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cancelTutoringGroupEnrolment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrolmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringFamilyCancelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringGroupEnrolment"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    joinTutoringGroupSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TutoringJoinRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringJoinTicket"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listTutoringHomeRequests: {
         parameters: {
             query?: {
@@ -61993,6 +63228,363 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listMyTutoringGroupClasses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringGroupClassMine"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createTutoringGroupClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringGroupClassCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringGroupClassMine"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getMyTutoringGroupClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringGroupClassMine"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateTutoringGroupClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringGroupClassUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringGroupClassMine"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    archiveTutoringGroupClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringGroupClassMine"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createTutoringGroupSection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringGroupSectionCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringGroupSectionMine"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    submitTutoringGroupClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringGroupClassMine"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getMyTutoringGroupSection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringGroupSectionMine"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateTutoringGroupSection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringGroupSectionUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringGroupSectionMine"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cancelTutoringGroupSection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringTutorCancelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringGroupSectionMine"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    publishTutoringGroupSection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringGroupSectionMine"];
+                };
             };
             /** @description Error (RFC 9457 problem details) */
             default: {

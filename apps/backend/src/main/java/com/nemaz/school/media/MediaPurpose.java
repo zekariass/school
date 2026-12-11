@@ -12,7 +12,9 @@ public enum MediaPurpose {
 	/** Attachments of safeguarding incident notes (M13): readable only by safeguarding leads. */
 	SAFEGUARDING,
 	/** The photo on a student's or staff member's ID card (M35): a school record, read through the card only, never in a feed. */
-	ID_PHOTO;
+	ID_PHOTO,
+	/** The image of a tutor's group class (M47): reviewed with the listing, read through the class only (the tutoring module's policy). */
+	GROUP_CLASS;
 
 	/** The path segment in object keys: {@code VERIFICATION_DOC} becomes {@code verification-doc}. */
 	public String keySegment() {
