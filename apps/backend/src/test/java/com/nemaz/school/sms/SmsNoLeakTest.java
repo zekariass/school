@@ -165,9 +165,9 @@ class SmsNoLeakTest extends AuthTestSupport {
 
 		for (String canary : canaries(phone)) {
 			// a canary counts only as a token of its own: a six-digit code may otherwise turn up by chance inside a random id
-			// (a UUID ending ...d731942) or a timestamp fraction (.4731942), which is no leak
+			// (a UUID ending ...d731942) or the fraction of a timestamp (30.731942+00:00), which is no leak
 			java.util.regex.Pattern token = java.util.regex.Pattern
-				.compile("(?<![0-9A-Za-z])" + java.util.regex.Pattern.quote(canary) + "(?![0-9A-Za-z])");
+				.compile("(?<![0-9A-Za-z.])" + java.util.regex.Pattern.quote(canary) + "(?![0-9A-Za-z])");
 			assertThat(logText()).as("log, canary %s", canary).doesNotContainPattern(token);
 			assertThat(tables()).as("tables, canary %s", canary).doesNotContainPattern(token);
 			assertThat(answers.toString()).as("answers, canary %s", canary).doesNotContainPattern(token);
