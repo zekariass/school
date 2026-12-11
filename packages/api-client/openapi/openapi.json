@@ -84808,8 +84808,8 @@
         "properties" : {
           "reasonCode" : {
             "type" : "string",
-            "description" : "Why a lesson was cancelled (a closed list; no text). A family may give SCHEDULE_CHANGE, NO_LONGER_NEEDED, LEARNER_UNWELL, \\\nTECHNICAL_PROBLEM, OTHER; a tutor TUTOR_UNAVAILABLE, TECHNICAL_PROBLEM, OTHER; platform operations SAFETY, TUTOR_SUSPENDED, \\\nPLATFORM_ERROR, TECHNICAL_PROBLEM, OTHER. LEARNER_LINK_ENDED, ACCOUNT_ERASED and MIN_NOT_REACHED (a group class's weekly time below its \\\nminimum at the enrolment deadline) are the platform's own (never given by a person)",
-            "enum" : [ "SCHEDULE_CHANGE", "NO_LONGER_NEEDED", "LEARNER_UNWELL", "TUTOR_UNAVAILABLE", "TECHNICAL_PROBLEM", "OTHER", "SAFETY", "TUTOR_SUSPENDED", "PLATFORM_ERROR", "LEARNER_LINK_ENDED", "ACCOUNT_ERASED", "MIN_NOT_REACHED" ]
+            "description" : "Why a lesson was cancelled (a closed list; no text). A family may give SCHEDULE_CHANGE, NO_LONGER_NEEDED, LEARNER_UNWELL, \\\nTECHNICAL_PROBLEM, OTHER; a tutor TUTOR_UNAVAILABLE, TECHNICAL_PROBLEM, OTHER; platform operations SAFETY, TUTOR_SUSPENDED, \\\nPLATFORM_ERROR, TECHNICAL_PROBLEM, OTHER. LEARNER_LINK_ENDED, ACCOUNT_ERASED and MIN_NOT_REACHED (a group class's weekly time below its \\\nminimum at the enrolment deadline) and TUTOR_CHECKS_CHANGED (the tutor no longer passes the checks a weekly time needs) are the \\\nplatform's own (never given by a person)",
+            "enum" : [ "SCHEDULE_CHANGE", "NO_LONGER_NEEDED", "LEARNER_UNWELL", "TUTOR_UNAVAILABLE", "TECHNICAL_PROBLEM", "OTHER", "SAFETY", "TUTOR_SUSPENDED", "PLATFORM_ERROR", "LEARNER_LINK_ENDED", "ACCOUNT_ERASED", "MIN_NOT_REACHED", "TUTOR_CHECKS_CHANGED" ]
           }
         },
         "required" : [ "reasonCode" ]
@@ -85051,7 +85051,7 @@
       },
       "TutoringGroupClassCreateRequest" : {
         "type" : "object",
-        "description" : "A new group class (DRAFT): title (3 to 80 characters) and description (at most 2,000) are reviewed with the listing; subjectId is one of the tutor's subjects; sessionMinutes one of tutoring.durations; minLearners at least 1, maxLearners at most tutoring.group_max_learners; the price of one session per learner in minor units of the tutor's currency (at least the price floor); imageMediaId an upload of purpose GROUP_CLASS",
+        "description" : "A new group class (DRAFT): title (3 to 80 characters) and description (at most 2,000) are reviewed with the listing; subjectId is one of the tutor's subjects; sessionMinutes one of tutoring.durations; minLearners at least 1, maxLearners at most tutoring.group_max_learners; the price of one session per learner in minor units of the tutor's currency (at least the price floor); ageGroups is required and either [ADULT] or children's groups only (400 tutoring.group_age_groups_invalid); imageMediaId an upload of purpose GROUP_CLASS (it must show nobody but the tutor: no identifiable child)",
         "properties" : {
           "ageGroups" : {
             "type" : "array",
