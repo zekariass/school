@@ -60,7 +60,8 @@ describe('fees privacy and money rules', () => {
   });
 
   it('never puts anything in a route but ids: only paymentId, invoiceId, receiptId and studentId are params', () => {
-    const allowed = new Set(['paymentId', 'invoiceId', 'receiptId', 'studentId']);
+    // `bookingId`: the status screen is shared with the payment of a tutoring lesson (M46), which names the lesson it belongs to.
+    const allowed = new Set(['paymentId', 'invoiceId', 'receiptId', 'studentId', 'bookingId']);
     const offenders: string[] = [];
     for (const file of files.filter((candidate) => candidate.endsWith('.tsx'))) {
       for (const match of code(file).matchAll(/params:\s*\{([^}]*)\}/g)) {

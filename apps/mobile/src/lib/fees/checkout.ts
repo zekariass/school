@@ -1,7 +1,7 @@
 import type { Payment } from './types';
 
-/** The two things a guardian can pay: an invoice, or one instalment of it. */
-export type FeePayableType = 'SCHOOL_INVOICE' | 'SCHOOL_INVOICE_INSTALLMENT';
+/** What the phone can pay through the payment core: an invoice, one instalment of it (fees), or a held tutoring lesson (M46). */
+export type FeePayableType = 'SCHOOL_INVOICE' | 'SCHOOL_INVOICE_INSTALLMENT' | 'TUTORING_BOOKING';
 
 export interface Payable {
   payableType: FeePayableType;

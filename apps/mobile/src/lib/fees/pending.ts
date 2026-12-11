@@ -15,6 +15,7 @@ export interface PendingPayment {
 
 let pending: PendingPayment | null = null;
 let last: PendingPayment | null = null;
+let lastAt = 0;
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -26,6 +27,7 @@ export function rememberPendingPayment(next: PendingPayment): void {
   if (!isUuid(next.paymentId) || !isUuid(next.invoiceId)) return;
   pending = { paymentId: next.paymentId, invoiceId: next.invoiceId };
   last = pending;
+  lastAt = Date.now();
   emit();
 }
 
@@ -36,6 +38,11 @@ export function getPendingPayment(): PendingPayment | null {
 /** The payment a way back from the provider's page is about. */
 export function getLastPayment(): PendingPayment | null {
   return last;
+}
+
+/** When that payment was started (for choosing between it and the newest lesson payment, `lib/lessons/pending.ts`). */
+export function getLastPaymentAt(): number {
+  return lastAt;
 }
 
 /** The payment settled, or the server does not know it. `paymentId` guards against forgetting a newer one. */
@@ -49,6 +56,7 @@ export function forgetPendingPayment(paymentId: string): void {
 export function clearPendingPayments(): void {
   pending = null;
   last = null;
+  lastAt = 0;
   emit();
 }
 

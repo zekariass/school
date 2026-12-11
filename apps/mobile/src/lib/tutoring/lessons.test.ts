@@ -50,7 +50,7 @@ describe('services', () => {
 
   it('say why Continue is off: the tutor or the marketplace cannot be booked, or booking opens soon', () => {
     expect(bookingBlock({ canBook: false })).toBe('cannotBook');
-    expect(bookingBlock({ canBook: true })).toBe('opensSoon');
+    expect(bookingBlock({ canBook: true })).toBeNull();
     expect(bookingBlock(undefined)).toBe('cannotBook');
   });
 

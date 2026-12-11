@@ -144,17 +144,16 @@ export function tutorShareUrl(webBase: string | undefined, locale: string, tutor
 // --- why a service cannot be booked ------------------------------------------------------------------------------------
 
 /**
- * The words for "Continue is off". Booking itself arrives in M46: until then Continue is always off, and the sheet says why. When
- * the API names a reason (`bookingUnavailableReason`) the sheet names it; `canBook` false without one is the general sentence;
- * `canBook` true says booking opens soon.
+ * Why "Continue" is off in the booking sheet. When the API names a reason (`bookingUnavailableReason`) the sheet names it;
+ * `canBook` false without one is the general sentence; `canBook` true has no block at all (Continue needs only a chosen time).
  */
 export type BookingUnavailableReason = NonNullable<ProfileService['bookingUnavailableReason']>;
-export type BookingBlock = 'cannotBook' | 'opensSoon' | BookingUnavailableReason;
+export type BookingBlock = 'cannotBook' | BookingUnavailableReason;
 
 const REASONS: readonly BookingUnavailableReason[] = ['MARKETPLACE_OFF', 'MINORS_REQUIREMENTS_MISSING', 'SERVICE_PAUSED', 'PAYMENTS_OFF'];
 
-export function bookingBlock(service: Pick<ProfileService, 'canBook' | 'bookingUnavailableReason'> | undefined): BookingBlock {
+export function bookingBlock(service: Pick<ProfileService, 'canBook' | 'bookingUnavailableReason'> | undefined): BookingBlock | null {
+  if (service?.canBook === true) return null;
   const reason = service?.bookingUnavailableReason;
-  if (reason && REASONS.includes(reason)) return reason;
-  return service?.canBook === true ? 'opensSoon' : 'cannotBook';
+  return reason && REASONS.includes(reason) ? reason : 'cannotBook';
 }
