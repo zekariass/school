@@ -1,16 +1,17 @@
 "use client";
 
-import { BabyIcon, HeartIcon, SearchIcon, UsersIcon, type LucideIcon } from "lucide-react";
+import { BabyIcon, CalendarCheckIcon, HeartIcon, SearchIcon, UsersIcon, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-type TabKey = "find" | "groups" | "saved" | "children";
+type TabKey = "find" | "groups" | "lessons" | "saved" | "children";
 
-/** The tutors area of a family: where each tab lives, and which paths keep it lit. ("My lessons" joins with the booking milestone.) */
+/** The tutors area of a family: where each tab lives, and which paths keep it lit (the confirm page of a booking belongs to "Find a tutor"). */
 export const TUTORING_TABS: readonly { key: TabKey; href: string; icon: LucideIcon; prefixes: readonly string[] }[] = [
-  { key: "find", href: "/tutor-directory", icon: SearchIcon, prefixes: ["/tutor-directory"] },
+  { key: "find", href: "/tutor-directory", icon: SearchIcon, prefixes: ["/tutor-directory", "/tutoring/book"] },
   { key: "groups", href: "/tutoring/group-classes", icon: UsersIcon, prefixes: ["/tutoring/group-classes"] },
+  { key: "lessons", href: "/tutoring/lessons", icon: CalendarCheckIcon, prefixes: ["/tutoring/lessons"] },
   { key: "saved", href: "/tutoring/saved", icon: HeartIcon, prefixes: ["/tutoring/saved"] },
   { key: "children", href: "/tutoring/children", icon: BabyIcon, prefixes: ["/tutoring/children"] },
 ];
@@ -21,7 +22,7 @@ export function activeTab(pathname: string): TabKey | null {
 }
 
 /**
- * The navigation of the tutors area: Find a tutor, Group classes, Saved, My children. It is drawn only inside the directory's
+ * The navigation of the tutors area: Find a tutor, Group classes, My lessons, Saved, My children. It is drawn only inside the directory's
  * gate (the API's capabilities), so a student's or an unverified account never sees it. Soft brand pills like the rest of the
  * signed-in shell, one row that scrolls on a phone, every target at least 44 px.
  */

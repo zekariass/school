@@ -33,7 +33,7 @@ export type PayResult =
  * What to do with an answer. A replayed answer is a copy of what was true when it was first sent: the payment is read again and
  * only what it says now counts (nothing is opened for a payment that is no longer open, or that cannot be read).
  */
-async function nextStep(payment: Payment, replayed: boolean, read: PayDeps['read']): Promise<AfterStart> {
+export async function stepAfterStart(payment: Payment, replayed: boolean, read: PayDeps['read']): Promise<AfterStart> {
   if (!replayed) return afterStart(payment);
   try {
     return afterStart(await read(payment.id));
@@ -59,7 +59,7 @@ export async function runPayment(payable: Payable, invoice: Omit<InvoiceAtStart,
   settlePayKey(payable, { ok: true });
 
   const { payment, replayed } = answer;
-  const next = await nextStep(payment, replayed, deps.read);
+  const next = await stepAfterStart(payment, replayed, deps.read);
   if (signedOut()) return { kind: 'ignored' };
   if (next.kind === 'unsafe') return { kind: 'unsafe' };
 

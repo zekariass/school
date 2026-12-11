@@ -55,7 +55,7 @@ describe("what the family screens of the marketplace never do", () => {
   });
 
   it("links only to fixed pages of the tutors area, never with something a person typed", () => {
-    const allowed = new Set(["/tutor-directory", "/tutoring/group-classes", "/tutoring/saved", "/tutoring/children"]);
+    const allowed = new Set(["/tutor-directory", "/tutoring/group-classes", "/tutoring/lessons", "/tutoring/saved", "/tutoring/children"]);
     for (const path of SCREENS) {
       const source = read(path);
       for (const match of source.matchAll(/href=\{`([^`]*)`\}/g)) expect(match[1], name(path)).toBe("/tutor-directory/${card.tutorId}");

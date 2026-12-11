@@ -157,6 +157,8 @@ public final class DeploymentConfigValidator {
 				documentSecrets();
 				// t4 tutors (M27a)
 				tutorBanMarkerKeys();
+				// M48 home tutorials
+				tutoringEncryptionKeys();
 				providers();
 				invitations();
 				storage();
@@ -492,6 +494,39 @@ public final class DeploymentConfigValidator {
 				problem("SCHOOL_TUTORS_BAN_MARKERS_KEYS", "has a key id that is not valid (letters, digits, _ and -)");
 			}
 			else if (KNOWN_TUTOR_BAN_KEYS.contains(entry.getValue())) {
+				problem(name, "is a development or test key that ships in the repository; generate a random one");
+			}
+			else {
+				randomKey(name, entry.getValue());
+			}
+		}
+	}
+
+	// M48 home tutorials
+	/** The development and test keys that seal a home tutorial address (they are in the repository): never deployed. */
+	private static final Set<String> KNOWN_TUTORING_KEYS = Set.of("ZBXqL25LK7uOfKma/GUCohTUa0MXgTIU4bvQ8aGcgmU=",
+			"urQai1TcwjLmK0x6UAUTTZ4n0gN46Fbx9usZewqzBAk=", "qM3g+rWGIc6NvJ/gXTwzcnbjZKioMjAVkH/HU1Voh7o=");
+
+	/**
+	 * The keys that seal the address a family gives a home tutor (M48). Home tutorials ship switched off, so none is required (without a key
+	 * an address can neither be given nor read: 503); a configured key must be random, 32 bytes and not one from the repository, and the
+	 * active one among them. Values are never echoed.
+	 */
+	private void tutoringEncryptionKeys() {
+		String active = text("school.tutoring.encryption.active-key-id");
+		Map<String, String> keys = keyMap("school.tutoring.encryption.keys");
+		if (active == null && keys.isEmpty()) {
+			return;
+		}
+		if (active == null || !keys.containsKey(active)) {
+			problem("SCHOOL_TUTORING_ENCRYPTION_ACTIVE_KEY_ID", "must name one of the configured SCHOOL_TUTORING_ENCRYPTION_KEYS_*");
+		}
+		for (Map.Entry<String, String> entry : keys.entrySet()) {
+			String name = "SCHOOL_TUTORING_ENCRYPTION_KEYS_" + entry.getKey().toUpperCase(Locale.ROOT);
+			if (!SAFEGUARDING_KEY_ID.matcher(entry.getKey()).matches()) {
+				problem("SCHOOL_TUTORING_ENCRYPTION_KEYS", "has a key id that is not valid (letters, digits, _ and -)");
+			}
+			else if (KNOWN_TUTORING_KEYS.contains(entry.getValue())) {
 				problem(name, "is a development or test key that ships in the repository; generate a random one");
 			}
 			else {

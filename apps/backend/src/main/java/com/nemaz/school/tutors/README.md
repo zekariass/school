@@ -149,6 +149,9 @@ The first slice of the tutor marketplace (`docs/Tutor_Marketplace.md`, `docs/as-
 9. **Saved tutors** (`SavedTutorService`, `/tutoring/saved-tutors`): saving is the directory's audience (a verified adult); a tutor can be saved only while visible;
    reading and removing one's own rows needs no verification (a student has none: 404); the list shows only the tutors visible now (the row of one who is not is kept); at most 200 per person; rate limit `tutor-saved`. The table and service live here because the list returns
    directory cards.
+10. **The home port (M48).** `tutors.HomeServiceOffers` is how the home requests of the `tutoring` module read a tutor's HOME service, live: the service when it is the tutor's own, ACTIVE and
+    `tutoring.home_enabled` is on in the tutor's country (notice, horizon, buffer, age groups, the tutor's zone), whether an administrative area is one of its places or inside one, and the tutor's
+    country. It names no address, coordinate or family. The lessons agreed in an ACCEPTED home request come back to the slot computation through the `BusyTimes` port (rule 8 above).
 
 ## Group classes in the listing and the directory (M47)
 

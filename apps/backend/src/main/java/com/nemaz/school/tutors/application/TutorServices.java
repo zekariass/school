@@ -511,6 +511,15 @@ public class TutorServices {
 	 * comes from it then.
 	 */
 	private void recompute(UUID tutorId, String country, boolean afterDelete) {
+		// the profiles are locked FIRST and the switch is read AFTER the locks are held: a late delivery of an older change of the switch (it runs
+		// in its own transaction) can then never write a value it read before a newer change, because it reads the current setting only once it
+		// owns the rows
+		this.jdbc.sql("select user_id from tutor_profiles where country_code = :country and (cast(:t as uuid) is null or user_id = :t) order by user_id for update")
+			.param("country", country)
+			.param("t", tutorId)
+			.query(UUID.class)
+			.list();
+		boolean home = this.settings.homeEnabled(country);
 		this.jdbc.sql("""
 				update tutor_profiles p set
 				       teaches_online = exists (select 1 from tutor_services s where s.tutor_id = p.user_id and s.status = 'ACTIVE' and s.delivery_mode = 'ONLINE'),
@@ -525,7 +534,7 @@ public class TutorServices {
 				   and (:afterDelete or exists (select 1 from tutor_services s where s.tutor_id = p.user_id))""")
 			.param("t", tutorId)
 			.param("country", country)
-			.param("home", this.settings.homeEnabled(country))
+			.param("home", home)
 			.param("afterDelete", afterDelete)
 			.update();
 	}

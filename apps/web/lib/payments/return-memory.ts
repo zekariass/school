@@ -12,8 +12,11 @@
  */
 export const RETURN_MEMORY_KEY = "school.payment.return";
 
-/** Whose invoice it was: a school's fee invoice (a guardian pays) or the platform's invoice for a tutor's listing (M27c). */
-export type ReturnKind = "fees" | "tutor";
+/**
+ * Whose payment it was: a school's fee invoice (a guardian pays), the platform's invoice for a tutor's listing (M27c) or a held
+ * tutoring lesson (M46: `invoiceId` is then the booking's id and the return page leads back to that lesson).
+ */
+export type ReturnKind = "fees" | "tutor" | "lesson";
 
 export interface RememberedPayment {
   paymentId: string;
@@ -28,14 +31,14 @@ export function parseRemembered(raw: string | null): RememberedPayment | null {
   if (!raw) return null;
   const [paymentId, invoiceId, kind, ...rest] = raw.split("|");
   if (!paymentId || !invoiceId || rest.length > 0 || !UUID.test(paymentId) || !UUID.test(invoiceId)) return null;
-  if (kind !== undefined && kind !== "tutor") return null;
-  return { paymentId, invoiceId, kind: kind === "tutor" ? "tutor" : "fees" };
+  if (kind !== undefined && kind !== "tutor" && kind !== "lesson") return null;
+  return { paymentId, invoiceId, kind: kind === "tutor" ? "tutor" : kind === "lesson" ? "lesson" : "fees" };
 }
 
 export function rememberPayment({ paymentId, invoiceId, kind = "fees" }: Omit<RememberedPayment, "kind"> & { kind?: ReturnKind }): void {
   if (!UUID.test(paymentId) || !UUID.test(invoiceId)) return;
   try {
-    window.sessionStorage.setItem(RETURN_MEMORY_KEY, kind === "tutor" ? `${paymentId}|${invoiceId}|tutor` : `${paymentId}|${invoiceId}`);
+    window.sessionStorage.setItem(RETURN_MEMORY_KEY, kind === "fees" ? `${paymentId}|${invoiceId}` : `${paymentId}|${invoiceId}|${kind}`);
   } catch {
     // Storage unavailable (private mode): the return page then points to the invoices.
   }

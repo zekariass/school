@@ -40,6 +40,8 @@ for (const file of fileSet) {
   for (const match of source.matchAll(/(?:mobile\.fees|family\.fees|school\.fees)\.[A-Za-z0-9_.]*[A-Za-z0-9_]/g)) {
     // `school.fees.invoiceStatus.${status}`: the key is finished at run time, its values are listed in DYNAMIC below.
     if (source.slice(match.index + match[0].length, match.index + match[0].length + 3) === '.${') continue;
+    // The status screen is shared with the tutoring lessons (M46): it takes the root as a prefix and appends the key.
+    if (match[0] === 'family.fees.paymentReturn') continue;
     used.add(match[0]);
   }
 }

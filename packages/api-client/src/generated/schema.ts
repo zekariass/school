@@ -13455,6 +13455,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tutoring/home-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's home requests, newest first (keyset paging; optional status). An address is never in a list */
+        get: operations["listTutoringHomeRequests"];
+        put?: never;
+        /**
+         * Ask a tutor to come to the learner's home: tutorId, serviceId (the tutor's ACTIVE HOME service), learnerId, areaId (inside one of the \
+         *     service's places) and one to five preferred times, plus optional requirements (plain text, at most 1000 characters; never an address). \
+         *     404 tutoring.home_tutor_not_found (an unknown, unlisted or not contactable tutor, a service that is not an active home service, an area the \
+         *     service does not cover and a child the tutor may not teach: the same answer, it never says why), 404 tutoring.learner_not_found, 400 tutoring.home_times_invalid / tutoring.duration_invalid / tutoring.home_request_invalid, 409 \
+         *     tutoring.home_request_exists (one live request per tutor and learner), 429 (new requests per day). Idempotent by Idempotency-Key; the answer is ids and \
+         *     state only
+         */
+        post: operations["createTutoringHomeRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/home-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of the caller's home requests (addressGiven says only that an address was given). 404 tutoring.home_request_not_found for anybody else's */
+        get: operations["getTutoringHomeRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/home-requests/{id}/accept-proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept the other times the tutor proposed (all of them, or the subset named in agreedTimes): the request becomes ACCEPTED and the family \
+         *     can then give the address. 409 tutoring.home_request_state / tutoring.home_request_expired / tutoring.home_times_busy / tutoring.home_times_passed, \
+         *     400 tutoring.home_times_not_offered
+         */
+        post: operations["acceptTutoringHomeProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/home-requests/{id}/address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the address the caller gave (Cache-Control: no-store; audited, rate limited). 404 tutoring.home_address_not_found when none was given, \
+         *     when the request is not ACCEPTED any more and when the retention window has passed
+         */
+        get: operations["getTutoringHomeAddress"];
+        /**
+         * Give (or correct) the address of an ACCEPTED request: plain text of 5 to 300 characters, sealed before it is stored. Only after the tutor \
+         *     accepted (409 tutoring.home_request_state), 400 tutoring.home_address_invalid, 503 tutoring.encryption_unavailable (nothing is stored \
+         *     in the clear). Not idempotent-keyed: it is not kept by the idempotency store. The tutor gets a generic notice
+         */
+        put: operations["putTutoringHomeAddress"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/home-requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a request that is REQUESTED, PROPOSED or ACCEPTED (the address is erased at once). 409 tutoring.home_request_state otherwise */
+        post: operations["cancelTutoringHomeRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/home-requests/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline the tutor's proposal: the request ends DECLINED. 409 tutoring.home_request_state unless the request is PROPOSED */
+        post: operations["declineTutoringHomeProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tutoring/learners": {
         parameters: {
             query?: never;
@@ -13883,6 +14005,152 @@ export interface paths {
         get: operations["getMyTutorDirectoryPreview"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/home-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The home requests addressed to the caller, newest first (keyset paging; optional status). Never an address */
+        get: operations["listTutorHomeRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/home-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One request addressed to the caller. 404 tutoring.home_request_not_found for anybody else's */
+        get: operations["getTutorHomeRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/home-requests/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept a REQUESTED request (all the preferred times, or the subset named in agreedTimes). The lessons become commitments of the tutor. \
+         *     409 tutoring.home_request_state / tutoring.home_request_expired / tutoring.home_times_busy / tutoring.home_times_passed / \
+         *     tutoring.home_service_unavailable / tutoring.home_learner_unavailable / tutoring.home_minors_requirements, 400 tutoring.home_times_not_offered
+         */
+        post: operations["acceptTutorHomeRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/home-requests/{id}/address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the address the family gave, only while the request is ACCEPTED and the tutor is in good standing, until the last agreed lesson plus \
+         *     the retention window (Cache-Control: no-store; audited, rate limited). 404 tutoring.home_address_not_found otherwise
+         */
+        get: operations["getTutorHomeAddress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/home-requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a PROPOSED or ACCEPTED request (the address is erased at once). 409 tutoring.home_request_state otherwise */
+        post: operations["cancelTutorHomeRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/home-requests/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark an ACCEPTED arrangement completed once its lessons have taken place (the address is erased at once). 409 tutoring.home_not_finished before the last agreed lesson has taken place (cancel to end it earlier) */
+        post: operations["completeTutorHomeRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/home-requests/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline a REQUESTED request with a reason code (400 tutoring.home_reason_required without one). 409 tutoring.home_request_state otherwise */
+        post: operations["declineTutorHomeRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/home-requests/{id}/propose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propose other times (one to five, within the service's notice and horizon) for a REQUESTED request: it becomes PROPOSED and waits for the \
+         *     family for the same time a request does. 409 tutoring.home_request_state / tutoring.home_service_unavailable, 400 tutoring.home_times_invalid
+         */
+        post: operations["proposeTutorHomeTimes"];
         delete?: never;
         options?: never;
         head?: never;
@@ -17566,6 +17834,16 @@ export interface components {
         };
         CursorPageTutoringGroupEnrolment: {
             items: components["schemas"]["TutoringGroupEnrolment"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageTutoringHomeRequest: {
+            items: components["schemas"]["TutoringHomeRequest"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageTutoringHomeTutorRequest: {
+            items: components["schemas"]["TutoringHomeTutorRequest"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -27868,6 +28146,214 @@ export interface components {
             timeZone?: string;
             /** Format: int64 */
             totalMinor?: number;
+        };
+        /** @description The address (the only place it is ever returned; Cache-Control: no-store), until when it can be read by the caller (the tutor's window ends shortly after the last agreed lesson, the family's at the end of the retention period) and, for the tutor only, the given name of the adult who asked (read live; it appears nowhere else for a tutor) */
+        TutoringHomeAddress: {
+            address?: string;
+            /** Format: date-time */
+            readableUntil?: string;
+            /** Format: uuid */
+            requestId?: string;
+            requesterName?: string;
+        };
+        /**
+         * @description The address the tutor is to come to, as the family writes it (plain text, 5 to 300 characters). Only after the tutor accepted; it is sealed \
+         *     (AES-GCM) and readable only by the accepted tutor and the requesting adult until the retention window ends
+         */
+        TutoringHomeAddressRequest: {
+            address: string;
+        };
+        /** @description Accept: the lessons agreed, a subset of the offered times (exact instants and lengths); absent means all of them */
+        TutoringHomeAnswerRequest: {
+            agreedTimes?: components["schemas"]["TutoringHomeTimeOption"][];
+        };
+        /** @description What the family may do with the request now (the API checks again) */
+        TutoringHomeFamilyCapabilities: {
+            canAcceptProposal?: boolean;
+            canCancel?: boolean;
+            canDecline?: boolean;
+            canGiveAddress?: boolean;
+            canReadAddress?: boolean;
+        };
+        /** @description The learner as the family sees them: null name and age when a linked child's link does not allow it now */
+        TutoringHomeFamilyLearner: {
+            /** Format: int32 */
+            ageYears?: number;
+            available?: boolean;
+            firstName?: string;
+            /** Format: uuid */
+            id?: string;
+            /**
+             * @description SELF (the adult), LINKED (a child the adult is linked to through a school) or OWN (a child the adult added)
+             * @enum {string}
+             */
+            kind?: "SELF" | "LINKED" | "OWN";
+        };
+        /** @description The tutor proposes other times: one to five, in the same limits as the family's (notice, horizon, lengths) */
+        TutoringHomeProposeRequest: {
+            proposedTimes: components["schemas"]["TutoringHomeTimeOption"][];
+        };
+        /** @description Decline or cancel: a reason code (required when a tutor declines) */
+        TutoringHomeReasonRequest: {
+            /**
+             * @description Why a request was declined or cancelled: a code, never text (EXPIRED is the system's)
+             * @enum {string}
+             */
+            reasonCode?: "NOT_AVAILABLE" | "OUTSIDE_AREA" | "SUBJECT_NOT_OFFERED" | "TIMES_DONT_FIT" | "CHANGED_MIND" | "FOUND_ANOTHER_TUTOR" | "UNAVAILABLE" | "OTHER" | "EXPIRED";
+        };
+        /**
+         * @description A request as the family sees it. addressGiven says only that an address was given (never what it is). Times are instants; timeZone is \
+         *     the tutor's zone, the one the lessons are shown in
+         */
+        TutoringHomeRequest: {
+            addressGiven?: boolean;
+            agreedTimes?: components["schemas"]["TutoringHomeTime"][];
+            /** Format: uuid */
+            areaId?: string;
+            capabilities?: components["schemas"]["TutoringHomeFamilyCapabilities"];
+            /** @enum {string} */
+            closedBy?: "FAMILY" | "TUTOR" | "SYSTEM";
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: uuid */
+            id?: string;
+            learner?: components["schemas"]["TutoringHomeFamilyLearner"];
+            preferredTimes?: components["schemas"]["TutoringHomeTime"][];
+            proposedTimes?: components["schemas"]["TutoringHomeTime"][];
+            /** Format: date-time */
+            readableUntil?: string;
+            /**
+             * @description Why a request was declined or cancelled: a code, never text (EXPIRED is the system's)
+             * @enum {string}
+             */
+            reasonCode?: "NOT_AVAILABLE" | "OUTSIDE_AREA" | "SUBJECT_NOT_OFFERED" | "TIMES_DONT_FIT" | "CHANGED_MIND" | "FOUND_ANOTHER_TUTOR" | "UNAVAILABLE" | "OTHER" | "EXPIRED";
+            requirements?: string;
+            /** Format: uuid */
+            serviceId?: string;
+            /**
+             * @description REQUESTED (waiting for the tutor), ACCEPTED (the family then gives the address), DECLINED, PROPOSED (the tutor proposed other times; the \
+             *     family answers), COMPLETED or CANCELLED (also what an unanswered request becomes: reasonCode EXPIRED, closedBy SYSTEM)
+             * @enum {string}
+             */
+            status?: "REQUESTED" | "ACCEPTED" | "DECLINED" | "PROPOSED" | "COMPLETED" | "CANCELLED";
+            timeZone?: string;
+            /** Format: uuid */
+            tutorId?: string;
+            tutorName?: string;
+            /** Format: int32 */
+            version?: number;
+        };
+        /**
+         * @description Ask a tutor to come to the learner's home. tutorId and serviceId (the tutor's ACTIVE HOME service), learnerId (the caller's own learner; a \
+         *     linked child needs a link that allows booking and paying), areaId (the administrative area the family lives in: it must be one of the \
+         *     service's places or inside one), one to five preferred times and optional requirements (plain text, at most 1000 characters; never an \
+         *     address: that is given only after the tutor accepts)
+         */
+        TutoringHomeRequestCreate: {
+            /** Format: uuid */
+            areaId: string;
+            /** Format: uuid */
+            learnerId: string;
+            preferredTimes: components["schemas"]["TutoringHomeTimeOption"][];
+            requirements?: string;
+            /** Format: uuid */
+            serviceId: string;
+            /** Format: uuid */
+            tutorId: string;
+        };
+        /** @description The answer of the create call: ids and state only (it is kept by the idempotency store for 24 hours, so no name and no text); read the request with GET */
+        TutoringHomeRequestCreated: {
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: uuid */
+            id?: string;
+            /**
+             * @description REQUESTED (waiting for the tutor), ACCEPTED (the family then gives the address), DECLINED, PROPOSED (the tutor proposed other times; the \
+             *     family answers), COMPLETED or CANCELLED (also what an unanswered request becomes: reasonCode EXPIRED, closedBy SYSTEM)
+             * @enum {string}
+             */
+            status?: "REQUESTED" | "ACCEPTED" | "DECLINED" | "PROPOSED" | "COMPLETED" | "CANCELLED";
+        };
+        TutoringHomeTime: {
+            /** Format: int32 */
+            durationMinutes?: number;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: date-time */
+            startsAt?: string;
+        };
+        /** @description A lesson time: the instant it starts and its length in minutes (one of the lengths the platform allows, GET /tutor-directory/capabilities) */
+        TutoringHomeTimeOption: {
+            /** Format: int32 */
+            durationMinutes: number;
+            /** Format: date-time */
+            startsAt: string;
+        };
+        /** @description What the tutor may do with the request now (the API checks again) */
+        TutoringHomeTutorCapabilities: {
+            canAccept?: boolean;
+            canCancel?: boolean;
+            canComplete?: boolean;
+            canDecline?: boolean;
+            canPropose?: boolean;
+            canReadAddress?: boolean;
+        };
+        /**
+         * @description The learner as the tutor sees them, and nothing more: first name, age band and grade (gradeLabel of a linked child, grade for an added \
+         *     one). Absent when the request ended without an acceptance, or when a linked child's link is no longer valid
+         */
+        TutoringHomeTutorLearner: {
+            /**
+             * @description A learner's age as the tutor sees it: a band, never a birthday or a year
+             * @enum {string}
+             */
+            ageBand?: "UNDER_6" | "FROM_6_TO_9" | "FROM_10_TO_13" | "FROM_14_TO_17" | "ADULT" | "UNKNOWN";
+            firstName?: string;
+            grade?: {
+                [key: string]: string;
+            };
+            gradeLabel?: string;
+        };
+        /**
+         * @description A request as the tutor sees it: the learner's first name, age band and grade, the family's area, the requirements text and the times. \
+         *     Never who the family is, the learner's id or the address (read it with the address endpoint after accepting)
+         */
+        TutoringHomeTutorRequest: {
+            addressShared?: boolean;
+            agreedTimes?: components["schemas"]["TutoringHomeTime"][];
+            /** Format: uuid */
+            areaId?: string;
+            capabilities?: components["schemas"]["TutoringHomeTutorCapabilities"];
+            /** @enum {string} */
+            closedBy?: "FAMILY" | "TUTOR" | "SYSTEM";
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: uuid */
+            id?: string;
+            learner?: components["schemas"]["TutoringHomeTutorLearner"];
+            preferredTimes?: components["schemas"]["TutoringHomeTime"][];
+            proposedTimes?: components["schemas"]["TutoringHomeTime"][];
+            /** Format: date-time */
+            readableUntil?: string;
+            /**
+             * @description Why a request was declined or cancelled: a code, never text (EXPIRED is the system's)
+             * @enum {string}
+             */
+            reasonCode?: "NOT_AVAILABLE" | "OUTSIDE_AREA" | "SUBJECT_NOT_OFFERED" | "TIMES_DONT_FIT" | "CHANGED_MIND" | "FOUND_ANOTHER_TUTOR" | "UNAVAILABLE" | "OTHER" | "EXPIRED";
+            requirements?: string;
+            /**
+             * @description REQUESTED (waiting for the tutor), ACCEPTED (the family then gives the address), DECLINED, PROPOSED (the tutor proposed other times; the \
+             *     family answers), COMPLETED or CANCELLED (also what an unanswered request becomes: reasonCode EXPIRED, closedBy SYSTEM)
+             * @enum {string}
+             */
+            status?: "REQUESTED" | "ACCEPTED" | "DECLINED" | "PROPOSED" | "COMPLETED" | "CANCELLED";
+            timeZone?: string;
+            /** Format: int32 */
+            version?: number;
         };
         /** @description observe=true: the booking adult watches as an observer instead of taking the learner's seat */
         TutoringJoinRequest: {
@@ -61996,6 +62482,272 @@ export interface operations {
             };
         };
     };
+    listTutoringHomeRequests: {
+        parameters: {
+            query?: {
+                status?: "REQUESTED" | "ACCEPTED" | "DECLINED" | "PROPOSED" | "COMPLETED" | "CANCELLED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutoringHomeRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createTutoringHomeRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringHomeRequestCreate"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringHomeRequestCreated"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutoringHomeRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringHomeRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    acceptTutoringHomeProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TutoringHomeAnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringHomeRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutoringHomeAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringHomeAddress"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    putTutoringHomeAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringHomeAddressRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cancelTutoringHomeRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TutoringHomeReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringHomeRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    declineTutoringHomeProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TutoringHomeReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringHomeRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listTutoringLearners: {
         parameters: {
             query?: never;
@@ -63057,6 +63809,272 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TutorDirectoryPreview"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTutorHomeRequests: {
+        parameters: {
+            query?: {
+                status?: "REQUESTED" | "ACCEPTED" | "DECLINED" | "PROPOSED" | "COMPLETED" | "CANCELLED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutoringHomeTutorRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutorHomeRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringHomeTutorRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    acceptTutorHomeRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TutoringHomeAnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringHomeTutorRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutorHomeAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringHomeAddress"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cancelTutorHomeRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TutoringHomeReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringHomeTutorRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    completeTutorHomeRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringHomeTutorRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    declineTutorHomeRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TutoringHomeReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringHomeTutorRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    proposeTutorHomeTimes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringHomeProposeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringHomeTutorRequest"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

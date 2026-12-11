@@ -155,6 +155,8 @@ function RootNavigator() {
           <Stack.Screen name="tutor-inquiries" />
           {/* A tutor's own services and time off (M44): signed in, any role shell; the API's tutor capabilities decide who sees anything. */}
           <Stack.Screen name="tutor-services" />
+          {/* The online classroom of an individual lesson (M46): signed in, any role shell (the tutor's seat and the family's); the API gives the seat. */}
+          <Stack.Screen name="tutor-classroom" />
           {/* The calendar (M11): the calendar for roles without a tab, one event (a notification opens it), the create/edit form. */}
           <Stack.Screen name="events" />
           {/* The timetable (M37a): "my lessons" and one class's week, read-only; shown only for schools that switched it on. */}
