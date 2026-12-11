@@ -12,6 +12,8 @@ export type BookingCapabilities = S["TutoringBookingCapabilities"];
 export type FamilyCancelReason = S["TutoringFamilyCancelRequest"]["reasonCode"];
 export type TutorCancelReason = S["TutoringTutorCancelRequest"]["reasonCode"];
 export type PlatformCancelReason = S["TutoringPlatformCancelRequest"]["reasonCode"];
+export type PlatformRefundReason = S["TutoringPlatformRefundRequest"]["reasonCode"];
+export type DisputeDecisionReason = S["TutoringDisputeDecisionRequest"]["reasonCode"];
 /** Every code of a cancellation as it is read back (the system's own included). */
 export type CancelReason = NonNullable<S["TutoringCancellationView"]["reasonCode"]>;
 export type RefundReason = S["TutoringPlatformRefundRequest"]["reasonCode"];
