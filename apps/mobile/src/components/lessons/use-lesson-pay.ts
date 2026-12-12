@@ -2,8 +2,9 @@ import { randomUUID } from 'expo-crypto';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import type { PayDeps } from '@/lib/fees/pay-flow';
 import { readPaymentForCheckout, startPayment } from '@/lib/fees/requests';
-import { runLessonPayment } from '@/lib/lessons/pay-flow';
+import { runLessonPayment, type LessonPayResult } from '@/lib/lessons/pay-flow';
 
 export type LessonPayState =
   | { kind: 'idle' }
@@ -17,8 +18,9 @@ export type LessonPayState =
  * The screen's side of `runLessonPayment` (`lib/lessons/pay-flow.ts`): a second press while one is running does nothing, the
  * checkout link is used once in the in-app browser and never kept, and when the browser is closed (on Android at once: a custom tab
  * gives no "closed" signal) `onStarted` is called with the payment's id and the app goes to the status screen, which asks the server.
+ * The group-class place's payment is the same hook with `runGroupPayment` as the runner (M47).
  */
-export function useLessonPay(onStarted: (paymentId: string) => void) {
+export function useLessonPay(onStarted: (paymentId: string) => void, runner: (id: string, deps: PayDeps) => Promise<LessonPayResult> = runLessonPayment) {
   const busy = useRef(false);
   const mounted = useRef(true);
   const [state, setState] = useState<LessonPayState>({ kind: 'idle' });
@@ -36,7 +38,7 @@ export function useLessonPay(onStarted: (paymentId: string) => void) {
       busy.current = true;
       setState({ kind: 'working' });
       try {
-        const result = await runLessonPayment(bookingId, {
+        const result = await runner(bookingId, {
           newKey: randomUUID,
           start: startPayment,
           read: readPaymentForCheckout,
@@ -53,7 +55,7 @@ export function useLessonPay(onStarted: (paymentId: string) => void) {
         busy.current = false;
       }
     },
-    [onStarted],
+    [onStarted, runner],
   );
 
   return { state, run };

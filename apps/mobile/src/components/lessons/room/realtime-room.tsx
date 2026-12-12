@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { hostOnlyParticipants, silenceOthers, type JoinedLike } from '@/lib/groups/room';
 import { BACKGROUND_GRACE_MS, CLIENT_PARAMS, createBackgroundGuard } from '@/lib/lessons/classroom';
 import { createRoomSession } from '@/lib/lessons/room-session';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -26,7 +27,7 @@ import type { RealtimeRoomProps } from './load-room';
  * focus or being removed, the app staying in the background beyond the grace, and this component going away. The camera and the
  * microphone start off; the system asks for them only when the person turns one on. Nothing the kit says is read or logged here.
  */
-export default function RealtimeRoom({ token, controls, onTokenTaken, onConnected, onFailed, onLeft }: RealtimeRoomProps) {
+export default function RealtimeRoom({ token, controls, hostOnly = false, hostRef, onTokenTaken, onConnected, onFailed, onLeft }: RealtimeRoomProps) {
   const [meeting, initMeeting] = useRealtimeKitClient(CLIENT_PARAMS);
   const navigation = useNavigation();
   const tokenRef = useRef<string>(token);
@@ -96,19 +97,28 @@ export default function RealtimeRoom({ token, controls, onTokenTaken, onConnecte
 
   return (
     <RealtimeKitProvider value={meeting}>
-      <RoomBody controls={controls} onLeave={leave} />
+      <RoomBody controls={controls} hostOnly={hostOnly} hostRef={hostRef} onLeave={leave} />
     </RealtimeKitProvider>
   );
 }
 
-function RoomBody({ controls, onLeave }: { controls: RealtimeRoomProps['controls']; onLeave: () => void }) {
+function RoomBody({ controls, hostOnly, hostRef, onLeave }: { controls: RealtimeRoomProps['controls']; hostOnly: boolean; hostRef: string | undefined; onLeave: () => void }) {
   const t = useTranslations();
   const { colors, radii, spacing } = useAppTheme();
   const self = useRealtimeKitSelector((m) => m.self);
   const joined = useRealtimeKitSelector((m) => m.participants.joined);
   const { meeting } = useRealtimeKitMeeting();
   const [mediaProblem, setMediaProblem] = useState(false);
-  const others = Array.from(joined.values());
+  // A group room's learner or observer sees only the host (D64): everybody else is dropped here, before anything is drawn (no tile, count, name or notice).
+  const everyone = Array.from(joined.values());
+  const others = hostOnly ? hostOnlyParticipants(everyone, hostRef) : everyone;
+
+  // The second lock of D64: everybody but the host is switched off locally (audio, video, shared screen), now and on every join and media
+  // update, so nothing of them is heard or drawn even if the provider's preset let it through. Nobody is the host without a `hostRef`.
+  useEffect(() => {
+    if (!hostOnly) return undefined;
+    return silenceOthers(meeting.participants.joined as unknown as JoinedLike, hostRef);
+  }, [meeting, hostOnly, hostRef]);
 
   const toggleMicrophone = async () => {
     setMediaProblem(false);
@@ -136,11 +146,14 @@ function RoomBody({ controls, onLeave }: { controls: RealtimeRoomProps['controls
         {others.length === 0 ? (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: radii['2xl'], backgroundColor: colors.muted }}>
             <Text tone="muted" accessibilityRole="summary" style={{ textAlign: 'center' }}>
-              {t('mobile.lessons.classroom.waiting')}
+              {t(hostOnly ? 'mobile.groups.room.waiting' : 'mobile.lessons.classroom.waiting')}
             </Text>
           </View>
         ) : (
-          others.map((participant) => <Tile key={participant.id} name={participant.name} track={controls.showVideo && participant.videoEnabled ? participant.videoTrack : undefined} audioOn={participant.audioEnabled} />)
+          others.map((participant) => (
+            // In a host-only seat the tile is "the tutor" in our own words, whatever name the kit holds.
+            <Tile key={participant.id} name={hostOnly ? t('mobile.groups.room.tutor') : participant.name} track={controls.showVideo && participant.videoEnabled ? participant.videoTrack : undefined} audioOn={participant.audioEnabled} />
+          ))
         )}
       </View>
       {controls.camera || controls.microphone ? <SelfTile name={self.name} track={controls.camera && self.videoEnabled ? self.videoTrack : undefined} /> : null}
