@@ -158,7 +158,7 @@ function Fields({ draft, set, currency, problems }: { draft: GroupFilterDraft; s
       </Group>
       )}
 
-      {currency ? (
+      {currency && !draft.atHome ? (
         <Group title={t('mobile.groups.filters.price')}>
           <TextField
             label={t('mobile.tutoring.filters.minPrice', { currency: currency.code })}

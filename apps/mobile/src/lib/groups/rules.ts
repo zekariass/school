@@ -195,7 +195,8 @@ export function toGroupParams(draft: GroupFilterDraft, currency: Currency | unde
   if (draft.atHome) params.deliveryMode = 'HOME';
   else if (draft.mediaFormat) params.mediaFormat = draft.mediaFormat;
   if (isUuid(draft.tutorId)) params.tutorId = draft.tutorId;
-  if (currency) {
+  // A class at a place has no price through the platform: the price range is not sent with it.
+  if (currency && !draft.atHome) {
     const min = draft.minPrice.trim() ? parseAmount(draft.minPrice, currency.minorUnits) : null;
     const max = draft.maxPrice.trim() ? parseAmount(draft.maxPrice, currency.minorUnits) : null;
     if (min !== null) params.minPrice = min;

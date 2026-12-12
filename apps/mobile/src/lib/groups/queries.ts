@@ -3,6 +3,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { getDataSaver } from '@/lib/data-saver/state';
 import { scaledInterval } from '@/lib/data-saver/rules';
 
+import { placesAreOff } from './places';
 import { clearGroupsOff, groupsKnownOff, noteGroupsOff } from './availability';
 import { GROUP_CHECK_MS, GROUP_POLL_MS, GROUPS_GC_MS, GROUPS_PAGE, GROUPS_STALE_MS, gk, nextGroupPage } from './keys';
 import { fetchEnrolment, fetchEnrolments, fetchGroupClass, fetchGroupReceipt, fetchMyClasses, fetchMySection, fetchPlace, fetchPlaces, searchGroupClasses } from './requests';
@@ -134,8 +135,10 @@ export function useHasGroupEnrolments(enabled: boolean) {
         try {
           if ((await fetchPlaces('UPCOMING', undefined, 1)).items.length > 0) return true;
           return (await fetchPlaces('PAST', undefined, 1)).items.length > 0;
-        } catch {
-          return false;
+        } catch (error) {
+          // Only "home tutorials are off" (a refusal) means none; a network failure is not an answer and is left to the probe's own failure.
+          if (placesAreOff(error)) return false;
+          throw error;
         }
       }),
     enabled: enabled && !groupsKnownOff(),

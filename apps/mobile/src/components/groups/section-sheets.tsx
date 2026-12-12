@@ -193,6 +193,8 @@ export function MoveDeadlineSheet({ section, onClose }: { section: SectionMine; 
 
 /** The tutor cancels a weekly time with a reason from their list: every paid class that has not started is refunded and it counts on the tutor's record, which the sheet says. */
 export function CancelSectionSheet({ section, onClose }: { section: SectionMine; onClose: () => void }) {
+  // A weekly time of a class at a home: no money was paid, so the words say who is told and that the places end, nothing about refunds.
+  const home = section.deliveryMode === 'HOME';
   const t = useTranslations();
   const client = useQueryClient();
   const [reason, setReason] = useState<TutorCancelReason | null>(null);
@@ -209,7 +211,7 @@ export function CancelSectionSheet({ section, onClose }: { section: SectionMine;
   useAnnounce(cancel.error instanceof ApiRequestError ? cancel.error.problem?.detail : undefined);
   return (
     <Sheet visible title={t('mobile.groups.tutor.cancelSection.title')} onClose={onClose}>
-      <Text>{t('mobile.groups.tutor.cancelSection.body')}</Text>
+      <Text>{t(home ? 'mobile.groups.home.tutor.cancelSectionBody' : 'mobile.groups.tutor.cancelSection.body')}</Text>
       <ChipSelect
         accessibilityLabel={t('mobile.groups.cancel.reason')}
         options={TUTOR_CANCEL_REASONS.map((code) => ({ value: code, label: t(`mobile.lessons.reasons.${code}`) }))}

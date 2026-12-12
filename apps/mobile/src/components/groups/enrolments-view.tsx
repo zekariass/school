@@ -59,7 +59,7 @@ function Rows({ scope }: { scope: EnrolmentScope }) {
   const placesList = (
     <PlacesRows rows={placeRows} error={placeError} hasNextPage={places.hasNextPage} fetching={places.isFetchingNextPage} onMore={() => void places.fetchNextPage()} onRetry={() => void (placeRows.length ? places.fetchNextPage() : places.refetch())} />
   );
-  if (rows.length === 0 && placeRows.length > 0) return <View style={{ gap: spacing[3] }}>{placesList}</View>;
+  if (rows.length === 0 && (placeRows.length > 0 || placeError)) return <View style={{ gap: spacing[3] }}>{placesList}</View>;
   if (rows.length === 0) {
     return (
       <EmptyState

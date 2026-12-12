@@ -119,6 +119,31 @@ describe('protection comes before the venue (capture-before-mount ordering)', ()
     expect(lock.isHeld()).toBe(false);
   });
 
+  it('drops the answer when protection was given back while the read was on its way, even if the screen is still in front', async () => {
+    // The person pressed Hide (or the app was put away) mid-read: `hide()` released the lock, but `isCurrent` is still true.
+    const { lock, log } = recorder();
+    const result = await revealVenue({
+      lock,
+      run: async () => {
+        await lock.release();
+        return { venue: CANARY };
+      },
+      reset: () => undefined,
+      isCurrent: () => true,
+    });
+    expect(result).toEqual({ kind: 'dropped' });
+    expect(JSON.stringify(result)).not.toContain('anary');
+    expect(lock.isHeld()).toBe(false);
+    expect(log).toEqual([`prevent:${VENUE_CAPTURE_KEY}`, `allow:${VENUE_CAPTURE_KEY}`]);
+  });
+
+  it('shows the venue only with the screen in front AND protection on', async () => {
+    const { lock } = recorder();
+    const result = await revealVenue({ lock, run: async () => ({ venue: CANARY }), reset: () => undefined, isCurrent: () => true });
+    expect(result.kind).toBe('shown');
+    expect(lock.isHeld()).toBe(true);
+  });
+
   it('resets the mutation whatever happened, before anything is handed to the screen', async () => {
     for (const run of [async () => ({ venue: CANARY }), async () => Promise.reject(new Error('x'))]) {
       const { lock } = recorder();

@@ -5101,7 +5101,8 @@
           },
           "seats": "Places accepted: {taken} of {max}",
           "sessionsAndSeats": "Classes: {sessions}. Places accepted: {taken}",
-          "venueFirst": "Give where you teach this time first. A weekly time cannot be published without it."
+          "venueFirst": "Give where you teach this time first. A weekly time cannot be published without it.",
+          "cancelSectionBody": "The families with a place are told, and every request and place in this weekly time ends. Nothing was paid, so there is nothing to refund. This counts on your record."
         }
       }
     },

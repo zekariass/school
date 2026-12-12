@@ -28,6 +28,8 @@ export function VenueCard({ sectionId, given, editable }: { sectionId: string; g
   const client = useQueryClient();
   const [text, setText] = useState('');
   const [tried, setTried] = useState(false);
+  // A new venue replaces the old one: an open reveal is remounted (hidden, protection given back) so it never shows the old text.
+  const [revealKey, setRevealKey] = useState(0);
   const [outcome, setOutcome] = useState<{ kind: 'saved' } | { kind: 'failed'; error: unknown } | null>(null);
   const save = useMutation(venueSaveOptions((venue: string) => putVenue(sectionId, venue)));
   const problem = tried ? venueProblem(text) : null;
@@ -53,6 +55,7 @@ export function VenueCard({ sectionId, given, editable }: { sectionId: string; g
       setText('');
       setTried(false);
       setOutcome({ kind: 'saved' });
+      setRevealKey((key) => key + 1);
       await client.invalidateQueries({ queryKey: gk.root });
     } else {
       setOutcome({ kind: 'failed', error: result.error });
@@ -61,7 +64,7 @@ export function VenueCard({ sectionId, given, editable }: { sectionId: string; g
 
   return (
     <View style={{ gap: spacing[4] }}>
-      {given ? <VenueReveal target={{ kind: 'tutor', sectionId }} /> : null}
+      {given ? <VenueReveal key={revealKey} target={{ kind: 'tutor', sectionId }} /> : null}
       {editable ? (
         <Card>
           <Text variant="heading">{t(given ? 'mobile.groups.home.venue.formTitleChange' : 'mobile.groups.home.venue.formTitle')}</Text>

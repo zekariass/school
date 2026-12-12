@@ -91,6 +91,12 @@ describe('classes at a home: the venue (where children are taught)', () => {
     expect(offenders(/useAnnounce\([^)]*venue/i)).toEqual([]);
   });
 
+  it('remounts an open reveal after the tutor saves a new venue, so the old text is never left on the screen', () => {
+    const card = code(CARD);
+    expect(card).toMatch(/setRevealKey\(\(key\) => key \+ 1\)/);
+    expect(card).toMatch(/<VenueReveal key=\{revealKey\}/);
+  });
+
   it('is typed in a field that is not remembered, suggested or autofilled, dropped when the app is put away and sent through a mutation that is reset', () => {
     const card = code(CARD);
     expect(card).toMatch(/autoComplete="off"/);
@@ -148,6 +154,18 @@ describe('classes at a home: no money anywhere', () => {
     expect(detail).toMatch(/mobile\.groups\.home\.times\.request/);
     const tutor = code(comp('tutor-section-detail.tsx'));
     expect(tutor).toMatch(/\{!home && section\.totalMinor !== undefined && currency \?/);
+  });
+
+  it('says nothing about money when a weekly time of a class at a home is cancelled: families are told, the places end, nothing was paid', () => {
+    const sheet = code(comp('section-sheets.tsx'));
+    const cancel = sheet.slice(sheet.indexOf('export function CancelSectionSheet'));
+    expect(cancel).toMatch(/const home = section\.deliveryMode === 'HOME';/);
+    expect(cancel).toMatch(/t\(home \? 'mobile\.groups\.home\.tutor\.cancelSectionBody' : 'mobile\.groups\.tutor\.cancelSection\.body'\)/);
+    const en = JSON.parse(text(join(SRC, '..', '..', '..', 'packages', 'i18n', 'messages', 'en.json'))) as { mobile: { groups: { home: { tutor: { cancelSectionBody: string } } } } };
+    const words = en.mobile.groups.home.tutor.cancelSectionBody;
+    expect(words).toMatch(/told/);
+    expect(words).toMatch(/Nothing was paid/);
+    expect(words).not.toMatch(/refunded|paid back|returned|amount|price/i);
   });
 
   it('has no payment step: a request goes straight to the place, with no notice and no pay hand-off', () => {
@@ -208,7 +226,9 @@ describe('classes at a home: requests and answers', () => {
     const list = code(comp('enrolments-view.tsx'));
     expect(list).toMatch(/places\.isError && !placesAreOff\(places\.error\)/);
     const queries = code(join(SRC, 'lib', 'groups', 'queries.ts'));
-    expect(queries).toMatch(/fetchPlaces\('UPCOMING', undefined, 1\)[\s\S]*catch \{\s*return false;/);
+    // only a refusal means "none": a network failure is not swallowed
+    expect(queries).toMatch(/fetchPlaces\('UPCOMING', undefined, 1\)[\s\S]*catch \(error\) \{[\s\S]*if \(placesAreOff\(error\)\) return false;\s*throw error;/);
+    expect(list).toMatch(/rows\.length === 0 && \(placeRows\.length > 0 \|\| placeError\)/);
   });
 
   it('is cleared with the rest of the tutoring memory (every key is under the memory-only root, see keys.test.ts)', () => {

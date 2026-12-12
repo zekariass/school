@@ -214,6 +214,9 @@ describe('the search: online unless the family asks for a place (D66)', () => {
     expect(toGroupParams({ ...EMPTY_GROUP_FILTERS, atHome: true, mediaFormat: 'AUDIO' }, undefined)).toEqual({ deliveryMode: 'HOME' });
     expect(toGroupParams({ ...EMPTY_GROUP_FILTERS, mediaFormat: 'AUDIO' }, undefined)).toEqual({ mediaFormat: 'AUDIO' });
     expect(activeGroupFilters({ ...EMPTY_GROUP_FILTERS, atHome: true })).toBe(1);
+    // the price range of online classes is not sent with a search for places (they have no price through the platform)
+    expect(toGroupParams({ ...EMPTY_GROUP_FILTERS, atHome: true, minPrice: '10', maxPrice: '20' }, { code: 'ETB', minorUnits: 2 } as never)).toEqual({ deliveryMode: 'HOME' });
+    expect(toGroupParams({ ...EMPTY_GROUP_FILTERS, minPrice: '10', maxPrice: '20' }, { code: 'ETB', minorUnits: 2 } as never)).toEqual({ minPrice: 1000, maxPrice: 2000 });
     expect(activeGroupFilters(EMPTY_GROUP_FILTERS)).toBe(0);
   });
 });

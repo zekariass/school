@@ -45,6 +45,8 @@ export function toShownVenue(answer: GroupVenue): ShownVenue | null {
 export interface CaptureLockLike {
   acquire: () => Promise<boolean>;
   release: () => Promise<void>;
+  /** Whether protection is on right now (it is not once the person hid the venue or left while the read was on its way). */
+  isHeld: () => boolean;
 }
 
 export type RevealResult =
@@ -53,14 +55,14 @@ export type RevealResult =
   | { kind: 'empty' }
   /** Screenshot protection could not be turned on: nothing was read. */
   | { kind: 'unprotected' }
-  /** The screen was left or put away while the answer was on its way: it is dropped, never shown. */
+  /** The screen was left or put away, or protection was given back, while the answer was on its way: it is dropped, never shown. */
   | { kind: 'dropped' }
   | { kind: 'failed'; error: unknown };
 
 /**
  * The one way a venue gets to the screen, in this order: (1) turn screenshot and recording protection on (fail closed: no protection,
  * no read), (2) ask the API through a one-shot mutation, (3) copy the answer into a plain value, (4) **reset the mutation whatever
- * happened**, (5) drop the answer if the screen is no longer in front. Protection is given back whenever nothing is shown. The caller
+ * happened**, (5) drop the answer if the screen is no longer in front or protection is no longer on. Protection is given back whenever nothing is shown. The caller
  * keeps `shown` in its own state, and gives protection back when it hides the venue or unmounts.
  */
 export async function revealVenue(deps: { lock: CaptureLockLike; run: () => Promise<GroupVenue>; reset: () => void; isCurrent: () => boolean }): Promise<RevealResult> {
@@ -74,7 +76,8 @@ export async function revealVenue(deps: { lock: CaptureLockLike; run: () => Prom
   } finally {
     deps.reset();
   }
-  if (result.kind === 'shown' && !deps.isCurrent()) result = { kind: 'dropped' };
+  // Shown only with the screen in front AND protection still on: a hide, a blur or a background during the read gave it back.
+  if (result.kind === 'shown' && !(deps.isCurrent() && deps.lock.isHeld())) result = { kind: 'dropped' };
   if (result.kind !== 'shown') await deps.lock.release();
   return result;
 }
