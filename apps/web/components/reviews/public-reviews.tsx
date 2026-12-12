@@ -94,7 +94,7 @@ export function ReviewItem({ review, reportable = false }: { review: Pick<Public
   const formatDate = useFormatDate();
   const [reporting, setReporting] = useState(false);
   const grade = gradeOf(review, locale);
-  const who = [review.authorRole === "LEARNER" ? t("learner") : t("parent"), grade || (review.ageBand ? tAge(review.ageBand) : ""), review.subject ?? ""].filter(Boolean);
+  const who = [review.authorRole === "LEARNER" ? t("learner") : t("parent"), grade || (review.ageBand ? tAge(review.ageBand as Parameters<typeof tAge>[0]) : ""), review.subject ?? ""].filter(Boolean);
   return (
     <article className="flex flex-col gap-2 rounded-2xl border p-4" data-testid="review-item" aria-label={t("label", { rating: review.rating ?? 0 })}>
       <div className="flex flex-wrap items-center justify-between gap-2">

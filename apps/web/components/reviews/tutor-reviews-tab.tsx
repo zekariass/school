@@ -37,7 +37,7 @@ export function TutorReviewsTab() {
     retry: false,
   });
   const summary = query.data?.pages[0]?.summary;
-  const items = query.data?.pages.flatMap((page) => page.items) ?? [];
+  const items = query.data?.pages.flatMap((page) => page.items ?? []) ?? [];
 
   return (
     <Card data-testid="tutor-reviews">
