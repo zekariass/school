@@ -349,8 +349,5 @@ export function homeProblemOf(error: unknown): HomeProblem {
 /** A refusal that leaves the person nothing to do on this screen but go back (the request or tutor is gone for them). */
 export const isGone = (error: unknown): boolean => error instanceof ApiRequestError && error.status === 404;
 
-/** The tutor's area is named from the tutor's own places when it is one of them. */
-export function areaNameOf(areaId: string | undefined, places: readonly { area?: { id?: string; name?: Readonly<Record<string, string>> } | undefined }[] | undefined, nameOf: (name: Readonly<Record<string, string>> | undefined) => string): string {
-  const place = (places ?? []).find((candidate) => candidate.area?.id === areaId);
-  return place ? nameOf(place.area?.name) : '';
-}
+/** The family's area as the API names it (in the reader's language), or nothing when it sent none (the screen then says "inside an area you cover"). */
+export const areaNameOf = (name: string | null | undefined): string => (typeof name === 'string' ? name.trim() : '');

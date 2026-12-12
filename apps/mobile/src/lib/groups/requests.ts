@@ -28,6 +28,10 @@ export const fetchEnrolments = (scope: EnrolmentScope, cursor: string | undefine
 
 export const fetchEnrolment = (enrolmentId: string) => request(async () => unwrap(await api.GET('/api/v1/tutoring/group-enrolments/{enrolmentId}', { params: { path: { enrolmentId } } })));
 
+/** The receipt of an enrolment the family paid (`GRC-` number; 404 `tutoring.receipt_not_found` while nothing was paid). Read once, kept only in memory. */
+export const fetchGroupReceipt = (enrolmentId: string) =>
+  request(async () => unwrap(await api.GET('/api/v1/tutoring/group-enrolments/{enrolmentId}/receipt', { params: { path: { enrolmentId } } })));
+
 export const cancelEnrolment = (enrolmentId: string, reasonCode: FamilyCancelRequest['reasonCode']) =>
   request(async () => unwrap(await api.POST('/api/v1/tutoring/group-enrolments/{enrolmentId}/cancel', { params: { path: { enrolmentId } }, body: { reasonCode } })));
 

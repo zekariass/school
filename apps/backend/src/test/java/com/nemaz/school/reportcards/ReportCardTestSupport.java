@@ -120,11 +120,37 @@ abstract class ReportCardTestSupport extends PublishedSchoolSupport {
 		}
 	}
 
+	/**
+	 * The resolutions the first page is rasterised at to read its QR code. The code is drawn 72 points wide and the verification link has
+	 * a fixed length, so it is a version-4 code of 33 modules: at a multiple of 33 dots per inch every module is a whole number of pixels
+	 * (198 dpi: 6, 165: 5, 264: 8). At the old 150 dpi a module was 4.5 pixels, and about one random token in a thousand then fell on a
+	 * sampling grid that ZXing read with a checksum error (the flake of this test). Whole-pixel modules read every token; the other two are
+	 * only a second look should the page ever be drawn at another size.
+	 */
+	private static final int[] QR_DPIS = { 198, 165, 264 };
+
 	/** The verification token in the QR code of the first page. */
 	protected static String tokenOf(byte[] pdf) throws IOException {
 		try (PDDocument document = Loader.loadPDF(pdf)) {
-			BufferedImage page = new PDFRenderer(document).renderImageWithDPI(0, 150, ImageType.RGB);
-			String link = QrReader.decode(page);
+			PDFRenderer renderer = new PDFRenderer(document);
+			String link = null;
+			IllegalStateException unreadable = null;
+			for (int dpi : QR_DPIS) {
+				try {
+					link = QrReader.decode(renderer.renderImageWithDPI(0, dpi, ImageType.RGB));
+				}
+				catch (IllegalStateException ex) {
+					// a code was found but not read at this resolution: look at the page again at the next one
+					unreadable = ex;
+					continue;
+				}
+				if (link != null) {
+					break;
+				}
+			}
+			if (link == null && unreadable != null) {
+				throw unreadable;
+			}
 			assertThat(link).as("QR link").isNotNull();
 			Matcher matcher = TOKEN.matcher(link);
 			assertThat(matcher.matches()).as(link).isTrue();

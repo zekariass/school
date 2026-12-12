@@ -20,6 +20,7 @@ const FILES = [
   ...sources(join(SRC, 'app', 'tutor-directory', 'group-class')),
   ...sources(join(SRC, 'app', 'tutor-directory', 'group-enrolments')),
   ...sources(join(SRC, 'app', 'tutor-directory', 'group-payment')),
+  ...sources(join(SRC, 'app', 'tutor-directory', 'group-receipt')),
   ...sources(join(SRC, 'app', 'tutor-classroom', 'group')),
   ...sources(join(SRC, 'app', 'tutor-services', 'group-sections')),
   join(SRC, 'app', 'tutor-directory', 'group-classes.tsx'),

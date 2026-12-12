@@ -3165,6 +3165,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/tutoring/bookings/{bookingId}/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move a CONFIRMED lesson that has not started to another start of the same length that the tutor's availability offers, with a \
+         *     reason code. No money changes. 409 tutoring.invalid_state, tutoring.own_lesson, tutoring.reschedule_started, tutoring.reschedule_limit, \
+         *     tutoring.slot_taken, tutoring.learner_busy; 422 tutoring.reschedule_length_differs, tutoring.slot_not_offered, tutoring.reschedule_same_time
+         */
+        post: operations["reschedulePlatformTutoringBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/tutoring/group-disputes": {
         parameters: {
             query?: never;
@@ -29536,14 +29557,16 @@ export interface components {
             reasonCode?: "NOT_AVAILABLE" | "OUTSIDE_AREA" | "SUBJECT_NOT_OFFERED" | "TIMES_DONT_FIT" | "CHANGED_MIND" | "FOUND_ANOTHER_TUTOR" | "UNAVAILABLE" | "OTHER" | "EXPIRED";
         };
         /**
-         * @description A request as the family sees it. addressGiven says only that an address was given (never what it is). Times are instants; timeZone is \
-         *     the tutor's zone, the one the lessons are shown in
+         * @description A request as the family sees it. addressGiven says only that an address was given (never what it is). areaName is the name of the \
+         *     family's area in the language of the request (Accept-Language, else English; null when the area has no name). Times are instants; \
+         *     timeZone is the tutor's zone, the one the lessons are shown in
          */
         TutoringHomeRequest: {
             addressGiven?: boolean;
             agreedTimes?: components["schemas"]["TutoringHomeTime"][];
             /** Format: uuid */
             areaId?: string;
+            areaName?: string;
             capabilities?: components["schemas"]["TutoringHomeFamilyCapabilities"];
             /** @enum {string} */
             closedBy?: "FAMILY" | "TUTOR" | "SYSTEM";
@@ -29651,7 +29674,8 @@ export interface components {
             gradeLabel?: string;
         };
         /**
-         * @description A request as the tutor sees it: the learner's first name, age band and grade, the family's area, the requirements text and the times. \
+         * @description A request as the tutor sees it: the learner's first name, age band and grade, the family's area (id and name in the language of the \
+         *     request), the requirements text and the times. \
          *     Never who the family is, the learner's id or the address (read it with the address endpoint after accepting)
          */
         TutoringHomeTutorRequest: {
@@ -29659,6 +29683,7 @@ export interface components {
             agreedTimes?: components["schemas"]["TutoringHomeTime"][];
             /** Format: uuid */
             areaId?: string;
+            areaName?: string;
             capabilities?: components["schemas"]["TutoringHomeTutorCapabilities"];
             /** @enum {string} */
             closedBy?: "FAMILY" | "TUTOR" | "SYSTEM";
@@ -29895,7 +29920,8 @@ export interface components {
         };
         /**
          * @description A booking for platform operations and finance: ids, times, money and states only (no names). tutorCancellations counts the lessons \
-         *     the tutor cancelled; dispute carries the note only in the single read; reference is the short readable code of the lesson (LSN-XXXX-XXXX)
+         *     the tutor cancelled; dispute carries the note only in the single read; reference is the short readable code of the lesson (LSN-XXXX-XXXX); \
+         *     rescheduleCount is how many times operations moved the lesson to another start (at most five)
          */
         TutoringPlatformBooking: {
             /** Format: uuid */
@@ -29921,6 +29947,8 @@ export interface components {
             priceMinor?: number;
             reference?: string;
             refund?: components["schemas"]["TutoringRefundView"];
+            /** Format: int32 */
+            rescheduleCount?: number;
             settlement?: string;
             /** Format: date-time */
             startsAt?: string;
@@ -30175,6 +30203,22 @@ export interface components {
              * @enum {string}
              */
             reasonCode: "SERVICE_FAILURE" | "SAFETY" | "PLATFORM_ERROR" | "GOODWILL" | "OTHER";
+        };
+        /**
+         * @description Move a CONFIRMED lesson that has not started to another start of the SAME length (durationMinutes must be the lesson's own: 422 \
+         *     tutoring.reschedule_length_differs), a start the tutor's availability offers (422 tutoring.slot_not_offered), with a reason code; no \
+         *     money changes
+         */
+        TutoringPlatformRescheduleRequest: {
+            /** Format: int32 */
+            durationMinutes: number;
+            /**
+             * @description Why platform operations moved a lesson: a closed list, never text
+             * @enum {string}
+             */
+            reasonCode: "TUTOR_ASKED" | "FAMILY_ASKED" | "SCHEDULING_ERROR" | "PROVIDER_OUTAGE" | "OTHER";
+            /** Format: date-time */
+            startsAt: string;
         };
         /** @description The 422 problem details of tutoring.price_below_floor: the usual members plus the floor that was missed (floorMinor, in minor units of currencyCode, for the length durationMinutes). Sent when an online price is below the platform's price floor */
         TutoringPriceBelowFloorProblem: {
@@ -38433,6 +38477,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["TutoringPlatformRefundRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringPlatformBooking"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    reschedulePlatformTutoringBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringPlatformRescheduleRequest"];
             };
         };
         responses: {

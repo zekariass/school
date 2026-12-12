@@ -208,11 +208,12 @@ describe('lengths, areas and days', () => {
     expect(defaultArea([options[0]!])).toBe('a');
   });
 
-  it('names the tutor\'s area from the tutor\'s own places, or nothing', () => {
-    const places = [{ area: { id: 'a', name: { en: 'Bole' } } }];
-    expect(areaNameOf('a', places, (name) => name?.en ?? '')).toBe('Bole');
-    expect(areaNameOf('zzz', places, (name) => name?.en ?? '')).toBe('');
-    expect(areaNameOf(undefined, undefined, () => '')).toBe('');
+  it('names the family\'s area as the API sent it, or nothing', () => {
+    expect(areaNameOf('Bole')).toBe('Bole');
+    expect(areaNameOf('  Bole  ')).toBe('Bole');
+    expect(areaNameOf('')).toBe('');
+    expect(areaNameOf(null)).toBe('');
+    expect(areaNameOf(undefined)).toBe('');
   });
 
   it('limits the days a row can reach by the service\'s notice and horizon', () => {

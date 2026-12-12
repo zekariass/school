@@ -17,6 +17,7 @@ export type SessionStatus = NonNullable<GroupSession['status']>;
 export type EnrolmentStatus = NonNullable<GroupEnrolment['status']>;
 export type SectionStatus = NonNullable<GroupEnrolment['sectionStatus']>;
 export type GroupRefund = S['TutoringRefundView'];
+export type GroupReceipt = S['TutoringGroupReceipt'];
 
 export type AgeGroup = NonNullable<GroupClass['ageGroups']>[number];
 export type MediaFormat = NonNullable<GroupClass['mediaFormat']>;

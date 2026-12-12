@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftIcon, CalendarPlusIcon, CheckCheckIcon, CheckIcon, HouseIcon, InfoIcon, XCircleIcon } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ErrorNotice, LoadingRows } from "@/components/console/states";
 import { useDataSaver } from "@/components/data-saver";
@@ -16,8 +16,7 @@ import { scaleInterval } from "@/lib/data-saver";
 import { HOME_GC_MS, acceptRequest, cancelTutorRequest, completeRequest, declineRequest, fetchTutorRequest, hk, proposeTimes } from "@/lib/home/queries";
 import { TUTOR_LIST_HREF, allSelected, blankRow, buildProposal, chooseAgreed, currentTimes, defaultLength, hasExpired, isGone, knownStatus, lengthsFor, timeProblems, type TimeRow } from "@/lib/home/rules";
 import { TUTOR_CANCEL_REASONS, TUTOR_DECLINE_REASONS, type TutorRequest } from "@/lib/home/types";
-import { TUTOR_GC_MS, fetchProfile, tk } from "@/lib/tutors/queries";
-import { localName } from "@/lib/tutor-directory/view";
+import { TUTOR_GC_MS } from "@/lib/tutors/queries";
 import { fetchMyServices, tgk } from "@/lib/tutoring/queries";
 import { dayIn } from "@/lib/tutoring/week";
 import { AddressReveal } from "./address-reveal";
@@ -74,7 +73,6 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
   const tc = useTranslations("home.closed");
   const td = useTranslations("home.detail");
   const when = useWhen();
-  const locale = useLocale();
   const ageText = useAgeBandText();
   const problemText = useHomeProblemText();
   const reasonText = useReasonText();
@@ -84,10 +82,8 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
   const times = currentTimes(request);
   const expired = hasExpired(request.expiresAt, request.status, now);
   const learner = request.learner;
-  // The area is named from the tutor's own places when it is one of them; an area inside one is "inside one of your places".
-  const profile = useQuery({ queryKey: tk.profile, queryFn: fetchProfile, gcTime: TUTOR_GC_MS, retry: false });
-  const place = (profile.data?.locations ?? []).find((location) => location.area?.id === request.areaId);
-  const areaName = place ? localName(place.area?.name, locale) : "";
+  // The family's area is named by the API in the reader's language (`areaName`); "inside an area you cover" only when it sent none.
+  const areaName = request.areaName ?? "";
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => allSelected(request.preferredTimes ?? []));
   const [proposing, setProposing] = useState(false);
   const [completing, setCompleting] = useState(false);

@@ -10290,6 +10290,54 @@
         "tags" : [ "tutoring" ]
       }
     },
+    "/api/v1/platform/tutoring/bookings/{bookingId}/reschedule" : {
+      "post" : {
+        "operationId" : "reschedulePlatformTutoringBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bookingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutoringPlatformRescheduleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringPlatformBooking"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Move a CONFIRMED lesson that has not started to another start of the same length that the tutor's availability offers, with a \\\nreason code. No money changes. 409 tutoring.invalid_state, tutoring.own_lesson, tutoring.reschedule_started, tutoring.reschedule_limit, \\\ntutoring.slot_taken, tutoring.learner_busy; 422 tutoring.reschedule_length_differs, tutoring.slot_not_offered, tutoring.reschedule_same_time",
+        "tags" : [ "tutoring" ]
+      }
+    },
     "/api/v1/platform/tutoring/group-disputes" : {
       "get" : {
         "operationId" : "listPlatformTutoringGroupDisputes",
@@ -89254,7 +89302,7 @@
       },
       "TutoringHomeRequest" : {
         "type" : "object",
-        "description" : "A request as the family sees it. addressGiven says only that an address was given (never what it is). Times are instants; timeZone is \\\nthe tutor's zone, the one the lessons are shown in",
+        "description" : "A request as the family sees it. addressGiven says only that an address was given (never what it is). areaName is the name of the \\\nfamily's area in the language of the request (Accept-Language, else English; null when the area has no name). Times are instants; \\\ntimeZone is the tutor's zone, the one the lessons are shown in",
         "properties" : {
           "addressGiven" : {
             "type" : "boolean"
@@ -89268,6 +89316,9 @@
           "areaId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "areaName" : {
+            "type" : "string"
           },
           "capabilities" : {
             "$ref" : "#/components/schemas/TutoringHomeFamilyCapabilities"
@@ -89478,7 +89529,7 @@
       },
       "TutoringHomeTutorRequest" : {
         "type" : "object",
-        "description" : "A request as the tutor sees it: the learner's first name, age band and grade, the family's area, the requirements text and the times. \\\nNever who the family is, the learner's id or the address (read it with the address endpoint after accepting)",
+        "description" : "A request as the tutor sees it: the learner's first name, age band and grade, the family's area (id and name in the language of the \\\nrequest), the requirements text and the times. \\\nNever who the family is, the learner's id or the address (read it with the address endpoint after accepting)",
         "properties" : {
           "addressShared" : {
             "type" : "boolean"
@@ -89492,6 +89543,9 @@
           "areaId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "areaName" : {
+            "type" : "string"
           },
           "capabilities" : {
             "$ref" : "#/components/schemas/TutoringHomeTutorCapabilities"
@@ -89946,7 +90000,7 @@
       },
       "TutoringPlatformBooking" : {
         "type" : "object",
-        "description" : "A booking for platform operations and finance: ids, times, money and states only (no names). tutorCancellations counts the lessons \\\nthe tutor cancelled; dispute carries the note only in the single read; reference is the short readable code of the lesson (LSN-XXXX-XXXX)",
+        "description" : "A booking for platform operations and finance: ids, times, money and states only (no names). tutorCancellations counts the lessons \\\nthe tutor cancelled; dispute carries the note only in the single read; reference is the short readable code of the lesson (LSN-XXXX-XXXX); \\\nrescheduleCount is how many times operations moved the lesson to another start (at most five)",
         "properties" : {
           "bookedBy" : {
             "type" : "string",
@@ -90000,6 +90054,10 @@
           },
           "refund" : {
             "$ref" : "#/components/schemas/TutoringRefundView"
+          },
+          "rescheduleCount" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "settlement" : {
             "type" : "string"
@@ -90508,6 +90566,28 @@
           }
         },
         "required" : [ "reasonCode" ]
+      },
+      "TutoringPlatformRescheduleRequest" : {
+        "type" : "object",
+        "description" : "Move a CONFIRMED lesson that has not started to another start of the SAME length (durationMinutes must be the lesson's own: 422 \\\ntutoring.reschedule_length_differs), a start the tutor's availability offers (422 tutoring.slot_not_offered), with a reason code; no \\\nmoney changes",
+        "properties" : {
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 480,
+            "minimum" : 5
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "description" : "Why platform operations moved a lesson: a closed list, never text",
+            "enum" : [ "TUTOR_ASKED", "FAMILY_ASKED", "SCHEDULING_ERROR", "PROVIDER_OUTAGE", "OTHER" ]
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "durationMinutes", "reasonCode", "startsAt" ]
       },
       "TutoringPriceBelowFloorProblem" : {
         "type" : "object",
