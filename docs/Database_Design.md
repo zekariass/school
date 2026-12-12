@@ -1738,7 +1738,7 @@ create table content_reports (                   -- R-18 step 1
   id              uuid primary key default uuidv7(),
   reporter_id     uuid not null references users,
   school_id       uuid references schools,
-  target_type     text not null,                 -- POST|POST_COMMENT|STORY|MESSAGE|USER|PORTFOLIO_ITEM|ANNOUNCEMENT|TUTOR_PROFILE|LIBRARY_RESOURCE|MEDIA|TUTORING_LESSON (a paid tutoring booking, M46b; platform queue)|TUTORING_GROUP_SESSION (a session of a group class weekly time, M47b; platform queue)
+  target_type     text not null,                 -- POST|POST_COMMENT|STORY|MESSAGE|USER|PORTFOLIO_ITEM|ANNOUNCEMENT|TUTOR_PROFILE|LIBRARY_RESOURCE|MEDIA|TUTORING_LESSON (a paid tutoring booking, M46b; platform queue)|TUTORING_GROUP_SESSION (a session of a group class weekly time, M47b; platform queue)|TUTOR_REVIEW (a published review of a tutor, M50; platform queue, the author is the subject)
   target_id       uuid not null,
   reason_code     text not null,                 -- SPAM|HARASSMENT|INAPPROPRIATE|SAFETY_CONCERN|COPYRIGHT|PRIVACY|INACCURATE|OTHER
   details         text,
@@ -4337,6 +4337,26 @@ tutoring_learner_blocks (                                -- a learner's committe
   exclude using gist (learner_id with =, period with &&) where (active)
 );  -- BOOKING rows are kept by a trigger on tutoring_bookings (live while HELD, CONFIRMED, IN_PROGRESS); GROUP_ENROLMENT rows per session;
    -- HOME_LESSON rows by triggers on the AGREED tutoring_home_request_times (live while the request is ACCEPTED)
+
+-- M50 reviews of tutors (module tutoring; docs/Tutor_Marketplace.md 1 row 10)
+tutor_reviews (
+  id uuid pk, tutor_id uuid references users (null only after the tutor's erasure, for a review a case holds), author_id uuid not null references users (the booking adult; check author_id <> tutor_id),
+  booking_id uuid references tutoring_bookings, enrolment_id uuid references tutoring_group_enrolments,   -- exactly one (check)
+  country_code char(2) not null (the booking's: whose settings apply), rating smallint check between 1 and 5,
+  body text check null or 1 to 1000 chars (plain text; null after a withdrawal),
+  author_role text check in ('PARENT','LEARNER') (the only label of the author),
+  age_band text (the lesson API's age bands), grade jsonb (the curriculum level's names by language; never a school's free-text grade name), subject_label text <= 80,
+                                                          -- a display snapshot taken when written: never a name, an age in years, a school or a contact
+  status text check in ('PUBLISHED','HIDDEN_BY_MODERATION','WITHDRAWN') default 'PUBLISHED',
+  source_completed_at timestamptz (where the window starts), edited_at, withdrawn_at,
+  reply_body text check null or 1 to 1000 chars, replied_at (both or neither; the tutor's one reply),
+  moderation_case_id uuid, moderation_hidden_at timestamptz (check: HIDDEN_BY_MODERATION needs it), created_at, updated_at, version,
+  unique (booking_id) where booking_id is not null, unique (enrolment_id) where enrolment_id is not null,   -- once per source, a withdrawn one still uses it
+  index (tutor_id, created_at desc, id desc) where status = 'PUBLISHED', index (author_id)
+);  -- only PUBLISHED reviews are read by lists, the average, the count and the minimums; a review of a person goes with their erasure
+-- settings: tutoring.reviews_enabled (switch, platform.tutoring.manage), tutoring.review_window_days (30), tutoring.reviews_min_count (3, floor 3,
+-- counted in DIFFERENT adults: the count shown is that number and the average is the mean of each adult's own mean), tutoring.recently_booked_min (5, floor 3,
+-- different families); the tutor sees reviews only once they are public; notification types TUTORING_REVIEW_RECEIVED, TUTORING_REVIEW_REPLIED
 
 alter table tutor_wallet_entries add group_enrolment_id uuid references tutoring_group_enrolments,
                                  add group_session_id uuid references tutoring_group_sessions;

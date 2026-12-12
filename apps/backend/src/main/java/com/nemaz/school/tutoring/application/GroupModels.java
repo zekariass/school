@@ -267,11 +267,12 @@ public final class GroupModels {
 			An enrolment as the booking adult sees it: the learner (first name), the tutor, the class's title, the weekly time and its \
 			sessions, the money paid (amountMinor for sessionsPaid sessions), the refunds and what may be done now. payableType/payableId are \
 			what POST /payments takes while it is HELD. reference is the short readable code of the enrolment (GRP-XXXX-XXXX) to quote to support; \
-			ageGroups are the groups the weekly time admits""")
+			ageGroups are the groups the weekly time admits; review (M50) is absent while reviews are off in the country, \
+			otherwise whether the caller may review the completed class now and their review""")
 	public record FamilyEnrolmentView(UUID id, EnrolmentStatus status, LearnerRef learner, TutorRef tutor, UUID classId, String classTitle, UUID sectionId,
 			SectionStatus sectionStatus, int dayOfWeek, LocalTime startTime, String timeZone, String mediaFormat, int sessionsPaid, long amountMinor,
 			String currencyCode, Instant holdExpiresAt, String payableType, UUID payableId, UUID paymentId, CancellationView cancellation, Integer keptSessions,
-			List<RefundView> refunds, List<FamilySessionView> sessions, EnrolmentCapabilities capabilities, String reference, List<AgeGroup> ageGroups) {
+			List<RefundView> refunds, List<FamilySessionView> sessions, EnrolmentCapabilities capabilities, String reference, List<AgeGroup> ageGroups, ReviewModels.ReviewState review) {
 	}
 
 	@Schema(name = "TutoringGroupEnrolmentHeld", description = """

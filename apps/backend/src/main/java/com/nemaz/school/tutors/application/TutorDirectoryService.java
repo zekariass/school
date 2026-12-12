@@ -14,6 +14,7 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 import com.nemaz.school.common.error.ApiException;
+import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.pagination.Cursors;
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
@@ -131,10 +132,14 @@ public class TutorDirectoryService {
 	/** How many of a tutor's group classes the profile lists. */
 	private static final int PROFILE_GROUP_CLASSES = 10;
 
+	/** M50: what families said about tutors (rating, recently booked, public reviews); none: nothing shown. Never read by the ordering. */
+	private final List<com.nemaz.school.tutors.TutorRatings> ratings;
+
 	TutorDirectoryService(JdbcClient jdbc, TutorDirectoryAccess access, TutorAccess tutors, TutorDirectoryData data, CurriculumCatalog catalog,
 			RateLimiter limiter, ListingSettings limits, TutorSubscriptions subscriptions, TutorServiceReads serviceReads, TutoringSettings marketplace,
-			Clock clock, List<com.nemaz.school.tutors.GroupClassDirectory> groupClasses) {
+			Clock clock, List<com.nemaz.school.tutors.GroupClassDirectory> groupClasses, List<com.nemaz.school.tutors.TutorRatings> ratings) {
 		this.groupClasses = groupClasses;
+		this.ratings = ratings;
 		this.serviceReads = serviceReads;
 		this.marketplace = marketplace;
 		this.limits = limits;
@@ -435,6 +440,7 @@ public class TutorDirectoryService {
 				directory.summaries(ids, country, this.clock.instant(), Integer.MAX_VALUE).forEach((tutor, list) -> groupCounts.merge(tutor, list.size(), Integer::sum));
 			}
 		}
+		Map<UUID, com.nemaz.school.tutors.TutorRatings.Summary> said = ratingsOf(ids, country);
 		List<DirectoryCard> cards = new ArrayList<>();
 		for (CardRow row : page) {
 			List<CardService> services = offered.getOrDefault(row.id(), List.of());
@@ -443,9 +449,30 @@ public class TutorDirectoryService {
 					row.accepting(), row.relevance(), LocalDate.ofEpochDay(row.act() * 7), services, startingPrices.get(row.id()),
 					services.stream().map(CardService::mediaFormat).filter(java.util.Objects::nonNull).distinct().sorted().toList(),
 					levels.getOrDefault(row.id(), List.of()), days.getOrDefault(row.id(), List.of()), saved.contains(row.id()),
-					groupCounts.getOrDefault(row.id(), 0)));
+					groupCounts.getOrDefault(row.id(), 0), ratingOf(said.get(row.id())), recentlyBookedOf(said.get(row.id()))));
 		}
 		return cards;
+	}
+
+	/** M50: the rating and the recently-booked count of these tutors, from the booking module (empty while reviews are off). */
+	private Map<UUID, com.nemaz.school.tutors.TutorRatings.Summary> ratingsOf(java.util.Collection<UUID> ids, String country) {
+		Map<UUID, com.nemaz.school.tutors.TutorRatings.Summary> found = new java.util.HashMap<>();
+		if (ids.isEmpty()) {
+			return found;
+		}
+		for (com.nemaz.school.tutors.TutorRatings source : this.ratings) {
+			found.putAll(source.summaries(ids, country));
+		}
+		return found;
+	}
+
+	private static TutorDirectoryModels.DirectoryRating ratingOf(com.nemaz.school.tutors.TutorRatings.Summary summary) {
+		return (summary == null || summary.rating() == null) ? null
+				: new TutorDirectoryModels.DirectoryRating(summary.rating().average(), summary.rating().count());
+	}
+
+	private static Integer recentlyBookedOf(com.nemaz.school.tutors.TutorRatings.Summary summary) {
+		return (summary == null) ? null : summary.recentlyBooked();
 	}
 
 	// --- one profile -------------------------------------------------------------------------------
@@ -484,11 +511,45 @@ public class TutorDirectoryService {
 			.param("t", tutorId)
 			.query((rs, i) -> new LanguageView(rs.getString("language_code"), Proficiency.valueOf(rs.getString("proficiency"))))
 			.list();
+		com.nemaz.school.tutors.TutorRatings.Summary said = ratingsOf(List.of(tutorId), country).get(tutorId);
 		return new DirectoryProfile(tutorId, head.name(), head.photo(), true, head.headline(), head.bio(), head.years(), this.data.directorySubjects(tutorId),
 				languages, this.data.locations(tutorId), this.data.settings(tutorId), this.data.availability(tutorId, true),
 				this.serviceReads.services(tutorId, country), this.serviceReads.qualifications(tutorId),
 				this.jdbc.sql("select exists (select 1 from tutor_saves where user_id = :u and tutor_id = :t)").param("u", viewer).param("t", tutorId).query(Boolean.class).single(),
-				this.data.zoneOf(tutorId, country).getId(), groupClassesOf(tutorId, country));
+				this.data.zoneOf(tutorId, country).getId(), groupClassesOf(tutorId, country), ratingOf(said), recentlyBookedOf(said));
+	}
+
+	/**
+	 * M50: the published reviews of one listed tutor, newest first (404 {@code tutor.directory_not_found} for anybody who may not see the
+	 * tutor, exactly as the profile). An empty page while reviews are off in the country or the tutor has fewer reviews than the platform's
+	 * minimum: a single family is never picked out.
+	 */
+	public CursorPage<TutorDirectoryModels.DirectoryReview> reviews(CurrentUser user, UUID tutorId, String cursor, Integer limit) {
+		Audience audience = this.access.requireBrowser(user);
+		this.limiter.consume("tutor-directory-profile", user.userId().toString(), this.limits.profileReadsPerHour(audience.countryCode()), Duration.ofHours(1), RATE_CODE,
+				RateLimiter.FailureMode.CLOSED);
+		boolean listed = this.jdbc.sql("""
+				select exists (select 1 from tutor_profiles p join users u on u.id = p.user_id
+				                where p.user_id = :id and p.country_code = :country and\s""" + TutorDirectoryAccess.VISIBLE + ")")
+			.param("id", tutorId)
+			.param("country", audience.countryCode())
+			.param("listingNow", this.access.now())
+			.query(Boolean.class)
+			.single();
+		if (!listed) {
+			throw ApiException.notFound("tutor.directory_not_found");
+		}
+		List<TutorDirectoryModels.DirectoryReview> items = new ArrayList<>();
+		String next = null;
+		for (com.nemaz.school.tutors.TutorRatings source : this.ratings) {
+			com.nemaz.school.tutors.TutorRatings.ReviewPage page = source.reviews(tutorId, audience.countryCode(), cursor, limit);
+			for (com.nemaz.school.tutors.TutorRatings.Review r : page.items()) {
+				items.add(new TutorDirectoryModels.DirectoryReview(r.id(), r.authorRole(), r.ageBand(), r.grade(), r.subject(), r.rating(), r.body(),
+						r.createdAt(), r.edited(), (r.reply() == null) ? null : new TutorDirectoryModels.DirectoryReviewReply(r.reply().body(), r.reply().at())));
+			}
+			next = page.nextCursor();
+		}
+		return new CursorPage<>(items, next);
 	}
 
 	/** M47: the tutor's group classes that take enrolments now, soonest first. */

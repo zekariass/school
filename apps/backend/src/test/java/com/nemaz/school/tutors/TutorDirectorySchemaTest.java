@@ -76,9 +76,12 @@ class TutorDirectorySchemaTest {
 				"SearchResult.items.mediaFormats");
 		assertThat(fieldsOf(DirectoryProfile.class)).contains("DirectoryProfile.services.canBook", "DirectoryProfile.services.prices.durationMinutes",
 				"DirectoryProfile.services.description");
-		// and no rating anywhere (reviews are a later milestone: until then a card shows none)
+		// M50: a rating is only an average and a count (and a recently-booked number), never a review's words, a score, stars or a person; the reviews
+		// themselves are a separate endpoint (TutorReviewsTest checks what it carries)
 		for (Class<?> root : List.of(DirectoryProfile.class, SearchResult.class)) {
-			assertThat(fieldsOf(root)).noneMatch((n) -> n.toLowerCase(Locale.ROOT).matches(".*(rating|review|stars|score).*"));
+			String prefix = root.equals(SearchResult.class) ? "SearchResult.items." : "DirectoryProfile.";
+			assertThat(fieldsOf(root)).filteredOn((n) -> n.toLowerCase(Locale.ROOT).matches(".*(rating|review|stars|score).*"))
+				.containsExactlyInAnyOrder(prefix + "rating", prefix + "rating.average", prefix + "rating.count");
 		}
 	}
 

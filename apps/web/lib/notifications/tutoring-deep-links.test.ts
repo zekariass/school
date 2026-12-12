@@ -51,6 +51,9 @@ const TARGETS: Record<string, string[][]> = {
   TUTORING_PAYOUT_PAID: [PAYOUT],
   TUTORING_PAYOUT_REJECTED: [PAYOUT],
   TUTORING_PAYOUT_FAILED: [PAYOUT],
+  // M50 (the review itself is shown on the lesson or class page, or the tutor's Reviews tab)
+  TUTORING_REVIEW_RECEIVED: [["/tutoring/teaching/reviews", "/tutor/reviews"]],
+  TUTORING_REVIEW_REPLIED: [FAMILY_LESSON, ENROLMENT],
 };
 
 describe("every TUTORING_ notification type opens a page of the web", () => {

@@ -11,6 +11,7 @@ import { useAmount, useNow, useWhen } from "@/components/lessons/hooks";
 import { LessonReasonDialog } from "@/components/lessons/reason-dialog";
 import { NothingHere } from "@/components/moderation/nothing-here";
 import { ReportDialog } from "@/components/moderation/report-dialog";
+import { ReviewPanel } from "@/components/reviews/review-panel";
 import { TutoringArea } from "@/components/tutoring/tutoring-area";
 import { useProblemText } from "@/components/tutors/shared";
 import { Button } from "@/components/ui/button";
@@ -118,6 +119,9 @@ export function EnrolmentBody({ enrolment, now }: { enrolment: GroupEnrolment; n
           {enrolment.capabilities?.canCancel ? <CancelEnrolment id={id} refundMinor={enrolment.capabilities.refundIfCancelledNowMinor} currency={enrolment.currencyCode} /> : null}
         </section>
       ) : null}
+
+      {/* M50: absent while reviews are off in the country; otherwise "Rate this class" once it is completed and the family's own review. */}
+      <ReviewPanel source={{ kind: "enrolment", id }} state={enrolment.review} />
 
       {status === "CANCELLED" || status === "REFUNDED" ? <Cancelled enrolment={enrolment} /> : null}
       {refunds.owed + refunds.approved + refunds.returned > 0 ? <RefundLines enrolment={enrolment} totals={refunds} /> : null}

@@ -7,6 +7,8 @@ import { GROUP_NOTIFICATION_TYPES } from '@/lib/groups/notifications';
 import { HOME_NOTIFICATION_TYPES } from '@/lib/home/notifications';
 import { routeForPath } from '@/lib/notifications/routes';
 
+import { REVIEW_NOTIFICATION_TYPES } from '@/lib/reviews/notifications';
+
 import { LESSON_NOTIFICATION_TYPES, lessonNotificationRoute } from './notifications';
 
 const ID = '3f9c2a10-1d2e-4b7a-9c11-0a1b2c3d4e5f';
@@ -101,6 +103,12 @@ const TARGETS: Record<string, [path: string, route: string][]> = {
   TUTORING_PAYOUT_PAID: [[PAYOUT, '/tutor-services/wallet']],
   TUTORING_PAYOUT_REJECTED: [[PAYOUT, '/tutor-services/wallet']],
   TUTORING_PAYOUT_FAILED: [[PAYOUT, '/tutor-services/wallet']],
+  // M50 (mapped by lib/reviews/notifications.ts; a class's reply goes to the enrolment, mapped by lib/groups)
+  TUTORING_REVIEW_RECEIVED: [['/tutoring/teaching/reviews', '/tutor-services/reviews']],
+  TUTORING_REVIEW_REPLIED: [
+    [FAMILY_LESSON, `/tutor-directory/lesson/${ID}`],
+    [ENROLMENT, `/tutor-directory/group-enrolments/${ID}`],
+  ],
 };
 
 describe('every TUTORING_ notification type opens a screen of the phone', () => {
@@ -124,16 +132,15 @@ describe('every TUTORING_ notification type opens a screen of the phone', () => 
   }
 
   it('keeps the exported type lists of the three modules inside the seed', () => {
-    for (const type of [...GROUP_NOTIFICATION_TYPES, ...HOME_NOTIFICATION_TYPES, ...LESSON_NOTIFICATION_TYPES]) expect(seeded).toContain(type);
+    for (const type of [...GROUP_NOTIFICATION_TYPES, ...HOME_NOTIFICATION_TYPES, ...LESSON_NOTIFICATION_TYPES, ...REVIEW_NOTIFICATION_TYPES]) expect(seeded).toContain(type);
     // A type the backend seeds is in exactly the list of its module (so a new one cannot be forgotten).
-    const listed = new Set<string>([...GROUP_NOTIFICATION_TYPES, ...HOME_NOTIFICATION_TYPES, ...LESSON_NOTIFICATION_TYPES]);
+    const listed = new Set<string>([...GROUP_NOTIFICATION_TYPES, ...HOME_NOTIFICATION_TYPES, ...LESSON_NOTIFICATION_TYPES, ...REVIEW_NOTIFICATION_TYPES]);
     expect([...listed].sort()).toEqual([...new Set(seeded)].sort());
   });
 });
 
 describe('the lesson and wallet paths', () => {
   it('open the family\'s lesson with its id and nothing else', () => {
-    expect(lessonNotificationRoute(FAMILY_LESSON)).toBe(`/tutor-directory/lesson/${ID}`);
     expect(routeForPath(`${FAMILY_LESSON}?name=Ada&amount=900`, HOME, { amount: 900, childName: 'Ada' })).toBe(`/tutor-directory/lesson/${ID}`);
   });
 

@@ -284,11 +284,13 @@ public final class BookingModels {
 
 	@Schema(name = "TutoringBooking", description = """
 			A lesson as the booking adult sees it. Times are instants; timeZone is the tutor's. payableType/payableId are what POST /payments \\
-			takes while the booking is HELD. reference is the short readable code of the lesson (LSN-XXXX-XXXX) to quote to support""")
+			takes while the booking is HELD. reference is the short readable code of the lesson (LSN-XXXX-XXXX) to quote to support. \\
+			review (M50) is absent while reviews are off in the country; otherwise it says whether the caller may review this lesson now and holds \\
+			their review""")
 	public record FamilyBookingView(UUID id, BookingStatus status, LearnerRef learner, TutorRef tutor, UUID serviceId, String deliveryMode, String mediaFormat,
 			Instant startsAt, Instant endsAt, String timeZone, int durationMinutes, long priceMinor, String currencyCode, Instant holdExpiresAt,
 			String payableType, UUID payableId, UUID paymentId, CancellationView cancellation, RefundView refund, DisputeView dispute,
-			FamilyCapabilities capabilities, String reference) {
+			FamilyCapabilities capabilities, String reference, ReviewModels.ReviewState review) {
 	}
 
 	@Schema(name = "TutoringBookingHeld", description = """

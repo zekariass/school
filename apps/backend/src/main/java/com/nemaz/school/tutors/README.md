@@ -170,6 +170,13 @@ Group classes live in the `tutoring` module (its README, "Group classes"); this 
    module's one definition, with `groupCountry`/`groupNow` bound: tutors offering a class open for enrolment in the visitor's country), the card's `groupClassCount` and the profile's `groupClasses` (published title, price of a session, length, next first session). Ids,
    reviewed words, numbers and instants only; the order is unchanged (no money in it).
 
+## Ratings in the directory (M50)
+
+`TutorRatings` (SPI, implemented by `tutoring.ReviewDirectory`) gives the card and the profile their `rating` (average, count) and `recentlyBooked`, and the page of public
+reviews (`GET /tutor-directory/tutors/{id}/reviews`, same audience and 404 as the profile). Rules: **no rating, count or booking number is ever an input of the order**
+(relevance, the week of the last change and a daily rotation stay the only factors); nothing is shown while `tutoring.reviews_enabled` is off in the visitor's country or
+below the platform's minimums (absent, never zero); no name or id of an author is in any answer. The rules of the reviews themselves are in the `tutoring` README.
+
 ## Listing mode and the half-yearly period (M44)
 
 `tutor_listing.mode` (`FREE` or `PAID`, platform or country scope, a country's value wins, default PAID). In **FREE** `TutorDirectoryAccess.VISIBLE` does not ask for a

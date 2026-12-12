@@ -188,12 +188,44 @@ public final class TutorDirectoryModels {
 			saved says whether the caller saved the tutor; timeZone is the tutor's own zone (the zone of the availability windows, else the \
 			country's), the one the slots endpoint answers in. The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with \
 			GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate, the weekly pattern, \
-			the active services with their prices and the verified qualifications (type, title, institution, year). There is no rating. \
-			Never a phone number, e-mail address, address, document or note""")
+			the active services with their prices and the verified qualifications (type, title, institution, year). rating and recentlyBooked \
+			are present only while reviews are on in the country and the tutor has enough published reviews or completed bookings (M50; \
+			list the reviews with GET /tutor-directory/tutors/{tutorId}/reviews). Never a phone number, e-mail address, address, document or note""")
 	public record DirectoryProfile(UUID tutorId, String displayName, UUID photoMediaId, boolean verified, String headline, String bio,
 			Integer yearsExperience, List<DirectorySubject> subjects, List<LanguageView> languages, List<LocationView> locations, SettingsView settings,
 			List<AvailabilityView> availability, List<DirectoryService> services, List<DirectoryQualification> qualifications, boolean saved,
-			String timeZone, List<DirectoryGroupClass> groupClasses) {
+			String timeZone, List<DirectoryGroupClass> groupClasses, DirectoryRating rating, Integer recentlyBooked) {
+	}
+
+	@Schema(name = "TutorDirectoryRating", description = """
+			The average (one decimal, 1 to 5) and the number of the published reviews of a tutor. Present only at or above the platform's \
+			minimum number of reviews and while reviews are on in the country (M50)""")
+	public record DirectoryRating(double average, int count) {
+	}
+
+	@Schema(name = "TutorDirectoryReviewReply", description = "The tutor's one public reply to a review")
+	public record DirectoryReviewReply(String body, Instant at) {
+
+		@Override
+		public String toString() {
+			return "DirectoryReviewReply[text=redacted]";
+		}
+
+	}
+
+	@Schema(name = "TutorDirectoryReview", description = """
+			A published review of a tutor from the adult who paid for a completed lesson or class (M50): authorRole is PARENT or LEARNER (a \
+			label, never a name), the learner's curriculum level (its names by language code in grade) or, without one, ageBand, \
+			and the subject of the lesson; rating 1 to 5; body is plain text (never links or markup); edited says the author changed it once. \
+			No name, no id of the author, the booking or the child""")
+	public record DirectoryReview(UUID id, String authorRole, String ageBand, Map<String, String> grade, String subject, int rating,
+			String body, Instant createdAt, boolean edited, DirectoryReviewReply reply) {
+
+		@Override
+		public String toString() {
+			return "DirectoryReview[id=" + this.id + ", text=redacted]";
+		}
+
 	}
 
 	@Schema(name = "TutorDirectoryGroupClass", description = """
@@ -212,11 +244,14 @@ public final class TutorDirectoryModels {
 			change; services, startingPrice (the lowest price of an active service, with its length) and mediaFormats come from the active services. \
 			subjectLevels are the subjects with the curriculum subject and the level range the tutor linked (as on the profile); availableDays are the ISO \
 			days (1 = Monday) that have an active weekly window; saved says whether the caller saved the tutor; groupClassCount is the number of the \
-			tutor's group classes that take enrolments now (M47)""")
+			tutor's group classes that take enrolments now (M47). rating (average and count of published reviews) and recentlyBooked (completed \
+			lessons and classes of the last 90 days) are present only while reviews are on in the country and at or above the platform's minimums \
+			(M50): a tutor without them has no rating, not a zero. The order of the results never depends on either""")
 	public record DirectoryCard(UUID tutorId, String displayName, UUID photoMediaId, boolean verified, String headline, Integer yearsExperience,
 			List<String> subjects, List<String> languages, List<AreaRef> areas, boolean teachesOnline, boolean teachesInPerson, RateView rate,
 			boolean acceptingLearners, int relevance, LocalDate activeWeek, List<CardService> services, PriceView startingPrice,
-			List<ServiceMedia> mediaFormats, List<DirectorySubject> subjectLevels, List<Integer> availableDays, boolean saved, int groupClassCount) {
+			List<ServiceMedia> mediaFormats, List<DirectorySubject> subjectLevels, List<Integer> availableDays, boolean saved, int groupClassCount,
+			DirectoryRating rating, Integer recentlyBooked) {
 	}
 
 	@Schema(name = "TutorSearchOrdering", description = "How the results are ordered, shown with every page. paidPlacement is always false")

@@ -31,6 +31,7 @@ import { useMoney } from '../fees/fee-ui';
 import { useLessonPay } from '../lessons/use-lesson-pay';
 import { useNow } from '../lessons/use-now';
 import { ReportSheet } from '../moderation/report-sheet';
+import { ReviewPanel } from '../reviews/review-panel';
 import { ProblemBanner } from '../problem-banner';
 import { Failure, NeedsConnection, NothingHere } from '../tutor-directory/states';
 import { Button, Card, Text } from '../ui';
@@ -133,6 +134,9 @@ function Body({ enrolment }: { enrolment: GroupEnrolment }) {
       {hasGroupReceipt(enrolment.status) && enrolment.id ? (
         <Button variant="ghost" label={t('mobile.groups.enrolment.receipt')} onPress={() => router.push({ pathname: '/tutor-directory/group-receipt/[enrolmentId]', params: { enrolmentId: enrolment.id! } })} />
       ) : null}
+      {/* M50: absent while reviews are off in the country; otherwise "Rate this class" from the API's `review.canReview` and the family's own review. */}
+      {enrolment.id ? <ReviewPanel source={{ kind: 'enrolment', id: enrolment.id }} state={enrolment.review} /> : null}
+
       {enrolment.classId ? <Button variant="ghost" label={t('mobile.groups.enrolment.viewClass')} onPress={() => router.push({ pathname: '/tutor-directory/group-class/[classId]', params: { classId: enrolment.classId! } })} /> : null}
       {tutorId && status !== 'HELD' && status !== 'EXPIRED' ? <Button variant="ghost" label={t('mobile.groups.enrolment.report')} onPress={() => setReporting(true)} /> : null}
 

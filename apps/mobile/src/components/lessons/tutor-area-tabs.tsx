@@ -4,24 +4,27 @@ import { Pressable, ScrollView } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useMyClasses } from '@/lib/groups/queries';
+import { useReviewsProbe } from '@/lib/reviews/queries';
+import { reviewsAreOn } from '@/lib/reviews/rules';
 import { homeAvailable } from '@/lib/tutoring/service-form';
 import { useOwnServices } from '@/lib/tutoring/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Text } from '../ui';
 
-export type TutorAreaTab = 'services' | 'lessons' | 'groups' | 'home' | 'wallet';
+export type TutorAreaTab = 'services' | 'lessons' | 'groups' | 'reviews' | 'home' | 'wallet';
 
 const TABS = [
   { key: 'services', href: '/tutor-services', label: 'mobile.lessons.tutor.tabs.services', ios: 'slider.horizontal.3', android: 'tune' },
   { key: 'lessons', href: '/tutor-services/lessons', label: 'mobile.lessons.tutor.tabs.lessons', ios: 'calendar', android: 'calendar_month' },
   { key: 'groups', href: '/tutor-services/group-classes', label: 'mobile.lessons.tutor.tabs.groups', ios: 'person.3.fill', android: 'groups' },
+  { key: 'reviews', href: '/tutor-services/reviews', label: 'mobile.lessons.tutor.tabs.reviews', ios: 'star.fill', android: 'star' },
   { key: 'home', href: '/tutor-services/home-requests', label: 'mobile.lessons.tutor.tabs.home', ios: 'house.fill', android: 'home' },
   { key: 'wallet', href: '/tutor-services/wallet', label: 'mobile.lessons.tutor.tabs.wallet', ios: 'creditcard.fill', android: 'account_balance_wallet' },
 ] as const satisfies readonly { key: TutorAreaTab; href: Href; label: string; ios: string; android: string }[];
 
 /**
- * The tutor's own area: Services, Lessons, Group classes, Home requests, Wallet (Home requests only where the services answer says home lessons are on, or when the screen is open on it; Group classes only once the API lets the tutor read their classes, which is asked once and not again while it says group classes are off: `useMyClasses`). One scrolling row of 44 pt pills, the active one the soft brand colour with a
+ * The tutor's own area: Services, Lessons, Group classes, Home requests, Wallet (Home requests only where the services answer says home lessons are on, or when the screen is open on it; Group classes only once the API lets the tutor read their classes, which is asked once and not again while it says group classes are off: `useMyClasses`; Reviews only once the API says reviews are on, `useReviewsProbe`). One scrolling row of 44 pt pills, the active one the soft brand colour with a
  * primary icon (the same look as the family's segments); a switch replaces the screen, so Back leaves the area. Drawn only inside
  * `TutorGate`, i.e. when the API says this person is a tutor with a profile.
  */
@@ -30,7 +33,14 @@ export function TutorAreaTabs({ active }: { active: TutorAreaTab }) {
   const { colors, radii, spacing, minTouchTarget } = useAppTheme();
   const services = useOwnServices();
   const classes = useMyClasses();
-  const tabs = TABS.filter((tab) => (tab.key !== 'home' || active === 'home' || homeAvailable(services.data)) && (tab.key !== 'groups' || active === 'groups' || classes.data !== undefined));
+  // Reviews: offered once the API says reviews are on in the tutor's country (the summary's `reviewsEnabled`), or when the screen is open on it.
+  const reviews = useReviewsProbe();
+  const tabs = TABS.filter(
+    (tab) =>
+      (tab.key !== 'home' || active === 'home' || homeAvailable(services.data)) &&
+      (tab.key !== 'groups' || active === 'groups' || classes.data !== undefined) &&
+      (tab.key !== 'reviews' || active === 'reviews' || reviewsAreOn(reviews.data?.summary)),
+  );
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" accessibilityLabel={t('mobile.lessons.tutor.tabs.label')} contentContainerStyle={{ gap: spacing[2], paddingVertical: 2 }} style={{ flexGrow: 0 }}>
       {tabs.map((tab) => {

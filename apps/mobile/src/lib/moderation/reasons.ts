@@ -41,6 +41,7 @@ export const INTRO_LABEL = {
   TUTOR_PROFILE: 'mobile.moderation.intro.tutorProfile',
   TUTORING_LESSON: 'mobile.moderation.intro.tutoringLesson',
   TUTORING_GROUP_SESSION: 'mobile.moderation.intro.tutoringGroupSession',
+  TUTOR_REVIEW: 'mobile.moderation.intro.tutorReview',
 } as const;
 
 export function isOfferedReason(value: unknown, type?: ReportableType): value is OfferedReason {
