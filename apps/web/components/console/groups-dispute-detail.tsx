@@ -16,8 +16,8 @@ import { P } from "@/lib/console/permissions";
 import { fetchOpsGroupDispute, gk, opsDecideGroupDispute } from "@/lib/groups/queries";
 import { OPS_GROUP_DISPUTES_HREF, opsEnrolmentHref } from "@/lib/groups/rules";
 import type { GroupDisputeOutcome, PlatformGroupDispute } from "@/lib/groups/types";
-import { knownDecisionReason, referenceOf } from "@/lib/lessons/rules";
-import { DECISION_REASONS, type DisputeDecisionReason } from "@/lib/lessons/types";
+import { decisionReasonsFor, knownDecisionReason, referenceOf } from "@/lib/lessons/rules";
+import type { DisputeDecisionReason } from "@/lib/lessons/types";
 import { useCan } from "./console-context";
 import { SECTION_ICONS } from "./section-icons";
 import { ErrorNotice, LoadingRows } from "./states";
@@ -147,7 +147,7 @@ function Detail({ dispute }: { dispute: PlatformGroupDispute }) {
           description={outcome === "COMPLETED" ? t("decideCompletedBody") : t("decideRefundedBody")}
           confirmLabel={t("decideConfirm")}
           reasonLabel={t("reason")}
-          codes={DECISION_REASONS}
+          codes={decisionReasonsFor(outcome)}
           codeText={(code) => tl(`decisionReasons.${code}`)}
           pending={decide.isPending}
           error={decide.isError ? problemText(decide.error, t("actionFailed")) : null}

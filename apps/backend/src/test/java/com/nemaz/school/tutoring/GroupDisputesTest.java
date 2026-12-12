@@ -309,6 +309,73 @@ class GroupDisputesTest extends GroupTestSupport {
 	}
 
 	@Test
+	void splittingARefundIntoSeveralCallsStillNeedsTheSecondPersonOnceTheTotalCrossesTheThreshold() throws Exception {
+		Tutor tutor = tutor("gd-split-tutor");
+		UUID section = publishedSection(tutor, publishedClass(tutor, "Split circle", 1, 4, 40_000), 3, 10, 2, null);
+		List<UUID> sessions = sessionsOf(section);
+		Persona family = adult("gd-split-family");
+		UUID enrolment = enrolled(family, learner(family, "Split"), section);
+		teach(tutor, sessions.get(0));
+		teach(tutor, sessions.get(1));
+		set("tutoring.refund_second_approval_minor", 50_000);
+		Persona finance = admin("gd-split-finance");
+		String refund = PLATFORM_GROUPS + "/group-enrolments/" + enrolment + "/refund";
+		// the first call alone (40,000) is under the threshold: one person approves and records it
+		call(HttpMethod.POST, refund, finance, map("sessionIds", List.of(sessions.get(0)), "reasonCode", "GOODWILL"), 200);
+		UUID first = this.jdbc.queryForObject("select id from tutoring_refunds where group_enrolment_id = ? and group_session_id = ?", UUID.class, enrolment,
+				sessions.get(0));
+		assertThat(call(HttpMethod.POST, PLATFORM + "/refunds/" + first + "/approve", finance, null, 200).get("secondPersonRequired").asBoolean()).isFalse();
+		call(HttpMethod.POST, PLATFORM + "/refunds/" + first + "/record", finance, map("returnReference", "SPLIT-1"), 200);
+		// a second call (another 40,000) brings the payment's total to 80,000: above it, whatever the number of calls
+		call(HttpMethod.POST, refund, finance, map("sessionIds", List.of(sessions.get(1)), "reasonCode", "GOODWILL"), 200);
+		UUID second = this.jdbc.queryForObject("select id from tutoring_refunds where group_enrolment_id = ? and group_session_id = ?", UUID.class, enrolment,
+				sessions.get(1));
+		assertThat(this.jdbc.queryForObject("select count(distinct batch_id) from tutoring_refunds where group_enrolment_id = ?", Integer.class, enrolment))
+			.isEqualTo(2);
+		assertThat(call(HttpMethod.POST, PLATFORM + "/refunds/" + second + "/approve", finance, null, 200).get("secondPersonRequired").asBoolean()).isTrue();
+		assertThat(code(call(HttpMethod.POST, PLATFORM + "/refunds/" + second + "/record", finance, map("returnReference", "SPLIT-2"), 409)))
+			.isEqualTo("tutoring.refund_second_person");
+		call(HttpMethod.POST, PLATFORM + "/refunds/" + second + "/record", admin("gd-split-finance-2"), map("returnReference", "SPLIT-2"), 200);
+	}
+
+	@Test
+	void aDisputeDecisionTakesAReasonOfItsOutcomeAndARefundNeverExceedsThePayment() throws Exception {
+		// the reason fits the outcome, here and for lessons (checked before anything is read)
+		assertThatThrownBy(() -> this.disputes.decide(as(UUID.randomUUID()), UUID.randomUUID(), DisputeOutcome.COMPLETED, DisputeDecisionReason.TUTOR_ABSENT))
+			.isInstanceOfSatisfying(ApiException.class, (ex) -> assertThat(ex.code()).isEqualTo("tutoring.dispute_reason_invalid"));
+		assertThatThrownBy(() -> this.disputes.decide(as(UUID.randomUUID()), UUID.randomUUID(), DisputeOutcome.REFUNDED, DisputeDecisionReason.NO_FAULT_FOUND))
+			.isInstanceOfSatisfying(ApiException.class, (ex) -> assertThat(ex.code()).isEqualTo("tutoring.dispute_reason_invalid"));
+		assertThatThrownBy(() -> this.platform.decideDispute(as(UUID.randomUUID()), UUID.randomUUID(),
+				com.nemaz.school.tutoring.application.BookingModels.BookingStatus.COMPLETED, "CONDUCT"))
+			.isInstanceOfSatisfying(ApiException.class, (ex) -> assertThat(ex.code()).isEqualTo("tutoring.dispute_reason_invalid"));
+		assertThatThrownBy(() -> this.platform.decideDispute(as(UUID.randomUUID()), UUID.randomUUID(),
+				com.nemaz.school.tutoring.application.BookingModels.BookingStatus.REFUNDED, "NO_FAULT_FOUND"))
+			.isInstanceOfSatisfying(ApiException.class, (ex) -> assertThat(ex.code()).isEqualTo("tutoring.dispute_reason_invalid"));
+		// a dispute decided for the family is capped like a refund: what is owed back already leaves no room for this share
+		Tutor tutor = tutor("gd-capdecide-tutor");
+		UUID section = publishedSection(tutor, publishedClass(tutor, "Capped circle", 1, 4, 40_000), 3, 10, 1, null);
+		UUID session = sessionsOf(section).get(0);
+		Persona family = adult("gd-capdecide-family");
+		UUID enrolment = enrolled(family, learner(family, "Capped"), section);
+		teach(tutor, session);
+		call(HttpMethod.POST, dispute(enrolment, session), family, map("reasonCode", "TUTOR_ABSENT"), 200);
+		UUID payment = this.jdbc.queryForObject("select payment_id from tutoring_group_enrolments where id = ?", UUID.class, enrolment);
+		this.jdbc.update("""
+				insert into tutoring_refunds (group_enrolment_id, payment_id, amount_minor, currency_code, reason_code, requested_at)
+				values (?, ?, 10000, 'ETB', 'TEST_CAP', now())""", enrolment, payment);
+		Persona ops = admin("gd-capdecide-ops");
+		String decision = GROUP_DISPUTES + "/" + disputeId(enrolment, session) + "/decision";
+		assertThat(code(call(HttpMethod.POST, decision, ops, map("outcome", "COMPLETED", "reasonCode", "TUTOR_ABSENT"), 400))).isEqualTo("tutoring.dispute_reason_invalid");
+		assertThat(code(call(HttpMethod.POST, decision, ops, map("outcome", "REFUNDED", "reasonCode", "TUTOR_ABSENT"), 409))).isEqualTo("tutoring.group_refund_exceeds_paid");
+		// nothing of the refused decision stays: the dispute is still open, no refund of the session, no reversal
+		assertThat(count("select count(*) from tutoring_disputes where group_enrolment_id = ? and status = 'OPEN'", enrolment)).isEqualTo(1);
+		assertThat(refunded(enrolment)).isEqualTo(10_000);
+		assertThat(groupLedger(enrolment, session, "REVERSAL")).isZero();
+		// keeping it paid to the tutor is still possible
+		call(HttpMethod.POST, decision, ops, map("outcome", "COMPLETED", "reasonCode", "NO_FAULT_FOUND"), 200);
+	}
+
+	@Test
 	void theBookingAdultAndPayerNeverDecideOrRefundTheirOwnEnrolment() throws Exception {
 		Tutor tutor = tutor("gd-own-tutor");
 		UUID section = publishedSection(tutor, publishedClass(tutor, "Own circle", 1, 4, 40_000), 3, 10, 1, null);

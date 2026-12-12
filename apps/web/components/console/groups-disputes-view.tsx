@@ -4,14 +4,14 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { ChevronRightIcon, FileSearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { useAmount, useWhen } from "@/components/lessons/hooks";
+import { useAmount, useNow, useWhen } from "@/components/lessons/hooks";
 import { ChipGroup } from "@/components/moderation/chips";
 import { NothingHere } from "@/components/moderation/nothing-here";
 import { PageHeader, pageContainerClass } from "@/components/school/page-header";
 import { Link } from "@/i18n/navigation";
 import { P } from "@/lib/console/permissions";
 import { GROUPS_OPS_GC_MS, fetchOpsGroupDisputes, gk } from "@/lib/groups/queries";
-import { opsGroupDisputeHref, shortId } from "@/lib/groups/rules";
+import { oldestOpenDays, opsGroupDisputeHref, shortId } from "@/lib/groups/rules";
 import type { GroupDisputeStatus, PlatformGroupDispute } from "@/lib/groups/types";
 import { referenceOf } from "@/lib/lessons/rules";
 import { useCan } from "./console-context";
@@ -47,6 +47,8 @@ function Disputes() {
     retry: false,
   });
   const items = query.data?.pages.flatMap((page) => page.items ?? []) ?? [];
+  // The queue of open disputes is oldest first: its first row says how long the oldest one has been waiting (an open dispute holds money).
+  const oldest = status === "OPEN" ? items[0]?.openedAt : undefined;
   return (
     <div className={pageContainerClass("wide")}>
       <PageHeader icon={SECTION_ICONS.tutoringGroupDisputes} title={t("title")} description={t("subtitle")} />
@@ -59,6 +61,7 @@ function Disputes() {
           onChange={setStatus}
         />
       </div>
+      {oldest ? <OldestOpen openedAt={oldest} /> : null}
       {query.isPending ? <LoadingRows rows={4} /> : null}
       {query.isError ? <ProblemNotice error={query.error} fallback={t("loadFailed")} /> : null}
       {query.isSuccess && items.length === 0 ? <EmptyNotice icon={FileSearchIcon}>{t("empty")}</EmptyNotice> : null}
@@ -69,6 +72,19 @@ function Disputes() {
       </ul>
       <LoadMore hasMore={!!query.hasNextPage} loading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()} />
     </div>
+  );
+}
+
+/** How long the oldest open dispute has waited, in whole days (and when it was reported, in the display zone). */
+function OldestOpen({ openedAt }: { openedAt: string }) {
+  const t = useTranslations("groupClasses.disputes");
+  const when = useWhen();
+  const now = useNow(60_000, true);
+  const days = oldestOpenDays(openedAt, now);
+  return (
+    <p className="rounded-2xl border bg-card p-3 text-sm" role="status" data-testid="group-disputes-oldest" data-days={days}>
+      {t("oldest", { days, when: `${when.day(openedAt)}, ${when.clock(openedAt)}` })}
+    </p>
   );
 }
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { decisionReasonsFor } from "@/lib/lessons/rules";
 import {
   isRefundedSession,
+  oldestOpenDays,
   openDisputesOf,
   opsEnrolmentHref,
   opsGroupDisputeHref,
@@ -39,6 +41,21 @@ describe("group session disputes and refunds after settlement", () => {
   it("counts a tutor's open disputes without saying who", () => {
     expect(openDisputesOf([{ openDisputes: 1 }, { openDisputes: 0 }, {}])).toBe(1);
     expect(openDisputesOf(undefined)).toBe(0);
+  });
+
+  it("offers a decision only the reasons of its outcome (the API's closed lists)", () => {
+    expect(decisionReasonsFor("COMPLETED")).toEqual(["NO_FAULT_FOUND", "OTHER"]);
+    expect(decisionReasonsFor("REFUNDED")).not.toContain("NO_FAULT_FOUND");
+    expect(decisionReasonsFor("REFUNDED")).toContain("TUTOR_ABSENT");
+    expect(decisionReasonsFor("REFUNDED")).toContain("OTHER");
+  });
+
+  it("says in whole days how long the oldest open dispute has waited", () => {
+    const now = Date.parse("2026-12-12T12:00:00Z");
+    expect(oldestOpenDays("2026-12-10T11:00:00Z", now)).toBe(2);
+    expect(oldestOpenDays("2026-12-12T11:00:00Z", now)).toBe(0);
+    expect(oldestOpenDays(undefined, now)).toBe(0);
+    expect(oldestOpenDays("2026-12-13T11:00:00Z", now)).toBe(0);
   });
 
   it("puts ids only in the console's addresses", () => {

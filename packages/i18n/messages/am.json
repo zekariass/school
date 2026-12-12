@@ -20396,7 +20396,8 @@
         "decideConfirm": "ወስን",
         "reason": "ምክንያት",
         "actionFailed": "አልተሳካም። እባክዎ እንደገና ይሞክሩ።"
-      }
+      },
+      "oldest": "ከክፍት ቅሬታዎች በጣም የቆየው የቀረበው {when} ነው (ከ{days, plural, one {# ቀን} other {# ቀናት}} በፊት)። ውሳኔ እስኪሰጥ ድርሻው ይቆያል።"
     },
     "refundSessions": {
       "back": "ሳምንታዊ ጊዜ",

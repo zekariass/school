@@ -180,6 +180,17 @@ public class PlatformLessons {
 		if (outcome != BookingStatus.COMPLETED && outcome != BookingStatus.REFUNDED) {
 			throw ApiException.badRequest("tutoring.dispute_outcome_invalid");
 		}
+		// M47c: the reason is from the closed list of the outcome (a decision for the tutor is never explained by a tutor's fault)
+		boolean fits;
+		try {
+			fits = BookingModels.DisputeDecisionReason.valueOf(reasonCode).fits(outcome == BookingStatus.REFUNDED);
+		}
+		catch (IllegalArgumentException | NullPointerException ex) {
+			fits = false;
+		}
+		if (!fits) {
+			throw ApiException.badRequest("tutoring.dispute_reason_invalid");
+		}
 		Booking b = this.store.find(bookingId, true).orElseThrow(() -> ApiException.notFound("tutoring.booking_not_found"));
 		requireNotOwnLesson(user, b);
 		if (b.status() != BookingStatus.DISPUTED) {
@@ -230,15 +241,17 @@ public class PlatformLessons {
 
 	/**
 	 * A refund of an individual lesson (booking) or of a group enrolment (M47): the same finance steps for both. decision_amount is what the
-	 * second-person rule compares with the threshold: the refund's own amount, or (M47c) the total of the batch it belongs to (a platform
-	 * refund of several settled sessions is one decision, whatever the number of rows).
+	 * second-person rule compares with the threshold: the refund's own amount, or (M47c) for a finance refund of settled sessions (a row with
+	 * a batch) the total of <b>every</b> finance refund of settled sessions of the same payment, all batches together. It only grows, so
+	 * splitting a refund into several calls under the threshold still needs the second person once their total crosses it.
 	 */
 	private static final String REFUND_COLUMNS = """
 			r.id, r.booking_id, r.group_enrolment_id, r.group_session_id, r.payment_id, p.payer_id, p.provider_code, r.amount_minor, r.currency_code,
 			r.reason_code, r.status, r.requested_by, r.requested_at, r.approved_by, r.approved_at, r.recorded_by, r.recorded_at, r.return_reference,
 			coalesce(b.country_code, e.country_code) as country_code, coalesce(b.tutor_id, e.tutor_id) as tutor_id,
 			coalesce(b.booked_by, e.booked_by) as booked_by, r.batch_id,
-			coalesce((select sum(x.amount_minor) from tutoring_refunds x where x.batch_id = r.batch_id), r.amount_minor) as decision_amount
+			case when r.batch_id is null then r.amount_minor
+			     else (select sum(x.amount_minor) from tutoring_refunds x where x.payment_id = r.payment_id and x.batch_id is not null) end as decision_amount
 			  from tutoring_refunds r left join tutoring_bookings b on b.id = r.booking_id
 			  left join tutoring_group_enrolments e on e.id = r.group_enrolment_id join payments p on p.id = r.payment_id""";
 

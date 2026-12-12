@@ -313,7 +313,8 @@ Rules every change must keep:
       only): one or more COMPLETED sessions the enrolment pays for, each share at most once (the refunds' unique index per payment and session),
       never more than the payment less everything owed back of it already, never a session with an open dispute (409
       `tutoring.group_session_disputed`); the rows of one decision share `tutoring_refunds.batch_id`, and the second-person rule of the
-      refund steps compares **the batch's total** with `tutoring.refund_second_approval_minor` (splitting a refund changes nothing). The
+      refund steps compares **the total of every finance refund of settled sessions of the same payment** (all batches; it only grows) with
+      `tutoring.refund_second_approval_minor`, so splitting a refund into several calls changes nothing. The
       reversal is written when decided, under the wallet lock when it debits the available balance, so a payout request cannot race it. The
       single platform enrolment read carries `sessions` (share, paid, refunded, released, dispute, refundable).
     - Notices are generic (`TUTORING_GROUP_SESSION_DISPUTED` to the tutor, `TUTORING_GROUP_DISPUTE_DECIDED` to both sides,

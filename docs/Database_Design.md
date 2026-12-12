@@ -4372,7 +4372,8 @@ alter table tutoring_disputes add id uuid not null default uuidv7() primary key,
   -- subject CHECK: a booking, or an enrolment and one of its sessions; unique (group_enrolment_id, group_session_id): one dispute
   -- per enrolment and session, whatever its state; partial index of the OPEN group disputes (the queue and the release job)
 alter table tutoring_refunds add batch_id uuid;   -- only with group_session_id (CHECK): the rows of one finance refund of several
-                                                  -- settled sessions; the second-person rule compares the batch's total
+                                                  -- settled sessions; the second-person rule compares the total of every such
+                                                  -- row of the payment (all batches: it only grows)
 ```
 
 - **Money:** a dispute holds the share: the release job never releases an enrolment's earning of a session while a dispute of it is OPEN

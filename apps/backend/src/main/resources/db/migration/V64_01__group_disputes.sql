@@ -5,8 +5,10 @@
 --                     a booking still has at most one dispute (unique). The family's note stays here only (and is anonymised by the
 --                     same retention category, TUTORING_DISPUTE_NOTES).
 -- tutoring_refunds    batch_id: the refund rows of one platform refund of several settled sessions of an enrolment (one row per session,
---                     so each session's share is refunded at most once by the existing unique index) share it; the second-person rule
---                     compares the batch's total with tutoring.refund_second_approval_minor, so splitting a refund changes nothing.
+--                     so each session's share is refunded at most once by the existing unique index) share it, and marks the row as a
+--                     finance refund of a settled session. The second-person rule compares the total of every such row of the same
+--                     payment (all batches, a sum that only grows) with tutoring.refund_second_approval_minor, so splitting a refund
+--                     into several decisions under the threshold changes nothing.
 
 -- --- 1. disputes of a group session ------------------------------------------------------------------------------------------------
 

@@ -228,19 +228,29 @@ public class GroupDisputes {
 				throw ApiException.badRequest("invalid_cursor");
 			}
 		}
-		List<PlatformGroupDisputeView> rows = this.jdbc.sql("select " + DISPUTE_COLUMNS + " from tutoring_disputes d " + """
-				 where d.group_enrolment_id is not null and (cast(:st as text) is null or d.status = :st)
+		// one statement for the page: the dispute, its enrolment's money, the session's number and start, and whether the share was released
+		List<PlatformGroupDisputeView> rows = this.jdbc.sql("select " + DISPUTE_COLUMNS + """
+				, e.section_id, e.tutor_id, e.booked_by, e.amount_minor, e.sessions_paid, e.currency_code, x.seq, x.starts_at,
+				  exists (select 1 from tutor_wallet_entries w where w.group_enrolment_id = d.group_enrolment_id and w.group_session_id = d.group_session_id
+				           and w.entry_type = 'EARNING_RELEASED') as released
+				  from tutoring_disputes d join tutoring_group_enrolments e on e.id = d.group_enrolment_id
+				  join tutoring_group_sessions x on x.id = d.group_session_id
+				 where (cast(:st as text) is null or d.status = :st)
 				   and (cast(:at as timestamptz) is null or (d.opened_at, d.id) > (:at, :after))
 				 order by d.opened_at, d.id limit :n""")
 			.param("st", status)
 			.param("at", BookingStore.ts(at))
 			.param("after", after)
 			.param("n", n + 1)
-			.query(GroupDisputes::disputeRow)
-			.list()
-			.stream()
-			.map((d) -> view(d, false))
-			.toList();
+			.query((rs, i) -> {
+				DisputeRow d = disputeRow(rs, i);
+				int seq = rs.getInt("seq");
+				long share = GroupMoney.share(rs.getLong("amount_minor"), rs.getInt("sessions_paid"), seq);
+				return new PlatformGroupDisputeView(d.id(), d.enrolmentId(), d.sessionId(), Rows.uuid(rs, "section_id"), Rows.uuid(rs, "tutor_id"),
+						Rows.uuid(rs, "booked_by"), seq, Rows.instant(rs, "starts_at"), share, rs.getString("currency_code").trim(), d.reason(), null, d.status(),
+						d.outcome(), d.decisionReason(), d.openedAt(), d.decidedAt(), rs.getBoolean("released"), GroupReferences.enrolment(d.enrolmentId()));
+			})
+			.list();
 		return CursorPage.fromOverfetch(rows, n, (v) -> Cursors.encode(v.openedAt().toString(), v.id().toString()));
 	}
 
@@ -266,6 +276,9 @@ public class GroupDisputes {
 	 * with the earning reversed when decided.
 	 */
 	public PlatformGroupDisputeView decide(CurrentUser user, UUID disputeId, DisputeOutcome outcome, DisputeDecisionReason reason) {
+		if (!reason.fits(outcome == DisputeOutcome.REFUNDED)) {
+			throw ApiException.badRequest("tutoring.dispute_reason_invalid");
+		}
 		DisputeRow peek = find(disputeId, false);
 		Enrolment listed = this.store.findEnrolment(peek.enrolmentId(), false).orElseThrow();
 		this.store.findSection(listed.sectionId(), true).orElseThrow();
@@ -295,7 +308,14 @@ public class GroupDisputes {
 			}
 		}
 		else {
-			this.store.insertRefund(e.id(), x.id(), e.paymentId(), share, e.currencyCode(), "DISPUTE_UPHELD", user.userId(), now);
+			// the same cap as a finance refund: never more than was paid, less everything owed back of the payment already; and the share of
+			// this session once (the unique index): either refusal rolls the whole decision back
+			if (e.paymentId() == null || this.store.refundedOf(e.paymentId()) + share > e.amountMinor()) {
+				throw ApiException.conflict("tutoring.group_refund_exceeds_paid");
+			}
+			if (!this.store.insertRefund(e.id(), x.id(), e.paymentId(), share, e.currencyCode(), "DISPUTE_UPHELD", user.userId(), now)) {
+				throw ApiException.conflict("tutoring.group_refund_exceeds_paid");
+			}
 			this.wallet.reverseSession(e, x.id(), now);
 		}
 		this.audit.record(AuditEntry.of("tutoring.group_dispute.decide", AuditOutcome.SUCCESS)

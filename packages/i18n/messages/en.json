@@ -20396,7 +20396,8 @@
         "decideConfirm": "Decide",
         "reason": "Reason",
         "actionFailed": "That did not work. Please try again."
-      }
+      },
+      "oldest": "The oldest open dispute was reported {when} ({days, plural, one {# day} other {# days}} ago). Its share waits until it is decided."
     },
     "refundSessions": {
       "back": "Weekly time",

@@ -942,6 +942,7 @@ describe("disputes of held sessions and refunds after settlement (M47c)", () => 
     const seed = (client: QueryClient) => client.setQueryData(gk.opsDisputes({ status: "OPEN" }), infinite([dispute()]));
     const html = render(<OpsGroupDisputesView />, seed, [P.tutoringManage]);
     expect(html.match(/data-testid="group-dispute-row"/g)).toHaveLength(1);
+    expect(html).toContain('data-testid="group-disputes-oldest"');
     expect(html).toContain(`href="/platform/tutoring/group-disputes/${DISPUTE}"`);
     expect(html).toContain("1,250.00");
     expect(html).not.toContain(NOTE);

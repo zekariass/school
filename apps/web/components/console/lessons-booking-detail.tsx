@@ -15,8 +15,8 @@ import { ApiRequestError } from "@/lib/api-error";
 import { P } from "@/lib/console/permissions";
 import { fetchOpsBooking, lk, opsCancelBooking, opsDecideDispute, opsRefundBooking } from "@/lib/lessons/queries";
 import { opsActionsFor } from "@/lib/lessons/ops";
-import { knownCancelCode, knownDecisionReason, knownOutcome, knownSettlement, referenceOf, refundLineOf } from "@/lib/lessons/rules";
-import { DECISION_REASONS, PLATFORM_CANCEL_REASONS, REFUND_REASONS, type DisputeDecisionReason, type PlatformBooking, type PlatformCancelReason, type PlatformRefundReason } from "@/lib/lessons/types";
+import { decisionReasonsFor, knownCancelCode, knownDecisionReason, knownOutcome, knownSettlement, referenceOf, refundLineOf } from "@/lib/lessons/rules";
+import { PLATFORM_CANCEL_REASONS, REFUND_REASONS, type DisputeDecisionReason, type PlatformBooking, type PlatformCancelReason, type PlatformRefundReason } from "@/lib/lessons/types";
 import { useCan } from "./console-context";
 import { ErrorNotice, LoadingRows } from "./states";
 import { SECTION_ICONS } from "./section-icons";
@@ -232,7 +232,7 @@ function Detail({ booking, canManage }: { booking: PlatformBooking; canManage: b
           description={dialog.outcome === "COMPLETED" ? t("decideCompletedBody") : t("decideRefundedBody")}
           confirmLabel={t("decideConfirm")}
           reasonLabel={t("reason")}
-          codes={DECISION_REASONS}
+          codes={decisionReasonsFor(dialog.outcome)}
           codeText={(code) => t(`decisionReasons.${code}`)}
           pending={decide.isPending}
           error={errorOf(decide)}

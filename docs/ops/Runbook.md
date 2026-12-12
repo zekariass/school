@@ -719,14 +719,18 @@ A family pays for a whole weekly time of a group class at once; refunds use the 
    the share; released at once if the hold has passed, else at its time) or `REFUNDED` (a refund row `DISPUTE_UPHELD` of the share appears in
    the refund queue and the tutor's earning and the commission are taken back now). Ask the tutor or the family for their side outside the
    system if needed; never copy the note anywhere. You cannot decide a dispute of a class you teach, booked or paid for (ask a colleague).
-   Work the queue at least daily: an open dispute holds the tutor's money.
+   Work the queue at least daily: an open dispute holds the tutor's money (the console shows how many days the oldest open one has
+   waited). The reason must fit the decision (keeping it paid: "no fault found" or another reason; a refund: a fault or another reason). The
+   tutor sees only that a session has an open dispute; when a single family paid for that session the tutor can guess who reported it, so
+   watch for retaliation and treat it as a conduct matter.
 6. **Refunding held sessions after settlement (finance, M47c).** For goodwill or a service failure that no dispute covers, open the
    enrolment (from the weekly time's page, or `GET /api/v1/platform/tutoring/group-enrolments/{id}`), choose the sessions marked refundable
    and refund them with a reason code (`POST .../group-enrolments/{id}/refund`). Each session's share can be refunded once; the API refuses
    more than was paid (less what is already owed back), a session that did not take place and a session with an open dispute (decide the
    dispute instead). One decision writes one refund row per session that share a `batchId`: approve and record them like any refund. **The
-   second-person rule counts the batch's total**: above `tutoring.refund_second_approval_minor` another finance person records every row of
-   the batch, even when each row alone is below it. The tutor's earnings are taken back when you refund (from the available balance when
+   second-person rule counts the total of every refund of held sessions of that payment**, all decisions together: once it is above
+   `tutoring.refund_second_approval_minor` another finance person records every such row, even when each row or each decision alone is
+   below it (splitting a refund into several decisions does not avoid it). The tutor's earnings are taken back when you refund (from the available balance when
    already released; a balance that goes negative blocks payout requests until earned back); the tutor gets a generic notice.
 
 ### 20.2 Payouts, payout accounts and the marketplace reports (finance, M49)

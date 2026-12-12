@@ -672,5 +672,12 @@ export function refundSelectionTotal(sessions: readonly { sessionId?: string; sh
   return (sessions ?? []).filter((s) => s.refundable === true && s.sessionId !== undefined && chosen.has(s.sessionId)).reduce((sum, s) => sum + (s.shareMinor ?? 0), 0);
 }
 
+/** How many whole days an open dispute has waited (0 for less than a day, or an unreadable instant). */
+export function oldestOpenDays(openedAt: string | undefined, now: number): number {
+  const at = openedAt ? Date.parse(openedAt) : Number.NaN;
+  if (Number.isNaN(at) || now <= at) return 0;
+  return Math.floor((now - at) / 86_400_000);
+}
+
 /** The number of open disputes over a tutor's sessions (a count: never who or why). */
 export const openDisputesOf = (sessions: readonly { openDisputes?: number }[] | undefined): number => (sessions ?? []).reduce((sum, s) => sum + (s.openDisputes ?? 0), 0);

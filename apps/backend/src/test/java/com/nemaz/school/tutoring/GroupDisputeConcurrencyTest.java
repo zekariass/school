@@ -156,14 +156,23 @@ class GroupDisputeConcurrencyTest extends GroupTestSupport {
 		ExecutorService pool = Executors.newFixedThreadPool(2);
 		try {
 			CountDownLatch decided = new CountDownLatch(1);
+			CountDownLatch commit = new CountDownLatch(1);
 			Future<?> refund = pool.submit(() -> this.tx.executeWithoutResult((status) -> {
 				this.disputes.refundSessions(as(finance), ids[2], List.of(ids[1]), PlatformRefundReason.SERVICE_FAILURE);
 				decided.countDown();
-				pause(800);
+				try {
+					assertThat(commit.await(20, TimeUnit.SECONDS)).isTrue();
+				}
+				catch (InterruptedException ex) {
+					Thread.currentThread().interrupt();
+				}
 			}));
 			assertThat(decided.await(20, TimeUnit.SECONDS)).isTrue();
 			// started while the refund is not committed: the job lists the share (it sees no reversal yet) and waits for the enrolment's lock
 			Future<Integer> job = pool.submit(() -> this.groupJobs.settle());
+			pause(600);
+			assertThat(job.isDone()).as("the release job blocks on the enrolment's lock while the refund is open").isFalse();
+			commit.countDown();
 			refund.get(30, TimeUnit.SECONDS);
 			assertThat(job.get(30, TimeUnit.SECONDS)).isZero();
 		}
@@ -178,6 +187,73 @@ class GroupDisputeConcurrencyTest extends GroupTestSupport {
 		var balance = this.wallet().get(0);
 		assertThat(balance.pendingMinor()).isZero();
 		assertThat(balance.availableMinor()).isZero();
+	}
+
+	/**
+	 * A share the release job may release while the family may still dispute it: the session's settlement instant is moved a day later (the
+	 * dispute window runs from it) and the clock past the earning's hold (the release counts from the earning). Only the locks decide then.
+	 */
+	private UUID[] releasableAndDisputable(String label) throws Exception {
+		UUID[] ids = heldSession(label);
+		this.groupJobs.settle();
+		assertThat(groupLedger(ids[2], ids[1], "EARNING_PENDING")).isEqualTo(34_000);
+		this.jdbc.update("update tutoring_group_sessions set settled_at = settled_at + interval '1 day' where id = ?", ids[1]);
+		this.clock.advance(Duration.ofDays(3).plusMinutes(5));
+		return ids;
+	}
+
+	@Test
+	void aDisputeRacingTheReleaseThatHoldsTheEnrolmentFirstWaitsAndSeesTheShareReleased() throws Exception {
+		UUID[] ids = releasableAndDisputable("gdc-release-first");
+		ExecutorService pool = Executors.newFixedThreadPool(1);
+		try {
+			Future<String>[] dispute = new Future[1];
+			// the release job's transaction holds the enrolment's lock (the share released, not committed) while the family disputes
+			this.tx.executeWithoutResult((status) -> {
+				assertThat(this.groupJobs.settle()).isEqualTo(1);
+				dispute[0] = pool.submit(() -> {
+					try {
+						this.disputes.dispute(as(ids[3]), ids[2], ids[1], new DisputeRequest(DisputeReason.OTHER, null));
+						return "OK";
+					}
+					catch (ApiException ex) {
+						return ex.code();
+					}
+				});
+				pause(600);
+				assertThat(dispute[0].isDone()).as("the dispute blocks on the enrolment's lock").isFalse();
+			});
+			assertThat(dispute[0].get(30, TimeUnit.SECONDS)).isEqualTo("tutoring.group_dispute_window_passed");
+		}
+		finally {
+			pool.shutdownNow();
+		}
+		assertThat(groupLedger(ids[2], ids[1], "EARNING_RELEASED")).isEqualTo(34_000);
+		assertThat(count("select count(*) from tutoring_disputes where group_enrolment_id = ?", ids[2])).isZero();
+	}
+
+	@Test
+	void theReleaseRacingADisputeThatHoldsTheEnrolmentFirstWaitsAndReleasesNothing() throws Exception {
+		UUID[] ids = releasableAndDisputable("gdc-dispute-first");
+		ExecutorService pool = Executors.newFixedThreadPool(1);
+		try {
+			Future<Integer>[] job = new Future[1];
+			// the dispute's transaction holds the section's and the enrolment's locks (the dispute written, not committed) while the job runs
+			this.tx.executeWithoutResult((status) -> {
+				this.disputes.dispute(as(ids[3]), ids[2], ids[1], new DisputeRequest(DisputeReason.TECHNICAL_PROBLEM, null));
+				job[0] = pool.submit(() -> this.groupJobs.settle());
+				pause(600);
+				assertThat(job[0].isDone()).as("the release blocks on the enrolment's lock").isFalse();
+			});
+			assertThat(job[0].get(30, TimeUnit.SECONDS)).isZero();
+		}
+		finally {
+			pool.shutdownNow();
+		}
+		assertThat(groupLedger(ids[2], ids[1], "EARNING_RELEASED")).isZero();
+		assertThat(count("select count(*) from tutoring_disputes where group_enrolment_id = ? and status = 'OPEN'", ids[2])).isEqualTo(1);
+		// it stays held on the next runs too
+		assertThat(this.groupJobs.settle()).isZero();
 	}
 
 	private List<com.nemaz.school.tutoring.application.BookingModels.WalletBalance> wallet() {
