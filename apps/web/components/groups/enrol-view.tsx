@@ -146,8 +146,7 @@ function Enrol({ classId, sectionId, initial }: { classId: string; sectionId: st
         {learners.isError ? <ErrorNotice message={problemText(learners.error, t("learnersFailed"))} onRetry={() => void learners.refetch()} /> : null}
         {data && learners.data && split.eligible.length === 0 ? <NoEligible adultsClass={data.ageGroups?.includes("ADULT") === true} onAddChild={() => setAdding(true)} /> : null}
         {split.eligible.length > 0 ? (
-          <fieldset className="flex flex-col gap-2">
-            <legend className="sr-only">{t("learner")}</legend>
+          <fieldset className="flex flex-col gap-2" aria-labelledby="enrol-learner">
             {split.eligible.map((learner) => (
               <LearnerChoice key={learner.id} learner={learner} name="group-learner" checked={learner.id === chosenId} onChoose={() => setPickedId(learner.id ?? null)} />
             ))}

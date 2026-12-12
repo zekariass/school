@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CalendarClockIcon, CalendarPlusIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { useFormatDate } from "@/components/calendar-preference";
 import { FormField } from "@/components/console/form-field";
 import { LessonReasonDialog } from "@/components/lessons/reason-dialog";
 import { FormDialog } from "@/components/school/form-dialog";
@@ -32,6 +33,7 @@ type Vars = { create: ReturnType<typeof toSectionCreate> } | { update: SectionUp
 export function SectionFormDialog({ classId, mine, today: todayOverride, now: nowOverride, onClose }: { classId: string; mine?: SectionMine; today?: string; now?: number; onClose: () => void }) {
   const t = useTranslations("groupClasses.tutor.sectionForm");
   const locale = useLocale();
+  const formatDate = useFormatDate();
   const problemText = useProblemText();
   const queryClient = useQueryClient();
   const zone = useTutorZone();
@@ -74,7 +76,7 @@ export function SectionFormDialog({ classId, mine, today: todayOverride, now: no
       <p className="text-sm text-muted-foreground" data-testid="section-zone">
         {t("zone", { zone })}
       </p>
-      <FormField label={t("firstDate")} hint={weekday ? t("weekly", { day: dayName(weekday, locale) }) : t("firstDateHint")} error={has("dateRequired") ? t("problem.dateRequired") : has("datePast") ? t("problem.datePast") : null}>
+      <FormField label={t("firstDate")} hint={[weekday ? t("weekly", { day: dayName(weekday, locale) }) : t("firstDateHint"), draft.firstSessionOn ? formatDate(draft.firstSessionOn) : null].filter(Boolean).join(" · ")} error={has("dateRequired") ? t("problem.dateRequired") : has("datePast") ? t("problem.datePast") : null}>
         {(props) => <Input {...props} type="date" min={today} value={draft.firstSessionOn} onChange={(e) => set({ firstSessionOn: e.target.value })} />}
       </FormField>
       <FormField label={t("startTime")} error={has("timeRequired") ? t("problem.timeRequired") : null}>
@@ -86,7 +88,7 @@ export function SectionFormDialog({ classId, mine, today: todayOverride, now: no
       <fieldset className="flex flex-col gap-2">
         <legend className="text-sm font-medium">{t("deadline")}</legend>
         <div className="grid gap-3 sm:grid-cols-2">
-          <FormField label={t("deadlineDate")}>{(props) => <Input {...props} type="date" value={draft.deadlineDate} onChange={(e) => set({ deadlineDate: e.target.value })} />}</FormField>
+          <FormField label={t("deadlineDate")} {...(draft.deadlineDate ? { hint: formatDate(draft.deadlineDate) } : {})}>{(props) => <Input {...props} type="date" value={draft.deadlineDate} onChange={(e) => set({ deadlineDate: e.target.value })} />}</FormField>
           <FormField label={t("deadlineTime")}>{(props) => <Input {...props} type="time" value={draft.deadlineTime} onChange={(e) => set({ deadlineTime: e.target.value })} />}</FormField>
         </div>
         <p className="text-sm text-muted-foreground">{t("deadlineHint")}</p>
@@ -125,6 +127,7 @@ function draftOfSection(section: SectionMine): SectionDraft {
  */
 export function MoveDeadlineDialog({ section, now: nowOverride, onClose }: { section: SectionMine; now?: number; onClose: () => void }) {
   const t = useTranslations("groupClasses.tutor.deadline");
+  const formatDate = useFormatDate();
   const problemText = useProblemText();
   const queryClient = useQueryClient();
   const zone = useTutorZone();
@@ -161,7 +164,7 @@ export function MoveDeadlineDialog({ section, now: nowOverride, onClose }: { sec
     >
       <p className="text-sm text-muted-foreground">{t("zone", { zone: section.timeZone ?? zone })}</p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <FormField label={t("date")} error={submitted && problem ? t(`problem.${problem}`) : null}>{(props) => <Input {...props} type="date" value={date} onChange={(e) => setDate(e.target.value)} />}</FormField>
+        <FormField label={t("date")} {...(date ? { hint: formatDate(date) } : {})} error={submitted && problem ? t(`problem.${problem}`) : null}>{(props) => <Input {...props} type="date" value={date} onChange={(e) => setDate(e.target.value)} />}</FormField>
         <FormField label={t("time")}>{(props) => <Input {...props} type="time" value={time} onChange={(e) => setTime(e.target.value)} />}</FormField>
       </div>
     </FormDialog>

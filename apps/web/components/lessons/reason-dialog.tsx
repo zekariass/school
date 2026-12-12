@@ -27,6 +27,7 @@ export function LessonReasonDialog<C extends string>({
   error,
   onSubmit,
   onClose,
+  cancelLabel,
 }: {
   title: string;
   description?: string;
@@ -41,6 +42,7 @@ export function LessonReasonDialog<C extends string>({
   error: string | null;
   onSubmit: (code: C, note: string) => void;
   onClose: () => void;
+  cancelLabel?: string;
 }) {
   const t = useTranslations("lessons.reasonDialog");
   const [code, setCode] = useState<C | "">("");
@@ -57,6 +59,7 @@ export function LessonReasonDialog<C extends string>({
       pending={pending}
       error={error}
       onClose={onClose}
+      {...(cancelLabel ? { cancelLabel } : {})}
       onSubmit={() => {
         setShown(true);
         if (code && !tooLong) onSubmit(code, note.trim());

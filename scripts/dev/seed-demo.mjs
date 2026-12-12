@@ -9,6 +9,7 @@
 // DEVELOPMENT ONLY: it refuses an API that is not on localhost and the standard development API (port 8180, the database
 // "school" of a developer's own preview). Everything is invented; the phone numbers are in the local test range.
 
+import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +32,7 @@ import { seedPortfolio } from './demo/portfolio.mjs';
 import { seedMoney, seedPayments } from './demo/money.mjs';
 import { seedIdCards, seedGovernance } from './demo/misc.mjs';
 import { seedTutors } from './demo/tutors.mjs';
+import { seedMarketplace, startLessonNow, startClassNow } from './demo/marketplace.mjs';
 import { printSummary } from './demo/summary.mjs';
 import { seedSecondSchool } from './demo/second-school.mjs';
 
@@ -56,7 +58,28 @@ try {
 
 const cacheDir = join(HERE, '..', '..', 'node_modules', '.cache', 'seed-demo');
 mkdirSync(cacheDir, { recursive: true });
-const c = createClient({ api: API, log: LOG, sessionFile: join(cacheDir, 'sessions.json') });
+/**
+ * The API allows 30 sign-in codes per address an hour and the demo signs in as about sixty people, so a first run on an empty cache
+ * would stop half way. When the API refuses a code, the seed clears the rate limits of the demo's OWN Redis index (README: the demo has
+ * its own index; the API keeps sessions in the database, so nothing else is lost) and asks again. Refused for index 0 (a developer's
+ * everyday copy), for a Redis that is not on this machine, and with SEED_DEMO_REDIS_FLUSH=no.
+ */
+let flushes = 0;
+async function clearSignInLimits() {
+  if (process.env.SEED_DEMO_REDIS_FLUSH === 'no' || flushes >= 30) return false;
+  const url = new URL(process.env.SEED_DEMO_REDIS_URL ?? 'redis://localhost:6390/7');
+  const index = Number(url.pathname.replace(/^\//, '') || 0);
+  if (!['localhost', '127.0.0.1'].includes(url.hostname) || !Number.isInteger(index) || index === 0) return false;
+  try {
+    execFileSync('docker', ['exec', process.env.SEED_DEMO_REDIS_CONTAINER ?? 'school-redis-1', 'redis-cli', '-n', String(index), 'flushdb'], { stdio: 'ignore' });
+  } catch {
+    return false;
+  }
+  flushes++;
+  console.log(`  (the API limits sign-in codes: cleared the limits of the demo's Redis index ${index} and went on)`);
+  return true;
+}
+const c = createClient({ api: API, log: LOG, sessionFile: join(cacheDir, 'sessions.json'), onSignInLimited: clearSignInLimits });
 
 /**
  * A small file for what a run needs again on the next one and cannot read back from the API: the student class codes (shown once
@@ -140,6 +163,23 @@ async function main() {
     return;
   }
 
+  // --only-marketplace: the tutor directory and the marketplace on top of it (an existing demo database); --live-lesson: Almaz's next
+  // lesson starts in five minutes, so the simulated classroom can be joined (see demo/marketplace.mjs)
+  if (process.argv.includes('--live-lesson')) {
+    await startLessonNow(ctx);
+    return;
+  }
+  if (process.argv.includes('--live-class')) {
+    await startClassNow(ctx);
+    return;
+  }
+  if (process.argv.includes('--only-marketplace')) {
+    await seedTutors(ctx);
+    await seedMarketplace(ctx);
+    printSummary(ctx, Date.now() - started);
+    return;
+  }
+
   await setupPlatform(ctx);
   await seedPeople(ctx);
   await seedInvitations(ctx);
@@ -163,6 +203,7 @@ async function main() {
   await seedPayments(ctx);
   await seedIdCards(ctx);
   await seedTutors(ctx);
+  if (process.env.SEED_DEMO_MARKETPLACE !== 'no') await seedMarketplace(ctx);
   await seedGovernance(ctx);
   if (process.env.SEED_DEMO_SECOND !== 'no') {
     // the second school re-uses the clients and the platform administrator; it keeps its own state in ctx.second

@@ -87,7 +87,7 @@ export function TutorRequestRow({ request }: { request: TutorRequest }) {
             {learner?.firstName ?? t("withheld")}
             {detail ? <span className="font-normal text-muted-foreground"> · {detail}</span> : null}
           </p>
-          {first ? <p className="mt-0.5 text-sm text-muted-foreground">{td(`first.${times.kind}`, { when: when.range(first.startsAt, first.endsAt) })}</p> : null}
+          {first ? <p className="mt-0.5 text-sm text-muted-foreground">{td(`firstTutor.${times.kind}`, { when: when.range(first.startsAt, first.endsAt) })}</p> : null}
           {first ? (
             <p className="text-xs text-muted-foreground" data-testid="tutor-home-row-zone">
               {tt("yourZone", { zone: when.zoneName(first.startsAt) })}

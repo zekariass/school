@@ -3,6 +3,12 @@
     "name": "School"
   },
   "common": {
+    "paymentProviders": {
+      "SIMULATED": "Test payment (no real money)",
+      "CHAPA": "Chapa",
+      "ARIFPAY": "ArifPay",
+      "unknown": "Online payment"
+    },
     "save": "Save",
     "cancel": "Cancel",
     "continue": "Continue",
@@ -19080,7 +19086,7 @@
   },
   "tutorDirectory": {
     "title": "Find a tutor",
-    "subtitle": "Tutors in your country whose identity and listing a reviewer has checked. Lessons are not booked or paid for here.",
+    "subtitle": "Tutors in your country whose identity and listing a reviewer has checked. Choose a tutor to see their lessons and book one.",
     "notVerified": "Only adults whose account has been verified can use the tutor directory. Your account isn't verified yet.",
     "loadFailed": "We couldn't load this. Please try again.",
     "searchFailed": "We couldn't search right now. Please try again.",
@@ -19208,7 +19214,7 @@
       "noSubjects": "No subjects listed.",
       "levelRange": "{from} to {to}",
       "languages": "Languages",
-      "lessons": "Lessons",
+      "lessons": "Who they teach",
       "delivery": "How",
       "radius": "up to {km} km",
       "ages": "Learners",
@@ -19860,12 +19866,13 @@
       "familyBody": "A full refund is returned by our finance team when you cancel until {until}. After that the lesson can't be cancelled here.",
       "familyBodyNoDate": "A full refund is returned by our finance team when you cancel in time. If it is too late, we will tell you.",
       "confirm": "Cancel the lesson",
+      "keep": "Keep the lesson",
       "reason": "Why are you cancelling?",
       "failed": "We couldn't cancel the lesson. Please try again."
     },
     "dispute": {
-      "button": "Report a problem with this lesson",
-      "title": "Report a problem",
+      "button": "Dispute this lesson",
+      "title": "Dispute this lesson",
       "body": "You can dispute a lesson until {until}. Platform staff look at it and decide. The note is read by them only.",
       "bodyNoDate": "You can dispute a lesson only for a short time after it. Platform staff look at it and decide. The note is read by them only.",
       "confirm": "Send",
@@ -19953,6 +19960,12 @@
       "groupLead": "Join when you are ready.",
       "groupHostOnly": "In this class you see and hear only the tutor. Other learners are not shown, and there is no chat.",
       "groupHostNote": "You are the host. Learners and observers see and hear only you, and nobody can chat or share files.",
+      "groupNotRecorded": "This class is not recorded. The video and audio pass through the classroom provider named in the notice you accepted.",
+      "groupJoin": "Join the class",
+      "groupWatch": "Watch the class",
+      "groupBack": "Back to my group classes",
+      "groupBackTutor": "Back to my group classes",
+      "groupLeave": "Leave the class",
       "groupWatchLead": "You are watching this class. You see and hear only the tutor, and you don't take part."
     },
     "tutor": {
@@ -20106,6 +20119,23 @@
         "RECORDED": "Returned"
       },
       "refundRow": {
+        "reasons": {
+          "CANCELLED_BY_FAMILY": "Cancelled by the family",
+          "CANCELLED_BY_TUTOR": "Cancelled by the tutor",
+          "CANCELLED_BY_PLATFORM": "Cancelled by the platform",
+          "TUTOR_ABSENT": "The tutor did not come",
+          "DISPUTE_UPHELD": "A dispute decided for the family",
+          "BASIS_GONE": "The lesson could no longer take place",
+          "LATE_PAYMENT_NOT_OFFERED": "Paid late, the time was no longer offered",
+          "LATE_PAYMENT_SLOT_GONE": "Paid late, the time was taken",
+          "ENROLMENT_MOVES": "The enrolment moved",
+          "SERVICE_FAILURE": "The lesson failed",
+          "SAFETY": "A safety reason",
+          "PLATFORM_ERROR": "A mistake on our side",
+          "GOODWILL": "Goodwill",
+          "OTHER": "Another reason",
+          "unknown": "Another reason"
+        },
         "lesson": "Lesson",
         "requested": "Requested {when}",
         "reference": "Return reference: {reference}",
@@ -20277,6 +20307,11 @@
         "agreed": "Agreed: {when}",
         "proposed": "Proposed: {when}",
         "preferred": "You asked for: {when}"
+      },
+      "firstTutor": {
+        "agreed": "Agreed: {when}",
+        "proposed": "You proposed: {when}",
+        "preferred": "Asked for: {when}"
       }
     },
     "detail": {
@@ -20376,6 +20411,11 @@
       "acceptTitle": "Accept",
       "acceptBody": "Accept all the times, or untick the ones that don't suit you.",
       "acceptChoose": "Times asked for",
+      "timesKind": {
+        "agreed": "Agreed times",
+        "proposed": "Times you proposed",
+        "preferred": "Times the family asked for"
+      },
       "accept": "Accept",
       "accepting": "Accepting…",
       "acceptFailed": "We couldn't accept. Please try again.",
@@ -20480,7 +20520,7 @@
       "weeklyHint": "Meets every week online",
       "agesHint": "Who the class is made for",
       "small": "Small group setting",
-      "upTo": "Up to {count} learners in a class",
+      "upTo": "Up to {count, plural, one {# learner} other {# learners}} in a class",
       "sessionsInfo": "Every weekly time has a fixed number of classes. You pay for all of them when you enrol, and the price per class is shown with the total.",
       "expect": "What to expect",
       "hostOnly": "In the online room you see and hear only the tutor. Other learners are not shown, and there is no chat.",
@@ -20807,10 +20847,10 @@
         "sessionsCount": "Number of classes",
         "price": "Price per class and in all",
         "places": "Places",
-        "placesLine": "{taken} of {max} places taken, {paid} paid. At least {min} paid learners are needed.",
+        "placesLine": "{taken} of {max} places taken, {paid} paid. At least {min, plural, one {# paid learner is} other {# paid learners are}} needed.",
         "deadline": "Enrol until",
         "deadlineMovable": "You can move this deadline once.",
-        "minNote": "If fewer than {min} learners have paid when the deadline passes, the time is cancelled and every payment is refunded.",
+        "minNote": "If fewer than {min, plural, one {# learner has} other {# learners have}} paid when the deadline passes, the time is cancelled and every payment is refunded.",
         "publish": "Publish the time",
         "publishFailed": "We couldn't publish the time. Please try again.",
         "edit": "Edit the time",

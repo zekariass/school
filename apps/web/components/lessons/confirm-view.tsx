@@ -194,8 +194,7 @@ function Confirm({ link, now: nowOverride, initial }: { link: BookingLink; now?:
           </div>
         ) : null}
         {list.length > 0 ? (
-          <fieldset className="flex flex-col gap-2">
-            <legend className="sr-only">{t("child")}</legend>
+          <fieldset className="flex flex-col gap-2" aria-labelledby="confirm-child">
             {list.map((learner) => (
               <LearnerChoice key={learner.id} learner={learner} checked={learner.id === chosenId} onChoose={() => setPickedId(learner.id ?? null)} />
             ))}

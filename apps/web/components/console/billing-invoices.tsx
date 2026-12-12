@@ -3,6 +3,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ReceiptTextIcon, UndoIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { knownProvider } from "@/lib/payments/labels";
 import { useState } from "react";
 import { useFormatDate, useFormatInstant } from "@/components/calendar-preference";
 import { ChipGroup } from "@/components/moderation/chips";
@@ -191,6 +192,7 @@ export function InvoiceRow({ invoice, digits, onOpen }: { invoice: PlatformInvoi
 /** One invoice in full, read from the API when it is opened, with the void action. */
 function InvoiceDialog({ invoiceId, digits, onClose }: { invoiceId: string; digits: CurrencyDigits; onClose: () => void }) {
   const t = useTranslations("console.billing");
+  const tp = useTranslations("common.paymentProviders");
   const locale = useLocale();
   const formatInstant = useFormatInstant();
   const formatDate = useFormatDate();
@@ -237,7 +239,7 @@ function InvoiceDialog({ invoiceId, digits, onClose }: { invoiceId: string; digi
                 <Field label={t("detail.issued")}>{formatInstant(invoice.issuedAt)}</Field>
                 <Field label={t("detail.due")}>{formatDate(invoice.dueDate)}</Field>
                 {invoice.paidAt ? <Field label={t("detail.paid")}>{formatInstant(invoice.paidAt)}</Field> : null}
-                {invoice.providerCode ? <Field label={t("detail.provider")}>{invoice.providerCode}</Field> : null}
+                {invoice.providerCode ? <Field label={t("detail.provider")}>{tp(knownProvider(invoice.providerCode))}</Field> : null}
                 {invoice.voidedAt ? <Field label={t("detail.voided")}>{formatInstant(invoice.voidedAt)}</Field> : null}
                 {invoice.voidReasonCode ? (
                   <Field label={t("detail.voidReason")}>{voidReasonCode(invoice.voidReasonCode) ? t(`voidReason.${voidReasonCode(invoice.voidReasonCode)!}`) : invoice.voidReasonCode}</Field>

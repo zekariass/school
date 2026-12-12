@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeftIcon, PrinterIcon, ReceiptIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { knownProvider } from "@/lib/payments/labels";
 import { ErrorNotice, LoadingRows } from "@/components/console/states";
 import { NothingHere } from "@/components/moderation/nothing-here";
 import { PageHeader } from "@/components/school/page-header";
@@ -77,6 +78,7 @@ export function ReceiptBody({ receipt }: { receipt: Receipt }) {
   const t = useTranslations("lessons.receipt");
   const ts = useTranslations("lessons.status");
   const tr = useTranslations("lessons.refund");
+  const tp = useTranslations("common.paymentProviders");
   const locale = useLocale();
   const when = useWhen();
   const amount = useAmount();
@@ -106,7 +108,7 @@ export function ReceiptBody({ receipt }: { receipt: Receipt }) {
     { key: "length", label: t("fields.length"), value: t("minutes", { minutes: receipt.durationMinutes ?? 0 }) },
     { key: "amount", label: t("fields.amount"), value: <span className="text-xl font-bold tabular-nums">{amount(receipt.amountMinor, receipt.currencyCode)}</span> },
     ...(receipt.paidAt ? [{ key: "paid", label: t("fields.paid"), value: `${when.day(receipt.paidAt)}, ${when.clock(receipt.paidAt)}` }] : []),
-    ...(receipt.providerCode ? [{ key: "provider", label: t("fields.provider"), value: receipt.providerCode }] : []),
+    ...(receipt.providerCode ? [{ key: "provider", label: t("fields.provider"), value: tp(knownProvider(receipt.providerCode)) }] : []),
     ...(receipt.providerReference ? [{ key: "providerReference", label: t("fields.providerReference"), value: <span className="break-all">{receipt.providerReference}</span> }] : []),
     { key: "status", label: t("fields.status"), value: ts(knownStatus(receipt.bookingStatus)) },
     ...(refund ? [{ key: "refund", label: t("fields.refund"), value: tr(refund, { amount: amount(receipt.refund?.amountMinor, receipt.refund?.currencyCode) }) }] : []),

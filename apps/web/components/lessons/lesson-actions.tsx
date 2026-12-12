@@ -99,6 +99,7 @@ export function CancelLesson({ id, role, freeUntil, onDone }: { id: string; role
           title={t("title")}
           description={role === "tutor" ? t("tutorBody") : freeUntil ? t("familyBody", { until: `${when.day(freeUntil)}, ${when.clock(freeUntil)}` }) : t("familyBodyNoDate")}
           confirmLabel={t("confirm")}
+          cancelLabel={t("keep")}
           reasonLabel={t("reason")}
           codes={codes as readonly CancelReason[]}
           codeText={(code) => tr(code)}

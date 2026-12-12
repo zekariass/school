@@ -50,17 +50,17 @@ row and the queue: not in audit, events, notifications, the idempotency store or
 cases `GET platform tutoring group class reviews` and `POST a platform tutoring group class review`, web (`tutors.test.tsx`, `groups.test.tsx`,
 `count-texts.test.ts`, `tutoring-deep-links.test.ts`) and phone (`rules.test.ts`, `catalog.test.ts`, `notifications.test.ts`, `tutoring/notifications.test.ts`).
 
-## Merge notes for the coordinator
+## Merge with the walk branch (done)
 
-- `origin/dev/marketplace-demo` adds an `otherContent` block to `ListingCard` in `apps/web/components/console/tutors-view.tsx` and a test for it; **drop both when
-  merging**: the field no longer exists (the class queue replaces it), and its "Sending a class for review also sends your listing back to review" sentence in
-  `groupClasses.tutor.hint` is already replaced here. Its `plurals.test.ts` and the three plural texts it fixed do not clash with this branch.
-- The generated files and the catalogs (`packages/i18n/messages/{en,am}.json`, union by key) were regenerated here (`openapi:export`, `codegen`, `authz:matrix`); take the merged side and regenerate once more.
-- Demo seed scripts of that branch that publish a class through the listing approval need `POST /platform/tutoring/group-classes/{id}/review` instead.
+`origin/main` (with PR #270, the demo walk) was merged into this branch: the walk's `ListingCard` `otherContent` block and its test and the catalog keys
+`console.tutors.listing.otherContent`, `otherKind`, `classImageAlt` are gone (en and am); the walk's learner-count plural fixes stay; the demo seed
+(`scripts/dev/demo/marketplace.mjs`) approves its class through `GET /platform/tutoring/group-class-reviews` and the review endpoint as the second
+platform administrator. The threat row is T-487 after the renumbering. `docs/Agent_Handover.md` points at `docs/as-built/e2e-marketplace.md`, `CLAUDE.md`
+carries the convention (marketplace bullet, item 13) and the plan row of M47 names D67.
 
 ## Follow-ups and decisions to confirm
 
 - A class that a reviewer returns keeps its weekly times as they are; a class that goes back to review keeps `approved_image_media_id` so enrolled families still read
   the last approved picture.
-- The class words an enrolled family reads in their own enrolment views are the current ones (unchanged from M47); only the picture is held back.
+- The class words an enrolled family reads in their own enrolment views are the current ones (unchanged from M47; accepted by the coordinator and noted in D67); only the picture is held back.
 - Amharic texts are first drafts and need native review.

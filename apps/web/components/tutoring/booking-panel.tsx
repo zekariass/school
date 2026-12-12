@@ -140,7 +140,7 @@ export function BookingPanel({
       </div>
 
       {offered.length > 1 || lengths.length > 1 ? (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3">
           {offered.length > 1 ? (
             <ServiceSelect
               label={t("service")}

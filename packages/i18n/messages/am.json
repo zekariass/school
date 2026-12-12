@@ -3,6 +3,12 @@
     "name": "School"
   },
   "common": {
+    "paymentProviders": {
+      "SIMULATED": "የሙከራ ክፍያ (እውነተኛ ገንዘብ የለም)",
+      "CHAPA": "Chapa",
+      "ARIFPAY": "ArifPay",
+      "unknown": "የመስመር ላይ ክፍያ"
+    },
     "save": "አስቀምጥ",
     "cancel": "ሰርዝ",
     "continue": "ቀጥል",
@@ -5117,13 +5123,13 @@
     },
     "reviews": {
       "stars": {
-        "rated": "ከ5 {rating} ተሰጥቷል",
-        "option": "ከ5 {rating}"
+        "rated": "{rating} ከ5 ተሰጥቷል",
+        "option": "{rating} ከ5"
       },
       "summary": {
         "count": "ግምገማዎች፦ {count}",
         "recentlyBooked": "ባለፉት 90 ቀናት የተያዘ፦ {count}",
-        "label": "ከ5 {average} ተሰጥቷል፣ ግምገማዎች፦ {count}"
+        "label": "{average} ከ5 ተሰጥቷል፣ ግምገማዎች፦ {count}"
       },
       "rate": {
         "titleLesson": "ይህን ትምህርት ይገምግሙ",
@@ -5147,7 +5153,7 @@
         "rateLesson": "ይህን ትምህርት ይገምግሙ",
         "rateClass": "ይህን ክፍል ይገምግሙ",
         "yours": "ግምገማዎ",
-        "outOf": "ከ5 {rating}",
+        "outOf": "{rating} ከ5",
         "withdrawn": "ይህን ግምገማ ወስደዋል።",
         "hidden": "ይህ ግምገማ በአሁኑ ጊዜ ለሌሎች ቤተሰቦች አይታይም።",
         "edited": "ይህን ግምገማ አንድ ጊዜ ቀይረዋል።",
@@ -19080,7 +19086,7 @@
   },
   "tutorDirectory": {
     "title": "አስጠኚ ይፈልጉ",
-    "subtitle": "ማንነታቸውንና ዝርዝራቸውን ገምጋሚ ያረጋገጠላቸው በአገርዎ ያሉ አስጠኚዎች። እዚህ ትምህርት አይያዝም ክፍያም አይፈጸምም።",
+    "subtitle": "ማንነታቸውንና ዝርዝራቸውን ገምጋሚ ያረጋገጠላቸው በአገርዎ ያሉ አስጠኚዎች። ትምህርታቸውን ለማየትና ለመያዝ አስጠኚ ይምረጡ።",
     "notVerified": "የአስጠኚዎችን ማውጫ መጠቀም የሚችሉት መለያቸው የተረጋገጠ አዋቂዎች ብቻ ናቸው። መለያዎ ገና አልተረጋገጠም።",
     "loadFailed": "ይህን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
     "searchFailed": "አሁን መፈለግ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
@@ -19208,7 +19214,7 @@
       "noSubjects": "የትምህርት ዓይነት አልተዘረዘረም።",
       "levelRange": "ከ{from} እስከ {to}",
       "languages": "ቋንቋዎች",
-      "lessons": "ትምህርት",
+      "lessons": "የሚያስተምሩላቸው",
       "delivery": "መንገድ",
       "radius": "እስከ {km} ኪ.ሜ",
       "ages": "ተማሪዎች",
@@ -19860,12 +19866,13 @@
       "familyBody": "እስከ {until} ድረስ ከሰረዙ ሙሉ ገንዘብ በፋይናንስ ቡድናችን ይመለስልዎታል። ከዚያ በኋላ ትምህርቱን እዚህ መሰረዝ አይቻልም።",
       "familyBodyNoDate": "በጊዜ ከሰረዙ ሙሉ ገንዘብ በፋይናንስ ቡድናችን ይመለስልዎታል። ጊዜው ካለፈ እንነግርዎታለን።",
       "confirm": "ትምህርቱን ሰርዝ",
+      "keep": "ትምህርቱን አቆይ",
       "reason": "ለምን ይሰርዛሉ?",
       "failed": "ትምህርቱን መሰረዝ አልቻልንም። እባክዎ እንደገና ይሞክሩ።"
     },
     "dispute": {
-      "button": "በዚህ ትምህርት ላይ ችግር ያሳውቁ",
-      "title": "ችግር ያሳውቁ",
+      "button": "በትምህርቱ ላይ ቅሬታ አቅርብ",
+      "title": "በትምህርቱ ላይ ቅሬታ አቅርብ",
       "body": "እስከ {until} ድረስ በትምህርቱ ላይ ቅሬታ ማቅረብ ይችላሉ። የመድረኩ ሠራተኞች ተመልክተው ይወስናሉ። ማስታወሻውን እነሱ ብቻ ያነባሉ።",
       "bodyNoDate": "በትምህርቱ ላይ ቅሬታ ማቅረብ የሚቻለው ከትምህርቱ በኋላ ለአጭር ጊዜ ብቻ ነው። የመድረኩ ሠራተኞች ተመልክተው ይወስናሉ። ማስታወሻውን እነሱ ብቻ ያነባሉ።",
       "confirm": "ላክ",
@@ -19953,6 +19960,12 @@
       "groupLead": "ሲዘጋጁ ይቀላቀሉ።",
       "groupHostOnly": "በዚህ ክፍል ውስጥ አስተማሪውን ብቻ ያያሉ፣ ይሰማሉ። ሌሎች ተማሪዎች አይታዩም፤ ውይይትም የለም።",
       "groupHostNote": "እርስዎ አስተናጋጅ ነዎት። ተማሪዎች እና ተመልካቾች እርስዎን ብቻ ያያሉ፣ ይሰማሉ፤ ማንም መወያየት ወይም ፋይል ማጋራት አይችልም።",
+      "groupNotRecorded": "ይህ ክፍል አይቀረጽም። ቪዲዮውና ድምፁ ከመቀበልዎ በፊት በተነገረዎት የክፍል አቅራቢ በኩል ያልፋሉ።",
+      "groupJoin": "ክፍሉን ተቀላቀል",
+      "groupWatch": "ክፍሉን ተመልከት",
+      "groupBack": "ወደ የቡድን ክፍሎቼ ተመለስ",
+      "groupBackTutor": "ወደ የቡድን ክፍሎቼ ተመለስ",
+      "groupLeave": "ከክፍሉ ውጣ",
       "groupWatchLead": "ይህን ክፍል እየተመለከቱ ነው። አስተማሪውን ብቻ ያያሉ፣ ይሰማሉ፤ አይሳተፉም።"
     },
     "tutor": {
@@ -20106,6 +20119,23 @@
         "RECORDED": "የተመለሰ"
       },
       "refundRow": {
+        "reasons": {
+          "CANCELLED_BY_FAMILY": "በቤተሰቡ ተሰርዟል",
+          "CANCELLED_BY_TUTOR": "በአስተማሪው ተሰርዟል",
+          "CANCELLED_BY_PLATFORM": "በመድረኩ ተሰርዟል",
+          "TUTOR_ABSENT": "አስተማሪው አልመጣም",
+          "DISPUTE_UPHELD": "ቅሬታው ለቤተሰቡ ተወስኗል",
+          "BASIS_GONE": "ትምህርቱ ሊካሄድ አልቻለም",
+          "LATE_PAYMENT_NOT_OFFERED": "ዘግይቶ ተከፍሏል፤ ሰዓቱ አይቀርብም",
+          "LATE_PAYMENT_SLOT_GONE": "ዘግይቶ ተከፍሏል፤ ሰዓቱ ተወስዷል",
+          "ENROLMENT_MOVES": "ምዝገባው ተዛውሯል",
+          "SERVICE_FAILURE": "ትምህርቱ አልተሳካም",
+          "SAFETY": "የደህንነት ምክንያት",
+          "PLATFORM_ERROR": "የእኛ ስህተት",
+          "GOODWILL": "በጎ ፈቃድ",
+          "OTHER": "ሌላ ምክንያት",
+          "unknown": "ሌላ ምክንያት"
+        },
         "lesson": "ትምህርት",
         "requested": "የተጠየቀው {when}",
         "reference": "የመመለሻ ማጣቀሻ፦ {reference}",
@@ -20277,6 +20307,11 @@
         "agreed": "የተስማማንበት፦ {when}",
         "proposed": "የቀረበው፦ {when}",
         "preferred": "የጠየቁት፦ {when}"
+      },
+      "firstTutor": {
+        "agreed": "የተስማማንበት፦ {when}",
+        "proposed": "ያቀረቡት፦ {when}",
+        "preferred": "የተጠየቀው፦ {when}"
       }
     },
     "detail": {
@@ -20376,6 +20411,11 @@
       "acceptTitle": "ተቀበል",
       "acceptBody": "ሁሉንም ሰዓቶች ይቀበሉ፣ ወይም የማይስማሙዎትን ምልክት ያንሱ።",
       "acceptChoose": "የተጠየቁ ሰዓቶች",
+      "timesKind": {
+        "agreed": "የተስማማንባቸው ሰዓቶች",
+        "proposed": "ያቀረቧቸው ሰዓቶች",
+        "preferred": "ቤተሰቡ የጠየቃቸው ሰዓቶች"
+      },
       "accept": "ተቀበል",
       "accepting": "በመቀበል ላይ…",
       "acceptFailed": "መቀበል አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
@@ -20480,7 +20520,7 @@
       "weeklyHint": "በየሳምንቱ በመስመር ላይ ይገናኛል",
       "agesHint": "ክፍሉ ለማን እንደተዘጋጀ",
       "small": "አነስተኛ ቡድን",
-      "upTo": "በአንድ ክፍል እስከ {count} ተማሪዎች",
+      "upTo": "በአንድ ክፍል እስከ {count, plural, one {# ተማሪ} other {# ተማሪዎች}}",
       "sessionsInfo": "እያንዳንዱ ሳምንታዊ ሰዓት የተወሰነ የክፍሎች ብዛት አለው። ሲመዘገቡ ለሁሉም ይከፍላሉ፤ የአንድ ክፍል ዋጋ ከጠቅላላው ጋር ይታያል።",
       "expect": "ምን ይጠብቃሉ",
       "hostOnly": "በመስመር ላይ ክፍሉ ውስጥ አስተማሪውን ብቻ ያያሉ፣ ይሰማሉ። ሌሎች ተማሪዎች አይታዩም፤ ውይይትም የለም።",
@@ -20807,10 +20847,10 @@
         "sessionsCount": "የክፍሎች ብዛት",
         "price": "የአንድ ክፍል እና የጠቅላላው ዋጋ",
         "places": "ቦታዎች",
-        "placesLine": "ከ{max} ቦታዎች {taken} ተይዘዋል፣ {paid} ከፍለዋል። ቢያንስ {min} የከፈሉ ተማሪዎች ያስፈልጋሉ።",
+        "placesLine": "ከ{max} ቦታዎች {taken} ተይዘዋል፣ {paid} ከፍለዋል። ቢያንስ {min, plural, one {# የከፈለ ተማሪ} other {# የከፈሉ ተማሪዎች}} ያስፈልጋሉ።",
         "deadline": "እስከ ድረስ መመዝገብ",
         "deadlineMovable": "ይህን ገደብ አንድ ጊዜ ማንቀሳቀስ ይችላሉ።",
-        "minNote": "ገደቡ ሲያልፍ ከ{min} ያነሱ ተማሪዎች ከከፈሉ ሰዓቱ ይሰረዛል፤ ክፍያው በሙሉ ይመለሳል።",
+        "minNote": "ገደቡ ሲያልፍ ከ{min, plural, one {# ተማሪ} other {# ተማሪዎች}} ያነሱ ከከፈሉ ሰዓቱ ይሰረዛል፤ ክፍያው በሙሉ ይመለሳል።",
         "publish": "ሰዓቱን አትም",
         "publishFailed": "ሰዓቱን ማተም አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
         "edit": "ሰዓቱን አርትዕ",
@@ -21298,7 +21338,7 @@
   },
   "reviews": {
     "stars": {
-      "rated": "ከ5 {rating} ተሰጥቷል",
+      "rated": "{rating} ከ5 ተሰጥቷል",
       "option": "{rating, plural, one {# ኮከብ} other {# ኮከቦች}}"
     },
     "summary": {
@@ -21327,7 +21367,7 @@
       "rateLesson": "ይህን ትምህርት ይገምግሙ",
       "rateClass": "ይህን ክፍል ይገምግሙ",
       "yours": "ግምገማዎ",
-      "outOf": "ከ5 {rating}",
+      "outOf": "{rating} ከ5",
       "withdrawn": "ይህን ግምገማ ወስደዋል።",
       "hidden": "ይህ ግምገማ በአሁኑ ጊዜ ለሌሎች ቤተሰቦች አይታይም።",
       "edited": "ይህን ግምገማ አንድ ጊዜ ቀይረዋል።",

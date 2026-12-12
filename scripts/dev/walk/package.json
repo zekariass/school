@@ -1,0 +1,9 @@
+{
+  "name": "school-marketplace-walk",
+  "private": true,
+  "description": "Browser walk of the tutor marketplace (docs/as-built/e2e-marketplace.md). Own folder: Playwright is not a dependency of any app.",
+  "type": "module",
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}
