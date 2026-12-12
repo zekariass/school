@@ -14557,6 +14557,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tutoring/wallet/payout-terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The currency, the minimum and the most a payout request may have now */
+        get: operations["getTutorPayoutTerms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tutoring/wallet/payouts": {
         parameters: {
             query?: never;
@@ -14591,6 +14608,27 @@ export interface paths {
         get: operations["getTutorPayout"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/wallet/payouts/{payoutId}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take back the tutor's own payout request, only while it is REQUESTED (a request that finance took into review or approved is \
+         *     409 tutoring.payout_invalid_state; someone else's is 404 tutoring.payout_not_found). The request becomes WITHDRAWN: nothing is paid, \
+         *     the ledger is not touched and the amount is available again. Repeating it on a withdrawn request answers it unchanged
+         */
+        post: operations["withdrawTutorPayout"];
         delete?: never;
         options?: never;
         head?: never;
@@ -27968,13 +28006,16 @@ export interface components {
             /**
              * @description REQUESTED (the tutor asked), UNDER_REVIEW (a finance person took it), APPROVED (approved, by a second person above \
              *     tutoring.payout_second_approval_minor), PAID (the transfer was made outside the system and recorded with its reference), REJECTED \
-             *     (nothing is paid; the amount is available again), FAILED (the transfer came back after PAID: the amount is credited again)
+             *     (nothing is paid; the amount is available again), FAILED (the transfer came back after PAID: the amount is credited again), \
+             *     WITHDRAWN (the tutor took the request back while it was still REQUESTED; nothing is paid and the amount is available again)
              * @enum {string}
              */
-            status?: "REQUESTED" | "UNDER_REVIEW" | "APPROVED" | "PAID" | "REJECTED" | "FAILED";
+            status?: "REQUESTED" | "UNDER_REVIEW" | "APPROVED" | "PAID" | "REJECTED" | "FAILED" | "WITHDRAWN";
             transferReference?: string;
             /** Format: uuid */
             tutorId?: string;
+            /** Format: date-time */
+            withdrawnAt?: string;
         };
         /**
          * @description A payout account as the tutor and finance see it: the number masked (****1234), never in full (finance reads it once, audited, \
@@ -28094,6 +28135,15 @@ export interface components {
              * @enum {string}
              */
             reasonCode: "ACCOUNT_PROBLEM" | "BALANCE_CHANGED" | "UNDER_INVESTIGATION" | "DUPLICATE" | "NOT_TRANSFERRED" | "OTHER";
+        };
+        /** @description What a tutor may ask for now: the currency of the tutor's country (the only one payouts are made in), the least amount a request may have (tutoring.payout_min_minor of the country) and the most that may be asked for now (the ledger's available balance less an open request, never below 0; the request itself re-checks it under the tutor's lock) */
+        TutorPayoutTerms: {
+            /** Format: int64 */
+            availableMinor?: number;
+            countryCode?: string;
+            currencyCode?: string;
+            /** Format: int64 */
+            minimumMinor?: number;
         };
         /** @description The least price of an online lesson of this media format and length (minor units of currencyCode) */
         TutorPriceFloorView: {
@@ -38683,7 +38733,7 @@ export interface operations {
     listPlatformPayouts: {
         parameters: {
             query?: {
-                status?: "REQUESTED" | "UNDER_REVIEW" | "APPROVED" | "PAID" | "REJECTED" | "FAILED";
+                status?: "REQUESTED" | "UNDER_REVIEW" | "APPROVED" | "PAID" | "REJECTED" | "FAILED" | "WITHDRAWN";
                 tutorId?: string;
                 currencyCode?: string;
                 cursor?: string;
@@ -66166,6 +66216,35 @@ export interface operations {
             };
         };
     };
+    getTutorPayoutTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayoutTerms"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listTutorPayouts: {
         parameters: {
             query?: {
@@ -66232,6 +66311,37 @@ export interface operations {
         };
     };
     getTutorPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    withdrawTutorPayout: {
         parameters: {
             query?: never;
             header?: never;

@@ -325,7 +325,7 @@ Rules every change must keep:
 ## Wallet payouts and reports (M49)
 
 `docs/Tutor_Marketplace.md` 1 row 14, 4.6, 5, 6.5, 10, 11; D60; `docs/as-built/M49.md`. **A payout is a record of a transfer** platform finance made
-outside the system; no provider payout API exists. Endpoints: the tutor's `/tutoring/wallet/payout-methods`, `/payout-accounts[/{id}]`, `/payouts[/{id}]`;
+outside the system; no provider payout API exists. Endpoints: the tutor's `/tutoring/wallet/payout-methods`, `/payout-terms` (currency, minimum, what may be asked for now), `/payout-accounts[/{id}]`, `/payouts[/{id}]`, `POST /payouts/{id}/withdraw`;
 finance's `/platform/tutoring/payout-methods[/{code}]`, `/payout-accounts[/{id}/number|verify|reject]`, `/payouts[/{id}/review|approve|second-approve|reject|paid|failed]`,
 `/reports[.csv]`; operations' `/platform/tutoring/home-requests`. Rules every change must keep:
 
@@ -349,8 +349,11 @@ finance's `/platform/tutoring/payout-methods[/{code}]`, `/payout-accounts[/{id}/
    `NOT_TRANSFERRED` (400 `tutoring.payout_reject_reason_invalid`). A FAILED payout with `WRONG_ACCOUNT` or `ACCOUNT_CLOSED` sends the account back to
    UNVERIFIED. The tutor's own views carry no finance staff ids. A method's account pattern is checked when saved and matched within a step budget
    (`BoundedRegex`: catastrophic backtracking is refused); an account number is always upper-case letters and digits.
-5. **States** (`Payouts`, the trigger refuses anything else): REQUESTED → UNDER_REVIEW | APPROVED | REJECTED; UNDER_REVIEW → APPROVED | REJECTED; APPROVED →
-   PAID | REJECTED; PAID → FAILED. A first approval of a request that needs two leaves it UNDER_REVIEW. Notices (`TUTORING_PAYOUT_*`) are generic: never an amount,
+5. **States** (`Payouts`, the trigger refuses anything else): REQUESTED → UNDER_REVIEW | APPROVED | REJECTED | WITHDRAWN; UNDER_REVIEW → APPROVED | REJECTED; APPROVED →
+   PAID | REJECTED; PAID → FAILED. **A tutor's withdrawal** (`POST /tutoring/wallet/payouts/{id}/withdraw`) is allowed only while the request is REQUESTED (once
+   finance took it into review or approved it, finance rejects it instead: 409 `tutoring.payout_invalid_state`); someone else's request is 404; it takes the
+   request's row lock and the tutor's wallet lock, so against finance's first approval exactly one wins; no ledger entry, no notice (the tutor acted), audited
+   (`tutoring.payout.withdraw`, ids, amount, currency); repeating it on a withdrawn request answers it unchanged (a lost answer); the amount is available again at once. A first approval of a request that needs two leaves it UNDER_REVIEW. Notices (`TUTORING_PAYOUT_*`) are generic: never an amount,
    a number, a bank or a reference.
 6. **Reports** (`MarketplaceReports`, finance; `tutoring-report` 120 and `tutoring-report-export` 20 an hour, fail closed; audited with the filters): counts from
    the `analytics` module's per-country daily aggregates (`analytics.MarketplaceFigures`), visible listings live from `tutors.TutorListingFigures`, money summed

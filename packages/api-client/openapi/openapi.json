@@ -11068,8 +11068,8 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "REQUESTED (the tutor asked), UNDER_REVIEW (a finance person took it), APPROVED (approved, by a second person above \\\ntutoring.payout_second_approval_minor), PAID (the transfer was made outside the system and recorded with its reference), REJECTED \\\n(nothing is paid; the amount is available again), FAILED (the transfer came back after PAID: the amount is credited again)",
-            "enum" : [ "REQUESTED", "UNDER_REVIEW", "APPROVED", "PAID", "REJECTED", "FAILED" ]
+            "description" : "REQUESTED (the tutor asked), UNDER_REVIEW (a finance person took it), APPROVED (approved, by a second person above \\\ntutoring.payout_second_approval_minor), PAID (the transfer was made outside the system and recorded with its reference), REJECTED \\\n(nothing is paid; the amount is available again), FAILED (the transfer came back after PAID: the amount is credited again), \\\nWITHDRAWN (the tutor took the request back while it was still REQUESTED; nothing is paid and the amount is available again)",
+            "enum" : [ "REQUESTED", "UNDER_REVIEW", "APPROVED", "PAID", "REJECTED", "FAILED", "WITHDRAWN" ]
           }
         }, {
           "in" : "query",
@@ -53208,6 +53208,35 @@
         "tags" : [ "tutoring" ]
       }
     },
+    "/api/v1/tutoring/wallet/payout-terms" : {
+      "get" : {
+        "operationId" : "getTutorPayoutTerms",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorPayoutTerms"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The currency, the minimum and the most a payout request may have now",
+        "tags" : [ "tutoring" ]
+      }
+    },
     "/api/v1/tutoring/wallet/payouts" : {
       "get" : {
         "operationId" : "listTutorPayouts",
@@ -53325,6 +53354,44 @@
           }
         },
         "summary" : "One of the tutor's payout requests",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/tutoring/wallet/payouts/{payoutId}/withdraw" : {
+      "post" : {
+        "operationId" : "withdrawTutorPayout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "payoutId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorPayout"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Take back the tutor's own payout request, only while it is REQUESTED (a request that finance took into review or approved is \\\n409 tutoring.payout_invalid_state; someone else's is 404 tutoring.payout_not_found). The request becomes WITHDRAWN: nothing is paid, \\\nthe ledger is not touched and the amount is available again. Repeating it on a withdrawn request answers it unchanged",
         "tags" : [ "tutoring" ]
       }
     },
@@ -85698,8 +85765,8 @@
           },
           "status" : {
             "type" : "string",
-            "description" : "REQUESTED (the tutor asked), UNDER_REVIEW (a finance person took it), APPROVED (approved, by a second person above \\\ntutoring.payout_second_approval_minor), PAID (the transfer was made outside the system and recorded with its reference), REJECTED \\\n(nothing is paid; the amount is available again), FAILED (the transfer came back after PAID: the amount is credited again)",
-            "enum" : [ "REQUESTED", "UNDER_REVIEW", "APPROVED", "PAID", "REJECTED", "FAILED" ]
+            "description" : "REQUESTED (the tutor asked), UNDER_REVIEW (a finance person took it), APPROVED (approved, by a second person above \\\ntutoring.payout_second_approval_minor), PAID (the transfer was made outside the system and recorded with its reference), REJECTED \\\n(nothing is paid; the amount is available again), FAILED (the transfer came back after PAID: the amount is credited again), \\\nWITHDRAWN (the tutor took the request back while it was still REQUESTED; nothing is paid and the amount is available again)",
+            "enum" : [ "REQUESTED", "UNDER_REVIEW", "APPROVED", "PAID", "REJECTED", "FAILED", "WITHDRAWN" ]
           },
           "transferReference" : {
             "type" : "string"
@@ -85707,6 +85774,10 @@
           "tutorId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "withdrawnAt" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
@@ -85935,6 +86006,26 @@
           }
         },
         "required" : [ "reasonCode" ]
+      },
+      "TutorPayoutTerms" : {
+        "type" : "object",
+        "description" : "What a tutor may ask for now: the currency of the tutor's country (the only one payouts are made in), the least amount a request may have (tutoring.payout_min_minor of the country) and the most that may be asked for now (the ledger's available balance less an open request, never below 0; the request itself re-checks it under the tutor's lock)",
+        "properties" : {
+          "availableMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "countryCode" : {
+            "type" : "string"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "minimumMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
       },
       "TutorPriceFloorView" : {
         "type" : "object",
