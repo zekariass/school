@@ -16,6 +16,7 @@ const FAMILY_HOME = [`/tutoring/home-requests/${ID}`, `/tutoring/home-requests/$
 const TUTOR_HOME = [`/tutors/me/home-requests/${ID}`, `/tutor/home-requests/${ID}`];
 const ENROLMENT = [`/tutoring/group-enrolments/${ID}`, `/tutoring/group-enrolments/${ID}`];
 const PLACE = [`/tutoring/group-places/${ID}`, `/tutoring/group-places/${ID}`];
+const CLASS = [`/tutoring/teaching/group-classes/${ID}`, "/tutor/group-classes"];
 const SECTION = [`/tutoring/teaching/group-sections/${ID}`, `/tutor/group-sections/${ID}`];
 
 /** Every TUTORING_ type: the paths the backend sends for it ([path, page of the web]). */
@@ -40,6 +41,8 @@ const TARGETS: Record<string, string[][]> = {
   TUTORING_GROUP_SESSION_DISPUTED: [SECTION],
   TUTORING_GROUP_DISPUTE_DECIDED: [SECTION, ENROLMENT],
   TUTORING_GROUP_EARNING_REVERSED: [WALLET],
+  // D67: a reviewer decided on one class; the tutor's list of classes shows the result
+  TUTORING_GROUP_CLASS_REVIEWED: [CLASS],
   // M47d (HOME group classes): a request reaches the tutor on the weekly time's page; the family's notices open its place
   TUTORING_GROUP_PLACE_REQUESTED: [SECTION],
   TUTORING_GROUP_PLACE_ACCEPTED: [PLACE],

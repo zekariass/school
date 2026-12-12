@@ -44,6 +44,9 @@ export type SectionUpdate = S['TutoringGroupSectionUpdateRequest'];
 export type SessionMine = S['TutoringGroupSessionMine'];
 export type RosterEntry = S['TutoringGroupRosterEntry'];
 export type ClassStatus = NonNullable<ClassMine['status']>;
+/** Why a reviewer returned a class to its draft (D67; a code, never text). */
+export type ClassReviewReason = NonNullable<ClassMine['reasonCode']>;
+export const CLASS_REVIEW_REASONS = ['INCOMPLETE', 'UNREADABLE', 'NOT_ACCEPTED', 'IMAGE_NOT_ACCEPTED', 'OTHER'] as const satisfies readonly ClassReviewReason[];
 
 // --- HOME group classes (M47d): requests for places, the area and the venue ------------------------------------------------------
 export type GroupPlace = S['TutoringGroupPlace'];
@@ -66,4 +69,5 @@ export const TUTOR_PLACE_REASONS = ['NOT_AVAILABLE', 'NOT_A_FIT', 'CLASS_FULL', 
 /** Compile-time proof that a list is the whole union: a new code of the API fails `typecheck` until the screens have words for it. */
 type Whole<Union extends string, List extends readonly string[]> = [Exclude<Union, List[number]>] extends [never] ? true : never;
 export const _placeStatusIsWhole: Whole<PlaceStatus, typeof PLACE_STATUSES> = true;
+export const _classReviewReasonIsWhole: Whole<ClassReviewReason, typeof CLASS_REVIEW_REASONS> = true;
 export const _placeReasonIsWhole: Whole<PlaceReason, readonly [...typeof FAMILY_PLACE_REASONS, ...typeof TUTOR_PLACE_REASONS]> = true;

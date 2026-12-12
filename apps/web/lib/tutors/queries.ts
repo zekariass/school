@@ -6,6 +6,7 @@
 import { getBrowserApi } from "@/lib/api-client";
 import { ensureOk, unwrap } from "@/lib/api-error";
 import type {
+  ClassReviewDecision,
   QueueStatus,
   TutorAvailabilitySlot,
   TutorDirectorySettingsUpdate,
@@ -39,6 +40,7 @@ export const tk = {
   queueAll: ["tutors", "review", "queue"] as const,
   detail: (requestId: string) => ["tutors", "review", "request", requestId] as const,
   listings: ["tutors", "review", "listings"] as const,
+  classReviews: ["tutors", "review", "classes"] as const,
 };
 
 const api = () => getBrowserApi();
@@ -148,6 +150,14 @@ export async function fetchListingReviews(cursor?: string) {
 
 export async function decideListing(tutorId: string, body: TutorListingDecision) {
   ensureOk(await api().POST("/api/v1/platform/tutors/{tutorId}/listing/decision", { params: { path: { tutorId } }, body }));
+}
+
+export async function fetchClassReviews(cursor?: string) {
+  return unwrap(await api().GET("/api/v1/platform/tutoring/group-class-reviews", { params: { query: { cursor, limit: REVIEW_PAGE } } }));
+}
+
+export async function decideClassReview(classId: string, body: ClassReviewDecision) {
+  ensureOk(await api().POST("/api/v1/platform/tutoring/group-classes/{classId}/review", { params: { path: { classId } }, body }));
 }
 
 export async function suspendTutor(tutorId: string, reasonCode: ReasonCode) {

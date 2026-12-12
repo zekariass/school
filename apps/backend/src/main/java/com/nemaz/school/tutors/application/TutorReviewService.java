@@ -94,12 +94,8 @@ public class TutorReviewService {
 
 	private final ListingEvents listingEvents;
 
-	/** M47: other reviewed content of the listing (group classes), shown in the queue and told about the decision. */
-	private final List<com.nemaz.school.tutors.ReviewedListingContent> otherContent;
-
 	TutorReviewService(JdbcClient jdbc, TutorAccess access, MediaService media, NotificationService notifications, RateLimiter limiter, AuditLog audit,
-			Clock clock, ListingEvents listingEvents, List<com.nemaz.school.tutors.ReviewedListingContent> otherContent) {
-		this.otherContent = otherContent;
+			Clock clock, ListingEvents listingEvents) {
 		this.listingEvents = listingEvents;
 		this.jdbc = jdbc;
 		this.access = access;
@@ -349,15 +345,8 @@ public class TutorReviewService {
 					subjects.isEmpty() ? List.of() : List.of(subjects.split("\u001F")),
 					neighbourhoods.isEmpty() ? List.of() : List.of(neighbourhoods.split("\u001F")),
 					serviceTexts.isEmpty() ? List.of() : List.of(serviceTexts.split("\u001F")), Rows.instant(rs, "listing_submitted_at"), rs.getInt("listing_content_rev"),
-					VerificationStatus.valueOf(rs.getString("verification_status")), List.of());
+					VerificationStatus.valueOf(rs.getString("verification_status")));
 		}).list();
-		rows = rows.stream().map((item) -> new ListingReviewItem(item.tutorId(), item.displayName(), item.countryCode(), item.headline(), item.bio(),
-				item.yearsExperience(), item.photoMediaId(), item.subjects(), item.neighbourhoods(), item.serviceTexts(), item.submittedAt(), item.contentRev(),
-				item.verificationStatus(), this.otherContent.stream()
-					.flatMap((c) -> c.pending(item.tutorId()).stream())
-					.map((c) -> new TutorModels.ReviewContentItem(c.kind(), c.id(), c.title(), c.text(), c.mediaId()))
-					.toList()))
-			.toList();
 		return CursorPage.fromOverfetch(rows, size, (i) -> Cursors.encode(i.submittedAt().toString(), i.tutorId().toString()));
 	}
 
@@ -392,15 +381,6 @@ public class TutorReviewService {
 		if (approve) {
 			// the reviewer has read the words of every service (the queue shows them whatever the status): none is unreviewed now
 			this.jdbc.sql("update tutor_services set unreviewed_text = false where tutor_id = :id and unreviewed_text").param("id", tutorId).update();
-		}
-		// M47: the other reviewed content (group classes) follows the decision on the revision the reviewer read
-		for (com.nemaz.school.tutors.ReviewedListingContent content : this.otherContent) {
-			if (approve) {
-				content.approved(tutorId, now);
-			}
-			else {
-				content.rejected(tutorId, now);
-			}
 		}
 		this.listingEvents.changed(tutorId, approve ? Reason.LISTING_APPROVED : Reason.LISTING_REJECTED);
 		notify(LISTING_NOTIFICATION, tutorId, "TUTOR_LISTING", tutorId);

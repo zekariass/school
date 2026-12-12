@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { messages } from '@school/i18n';
 
-import { FAMILY_PLACE_REASONS, PLACE_STATUSES, TUTOR_PLACE_REASONS } from './types';
+import { CLASS_REVIEW_REASONS, FAMILY_PLACE_REASONS, PLACE_STATUSES, TUTOR_PLACE_REASONS } from './types';
 import { ENROLMENT_STATUSES, GROUP_CANCEL_CODES, SECTION_STATUSES, SESSION_STATUSES } from './rules';
 
 type Tree = { [key: string]: string | Tree };
@@ -70,6 +70,7 @@ const RUN_TIME: Record<string, readonly string[]> = {
   'mobile.groups.status.section': SECTION_STATUSES,
   'mobile.groups.status.session': SESSION_STATUSES,
   'mobile.groups.status.class': ['DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'ARCHIVED'],
+  'mobile.groups.tutor.reason': CLASS_REVIEW_REASONS,
   'mobile.groups.enrolment.refund': ['owed', 'approved', 'returned'],
   'mobile.groups.enrol.mismatch': ['adultInChildrenClass', 'childInAdultClass'],
   // M47d: classes at a place

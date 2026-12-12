@@ -66,10 +66,10 @@ import org.springframework.transaction.annotation.Transactional;
  * <li><b>Everything is the caller's own</b>: another tutor's class or time is 404 {@code tutoring.group_class_not_found} /
  * {@code tutoring.group_section_not_found}; an account without a tutor profile 404 {@code tutor.profile_not_found}. Writing needs group
  * classes on in the tutor's country.</li>
- * <li><b>Reviewed words.</b> The title, the description and the image are read by families: submitting a class, or changing them while it
- * waits or is published, sends it (and a listed listing) to the listing review through {@link GroupClassOffering#reviewedContentChanged};
- * only the reviewer's approval of the listing publishes it ({@link GroupClassReview}). Text is plain text; audit rows carry ids and
- * field names, never the words.</li>
+ * <li><b>Reviewed words (D67).</b> The title, the description and the image are read by families: submitting a class, or changing them
+ * while it waits or is published, makes it PENDING_REVIEW (out of the search and the profile) and raises its {@code content_rev}; only a
+ * reviewer's approval of <b>that class</b> publishes it ({@link GroupClassReview}). The tutor's listing is never touched: it stays LISTED.
+ * Text is plain text; audit rows carry ids and field names, never the words.</li>
  * <li><b>Numbers</b>: the subject is one of the tutor's, the session length one of {@code tutoring.durations}, at least one learner and at
  * most {@code tutoring.group_max_learners}, the price per learner and session at least the floor computed with the least number of
  * learners as the paying learners.</li>
@@ -374,6 +374,8 @@ public class GroupClassService {
 				       min_learners = :lo, max_learners = :hi, price_per_session_minor = :p, area_id = :area,
 				       status = case when :review then 'PENDING_REVIEW' else status end,
 				       submitted_at = case when :review then :now else submitted_at end,
+				       reason_code = case when :review then null else reason_code end,
+				       content_rev = case when :reviewed then content_rev + 1 else content_rev end,
 				       updated_at = :now, version = version + 1
 				 where id = :id""")
 			.param("title", title)
@@ -389,19 +391,17 @@ public class GroupClassService {
 			.param("p", price)
 			.param("area", area)
 			.param("review", backToReview)
+			.param("reviewed", reviewed)
 			.param("now", BookingStore.ts(now))
 			.param("id", c.id())
 			.update();
-		if (backToReview) {
-			this.offering.reviewedContentChanged(tutor.tutorId());
-		}
 		this.audit.record(AuditEntry.of("tutoring.group_class.update", AuditOutcome.SUCCESS).target("tutoring_group_class", c.id())
 			.metadata("fields", String.join(",", fields))
 			.metadata("backToReview", backToReview));
 		return view(this.store.findClass(c.id(), false).orElseThrow());
 	}
 
-	/** DRAFT to PENDING_REVIEW: the words and the image join the listing review (a listed listing goes back to review). */
+	/** DRAFT to PENDING_REVIEW: the class's words and image wait for a reviewer's decision on this class (the tutor's listing is not touched). */
 	public TutorClassView submit(CurrentUser user, UUID classId) {
 		TutorBasics tutor = this.audience.requireTutor(user, true);
 		this.audience.limitWrites(user);
@@ -411,12 +411,11 @@ public class GroupClassService {
 		}
 		Instant now = this.clock.instant();
 		this.jdbc.sql("""
-				update tutoring_group_classes set status = 'PENDING_REVIEW', submitted_at = :now, updated_at = :now, version = version + 1
+				update tutoring_group_classes set status = 'PENDING_REVIEW', submitted_at = :now, reason_code = null, updated_at = :now, version = version + 1
 				 where id = :id and status = 'DRAFT'""")
 			.param("now", BookingStore.ts(now))
 			.param("id", c.id())
 			.update();
-		this.offering.reviewedContentChanged(tutor.tutorId());
 		this.audit.record(AuditEntry.of("tutoring.group_class.submit", AuditOutcome.SUCCESS).target("tutoring_group_class", c.id()));
 		return view(this.store.findClass(c.id(), false).orElseThrow());
 	}
@@ -513,7 +512,8 @@ public class GroupClassService {
 		return new TutorClassView(c.id(), c.status(), c.title(), c.description(), c.subjectId(), this.offering.subjectName(c.subjectId()), c.ageGroups(),
 				c.deliveryMode(), (c.mediaFormat() == null) ? null : GroupModels.MediaFormat.valueOf(c.mediaFormat()), c.priceMinor(), c.currencyCode(),
 				c.sessionMinutes(), c.minLearners(), c.maxLearners(), c.imageMediaId(), sections, c.submittedAt(), c.publishedAt(), c.createdAt(), mayTeachMinors,
-				this.places.area(c));
+				this.places.area(c), (c.reasonCode() == null || c.status() != ClassStatus.DRAFT) ? null : GroupModels.ClassReviewReason.valueOf(c.reasonCode()),
+				c.reviewedAt(), c.approvedRev() != null);
 	}
 
 	// --- weekly times ------------------------------------------------------------------------------

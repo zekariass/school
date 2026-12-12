@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * {@link GroupClassOffering} for the group classes of the booking module (M47): the profile's country and zone, the session lengths of the
  * country, the tutor's own subjects, the price floor with the class's least number of learners (the same rule and refusals as a service's
- * price, {@link TutorServices#checkGroupFloor}) and the listing review ({@link ListingRevision#textChanged} under the profile's row lock).
+ * price, {@link TutorServices#checkGroupFloor}). A class's own words are reviewed on their own (D67): nothing of the listing review is touched here.
  */
 @Component
 class DefaultGroupClassOffering implements GroupClassOffering {
@@ -31,24 +31,18 @@ class DefaultGroupClassOffering implements GroupClassOffering {
 
 	private final TutorServices services;
 
-	private final ListingRevision revisions;
-
 	private final CountryResolver countries;
-
-	private final java.time.Clock clock;
 
 	private final com.nemaz.school.tutors.HomeServiceOffers homes;
 
-	DefaultGroupClassOffering(JdbcClient jdbc, TutorDirectoryData data, TutoringSettings settings, TutorServices services, ListingRevision revisions,
-			CountryResolver countries, java.time.Clock clock, com.nemaz.school.tutors.HomeServiceOffers homes) {
+	DefaultGroupClassOffering(JdbcClient jdbc, TutorDirectoryData data, TutoringSettings settings, TutorServices services,
+			CountryResolver countries, com.nemaz.school.tutors.HomeServiceOffers homes) {
 		this.homes = homes;
 		this.jdbc = jdbc;
 		this.data = data;
 		this.settings = settings;
 		this.services = services;
-		this.revisions = revisions;
 		this.countries = countries;
-		this.clock = clock;
 	}
 
 	@Override
@@ -111,16 +105,6 @@ class DefaultGroupClassOffering implements GroupClassOffering {
 	public boolean floorApplies(String countryCode) {
 		return this.services.groupFloorApplies(countryCode);
 	}
-
-	@Override
-	@Transactional
-	public void reviewedContentChanged(UUID tutorId) {
-		boolean found = this.jdbc.sql("select user_id from tutor_profiles where user_id = :t for update").param("t", tutorId).query(UUID.class).optional().isPresent();
-		if (found) {
-			this.revisions.textChanged(tutorId, this.clock.instant());
-		}
-	}
-
 
 	@Override
 	@Transactional(readOnly = true)

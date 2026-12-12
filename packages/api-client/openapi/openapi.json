@@ -10338,6 +10338,92 @@
         "tags" : [ "tutoring" ]
       }
     },
+    "/api/v1/platform/tutoring/group-class-reviews" : {
+      "get" : {
+        "operationId" : "listPlatformTutoringGroupClassReviews",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageTutoringGroupClassReviewItem"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Group classes waiting for review (new, changed or sent again): title, description, the new image and the one families read now, oldest first, keyset paging. A class is reviewed on its own: the tutor's listing is not touched (D67)",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/platform/tutoring/group-classes/{classId}/review" : {
+      "post" : {
+        "operationId" : "decidePlatformTutoringGroupClassReview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutoringGroupClassReviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Approve (PUBLISHED: families find it) or reject (back to DRAFT with a reason code) one group class at the revision the reviewer read. 403 tutor.review_own (never one's own class), 404 tutoring.group_class_not_found, 409 tutoring.group_class_not_pending / tutoring.group_class_changed / tutor.not_verified (an approval needs the tutor verified and not suspended)",
+        "tags" : [ "tutoring" ]
+      }
+    },
     "/api/v1/platform/tutoring/group-disputes" : {
       "get" : {
         "operationId" : "listPlatformTutoringGroupDisputes",
@@ -53260,7 +53346,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Submit a DRAFT class for the listing review (its title, description and image are approved with the listing; a listed listing goes back to review). 409 tutoring.invalid_state",
+        "summary" : "Submit a DRAFT class for review (D67): its title, description and image wait for a reviewer's decision on this class and families do not find it until then; the tutor's listing is not touched. 409 tutoring.invalid_state",
         "tags" : [ "tutoring" ]
       }
     },
@@ -64318,6 +64404,22 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/TutoringBooking"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageTutoringGroupClassReviewItem" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutoringGroupClassReviewItem"
             }
           },
           "nextCursor" : {
@@ -86327,32 +86429,9 @@
         },
         "required" : [ "billingPeriod", "currencyCode", "planCode" ]
       },
-      "TutorListingReviewContent" : {
-        "type" : "object",
-        "description" : "Reviewed content of the listing beyond the profile: its kind (GROUP_CLASS), id, title, longer words and picture (a media id the reviewer may read)",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "kind" : {
-            "type" : "string"
-          },
-          "mediaId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "text" : {
-            "type" : "string"
-          },
-          "title" : {
-            "type" : "string"
-          }
-        }
-      },
       "TutorListingReviewItem" : {
         "type" : "object",
-        "description" : "A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name. serviceTexts are the descriptions and travel descriptions of all the tutor's services, paused ones included (M44), read by families like the bio. otherContent is what other parts of the listing wait for (M47: the title, description and image of each group class submitted for review)",
+        "description" : "A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name. serviceTexts are the descriptions and travel descriptions of all the tutor's services, paused ones included (M44), read by families like the bio. A group class is reviewed on its own (D67), not here",
         "properties" : {
           "bio" : {
             "type" : "string"
@@ -86374,12 +86453,6 @@
             "type" : "array",
             "items" : {
               "type" : "string"
-            }
-          },
-          "otherContent" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/TutorListingReviewContent"
             }
           },
           "photoMediaId" : {
@@ -88700,6 +88773,9 @@
           "description" : {
             "type" : "string"
           },
+          "everApproved" : {
+            "type" : "boolean"
+          },
           "id" : {
             "type" : "string",
             "format" : "uuid"
@@ -88732,6 +88808,15 @@
             "type" : "string",
             "format" : "date-time"
           },
+          "reasonCode" : {
+            "type" : "string",
+            "description" : "Why a reviewer returned a class to its draft: a code, never free text",
+            "enum" : [ "INCOMPLETE", "UNREADABLE", "NOT_ACCEPTED", "IMAGE_NOT_ACCEPTED", "OTHER" ]
+          },
+          "reviewedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
           "sections" : {
             "type" : "array",
             "items" : {
@@ -88744,7 +88829,7 @@
           },
           "status" : {
             "type" : "string",
-            "description" : "DRAFT (the tutor's own), PENDING_REVIEW (submitted: the title, description and image wait for the listing review), PUBLISHED (families can find it), ARCHIVED (no new times)",
+            "description" : "DRAFT (the tutor's own, or returned by a reviewer with a reason code), PENDING_REVIEW (submitted or changed: the title, description and image wait for a reviewer's decision on this class, and families do not find it; the tutor's listing is not touched), PUBLISHED (approved: families can find it), ARCHIVED (no new times)",
             "enum" : [ "DRAFT", "PENDING_REVIEW", "PUBLISHED", "ARCHIVED" ]
           },
           "subjectId" : {
@@ -88777,6 +88862,87 @@
             "type" : "string"
           }
         }
+      },
+      "TutoringGroupClassReviewItem" : {
+        "type" : "object",
+        "description" : "A group class waiting for review: its title, description and image as the tutor wants them shown, the image families read now (the last approved one, null when none), the revision a decision must name, and whether an earlier version was ever approved (a change of a published class). Plain text",
+        "properties" : {
+          "ageGroups" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "description" : "Who a group class is for (the directory's age groups)",
+              "enum" : [ "PRIMARY", "LOWER_SECONDARY", "UPPER_SECONDARY", "ADULT" ]
+            }
+          },
+          "approvedImageMediaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "contentRev" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "countryCode" : {
+            "type" : "string"
+          },
+          "deliveryMode" : {
+            "type" : "string",
+            "description" : "ONLINE (a classroom, paid through the platform) or HOME (taught at a place the tutor shares only with families whose place they accepted; nothing is paid, held or commissioned through the platform: any amount shown is informative, paid directly to the tutor)",
+            "enum" : [ "ONLINE", "HOME" ]
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "everApproved" : {
+            "type" : "boolean"
+          },
+          "imageMediaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "tutorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "tutorName" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TutoringGroupClassReviewRequest" : {
+        "type" : "object",
+        "description" : "A reviewer's decision on one group class at the revision they read (409 tutoring.group_class_changed when the tutor changed the words or the image meanwhile, 409 tutoring.group_class_not_pending); a rejection needs a reason code and returns the class to its draft; an approval publishes it",
+        "properties" : {
+          "contentRev" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "decision" : {
+            "type" : "string",
+            "enum" : [ "APPROVE", "REJECT" ]
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "description" : "Why a reviewer returned a class to its draft: a code, never free text",
+            "enum" : [ "INCOMPLETE", "UNREADABLE", "NOT_ACCEPTED", "IMAGE_NOT_ACCEPTED", "OTHER" ]
+          }
+        },
+        "required" : [ "contentRev", "decision" ]
       },
       "TutoringGroupClassUpdateRequest" : {
         "type" : "object",

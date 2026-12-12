@@ -1,5 +1,7 @@
 import { LIMITS, REASON_CODES } from "./types";
 import type {
+  ClassReviewDecision,
+  ClassReviewReason,
   ListingStatus,
   Proficiency,
   QualificationType,
@@ -311,6 +313,16 @@ export function listingDecisionBody(
 ): { ok: true; body: TutorListingDecision } | { ok: false; problem: "reasonRequired" } {
   if (decision === "REJECT" && !reasonCode) return { ok: false, problem: "reasonRequired" };
   return { ok: true, body: decision === "REJECT" ? { contentRev, decision, reasonCode: reasonCode as ReasonCode } : { contentRev, decision } };
+}
+
+/** A class decision names the revision the reviewer read (409 `tutoring.group_class_changed` when the tutor changed it since). */
+export function classDecisionBody(
+  contentRev: number,
+  decision: ClassReviewDecision["decision"],
+  reasonCode: ClassReviewReason | "",
+): { ok: true; body: ClassReviewDecision } | { ok: false; problem: "reasonRequired" } {
+  if (decision === "REJECT" && !reasonCode) return { ok: false, problem: "reasonRequired" };
+  return { ok: true, body: decision === "REJECT" ? { contentRev, decision, reasonCode: reasonCode as ClassReviewReason } : { contentRev, decision } };
 }
 
 export const canSuspend = (status: VerificationStatus | undefined) => !!status && status !== "SUSPENDED";

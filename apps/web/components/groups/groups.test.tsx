@@ -652,6 +652,21 @@ describe("the tutor's group classes", () => {
     expect(archived).not.toContain('data-testid="archive-class"');
   });
 
+  it("tells that only the class waits (the listing is not touched), that running times go on, and why a class was returned to its draft (D67)", () => {
+    const first = render(<TutorGroupsTab profile={profile} userId={USER} />, seed([mine({ status: "PENDING_REVIEW", everApproved: false })]));
+    expect(first).toContain(esc(en.groupClasses.tutor.inReview));
+    expect(first).not.toContain(esc(en.groupClasses.tutor.inReviewRunning));
+    expect(first).not.toMatch(/listing (goes|is sent) back/i);
+    const changed = render(<TutorGroupsTab profile={profile} userId={USER} />, seed([mine({ status: "PENDING_REVIEW", everApproved: true })]));
+    expect(changed).toContain(esc(en.groupClasses.tutor.inReviewRunning));
+    const returned = render(<TutorGroupsTab profile={profile} userId={USER} />, seed([mine({ status: "DRAFT", reasonCode: "IMAGE_NOT_ACCEPTED", sections: [] })]));
+    expect(returned).toContain('data-testid="class-returned"');
+    expect(returned).toContain(esc(en.groupClasses.tutor.reason.IMAGE_NOT_ACCEPTED));
+    expect(returned).toContain('data-testid="submit-class"');
+    // a reason is only shown for a draft
+    expect(render(<TutorGroupsTab profile={profile} userId={USER} />, seed([mine({ status: "PUBLISHED", reasonCode: "OTHER" })]))).not.toContain('data-testid="class-returned"');
+  });
+
   it("invites the first class when there is none", () => {
     expect(render(<TutorGroupsTab profile={profile} userId={USER} />, seed([]))).toContain(esc(en.groupClasses.tutor.empty));
   });

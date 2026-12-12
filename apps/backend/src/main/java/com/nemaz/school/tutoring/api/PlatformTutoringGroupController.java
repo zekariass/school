@@ -6,7 +6,10 @@ import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
 import com.nemaz.school.tutoring.application.BookingModels.PlatformCancelRequest;
+import com.nemaz.school.tutoring.application.GroupClassReview;
 import com.nemaz.school.tutoring.application.GroupDisputes;
+import com.nemaz.school.tutoring.application.GroupModels.ClassReviewItem;
+import com.nemaz.school.tutoring.application.GroupModels.ClassReviewRequest;
 import com.nemaz.school.tutoring.application.GroupModels.GroupDisputeDecisionRequest;
 import com.nemaz.school.tutoring.application.GroupModels.PlatformEnrolmentView;
 import com.nemaz.school.tutoring.application.GroupModels.PlatformGroupDisputeView;
@@ -18,6 +21,7 @@ import com.nemaz.school.tutoring.application.GroupPlatform;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,12 +29,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
  * The platform's side of group classes (M47): operations ({@code platform.tutoring.manage}; the reads also {@code platform.tutoring.finance})
  * read weekly times with their sessions and enrolments, cancel a weekly time or one enrolment with a reason code. Refunds are the lessons'
- * finance endpoints ({@code /platform/tutoring/refunds}). Both permissions at platform scope only; everybody else is 403.
+ * finance endpoints ({@code /platform/tutoring/refunds}). Both permissions at platform scope only; everybody else is 403. The review of a
+ * class's words and image is {@code platform.tutors.review} (D67).
  */
 @RestController
 @RequestMapping("/api/v1/platform/tutoring")
@@ -41,13 +47,40 @@ public class PlatformTutoringGroupController {
 
 	private static final String FINANCE = "@authz.platform('" + Permissions.PLATFORM_TUTORING_FINANCE + "')";
 
+	private static final String REVIEW = "@authz.platform('" + Permissions.PLATFORM_TUTORS_REVIEW + "')";
+
 	private final GroupPlatform groups;
 
 	private final GroupDisputes disputes;
 
-	PlatformTutoringGroupController(GroupPlatform groups, GroupDisputes disputes) {
+	private final GroupClassReview reviews;
+
+	PlatformTutoringGroupController(GroupPlatform groups, GroupDisputes disputes, GroupClassReview reviews) {
 		this.groups = groups;
 		this.disputes = disputes;
+		this.reviews = reviews;
+	}
+
+	// --- the review of a class on its own (D67) -------------------------------------------------------------
+
+	@GetMapping("/group-class-reviews")
+	@PreAuthorize(REVIEW)
+	@Operation(operationId = "listPlatformTutoringGroupClassReviews", summary = """
+			Group classes waiting for review (new, changed or sent again): title, description, the new image and the one families read now, \
+			oldest first, keyset paging. A class is reviewed on its own: the tutor's listing is not touched (D67)""")
+	public CursorPage<ClassReviewItem> classQueue(@RequestParam(required = false) String cursor, @RequestParam(required = false) Integer limit) {
+		return this.reviews.queue(cursor, limit);
+	}
+
+	@PostMapping("/group-classes/{classId}/review")
+	@PreAuthorize(REVIEW)
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Operation(operationId = "decidePlatformTutoringGroupClassReview", summary = """
+			Approve (PUBLISHED: families find it) or reject (back to DRAFT with a reason code) one group class at the revision the reviewer \
+			read. 403 tutor.review_own (never one's own class), 404 tutoring.group_class_not_found, 409 tutoring.group_class_not_pending / \
+			tutoring.group_class_changed / tutor.not_verified (an approval needs the tutor verified and not suspended)""")
+	public void decideClass(@PathVariable UUID classId, @Valid @RequestBody ClassReviewRequest request) {
+		this.reviews.decide(CurrentUser.require(), classId, request);
 	}
 
 	@GetMapping("/group-sections")

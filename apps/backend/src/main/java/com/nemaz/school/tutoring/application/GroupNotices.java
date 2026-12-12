@@ -52,6 +52,11 @@ class GroupNotices {
 
 	static final String SOURCE_DISPUTE = "tutoring_dispute";
 
+	static final String SOURCE_CLASS = "tutoring_group_class";
+
+	/** A reviewer decided on a class (D67): to the tutor; generic, never the decision, the reason, the words or who decided. */
+	static final String CLASS_REVIEWED = "TUTORING_GROUP_CLASS_REVIEWED";
+
 	// --- home places (M47d): generic texts, never a name, an area, a venue or a reason ----------------------------------------
 
 	static final String SOURCE_PLACE = "tutoring_group_place";
@@ -148,6 +153,11 @@ class GroupNotices {
 	/** A reminder of a session to one person (the tutor or a family); true when it was new. */
 	boolean reminder(UUID person, String path, UUID sessionId, String kind) {
 		return send(SESSION_REMINDER, person, path, SOURCE_SESSION, LessonNotices.sourceOf(sessionId, "reminder-" + kind));
+	}
+
+	/** A reviewer decided on one group class (D67): to the tutor, once per decision; the text says only that there is a result to read. */
+	void classReviewed(UUID tutorId, UUID classId, Instant at) {
+		send(CLASS_REVIEWED, tutorId, "/tutoring/teaching/group-classes/" + classId, SOURCE_CLASS, LessonNotices.sourceOf(classId, "review-" + at.toEpochMilli()));
 	}
 
 	/** A family disputed its share of a held session (M47c): to the tutor, once per dispute; never who, why or the note. */

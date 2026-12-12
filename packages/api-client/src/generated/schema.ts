@@ -3186,6 +3186,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/tutoring/group-class-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Group classes waiting for review (new, changed or sent again): title, description, the new image and the one families read now, oldest first, keyset paging. A class is reviewed on its own: the tutor's listing is not touched (D67) */
+        get: operations["listPlatformTutoringGroupClassReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/group-classes/{classId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve (PUBLISHED: families find it) or reject (back to DRAFT with a reason code) one group class at the revision the reviewer read. 403 tutor.review_own (never one's own class), 404 tutoring.group_class_not_found, 409 tutoring.group_class_not_pending / tutoring.group_class_changed / tutor.not_verified (an approval needs the tutor verified and not suspended) */
+        post: operations["decidePlatformTutoringGroupClassReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/tutoring/group-disputes": {
         parameters: {
             query?: never;
@@ -14542,7 +14576,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Submit a DRAFT class for the listing review (its title, description and image are approved with the listing; a listed listing goes back to review). 409 tutoring.invalid_state */
+        /** Submit a DRAFT class for review (D67): its title, description and image wait for a reviewer's decision on this class and families do not find it until then; the tutor's listing is not touched. 409 tutoring.invalid_state */
         post: operations["submitTutoringGroupClass"];
         delete?: never;
         options?: never;
@@ -18857,6 +18891,11 @@ export interface components {
         };
         CursorPageTutoringBooking: {
             items: components["schemas"]["TutoringBooking"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageTutoringGroupClassReviewItem: {
+            items: components["schemas"]["TutoringGroupClassReviewItem"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -28154,17 +28193,7 @@ export interface components {
             /** Format: int64 */
             standardAmountMinor?: number;
         };
-        /** @description Reviewed content of the listing beyond the profile: its kind (GROUP_CLASS), id, title, longer words and picture (a media id the reviewer may read) */
-        TutorListingReviewContent: {
-            /** Format: uuid */
-            id?: string;
-            kind?: string;
-            /** Format: uuid */
-            mediaId?: string;
-            text?: string;
-            title?: string;
-        };
-        /** @description A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name. serviceTexts are the descriptions and travel descriptions of all the tutor's services, paused ones included (M44), read by families like the bio. otherContent is what other parts of the listing wait for (M47: the title, description and image of each group class submitted for review) */
+        /** @description A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name. serviceTexts are the descriptions and travel descriptions of all the tutor's services, paused ones included (M44), read by families like the bio. A group class is reviewed on its own (D67), not here */
         TutorListingReviewItem: {
             bio?: string;
             /** Format: int32 */
@@ -28173,7 +28202,6 @@ export interface components {
             displayName?: string;
             headline?: string;
             neighbourhoods?: string[];
-            otherContent?: components["schemas"]["TutorListingReviewContent"][];
             /** Format: uuid */
             photoMediaId?: string;
             serviceTexts?: string[];
@@ -29227,6 +29255,7 @@ export interface components {
             currencyCode?: string;
             deliveryMode?: string;
             description?: string;
+            everApproved?: boolean;
             /** Format: uuid */
             id?: string;
             /** Format: uuid */
@@ -29245,11 +29274,18 @@ export interface components {
             pricePerSessionMinor?: number;
             /** Format: date-time */
             publishedAt?: string;
+            /**
+             * @description Why a reviewer returned a class to its draft: a code, never free text
+             * @enum {string}
+             */
+            reasonCode?: "INCOMPLETE" | "UNREADABLE" | "NOT_ACCEPTED" | "IMAGE_NOT_ACCEPTED" | "OTHER";
+            /** Format: date-time */
+            reviewedAt?: string;
             sections?: components["schemas"]["TutoringGroupSectionSummary"][];
             /** Format: int32 */
             sessionMinutes?: number;
             /**
-             * @description DRAFT (the tutor's own), PENDING_REVIEW (submitted: the title, description and image wait for the listing review), PUBLISHED (families can find it), ARCHIVED (no new times)
+             * @description DRAFT (the tutor's own, or returned by a reviewer with a reason code), PENDING_REVIEW (submitted or changed: the title, description and image wait for a reviewer's decision on this class, and families do not find it; the tutor's listing is not touched), PUBLISHED (approved: families can find it), ARCHIVED (no new times)
              * @enum {string}
              */
             status?: "DRAFT" | "PENDING_REVIEW" | "PUBLISHED" | "ARCHIVED";
@@ -29264,6 +29300,45 @@ export interface components {
         TutoringGroupClassPage: {
             items?: components["schemas"]["TutoringGroupClassCard"][];
             nextCursor?: string;
+        };
+        /** @description A group class waiting for review: its title, description and image as the tutor wants them shown, the image families read now (the last approved one, null when none), the revision a decision must name, and whether an earlier version was ever approved (a change of a published class). Plain text */
+        TutoringGroupClassReviewItem: {
+            ageGroups?: ("PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT")[];
+            /** Format: uuid */
+            approvedImageMediaId?: string;
+            /** Format: uuid */
+            classId?: string;
+            /** Format: int32 */
+            contentRev?: number;
+            countryCode?: string;
+            /**
+             * @description ONLINE (a classroom, paid through the platform) or HOME (taught at a place the tutor shares only with families whose place they accepted; nothing is paid, held or commissioned through the platform: any amount shown is informative, paid directly to the tutor)
+             * @enum {string}
+             */
+            deliveryMode?: "ONLINE" | "HOME";
+            description?: string;
+            everApproved?: boolean;
+            /** Format: uuid */
+            imageMediaId?: string;
+            subjectName?: string;
+            /** Format: date-time */
+            submittedAt?: string;
+            title?: string;
+            /** Format: uuid */
+            tutorId?: string;
+            tutorName?: string;
+        };
+        /** @description A reviewer's decision on one group class at the revision they read (409 tutoring.group_class_changed when the tutor changed the words or the image meanwhile, 409 tutoring.group_class_not_pending); a rejection needs a reason code and returns the class to its draft; an approval publishes it */
+        TutoringGroupClassReviewRequest: {
+            /** Format: int32 */
+            contentRev: number;
+            /** @enum {string} */
+            decision: "APPROVE" | "REJECT";
+            /**
+             * @description Why a reviewer returned a class to its draft: a code, never free text
+             * @enum {string}
+             */
+            reasonCode?: "INCOMPLETE" | "UNREADABLE" | "NOT_ACCEPTED" | "IMAGE_NOT_ACCEPTED" | "OTHER";
         };
         /** @description Changes to a group class (absent fields stay). A change of the title, description or image sends the class (and a listed listing) back to the review; removeImage=true removes the image. Numbers apply to weekly times published afterwards. For a HOME class (M47d) 	areaId changes the area (the tutor's home service must cover it) and removePrice=true removes the informative price; 	mediaFormat is refused */
         TutoringGroupClassUpdateRequest: {
@@ -38846,6 +38921,71 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TutoringPlatformBooking"];
                 };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformTutoringGroupClassReviews: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutoringGroupClassReviewItem"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    decidePlatformTutoringGroupClassReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringGroupClassReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error (RFC 9457 problem details) */
             default: {

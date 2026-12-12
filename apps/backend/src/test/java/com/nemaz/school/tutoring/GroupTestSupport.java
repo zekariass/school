@@ -117,8 +117,8 @@ abstract class GroupTestSupport extends BookingTestSupport {
 		UUID id = Ids.newId();
 		this.jdbc.update("""
 				insert into tutoring_group_classes (id, tutor_id, title, description, tutor_subject_id, age_groups, media_format, price_per_session_minor,
-				                                    currency_code, country_code, session_minutes, min_learners, max_learners, status, submitted_at, published_at)
-				values (?, ?, ?, 'Weekly practice in a small group', ?, cast(? as text[]), 'VIDEO', ?, 'ETB', ?, 60, ?, ?, 'PUBLISHED', now(), now())""", id,
+				                                    currency_code, country_code, session_minutes, min_learners, max_learners, status, submitted_at, published_at, approved_rev)
+				values (?, ?, ?, 'Weekly practice in a small group', ?, cast(? as text[]), 'VIDEO', ?, 'ETB', ?, 60, ?, ?, 'PUBLISHED', now(), now(), 1)""", id,
 				tutor.id(), title, subjectOf(tutor), ageGroups, pricePerSession, COUNTRY, min, max);
 		return id;
 	}

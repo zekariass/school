@@ -4375,11 +4375,19 @@ alter table payments add group_enrolment_id uuid references tutoring_group_enrol
 - **Written** by `tutoring.application.GroupClassService` (classes and weekly times), `GroupEnrolmentService` (holds, cancellations, joins),
   `GroupPayments` (the payable and its settlement), `GroupLifecycle` (every move that changes money, seats or a classroom), `GroupJobs`
   (`tutoring.group-sections`, `tutoring.group-settlement`, `tutoring.group-reminders`), `GroupPlatform`, `GroupCancellations` and
-  `GroupClassReview` (the listing review's approval publishes classes).
+  `GroupClassReview` (a reviewer's decision on one class publishes it, D67).
 - **Retention:** enrolments, refunds and the ledger are accounting records (`LEGAL_RECORD`); an erasure nulls the person's links, erases a
   tutor's class words and image and deletes their draft times.
 - **Authorization:** the tutor of a class, the booking adult of an enrolment (anything else 404); families find classes under the
   directory's audience rules; platform operations and finance at platform scope.
+
+#### As built (MK class review, D67)
+
+`tutoring_group_classes` gains the review of a class on its own: `content_rev int not null default 1` (raised whenever the title, the description or the image
+change, in any status), `approved_rev int` (the revision a reviewer approved), `reason_code text` (`INCOMPLETE`, `UNREADABLE`, `NOT_ACCEPTED`,
+`IMAGE_NOT_ACCEPTED`, `OTHER`: why the last decision returned the class to DRAFT, null otherwise), `reviewed_by` (a user) and `reviewed_at`. A CHECK keeps a
+PUBLISHED class at `approved_rev = content_rev` (a change sends it back to PENDING_REVIEW first); `ix_tutoring_group_classes_review` serves the queue of
+waiting classes. Rows published by the earlier listing approvals are approved at their current revision. No word of a class is stored anywhere else.
 
 ### 4.42a Disputes of a group session and refunds after settlement (tutor marketplace, M47c)
 

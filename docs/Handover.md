@@ -525,6 +525,7 @@ The listing subscription (monthly, six-monthly or yearly, a free trial, a grace 
 - Payouts: one open request per tutor, in the country's currency only; an approved payout can be rejected only as "not transferred"; a transfer already made can always be recorded.
 - Bluetooth headsets are not used in phone lessons (the permission is blocked in a children's app).
 - A home service's prices stay visible on the tutor's profile with "payment is arranged directly".
+- **A new or changed group class is checked on its own (D67).** Before, sending one class for review also sent the tutor's whole listing back to review and made the tutor disappear for families until a reviewer looked. Now only that class waits: it is hidden from families until a reviewer approves it, the tutor stays listed, and times already open or running carry on. A reviewer who is not satisfied sends the class back to its draft with a reason (never a note), and the tutor sees the reason and can change and send it again. Reviewers find the waiting classes in the console under Tutors, tab "Classes". The tutor's listing review now covers only the profile's words, photo and service texts.
 
 ### 10.6 Still to build
 

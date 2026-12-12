@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * The image of a group class (media purpose {@code GROUP_CLASS}, context USER: the tutor's own account; images only, re-encoded variants,
- * never an original). Reviewed with the listing like the listing photo:
+ * never an original). Reviewed with its class (D67), like the listing photo is with the listing:
  * <ul>
  * <li><b>Upload</b>: a tutor (a profile) into their own context, while group classes are on in the tutor's country.</li>
  * <li><b>Read</b>: the tutor; holders of {@code platform.tutors.review} while the image belongs to one of the tutor's classes (the review
@@ -29,7 +29,7 @@ import org.springframework.stereotype.Component;
  * ({@link GroupDirectoryService#OFFERED}) by a tutor the directory shows; the booking adult of an enrolment in one of the class's weekly
  * times, the <b>last approved</b> image only (a new image waiting for the review is the tutor's and the reviewers'). Nobody else, a school
  * role included. Evaluated on every signed-URL request; nothing cached. The image must show nobody but the tutor (no identifiable child):
- * the reviewers refuse the listing otherwise.</li>
+ * the reviewers return the class to its draft otherwise.</li>
  * <li>The tutor cannot delete an image a class names (current or approved).</li>
  * </ul>
  */

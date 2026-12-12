@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 
 /**
- * M47 group classes from the tutor's side and the family's: the listing review publishes a class, a weekly time takes the tutor's time
+ * M47 group classes from the tutor's side and the family's: a reviewer's decision on the class publishes it, a weekly time takes the tutor's time
  * through the exclusion constraint, families find it under the directory's rules, places are taken under the section's lock (parallel
  * holds for the last place: exactly one wins), the whole time is paid at once (the commission copied), a late payment for a place taken
  * meanwhile is refunded and never over capacity, and the seats move the section's status.
@@ -30,7 +30,7 @@ import org.springframework.http.HttpMethod;
 class GroupClassesTest extends GroupTestSupport {
 
 	@Test
-	void aClassIsReviewedWithTheListingThenAWeeklyTimeIsPublishedAndFamiliesFindIt() throws Exception {
+	void aClassIsReviewedOnItsOwnThenAWeeklyTimeIsPublishedAndFamiliesFindIt() throws Exception {
 		Tutor tutor = tutor("group-review-tutor");
 		Persona family = adult("group-review-family");
 		String classes = TEACHING + "/group-classes";
@@ -68,27 +68,14 @@ class GroupClassesTest extends GroupTestSupport {
 				"firstSessionOn", java.time.LocalDate.ofInstant(at(10, 9), java.time.ZoneOffset.UTC).toString(), "sessionCount", 4), 201);
 		assertThat(code(call(HttpMethod.POST, TEACHING + "/group-sections/" + id(draftTime) + "/publish", tutor.persona(), null, 409)))
 			.isEqualTo("tutoring.group_class_not_published");
-		// submitting sends the listed listing back to the review, which shows the class's words
+		// D67: submitting sends only the class to review: the tutor's listing stays LISTED and the queue of classes shows the class's words
 		assertThat(call(HttpMethod.POST, classes + "/" + classId + "/submit", tutor.persona(), null, 200).get("status").asString()).isEqualTo("PENDING_REVIEW");
-		assertThat(this.jdbc.queryForObject("select listing_status from tutor_profiles where user_id = ?", String.class, tutor.id())).isEqualTo("PENDING_REVIEW");
+		assertThat(this.jdbc.queryForObject("select listing_status from tutor_profiles where user_id = ?", String.class, tutor.id())).isEqualTo("LISTED");
 		Persona reviewer = admin("group-reviewer");
-		JsonNode item = null;
-		String cursor = null;
-		do {
-			JsonNode page = call(HttpMethod.GET, "/api/v1/platform/tutors/listing-reviews?limit=100" + ((cursor == null) ? "" : "&cursor=" + cursor), reviewer, null,
-					200);
-			for (JsonNode i : page.get("items")) {
-				if (i.get("tutorId").asString().equals(tutor.id().toString())) {
-					item = i;
-				}
-			}
-			cursor = page.path("nextCursor").isNull() ? null : page.path("nextCursor").asString(null);
-		}
-		while (item == null && cursor != null);
+		JsonNode item = classInQueue(reviewer, classId);
 		assertThat(item).isNotNull();
-		assertThat(item.get("otherContent").get(0).get("kind").asString()).isEqualTo("GROUP_CLASS");
-		assertThat(item.get("otherContent").get(0).get("title").asString()).isEqualTo("Algebra circle");
-		call(HttpMethod.POST, "/api/v1/platform/tutors/" + tutor.id() + "/listing/decision", reviewer,
+		assertThat(item.get("title").asString()).isEqualTo("Algebra circle");
+		call(HttpMethod.POST, PLATFORM_GROUPS + "/group-classes/" + classId + "/review", reviewer,
 				map("decision", "APPROVE", "contentRev", item.get("contentRev").asInt()), 204);
 		assertThat(call(HttpMethod.GET, classes + "/" + classId, tutor.persona(), null, 200).get("status").asString()).isEqualTo("PUBLISHED");
 		// the weekly time is published now: four sessions, each taking the tutor's time
@@ -134,10 +121,28 @@ class GroupClassesTest extends GroupTestSupport {
 		Instant clash = this.jdbc.queryForObject("select starts_at from tutoring_group_sessions where section_id = ? and seq = 1", java.sql.Timestamp.class, section)
 			.toInstant();
 		assertThat(code(hold(lessonFamily, learner(lessonFamily, "Clash"), tutor, clash, 60, 409))).isEqualTo("tutoring.slot_taken");
-		// a change of the words sends the class (and the listing) back to the review: families no longer find it (404 by id)
+		// a change of the words sends the class (and only the class) back to the review: families no longer find it (404 by id), the tutor stays listed
 		call(HttpMethod.PATCH, classes + "/" + classId, tutor.persona(), map("title", "Algebra club"), 200);
 		assertThat(this.jdbc.queryForObject("select status from tutoring_group_classes where id = ?", String.class, classId)).isEqualTo("PENDING_REVIEW");
+		assertThat(this.jdbc.queryForObject("select listing_status from tutor_profiles where user_id = ?", String.class, tutor.id())).isEqualTo("LISTED");
 		assertThat(code(call(HttpMethod.GET, CLASSES + "/" + classId, family, null, 404))).isEqualTo("tutoring.group_class_not_found");
+		call(HttpMethod.GET, "/api/v1/tutor-directory/tutors/" + tutor.id(), family, null, 200);
+	}
+
+	/** The class's entry of the reviewers' queue of classes, or null. */
+	private JsonNode classInQueue(Persona reviewer, UUID classId) throws Exception {
+		String cursor = null;
+		do {
+			JsonNode page = call(HttpMethod.GET, PLATFORM_GROUPS + "/group-class-reviews?limit=100" + ((cursor == null) ? "" : "&cursor=" + cursor), reviewer, null, 200);
+			for (JsonNode i : page.get("items")) {
+				if (i.get("classId").asString().equals(classId.toString())) {
+					return i;
+				}
+			}
+			cursor = page.path("nextCursor").isNull() ? null : page.path("nextCursor").asString(null);
+		}
+		while (cursor != null);
+		return null;
 	}
 
 	@Test
