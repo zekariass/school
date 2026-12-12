@@ -6,7 +6,11 @@ import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
 import com.nemaz.school.tutoring.application.BookingModels.PlatformCancelRequest;
+import com.nemaz.school.tutoring.application.GroupDisputes;
+import com.nemaz.school.tutoring.application.GroupModels.GroupDisputeDecisionRequest;
 import com.nemaz.school.tutoring.application.GroupModels.PlatformEnrolmentView;
+import com.nemaz.school.tutoring.application.GroupModels.PlatformGroupDisputeView;
+import com.nemaz.school.tutoring.application.GroupModels.SessionRefundRequest;
 import com.nemaz.school.tutoring.application.GroupModels.PlatformSectionView;
 import com.nemaz.school.tutoring.application.GroupModels.SectionStatus;
 import com.nemaz.school.tutoring.application.GroupPlatform;
@@ -39,8 +43,11 @@ public class PlatformTutoringGroupController {
 
 	private final GroupPlatform groups;
 
-	PlatformTutoringGroupController(GroupPlatform groups) {
+	private final GroupDisputes disputes;
+
+	PlatformTutoringGroupController(GroupPlatform groups, GroupDisputes disputes) {
 		this.groups = groups;
+		this.disputes = disputes;
 	}
 
 	@GetMapping("/group-sections")
@@ -87,6 +94,57 @@ public class PlatformTutoringGroupController {
 			tutoring.own_lesson""")
 	public PlatformSectionView cancelEnrolment(@PathVariable UUID enrolmentId, @Valid @RequestBody PlatformCancelRequest request) {
 		return this.groups.cancelEnrolment(CurrentUser.require(), enrolmentId, request.reason());
+	}
+
+	// --- disputes of held sessions and refunds after settlement (M47c) -------------------------------------
+
+	@PostMapping("/group-enrolments/{enrolmentId}/refund")
+	@PreAuthorize(FINANCE)
+	@Operation(operationId = "refundPlatformTutoringGroupSessions", summary = """
+			Finance refunds one or more held sessions of an enrolment after they were settled (goodwill, a service failure), with a reason code: \
+			one refund record per session (a batch: the second-person rule of the refund steps compares its total), each session's share at most \
+			once and never more than was paid less what is owed back already; the tutor's earning and the commission are reversed when decided \
+			(from the available balance when already released). 409 tutoring.group_session_not_refundable, tutoring.group_session_disputed, \
+			tutoring.group_refund_exceeds_paid, tutoring.own_lesson; 400 tutoring.group_refund_invalid; 404 tutoring.group_enrolment_not_found, \
+			tutoring.group_session_not_found""")
+	public PlatformEnrolmentView refundSessions(@PathVariable UUID enrolmentId, @Valid @RequestBody SessionRefundRequest request) {
+		return this.disputes.refundSessions(CurrentUser.require(), enrolmentId, request.sessionIds(), request.reasonCode());
+	}
+
+	@GetMapping("/group-disputes")
+	@PreAuthorize(MANAGE)
+	@Operation(operationId = "listPlatformTutoringGroupDisputes", summary = """
+			Families' disputes of held group sessions by status (OPEN, DECIDED), oldest first, keyset paging: ids, the session, the share, codes \
+			and states (no note)""")
+	public CursorPage<PlatformGroupDisputeView> listDisputes(@RequestParam(required = false) GroupDisputeStatus status,
+			@RequestParam(required = false) String cursor, @RequestParam(required = false) Integer limit) {
+		return this.disputes.list((status == null) ? null : status.name(), cursor, limit);
+	}
+
+	@GetMapping("/group-disputes/{disputeId}")
+	@PreAuthorize(MANAGE)
+	@Operation(operationId = "getPlatformTutoringGroupDispute", summary = """
+			One dispute of a group session with the family's note (their words: audited, rate limited). 404 tutoring.group_dispute_not_found""")
+	public PlatformGroupDisputeView getDispute(@PathVariable UUID disputeId) {
+		return this.disputes.get(CurrentUser.require(), disputeId);
+	}
+
+	@PostMapping("/group-disputes/{disputeId}/decision")
+	@PreAuthorize(MANAGE)
+	@Operation(operationId = "decidePlatformTutoringGroupDispute", summary = """
+			Decide an OPEN dispute of a group session: COMPLETED (the tutor keeps the share; released now when the earnings hold has passed, else at \
+			its time) or REFUNDED (a refund record of the share; the earning and the commission are reversed now), with a reason code. 409 \
+			tutoring.invalid_state when it was decided, tutoring.own_lesson for the tutor, the booking adult or the payer""")
+	public PlatformGroupDisputeView decideDispute(@PathVariable UUID disputeId, @Valid @RequestBody GroupDisputeDecisionRequest request) {
+		return this.disputes.decide(CurrentUser.require(), disputeId, request.outcome(), request.reasonCode());
+	}
+
+	/** The state of a dispute. */
+	@io.swagger.v3.oas.annotations.media.Schema(name = "TutoringGroupDisputeStatus")
+	public enum GroupDisputeStatus {
+
+		OPEN, DECIDED
+
 	}
 
 }

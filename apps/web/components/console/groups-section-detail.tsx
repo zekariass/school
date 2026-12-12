@@ -15,7 +15,7 @@ import { Link } from "@/i18n/navigation";
 import { ApiRequestError } from "@/lib/api-error";
 import { P } from "@/lib/console/permissions";
 import { fetchOpsSection, gk, opsCancelEnrolment, opsCancelSection } from "@/lib/groups/queries";
-import { firstInstantOf, shortId } from "@/lib/groups/rules";
+import { firstInstantOf, opsEnrolmentHref, shortId } from "@/lib/groups/rules";
 import { GROUP_PLATFORM_CANCEL_REASONS, type PlatformCancelReason, type PlatformEnrolment, type PlatformSection } from "@/lib/groups/types";
 import { knownCancelCode, refundLineOf } from "@/lib/lessons/rules";
 import { useCan } from "./console-context";
@@ -201,7 +201,9 @@ function EnrolmentLine({ enrolment, canCancel, onCancel }: { enrolment: Platform
   return (
     <li className="flex flex-col gap-2 rounded-xl border bg-card p-3 text-sm" data-testid="ops-group-enrolment" data-status={enrolment.status}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-xs font-semibold">{shortId(enrolment.id)}</span>
+        <Link href={opsEnrolmentHref(enrolment.id ?? "")} className="font-mono text-xs font-semibold underline underline-offset-2" data-testid="ops-enrolment-link">
+          {shortId(enrolment.id)}
+        </Link>
         <span className="flex items-center gap-2">
           <span className="font-semibold tabular-nums">{amount(enrolment.amountMinor, enrolment.currencyCode)}</span>
           <EnrolmentChip status={enrolment.status} />

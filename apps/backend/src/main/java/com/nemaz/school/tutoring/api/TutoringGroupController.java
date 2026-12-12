@@ -7,7 +7,9 @@ import java.util.UUID;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.web.Idempotent;
+import com.nemaz.school.tutoring.application.BookingModels.DisputeRequest;
 import com.nemaz.school.tutoring.application.BookingModels.FamilyCancelRequest;
+import com.nemaz.school.tutoring.application.GroupDisputes;
 import com.nemaz.school.tutoring.application.BookingModels.TutorCancelRequest;
 import com.nemaz.school.tutoring.application.BookingModels.JoinRequest;
 import com.nemaz.school.tutoring.application.BookingModels.JoinTicketView;
@@ -64,10 +66,13 @@ public class TutoringGroupController {
 
 	private final GroupEnrolmentService enrolments;
 
-	TutoringGroupController(GroupClassService classes, GroupDirectoryService directory, GroupEnrolmentService enrolments) {
+	private final GroupDisputes disputes;
+
+	TutoringGroupController(GroupClassService classes, GroupDirectoryService directory, GroupEnrolmentService enrolments, GroupDisputes disputes) {
 		this.classes = classes;
 		this.directory = directory;
 		this.enrolments = enrolments;
+		this.disputes = disputes;
 	}
 
 	// --- the tutor -----------------------------------------------------------------------------------
@@ -248,6 +253,18 @@ public class TutoringGroupController {
 			later are refunded, the earlier ones stay paid. 409 tutoring.cancel_window_passed when nothing would come back""")
 	public FamilyEnrolmentView cancelEnrolment(@PathVariable UUID enrolmentId, @Valid @RequestBody FamilyCancelRequest request) {
 		return this.enrolments.cancel(CurrentUser.require(), enrolmentId, request.reason());
+	}
+
+	@PostMapping("/group-enrolments/{enrolmentId}/sessions/{sessionId}/dispute")
+	@Operation(operationId = "disputeTutoringGroupSession", summary = """
+			The booking adult reports a problem with one held session of their enrolment (M47c): a reason code and, optionally, a note of at most \
+			1,000 characters read by platform operations only. Only a session that took place (COMPLETED) and that the enrolment paid for, not \
+			refunded, once per enrolment and session, until the session's disputeUntil (the earnings hold after it was settled) and while its \
+			earning was not released; the share is not released while the dispute is open. 409 tutoring.group_session_not_disputable, \
+			tutoring.group_session_already_disputed, tutoring.group_dispute_window_passed; 404 tutoring.group_enrolment_not_found, \
+			tutoring.group_session_not_found. Not idempotent (a repeat is 409)""")
+	public FamilyEnrolmentView disputeSession(@PathVariable UUID enrolmentId, @PathVariable UUID sessionId, @Valid @RequestBody DisputeRequest request) {
+		return this.disputes.dispute(CurrentUser.require(), enrolmentId, sessionId, request);
 	}
 
 	// --- joining a session --------------------------------------------------------------------------------

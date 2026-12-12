@@ -17,10 +17,22 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { ApiRequestError } from "@/lib/api-error";
 import { scaleInterval } from "@/lib/data-saver";
-import { GROUPS_GC_MS, GROUP_HOLD_POLL_MS, cancelEnrolment, fetchEnrolment, gk } from "@/lib/groups/queries";
-import { ENROLMENTS_HREF, groupClassHref, groupClassroomLink, isRefundedSession, refundTotals, sessionJoinState, sessionProgress, sessionsNeedRefresh } from "@/lib/groups/rules";
+import { GROUPS_GC_MS, GROUP_HOLD_POLL_MS, cancelEnrolment, disputeGroupSession, fetchEnrolment, gk } from "@/lib/groups/queries";
+import {
+  ENROLMENTS_HREF,
+  groupClassHref,
+  groupClassroomLink,
+  isRefundedSession,
+  refundTotals,
+  sessionDisputeState,
+  sessionJoinState,
+  sessionProgress,
+  sessionsNeedRefresh,
+  type SessionDisputeState,
+} from "@/lib/groups/rules";
 import { GROUP_FAMILY_CANCEL_REASONS, type FamilyCancelReason, type GroupEnrolment, type GroupSession } from "@/lib/groups/types";
-import { knownCancelCode } from "@/lib/lessons/rules";
+import { DISPUTE_NOTE_MAX, knownCancelCode } from "@/lib/lessons/rules";
+import { DISPUTE_REASONS, type DisputeReason } from "@/lib/lessons/types";
 import { EnrolmentChip, SessionChip, ZoneNote, useRhythm } from "./parts";
 import { HoldExpired, PayEnrolmentPanel } from "./pay-enrolment";
 
@@ -174,19 +186,20 @@ function Sessions({ enrolment, now }: { enrolment: GroupEnrolment; now: number }
       </h2>
       <ol className="flex flex-col gap-2" data-testid="group-sessions">
         {sessions.map((session) => (
-          <SessionRow key={session.id} session={session} now={now} />
+          <SessionRow key={session.id} enrolmentId={enrolment.id ?? ""} session={session} now={now} />
         ))}
       </ol>
     </section>
   );
 }
 
-function SessionRow({ session, now }: { session: GroupSession; now: number }) {
+function SessionRow({ enrolmentId, session, now }: { enrolmentId: string; session: GroupSession; now: number }) {
   const t = useTranslations("groupClasses.enrolment");
   const when = useWhen();
   const state = sessionJoinState(session, now);
+  const dispute = sessionDisputeState(session);
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border bg-card p-4" data-testid="group-session" data-status={session.status} data-join={state}>
+    <li className="flex flex-col gap-2 rounded-2xl border bg-card p-4" data-testid="group-session" data-status={session.status} data-join={state} data-dispute={dispute}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold">{t("sessionNumber", { number: session.seq ?? 0 })}</p>
@@ -194,11 +207,81 @@ function SessionRow({ session, now }: { session: GroupSession; now: number }) {
         </div>
         <div className="flex items-center gap-2">
           {isRefundedSession(session) && session.status === "SCHEDULED" ? <span className="text-xs font-semibold text-muted-foreground">{t("notPaid")}</span> : null}
+          {session.refunded && session.status === "COMPLETED" ? (
+            <span className="text-xs font-semibold text-muted-foreground" data-testid="session-refunded">
+              {t("refundedSession")}
+            </span>
+          ) : null}
           <SessionChip status={session.status} />
         </div>
       </div>
       {state !== "closed" ? <SessionJoin session={session} state={state} /> : null}
+      {dispute !== "none" ? <DisputeLine state={dispute} /> : null}
+      {session.canDispute && session.id ? <DisputeGroupSession enrolmentId={enrolmentId} sessionId={session.id} until={session.disputeUntil} /> : null}
     </li>
+  );
+}
+
+/** Where the family's report of a session stands (the API's state and outcome; never the note, which only operations read). */
+function DisputeLine({ state }: { state: Exclude<SessionDisputeState, "none"> }) {
+  const t = useTranslations("groupClasses.dispute");
+  return (
+    <p className="flex items-start gap-2 rounded-xl bg-muted/60 p-3 text-sm" data-testid="session-dispute" data-state={state}>
+      <FlagIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+      {state === "open" ? t("open") : state === "refunded" ? t("decidedRefunded") : t("decidedCompleted")}
+    </p>
+  );
+}
+
+/**
+ * "Report a problem with this class": offered only where the API says `canDispute` (a held session the enrolment paid for, inside
+ * the earnings hold, not reported before); a reason from the closed list and an optional note of at most 1,000 characters that only
+ * platform operations read. The call is not idempotent (a repeat is 409), so a second press is stopped while it runs; what is typed
+ * stays in the dialog's state and the API's refusals are shown in its words.
+ */
+function DisputeGroupSession({ enrolmentId, sessionId, until }: { enrolmentId: string; sessionId: string; until?: string | undefined }) {
+  const t = useTranslations("groupClasses.dispute");
+  const tr = useTranslations("lessons.reasons.dispute");
+  const problemText = useProblemText();
+  const client = useQueryClient();
+  const when = useWhen();
+  const [open, setOpen] = useState(false);
+  const dispute = useMutation({
+    gcTime: 0,
+    mutationFn: (vars: { reasonCode: DisputeReason; note: string }) => disputeGroupSession(enrolmentId, sessionId, { reasonCode: vars.reasonCode, ...(vars.note ? { note: vars.note } : {}) }),
+    onSuccess: async (fresh) => {
+      // The answer is the enrolment as it is now: it replaces what is on the screen.
+      client.setQueryData(gk.enrolment(enrolmentId), fresh);
+      await client.invalidateQueries({ queryKey: gk.enrolmentsRoot });
+      setOpen(false);
+    },
+  });
+  return (
+    <>
+      <Button type="button" variant="ghost" className="min-h-11 self-start" onClick={() => setOpen(true)} data-testid="dispute-group-session">
+        <FlagIcon aria-hidden />
+        {t("button")}
+      </Button>
+      {open ? (
+        <LessonReasonDialog
+          title={t("title")}
+          description={until ? t("body", { until: `${when.day(until)}, ${when.clock(until)}` }) : t("bodyNoDate")}
+          confirmLabel={t("confirm")}
+          reasonLabel={t("reason")}
+          codes={DISPUTE_REASONS}
+          codeText={(code) => tr(code)}
+          noteMax={DISPUTE_NOTE_MAX}
+          noteLabel={t("note")}
+          pending={dispute.isPending}
+          error={dispute.isError ? problemText(dispute.error, t("failed")) : null}
+          onSubmit={(code, note) => dispute.mutate({ reasonCode: code, note })}
+          onClose={() => {
+            dispute.reset();
+            setOpen(false);
+          }}
+        />
+      ) : null}
+    </>
   );
 }
 

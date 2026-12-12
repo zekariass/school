@@ -47,6 +47,15 @@ public final class MarketplaceMetrics {
 	/** count = classroom seats measured in rooms opened that day, sum = their seconds of the media (audio or video). */
 	public static final String CLASSROOM_SECONDS = "marketplace.classroom.seconds";
 
+	/** Disputes families opened that day (M47c), by teaching type: INDIVIDUAL_ONLINE (a lesson) or GROUP_ONLINE (one enrolment's session). */
+	public static final String DISPUTES_OPENED = "marketplace.disputes.opened";
+
+	/** Disputes decided that day for the family (outcome REFUNDED), by teaching type. */
+	public static final String DISPUTES_REFUNDED = "marketplace.disputes.refunded";
+
+	/** Held group sessions finance refunded that day after settlement (one per enrolment and session), GROUP_ONLINE. */
+	public static final String SESSION_REFUNDS = "marketplace.session_refunds.platform";
+
 	public static final List<Metric> ALL = List.of(
 			new Metric(TUTORS_REGISTERED, Kind.COUNTER, false, false, "Tutor profiles created"),
 			new Metric(TRIALS_STARTED, Kind.COUNTER, false, false, "Listing trials started"),
@@ -56,7 +65,10 @@ public final class MarketplaceMetrics {
 			new Metric(GROUP_SECTIONS_PUBLISHED, Kind.COUNTER, false, false, "Group class weekly times published"),
 			new Metric(GROUP_ENROLMENTS_PAID, Kind.COUNTER, false, false, "Group enrolments paid"),
 			new Metric(HOME_REQUESTS, Kind.COUNTER, false, false, "Home tutorial requests made"),
-			new Metric(CLASSROOM_SECONDS, Kind.COUNTER, true, false, "Classroom seats measured and their seconds, by teaching type and media"));
+			new Metric(CLASSROOM_SECONDS, Kind.COUNTER, true, false, "Classroom seats measured and their seconds, by teaching type and media"),
+			new Metric(DISPUTES_OPENED, Kind.COUNTER, false, false, "Disputes opened by families, by teaching type"),
+			new Metric(DISPUTES_REFUNDED, Kind.COUNTER, false, false, "Disputes decided for the family (refunded), by teaching type"),
+			new Metric(SESSION_REFUNDS, Kind.COUNTER, false, false, "Held group sessions refunded by finance after settlement"));
 
 	private static final Map<String, Metric> BY_NAME = byName();
 

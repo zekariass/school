@@ -3165,6 +3165,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/tutoring/group-disputes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Families' disputes of held group sessions by status (OPEN, DECIDED), oldest first, keyset paging: ids, the session, the share, codes and states (no note) */
+        get: operations["listPlatformTutoringGroupDisputes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/group-disputes/{disputeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One dispute of a group session with the family's note (their words: audited, rate limited). 404 tutoring.group_dispute_not_found */
+        get: operations["getPlatformTutoringGroupDispute"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/group-disputes/{disputeId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide an OPEN dispute of a group session: COMPLETED (the tutor keeps the share; released now when the earnings hold has passed, else at its time) or REFUNDED (a refund record of the share; the earning and the commission are reversed now), with a reason code. 409 tutoring.invalid_state when it was decided, tutoring.own_lesson for the tutor, the booking adult or the payer */
+        post: operations["decidePlatformTutoringGroupDispute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/tutoring/group-enrolments/{enrolmentId}": {
         parameters: {
             query?: never;
@@ -3193,6 +3244,23 @@ export interface paths {
         put?: never;
         /** Cancel one paid enrolment with a reason code: refunded for every session that has not started. 409 tutoring.invalid_state, tutoring.own_lesson */
         post: operations["cancelPlatformTutoringGroupEnrolment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/group-enrolments/{enrolmentId}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finance refunds one or more held sessions of an enrolment after they were settled (goodwill, a service failure), with a reason code: one refund record per session (a batch: the second-person rule of the refund steps compares its total), each session's share at most once and never more than was paid less what is owed back already; the tutor's earning and the commission are reversed when decided (from the available balance when already released). 409 tutoring.group_session_not_refundable, tutoring.group_session_disputed, tutoring.group_refund_exceeds_paid, tutoring.own_lesson; 400 tutoring.group_refund_invalid; 404 tutoring.group_enrolment_not_found, tutoring.group_session_not_found */
+        post: operations["refundPlatformTutoringGroupSessions"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13927,6 +13995,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tutoring/group-enrolments/{enrolmentId}/sessions/{sessionId}/dispute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The booking adult reports a problem with one held session of their enrolment (M47c): a reason code and, optionally, a note of at most 1,000 characters read by platform operations only. Only a session that took place (COMPLETED) and that the enrolment paid for, not refunded, once per enrolment and session, until the session's disputeUntil (the earnings hold after it was settled) and while its earning was not released; the share is not released while the dispute is open. 409 tutoring.group_session_not_disputable, tutoring.group_session_already_disputed, tutoring.group_dispute_window_passed; 404 tutoring.group_enrolment_not_found, tutoring.group_session_not_found. Not idempotent (a repeat is 409) */
+        post: operations["disputeTutoringGroupSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tutoring/group-sessions/{sessionId}/join": {
         parameters: {
             query?: never;
@@ -18492,6 +18577,11 @@ export interface components {
         };
         CursorPageTutoringPlatformBooking: {
             items: components["schemas"]["TutoringPlatformBooking"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageTutoringPlatformGroupDispute: {
+            items: components["schemas"]["TutoringPlatformGroupDispute"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -28809,6 +28899,19 @@ export interface components {
             subjectId?: string;
             title?: string;
         };
+        /** @description How platform operations decide a family's dispute of a group session, with a reason code */
+        TutoringGroupDisputeDecisionRequest: {
+            /**
+             * @description COMPLETED (the tutor keeps the share: released after the hold) or REFUNDED (the family's share comes back)
+             * @enum {string}
+             */
+            outcome: "COMPLETED" | "REFUNDED";
+            /**
+             * @description Why platform operations decided a dispute the way they did (a closed list)
+             * @enum {string}
+             */
+            reasonCode: "TUTOR_ABSENT" | "LESSON_CUT_SHORT" | "TECHNICAL_PROBLEM" | "NOT_AS_DESCRIBED" | "CONDUCT" | "NO_FAULT_FOUND" | "OTHER";
+        };
         /** @description An enrolment as the booking adult sees it: the learner (first name), the tutor, the class's title, the weekly time and its sessions, the money paid (amountMinor for sessionsPaid sessions), the refunds and what may be done now. payableType/payableId are what POST /payments takes while it is HELD. reference is the short readable code of the enrolment (GRP-XXXX-XXXX) to quote to support; ageGroups are the groups the weekly time admits */
         TutoringGroupEnrolment: {
             ageGroups?: ("PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT")[];
@@ -29072,10 +29175,14 @@ export interface components {
             startTime?: string;
             timeZone?: string;
         };
-        /** @description A session of the family's weekly time: times, status, whether this enrolment paid for it (false for sessions refunded after a cancellation), whether it may be joined now and whether the adult may sit in as an observer now (canObserve: the same window, a learner who may still take part and a verified adult) */
+        /** @description A session of the family's weekly time: times, status, whether this enrolment paid for it (false for sessions refunded after a cancellation), whether it may be joined now and whether the adult may sit in as an observer now (canObserve: the same window, a learner who may still take part and a verified adult). M47c: refunded says that this enrolment's share of the session is owed back or was returned (a tutor's absence, a dispute decided for the family, a platform refund); canDispute whether the booking adult may report a problem with this held session now (a session that took place and that the enrolment paid for, not refunded, not disputed before, until disputeUntil: the earnings hold after the session was settled); dispute is the family's dispute of it (reason, status, outcome; never the note) */
         TutoringGroupSession: {
+            canDispute?: boolean;
             canJoin?: boolean;
             canObserve?: boolean;
+            dispute?: components["schemas"]["TutoringDisputeView"];
+            /** Format: date-time */
+            disputeUntil?: string;
             /** Format: date-time */
             endsAt?: string;
             /** Format: uuid */
@@ -29083,6 +29190,7 @@ export interface components {
             /** Format: date-time */
             joinOpensAt?: string;
             paid?: boolean;
+            refunded?: boolean;
             /** Format: int32 */
             seq?: number;
             /** Format: date-time */
@@ -29093,7 +29201,7 @@ export interface components {
              */
             status?: "SCHEDULED" | "COMPLETED" | "TUTOR_ABSENT" | "CANCELLED";
         };
-        /** @description A session as the tutor sees it: times, status, how many learner seats attended and whether it may be joined now */
+        /** @description A session as the tutor sees it: times, status, how many learner seats attended, whether it may be joined now and openDisputes: how many families' disputes of this session wait for platform operations (their shares are not released meanwhile; never who disputed, why or their words) */
         TutoringGroupSessionMine: {
             canJoin?: boolean;
             /** Format: date-time */
@@ -29105,6 +29213,8 @@ export interface components {
             /** Format: int32 */
             learnersAttended?: number;
             /** Format: int32 */
+            openDisputes?: number;
+            /** Format: int32 */
             seq?: number;
             /** Format: date-time */
             startsAt?: string;
@@ -29113,6 +29223,15 @@ export interface components {
              * @enum {string}
              */
             status?: "SCHEDULED" | "COMPLETED" | "TUTOR_ABSENT" | "CANCELLED";
+        };
+        /** @description Platform finance refunds one or more held sessions of an enrolment after they were settled (goodwill, a service failure): the ids of the sessions (each once) and a reason code. Each session's share comes back once; never more than was paid for them */
+        TutoringGroupSessionRefundRequest: {
+            /**
+             * @description Why platform operations refund a completed lesson (a closed list)
+             * @enum {string}
+             */
+            reasonCode: "SERVICE_FAILURE" | "SAFETY" | "PLATFORM_ERROR" | "GOODWILL" | "OTHER";
+            sessionIds: string[];
         };
         /** @description What a tutor may set for a group class now: whether group classes are on in the tutor's country, the country and currency, the session lengths (tutoring.durations), the fewest and most learners (1 to tutoring.group_max_learners), the most sessions of a weekly time (tutoring.group_max_sessions), whether the platform asks a price floor at all (it asks none while it takes no commission; a missing exchange rate or a floor that cannot be computed counts as "a floor applies": floorApplies is true and the price-floor read or the creation answers 422 tutoring.fx_rate_missing or tutoring.price_floor_unreachable) and mayTeachMinors (whether the tutor now passes the checks for minors; a yes or no, nothing about documents) */
         TutoringGroupTeachingCapabilities: {
@@ -29618,7 +29737,44 @@ export interface components {
             reasonCode?: "TUTOR_ABSENT" | "LESSON_CUT_SHORT" | "TECHNICAL_PROBLEM" | "NOT_AS_DESCRIBED" | "CONDUCT" | "OTHER";
             status?: string;
         };
-        /** @description An enrolment for platform operations and finance: ids, money and states (no names); reference is the short readable code of the enrolment (GRP-XXXX-XXXX) a family quotes */
+        /** @description A family's dispute of one enrolment's share of one held group session, for platform operations: ids, the session's number and start, the share and currency, reason, status, outcome and decision reason; released says whether the tutor's earning of it was released before (a refund then reverses it from the available balance). note (the family's words) only in the single read, gone after its retention; reference is the enrolment's GRP-XXXX-XXXX */
+        TutoringPlatformGroupDispute: {
+            /** Format: uuid */
+            bookedBy?: string;
+            currencyCode?: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            decisionReason?: string;
+            /** Format: uuid */
+            enrolmentId?: string;
+            /** Format: uuid */
+            id?: string;
+            note?: string;
+            /** Format: date-time */
+            openedAt?: string;
+            outcome?: string;
+            /**
+             * @description Why a family disputes a completed lesson (a closed list)
+             * @enum {string}
+             */
+            reasonCode?: "TUTOR_ABSENT" | "LESSON_CUT_SHORT" | "TECHNICAL_PROBLEM" | "NOT_AS_DESCRIBED" | "CONDUCT" | "OTHER";
+            reference?: string;
+            released?: boolean;
+            /** Format: uuid */
+            sectionId?: string;
+            /** Format: uuid */
+            sessionId?: string;
+            /** Format: int32 */
+            sessionSeq?: number;
+            /** Format: date-time */
+            sessionStartsAt?: string;
+            /** Format: int64 */
+            shareMinor?: number;
+            status?: string;
+            /** Format: uuid */
+            tutorId?: string;
+        };
+        /** @description An enrolment for platform operations and finance: ids, money and states (no names); reference is the short readable code of the enrolment (GRP-XXXX-XXXX) a family quotes. sessions (only in the single read of an enrolment, M47c) says per session what this enrolment paid for it and what became of that share */
         TutoringPlatformGroupEnrolment: {
             /** Format: int64 */
             amountMinor?: number;
@@ -29642,6 +29798,7 @@ export interface components {
             refunds?: components["schemas"]["TutoringRefundView"][];
             /** Format: uuid */
             sectionId?: string;
+            sessions?: components["schemas"]["TutoringPlatformGroupEnrolmentSession"][];
             /** Format: int32 */
             sessionsPaid?: number;
             /**
@@ -29649,6 +29806,27 @@ export interface components {
              * @enum {string}
              */
             status?: "HELD" | "EXPIRED" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "REFUNDED";
+        };
+        /** @description One session as one enrolment paid for it (M47c): shareMinor is the enrolment's share of the session (amount ÷ sessions, the remainder on the last); paid whether the enrolment still pays for it; refunded whether that share is owed back or was returned; released whether the tutor's earning of it is in the available balance; disputeStatus OPEN or DECIDED when the family disputed it; refundable whether finance may refund it now (it took place, the enrolment paid for it, it is not refunded and no dispute of it is open) */
+        TutoringPlatformGroupEnrolmentSession: {
+            disputeStatus?: string;
+            paid?: boolean;
+            refundable?: boolean;
+            refunded?: boolean;
+            released?: boolean;
+            /** Format: int32 */
+            seq?: number;
+            /** Format: uuid */
+            sessionId?: string;
+            /** Format: int64 */
+            shareMinor?: number;
+            /** Format: date-time */
+            startsAt?: string;
+            /**
+             * @description SCHEDULED; COMPLETED (the tutor taught it: paid); TUTOR_ABSENT (the tutor did not come: each family's share refunded); CANCELLED (the weekly time was cancelled before it: refunded)
+             * @enum {string}
+             */
+            status?: "SCHEDULED" | "COMPLETED" | "TUTOR_ABSENT" | "CANCELLED";
         };
         /** @description A weekly time of a group class for platform operations: ids, the rhythm, money per session, seats, states and (in the single read) the sessions and enrolments; tutorCancellations counts the weekly times the tutor cancelled; firstSessionAt is the first session's start (null for a draft) and ageGroups the groups copied from the class when the time was published */
         TutoringPlatformGroupSection: {
@@ -29723,7 +29901,7 @@ export interface components {
         };
         /**
          * @description A refund for platform finance: the booking (an individual lesson) or the group enrolment (and, for a session's share, the group \
-         *     session) it belongs to, the payment it returns, the amount, the state and its people (ids). reference is the short readable code of the lesson (LSN-XXXX-XXXX) or the group enrolment (GRP-XXXX-XXXX) the refund belongs to
+         *     session) it belongs to, the payment it returns, the amount, the state and its people (ids). reference is the short readable code of the lesson (LSN-XXXX-XXXX) or the group enrolment (GRP-XXXX-XXXX) the refund belongs to. batchId (M47c) groups the rows of one platform refund of several settled group sessions: secondPersonRequired compares the batch's total, not one row, with tutoring.refund_second_approval_minor
          */
         TutoringPlatformRefund: {
             /** Format: int64 */
@@ -29732,6 +29910,8 @@ export interface components {
             approvedAt?: string;
             /** Format: uuid */
             approvedBy?: string;
+            /** Format: uuid */
+            batchId?: string;
             /** Format: uuid */
             bookingId?: string;
             currencyCode?: string;
@@ -37967,6 +38147,105 @@ export interface operations {
             };
         };
     };
+    listPlatformTutoringGroupDisputes: {
+        parameters: {
+            query?: {
+                status?: "OPEN" | "DECIDED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutoringPlatformGroupDispute"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPlatformTutoringGroupDispute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                disputeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringPlatformGroupDispute"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    decidePlatformTutoringGroupDispute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                disputeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringGroupDisputeDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringPlatformGroupDispute"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getPlatformTutoringGroupEnrolment: {
         parameters: {
             query?: never;
@@ -38020,6 +38299,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TutoringPlatformGroupSection"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    refundPlatformTutoringGroupSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrolmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringGroupSessionRefundRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringPlatformGroupEnrolment"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -64556,6 +64870,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TutoringGroupReceipt"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    disputeTutoringGroupSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrolmentId: string;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringDisputeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringGroupEnrolment"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

@@ -224,6 +224,28 @@ class TutoringDataSubject implements PersonalDataHook {
 		if (!enrolments.isEmpty()) {
 			sections.put("groupEnrolments", enrolments);
 		}
+		// M47c: the person's own disputes of group sessions, with their own words (never another family's)
+		List<Map<String, Object>> groupDisputes = this.jdbc.sql("""
+				select d.id, d.group_enrolment_id, d.group_session_id, d.reason_code, d.note, d.status, d.outcome, d.opened_at, d.decided_at
+				  from tutoring_disputes d where d.opened_by = :id and d.group_enrolment_id is not null order by d.opened_at, d.id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("id", rs.getObject("id").toString());
+				row.put("enrolmentId", rs.getObject("group_enrolment_id").toString());
+				row.put("sessionId", rs.getObject("group_session_id").toString());
+				row.put("reasonCode", rs.getString("reason_code"));
+				put(row, "note", rs.getString("note"));
+				row.put("status", rs.getString("status"));
+				put(row, "outcome", rs.getString("outcome"));
+				row.put("openedAt", rs.getTimestamp("opened_at").toInstant().toString());
+				put(row, "decidedAt", (rs.getTimestamp("decided_at") == null) ? null : rs.getTimestamp("decided_at").toInstant().toString());
+				return row;
+			})
+			.list();
+		if (!groupDisputes.isEmpty()) {
+			sections.put("groupDisputes", groupDisputes);
+		}
 		List<Map<String, Object>> classes = this.jdbc.sql("""
 				select c.id, c.status, c.title, c.description, c.media_format, c.price_per_session_minor, c.currency_code, c.session_minutes, c.min_learners,
 				       c.max_learners, c.created_at from tutoring_group_classes c where c.tutor_id = :id order by c.created_at, c.id""")

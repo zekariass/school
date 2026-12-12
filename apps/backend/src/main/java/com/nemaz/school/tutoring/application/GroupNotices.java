@@ -43,6 +43,14 @@ class GroupNotices {
 
 	static final String SESSION_REFUNDED = "TUTORING_GROUP_SESSION_REFUNDED";
 
+	static final String SESSION_DISPUTED = "TUTORING_GROUP_SESSION_DISPUTED";
+
+	static final String DISPUTE_DECIDED = "TUTORING_GROUP_DISPUTE_DECIDED";
+
+	static final String EARNING_REVERSED = "TUTORING_GROUP_EARNING_REVERSED";
+
+	static final String SOURCE_DISPUTE = "tutoring_dispute";
+
 	private final NotificationService notifications;
 
 	GroupNotices(NotificationService notifications) {
@@ -121,6 +129,22 @@ class GroupNotices {
 	/** A reminder of a session to one person (the tutor or a family); true when it was new. */
 	boolean reminder(UUID person, String path, UUID sessionId, String kind) {
 		return send(SESSION_REMINDER, person, path, SOURCE_SESSION, LessonNotices.sourceOf(sessionId, "reminder-" + kind));
+	}
+
+	/** A family disputed its share of a held session (M47c): to the tutor, once per dispute; never who, why or the note. */
+	void sessionDisputed(UUID tutorId, UUID sectionId, UUID disputeId) {
+		send(SESSION_DISPUTED, tutorId, tutorPath(sectionId), SOURCE_DISPUTE, disputeId);
+	}
+
+	/** Operations decided a dispute (M47c): to the booking adult and the tutor, once each; never the outcome or the note in the text. */
+	void disputeDecided(Enrolment e, UUID disputeId) {
+		send(DISPUTE_DECIDED, e.bookedBy(), familyPath(e.id()), SOURCE_DISPUTE, disputeId);
+		send(DISPUTE_DECIDED, e.tutorId(), tutorPath(e.sectionId()), SOURCE_DISPUTE, disputeId);
+	}
+
+	/** Finance refunded held sessions of an enrolment (M47c): to the tutor, once per refund decision (its batch). */
+	void earningReversed(UUID tutorId, UUID batchId) {
+		send(EARNING_REVERSED, tutorId, "/tutoring/wallet", "tutoring_refund_batch", batchId);
 	}
 
 	/** The earnings of a session were released: once per session. */

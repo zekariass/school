@@ -50,6 +50,28 @@ final class MarketplaceQueries {
 			where country_code = :country and published_at >= :a and published_at < :b
 			group by 1""",
 
+			// disputes opened and decided for the family (M47c), by teaching type; group refunds of held sessions decided by finance
+			"""
+			with d as (
+			  select x.opened_at, x.decided_at, x.outcome,
+			         case when x.booking_id is not null then 'INDIVIDUAL_ONLINE' else 'GROUP_ONLINE' end as teaching
+			  from tutoring_disputes x
+			  left join tutoring_bookings b on b.id = x.booking_id
+			  left join tutoring_group_enrolments e on e.id = x.group_enrolment_id
+			  where coalesce(b.country_code, e.country_code) = :country
+			    and ((x.opened_at >= :a and x.opened_at < :b) or (x.decided_at >= :a and x.decided_at < :b)))
+			select (opened_at at time zone :zone)::date as day, 'marketplace.disputes.opened' as metric, teaching as dimension, count(*) as n,
+			       null::bigint as total
+			from d where opened_at >= :a and opened_at < :b group by 1, 3
+			union all
+			select (decided_at at time zone :zone)::date, 'marketplace.disputes.refunded', teaching, count(*), null::bigint
+			from d where outcome = 'REFUNDED' and decided_at >= :a and decided_at < :b group by 1, 3
+			union all
+			select (r.requested_at at time zone :zone)::date, 'marketplace.session_refunds.platform', 'GROUP_ONLINE', count(*), null::bigint
+			from tutoring_refunds r join tutoring_group_enrolments e on e.id = r.group_enrolment_id
+			where r.batch_id is not null and e.country_code = :country and r.requested_at >= :a and r.requested_at < :b
+			group by 1""",
+
 			// home tutorial requests (no money: a count only), by the tutor's country
 			"""
 			select (r.created_at at time zone :zone)::date as day, 'marketplace.home_requests.created' as metric, 'INDIVIDUAL_HOME' as dimension,

@@ -80,6 +80,7 @@ abstract class GroupTestSupport extends BookingTestSupport {
 		this.tx.executeWithoutResult((status) -> {
 			this.jdbc.execute("set local session_replication_role = replica");
 			this.jdbc.update("delete from tutor_wallet_entries where group_enrolment_id is not null");
+			this.jdbc.update("delete from tutoring_disputes where group_enrolment_id is not null");
 			this.jdbc.update("delete from tutoring_refunds where group_enrolment_id is not null");
 			this.jdbc.update("delete from payment_transactions where payment_id in (select id from payments where payable_type = 'GROUP_ENROLMENT')");
 			this.jdbc.update("delete from payment_webhook_events where payment_id in (select id from payments where payable_type = 'GROUP_ENROLMENT')");

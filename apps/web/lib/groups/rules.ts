@@ -357,7 +357,8 @@ export function enrolmentInSection(enrolments: readonly Pick<GroupEnrolment, "id
 }
 
 /** Whether a session is one this enrolment no longer pays for (refunded or kept after a cancellation). */
-export const isRefundedSession = (session: Pick<GroupSession, "paid" | "status">): boolean => session.paid === false || session.status === "CANCELLED" || session.status === "TUTOR_ABSENT";
+export const isRefundedSession = (session: Pick<GroupSession, "paid" | "status"> & { refunded?: boolean }): boolean =>
+  session.refunded === true || session.paid === false || session.status === "CANCELLED" || session.status === "TUTOR_ABSENT";
 
 /** The sessions of an enrolment that has a first one to show in a list row. */
 export const firstSessionOf = (sessions: readonly GroupSession[] | undefined): GroupSession | undefined =>
@@ -641,3 +642,35 @@ export function refundTotals(refunds: readonly { status?: string; amountMinor?: 
   }
   return total;
 }
+
+// --- M47c: disputes of held sessions and refunds after settlement --------------------------------------------------------
+
+export const OPS_GROUP_DISPUTES_HREF = "/platform/tutoring/group-disputes";
+export const opsGroupDisputeHref = (disputeId: string) => `/platform/tutoring/group-disputes/${disputeId}`;
+export const opsEnrolmentHref = (enrolmentId: string) => `/platform/tutoring/group-enrolments/${enrolmentId}`;
+
+/**
+ * What the family sees of its dispute of a session: none, open (being looked at) or the outcome. Only the API's own fields: the
+ * note is never sent back, and "may report" is the API's `canDispute` (its window and its rules), never computed here.
+ */
+export type SessionDisputeState = "none" | "open" | "completed" | "refunded";
+
+export function sessionDisputeState(session: Pick<GroupSession, "dispute">): SessionDisputeState {
+  const d = session.dispute;
+  if (!d) return "none";
+  if (d.status !== "DECIDED") return "open";
+  return d.outcome === "REFUNDED" ? "refunded" : "completed";
+}
+
+/** The sessions finance may refund now (the API's `refundable` per session), oldest first. */
+export function refundableSessions<S extends { refundable?: boolean; seq?: number }>(sessions: readonly S[] | undefined): S[] {
+  return [...(sessions ?? [])].filter((s) => s.refundable === true).sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
+}
+
+/** What a refund of the chosen sessions would return: the sum of the shares the API stated for the refundable ones among them. */
+export function refundSelectionTotal(sessions: readonly { sessionId?: string; shareMinor?: number; refundable?: boolean }[] | undefined, chosen: ReadonlySet<string>): number {
+  return (sessions ?? []).filter((s) => s.refundable === true && s.sessionId !== undefined && chosen.has(s.sessionId)).reduce((sum, s) => sum + (s.shareMinor ?? 0), 0);
+}
+
+/** The number of open disputes over a tutor's sessions (a count: never who or why). */
+export const openDisputesOf = (sessions: readonly { openDisputes?: number }[] | undefined): number => (sessions ?? []).reduce((sum, s) => sum + (s.openDisputes ?? 0), 0);

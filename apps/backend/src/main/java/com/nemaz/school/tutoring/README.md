@@ -290,6 +290,37 @@ Rules every change must keep:
       (`tutors.GroupClassOffering.floor`, the one `PriceFloor` that creation checks; `floorMinor` absent while the platform takes no commission).
     - **Platform**: `PlatformSectionView.firstSessionAt`, `GET /platform/tutoring/group-enrolments/{id}` (`manage` or `finance`, audited, rate limited, ids and states only).
 
+17. **Disputes of a held session and refunds after settlement (M47c, `GroupDisputes`, `docs/as-built/M47c.md`)** reuse the lessons' machinery:
+    the same `tutoring_disputes` table (a row is a booking's, or one enrolment's share of one group session: a CHECK, one per enrolment and
+    session by a unique index), the lessons' closed reason lists (`DisputeReason`, `DisputeDecisionReason`, `PlatformRefundReason`), the same
+    refund records and finance steps, and the same ledger rows. Rules every change must keep:
+    - **Who disputes what, when:** the booking adult (`POST /tutoring/group-enrolments/{id}/sessions/{sessionId}/dispute`) of an enrolment that
+      **pays for** a session that took place (COMPLETED), whose share was not refunded, once, from the session's settlement until
+      `tutoring.earnings_hold_days` later (`disputeUntil` = `settled_at` + the hold; the boundary instant belongs to the release) and while the
+      share was not released. A reason code and an optional note of at most 1,000 characters kept only in `tutoring_disputes` (the family's
+      enrolment view shows `canDispute`, `disputeUntil` and the dispute without the note; the tutor sees `openDisputes`, a count). Not
+      `@Idempotent`; a repeat is 409 `tutoring.group_session_already_disputed`.
+    - **The hold is extended while a dispute is open:** the release job lists due shares without an OPEN dispute and releases each in its own
+      transaction **under the enrolment's row lock** (`GroupJobs.releaseOne`, asked again there). A dispute, its decision and a finance refund
+      lock the section, then the enrolment (the module's order), so none of them interleaves with a release or with the settlement of the
+      session.
+    - **Operations decide** (`/platform/tutoring/group-disputes[/{id}[/decision]]`, `platform.tutoring.manage` only; the single read with the
+      note is audited and rate limited, fail closed): COMPLETED releases the share at once when the hold has passed (else the job does at its
+      time); REFUNDED writes a refund record (`DISPUTE_UPHELD`) and `REVERSAL` + `COMMISSION_REVERSAL` when decided (from the available
+      balance under `TutorWallet.lock` when released, else from pending). The tutor, the booking adult and the payer are 409
+      `tutoring.own_lesson`.
+    - **Finance refunds held sessions after settlement** (`POST /platform/tutoring/group-enrolments/{id}/refund`, `platform.tutoring.finance`
+      only): one or more COMPLETED sessions the enrolment pays for, each share at most once (the refunds' unique index per payment and session),
+      never more than the payment less everything owed back of it already, never a session with an open dispute (409
+      `tutoring.group_session_disputed`); the rows of one decision share `tutoring_refunds.batch_id`, and the second-person rule of the
+      refund steps compares **the batch's total** with `tutoring.refund_second_approval_minor` (splitting a refund changes nothing). The
+      reversal is written when decided, under the wallet lock when it debits the available balance, so a payout request cannot race it. The
+      single platform enrolment read carries `sessions` (share, paid, refunded, released, dispute, refundable).
+    - Notices are generic (`TUTORING_GROUP_SESSION_DISPUTED` to the tutor, `TUTORING_GROUP_DISPUTE_DECIDED` to both sides,
+      `TUTORING_GROUP_EARNING_REVERSED` to the tutor after a finance refund). The note never leaves its column (canary
+      `GroupDisputeNoTextLeakTest`); it is exported to its author and anonymised by `TutoringRetention` like a lesson's. The analytics count
+      `marketplace.disputes.opened`, `marketplace.disputes.refunded` (by teaching type) and `marketplace.session_refunds.platform`.
+
 ## Wallet payouts and reports (M49)
 
 `docs/Tutor_Marketplace.md` 1 row 14, 4.6, 5, 6.5, 10, 11; D60; `docs/as-built/M49.md`. **A payout is a record of a transfer** platform finance made

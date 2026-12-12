@@ -225,15 +225,20 @@ public class PlatformLessons {
 
 	private record RefundRow(UUID id, UUID bookingId, UUID enrolmentId, UUID sessionId, UUID paymentId, UUID payerId, String providerCode, long amount,
 			String currency, String reason, RefundStatus status, UUID requestedBy, Instant requestedAt, UUID approvedBy, Instant approvedAt, UUID recordedBy,
-			Instant recordedAt, String reference, String country, UUID tutorId, UUID bookedBy) {
+			Instant recordedAt, String reference, String country, UUID tutorId, UUID bookedBy, UUID batchId, long decisionAmount) {
 	}
 
-	/** A refund of an individual lesson (booking) or of a group enrolment (M47): the same finance steps for both. */
+	/**
+	 * A refund of an individual lesson (booking) or of a group enrolment (M47): the same finance steps for both. decision_amount is what the
+	 * second-person rule compares with the threshold: the refund's own amount, or (M47c) the total of the batch it belongs to (a platform
+	 * refund of several settled sessions is one decision, whatever the number of rows).
+	 */
 	private static final String REFUND_COLUMNS = """
 			r.id, r.booking_id, r.group_enrolment_id, r.group_session_id, r.payment_id, p.payer_id, p.provider_code, r.amount_minor, r.currency_code,
 			r.reason_code, r.status, r.requested_by, r.requested_at, r.approved_by, r.approved_at, r.recorded_by, r.recorded_at, r.return_reference,
 			coalesce(b.country_code, e.country_code) as country_code, coalesce(b.tutor_id, e.tutor_id) as tutor_id,
-			coalesce(b.booked_by, e.booked_by) as booked_by
+			coalesce(b.booked_by, e.booked_by) as booked_by, r.batch_id,
+			coalesce((select sum(x.amount_minor) from tutoring_refunds x where x.batch_id = r.batch_id), r.amount_minor) as decision_amount
 			  from tutoring_refunds r left join tutoring_bookings b on b.id = r.booking_id
 			  left join tutoring_group_enrolments e on e.id = r.group_enrolment_id join payments p on p.id = r.payment_id""";
 
@@ -243,14 +248,15 @@ public class PlatformLessons {
 				rs.getString("currency_code").trim(), rs.getString("reason_code"), RefundStatus.valueOf(rs.getString("status")), Rows.uuid(rs, "requested_by"),
 				Rows.instant(rs, "requested_at"), Rows.uuid(rs, "approved_by"), Rows.instant(rs, "approved_at"), Rows.uuid(rs, "recorded_by"),
 				Rows.instant(rs, "recorded_at"), rs.getString("return_reference"), rs.getString("country_code").trim(), Rows.uuid(rs, "tutor_id"),
-				Rows.uuid(rs, "booked_by"));
+				Rows.uuid(rs, "booked_by"), Rows.uuid(rs, "batch_id"), rs.getLong("decision_amount"));
 	}
 
 	private PlatformRefundView refundView(RefundRow r) {
-		boolean second = r.amount() > this.settings.refundSecondApprovalMinor(r.country());
+		boolean second = r.decisionAmount() > this.settings.refundSecondApprovalMinor(r.country());
 		return new PlatformRefundView(r.id(), r.bookingId(), r.enrolmentId(), r.sessionId(), r.paymentId(), r.payerId(), r.providerCode(), r.amount(),
 				r.currency(), r.reason(), r.status(), r.requestedBy(), r.requestedAt(), r.approvedBy(), r.approvedAt(), r.recordedBy(), r.recordedAt(),
-				r.reference(), second, (r.enrolmentId() != null) ? GroupReferences.enrolment(r.enrolmentId()) : LessonReferences.booking(r.bookingId()));
+				r.reference(), second, (r.enrolmentId() != null) ? GroupReferences.enrolment(r.enrolmentId()) : LessonReferences.booking(r.bookingId()),
+				r.batchId());
 	}
 
 	@Transactional(readOnly = true)
@@ -326,7 +332,7 @@ public class PlatformLessons {
 		if (r.status() != RefundStatus.APPROVED) {
 			throw ApiException.conflict("tutoring.refund_invalid_state");
 		}
-		if (r.amount() > this.settings.refundSecondApprovalMinor(r.country()) && Objects.equals(user.userId(), r.approvedBy())) {
+		if (r.decisionAmount() > this.settings.refundSecondApprovalMinor(r.country()) && Objects.equals(user.userId(), r.approvedBy())) {
 			throw ApiException.conflict("tutoring.refund_second_person");
 		}
 		Instant now = this.clock.instant();

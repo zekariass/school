@@ -642,6 +642,8 @@ public class GroupClassService {
 		List<Enrolment> enrolments = this.store.enrolmentsOf(s.id(), EnrolmentStatus.CONFIRMED, EnrolmentStatus.COMPLETED, EnrolmentStatus.CANCELLED);
 		// who attended which session: the LEARNER seats of the booking adults (one seat per adult and room)
 		Map<UUID, Set<UUID>> attendedBy = new HashMap<>();
+		// M47c: how many families' disputes of each session wait for operations (a count only: never who, why or the note)
+		Map<UUID, Integer> openDisputes = this.store.openDisputesBySession(s.id());
 		List<TutorSessionView> sessionViews = new ArrayList<>();
 		for (Session x : sessions) {
 			Set<UUID> adults = new java.util.HashSet<>();
@@ -655,7 +657,8 @@ public class GroupClassService {
 			boolean joinable = x.status() == SessionStatus.SCHEDULED && (s.status() == SectionStatus.MIN_REACHED || s.status() == SectionStatus.FULL
 					|| s.status() == SectionStatus.RUNNING) && !now.isBefore(joinOpens) && now.isBefore(x.endsAt());
 			sessionViews.add(new TutorSessionView(x.id(), x.seq(), x.startsAt(), x.endsAt(), x.status(),
-					(int) enrolments.stream().filter((e) -> e.pays(x.seq()) && adults.contains(e.bookedBy())).count(), joinable, joinOpens));
+					(int) enrolments.stream().filter((e) -> e.pays(x.seq()) && adults.contains(e.bookedBy())).count(), joinable, joinOpens,
+					openDisputes.getOrDefault(x.id(), 0)));
 		}
 		List<RosterEntry> roster = new ArrayList<>();
 		for (Enrolment e : enrolments) {

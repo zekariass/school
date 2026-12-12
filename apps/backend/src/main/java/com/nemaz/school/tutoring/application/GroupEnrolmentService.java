@@ -4,11 +4,14 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import com.nemaz.school.audit.AuditEntry;
@@ -327,6 +330,25 @@ public class GroupEnrolmentService {
 		// the observer seat is the same window as the learner's and what the join checks first (the learner may still take part, the adult is
 		// verified); asked only inside the window so that lists stay cheap, and once per enrolment
 		Boolean mayObserve = null;
+		// M47c: per session, the share refunded, the family's dispute and whether the tutor's earning was released (three reads per enrolment)
+		Set<UUID> refundedSessions = new HashSet<>(this.jdbc.sql("""
+				select group_session_id from tutoring_refunds where group_enrolment_id = :e and group_session_id is not null""")
+			.param("e", e.id())
+			.query(UUID.class)
+			.list());
+		Set<UUID> releasedSessions = new HashSet<>(this.jdbc.sql("""
+				select group_session_id from tutor_wallet_entries where group_enrolment_id = :e and entry_type = 'EARNING_RELEASED'""")
+			.param("e", e.id())
+			.query(UUID.class)
+			.list());
+		Map<UUID, BookingModels.DisputeView> disputes = new HashMap<>();
+		this.jdbc.sql("select group_session_id, reason_code, status, outcome, opened_at, decided_at from tutoring_disputes where group_enrolment_id = :e")
+			.param("e", e.id())
+			.query((rs, i) -> Map.entry(Rows.uuid(rs, "group_session_id"), new BookingModels.DisputeView(BookingModels.DisputeReason.valueOf(rs.getString("reason_code")),
+					rs.getString("status"), rs.getString("outcome"), Rows.instant(rs, "opened_at"), Rows.instant(rs, "decided_at"))))
+			.list()
+			.forEach((entry) -> disputes.put(entry.getKey(), entry.getValue()));
+		int holdDays = this.settings.earningsHoldDays();
 		for (Session x : sessions) {
 			Instant joinOpens = x.startsAt().minus(Duration.ofMinutes(this.settings.joinOpensMinutes()));
 			boolean paid = e.pays(x.seq());
@@ -338,7 +360,15 @@ public class GroupEnrolmentService {
 				}
 				canObserve = mayObserve;
 			}
-			sessionViews.add(new FamilySessionView(x.id(), x.seq(), x.startsAt(), x.endsAt(), x.status(), paid, joinable, joinOpens, canObserve));
+			boolean refunded = refundedSessions.contains(x.id()) || (!paid && e.paymentId() != null && x.seq() <= e.sessionsPaid());
+			// the window GroupDisputes.dispute checks (the same rule, read here for the button): a held session the enrolment pays for, not
+			// refunded, not disputed, settled less than the earnings hold ago and not released
+			Instant disputeUntil = (x.status() == SessionStatus.COMPLETED && paid && x.settledAt() != null) ? x.settledAt().plus(Duration.ofDays(holdDays)) : null;
+			BookingModels.DisputeView dispute = disputes.get(x.id());
+			boolean canDispute = disputeUntil != null && !refundedSessions.contains(x.id()) && dispute == null && now.isBefore(disputeUntil)
+					&& !releasedSessions.contains(x.id());
+			sessionViews.add(new FamilySessionView(x.id(), x.seq(), x.startsAt(), x.endsAt(), x.status(), paid, joinable, joinOpens, canObserve, refunded,
+					canDispute, disputeUntil, dispute));
 		}
 		long refundNow = 0;
 		boolean canCancel = false;
