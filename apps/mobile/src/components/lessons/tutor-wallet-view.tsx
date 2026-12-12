@@ -8,13 +8,14 @@ import { useFormatInstant } from '@/lib/calendar/use-format-instant';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { useMoney } from '../fees/fee-ui';
+import { PayoutsPanel } from '../payouts/payouts-panel';
 import { Failure, NeedsConnection } from '../tutor-directory/states';
 import { Button, Card, EmptyState, Text } from '../ui';
 
 /**
  * The tutor's wallet: per currency pending (completed lessons inside the dispute window), available, the platform's commission and
  * the payouts so far, and the ledger newest first (a page at a time). Every number is the API's, written with the record's own
- * currency; nothing is added or subtracted here. Payouts arrive with M49, so nothing can be withdrawn yet and the screen says so.
+ * currency; nothing is added or subtracted here. Below the balances: the payout screens (M49p, `components/payouts`), then the ledger.
  */
 export function TutorWalletView() {
   const t = useTranslations();
@@ -31,7 +32,7 @@ export function TutorWalletView() {
       ) : (
         balances.map((balance) => <Balance key={balance.currencyCode} balance={balance} />)
       )}
-      <Text variant="caption">{t('mobile.lessons.wallet.payoutsSoon')}</Text>
+      <PayoutsPanel />
       <Ledger />
     </View>
   );
