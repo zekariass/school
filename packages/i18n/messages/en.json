@@ -4894,6 +4894,20 @@
       "notice": {
         "title": "Before the class",
         "intro": "Please read this and accept it before you enrol. The class's audio and video pass through a video provider."
+      },
+      "dispute": {
+        "button": "Report a problem with this class",
+        "title": "Report a problem",
+        "body": "You can report a problem with this class until {until}. Platform staff look at it and decide. The note is read by them only.",
+        "bodyNoDate": "You can report a problem only for a short time after the class. Platform staff look at it and decide. The note is read by them only.",
+        "reason": "What went wrong?",
+        "note": "Tell us more (optional)",
+        "send": "Send",
+        "failed": "We couldn't send your report",
+        "open": "You reported a problem with this class. We are looking at it and will tell you the outcome.",
+        "decidedRefunded": "We looked at it and decided in your favour: this class is refunded.",
+        "decidedCompleted": "We looked at it and this class stands as held.",
+        "refundedPill": "Refunded"
       }
     }
   },

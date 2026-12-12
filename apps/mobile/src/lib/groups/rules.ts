@@ -662,3 +662,16 @@ export const isGroupsDisabled = (error: unknown): boolean => error instanceof Ap
 
 /** A 404 is "nothing here". */
 export const isGone = (error: unknown): boolean => error instanceof ApiRequestError && error.status === 404;
+
+/**
+ * M47c: where the family's report of a held class stands, from the API's own `dispute` of the session (never the note, which the API
+ * never sends back). Whether a report may be made is the API's `canDispute`, never computed on the phone.
+ */
+export type GroupDisputeState = 'none' | 'open' | 'completed' | 'refunded';
+
+export function groupDisputeState(session: Pick<GroupSession, 'dispute'>): GroupDisputeState {
+  const d = session.dispute;
+  if (!d) return 'none';
+  if (d.status !== 'DECIDED') return 'open';
+  return d.outcome === 'REFUNDED' ? 'refunded' : 'completed';
+}
