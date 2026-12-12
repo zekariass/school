@@ -13,6 +13,8 @@ import { confirmKey } from '@/lib/fees/keys';
 import { isPaymentGone, needsConnection } from '@/lib/fees/model';
 import { forgetPendingPayment } from '@/lib/fees/pending';
 import { useRefreshFees, useStoredPayment } from '@/lib/fees/queries';
+import { gk } from '@/lib/groups/keys';
+import { paymentIsForEnrolment } from '@/lib/groups/rules';
 import { bookingKey, bookingsRoot } from '@/lib/lessons/keys';
 import { markPaid } from '@/lib/fees/receipt-watch';
 import { confirmPayment } from '@/lib/fees/requests';
@@ -24,8 +26,8 @@ import { Button, Card, Text } from '../ui';
 
 import { useMoney } from './fee-ui';
 
-/** The words of the status screen: the school fees' or the lesson's (the same keys under each root). */
-type ReturnWords = 'family.fees.paymentReturn' | 'mobile.lessons.return';
+/** The words of the status screen: the school fees', the lesson's or the group class's (the same keys under each root). */
+type ReturnWords = 'family.fees.paymentReturn' | 'mobile.lessons.return' | 'mobile.groups.return';
 
 const ICONS: Record<Outcome, { ios: string; android: string }> = {
   succeeded: { ios: 'checkmark.circle.fill', android: 'check_circle' },
@@ -43,14 +45,16 @@ const ICONS: Record<Outcome, { ios: string; android: string }> = {
  * open. "Payment confirmed" appears only for a stored status SUCCEEDED that needs no review; a status this screen does not know reads
  * as not confirmed. A dropped connection says "we will confirm and show it when it is paid" and never claims either result.
  */
-export function PaymentStatus({ paymentId, invoiceId, lessonId }: { paymentId: string; invoiceId: string | null; lessonId?: string | null }) {
+export function PaymentStatus({ paymentId, invoiceId, lessonId, groupId }: { paymentId: string; invoiceId: string | null; lessonId?: string | null; groupId?: string | null }) {
   const t = useTranslations();
   const { colors, spacing } = useAppTheme();
   const refreshFees = useRefreshFees();
   const client = useQueryClient();
   // A tutoring lesson's payment (M46) is read, confirmed and worded the same way; only its words and its way out differ.
   const lesson = lessonId ?? null;
-  const prefix: ReturnWords = lesson ? 'mobile.lessons.return' : 'family.fees.paymentReturn';
+  // A group-class place's payment (M47) is the same again, with the class's words and its enrolment as the way back.
+  const group = groupId ?? null;
+  const prefix: ReturnWords = group ? 'mobile.groups.return' : lesson ? 'mobile.lessons.return' : 'family.fees.paymentReturn';
 
   // The server asks the provider once on arrival, again on request and when the app returns to the foreground. When each payment
   // was last asked about is kept for the whole app (`asked.ts`), and a running ask is joined, never started a second time.
@@ -72,6 +76,8 @@ export function PaymentStatus({ paymentId, invoiceId, lessonId }: { paymentId: s
   // Whichever answer is newer.
   const view: PaymentStatusView | undefined = asked.data && asked.dataUpdatedAt >= stored.dataUpdatedAt ? asked.data : (stored.data ?? asked.data);
   const outcome = view ? outcomeOf(view) : null;
+  // The enrolment named in the route must be what this payment is for; otherwise the status is shown without the way back to the place.
+  const otherPayable = group !== null && !!view && !paymentIsForEnrolment(view, group);
   const gone = isPaymentGone(asked.error) || isPaymentGone(stored.error);
   const offline = !view && (needsConnection(asked.error) || asked.fetchStatus === 'paused');
 
@@ -94,7 +100,11 @@ export function PaymentStatus({ paymentId, invoiceId, lessonId }: { paymentId: s
     if (gone || (outcome !== null && isSettled(outcome))) forgetPendingPayment(paymentId);
     // The invoices and receipts change: read them again, and offer no "Pay" for this invoice until the ledger caught up.
     if (outcome === 'succeeded') {
-      if (lesson) {
+      if (group && !otherPayable) {
+        // The place is paid and confirmed on the server: read the enrolment and the lists again.
+        void client.invalidateQueries({ queryKey: gk.enrolment(group) });
+        void client.invalidateQueries({ queryKey: gk.enrolmentsRoot });
+      } else if (lesson) {
         // The booking is paid and confirmed on the server: read the lesson and the lists again.
         void client.invalidateQueries({ queryKey: bookingKey(lesson) });
         void client.invalidateQueries({ queryKey: bookingsRoot });
@@ -103,21 +113,24 @@ export function PaymentStatus({ paymentId, invoiceId, lessonId }: { paymentId: s
         void refreshFees();
       }
     }
-  }, [client, gone, lesson, outcome, paymentId, refreshFees]);
+  }, [client, gone, group, lesson, otherPayable, outcome, paymentId, refreshFees]);
 
   const announcement = outcome ? t(`${prefix}.${outcome}.title`) : gone ? t(`${prefix}.unknown.title`) : null;
   useAnnounce(announcement);
 
   const toInvoice = () =>
-    lesson
+    group
+      ? // The enrolment's page is usually already open under this screen: go back to it, never stack a second copy.
+        router.dismissTo({ pathname: '/tutor-directory/group-enrolments/[enrolmentId]', params: { enrolmentId: group } })
+      : lesson
       ? // The lesson's page is usually already open under this screen: go back to it, never stack a second copy.
         router.dismissTo({ pathname: '/tutor-directory/lesson/[bookingId]', params: { bookingId: lesson } })
       : invoiceId
         ? router.replace({ pathname: '/fees/invoice/[invoiceId]', params: { invoiceId } })
         : router.replace('/fees');
-  const toReceipts = () => (lesson ? router.replace('/tutor-directory/lessons') : router.replace('/fees/receipts'));
+  const toReceipts = () => (group ? router.replace('/tutor-directory/group-enrolments') : lesson ? router.replace('/tutor-directory/lessons') : router.replace('/fees/receipts'));
 
-  if (gone) return <Unknown lesson={lesson !== null} />;
+  if (gone) return <Unknown lesson={lesson !== null} group={group !== null} />;
   if (!view || !outcome) {
     if (asked.isPending && !offline) {
       return (
@@ -142,7 +155,7 @@ export function PaymentStatus({ paymentId, invoiceId, lessonId }: { paymentId: s
           />
         )}
         <Button label={t(`${prefix}.checkAgain`)} loading={asked.isFetching} onPress={askAgain} />
-        <Links prefix={prefix} onInvoice={toInvoice} onReceipts={toReceipts} />
+        <Links prefix={prefix} onInvoice={otherPayable ? undefined : toInvoice} onReceipts={toReceipts} />
       </View>
     );
   }
@@ -155,7 +168,7 @@ export function PaymentStatus({ paymentId, invoiceId, lessonId }: { paymentId: s
       error={asked.isError ? asked.error : null}
       checking={asked.isFetching}
       onCheck={askAgain}
-      onInvoice={toInvoice}
+      onInvoice={otherPayable ? undefined : toInvoice}
       onReceipts={toReceipts}
     />
   );
@@ -177,7 +190,7 @@ function OutcomeCard({
   error: unknown;
   checking: boolean;
   onCheck: () => void;
-  onInvoice: () => void;
+  onInvoice: (() => void) | undefined;
   onReceipts: () => void;
 }) {
   const t = useTranslations();
@@ -220,20 +233,20 @@ function OutcomeCard({
   );
 }
 
-function Links({ prefix, onInvoice, onReceipts }: { prefix: ReturnWords; onInvoice: () => void; onReceipts: () => void }) {
+function Links({ prefix, onInvoice, onReceipts }: { prefix: ReturnWords; onInvoice: (() => void) | undefined; onReceipts: () => void }) {
   const t = useTranslations();
   return (
     <View style={{ gap: 12 }}>
-      <Button label={t(`${prefix}.toInvoice`)} onPress={onInvoice} />
-      <Button variant="ghost" label={t(`${prefix}.toReceipts`)} onPress={onReceipts} />
+      {onInvoice ? <Button label={t(`${prefix}.toInvoice`)} onPress={onInvoice} /> : null}
+      <Button variant={onInvoice ? 'ghost' : 'primary'} label={t(`${prefix}.toReceipts`)} onPress={onReceipts} />
     </View>
   );
 }
 
 /** Another phone, a cleared session or another account: the screen does not guess. The invoices show what the server recorded. */
-export function Unknown({ lesson = false }: { lesson?: boolean }) {
+export function Unknown({ lesson = false, group = false }: { lesson?: boolean; group?: boolean }) {
   const t = useTranslations();
-  const prefix: ReturnWords = lesson ? 'mobile.lessons.return' : 'family.fees.paymentReturn';
+  const prefix: ReturnWords = group ? 'mobile.groups.return' : lesson ? 'mobile.lessons.return' : 'family.fees.paymentReturn';
   const { colors, radii, spacing } = useAppTheme();
   return (
     <View style={{ gap: spacing[4] }}>
@@ -253,8 +266,8 @@ export function Unknown({ lesson = false }: { lesson?: boolean }) {
           </Text>
         </View>
       </Card>
-      <Button label={t(`${prefix}.toFees`)} onPress={() => router.replace(lesson ? '/tutor-directory/lessons' : '/fees')} />
-      {lesson ? null : <Button variant="ghost" label={t(`${prefix}.toReceipts`)} onPress={() => router.replace('/fees/receipts')} />}
+      <Button label={t(`${prefix}.toFees`)} onPress={() => router.replace(group ? '/tutor-directory/group-enrolments' : lesson ? '/tutor-directory/lessons' : '/fees')} />
+      {lesson || group ? null : <Button variant="ghost" label={t(`${prefix}.toReceipts`)} onPress={() => router.replace('/fees/receipts')} />}
     </View>
   );
 }

@@ -5,6 +5,8 @@ import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useAnnounce } from '@/lib/a11y/use-announce';
+import { joinGroupSession } from '@/lib/groups/requests';
+import { isHostOnlySeat } from '@/lib/groups/room';
 import { classroomReducer, knownSeatRole, roomControls, seatMediaFormat, type SeatRole } from '@/lib/lessons/classroom';
 import { useBooking, useLesson } from '@/lib/lessons/queries';
 import { joinBooking } from '@/lib/lessons/requests';
@@ -28,6 +30,8 @@ interface Held {
   role: SeatRole;
   /** The room's kind as the join answer states it (M46b): an audio lesson draws no camera and no video. */
   mediaFormat: 'VIDEO' | 'AUDIO' | undefined;
+  /** The host's opaque seat reference (a group room only): the one participant a learner's or observer's seat keeps. */
+  hostRef: string | undefined;
 }
 
 /**
@@ -36,8 +40,12 @@ interface Held {
  * token is a credential: it is copied out of the mutation (`gcTime: 0`, reset at once) into this component's state, handed once to
  * the provider's kit and dropped by the first way out. The kit (`room/realtime-room.tsx`) is loaded lazily and only here: a phone whose
  * installed app has no kit shows "update the app". A SIMULATED provider shows a placeholder room. Leaving always ends the seat.
+ *
+ * `group` makes it a **group class's room** (M47): `bookingId` is then the session's id, the seat is asked from `POST
+ * /tutoring/group-sessions/{id}/join`, the room is host-centred (D64: a learner's or an observer's seat, by the role the API gave it,
+ * draws only the host) and the way out leads to the group classes.
  */
-export function ClassroomView({ bookingId, seat }: { bookingId: string; seat: Seat }) {
+export function ClassroomView({ bookingId, seat, group = false }: { bookingId: string; seat: Seat; group?: boolean }) {
   const t = useTranslations();
   const { colors, spacing } = useAppTheme();
   const [phase, dispatch] = useReducer(classroomReducer, 'intro');
@@ -46,19 +54,22 @@ export function ClassroomView({ bookingId, seat }: { bookingId: string; seat: Se
   const [token, setToken] = useState<string | null>(null);
   const [Room, setRoom] = useState<ComponentType<RealtimeRoomProps> | null>(null);
   const host = seat === 'tutor';
-  const family = useBooking(bookingId, !host);
-  const lesson = useLesson(bookingId, host);
+  // A group room has no booking to read: the join answer states the room's kind.
+  const family = useBooking(bookingId, !host && !group);
+  const lesson = useLesson(bookingId, host && !group);
   const mediaFormat = host ? lesson.data?.mediaFormat : family.data?.mediaFormat;
 
   const join = useMutation({
     gcTime: 0,
-    mutationFn: () => joinBooking(bookingId, seat === 'watch'),
+    // A join answer is a credential: offline it fails at once, and a seat is never asked for later on its own.
+    networkMode: 'always',
+    mutationFn: () => (group ? joinGroupSession(bookingId, seat === 'watch') : joinBooking(bookingId, seat === 'watch')),
     onSuccess: (ticket: JoinTicket) => {
       // The token leaves the mutation's own copy at once; this state is its only home.
       const kit = isRealtimeKitProvider(ticket.provider) ? loadRealtimeRoom() : null;
       setRoom(() => kit);
       setToken(kit ? (ticket.token ?? null) : null);
-      setHeld({ provider: ticket.provider, role: knownSeatRole(ticket.role), mediaFormat: seatMediaFormat(ticket.mediaFormat, undefined) });
+      setHeld({ provider: ticket.provider, role: knownSeatRole(ticket.role), mediaFormat: seatMediaFormat(ticket.mediaFormat, undefined), hostRef: ticket.hostRef });
       dispatch({ type: 'ticket', ticket: { provider: ticket.provider }, kitAvailable: kit !== null });
       join.reset();
     },
@@ -75,9 +86,13 @@ export function ClassroomView({ bookingId, seat }: { bookingId: string; seat: Se
   const dropToken = useCallback(() => setToken(null), []);
 
   const back = () => {
-    if (host) router.replace('/tutor-services/lessons');
+    if (group) router.replace(host ? '/tutor-services/group-classes' : '/tutor-directory/group-enrolments');
+    else if (host) router.replace('/tutor-services/lessons');
     else router.replace('/tutor-directory/lessons');
   };
+  // A group room's learner or observer sees only the host: decided by the role the API gave the seat, never by the address.
+  const hostOnly = group && isHostOnlySeat(held?.role ?? (host ? 'HOST' : seat === 'watch' ? 'OBSERVER' : 'LEARNER'));
+  const backLabel = group ? (host ? 'mobile.groups.room.backTutor' : 'mobile.groups.room.backFamily') : host ? 'mobile.lessons.classroom.backTutor' : 'mobile.lessons.classroom.backFamily';
   const goJoin = () => {
     dispatch({ type: 'join' });
     join.mutate();
@@ -100,8 +115,8 @@ export function ClassroomView({ bookingId, seat }: { bookingId: string; seat: Se
           <Text variant="heading">{t('mobile.lessons.classroom.left')}</Text>
           <Text>{t('mobile.lessons.classroom.leftBody')}</Text>
         </Card>
-        <Button label={t(host ? 'mobile.lessons.classroom.backTutor' : 'mobile.lessons.classroom.backFamily')} onPress={back} />
-        {!host ? <ReportLesson bookingId={bookingId} /> : null}
+        <Button label={t(backLabel)} onPress={back} />
+        {!host && !group ? <ReportLesson bookingId={bookingId} /> : null}
       </>,
     );
   }
@@ -113,7 +128,7 @@ export function ClassroomView({ bookingId, seat }: { bookingId: string; seat: Se
           <Text variant="heading">{t('mobile.lessons.classroom.updateTitle')}</Text>
           <Text>{t('mobile.lessons.classroom.updateBody')}</Text>
         </Card>
-        <Button variant="ghost" label={t(host ? 'mobile.lessons.classroom.backTutor' : 'mobile.lessons.classroom.backFamily')} onPress={back} />
+        <Button variant="ghost" label={t(backLabel)} onPress={back} />
       </>,
     );
   }
@@ -133,6 +148,8 @@ export function ClassroomView({ bookingId, seat }: { bookingId: string; seat: Se
             token={token ?? ''}
             onTokenTaken={dropToken}
             controls={controls}
+            hostOnly={hostOnly}
+            hostRef={held.hostRef}
             onConnected={() => dispatch({ type: 'connected' })}
             onFailed={() => {
               dropTicket();
@@ -157,6 +174,7 @@ export function ClassroomView({ bookingId, seat }: { bookingId: string; seat: Se
         <Text variant="caption">{t('mobile.lessons.classroom.notRecorded')}</Text>
         <Text variant="caption">{t(seat === 'watch' ? 'mobile.lessons.classroom.watchNote' : 'mobile.lessons.classroom.permissionNote')}</Text>
         <Text variant="caption">{t('mobile.lessons.classroom.noChat')}</Text>
+        {group ? <Text variant="caption">{t(host ? 'mobile.groups.room.hostNote' : seat === 'watch' ? 'mobile.groups.room.watchOnlyHost' : 'mobile.groups.room.onlyHost')}</Text> : null}
       </Card>
       {phase === 'failed' ? (
         <View style={{ gap: spacing[2] }}>
@@ -166,7 +184,7 @@ export function ClassroomView({ bookingId, seat }: { bookingId: string; seat: Se
       ) : null}
       <Button label={t(seat === 'watch' ? 'mobile.lessons.join.watch' : host ? 'mobile.lessons.tutor.start' : 'mobile.lessons.join.join')} loading={busy} disabled={busy} onPress={goJoin} />
       <Button variant="ghost" label={t('common.back')} onPress={back} />
-      {!host ? <ReportLesson bookingId={bookingId} /> : null}
+      {!host && !group ? <ReportLesson bookingId={bookingId} /> : null}
     </>,
   );
 }
