@@ -274,7 +274,8 @@ class SeedDataTest {
 				"insert into policy_documents (policy_type, country_code, title) values ('TRANSCRIPTION', 'ET', 'x')"))
 			.isInstanceOf(DataIntegrityViolationException.class)
 			.hasMessageContaining("policy_documents_policy_type_check");
-		for (String type : List.of("COURSE", "TUTOR_REVIEW", "AI_OUTPUT")) {
+		// (TUTOR_REVIEW is not listed: reviews came back in M50 as a reportable target, D55/D65; their checks are in the tutoring tests)
+		for (String type : List.of("COURSE", "AI_OUTPUT")) {
 			assertThatThrownBy(() -> this.jdbc.update(
 					"insert into moderation_cases (queue, target_type, target_id) values ('PLATFORM', ?, ?)", type, UUID.randomUUID()))
 				.isInstanceOf(DataIntegrityViolationException.class)

@@ -119,15 +119,44 @@ abstract class ReviewTestSupport extends GroupTestSupport {
 
 	protected static final String SEARCH = "/api/v1/tutor-directory/search";
 
-	protected List<String> searchOrder(Persona viewer) throws Exception {
-		JsonNode result = call(HttpMethod.GET, SEARCH, viewer, null, 200);
+	/** The word each tutor of this test carries as its headline: a search for it finds the test's own tutors only (the shared database holds many). */
+	private final java.util.Map<UUID, String> marks = new java.util.HashMap<>();
+
+	@Override
+	protected Tutor tutor(String label, int bufferMinutes, boolean minors, String... ageGroups) {
+		Tutor tutor = super.tutor(label, bufferMinutes, minors, ageGroups);
+		mark(tutor.id(), "zq" + UUID.randomUUID().toString().replace("-", "").substring(0, 12));
+		return tutor;
+	}
+
+	private void mark(UUID tutorId, String word) {
+		this.jdbc.update("update tutor_profiles set headline = ? where user_id = ?", word, tutorId);
+		this.marks.put(tutorId, word);
+	}
+
+	/** Gives these tutors one and the same word, so that a search for it returns exactly them (their relative order is what is compared). */
+	protected String shareWord(Tutor... tutors) {
+		String word = "zq" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+		for (Tutor tutor : tutors) {
+			mark(tutor.id(), word);
+		}
+		return word;
+	}
+
+	private JsonNode searchFor(Persona viewer, String word) throws Exception {
+		return call(HttpMethod.GET, SEARCH + "?q=" + word + "&limit=20", viewer, null, 200);
+	}
+
+	/** The ids of the search for one word, in the directory's order. */
+	protected List<String> searchOrder(Persona viewer, String word) throws Exception {
 		List<String> ids = new ArrayList<>();
-		result.get("items").forEach((card) -> ids.add(card.get("tutorId").asString()));
+		searchFor(viewer, word).get("items").forEach((card) -> ids.add(card.get("tutorId").asString()));
 		return ids;
 	}
 
+	/** The card of one tutor of this test, found through the tutor's own word (never by luck of the first page). */
 	protected JsonNode card(Persona viewer, UUID tutor) throws Exception {
-		JsonNode result = call(HttpMethod.GET, SEARCH, viewer, null, 200);
+		JsonNode result = searchFor(viewer, this.marks.get(tutor));
 		for (JsonNode card : result.get("items")) {
 			if (tutor.toString().equals(card.get("tutorId").asString())) {
 				return card;
