@@ -50303,6 +50303,59 @@
         "tags" : [ "tutor-directory" ]
       }
     },
+    "/api/v1/tutor-directory/tutors/{tutorId}/reviews" : {
+      "get" : {
+        "operationId" : "listTutorDirectoryReviews",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "tutorId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageTutorDirectoryReview"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The published reviews of one listed tutor, newest first (keyset paging; same audience and 404 as the profile): the author's role label, the learner's grade or age band, the subject, the rating, the words and the tutor's one reply. An empty page while reviews are off in the caller's country or the tutor has fewer published reviews than the platform's minimum (M50)",
+        "tags" : [ "tutor-directory" ]
+      }
+    },
     "/api/v1/tutor-directory/tutors/{tutorId}/services/{serviceId}/slots" : {
       "get" : {
         "operationId" : "getTutorBookableSlots",
@@ -51126,6 +51179,54 @@
         "tags" : [ "tutoring" ]
       }
     },
+    "/api/v1/tutoring/bookings/{bookingId}/review" : {
+      "post" : {
+        "operationId" : "createTutoringBookingReview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bookingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutoringReviewCreateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringOwnReview"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Review a completed lesson the caller booked and paid (a rating from 1 to 5 and optional words). Once per lesson, within tutoring.review_window_days of its completion. 403 tutoring.review_disabled (reviews off in the country), tutoring.not_available; 404 tutoring.booking_not_found; 409 tutoring.review_not_eligible (not completed, or the caller is the tutor), tutoring.review_window_closed, tutoring.review_exists",
+        "tags" : [ "tutoring" ]
+      }
+    },
     "/api/v1/tutoring/family-notice" : {
       "get" : {
         "operationId" : "getTutoringFamilyNotice",
@@ -51592,6 +51693,54 @@
           }
         },
         "summary" : "The receipt of an enrolment the caller paid: the class, the weekly time, the amount, when it was paid and the provider's code and reference. Only the booking adult reads it; 404 tutoring.group_enrolment_not_found for anybody else's enrolment and tutoring.receipt_not_found while nothing was paid (a hold, a hold that ran out)",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/tutoring/group-enrolments/{enrolmentId}/review" : {
+      "post" : {
+        "operationId" : "createTutoringGroupEnrolmentReview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "enrolmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutoringReviewCreateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringOwnReview"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Review a completed group class the caller enrolled in and paid (the weekly time completed and at least one session they paid for was held). Same rules and errors as for a lesson; 404 tutoring.group_enrolment_not_found",
         "tags" : [ "tutoring" ]
       }
     },
@@ -52364,6 +52513,83 @@
         "tags" : [ "tutoring" ]
       }
     },
+    "/api/v1/tutoring/reviews/{reviewId}" : {
+      "delete" : {
+        "operationId" : "withdrawTutoringReview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reviewId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The author takes their review back: the words and the reply are removed and the review is no longer counted; the lesson's place stays used (no second review). 409 tutoring.review_locked while a moderation case holds it",
+        "tags" : [ "tutoring" ]
+      },
+      "patch" : {
+        "operationId" : "editTutoringReview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reviewId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutoringReviewEditRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringOwnReview"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The author's one edit of their review (rating and/or words), while the window is open and the tutor has not replied. 404 tutoring.review_not_found (also for somebody else's); 409 tutoring.review_locked (edited already, replied, hidden or withdrawn), tutoring.review_window_closed",
+        "tags" : [ "tutoring" ]
+      }
+    },
     "/api/v1/tutoring/saved-tutors" : {
       "get" : {
         "operationId" : "listSavedTutors",
@@ -52999,6 +53225,99 @@
           }
         },
         "summary" : "The least price per learner and session for a group class of the given length, media format and fewest learners (the floor a class's creation is checked against; floorMinor is null while the platform takes no commission). 400 tutoring.duration_invalid, tutoring.group_seats_invalid; 422 tutoring.fx_rate_missing; 404 tutor.profile_not_found without a tutor profile",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/tutoring/teaching/reviews" : {
+      "get" : {
+        "operationId" : "listTutorOwnReviews",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringTutorReviews"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The caller's own reviews as a tutor, newest first (keyset paging), with the summary (count, average, the minimum before families see them and whether they are shown now). Role label, grade or age band, subject, rating, words and reply only: never who wrote it. 404 tutor.profile_not_found without a tutor profile",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/tutoring/teaching/reviews/{reviewId}/reply" : {
+      "post" : {
+        "operationId" : "replyToTutorReview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reviewId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutoringReviewReplyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringTutorReview"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The tutor's one public reply to a published review of theirs (plain text, at most 1000 characters; it is shown with the review and the author is told, generically). 404 tutoring.review_not_found; 409 tutoring.review_reply_exists; 403 tutoring.review_disabled",
         "tags" : [ "tutoring" ]
       }
     },
@@ -63383,6 +63702,22 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageTutorDirectoryReview" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorDirectoryReview"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageTutorInquirySummary" : {
         "type" : "object",
         "properties" : {
@@ -72961,7 +73296,7 @@
           },
           "targetType" : {
             "type" : "string",
-            "enum" : [ "POST", "POST_COMMENT", "STORY", "MESSAGE", "USER", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "TUTOR_PROFILE", "LIBRARY_RESOURCE", "MEDIA", "TUTORING_LESSON", "TUTORING_GROUP_SESSION" ],
+            "enum" : [ "POST", "POST_COMMENT", "STORY", "MESSAGE", "USER", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "TUTOR_PROFILE", "LIBRARY_RESOURCE", "MEDIA", "TUTORING_LESSON", "TUTORING_GROUP_SESSION", "TUTOR_REVIEW" ],
             "minLength" : 1
           }
         },
@@ -84337,7 +84672,7 @@
       },
       "TutorDirectoryCard" : {
         "type" : "object",
-        "description" : "One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing change; services, startingPrice (the lowest price of an active service, with its length) and mediaFormats come from the active services. subjectLevels are the subjects with the curriculum subject and the level range the tutor linked (as on the profile); availableDays are the ISO days (1 = Monday) that have an active weekly window; saved says whether the caller saved the tutor; groupClassCount is the number of the tutor's group classes that take enrolments now (M47)",
+        "description" : "One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing change; services, startingPrice (the lowest price of an active service, with its length) and mediaFormats come from the active services. subjectLevels are the subjects with the curriculum subject and the level range the tutor linked (as on the profile); availableDays are the ISO days (1 = Monday) that have an active weekly window; saved says whether the caller saved the tutor; groupClassCount is the number of the tutor's group classes that take enrolments now (M47). rating (average and count of published reviews) and recentlyBooked (completed lessons and classes of the last 90 days) are present only while reviews are on in the country and at or above the platform's minimums (M50): a tutor without them has no rating, not a zero. The order of the results never depends on either",
         "properties" : {
           "acceptingLearners" : {
             "type" : "boolean"
@@ -84389,6 +84724,13 @@
           },
           "rate" : {
             "$ref" : "#/components/schemas/TutorRateView"
+          },
+          "rating" : {
+            "$ref" : "#/components/schemas/TutorDirectoryRating"
+          },
+          "recentlyBooked" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "relevance" : {
             "type" : "integer",
@@ -84512,7 +84854,7 @@
       },
       "TutorDirectoryProfile" : {
         "type" : "object",
-        "description" : "saved says whether the caller saved the tutor; timeZone is the tutor's own zone (the zone of the availability windows, else the country's), the one the slots endpoint answers in. The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate, the weekly pattern, the active services with their prices and the verified qualifications (type, title, institution, year). There is no rating. Never a phone number, e-mail address, address, document or note",
+        "description" : "saved says whether the caller saved the tutor; timeZone is the tutor's own zone (the zone of the availability windows, else the country's), the one the slots endpoint answers in. The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate, the weekly pattern, the active services with their prices and the verified qualifications (type, title, institution, year). rating and recentlyBooked are present only while reviews are on in the country and the tutor has enough published reviews or completed bookings (M50; list the reviews with GET /tutor-directory/tutors/{tutorId}/reviews). Never a phone number, e-mail address, address, document or note",
         "properties" : {
           "availability" : {
             "type" : "array",
@@ -84556,6 +84898,13 @@
             "items" : {
               "$ref" : "#/components/schemas/TutorDirectoryQualification"
             }
+          },
+          "rating" : {
+            "$ref" : "#/components/schemas/TutorDirectoryRating"
+          },
+          "recentlyBooked" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "saved" : {
             "type" : "boolean"
@@ -84608,6 +84957,78 @@
           "yearAwarded" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "TutorDirectoryRating" : {
+        "type" : "object",
+        "description" : "The average (one decimal, 1 to 5) and the number of the published reviews of a tutor. Present only at or above the platform's minimum number of reviews and while reviews are on in the country (M50)",
+        "properties" : {
+          "average" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "TutorDirectoryReview" : {
+        "type" : "object",
+        "description" : "A published review of a tutor from the adult who paid for a completed lesson or class (M50): authorRole is PARENT or LEARNER (a label, never a name), the learner's grade (gradeLabel, or the level's names by language code in grade) or, without one, ageBand, and the subject of the lesson; rating 1 to 5; body is plain text (never links or markup); edited says the author changed it once. No name, no id of the author, the booking or the child",
+        "properties" : {
+          "ageBand" : {
+            "type" : "string"
+          },
+          "authorRole" : {
+            "type" : "string"
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "edited" : {
+            "type" : "boolean"
+          },
+          "grade" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "gradeLabel" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rating" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reply" : {
+            "$ref" : "#/components/schemas/TutorDirectoryReviewReply"
+          },
+          "subject" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TutorDirectoryReviewReply" : {
+        "type" : "object",
+        "description" : "The tutor's one public reply to a review",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "body" : {
+            "type" : "string"
           }
         }
       },
@@ -87158,7 +87579,7 @@
       },
       "TutoringBooking" : {
         "type" : "object",
-        "description" : "A lesson as the booking adult sees it. Times are instants; timeZone is the tutor's. payableType/payableId are what POST /payments \\\ntakes while the booking is HELD. reference is the short readable code of the lesson (LSN-XXXX-XXXX) to quote to support",
+        "description" : "A lesson as the booking adult sees it. Times are instants; timeZone is the tutor's. payableType/payableId are what POST /payments \\\ntakes while the booking is HELD. reference is the short readable code of the lesson (LSN-XXXX-XXXX) to quote to support. \\\nreview (M50) is absent while reviews are off in the country; otherwise it says whether the caller may review this lesson now and holds \\\ntheir review",
         "properties" : {
           "cancellation" : {
             "$ref" : "#/components/schemas/TutoringCancellationView"
@@ -87217,6 +87638,9 @@
           },
           "refund" : {
             "$ref" : "#/components/schemas/TutoringRefundView"
+          },
+          "review" : {
+            "$ref" : "#/components/schemas/TutoringReviewState"
           },
           "serviceId" : {
             "type" : "string",
@@ -87901,7 +88325,7 @@
       },
       "TutoringGroupEnrolment" : {
         "type" : "object",
-        "description" : "An enrolment as the booking adult sees it: the learner (first name), the tutor, the class's title, the weekly time and its sessions, the money paid (amountMinor for sessionsPaid sessions), the refunds and what may be done now. payableType/payableId are what POST /payments takes while it is HELD. reference is the short readable code of the enrolment (GRP-XXXX-XXXX) to quote to support; ageGroups are the groups the weekly time admits",
+        "description" : "An enrolment as the booking adult sees it: the learner (first name), the tutor, the class's title, the weekly time and its sessions, the money paid (amountMinor for sessionsPaid sessions), the refunds and what may be done now. payableType/payableId are what POST /payments takes while it is HELD. reference is the short readable code of the enrolment (GRP-XXXX-XXXX) to quote to support; ageGroups are the groups the weekly time admits; review (M50) is absent while reviews are off in the country, otherwise whether the caller may review the completed class now and their review",
         "properties" : {
           "ageGroups" : {
             "type" : "array",
@@ -87972,6 +88396,9 @@
             "items" : {
               "$ref" : "#/components/schemas/TutoringRefundView"
             }
+          },
+          "review" : {
+            "$ref" : "#/components/schemas/TutoringReviewState"
           },
           "sectionId" : {
             "type" : "string",
@@ -89477,6 +89904,49 @@
           }
         }
       },
+      "TutoringOwnReview" : {
+        "type" : "object",
+        "description" : "The caller's own review of a lesson or class: rating, words (null once withdrawn), status, when it was written and edited, whether it may \\\nstill be edited (once, until editableUntil, and not after the tutor replied) and the tutor's reply",
+        "properties" : {
+          "canEdit" : {
+            "type" : "boolean"
+          },
+          "canWithdraw" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "editableUntil" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "editedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rating" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reply" : {
+            "$ref" : "#/components/schemas/TutoringReviewReply"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "PUBLISHED, HIDDEN_BY_MODERATION (a moderation case hid it; only its author still reads it) or WITHDRAWN (its author took it back)",
+            "enum" : [ "PUBLISHED", "HIDDEN_BY_MODERATION", "WITHDRAWN" ]
+          },
+          "text" : {
+            "type" : "string"
+          }
+        }
+      },
       "TutoringPlatformBooking" : {
         "type" : "object",
         "description" : "A booking for platform operations and finance: ids, times, money and states only (no names). tutorCancellations counts the lessons \\\nthe tutor cancelled; dispute carries the note only in the single read; reference is the short readable code of the lesson (LSN-XXXX-XXXX)",
@@ -90370,6 +90840,109 @@
           }
         }
       },
+      "TutoringReviewCreateRequest" : {
+        "type" : "object",
+        "description" : "A rating from 1 to 5 and, optionally, words (plain text, at most 1000 characters)",
+        "properties" : {
+          "rating" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "rating" ]
+      },
+      "TutoringReviewEditRequest" : {
+        "type" : "object",
+        "description" : "The one edit of a review (while its window is open and the tutor has not replied): a new rating and/or new words; clearText removes the \\\nwords. At least one field",
+        "properties" : {
+          "clearText" : {
+            "type" : "boolean"
+          },
+          "rating" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        }
+      },
+      "TutoringReviewReply" : {
+        "type" : "object",
+        "description" : "The tutor's one reply",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "body" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TutoringReviewReplyRequest" : {
+        "type" : "object",
+        "description" : "The tutor's one public reply (plain text, 1 to 1000 characters)",
+        "properties" : {
+          "text" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 1
+          }
+        },
+        "required" : [ "text" ]
+      },
+      "TutoringReviewState" : {
+        "type" : "object",
+        "description" : "On a lesson or a class enrolment of the caller, while reviews are on in the country (absent otherwise): canReview says the caller may \\\nwrite one now (the lesson or class is completed, the window is open and there is none yet), reviewUntil is where that window ends and \\\nreview is what the caller wrote",
+        "properties" : {
+          "canReview" : {
+            "type" : "boolean"
+          },
+          "review" : {
+            "$ref" : "#/components/schemas/TutoringOwnReview"
+          },
+          "reviewUntil" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "TutoringReviewSummary" : {
+        "type" : "object",
+        "description" : "The tutor's published reviews: count and average (null without reviews), the platform's minimum before a rating and the reviews are \\\nshown to families and whether they are shown now (reviews on in the country and count at the minimum)",
+        "properties" : {
+          "average" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "publicMinimum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reviewsEnabled" : {
+            "type" : "boolean"
+          },
+          "shownPublicly" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "TutoringTutorCancelRequest" : {
         "type" : "object",
         "description" : "A tutor's reason code; no text",
@@ -90392,6 +90965,74 @@
           "id" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "TutoringTutorReview" : {
+        "type" : "object",
+        "description" : "A review as the tutor reads it: the author's role label, the learner's grade or age band, the subject, the rating, the words and the \\\ntutor's reply. Never a name, an id of the author or of the lesson. canReply says no reply was given yet",
+        "properties" : {
+          "ageBand" : {
+            "type" : "string"
+          },
+          "authorRole" : {
+            "type" : "string",
+            "description" : "The only label of the author: PARENT (the adult booked for a child) or LEARNER (the adult learned themself)",
+            "enum" : [ "PARENT", "LEARNER" ]
+          },
+          "canReply" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "edited" : {
+            "type" : "boolean"
+          },
+          "grade" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "gradeLabel" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rating" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reply" : {
+            "$ref" : "#/components/schemas/TutoringReviewReply"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TutoringTutorReviews" : {
+        "type" : "object",
+        "description" : "One page of the tutor's own reviews, newest first, with the summary",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutoringTutorReview"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          },
+          "summary" : {
+            "$ref" : "#/components/schemas/TutoringReviewSummary"
           }
         }
       },

@@ -13559,6 +13559,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tutor-directory/tutors/{tutorId}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The published reviews of one listed tutor, newest first (keyset paging; same audience and 404 as the profile): the author's role label, the learner's grade or age band, the subject, the rating, the words and the tutor's one reply. An empty page while reviews are off in the caller's country or the tutor has fewer published reviews than the platform's minimum (M50) */
+        get: operations["listTutorDirectoryReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tutor-directory/tutors/{tutorId}/services/{serviceId}/slots": {
         parameters: {
             query?: never;
@@ -13858,6 +13875,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tutoring/bookings/{bookingId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review a completed lesson the caller booked and paid (a rating from 1 to 5 and optional words). Once per lesson, within tutoring.review_window_days of its completion. 403 tutoring.review_disabled (reviews off in the country), tutoring.not_available; 404 tutoring.booking_not_found; 409 tutoring.review_not_eligible (not completed, or the caller is the tutor), tutoring.review_window_closed, tutoring.review_exists */
+        post: operations["createTutoringBookingReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tutoring/family-notice": {
         parameters: {
             query?: never;
@@ -13989,6 +14023,23 @@ export interface paths {
         get: operations["getTutoringGroupEnrolmentReceipt"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/group-enrolments/{enrolmentId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review a completed group class the caller enrolled in and paid (the weekly time completed and at least one session they paid for was held). Same rules and errors as for a lesson; 404 tutoring.group_enrolment_not_found */
+        post: operations["createTutoringGroupEnrolmentReview"];
         delete?: never;
         options?: never;
         head?: never;
@@ -14252,6 +14303,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tutoring/reviews/{reviewId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** The author takes their review back: the words and the reply are removed and the review is no longer counted; the lesson's place stays used (no second review). 409 tutoring.review_locked while a moderation case holds it */
+        delete: operations["withdrawTutoringReview"];
+        options?: never;
+        head?: never;
+        /** The author's one edit of their review (rating and/or words), while the window is open and the tutor has not replied. 404 tutoring.review_not_found (also for somebody else's); 409 tutoring.review_locked (edited already, replied, hidden or withdrawn), tutoring.review_window_closed */
+        patch: operations["editTutoringReview"];
+        trace?: never;
+    };
     "/api/v1/tutoring/saved-tutors": {
         parameters: {
             query?: never;
@@ -14454,6 +14523,40 @@ export interface paths {
         get: operations["getMyTutoringGroupPriceFloor"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/teaching/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own reviews as a tutor, newest first (keyset paging), with the summary (count, average, the minimum before families see them and whether they are shown now). Role label, grade or age band, subject, rating, words and reply only: never who wrote it. 404 tutor.profile_not_found without a tutor profile */
+        get: operations["listTutorOwnReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/teaching/reviews/{reviewId}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The tutor's one public reply to a published review of theirs (plain text, at most 1000 characters; it is shown with the review and the author is told, generically). 404 tutoring.review_not_found; 409 tutoring.review_reply_exists; 403 tutoring.review_disabled */
+        post: operations["replyToTutorReview"];
         delete?: never;
         options?: never;
         head?: never;
@@ -18550,6 +18653,11 @@ export interface components {
         };
         CursorPageTutorDirectoryCard: {
             items: components["schemas"]["TutorDirectoryCard"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageTutorDirectoryReview: {
+            items: components["schemas"]["TutorDirectoryReview"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -22660,7 +22768,7 @@ export interface components {
             /** Format: uuid */
             targetId: string;
             /** @enum {string} */
-            targetType: "POST" | "POST_COMMENT" | "STORY" | "MESSAGE" | "USER" | "PORTFOLIO_ITEM" | "ANNOUNCEMENT" | "TUTOR_PROFILE" | "LIBRARY_RESOURCE" | "MEDIA" | "TUTORING_LESSON" | "TUTORING_GROUP_SESSION";
+            targetType: "POST" | "POST_COMMENT" | "STORY" | "MESSAGE" | "USER" | "PORTFOLIO_ITEM" | "ANNOUNCEMENT" | "TUTOR_PROFILE" | "LIBRARY_RESOURCE" | "MEDIA" | "TUTORING_LESSON" | "TUTORING_GROUP_SESSION" | "TUTOR_REVIEW";
         };
         ModerationReviewContent: {
             items?: components["schemas"]["ModerationReviewItem"][];
@@ -27409,7 +27517,7 @@ export interface components {
             ordering?: components["schemas"]["TutorSearchOrdering"];
             reason?: string;
         };
-        /** @description One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing change; services, startingPrice (the lowest price of an active service, with its length) and mediaFormats come from the active services. subjectLevels are the subjects with the curriculum subject and the level range the tutor linked (as on the profile); availableDays are the ISO days (1 = Monday) that have an active weekly window; saved says whether the caller saved the tutor; groupClassCount is the number of the tutor's group classes that take enrolments now (M47) */
+        /** @description One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing change; services, startingPrice (the lowest price of an active service, with its length) and mediaFormats come from the active services. subjectLevels are the subjects with the curriculum subject and the level range the tutor linked (as on the profile); availableDays are the ISO days (1 = Monday) that have an active weekly window; saved says whether the caller saved the tutor; groupClassCount is the number of the tutor's group classes that take enrolments now (M47). rating (average and count of published reviews) and recentlyBooked (completed lessons and classes of the last 90 days) are present only while reviews are on in the country and at or above the platform's minimums (M50): a tutor without them has no rating, not a zero. The order of the results never depends on either */
         TutorDirectoryCard: {
             acceptingLearners?: boolean;
             /** Format: date */
@@ -27425,6 +27533,9 @@ export interface components {
             /** Format: uuid */
             photoMediaId?: string;
             rate?: components["schemas"]["TutorRateView"];
+            rating?: components["schemas"]["TutorDirectoryRating"];
+            /** Format: int32 */
+            recentlyBooked?: number;
             /** Format: int32 */
             relevance?: number;
             saved?: boolean;
@@ -27482,7 +27593,7 @@ export interface components {
             profile?: components["schemas"]["TutorDirectoryProfile"];
             visible?: boolean;
         };
-        /** @description saved says whether the caller saved the tutor; timeZone is the tutor's own zone (the zone of the availability windows, else the country's), the one the slots endpoint answers in. The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate, the weekly pattern, the active services with their prices and the verified qualifications (type, title, institution, year). There is no rating. Never a phone number, e-mail address, address, document or note */
+        /** @description saved says whether the caller saved the tutor; timeZone is the tutor's own zone (the zone of the availability windows, else the country's), the one the slots endpoint answers in. The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate, the weekly pattern, the active services with their prices and the verified qualifications (type, title, institution, year). rating and recentlyBooked are present only while reviews are on in the country and the tutor has enough published reviews or completed bookings (M50; list the reviews with GET /tutor-directory/tutors/{tutorId}/reviews). Never a phone number, e-mail address, address, document or note */
         TutorDirectoryProfile: {
             availability?: components["schemas"]["TutorAvailabilityView"][];
             bio?: string;
@@ -27494,6 +27605,9 @@ export interface components {
             /** Format: uuid */
             photoMediaId?: string;
             qualifications?: components["schemas"]["TutorDirectoryQualification"][];
+            rating?: components["schemas"]["TutorDirectoryRating"];
+            /** Format: int32 */
+            recentlyBooked?: number;
             saved?: boolean;
             services?: components["schemas"]["TutorDirectoryService"][];
             settings?: components["schemas"]["TutorDirectorySettingsView"];
@@ -27513,6 +27627,38 @@ export interface components {
             type?: "DEGREE" | "DIPLOMA" | "CERTIFICATE" | "TEACHING_LICENSE" | "EXPERIENCE";
             /** Format: int32 */
             yearAwarded?: number;
+        };
+        /** @description The average (one decimal, 1 to 5) and the number of the published reviews of a tutor. Present only at or above the platform's minimum number of reviews and while reviews are on in the country (M50) */
+        TutorDirectoryRating: {
+            /** Format: double */
+            average?: number;
+            /** Format: int32 */
+            count?: number;
+        };
+        /** @description A published review of a tutor from the adult who paid for a completed lesson or class (M50): authorRole is PARENT or LEARNER (a label, never a name), the learner's grade (gradeLabel, or the level's names by language code in grade) or, without one, ageBand, and the subject of the lesson; rating 1 to 5; body is plain text (never links or markup); edited says the author changed it once. No name, no id of the author, the booking or the child */
+        TutorDirectoryReview: {
+            ageBand?: string;
+            authorRole?: string;
+            body?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            edited?: boolean;
+            grade?: {
+                [key: string]: string;
+            };
+            gradeLabel?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            rating?: number;
+            reply?: components["schemas"]["TutorDirectoryReviewReply"];
+            subject?: string;
+        };
+        /** @description The tutor's one public reply to a review */
+        TutorDirectoryReviewReply: {
+            /** Format: date-time */
+            at?: string;
+            body?: string;
         };
         /** @description An individual service of the tutor as families read it: delivery mode, media format (online), the reviewed description, the subjects and age groups it covers, the notice and the booking horizon, the areas and travel description (home), and a price per lesson length. canBook is false while the marketplace is off or when the tutor has not met the requirements to teach children; it says nothing about free times (see the slots endpoint) */
         TutorDirectoryService: {
@@ -28595,7 +28741,9 @@ export interface components {
         };
         /**
          * @description A lesson as the booking adult sees it. Times are instants; timeZone is the tutor's. payableType/payableId are what POST /payments \
-         *     takes while the booking is HELD. reference is the short readable code of the lesson (LSN-XXXX-XXXX) to quote to support
+         *     takes while the booking is HELD. reference is the short readable code of the lesson (LSN-XXXX-XXXX) to quote to support. \
+         *     review (M50) is absent while reviews are off in the country; otherwise it says whether the caller may review this lesson now and holds \
+         *     their review
          */
         TutoringBooking: {
             cancellation?: components["schemas"]["TutoringCancellationView"];
@@ -28622,6 +28770,7 @@ export interface components {
             priceMinor?: number;
             reference?: string;
             refund?: components["schemas"]["TutoringRefundView"];
+            review?: components["schemas"]["TutoringReviewState"];
             /** Format: uuid */
             serviceId?: string;
             /** Format: date-time */
@@ -28962,7 +29111,7 @@ export interface components {
              */
             reasonCode: "TUTOR_ABSENT" | "LESSON_CUT_SHORT" | "TECHNICAL_PROBLEM" | "NOT_AS_DESCRIBED" | "CONDUCT" | "NO_FAULT_FOUND" | "OTHER";
         };
-        /** @description An enrolment as the booking adult sees it: the learner (first name), the tutor, the class's title, the weekly time and its sessions, the money paid (amountMinor for sessionsPaid sessions), the refunds and what may be done now. payableType/payableId are what POST /payments takes while it is HELD. reference is the short readable code of the enrolment (GRP-XXXX-XXXX) to quote to support; ageGroups are the groups the weekly time admits */
+        /** @description An enrolment as the booking adult sees it: the learner (first name), the tutor, the class's title, the weekly time and its sessions, the money paid (amountMinor for sessionsPaid sessions), the refunds and what may be done now. payableType/payableId are what POST /payments takes while it is HELD. reference is the short readable code of the enrolment (GRP-XXXX-XXXX) to quote to support; ageGroups are the groups the weekly time admits; review (M50) is absent while reviews are off in the country, otherwise whether the caller may review the completed class now and their review */
         TutoringGroupEnrolment: {
             ageGroups?: ("PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT")[];
             /** Format: int64 */
@@ -28990,6 +29139,7 @@ export interface components {
             paymentId?: string;
             reference?: string;
             refunds?: components["schemas"]["TutoringRefundView"][];
+            review?: components["schemas"]["TutoringReviewState"];
             /** Format: uuid */
             sectionId?: string;
             /**
@@ -29720,6 +29870,31 @@ export interface components {
             tutor?: components["schemas"]["TutoringTutorRef"];
         };
         /**
+         * @description The caller's own review of a lesson or class: rating, words (null once withdrawn), status, when it was written and edited, whether it may \
+         *     still be edited (once, until editableUntil, and not after the tutor replied) and the tutor's reply
+         */
+        TutoringOwnReview: {
+            canEdit?: boolean;
+            canWithdraw?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            editableUntil?: string;
+            /** Format: date-time */
+            editedAt?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            rating?: number;
+            reply?: components["schemas"]["TutoringReviewReply"];
+            /**
+             * @description PUBLISHED, HIDDEN_BY_MODERATION (a moderation case hid it; only its author still reads it) or WITHDRAWN (its author took it back)
+             * @enum {string}
+             */
+            status?: "PUBLISHED" | "HIDDEN_BY_MODERATION" | "WITHDRAWN";
+            text?: string;
+        };
+        /**
          * @description A booking for platform operations and finance: ids, times, money and states only (no names). tutorCancellations counts the lessons \
          *     the tutor cancelled; dispute carries the note only in the single read; reference is the short readable code of the lesson (LSN-XXXX-XXXX)
          */
@@ -30182,6 +30357,57 @@ export interface components {
             /** Format: int64 */
             tutorPendingMinor?: number;
         };
+        /** @description A rating from 1 to 5 and, optionally, words (plain text, at most 1000 characters) */
+        TutoringReviewCreateRequest: {
+            /** Format: int32 */
+            rating: number;
+            text?: string;
+        };
+        /**
+         * @description The one edit of a review (while its window is open and the tutor has not replied): a new rating and/or new words; clearText removes the \
+         *     words. At least one field
+         */
+        TutoringReviewEditRequest: {
+            clearText?: boolean;
+            /** Format: int32 */
+            rating?: number;
+            text?: string;
+        };
+        /** @description The tutor's one reply */
+        TutoringReviewReply: {
+            /** Format: date-time */
+            at?: string;
+            body?: string;
+        };
+        /** @description The tutor's one public reply (plain text, 1 to 1000 characters) */
+        TutoringReviewReplyRequest: {
+            text: string;
+        };
+        /**
+         * @description On a lesson or a class enrolment of the caller, while reviews are on in the country (absent otherwise): canReview says the caller may \
+         *     write one now (the lesson or class is completed, the window is open and there is none yet), reviewUntil is where that window ends and \
+         *     review is what the caller wrote
+         */
+        TutoringReviewState: {
+            canReview?: boolean;
+            review?: components["schemas"]["TutoringOwnReview"];
+            /** Format: date-time */
+            reviewUntil?: string;
+        };
+        /**
+         * @description The tutor's published reviews: count and average (null without reviews), the platform's minimum before a rating and the reviews are \
+         *     shown to families and whether they are shown now (reviews on in the country and count at the minimum)
+         */
+        TutoringReviewSummary: {
+            /** Format: double */
+            average?: number;
+            /** Format: int32 */
+            count?: number;
+            /** Format: int32 */
+            publicMinimum?: number;
+            reviewsEnabled?: boolean;
+            shownPublicly?: boolean;
+        };
         /** @description A tutor's reason code; no text */
         TutoringTutorCancelRequest: {
             /**
@@ -30195,6 +30421,39 @@ export interface components {
             displayName?: string;
             /** Format: uuid */
             id?: string;
+        };
+        /**
+         * @description A review as the tutor reads it: the author's role label, the learner's grade or age band, the subject, the rating, the words and the \
+         *     tutor's reply. Never a name, an id of the author or of the lesson. canReply says no reply was given yet
+         */
+        TutoringTutorReview: {
+            ageBand?: string;
+            /**
+             * @description The only label of the author: PARENT (the adult booked for a child) or LEARNER (the adult learned themself)
+             * @enum {string}
+             */
+            authorRole?: "PARENT" | "LEARNER";
+            canReply?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+            edited?: boolean;
+            grade?: {
+                [key: string]: string;
+            };
+            gradeLabel?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            rating?: number;
+            reply?: components["schemas"]["TutoringReviewReply"];
+            subject?: string;
+            text?: string;
+        };
+        /** @description One page of the tutor's own reviews, newest first, with the summary */
+        TutoringTutorReviews: {
+            items?: components["schemas"]["TutoringTutorReview"][];
+            nextCursor?: string;
+            summary?: components["schemas"]["TutoringReviewSummary"];
         };
         TypeView: {
             canBeUrgent: boolean;
@@ -64009,6 +64268,40 @@ export interface operations {
             };
         };
     };
+    listTutorDirectoryReviews: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                tutorId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutorDirectoryReview"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getTutorBookableSlots: {
         parameters: {
             query: {
@@ -64632,6 +64925,41 @@ export interface operations {
             };
         };
     };
+    createTutoringBookingReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringReviewCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringOwnReview"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getTutoringFamilyNotice: {
         parameters: {
             query?: never;
@@ -64920,6 +65248,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TutoringGroupReceipt"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createTutoringGroupEnrolmentReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrolmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringReviewCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringOwnReview"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -65526,6 +65889,70 @@ export interface operations {
             };
         };
     };
+    withdrawTutoringReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    editTutoringReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringReviewEditRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringOwnReview"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listSavedTutors: {
         parameters: {
             query?: {
@@ -66022,6 +66449,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TutoringGroupPriceFloor"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTutorOwnReviews: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringTutorReviews"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    replyToTutorReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringReviewReplyRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringTutorReview"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
