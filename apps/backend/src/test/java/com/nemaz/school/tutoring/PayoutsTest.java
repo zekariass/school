@@ -318,6 +318,10 @@ class PayoutsTest extends BookingTestSupport {
 			.isInstanceOf(DataAccessException.class);
 		assertThatThrownBy(() -> this.jdbc.update("update tutor_payout_requests set withdrawn_at = null where id = ?", payout))
 			.isInstanceOf(DataAccessException.class);
+		assertThatThrownBy(() -> this.jdbc.update("update tutor_payout_requests set withdrawn_at = now() + interval '1 hour' where id = ?", payout))
+			.isInstanceOf(DataAccessException.class);
+		assertThatThrownBy(() -> this.jdbc.update("update tutor_payout_requests set transfer_reference = 'X-1' where id = ?", payout))
+			.isInstanceOf(DataAccessException.class);
 	}
 
 	@Test
@@ -332,7 +336,11 @@ class PayoutsTest extends BookingTestSupport {
 		Persona second = admin("payout-second");
 		// a second approval before the first is refused; the first leaves it UNDER_REVIEW
 		assertThat(code(call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/second-approve", first, null, 409))).isEqualTo("tutoring.payout_invalid_state");
+		// the tutor learns that a second approval is wanted only after a first approval (asking and withdrawing must not reveal the threshold)
+		assertThat(call(HttpMethod.GET, TUTOR_WALLET + "/payouts/" + payout, tutor.persona(), null, 200).get("secondApprovalRequired").asBoolean()).isFalse();
+		assertThat(call(HttpMethod.GET, PLATFORM + "/payouts/" + payout, first, null, 200).get("secondApprovalRequired").asBoolean()).isTrue();
 		JsonNode once = call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/approve", first, null, 200);
+		assertThat(call(HttpMethod.GET, TUTOR_WALLET + "/payouts/" + payout, tutor.persona(), null, 200).get("secondApprovalRequired").asBoolean()).isTrue();
 		assertThat(once.get("status").asString()).isEqualTo("UNDER_REVIEW");
 		assertThat(once.get("secondApprovalRequired").asBoolean()).isTrue();
 		assertThat(code(call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/approve", second, null, 409))).isEqualTo("tutoring.payout_invalid_state");

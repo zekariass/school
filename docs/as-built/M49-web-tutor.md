@@ -61,6 +61,13 @@ password field, and the account create call is not idempotent (no `Idempotency-K
 A payout request carries an `Idempotency-Key` per body (`useTutorMutation`). Payout data lives under the `payouts` query root for `PAYOUT_GC_MS` (three minutes). Withdraw is offered
 only for REQUESTED (`canWithdraw`), through a confirm dialog.
 
+## Review fixes (Opus review of PR #261)
+
+1. The tutor's view of a payout carries `secondApprovalRequired` only once a first approval was given (otherwise false), so asking and withdrawing cannot reveal the second-approval threshold (`PayoutsTest#aLargePayoutNeedsASecondDifferentApproverAndNobodyActsOnTheirOwn`).
+2. A refused withdraw stays readable: the list is read again only when the dialog is closed (`lib/payouts/withdraw.ts`: `withdrawOptions`, `closeWithdraw`; no `onError` refresh), and focus goes to the row (`tabIndex={-1}`) once the row loses its Withdraw button (`lib/payouts/withdraw.test.ts`, real `MutationObserver`).
+3. V63 (edited in place): the "untouched" CHECK of a WITHDRAWN row covers every finance field (reviewed, approved, second approval, paid, transfer reference, rejected and its reason, failed and its reason); a trigger forbids changing `withdrawn_at` once set.
+4. The data export of a tutor includes `withdrawnAt`; `GET .../payout-terms` is rate limited (`tutoring-payout-read`, 120 per 10 minutes, fails closed, listed in `RateLimitCallersTest`).
+
 ## Not done / follow-ups
 
 - The phone screens of payouts (the API is ready).

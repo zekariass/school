@@ -131,10 +131,13 @@ public class Payouts {
 				Rows.instant(rs, "withdrawn_at"));
 	}
 
-	/** The tutor's own view: the money and the states, never who in platform finance acted (staff ids are left out). */
+	/**
+	 * The tutor's own view: the money and the states, never who in platform finance acted (staff ids are left out). The second-approval flag
+	 * is shown only once a first approval was given (before that it would tell a tutor, by asking and withdrawing, where the threshold is).
+	 */
 	private static PayoutView tutorView(Row r) {
 		return new PayoutView(r.id(), r.tutorId(), r.accountId(), PayoutAccounts.masked(r.last4()), r.methodName(), r.country(), r.amount(), r.currency(),
-				r.status(), r.secondRequired(), r.requestedAt(), null, r.reviewedAt(), null, r.approvedAt(), null, r.secondApprovedAt(), null, r.paidAt(),
+				r.status(), r.secondRequired() && r.approvedAt() != null, r.requestedAt(), null, r.reviewedAt(), null, r.approvedAt(), null, r.secondApprovedAt(), null, r.paidAt(),
 				r.reference(), null, r.rejectedAt(), r.rejectReason(), null, r.failedAt(), r.failReason(), r.withdrawnAt(), null);
 	}
 
@@ -209,6 +212,7 @@ public class Payouts {
 	@Transactional(readOnly = true)
 	public PayoutModels.PayoutTermsView terms(CurrentUser user) {
 		String country = requireTutorCountry(user);
+		this.limiter.consume("tutoring-payout-read", user.userId().toString(), 120, Duration.ofMinutes(10), RATE_CODE, RateLimiter.FailureMode.CLOSED);
 		String currency = this.offering.basics(user.userId()).map(GroupClassOffering.TutorBasics::currencyCode).orElseThrow(() -> ApiException.notFound("tutor.profile_not_found"));
 		return new PayoutModels.PayoutTermsView(country, currency, minimumMinor(country), Math.max(0, spendable(user.userId(), currency, null)));
 	}

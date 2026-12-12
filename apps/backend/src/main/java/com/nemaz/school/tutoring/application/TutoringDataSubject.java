@@ -175,7 +175,8 @@ class TutoringDataSubject implements PersonalDataHook {
 			sections.put("payoutAccounts", accounts);
 		}
 		List<Map<String, Object>> payouts = this.jdbc.sql("""
-				select id, account_id, amount_minor, currency_code, status, requested_at, paid_at, transfer_reference, reject_reason_code, fail_reason_code
+				select id, account_id, amount_minor, currency_code, status, requested_at, paid_at, transfer_reference, reject_reason_code, fail_reason_code,
+				       withdrawn_at
 				  from tutor_payout_requests where tutor_id = :id order by requested_at, id""")
 			.param("id", id)
 			.query((rs, i) -> {
@@ -190,6 +191,7 @@ class TutoringDataSubject implements PersonalDataHook {
 				put(row, "transferReference", rs.getString("transfer_reference"));
 				put(row, "rejectReasonCode", rs.getString("reject_reason_code"));
 				put(row, "failReasonCode", rs.getString("fail_reason_code"));
+				put(row, "withdrawnAt", (rs.getTimestamp("withdrawn_at") == null) ? null : rs.getTimestamp("withdrawn_at").toInstant().toString());
 				return row;
 			})
 			.list();

@@ -3,7 +3,7 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { CircleCheckIcon, CircleDashedIcon, CircleIcon, CircleXIcon, ReceiptTextIcon, Undo2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { EmptyNotice, ErrorNotice, LoadMore, LoadingRows } from "@/components/console/states";
 import { useAmount, useWhen } from "@/components/lessons/hooks";
 import { ConfirmDialog } from "@/components/school/confirm-dialog";
@@ -13,6 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { PAYOUT_GC_MS, fetchPayouts, pyk, withdrawPayout } from "@/lib/payouts/queries";
 import { canWithdraw, knownPayoutStatus, payoutFailReason, payoutRejectReason, payoutTone, summaryOf, timelineOf, type Step } from "@/lib/payouts/rules";
 import type { Payout } from "@/lib/payouts/types";
+import { closeWithdraw, withdrawOptions } from "@/lib/payouts/withdraw";
 
 /** The cursor-paged list of the tutor's payout requests, newest first (the API's own, nobody else's). */
 export function usePayoutRequests() {
@@ -66,9 +67,11 @@ function PayoutRow({ payout }: { payout: Payout }) {
   const amount = useAmount();
   const when = useWhen();
   const status = knownPayoutStatus(payout.status);
+  // After a withdrawal, or a refusal, the row loses its Withdraw button: focus goes to the row, not to the top of the page.
+  const rowRef = useRef<HTMLLIElement>(null);
   const reason = status === "REJECTED" ? reject(payoutRejectReason(payout.rejectReasonCode)) : status === "FAILED" ? fail(payoutFailReason(payout.failReasonCode)) : null;
   return (
-    <li className="flex flex-col gap-3 py-4" data-testid="payout-row" data-status={status}>
+    <li ref={rowRef} tabIndex={-1} className="flex flex-col gap-3 py-4 outline-none" data-testid="payout-row" data-status={status}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="text-lg font-bold tabular-nums" data-testid="payout-amount">
@@ -97,7 +100,7 @@ function PayoutRow({ payout }: { payout: Payout }) {
         </p>
       ) : null}
       <Timeline steps={timelineOf(payout)} />
-      {canWithdraw(payout) ? <Withdraw payout={payout} /> : null}
+      {canWithdraw(payout) ? <Withdraw payout={payout} onSettled={() => rowRef.current?.focus()} /> : null}
     </li>
   );
 }
@@ -122,23 +125,19 @@ function Timeline({ steps }: { steps: Step[] }) {
   );
 }
 
-function Withdraw({ payout }: { payout: Payout }) {
+function Withdraw({ payout, onSettled }: { payout: Payout; onSettled: () => void }) {
   const t = useTranslations("payouts.withdraw");
   const problemText = useProblemText();
   const amount = useAmount();
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
   const refresh = () => Promise.all([client.invalidateQueries({ queryKey: pyk.requests }), client.invalidateQueries({ queryKey: pyk.terms })]);
-  const withdraw = useMutation({
-    gcTime: 0,
-    mutationFn: () => withdrawPayout(payout.id ?? ""),
-    onSuccess: async () => {
-      setOpen(false);
-      await refresh();
-    },
-    // finance may have taken it in meanwhile: show its words and read the list again
-    onError: () => void refresh(),
-  });
+  // the row may lose its Withdraw button once the list is read again: let the page settle, then keep focus on the row
+  const reload = async () => {
+    await refresh();
+    window.setTimeout(onSettled, 0);
+  };
+  const withdraw = useMutation(withdrawOptions(() => withdrawPayout(payout.id ?? ""), { close: () => setOpen(false), refresh: reload }));
   return (
     <>
       <Button type="button" variant="outline" className="min-h-11 self-start" onClick={() => setOpen(true)} data-testid="withdraw-payout">
@@ -154,10 +153,7 @@ function Withdraw({ payout }: { payout: Payout }) {
           pending={withdraw.isPending}
           error={withdraw.isError ? problemText(withdraw.error, t("failed")) : null}
           onConfirm={() => withdraw.mutate()}
-          onClose={() => {
-            withdraw.reset();
-            setOpen(false);
-          }}
+          onClose={() => void closeWithdraw({ failed: withdraw.isError, reset: withdraw.reset, close: () => setOpen(false), refresh: reload })}
         />
       ) : null}
     </>
