@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { messages } from '@school/i18n';
 
+import { FAMILY_PLACE_REASONS, PLACE_STATUSES, TUTOR_PLACE_REASONS } from './types';
 import { ENROLMENT_STATUSES, GROUP_CANCEL_CODES, SECTION_STATUSES, SESSION_STATUSES } from './rules';
 
 type Tree = { [key: string]: string | Tree };
@@ -23,6 +24,7 @@ const ROOTS = [
   join(SRC, 'app', 'tutor-directory', 'group-class'),
   join(SRC, 'app', 'tutor-directory', 'group-enrolments'),
   join(SRC, 'app', 'tutor-directory', 'group-payment'),
+  join(SRC, 'app', 'tutor-directory', 'group-places'),
   join(SRC, 'app', 'tutor-classroom', 'group'),
   join(SRC, 'app', 'tutor-services', 'group-classes.tsx'),
   join(SRC, 'app', 'tutor-services', 'group-sections'),
@@ -70,6 +72,14 @@ const RUN_TIME: Record<string, readonly string[]> = {
   'mobile.groups.status.class': ['DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'ARCHIVED'],
   'mobile.groups.enrolment.refund': ['owed', 'approved', 'returned'],
   'mobile.groups.enrol.mismatch': ['adultInChildrenClass', 'childInAdultClass'],
+  // M47d: classes at a place
+  'mobile.groups.home.status': PLACE_STATUSES,
+  'mobile.groups.home.reasons': [...FAMILY_PLACE_REASONS, ...TUTOR_PLACE_REASONS, 'EXPIRED', 'SYSTEM'],
+  'mobile.groups.home.request.mismatch': ['adultInChildrenClass', 'childInAdultClass'],
+  'mobile.groups.home.place.closedBy': ['FAMILY', 'TUTOR', 'PLATFORM', 'SYSTEM'],
+  'mobile.groups.home.venue.problem': ['short', 'long'],
+  'mobile.groups.home.tutor.declineDialog': ['title', 'body', 'confirm'],
+  'mobile.groups.home.tutor.removeDialog': ['title', 'body', 'confirm'],
   // The reasons are the lessons' words, plus the two a group class adds.
   'mobile.lessons.reasons': GROUP_CANCEL_CODES,
 };

@@ -7,6 +7,7 @@ import { useTranslations } from 'use-intl';
 import { useFormatCivilDate } from '@/lib/calendar/use-format-instant';
 import { gk } from '@/lib/groups/keys';
 import { useMySection } from '@/lib/groups/queries';
+import { canPublishHome, isHomeClass, venueEditable } from '@/lib/groups/places';
 import { publishSection } from '@/lib/groups/requests';
 import { attended, groupRoomParams, isGone, knownSectionStatus, knownSessionStatus, mayStart, rosterCounts, sectionActions, sectionTone, sessionTone } from '@/lib/groups/rules';
 import type { RosterEntry, SectionMine, SessionMine } from '@/lib/groups/types';
@@ -20,8 +21,11 @@ import { ProblemBanner } from '../problem-banner';
 import { Failure, NeedsConnection, NothingHere } from '../tutor-directory/states';
 import { Button, Card, Text } from '../ui';
 
+import { HomeNote, HomePriceLine } from './home-parts';
 import { Pill, useGroupTimes } from './parts';
 import { CancelSectionSheet, MoveDeadlineSheet, SectionSheet } from './section-sheets';
+import { TutorPlaces } from './tutor-places';
+import { VenueCard } from './venue-card';
 
 /**
  * The tutor's page of one weekly time: its rhythm and money (the API's figures), the places and the minimum, the enrolment deadline, the
@@ -61,6 +65,9 @@ function Body({ section }: { section: SectionMine }) {
     },
   });
   const currency = section.currencyCode;
+  // M47d: a weekly time of a class at a home has no money, no classroom and no paid roster: places, and the venue the tutor gives before publishing.
+  const home = isHomeClass(section.deliveryMode);
+  const needsVenue = home && actions.publish && !canPublishHome(section);
 
   return (
     <View style={{ gap: spacing[4] }}>
@@ -69,15 +76,23 @@ function Body({ section }: { section: SectionMine }) {
         {section.firstSessionOn ? <Text variant="heading">{t('mobile.groups.tutor.sectionLine', { date: formatDate(section.firstSessionOn), time: (section.startTime ?? '').slice(0, 5) })}</Text> : null}
         {section.timeZone ? <Text variant="caption">{t('mobile.groups.tutor.section.zone', { zone: section.timeZone.replace(/_/g, ' ') })}</Text> : null}
         <Text>{t('mobile.groups.tutor.section.classes', { count: section.sessionCount ?? 0 })}</Text>
-        {section.pricePerSessionMinor !== undefined && currency ? <Text variant="label">{t('mobile.groups.card.perClass', { amount: money(section.pricePerSessionMinor, currency) })}</Text> : null}
-        {section.totalMinor !== undefined && currency ? <Text variant="caption">{t('mobile.groups.tutor.section.total', { amount: money(section.totalMinor, currency) })}</Text> : null}
-        <Text variant="label">{t('mobile.groups.tutor.section.places', { taken: section.seatsTaken ?? 0, max: section.maxLearners ?? 0, paid: section.confirmed ?? 0 })}</Text>
+        {home ? <HomePriceLine priceMinor={section.pricePerSessionMinor} currency={currency} /> : null}
+        {!home && section.pricePerSessionMinor !== undefined && currency ? <Text variant="label">{t('mobile.groups.card.perClass', { amount: money(section.pricePerSessionMinor, currency) })}</Text> : null}
+        {!home && section.totalMinor !== undefined && currency ? <Text variant="caption">{t('mobile.groups.tutor.section.total', { amount: money(section.totalMinor, currency) })}</Text> : null}
+        {home ? (
+          <Text variant="label">{t('mobile.groups.home.tutor.seats', { taken: section.seatsTaken ?? 0, max: section.maxLearners ?? 0 })}</Text>
+        ) : (
+          <Text variant="label">{t('mobile.groups.tutor.section.places', { taken: section.seatsTaken ?? 0, max: section.maxLearners ?? 0, paid: section.confirmed ?? 0 })}</Text>
+        )}
         {section.minLearners !== undefined ? <Text variant="caption">{t('mobile.groups.tutor.section.minimum', { count: section.minLearners })}</Text> : null}
         {section.enrolmentDeadline ? <Text variant="caption">{t('mobile.groups.tutor.section.deadline', { when: times.when(section.enrolmentDeadline) })}</Text> : null}
       </Card>
 
       {publish.isError ? <ProblemBanner error={publish.error} fallbackTitle={t('mobile.groups.tutor.section.publishFailed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
-      {actions.publish ? <Button label={t('mobile.groups.tutor.section.publish')} loading={publish.isPending} onPress={() => publish.mutate()} /> : null}
+      {home ? <HomeNote /> : null}
+      {home && section.id ? <VenueCard sectionId={section.id} given={section.venueGiven === true} editable={venueEditable(status)} /> : null}
+      {needsVenue ? <Text variant="caption">{t('mobile.groups.home.tutor.venueFirst')}</Text> : null}
+      {actions.publish ? <Button label={t('mobile.groups.tutor.section.publish')} loading={publish.isPending} disabled={needsVenue} onPress={() => publish.mutate()} /> : null}
       {actions.publish ? <Button variant="ghost" label={t('mobile.groups.tutor.edit')} onPress={() => setSheet('edit')} /> : null}
       {actions.moveDeadline ? <Button variant="ghost" label={t('mobile.groups.tutor.section.moveDeadline')} onPress={() => setSheet('deadline')} /> : null}
 
@@ -85,18 +100,22 @@ function Body({ section }: { section: SectionMine }) {
         <Text variant="heading">{t('mobile.groups.tutor.section.sessions')}</Text>
         {(section.sessions ?? []).length === 0 ? <Text variant="caption">{t('mobile.groups.tutor.section.noSessions')}</Text> : null}
         {(section.sessions ?? []).map((session) => (
-          <SessionLine key={session.id ?? session.seq} session={session} />
+          <SessionLine key={session.id ?? session.seq} session={session} home={home} />
         ))}
       </View>
 
-      <View style={{ gap: spacing[2] }}>
-        <Text variant="heading">{t('mobile.groups.tutor.section.roster')}</Text>
-        <Text variant="caption">{t('mobile.groups.tutor.section.rosterCounts', { paid: counts.paid, held: counts.held })}</Text>
-        {(section.roster ?? []).length === 0 ? <Text variant="caption">{t('mobile.groups.tutor.section.noRoster')}</Text> : null}
-        {(section.roster ?? []).map((entry) => (
-          <RosterRow key={entry.enrolmentId} entry={entry} sessions={section.sessions ?? []} />
-        ))}
-      </View>
+      {home ? (
+        <TutorPlaces places={section.places ?? []} maxLearners={section.maxLearners} />
+      ) : (
+        <View style={{ gap: spacing[2] }}>
+          <Text variant="heading">{t('mobile.groups.tutor.section.roster')}</Text>
+          <Text variant="caption">{t('mobile.groups.tutor.section.rosterCounts', { paid: counts.paid, held: counts.held })}</Text>
+          {(section.roster ?? []).length === 0 ? <Text variant="caption">{t('mobile.groups.tutor.section.noRoster')}</Text> : null}
+          {(section.roster ?? []).map((entry) => (
+            <RosterRow key={entry.enrolmentId} entry={entry} sessions={section.sessions ?? []} />
+          ))}
+        </View>
+      )}
 
       {actions.cancel ? <Button variant="destructive" label={t('mobile.groups.tutor.section.cancel')} onPress={() => setSheet('cancel')} /> : null}
 
@@ -107,7 +126,7 @@ function Body({ section }: { section: SectionMine }) {
   );
 }
 
-function SessionLine({ session }: { session: SessionMine }) {
+function SessionLine({ session, home }: { session: SessionMine; home: boolean }) {
   const t = useTranslations();
   const { colors, radii, spacing } = useAppTheme();
   const times = useGroupTimes();
@@ -121,7 +140,7 @@ function SessionLine({ session }: { session: SessionMine }) {
         <Pill label={t(`mobile.groups.status.session.${status}`)} tone={sessionTone(status)} />
         {session.learnersAttended !== undefined && status !== 'SCHEDULED' ? <Pill label={t('mobile.groups.tutor.section.attended', { count: session.learnersAttended })} tone="neutral" /> : null}
       </View>
-      {mayStart(session) && id ? <Button label={t('mobile.groups.tutor.section.start')} onPress={() => router.push({ pathname: '/tutor-classroom/group/[sessionId]', params: groupRoomParams(id, 'tutor') })} /> : null}
+      {!home && mayStart(session) && id ? <Button label={t('mobile.groups.tutor.section.start')} onPress={() => router.push({ pathname: '/tutor-classroom/group/[sessionId]', params: groupRoomParams(id, 'tutor') })} /> : null}
     </View>
   );
 }

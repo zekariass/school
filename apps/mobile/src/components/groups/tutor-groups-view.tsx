@@ -8,6 +8,7 @@ import { useFormatCivilDate } from '@/lib/calendar/use-format-instant';
 import { gk } from '@/lib/groups/keys';
 import { useMyClasses } from '@/lib/groups/queries';
 import { archiveClass, submitClass } from '@/lib/groups/requests';
+import { isHomeClass } from '@/lib/groups/places';
 import { classActions, isGroupsDisabled, knownSectionStatus, sectionTone } from '@/lib/groups/rules';
 import type { ClassMine, SectionSummary } from '@/lib/groups/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -18,6 +19,7 @@ import { Failure, NeedsConnection } from '../tutor-directory/states';
 import { Button, Card, EmptyState, Text } from '../ui';
 
 import { ClassSheet } from './class-sheet';
+import { AreaLine, HomeNote, HomePriceLine } from './home-parts';
 import { ClassImage, Pill, useAgesText } from './parts';
 import { SectionSheet } from './section-sheets';
 
@@ -83,14 +85,21 @@ function ClassCard({ group, onEdit }: { group: ClassMine; onEdit: () => void }) 
           .filter(Boolean)
           .join(' · ')}
       </Text>
-      {group.pricePerSessionMinor !== undefined && group.currencyCode ? <Text variant="label">{t('mobile.groups.card.perClass', { amount: money(group.pricePerSessionMinor, group.currencyCode) })}</Text> : null}
+      {isHomeClass(group.deliveryMode) ? (
+        <>
+          <AreaLine area={group.area} />
+          <HomePriceLine priceMinor={group.pricePerSessionMinor} currency={group.currencyCode} />
+          <HomeNote />
+        </>
+      ) : null}
+      {!isHomeClass(group.deliveryMode) && group.pricePerSessionMinor !== undefined && group.currencyCode ? <Text variant="label">{t('mobile.groups.card.perClass', { amount: money(group.pricePerSessionMinor, group.currencyCode) })}</Text> : null}
       {group.status === 'PENDING_REVIEW' ? <Text variant="caption">{t('mobile.groups.tutor.inReview')}</Text> : null}
 
       <View style={{ gap: spacing[2] }}>
         <Text variant="label">{t('mobile.groups.tutor.times')}</Text>
         {(group.sections ?? []).length === 0 ? <Text variant="caption">{t('mobile.groups.tutor.noTimes')}</Text> : null}
         {(group.sections ?? []).map((section) => (
-          <SectionLine key={section.id} section={section} />
+          <SectionLine key={section.id} section={section} home={isHomeClass(group.deliveryMode)} />
         ))}
       </View>
 
@@ -106,7 +115,7 @@ function ClassCard({ group, onEdit }: { group: ClassMine; onEdit: () => void }) 
 }
 
 /** One weekly time of a class: the date of its first class and its clock (the time's own zone, which is the tutor's), state, classes and places; it opens the time's page. */
-function SectionLine({ section }: { section: SectionSummary }) {
+function SectionLine({ section, home }: { section: SectionSummary; home: boolean }) {
   const t = useTranslations();
   const { colors, radii, spacing, minTouchTarget } = useAppTheme();
   const formatDate = useFormatCivilDate();
@@ -121,7 +130,7 @@ function SectionLine({ section }: { section: SectionSummary }) {
       style={{ minHeight: minTouchTarget, gap: spacing[1], padding: spacing[3], borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
       <Pill label={t(`mobile.groups.status.section.${status}`)} tone={sectionTone(status)} />
       {rhythm ? <Text variant="label">{rhythm}</Text> : null}
-      <Text variant="caption">{t('mobile.groups.tutor.sessionsAndPlaces', { sessions: section.sessionCount ?? 0, taken: section.seatsTaken ?? 0, paid: section.confirmed ?? 0 })}</Text>
+      <Text variant="caption">{home ? t('mobile.groups.home.tutor.sessionsAndSeats', { sessions: section.sessionCount ?? 0, taken: section.seatsTaken ?? 0 }) : t('mobile.groups.tutor.sessionsAndPlaces', { sessions: section.sessionCount ?? 0, taken: section.seatsTaken ?? 0, paid: section.confirmed ?? 0 })}</Text>
     </Pressable>
   );
 }
