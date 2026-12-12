@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.LocalTime;
 import java.util.UUID;
 
+import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.tutors.application.TutorDirectoryModels.AgeGroup;
 import com.nemaz.school.tutors.application.TutorDirectoryModels.AreaOptions;
@@ -12,6 +13,7 @@ import com.nemaz.school.tutors.application.TutorDirectoryModels.CurriculumOption
 import com.nemaz.school.tutors.application.TutorDirectoryModels.DeliveryMode;
 import com.nemaz.school.tutors.application.TutorDirectoryModels.DirectoryCapabilities;
 import com.nemaz.school.tutors.application.TutorDirectoryModels.DirectoryProfile;
+import com.nemaz.school.tutors.application.TutorDirectoryModels.DirectoryReview;
 import com.nemaz.school.tutors.application.TutorDirectoryModels.RateUnit;
 import com.nemaz.school.tutors.application.TutorDirectoryModels.SearchResult;
 import com.nemaz.school.tutors.application.TutorDirectoryService;
@@ -91,6 +93,16 @@ public class TutorDirectoryController {
 			tutor.directory_not_found for anybody who is not in the directory, whatever the reason""")
 	public DirectoryProfile profile(@PathVariable UUID tutorId) {
 		return this.directory.profile(CurrentUser.require(), tutorId);
+	}
+
+	@GetMapping("/tutors/{tutorId}/reviews")
+	@Operation(operationId = "listTutorDirectoryReviews", summary = """
+			The published reviews of one listed tutor, newest first (keyset paging; same audience and 404 as the profile): the author's role \
+			label, the learner's grade or age band, the subject, the rating, the words and the tutor's one reply. An empty page while reviews are \
+			off in the caller's country or the tutor has fewer published reviews than the platform's minimum (M50)""")
+	public CursorPage<DirectoryReview> reviews(@PathVariable UUID tutorId, @RequestParam(required = false) String cursor,
+			@RequestParam(required = false) Integer limit) {
+		return this.directory.reviews(CurrentUser.require(), tutorId, cursor, limit);
 	}
 
 	@GetMapping("/tutors/{tutorId}/services/{serviceId}/slots")

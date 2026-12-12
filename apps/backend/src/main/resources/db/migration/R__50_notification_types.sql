@@ -276,6 +276,20 @@ on conflict (code) do update
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
 
+-- M50 reviews of tutors: GENERIC texts (never the rating, the words, a child's name or a tutor's name). Each is sent once per recipient and review.
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('TUTORING_REVIEW_RECEIVED', 'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A family wrote a review of the tutor (to the tutor; generic text: never the rating, the words or who wrote it)', true, false),
+  ('TUTORING_REVIEW_REPLIED',  'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'The tutor replied to a review the adult wrote (to the author; generic text: never the reply)', true, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
 -- M47d HOME group classes (places at a physical venue, no money): GENERIC texts, a place or weekly-time id in the path only: never a child's name,
 -- an area, a venue, a time, a reason or anything typed. Each is sent once per recipient and source (alreadyNotified).
 insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,

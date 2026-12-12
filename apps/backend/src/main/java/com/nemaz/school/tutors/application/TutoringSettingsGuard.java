@@ -26,7 +26,7 @@ import org.springframework.stereotype.Component;
  * <li><b>Switches</b> need {@code platform.tutoring.manage}: {@code tutoring.enabled}, {@code tutoring.home_enabled} and
  * {@code tutoring.group_classes_enabled}; a country administrator cannot open the marketplace. Since M46 also the hold limits
  * {@code tutoring.holds_per_hour} and {@code tutoring.max_live_holds}; since M47 the group caps {@code tutoring.group_max_learners} and
- * {@code tutoring.group_max_sessions}.</li>
+ * {@code tutoring.group_max_sessions}; since M50 the switch {@code tutoring.reviews_enabled}.</li>
  * </ul>
  * A change made outside a request (a job, a test fixture) has no signed-in user and is not asked. The ranges themselves are the
  * definitions' floors and ceilings.
@@ -38,7 +38,8 @@ class TutoringSettingsGuard implements SettingChangeGuard {
 			"tutoring.settlement_wait_hours", "tutoring.earnings_hold_days", "tutoring.min_tutor_presence_pct", "tutoring.processing_cost_bps");
 
 	private static final Set<String> MANAGE_KEYS = Set.of("tutoring.enabled", "tutoring.home_enabled", "tutoring.group_classes_enabled",
-			"tutoring.holds_per_hour", "tutoring.max_live_holds", "tutoring.group_max_learners", "tutoring.group_max_sessions");
+			"tutoring.holds_per_hour", "tutoring.max_live_holds", "tutoring.group_max_learners", "tutoring.group_max_sessions",
+			"tutoring.reviews_enabled");
 
 	private final ObjectProvider<AccessControl> access;
 

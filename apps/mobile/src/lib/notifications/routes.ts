@@ -2,6 +2,7 @@ import { groupNotificationRoute } from '@/lib/groups/notifications';
 import { homeRequestRoute } from '@/lib/home/notifications';
 import { GROUPS_PATH, conversationIdFromPath } from '@/lib/messaging/notifications';
 import { isModerationPath } from '@/lib/moderation/notifications';
+import { reviewNotificationRoute } from '@/lib/reviews/notifications';
 import { inquiryIdFromPath } from '@/lib/tutor-inquiries/notifications';
 import { timetableRoute } from '@/lib/timetable/notifications';
 
@@ -139,6 +140,10 @@ export function routeForPath(path: unknown, homeRoute: string | null, data?: unk
   // Group classes (TUTORING_GROUP_*): the family's `/tutoring/group-enrolments/{id}` and the tutor's `/tutoring/teaching/group-sections/{id}`; the id only.
   const groupRoute = groupNotificationRoute(trimmed);
   if (groupRoute) return homeRoute ? groupRoute : null;
+  // Reviews (TUTORING_REVIEW_RECEIVED, _REPLIED): the tutor's `/tutoring/teaching/reviews` and the family's `/tutoring/bookings/{id}`
+  // (the group enrolment's path is the group classes' own). The id is the only thing that reaches the route; the screen asks the API.
+  const review = reviewNotificationRoute(trimmed);
+  if (review) return homeRoute ? review : null;
   const event = CALENDAR_EVENT.exec(trimmed);
   if (event) {
     if (!homeRoute) return null;

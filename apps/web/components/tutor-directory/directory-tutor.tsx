@@ -9,6 +9,7 @@ import { NothingHere } from "@/components/moderation/nothing-here";
 import { ProfileActions } from "@/components/tutor-inquiries/contact-tutor";
 import { HomeRequestPanel } from "@/components/home/request-panel";
 import { LessonBookingPanel } from "@/components/lessons/booking-entry";
+import { ProfileReviews } from "@/components/reviews/public-reviews";
 import { SaveTutorButton } from "@/components/tutoring/save-button";
 import { ShareButton } from "@/components/tutoring/share-button";
 import { useProblemText } from "@/components/tutors/shared";
@@ -63,6 +64,7 @@ function Profile({ tutorId, today, now }: { tutorId: string; today?: string; now
                 </>
               }
             />
+            <ProfileReviews tutorId={tutorId} rating={data.rating} />
             {/* With a booking panel it offers "Message tutor" and this block keeps the pause notice, the inbox link and Report;
                 a tutor without an individual service has no panel, so the contact button stays here. */}
             <ProfileActions tutorId={tutorId} profile={data} hideContact={offeredServices(data.services).length > 0} />
