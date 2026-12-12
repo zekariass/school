@@ -4687,7 +4687,7 @@ class AuthorizationMatrixTest {
 			UUID session = this.jdbc.queryForObject("""
 					select x.id from tutoring_group_sessions x join tutoring_group_places p on p.section_id = x.section_id where p.id = ? and x.seq = 1""", UUID.class, place);
 			return Map.of("targetType", "TUTORING_GROUP_SESSION", "targetId", session, "reasonCode", "SPAM");
-		}, m13(201, "DIRECTORY_ADULT"), 404));
+		}, m13(201, "DIRECTORY_ADULT", "TUTOR"), 404));
 		cases.add(new M13Case("GET the venue of my tutoring group section", HttpMethod.GET, (f) -> {
 			UUID tutor = m47dTutor();
 			return teaching + "/group-sections/" + m47dSection(m47dClass(tutor), tutor, true) + "/venue";

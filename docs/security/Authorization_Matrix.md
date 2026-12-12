@@ -17,7 +17,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 | Endpoints with at least one matrix case | 1108 |
 | Endpoints outside the matrix on the justified allow-list | 13 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 31 |
-| Matrix cases | 1193 (941 in the main suite, 252 in the moderation and safeguarding suite) |
+| Matrix cases | 1194 (941 in the main suite, 253 in the moderation and safeguarding suite) |
 | Personas | 31 (22 fixture personas, 9 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -1006,7 +1006,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### moderation
 
-14 of 14 endpoints have a matrix case; 19 cases.
+14 of 14 endpoints have a matrix case; 20 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -1024,6 +1024,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 | ″ | POST report a post | **201**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_SUBJECT_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**409**: `TEACHER_LEAD_A`<br>**404**: all others<br>anonymous **401** |
 | ″ | POST report a tutoring group session (the family) | **201**: `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | ″ | POST report a tutoring group session (the tutor) | **201**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| ″ | POST report a tutoring group session at a place (the adult of an accepted place) | **201**: `TUTOR`, `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | ″ | POST report a tutoring lesson | **201**: `TUTOR`, `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | ″ | POST report an announcement | **201**: `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**409**: `TEACHER_LEAD_A`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/platform/moderation/cases` | GET the platform moderation queue | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`, `PLATFORM_LEAD`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
