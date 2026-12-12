@@ -38,10 +38,11 @@ public final class PayoutModels {
 	@Schema(name = "TutorPayoutStatus", description = """
 			REQUESTED (the tutor asked), UNDER_REVIEW (a finance person took it), APPROVED (approved, by a second person above \\
 			tutoring.payout_second_approval_minor), PAID (the transfer was made outside the system and recorded with its reference), REJECTED \\
-			(nothing is paid; the amount is available again), FAILED (the transfer came back after PAID: the amount is credited again)""")
+			(nothing is paid; the amount is available again), FAILED (the transfer came back after PAID: the amount is credited again), \\
+			WITHDRAWN (the tutor took the request back while it was still REQUESTED; nothing is paid and the amount is available again)""")
 	public enum PayoutStatus {
 
-		REQUESTED, UNDER_REVIEW, APPROVED, PAID, REJECTED, FAILED;
+		REQUESTED, UNDER_REVIEW, APPROVED, PAID, REJECTED, FAILED, WITHDRAWN;
 
 		public boolean open() {
 			return this == REQUESTED || this == UNDER_REVIEW || this == APPROVED;
@@ -140,7 +141,15 @@ public final class PayoutModels {
 	public record PayoutView(UUID id, UUID tutorId, UUID accountId, String accountMasked, String methodName, String countryCode, long amountMinor,
 			String currencyCode, PayoutStatus status, boolean secondApprovalRequired, Instant requestedAt, UUID reviewedBy, Instant reviewedAt,
 			UUID approvedBy, Instant approvedAt, UUID secondApprovedBy, Instant secondApprovedAt, UUID paidBy, Instant paidAt, String transferReference,
-			UUID rejectedBy, Instant rejectedAt, String rejectReasonCode, UUID failedBy, Instant failedAt, String failReasonCode, Long availableMinor) {
+			UUID rejectedBy, Instant rejectedAt, String rejectReasonCode, UUID failedBy, Instant failedAt, String failReasonCode, Instant withdrawnAt,
+			Long availableMinor) {
+	}
+
+	@Schema(name = "TutorPayoutTerms", description = """
+			What a tutor may ask for now: the currency of the tutor's country (the only one payouts are made in), the least amount a request \
+			may have (tutoring.payout_min_minor of the country) and the most that may be asked for now (the ledger's available balance less an \
+			open request, never below 0; the request itself re-checks it under the tutor's lock)""")
+	public record PayoutTermsView(String countryCode, String currencyCode, long minimumMinor, long availableMinor) {
 	}
 
 	@Schema(name = "TutorPayoutRejectRequest", description = "A reason code; no text")

@@ -7,6 +7,7 @@ import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.web.Idempotent;
 import com.nemaz.school.tutoring.application.PayoutAccounts;
+import com.nemaz.school.tutoring.application.PayoutModels;
 import com.nemaz.school.tutoring.application.PayoutModels.PayoutAccountCreateRequest;
 import com.nemaz.school.tutoring.application.PayoutModels.PayoutAccountView;
 import com.nemaz.school.tutoring.application.PayoutModels.PayoutCreateRequest;
@@ -50,6 +51,12 @@ public class TutorPayoutController {
 	@Operation(operationId = "listTutorPayoutMethods", summary = "The banks and wallets of the tutor's country that payouts can go to")
 	public List<PayoutMethodView> methods() {
 		return this.accounts.methodsForTutor(CurrentUser.require());
+	}
+
+	@GetMapping("/payout-terms")
+	@Operation(operationId = "getTutorPayoutTerms", summary = "The currency, the minimum and the most a payout request may have now")
+	public PayoutModels.PayoutTermsView terms() {
+		return this.payouts.terms(CurrentUser.require());
 	}
 
 	@GetMapping("/payout-accounts")
@@ -100,6 +107,15 @@ public class TutorPayoutController {
 			(409 tutoring.payout_open_exists), in the currency of the tutor's country (422 tutoring.payout_currency_invalid)""")
 	public PayoutView request(@Valid @RequestBody PayoutCreateRequest request) {
 		return this.payouts.request(CurrentUser.require(), request);
+	}
+
+	@PostMapping("/payouts/{payoutId}/withdraw")
+	@Operation(operationId = "withdrawTutorPayout", summary = """
+			Take back the tutor's own payout request, only while it is REQUESTED (a request that finance took into review or approved is \\
+			409 tutoring.payout_invalid_state; someone else's is 404 tutoring.payout_not_found). The request becomes WITHDRAWN: nothing is paid, \\
+			the ledger is not touched and the amount is available again. Repeating it on a withdrawn request answers it unchanged""")
+	public PayoutView withdraw(@PathVariable UUID payoutId) {
+		return this.payouts.withdraw(CurrentUser.require(), payoutId);
 	}
 
 }
