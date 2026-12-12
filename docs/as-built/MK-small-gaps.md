@@ -43,11 +43,18 @@ operations endpoint behind existing permissions. Rules: `BE/tutoring/README.md` 
    before giving up; a page with no code is still `null`, and nothing is accepted that does not pass the code's own error correction (the token must still match the pattern and
    the public check must still answer VALID). New `QrReaderTest` (300 random tokens at 198 dpi, no code is null). The product's PDF is unchanged.
 
+## Review fixes (PR #268)
+
+- **Join against move.** A move is refused from the moment joining opens (`now >= start - classroom.join_opens_minutes`: 409 `tutoring.reschedule_started`); a join takes its last step in `BookingService.startLesson`, which re-checks under the booking's lock that the start is the one the join began with and otherwise revokes the room it just made and answers 409. Consequence to know: a revoked room is never reopened, so such a lesson (a window of milliseconds) needs operations to cancel and refund it. Test: a move, then a join that began at the old start.
+- **Free cancellation never shortens (owner's decision).** `free_cancel_until` is stored when the lesson is paid and a move keeps the later of it and the recomputed value; moving a lesson earlier keeps the original deadline, moving it later extends it. No backfill was written: a row without the value reads as the start less `tutoring.cancel_free_hours`, which is what a backfill would store. Tests for both directions.
+- Operations' move expires the tutor's and the learner's ran-out holds first (test), a deadlock (40P01) is 409 `slot_taken` in the move and the hold, the reminder job re-checks its time window under the lock, `areaName` is read once per page (`HomeServiceOffers.areaNames` takes many ids), V67's CHECK is added `NOT VALID` then validated.
+
 ## Decisions to confirm
 
 - **No room is revoked on a move.** A room exists only after the first join, which also starts the lesson (CONFIRMED to IN_PROGRESS), and a revoked room can never be reopened (unique
   per owner), so revoking would make the new time unjoinable. A CONFIRMED lesson with a seat in a room is refused instead (409 `tutoring.reschedule_started`).
 - The tutor's lesson notification opens the **Lessons list** on both clients (no page of one lesson for a tutor); wallet and payout notices open the **Wallet**.
+- A move never shortens the family's free cancellation (see Review fixes).
 - Same length only, at most five moves, only the lesson's own ACTIVE service (a paused service's lesson cannot be moved: 422 `tutoring.slot_not_offered`), the tutor's minimum
   notice applies to the new start.
 - A group receipt screen was added to the phone (it did not exist); no print, only Share.

@@ -45,6 +45,14 @@ public final class LessonMoney {
 		return !now.isAfter(cancelFreeUntil(startsAt, freeHours));
 	}
 
+	/**
+	 * The last instant of a family's free cancellation of a booking: the value stored when it was paid (kept the later one when operations
+	 * moved the lesson: a move never shortens it), else, for a lesson paid before the value was stored, the start less the hours.
+	 */
+	public static Instant cancelFreeUntil(Instant stored, Instant startsAt, int freeHours) {
+		return (stored != null) ? stored : cancelFreeUntil(startsAt, freeHours);
+	}
+
 	/** The last instant at which a family's cancellation is free. */
 	public static Instant cancelFreeUntil(Instant startsAt, int freeHours) {
 		return startsAt.minus(Duration.ofHours(freeHours));

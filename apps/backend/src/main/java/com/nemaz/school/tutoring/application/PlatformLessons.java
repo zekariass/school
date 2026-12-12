@@ -197,7 +197,9 @@ public class PlatformLessons {
 			throw ApiException.unprocessable("tutoring.reschedule_length_differs");
 		}
 		Instant now = this.clock.instant();
-		if (!b.startsAt().isAfter(now) || !this.classroom.attendance(LessonLifecycle.OWNER_TYPE, b.id()).isEmpty()) {
+		// from the moment joining opens the lesson is not moved (a join in flight could otherwise start it at a time that no longer holds)
+		Instant joinOpens = b.startsAt().minus(Duration.ofMinutes(this.settings.joinOpensMinutes()));
+		if (!now.isBefore(joinOpens) || !this.classroom.attendance(LessonLifecycle.OWNER_TYPE, b.id()).isEmpty()) {
 			throw ApiException.conflict("tutoring.reschedule_started");
 		}
 		if (b.rescheduleCount() >= MAX_RESCHEDULES) {
@@ -210,8 +212,13 @@ public class PlatformLessons {
 				|| !this.offers.offersStart(b.tutorId(), b.serviceId(), b.durationMinutes(), newStart)) {
 			throw ApiException.unprocessable("tutoring.slot_not_offered");
 		}
+		// holds of this tutor and learner that ran out stop counting now, not at the job's next run (as for a new hold)
+		this.store.expireHolds(now, b.tutorId(), null, 100);
+		if (b.learnerId() != null) {
+			this.store.expireHolds(now, null, b.learnerId(), 100);
+		}
 		try {
-			this.store.reschedule(b, newStart, now);
+			this.store.reschedule(b, newStart, now, this.settings.cancelFreeHours(b.countryCode()));
 		}
 		catch (org.springframework.dao.DataAccessException ex) {
 			String constraint = BookingStore.exclusionViolated(ex);
@@ -220,6 +227,10 @@ public class PlatformLessons {
 			}
 			if (BookingStore.LEARNER_OVERLAP.equals(constraint)) {
 				throw ApiException.conflict("tutoring.learner_busy");
+			}
+			if (BookingStore.deadlock(ex)) {
+				// two writers took each other's time at the same instant: the database aborted this one, exactly as if the constraint had refused it
+				throw ApiException.conflict("tutoring.slot_taken");
 			}
 			throw ex;
 		}

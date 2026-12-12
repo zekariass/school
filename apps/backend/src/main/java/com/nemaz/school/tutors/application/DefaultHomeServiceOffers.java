@@ -1,6 +1,7 @@
 package com.nemaz.school.tutors.application;
 
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -80,16 +81,17 @@ class DefaultHomeServiceOffers implements HomeServiceOffers {
 	}
 
 	@Override
-	public Map<String, String> areaNames(UUID areaId) {
-		if (areaId == null) {
+	public Map<UUID, Map<String, String>> areaNames(Collection<UUID> areaIds) {
+		List<UUID> ids = (areaIds == null) ? List.of() : areaIds.stream().filter(java.util.Objects::nonNull).distinct().toList();
+		if (ids.isEmpty()) {
 			return Map.of();
 		}
-		return this.jdbc.sql("select name_i18n::text from administrative_areas where id = :a")
-			.param("a", areaId)
-			.query(String.class)
-			.optional()
-			.map(this.data::labels)
-			.orElse(Map.of());
+		Map<UUID, Map<String, String>> names = new java.util.HashMap<>();
+		this.jdbc.sql("select id, name_i18n::text as names from administrative_areas where id in (:ids)").param("ids", ids).query((rs, i) -> {
+			names.put(com.nemaz.school.common.persistence.Rows.uuid(rs, "id"), this.data.labels(rs.getString("names")));
+			return null;
+		}).list();
+		return names;
 	}
 
 	@Override

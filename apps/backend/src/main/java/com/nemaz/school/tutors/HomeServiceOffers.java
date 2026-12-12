@@ -1,5 +1,6 @@
 package com.nemaz.school.tutors;
 
+import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,10 +34,10 @@ public interface HomeServiceOffers {
 	boolean servesArea(UUID serviceId, UUID areaId);
 
 	/**
-	 * The names of an administrative area by language code (the names the reference data carries); empty for an unknown area. The caller
+	 * The names of administrative areas by language code (the names the reference data carries), one read for any number of areas; an unknown area is left out. The caller
 	 * picks the language, so a request view shows the place in the reader's own language (a plain read of public reference data).
 	 */
-	Map<String, String> areaNames(UUID areaId);
+	Map<UUID, Map<String, String>> areaNames(Collection<UUID> areaIds);
 
 	/** The country of the tutor's profile; empty for an account without one. */
 	Optional<String> tutorCountry(UUID tutorId);

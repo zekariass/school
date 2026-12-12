@@ -10,8 +10,10 @@ import java.util.UUID;
 
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.support.Persona;
+import com.nemaz.school.tutoring.application.BookingService;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 import org.springframework.http.HttpMethod;
 
@@ -184,16 +186,96 @@ class TutoringRescheduleTest extends BookingTestSupport {
 	void aMovedLessonIsRemindedAgainForItsNewTime() throws Exception {
 		Tutor tutor = tutor("mv-remind-tutor");
 		Persona family = adult("mv-remind-family");
-		Instant start = at(3, 10);
-		Instant target = at(3, 14);
+		Instant start = at(4, 10);
+		Instant target = at(4, 14);
 		UUID booking = booked(family, learner(family, "Remind"), tutor, start);
-		this.clock.moveTo(start.minus(Duration.ofMinutes(10)));
+		this.clock.moveTo(start.minus(Duration.ofHours(23)));
 		assertThat(this.jobs.remind()).isEqualTo(2);
 		call(HttpMethod.POST, move(booking), admin("mv-remind-ops"), to(target, 60), 200);
-		this.clock.moveTo(target.minus(Duration.ofMinutes(10)));
+		// the moved lesson is not reminded for its old time, and is reminded once for the new one
+		assertThat(this.jobs.remind()).isZero();
+		this.clock.moveTo(target.minus(Duration.ofHours(23)));
 		assertThat(this.jobs.remind()).isEqualTo(2);
 		assertThat(this.jobs.remind()).isZero();
 		assertThat(notices(family.userId(), "TUTORING_LESSON_REMINDER")).isEqualTo(2);
+	}
+
+	@Autowired
+	BookingService bookingService;
+
+	@Test
+	void aLessonIsNotMovedOnceJoiningHasOpened() throws Exception {
+		Tutor tutor = tutor("mv-join-tutor");
+		Persona family = adult("mv-join-family");
+		Instant start = at(3, 10);
+		UUID booking = booked(family, learner(family, "Joiner"), tutor, start);
+		Persona ops = admin("mv-join-ops");
+		Instant target = at(5, 10);
+		// joining opens ten minutes before the start (classroom.join_opens_minutes): from then on the lesson stays where it is
+		this.clock.moveTo(start.minus(Duration.ofMinutes(10)));
+		assertThat(code(call(HttpMethod.POST, move(booking), ops, to(target, 60), 409))).isEqualTo("tutoring.reschedule_started");
+		this.clock.moveTo(start.minus(Duration.ofMinutes(11)));
+		call(HttpMethod.POST, move(booking), ops, to(target, 60), 200);
+	}
+
+	@Test
+	void aJoinThatBeganBeforeAMoveDoesNotStartTheLessonAtItsNewTimeAndItsRoomIsRevoked() throws Exception {
+		Tutor tutor = tutor("mv-race-tutor");
+		Persona family = adult("mv-race-family");
+		Instant start = at(3, 10);
+		UUID booking = booked(family, learner(family, "Racer"), tutor, start);
+		call(HttpMethod.POST, move(booking), admin("mv-race-ops"), to(at(5, 10), 60), 200);
+		// the join read the lesson at its old start, made its seat and now takes the last step
+		org.assertj.core.api.Assertions.assertThatThrownBy(() -> this.bookingService.startLesson(booking, start))
+			.isInstanceOfSatisfying(com.nemaz.school.common.error.ApiException.class, (ex) -> assertThat(ex.code()).isEqualTo("tutoring.reschedule_started"));
+		assertThat(status(booking)).isEqualTo("CONFIRMED");
+		// a join that read the lesson at its new start does start it
+		this.bookingService.startLesson(booking, at(5, 10));
+		assertThat(status(booking)).isEqualTo("IN_PROGRESS");
+	}
+
+	@Test
+	void aMoveNeverShortensTheFamilysFreeCancellationAndALaterOneExtendsIt() throws Exception {
+		Tutor tutor = tutor("mv-free-tutor");
+		Persona family = adult("mv-free-family");
+		Persona ops = admin("mv-free-ops");
+		Instant start = at(6, 10);
+		UUID early = booked(family, learner(family, "Early"), tutor, start);
+		Instant paidFree = start.minus(Duration.ofHours(24));
+		assertThat(Instant.parse(call(HttpMethod.GET, BOOKINGS + "/" + early, family, null, 200).get("capabilities").get("cancelFreeUntil").asString())).isEqualTo(paidFree);
+		// earlier: the recomputed deadline would be earlier, the stored one stays
+		Instant earlier = at(4, 10);
+		call(HttpMethod.POST, move(early), ops, to(earlier, 60), 200);
+		assertThat(Instant.parse(call(HttpMethod.GET, BOOKINGS + "/" + early, family, null, 200).get("capabilities").get("cancelFreeUntil").asString())).isEqualTo(paidFree);
+		// 12 hours before the new start (inside what would have been the closed window) the family still cancels for free
+		this.clock.moveTo(earlier.minus(Duration.ofHours(12)));
+		call(HttpMethod.POST, BOOKINGS + "/" + early + "/cancel", family, map("reasonCode", "OTHER"), 200);
+		this.clock.reset();
+
+		// later: the deadline moves with it
+		Persona second = adult("mv-free-second");
+		UUID late = booked(second, learner(second, "Late"), tutor, at(5, 14));
+		Instant later = at(9, 14);
+		call(HttpMethod.POST, move(late), ops, to(later, 60), 200);
+		assertThat(Instant.parse(call(HttpMethod.GET, BOOKINGS + "/" + late, second, null, 200).get("capabilities").get("cancelFreeUntil").asString()))
+			.isEqualTo(later.minus(Duration.ofHours(24)));
+		this.clock.moveTo(at(5, 14).minus(Duration.ofHours(1)));
+		call(HttpMethod.POST, BOOKINGS + "/" + late + "/cancel", second, map("reasonCode", "OTHER"), 200);
+	}
+
+	@Test
+	void aHoldThatRanOutButWasNotSweptYetDoesNotBlockAMove() throws Exception {
+		Tutor tutor = tutor("mv-expired-tutor");
+		Persona family = adult("mv-expired-family");
+		UUID booking = booked(family, learner(family, "Mover"), tutor, at(3, 10));
+		Persona other = adult("mv-expired-other");
+		Instant target = at(5, 10);
+		UUID hold = held(other, learner(other, "Holder"), tutor, target);
+		// while the hold runs the time is taken; once it ran out (the sweeping job has not run) the move goes through
+		assertThat(code(call(HttpMethod.POST, move(booking), admin("mv-expired-ops"), to(target, 60), 409))).isEqualTo("tutoring.slot_taken");
+		this.clock.advance(Duration.ofHours(2));
+		call(HttpMethod.POST, move(booking), admin("mv-expired-ops2"), to(target, 60), 200);
+		assertThat(status(hold)).isEqualTo("EXPIRED");
 	}
 
 }
