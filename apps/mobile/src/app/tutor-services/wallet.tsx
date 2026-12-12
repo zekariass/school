@@ -8,7 +8,7 @@ import { TutorGate } from '@/components/tutor-services/tutor-gate';
 import { Screen } from '@/components/ui';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-/** "Wallet": the tutor's balances per currency and the ledger (`GET /tutoring/wallet`). Payouts arrive with M49. */
+/** "Wallet": the tutor's balances per currency, the payout screens (request, requests, accounts: M49p) and the ledger (`GET /tutoring/wallet`). */
 export default function TutorWallet() {
   const t = useTranslations();
   const { spacing } = useAppTheme();

@@ -4187,7 +4187,6 @@
         "loadFailed": "We couldn't load your wallet.",
         "emptyTitle": "Nothing earned yet",
         "emptyBody": "Your earnings appear here after your first completed lesson.",
-        "payoutsSoon": "Payouts to your bank are not available yet. They arrive in a later update.",
         "balance": "Balance",
         "available": "Available",
         "pending": "Pending (inside the dispute period)",
@@ -4908,6 +4907,174 @@
         "decidedRefunded": "We looked at it and decided in your favour: this class is refunded.",
         "decidedCompleted": "We looked at it and this class stands as held.",
         "refundedPill": "Refunded"
+      }
+    },
+    "payouts": {
+      "account": {
+        "title": "Add a payout account",
+        "body": "Money is paid to a bank account or mobile wallet in your name. Platform finance checks it before the first payout.",
+        "submit": "Add account",
+        "failed": "We couldn't add this account. Please try again.",
+        "methodsFailed": "We couldn't load the banks and wallets. Please try again.",
+        "methodsLoading": "Loading…",
+        "methodChoose": "Choose a bank or wallet",
+        "method": "Bank or wallet",
+        "holder": "Name on the account",
+        "holderHint": "As it is written at the bank or wallet. Finance compares it with your name.",
+        "number": "Account number",
+        "numberHint": "Letters and digits only. Spaces and dashes are ignored.",
+        "numberHintExact": "Digits only, {n} in all. Spaces and dashes are ignored.",
+        "numberHintRange": "Digits only, {min} to {max} in all. Spaces and dashes are ignored.",
+        "problem": {
+          "methodRequired": "Choose a bank or wallet.",
+          "holder": {
+            "required": "Enter the name on the account.",
+            "length": "The name must have {min} to {max} characters."
+          },
+          "number": {
+            "required": "Enter the account number.",
+            "characters": "Use letters and digits only.",
+            "length": "This number is too short or too long.",
+            "pattern": "This number does not look like an account number of this bank or wallet. Check it and try again."
+          }
+        }
+      },
+      "accounts": {
+        "title": "Payout accounts",
+        "hint": "Where your payouts are sent. Only the last characters of a number are ever shown.",
+        "loadFailed": "We couldn't load your payout accounts. Please try again.",
+        "empty": "You have no payout account yet. Add the bank account or wallet you want to be paid into.",
+        "add": "Add an account",
+        "remove": "Remove",
+        "removeTitle": "Remove this account?",
+        "removeBody": "{method} {last} will be removed and its name and number erased. You can add it again later; it will need checking again.",
+        "removeConfirm": "Remove account",
+        "removeFailed": "We couldn't remove this account. Please try again.",
+        "unprotected": "This screen can't be protected from screenshots on this phone, so the account form can't be opened."
+      },
+      "accountStatus": {
+        "UNVERIFIED": {
+          "label": "Being checked",
+          "meaning": "Platform finance has not checked this account yet. Payouts can't go to it until it is verified."
+        },
+        "VERIFIED": {
+          "label": "Verified",
+          "meaning": "Platform finance checked this account. Payouts can go to it."
+        },
+        "REJECTED": {
+          "label": "Not accepted",
+          "meaning": "Platform finance did not accept this account. Remove it and add the correct one."
+        }
+      },
+      "accountReject": {
+        "NAME_MISMATCH": "The name on the account does not match your name.",
+        "ACCOUNT_NOT_FOUND": "The account could not be found.",
+        "METHOD_NOT_SUPPORTED": "This bank or wallet can't be used for payouts.",
+        "DOCUMENTS_NEEDED": "More information is needed. Contact support.",
+        "OTHER": "No reason is given."
+      },
+      "request": {
+        "title": "Request a payout",
+        "hint": "Ask for your available balance to be paid to a verified account. Payouts are made by hand by platform finance, so they take a little time.",
+        "loadFailed": "We couldn't load what you can ask for. Please try again.",
+        "blocked": {
+          "open": "You already have a payout request that is not finished. You can ask for another when it is paid or declined, or take it back while it is only requested.",
+          "noAccount": "Add a payout account and wait until platform finance has verified it. Then you can ask for a payout.",
+          "notEnough": "Not enough is available yet. You can ask for at least {minimum}, and {available} is available now."
+        },
+        "currency": "Currency",
+        "minimum": "Smallest payout",
+        "available": "Available now",
+        "account": "Pay to",
+        "accountChoose": "Choose a verified account",
+        "amount": "Amount ({currency})",
+        "amountHint": "From {minimum} up to {available}.",
+        "problem": {
+          "accountRequired": "Choose the account to pay into.",
+          "amount": {
+            "required": "Enter an amount.",
+            "invalid": "Enter an amount as a number, for example 1500.00.",
+            "belowMinimum": "The smallest payout is {minimum}.",
+            "aboveAvailable": "Only {available} is available.",
+            "ambiguous": "Write the amount without a thousands mark, for example 1250.00."
+          }
+        },
+        "failed": "We couldn't send your request. Please try again.",
+        "done": "Your request was sent. Platform finance will review it.",
+        "sending": "Sending…",
+        "submit": "Request payout",
+        "openChip": "Open request",
+        "confirm": "You are asking for {amount} to be paid to {account}.",
+        "openUnknown": "We can't tell yet whether you already have a payout request open. Load your requests below and try again."
+      },
+      "requests": {
+        "title": "My payout requests",
+        "hint": "Each request and where it is now, newest first.",
+        "loadFailed": "We couldn't load your payout requests. Please try again.",
+        "empty": "You have not asked for a payout yet.",
+        "to": "To {method} {last}",
+        "asked": "asked {when}",
+        "reference": "Transfer reference: {reference}"
+      },
+      "status": {
+        "REQUESTED": "Requested",
+        "UNDER_REVIEW": "In review",
+        "APPROVED": "Approved",
+        "PAID": "Paid",
+        "REJECTED": "Declined",
+        "FAILED": "Returned",
+        "WITHDRAWN": "Withdrawn"
+      },
+      "summary": {
+        "requested": "Waiting for platform finance. You can still take this request back.",
+        "underReview": "Platform finance is looking at this request.",
+        "underReviewSecond": "A first person approved it. A second person must approve it too because of the amount.",
+        "approved": "Approved. Platform finance will make the transfer and record it here.",
+        "paid": "The transfer was made and recorded. It may take a little while to show in your account.",
+        "rejected": "Nothing was paid. The amount is available again.",
+        "failed": "The transfer came back. The amount is available again.",
+        "withdrawn": "You took this request back. Nothing was paid and the amount is available again."
+      },
+      "rejectReason": {
+        "ACCOUNT_PROBLEM": "There was a problem with the account.",
+        "BALANCE_CHANGED": "Your balance changed after you asked, for example because of a refund.",
+        "UNDER_INVESTIGATION": "The request is being looked into. Contact support.",
+        "DUPLICATE": "It repeated another request.",
+        "NOT_TRANSFERRED": "The transfer was not made.",
+        "ACCOUNT_ERASED": "The account was removed.",
+        "OTHER": "No reason is given."
+      },
+      "failReason": {
+        "RETURNED_BY_BANK": "The bank sent the money back.",
+        "ACCOUNT_CLOSED": "The account is closed. Add another account.",
+        "WRONG_ACCOUNT": "The account details were wrong. The account must be checked again.",
+        "OTHER": "No reason is given."
+      },
+      "timeline": {
+        "label": "Steps of this request",
+        "requested": "Requested",
+        "approved": "Approved by platform finance",
+        "paid": "Paid",
+        "rejected": "Declined",
+        "failed": "Returned",
+        "withdrawn": "Withdrawn by you",
+        "state": {
+          "done": "done",
+          "current": "now",
+          "todo": "not yet",
+          "stopped": "ended here"
+        }
+      },
+      "withdraw": {
+        "button": "Withdraw request",
+        "title": "Take this request back?",
+        "body": "Your request for {amount} will be withdrawn. Nothing is paid and the amount stays in your available balance. You can ask again at any time.",
+        "confirm": "Withdraw request",
+        "failed": "We couldn't withdraw this request. Please try again.",
+        "done": "Your request was withdrawn."
+      },
+      "problem": {
+        "wait": "Please wait {seconds} seconds, then try again."
       }
     }
   },
