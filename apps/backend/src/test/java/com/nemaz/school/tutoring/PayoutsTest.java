@@ -259,6 +259,72 @@ class PayoutsTest extends BookingTestSupport {
 	}
 
 	@Test
+	void aTutorWithdrawsOnlyTheirOwnRequestWhileItIsRequested() throws Exception {
+		set("tutoring.payout_min_minor", 100);
+		Tutor tutor = tutor("payout-withdraw-tutor");
+		released(tutor, 30_000);
+		UUID account = verifiedAccount(tutor);
+		UUID payout = id(request(tutor, account, 30_000, 201));
+		Tutor other = tutor("payout-withdraw-other");
+		Persona finance = admin("payout-withdraw-finance");
+		String path = TUTOR_WALLET + "/payouts/" + payout + "/withdraw";
+		// the terms: the country's currency, the minimum, and what may be asked for (the ledger less an open request)
+		JsonNode terms = call(HttpMethod.GET, TUTOR_WALLET + "/payout-terms", tutor.persona(), null, 200);
+		assertThat(terms.get("currencyCode").asString()).isEqualTo("ETB");
+		assertThat(terms.get("minimumMinor").asLong()).isEqualTo(100);
+		assertThat(terms.get("availableMinor").asLong()).isZero();
+		call(HttpMethod.GET, TUTOR_WALLET + "/payout-terms", admin("payout-terms-finance"), null, 404);
+		// another tutor, a finance person who is no tutor and an unknown id meet "nothing here"
+		assertThat(code(call(HttpMethod.POST, path, other.persona(), null, 404))).isEqualTo("tutoring.payout_not_found");
+		assertThat(code(call(HttpMethod.POST, path, finance, null, 404))).isEqualTo("tutor.profile_not_found");
+		call(HttpMethod.POST, TUTOR_WALLET + "/payouts/" + Ids.newId() + "/withdraw", tutor.persona(), null, 404);
+		assertThat(this.jdbc.queryForObject("select status from tutor_payout_requests where id = ?", String.class, payout)).isEqualTo("REQUESTED");
+		// the amount is held by the open request: another one is refused until it is withdrawn
+		assertThat(code(request(tutor, account, 100, 409))).isEqualTo("tutoring.payout_open_exists");
+		int entries = count("select count(*) from tutor_wallet_entries where tutor_id = ?", tutor.id());
+		JsonNode withdrawn = call(HttpMethod.POST, path, tutor.persona(), null, 200);
+		assertThat(withdrawn.get("status").asString()).isEqualTo("WITHDRAWN");
+		assertThat(withdrawn.get("withdrawnAt").asString()).isNotBlank();
+		// a repeat (the first answer may have been lost) answers the same request, writes nothing more
+		assertThat(call(HttpMethod.POST, path, tutor.persona(), null, 200).get("status").asString()).isEqualTo("WITHDRAWN");
+		assertThat(count("select count(*) from audit_logs where action = 'tutoring.payout.withdraw' and target_id = ?", payout)).isEqualTo(1);
+		// no ledger effect, nobody is notified (the tutor acted), the money is available at once
+		assertThat(count("select count(*) from tutor_wallet_entries where tutor_id = ?", tutor.id())).isEqualTo(entries);
+		assertThat(count("select count(*) from notifications where user_id = ? and type_code in ('TUTORING_PAYOUT_PAID', 'TUTORING_PAYOUT_REJECTED', 'TUTORING_PAYOUT_FAILED')", tutor.id())).isZero();
+		assertThat(available(tutor)).isEqualTo(30_000);
+		assertThat(call(HttpMethod.GET, PLATFORM + "/payouts?status=WITHDRAWN&tutorId=" + tutor.id(), finance, null, 200).get("items")).hasSize(1);
+		// finance can do nothing with a withdrawn request
+		for (String step : List.of("review", "approve")) {
+			assertThat(code(call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/" + step, finance, null, 409))).isEqualTo("tutoring.payout_invalid_state");
+		}
+		assertThat(code(call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/reject", finance, map("reasonCode", "OTHER"), 409)))
+			.isEqualTo("tutoring.payout_invalid_state");
+		assertThat(code(call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/paid", finance, map("transferReference", "TRX-W"), 409)))
+			.isEqualTo("tutoring.payout_invalid_state");
+		// the account is no longer held, and a new request can be made at once
+		UUID again = id(request(tutor, account, 30_000, 201));
+		// once finance has taken a request in, the tutor cannot withdraw it (UNDER_REVIEW, APPROVED, PAID, REJECTED)
+		call(HttpMethod.POST, PLATFORM + "/payouts/" + again + "/review", finance, null, 200);
+		String second = TUTOR_WALLET + "/payouts/" + again + "/withdraw";
+		assertThat(code(call(HttpMethod.POST, second, tutor.persona(), null, 409))).isEqualTo("tutoring.payout_invalid_state");
+		call(HttpMethod.POST, PLATFORM + "/payouts/" + again + "/approve", finance, null, 200);
+		assertThat(code(call(HttpMethod.POST, second, tutor.persona(), null, 409))).isEqualTo("tutoring.payout_invalid_state");
+		call(HttpMethod.POST, PLATFORM + "/payouts/" + again + "/paid", finance, map("transferReference", "TRX-W2"), 200);
+		assertThat(code(call(HttpMethod.POST, second, tutor.persona(), null, 409))).isEqualTo("tutoring.payout_invalid_state");
+		// the database refuses every other way into the state and a withdrawn row that finance touched
+		assertThatThrownBy(() -> this.jdbc.update("update tutor_payout_requests set status = 'WITHDRAWN', withdrawn_at = now() where id = ?", again))
+			.isInstanceOf(DataAccessException.class);
+		assertThatThrownBy(() -> this.jdbc.update("update tutor_payout_requests set status = 'REQUESTED' where id = ?", payout))
+			.isInstanceOf(DataAccessException.class);
+		assertThatThrownBy(() -> this.jdbc.update("update tutor_payout_requests set withdrawn_at = null where id = ?", payout))
+			.isInstanceOf(DataAccessException.class);
+		assertThatThrownBy(() -> this.jdbc.update("update tutor_payout_requests set withdrawn_at = now() + interval '1 hour' where id = ?", payout))
+			.isInstanceOf(DataAccessException.class);
+		assertThatThrownBy(() -> this.jdbc.update("update tutor_payout_requests set transfer_reference = 'X-1' where id = ?", payout))
+			.isInstanceOf(DataAccessException.class);
+	}
+
+	@Test
 	void aLargePayoutNeedsASecondDifferentApproverAndNobodyActsOnTheirOwn() throws Exception {
 		set("tutoring.payout_min_minor", 100);
 		set("tutoring.payout_second_approval_minor", 10_000);
@@ -270,7 +336,11 @@ class PayoutsTest extends BookingTestSupport {
 		Persona second = admin("payout-second");
 		// a second approval before the first is refused; the first leaves it UNDER_REVIEW
 		assertThat(code(call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/second-approve", first, null, 409))).isEqualTo("tutoring.payout_invalid_state");
+		// the tutor learns that a second approval is wanted only after a first approval (asking and withdrawing must not reveal the threshold)
+		assertThat(call(HttpMethod.GET, TUTOR_WALLET + "/payouts/" + payout, tutor.persona(), null, 200).get("secondApprovalRequired").asBoolean()).isFalse();
+		assertThat(call(HttpMethod.GET, PLATFORM + "/payouts/" + payout, first, null, 200).get("secondApprovalRequired").asBoolean()).isTrue();
 		JsonNode once = call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/approve", first, null, 200);
+		assertThat(call(HttpMethod.GET, TUTOR_WALLET + "/payouts/" + payout, tutor.persona(), null, 200).get("secondApprovalRequired").asBoolean()).isTrue();
 		assertThat(once.get("status").asString()).isEqualTo("UNDER_REVIEW");
 		assertThat(once.get("secondApprovalRequired").asBoolean()).isTrue();
 		assertThat(code(call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/approve", second, null, 409))).isEqualTo("tutoring.payout_invalid_state");

@@ -171,4 +171,56 @@ class PayoutConcurrencyTest {
 		}
 	}
 
+	@Test
+	void aWithdrawalRacingTheFirstApprovalHasExactlyOneWinner() throws Exception {
+		for (int round = 0; round < 5; round++) {
+			CurrentUser finance = new CurrentUser(this.personas.newUser("payout-race-finance-" + round).userId(), Ids.newId(), Locale.ENGLISH, List.of());
+			UUID id = this.payouts.request(me(), new PayoutCreateRequest(this.account, 10_000L, "ETB")).id();
+			ExecutorService pool = Executors.newFixedThreadPool(2);
+			try {
+				CountDownLatch go = new CountDownLatch(1);
+				Future<String> withdraw = pool.submit(() -> {
+					go.await();
+					try {
+						this.payouts.withdraw(me(), id);
+						return "OK";
+					}
+					catch (ApiException ex) {
+						return ex.code();
+					}
+				});
+				Future<String> approve = pool.submit(() -> {
+					go.await();
+					try {
+						this.payouts.approve(finance, id);
+						return "OK";
+					}
+					catch (ApiException ex) {
+						return ex.code();
+					}
+				});
+				go.countDown();
+				String w = withdraw.get(30, TimeUnit.SECONDS);
+				String a = approve.get(30, TimeUnit.SECONDS);
+				String status = this.jdbc.queryForObject("select status from tutor_payout_requests where id = ?", String.class, id);
+				if ("OK".equals(w)) {
+					assertThat(a).isEqualTo("tutoring.payout_invalid_state");
+					assertThat(status).isEqualTo("WITHDRAWN");
+				}
+				else {
+					assertThat(w).isEqualTo("tutoring.payout_invalid_state");
+					assertThat(a).isEqualTo("OK");
+					assertThat(status).isEqualTo("APPROVED");
+				}
+			}
+			finally {
+				pool.shutdownNow();
+			}
+			// make room for the next round: finance rejects an approved one
+			if ("APPROVED".equals(this.jdbc.queryForObject("select status from tutor_payout_requests where id = ?", String.class, id))) {
+				this.payouts.reject(finance, id, PayoutModels.PayoutRejectReason.NOT_TRANSFERRED);
+			}
+		}
+	}
+
 }

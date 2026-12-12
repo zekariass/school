@@ -48,7 +48,8 @@ import org.springframework.transaction.annotation.Transactional;
  * <li><b>People.</b> Nobody acts on their own payout (409 {@code tutoring.payout_own}; CHECK too); the second approver differs from the
  * first (409 {@code tutoring.payout_second_person}; CHECK too). The tutor's account must be VERIFIED when asking, approving and paying.</li>
  * <li><b>States</b> (the trigger refuses any other move): REQUESTED → UNDER_REVIEW | APPROVED | REJECTED; UNDER_REVIEW → APPROVED |
- * REJECTED; APPROVED → PAID | REJECTED; PAID → FAILED. A first approval of a request that needs two leaves it UNDER_REVIEW.</li>
+ * REJECTED; APPROVED → PAID | REJECTED; PAID → FAILED; REQUESTED → WITHDRAWN (the tutor takes their own request back, only while nobody at
+ * finance has acted on it: {@link #withdraw}). A first approval of a request that needs two leaves it UNDER_REVIEW.</li>
  * <li>Audit rows carry ids, codes and amounts (never an account number or a transfer reference); notices are generic (no amount).</li>
  * </ul>
  */
@@ -109,14 +110,14 @@ public class Payouts {
 	record Row(UUID id, UUID tutorId, UUID accountId, String last4, String methodName, String accountStatus, boolean accountRemoved, String country,
 			long amount, String currency, PayoutStatus status, boolean secondRequired, Instant requestedAt, UUID reviewedBy, Instant reviewedAt,
 			UUID approvedBy, Instant approvedAt, UUID secondApprovedBy, Instant secondApprovedAt, UUID paidBy, Instant paidAt, String reference,
-			UUID rejectedBy, Instant rejectedAt, String rejectReason, UUID failedBy, Instant failedAt, String failReason) {
+			UUID rejectedBy, Instant rejectedAt, String rejectReason, UUID failedBy, Instant failedAt, String failReason, Instant withdrawnAt) {
 	}
 
 	private static final String COLUMNS = """
 			r.id, r.tutor_id, r.account_id, a.account_last4, m.name as method_name, a.status as account_status, (a.removed_at is not null) as account_removed,
 			r.country_code, r.amount_minor, r.currency_code, r.status, r.second_approval_required, r.requested_at, r.reviewed_by, r.reviewed_at,
 			r.approved_by, r.approved_at, r.second_approved_by, r.second_approved_at, r.paid_by, r.paid_at, r.transfer_reference, r.rejected_by,
-			r.rejected_at, r.reject_reason_code, r.failed_by, r.failed_at, r.fail_reason_code
+			r.rejected_at, r.reject_reason_code, r.failed_by, r.failed_at, r.fail_reason_code, r.withdrawn_at
 			  from tutor_payout_requests r join tutor_payout_accounts a on a.id = r.account_id join tutor_payout_methods m on m.code = a.method_code""";
 
 	private static Row row(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
@@ -126,21 +127,25 @@ public class Payouts {
 				Rows.instant(rs, "requested_at"), Rows.uuid(rs, "reviewed_by"), Rows.instant(rs, "reviewed_at"), Rows.uuid(rs, "approved_by"),
 				Rows.instant(rs, "approved_at"), Rows.uuid(rs, "second_approved_by"), Rows.instant(rs, "second_approved_at"), Rows.uuid(rs, "paid_by"),
 				Rows.instant(rs, "paid_at"), rs.getString("transfer_reference"), Rows.uuid(rs, "rejected_by"), Rows.instant(rs, "rejected_at"),
-				rs.getString("reject_reason_code"), Rows.uuid(rs, "failed_by"), Rows.instant(rs, "failed_at"), rs.getString("fail_reason_code"));
+				rs.getString("reject_reason_code"), Rows.uuid(rs, "failed_by"), Rows.instant(rs, "failed_at"), rs.getString("fail_reason_code"),
+				Rows.instant(rs, "withdrawn_at"));
 	}
 
-	/** The tutor's own view: the money and the states, never who in platform finance acted (staff ids are left out). */
+	/**
+	 * The tutor's own view: the money and the states, never who in platform finance acted (staff ids are left out). The second-approval flag
+	 * is shown only once a first approval was given (before that it would tell a tutor, by asking and withdrawing, where the threshold is).
+	 */
 	private static PayoutView tutorView(Row r) {
 		return new PayoutView(r.id(), r.tutorId(), r.accountId(), PayoutAccounts.masked(r.last4()), r.methodName(), r.country(), r.amount(), r.currency(),
-				r.status(), r.secondRequired(), r.requestedAt(), null, r.reviewedAt(), null, r.approvedAt(), null, r.secondApprovedAt(), null, r.paidAt(),
-				r.reference(), null, r.rejectedAt(), r.rejectReason(), null, r.failedAt(), r.failReason(), null);
+				r.status(), r.secondRequired() && r.approvedAt() != null, r.requestedAt(), null, r.reviewedAt(), null, r.approvedAt(), null, r.secondApprovedAt(), null, r.paidAt(),
+				r.reference(), null, r.rejectedAt(), r.rejectReason(), null, r.failedAt(), r.failReason(), r.withdrawnAt(), null);
 	}
 
 	private static PayoutView view(Row r, Long available) {
 		return new PayoutView(r.id(), r.tutorId(), r.accountId(), PayoutAccounts.masked(r.last4()), r.methodName(), r.country(), r.amount(), r.currency(),
 				r.status(), r.secondRequired(), r.requestedAt(), r.reviewedBy(), r.reviewedAt(), r.approvedBy(), r.approvedAt(), r.secondApprovedBy(),
 				r.secondApprovedAt(), r.paidBy(), r.paidAt(), r.reference(), r.rejectedBy(), r.rejectedAt(), r.rejectReason(), r.failedBy(), r.failedAt(),
-				r.failReason(), available);
+				r.failReason(), r.withdrawnAt(), available);
 	}
 
 	private Row find(UUID id) {
@@ -203,6 +208,15 @@ public class Payouts {
 		return tutorView(r);
 	}
 
+	/** The currency, the minimum and what may be asked for now, so the tutor's screen need not learn them from a refusal. */
+	@Transactional(readOnly = true)
+	public PayoutModels.PayoutTermsView terms(CurrentUser user) {
+		String country = requireTutorCountry(user);
+		this.limiter.consume("tutoring-payout-read", user.userId().toString(), 120, Duration.ofMinutes(10), RATE_CODE, RateLimiter.FailureMode.CLOSED);
+		String currency = this.offering.basics(user.userId()).map(GroupClassOffering.TutorBasics::currencyCode).orElseThrow(() -> ApiException.notFound("tutor.profile_not_found"));
+		return new PayoutModels.PayoutTermsView(country, currency, minimumMinor(country), Math.max(0, spendable(user.userId(), currency, null)));
+	}
+
 	/** The tutor asks for a payout (one open at a time, to a verified account, at least the minimum, at most what may be paid out). */
 	public PayoutView request(CurrentUser user, PayoutCreateRequest req) {
 		String country = requireTutorCountry(user);
@@ -262,6 +276,31 @@ public class Payouts {
 			.target("tutor_payout_request", id)
 			.metadata("amountMinor", req.amountMinor())
 			.metadata("currency", req.currencyCode()));
+		return tutorView(find(id));
+	}
+
+	/**
+	 * The tutor takes their own request back, only while it is REQUESTED (once a finance person has taken it into review or approved it, the tutor
+	 * asks finance to reject it). Under the request's row lock and the tutor's wallet lock, so against finance's approval exactly one wins (the
+	 * loser is 409 {@code tutoring.payout_invalid_state}). No ledger effect (the ledger is written only at PAID and FAILED): the amount is simply
+	 * no longer open. Someone else's request is 404 like an unknown one. A repeated call on a withdrawn request answers it unchanged (the answer
+	 * to the first call may have been lost). Nobody is notified (the tutor acted); the audit row carries ids, the amount and the currency.
+	 */
+	public PayoutView withdraw(CurrentUser user, UUID id) {
+		requireTutorCountry(user);
+		if (!find(id).tutorId().equals(user.userId())) {
+			throw ApiException.notFound("tutoring.payout_not_found");
+		}
+		this.limiter.consume("tutoring-payout-write", user.userId().toString(), 30, Duration.ofHours(1), RATE_CODE, RateLimiter.FailureMode.CLOSED);
+		Row r = lock(id);
+		if (r.status() == PayoutStatus.WITHDRAWN) {
+			return tutorView(r);
+		}
+		if (r.status() != PayoutStatus.REQUESTED) {
+			throw ApiException.conflict("tutoring.payout_invalid_state");
+		}
+		move(r, "status = 'WITHDRAWN', withdrawn_at = :now", (s) -> s.param("now", BookingStore.ts(this.clock.instant())));
+		audited("withdraw", r, null);
 		return tutorView(find(id));
 	}
 

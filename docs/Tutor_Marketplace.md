@@ -164,7 +164,7 @@ availability zone; the family sees their own zone and the lesson's).
   told) unless the tutor moved the deadline once before it passed.
 - **Listing run** (exists): `TRIALING`, `ACTIVE`, `PAST_DUE` (grace), `EXPIRED`, `CANCELLED`; administrator `SUSPENDED` added.
 - **Payment** (exists): `PENDING`, `SUCCEEDED`, `FAILED`, `CANCELLED`; refunds are recorded on the booking, not the payment.
-- **Payout**: `REQUESTED` → `UNDER_REVIEW` → `APPROVED` → `PAID` ; `REJECTED`; `FAILED` (money came back: `PAYOUT_RETURNED`).
+- **Payout**: `REQUESTED` → `UNDER_REVIEW` → `APPROVED` → `PAID` ; `REJECTED`; `FAILED` (money came back: `PAYOUT_RETURNED`); `WITHDRAWN` (the tutor takes their own request back, only while it is still `REQUESTED`; no ledger effect).
 
 ---
 

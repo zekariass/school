@@ -4403,13 +4403,14 @@ tutor_payout_accounts (
 tutor_payout_requests (
   id uuid pk, tutor_id fk users, account_id fk tutor_payout_accounts, country_code, amount_minor (1..10^12), currency_code,
   second_approval_required bool,       -- above tutoring.payout_second_approval_minor when requested
-  status ('REQUESTED','UNDER_REVIEW','APPROVED','PAID','REJECTED','FAILED'), requested_at,
+  status ('REQUESTED','UNDER_REVIEW','APPROVED','PAID','REJECTED','FAILED','WITHDRAWN'), requested_at,
   reviewed_by/at, approved_by/at, second_approved_by/at, paid_by/at, transfer_reference (^[A-Za-z0-9 ._/#:-]{1,100}$),
-  rejected_by/at (rejected_by null = the system: ACCOUNT_ERASED), reject_reason_code, failed_by/at, fail_reason_code, version,
+  rejected_by/at (rejected_by null = the system: ACCOUNT_ERASED), reject_reason_code, failed_by/at, fail_reason_code,
+  withdrawn_at (the tutor took a REQUESTED request back; CHECK (status = 'WITHDRAWN') = (withdrawn_at is not null) and no finance actor on it), version,
   CHECK second_approved_by <> approved_by; CHECK the tutor is none of the actors; CHECKs tie each state to its fields
 )
 unique (tutor_id) where status in ('REQUESTED','UNDER_REVIEW','APPROVED')   -- one open request per tutor
-trigger: REQUESTED→UNDER_REVIEW|APPROVED|REJECTED, UNDER_REVIEW→APPROVED|REJECTED, APPROVED→PAID|REJECTED, PAID→FAILED; nothing else
+trigger: REQUESTED→UNDER_REVIEW|APPROVED|REJECTED|WITHDRAWN, UNDER_REVIEW→APPROVED|REJECTED, APPROVED→PAID|REJECTED, PAID→FAILED; nothing else
 
 alter table tutor_wallet_entries add payout_request_id uuid fk;   -- PAYOUT (at PAID) and PAYOUT_RETURNED (at FAILED) name their request
 unique (payout_request_id, entry_type) where payout_request_id is not null

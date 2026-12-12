@@ -62,7 +62,7 @@ export const LISTING_ACTION_REASONS = [
 ] as const satisfies readonly ListingActionReason[];
 export const LISTING_ACTIONS = ["EXTEND", "SUSPEND", "REINSTATE"] as const;
 export const MEDIA_FORMATS = ["VIDEO", "AUDIO"] as const satisfies readonly MediaFormat[];
-export const PAYOUT_STATUSES = ["REQUESTED", "UNDER_REVIEW", "APPROVED", "PAID", "REJECTED", "FAILED"] as const satisfies readonly PayoutStatus[];
+export const PAYOUT_STATUSES = ["REQUESTED", "UNDER_REVIEW", "APPROVED", "PAID", "REJECTED", "FAILED", "WITHDRAWN"] as const satisfies readonly PayoutStatus[];
 export const PAYOUT_REJECT_REASONS = ["ACCOUNT_PROBLEM", "BALANCE_CHANGED", "UNDER_INVESTIGATION", "DUPLICATE", "NOT_TRANSFERRED", "OTHER"] as const satisfies readonly PayoutRejectReason[];
 export const PAYOUT_FAIL_REASONS = ["RETURNED_BY_BANK", "ACCOUNT_CLOSED", "WRONG_ACCOUNT", "OTHER"] as const satisfies readonly PayoutFailReason[];
 export const ACCOUNT_STATUSES = ["UNVERIFIED", "VERIFIED", "REJECTED"] as const satisfies readonly AccountStatus[];
