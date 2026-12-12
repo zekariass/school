@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { languageLabel } from "@school/i18n/locales";
 import { MediaImage } from "@/components/media/media-image";
+import { RatingSummary } from "@/components/reviews/public-reviews";
 import { ServiceKindLabel, useMoneyText } from "@/components/tutoring/service-kind";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -57,6 +58,8 @@ export function ProfileView({
           {profile.verified && showVerified ? <VerifiedBadge /> : null}
           {profile.headline ? <p className="text-lg break-words">{profile.headline}</p> : null}
           {profile.yearsExperience !== undefined ? <p className="text-sm text-muted-foreground">{t("years", { years: profile.yearsExperience })}</p> : null}
+          {/* M50: the API sends a rating and a recently-booked count only while reviews are on and the minimums are met; then nothing is drawn. */}
+          <RatingSummary rating={profile.rating} recentlyBooked={profile.recentlyBooked} />
         </div>
         {actions ? <div className="flex flex-wrap items-start gap-2">{actions}</div> : null}
       </div>

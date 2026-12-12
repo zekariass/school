@@ -9,6 +9,7 @@ import { TutorRequestsTab } from "@/components/home/tutor-requests-tab";
 import { NothingHere } from "@/components/moderation/nothing-here";
 import { TutorLessonsTab } from "@/components/lessons/tutor-lessons-tab";
 import { TutorWalletTab } from "@/components/lessons/tutor-wallet-tab";
+import { TutorReviewsTab } from "@/components/reviews/tutor-reviews-tab";
 import { PageHeader } from "@/components/school/page-header";
 import { InquiriesLink } from "@/components/tutor-inquiries/entry-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -17,6 +18,7 @@ import { hasProblemCode } from "@/lib/console/errors";
 import { GROUPS_GC_MS, fetchMyClasses, gk } from "@/lib/groups/queries";
 import { TUTOR_GC_MS, fetchCapabilities, fetchProfile, tk } from "@/lib/tutors/queries";
 import { tutorGate, verificationTone } from "@/lib/tutors/view";
+import { REVIEWS_GC_MS, fetchTutorReviews, rvk } from "@/lib/reviews/queries";
 import { fetchMyServices, tgk } from "@/lib/tutoring/queries";
 import { CreateProfile } from "./create-profile";
 import { ListingTab } from "./listing-tab";
@@ -55,7 +57,7 @@ export function TutorHub({ userId, initialTab }: { userId: string; initialTab?: 
   return <ProfileArea userId={userId} initialTab={initialTab} />;
 }
 
-const TABS = ["profile", "teaching", "services", "groups", "lessons", "home", "wallet", "qualifications", "verification", "listing"] as const;
+const TABS = ["profile", "teaching", "services", "groups", "lessons", "reviews", "home", "wallet", "qualifications", "verification", "listing"] as const;
 
 function ProfileArea({ userId, initialTab }: { userId: string; initialTab: string | undefined }) {
   const t = useTranslations("tutors");
@@ -67,6 +69,10 @@ function ProfileArea({ userId, initialTab }: { userId: string; initialTab: strin
   const classes = useQuery({ queryKey: gk.mine, queryFn: fetchMyClasses, gcTime: GROUPS_GC_MS, refetchOnWindowFocus: false, retry: false, retryOnMount: false });
   const groupsOpen = classes.isSuccess || (classes.isError && !hasProblemCode(classes.error, "tutoring.group_classes_disabled") && initialTab === "groups");
 
+  // "Reviews" is offered once the API says reviews are on in the tutor's country (the summary's `reviewsEnabled`) and where a link opens it.
+  const reviews = useQuery({ queryKey: rvk.probe, queryFn: () => fetchTutorReviews(undefined), gcTime: REVIEWS_GC_MS, refetchOnWindowFocus: false, retry: false });
+  const reviewsOpen = reviews.data?.summary?.reviewsEnabled === true || initialTab === "reviews";
+
   if (profile.isError) {
     return <ErrorNotice message={errorMessage(profile.error, t("loadFailed"))} onRetry={() => void profile.refetch()} />;
   }
@@ -74,7 +80,7 @@ function ProfileArea({ userId, initialTab }: { userId: string; initialTab: strin
   const data = profile.data;
   // "Home requests" is offered once the platform has home lessons open (the services answer's `homeEnabled`) and where a link (a
   // notification, Back) opens it directly. The API decides every call again.
-  const tabs = TABS.filter((tab) => (tab !== "home" || homeOpen || initialTab === "home") && (tab !== "groups" || groupsOpen || initialTab === "groups"));
+  const tabs = TABS.filter((tab) => (tab !== "home" || homeOpen || initialTab === "home") && (tab !== "groups" || groupsOpen || initialTab === "groups") && (tab !== "reviews" || reviewsOpen));
 
   return (
     <div className="flex flex-col gap-6" data-testid="tutor-area">
@@ -116,6 +122,9 @@ function ProfileArea({ userId, initialTab }: { userId: string; initialTab: strin
         </TabsContent>
         <TabsContent value="lessons">
           <TutorLessonsTab />
+        </TabsContent>
+        <TabsContent value="reviews">
+          <TutorReviewsTab />
         </TabsContent>
         <TabsContent value="home">
           <TutorRequestsTab />

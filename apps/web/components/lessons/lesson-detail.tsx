@@ -21,6 +21,7 @@ import { showsTutorZone, zoneLabel } from "@/lib/tutoring/week";
 import { StatusChip, useAmount, useNow, useWhen } from "./hooks";
 import { CancelLesson, DisputeLesson, JoinControls } from "./lesson-actions";
 import { PayPanel } from "./pay-panel";
+import { ReviewPanel } from "@/components/reviews/review-panel";
 import { ReportLesson } from "./report-lesson";
 
 /**
@@ -106,6 +107,9 @@ export function LessonBody({ booking, now }: { booking: Booking; now: number }) 
           {caps?.canDispute ? <DisputeLesson id={id} until={caps.disputeUntil} /> : null}
         </section>
       ) : null}
+
+      {/* M50: absent while reviews are off in the country; otherwise "Rate this lesson" once it is completed and the family's own review. */}
+      <ReviewPanel source={{ kind: "booking", id }} state={booking.review} />
 
       {booking.dispute ? <DisputeInfo booking={booking} /> : null}
 

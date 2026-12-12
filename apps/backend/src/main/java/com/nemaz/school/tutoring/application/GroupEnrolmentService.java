@@ -124,10 +124,13 @@ public class GroupEnrolmentService {
 
 	private final GroupBasis basis;
 
+	private final LessonReviewService reviews;
+
 	GroupEnrolmentService(JdbcClient jdbc, GroupStore store, GroupLifecycle lifecycle, GroupAudience audience, LessonSettings settings,
 			LearnerService learners, FamilyNotice familyNotice, TutorListingStatus listings, TutorSafeguardingChecks safeguarding, TutorContacts tutors,
 			Classroom classroom, UserDirectory users, MessageSource messages, RateLimiter limiter, AuditLog audit, Clock clock,
-			GroupParticipation participation, GroupBasis basis) {
+			GroupParticipation participation, GroupBasis basis, LessonReviewService reviews) {
+		this.reviews = reviews;
 		this.jdbc = jdbc;
 		this.store = store;
 		this.lifecycle = lifecycle;
@@ -354,7 +357,7 @@ public class GroupEnrolmentService {
 		return new FamilyEnrolmentView(e.id(), e.status(), learner, tutor, c.id(), title, s.id(), s.status(), s.dayOfWeek(), s.startTime(), s.timeZone(),
 				s.mediaFormat(), e.sessionsPaid(), e.amountMinor(), e.currencyCode(), (e.status() == EnrolmentStatus.HELD) ? e.holdExpiresAt() : null,
 				GroupPayments.PAYABLE_TYPE, e.id(), e.paymentId(), cancellation(e), e.keptSessions(), refunds(e.id()), sessionViews,
-				new EnrolmentCapabilities(canPay, canCancel, refundNow), GroupReferences.enrolment(e.id()), s.ageGroups());
+				new EnrolmentCapabilities(canPay, canCancel, refundNow), GroupReferences.enrolment(e.id()), s.ageGroups(), this.reviews.stateOf(e, now));
 	}
 
 	/**

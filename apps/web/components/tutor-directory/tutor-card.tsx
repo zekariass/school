@@ -4,6 +4,7 @@ import { CalendarCheckIcon, GraduationCapIcon, MapPinIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { languageLabel } from "@school/i18n/locales";
 import { useFormatDate } from "@/components/calendar-preference";
+import { RatingSummary } from "@/components/reviews/public-reviews";
 import { MessageTutorButton } from "@/components/tutor-inquiries/contact-tutor";
 import { SaveTutorButton } from "@/components/tutoring/save-button";
 import { ServiceKindLabel, useStartingPriceText } from "@/components/tutoring/service-kind";
@@ -18,9 +19,10 @@ import { useRateText } from "./rate-text";
 
 /**
  * One search result or saved tutor, with only what the card of the API holds. The address of its link holds the tutor id
- * only. The VERIFIED badge shows only when the API says so; there is no rating (none exists), and the starting price is the
- * lowest of the tutor's active services with the lesson length it is for. "Message tutor" is the inquiry flow and appears
- * only for somebody the API lets write.
+ * only. The VERIFIED badge shows only when the API says so, and the starting price is the
+ * lowest of the tutor's active services with the lesson length it is for. A rating and a "recently booked" count appear only when
+ * the API sends them (reviews on and the platform's minimums met): never a zero, and the order of the results never reads them.
+ * "Message tutor" is the inquiry flow and appears only for somebody the API lets write.
  */
 export function TutorCard({ card }: { card: DirectoryCard }) {
   const t = useTranslations("tutorDirectory");
@@ -50,6 +52,7 @@ export function TutorCard({ card }: { card: DirectoryCard }) {
             </h2>
             {card.verified ? <VerifiedBadge /> : null}
             {card.headline ? <p className="break-words">{card.headline}</p> : null}
+            <RatingSummary rating={card.rating} recentlyBooked={card.recentlyBooked} />
             {subjectLines.length > 0 ? (
               <p className="flex items-start gap-1.5 text-sm font-medium break-words" data-testid="card-subjects">
                 <GraduationCapIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />

@@ -329,6 +329,38 @@ finance's `/platform/tutoring/payout-methods[/{code}]`, `/payout-accounts[/{id}/
    finance (it may have been transferred), requests and the ledger kept (`LEGAL_RECORD`).
 8. New endpoints need their case in `AuthorizationMatrixTest.payoutCases()`.
 
+## Reviews and ratings (M50)
+
+Ships off (`tutoring.reviews_enabled`, needs `platform.tutoring.manage`). Spec: `docs/Tutor_Marketplace.md` section 1 row 10, `docs/Spec_Review.md` D65, `docs/as-built/M50.md`.
+The reviews live **here** (they hang off bookings and enrolments); the directory reads them only through the `tutors.TutorRatings` SPI (`ReviewDirectory`), so
+`tutors` never depends on `tutoring`. Rules every change must keep:
+
+1. **Who and when** (`LessonReviewService`): the verified booking adult (`booked_by`) of a `COMPLETED` booking, or of a `COMPLETED` group enrolment with at least
+   one `COMPLETED` session the enrolment paid for (`seq <= sessions_paid`); never the tutor, never a student's or managed account (404 `tutoring.not_found`
+   first); once per booking or enrolment (unique indexes; a withdrawn review still uses the place); inside `tutoring.review_window_days` from `completed_at`;
+   `tutoring.reviews_enabled` of the booking's country (403 `tutoring.review_disabled`). Edit once (`edited_at`), not after a reply, not unless PUBLISHED;
+   withdraw any time unless a case holds it (`moderation_case_id`), which removes the words and the reply.
+2. **Labels, never names**: the author is `PARENT` (the adult booked for a learner) or `LEARNER` (the SELF learner) with a snapshot of the learner's grade
+   label or level names and age band and of the subject, taken when written. A public answer carries **no id of the author, the booking or the child**; the age
+   band is shown only when there is no grade. The words are `PlainText.clean`ed, at most 1,000 characters, shown as text.
+3. **What is shown** (`ReviewDirectory`): nothing while the switch is off in the country; the rating (average to one decimal, count) and the reviews only when at
+   least `tutoring.reviews_min_count` (floor 2) **different adults** have PUBLISHED reviews (a withdrawn or hidden review counts for nothing); "recently booked"
+   counts COMPLETED bookings and COMPLETED enrolments (with a held session) of the last 90 days from `tutoring.recently_booked_min` (floor 2). Cards and the profile
+   get `rating` and `recentlyBooked` (absent, never zero); the profile's reviews are `GET /tutor-directory/tutors/{id}/reviews` (same audience and 404 as the profile).
+   **The directory's order never reads any of it** (`TutorReviewsTest#aRatingNeverChangesTheOrderOfTheDirectory`).
+4. **The tutor** reads their PUBLISHED reviews with the summary (`GET /tutoring/teaching/reviews`) and gives one public reply (`POST .../{id}/reply`, 409
+   `tutoring.review_reply_exists`), which the author is told about generically. Notifications (`TUTORING_REVIEW_RECEIVED`, `TUTORING_REVIEW_REPLIED`) carry
+   no rating, words or name; a take-down tells nobody.
+5. **Moderation** (`ReviewModeration`, `TUTOR_REVIEW`): reportable by the tutor and by a verified adult of the tutor's country who can read the review now (listing live,
+   directory on, minimum met); the author is the subject (409 `moderation.cannot_report_own` for them); platform queue; HIDE and REMOVE set `moderation_hidden_at`
+   and move the review to `HIDDEN_BY_MODERATION`, the status that every list, the average, the count, the minimum and the tutor's page honour (read PUBLISHED only);
+   the author still reads their own; RESTORE returns a HIDE; the original is never destroyed. The case-bound read shows the words, the reply and the labels.
+6. **Governance** (`TutoringDataSubject`): export of the person's reviews (written, and received as a tutor, never who wrote them); erasure deletes the reviews the person
+   wrote or received (an open case about a review blocks the author's erasure first).
+7. The views of a booking and an enrolment carry `review` (`ReviewState`: `canReview`, `reviewUntil`, the author's own review with `canEdit`/`canWithdraw`), absent while
+   reviews are off. New endpoints need cases in `AuthorizationMatrixTest.reviewCases()`; the words never reach an audit row, an event, a notification or a log
+   (`TutorReviewNoTextLeakTest`).
+
 ## Not here
 
 Saved tutors, the services of a tutor, the price floor, the slots and discovery are in `tutors` (the list returns directory cards, so it lives with the directory); see its

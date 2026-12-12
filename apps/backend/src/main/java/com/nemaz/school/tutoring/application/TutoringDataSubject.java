@@ -277,6 +277,52 @@ class TutoringDataSubject implements PersonalDataHook {
 		if (!asTutor.isEmpty()) {
 			sections.put("homeRequestsReceived", asTutor);
 		}
+		// M50: the reviews the person wrote (their own words and the tutor's reply) and, as a tutor, the reviews about them (the words, the
+		// role label and the reply: never who wrote them)
+		List<Map<String, Object>> written = this.jdbc.sql("""
+				select id, tutor_id, rating, body, status, author_role, grade_label, subject_label, reply_body, created_at, edited_at
+				  from tutor_reviews where author_id = :id order by created_at, id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("id", rs.getObject("id").toString());
+				put(row, "tutorId", rs.getObject("tutor_id"));
+				row.put("rating", rs.getInt("rating"));
+				put(row, "text", rs.getString("body"));
+				row.put("status", rs.getString("status"));
+				row.put("authorRole", rs.getString("author_role"));
+				put(row, "gradeLabel", rs.getString("grade_label"));
+				put(row, "subject", rs.getString("subject_label"));
+				put(row, "tutorReply", rs.getString("reply_body"));
+				row.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
+				put(row, "editedAt", (rs.getTimestamp("edited_at") == null) ? null : rs.getTimestamp("edited_at").toInstant().toString());
+				return row;
+			})
+			.list();
+		if (!written.isEmpty()) {
+			sections.put("reviewsWritten", written);
+		}
+		List<Map<String, Object>> received = this.jdbc.sql("""
+				select id, rating, body, status, author_role, grade_label, subject_label, reply_body, created_at
+				  from tutor_reviews where tutor_id = :id and status <> 'WITHDRAWN' order by created_at, id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("id", rs.getObject("id").toString());
+				row.put("rating", rs.getInt("rating"));
+				put(row, "text", rs.getString("body"));
+				row.put("status", rs.getString("status"));
+				row.put("authorRole", rs.getString("author_role"));
+				put(row, "gradeLabel", rs.getString("grade_label"));
+				put(row, "subject", rs.getString("subject_label"));
+				put(row, "myReply", rs.getString("reply_body"));
+				row.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
+				return row;
+			})
+			.list();
+		if (!received.isEmpty()) {
+			sections.put("reviewsReceived", received);
+		}
 		return sections.isEmpty() ? ExportSection.empty(module()) : new ExportSection(module(), sections);
 	}
 
@@ -362,6 +408,9 @@ class TutoringDataSubject implements PersonalDataHook {
 			.update();
 		// the home requests of the person (with their sealed addresses and calendar blocks) first (M48)
 		int removed = this.homeRequests.erase(id);
+		// M50: the reviews the person wrote go with them (the words are theirs; an open case about one blocks the erasure before this runs),
+		// and a tutor's erasure takes the reviews about them (and the replies) with the listing
+		removed += this.jdbc.sql("delete from tutor_reviews where author_id = :id or tutor_id = :id").param("id", id).update();
 		removed += this.jdbc.sql("delete from tutoring_learners where owner_user_id = :id or student_id = :id").param("id", id).update();
 		// 3. what is kept: the accounting rows (money taken, refunds decided, the tutor's ledger)
 		boolean records = this.jdbc.sql("""

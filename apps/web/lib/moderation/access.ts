@@ -49,7 +49,7 @@ export function isOpenCase(status: string | undefined): boolean {
 }
 
 /** Targets whose content a moderator can read for a case (the content endpoint answers for them). A person (USER) has none. */
-const READABLE_TARGETS: readonly string[] = ["POST", "POST_COMMENT", "STORY", "MESSAGE", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "LIBRARY_RESOURCE", "TUTOR_PROFILE", "TUTORING_LESSON", "TUTORING_GROUP_SESSION"];
+const READABLE_TARGETS: readonly string[] = ["POST", "POST_COMMENT", "STORY", "MESSAGE", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "LIBRARY_RESOURCE", "TUTOR_PROFILE", "TUTORING_LESSON", "TUTORING_GROUP_SESSION", "TUTOR_REVIEW"];
 
 /**
  * Targets the owner can hide or remove. A tutoring lesson and a session of a group class are readable (facts only) but have nothing to
