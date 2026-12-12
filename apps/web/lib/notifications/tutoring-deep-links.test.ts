@@ -15,6 +15,7 @@ const PAYOUT = [`/tutoring/wallet/payouts/${ID}`, "/tutor/wallet"];
 const FAMILY_HOME = [`/tutoring/home-requests/${ID}`, `/tutoring/home-requests/${ID}`];
 const TUTOR_HOME = [`/tutors/me/home-requests/${ID}`, `/tutor/home-requests/${ID}`];
 const ENROLMENT = [`/tutoring/group-enrolments/${ID}`, `/tutoring/group-enrolments/${ID}`];
+const PLACE = [`/tutoring/group-places/${ID}`, `/tutoring/group-places/${ID}`];
 const SECTION = [`/tutoring/teaching/group-sections/${ID}`, `/tutor/group-sections/${ID}`];
 
 /** Every TUTORING_ type: the paths the backend sends for it ([path, page of the web]). */
@@ -39,6 +40,12 @@ const TARGETS: Record<string, string[][]> = {
   TUTORING_GROUP_SESSION_DISPUTED: [SECTION],
   TUTORING_GROUP_DISPUTE_DECIDED: [SECTION, ENROLMENT],
   TUTORING_GROUP_EARNING_REVERSED: [WALLET],
+  // M47d (HOME group classes): a request reaches the tutor on the weekly time's page; the family's notices open its place
+  TUTORING_GROUP_PLACE_REQUESTED: [SECTION],
+  TUTORING_GROUP_PLACE_ACCEPTED: [PLACE],
+  TUTORING_GROUP_PLACE_DECLINED: [PLACE],
+  TUTORING_GROUP_PLACE_ENDED: [PLACE, SECTION],
+  TUTORING_GROUP_VENUE_CHANGED: [PLACE],
   TUTORING_HOME_REQUEST_RECEIVED: [TUTOR_HOME],
   TUTORING_HOME_REQUEST_ACCEPTED: [FAMILY_HOME, TUTOR_HOME],
   TUTORING_HOME_REQUEST_DECLINED: [FAMILY_HOME, TUTOR_HOME],
@@ -73,6 +80,13 @@ describe("every TUTORING_ notification type opens a page of the web", () => {
       }
     });
   }
+});
+
+describe("the place paths of classes at a place", () => {
+  it("open a place by its id and drop what follows it (a query or a fragment never reaches the page)", () => {
+    expect(resolveDeepLink({ path: `/tutoring/group-places/${ID}` })).toBe(`/tutoring/group-places/${ID}`);
+    expect(resolveDeepLink({ path: `/tutoring/group-places/${ID}?venue=x#y` })).toBe(`/tutoring/group-places/${ID}`);
+  });
 });
 
 describe("the lesson and wallet paths", () => {
