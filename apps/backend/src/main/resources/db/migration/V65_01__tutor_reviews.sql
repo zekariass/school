@@ -8,7 +8,7 @@
 
 create table tutor_reviews (
   id                    uuid primary key default uuidv7(),
-  tutor_id              uuid not null references users (id),
+  tutor_id              uuid references users (id),                           -- null only after the tutor's erasure, for a review a case holds as evidence
   author_id             uuid not null references users (id),                  -- the booking adult; the review goes with their erasure
   booking_id            uuid references tutoring_bookings (id),
   enrolment_id          uuid references tutoring_group_enrolments (id),
@@ -17,8 +17,7 @@ create table tutor_reviews (
   body                  text check (body is null or char_length(body) between 1 and 1000),   -- plain text (PlainText.clean); null after a withdrawal
   author_role           text not null check (author_role in ('PARENT', 'LEARNER')),         -- the only label of the author
   age_band              text check (age_band in ('UNDER_6', 'AGE_6_TO_9', 'AGE_10_TO_12', 'AGE_13_TO_15', 'AGE_16_TO_17', 'MINOR', 'ADULT')),
-  grade_label           text check (grade_label is null or char_length(grade_label) between 1 and 60),
-  grade                 jsonb,                                                 -- the curriculum level's names by language code (an added child)
+  grade                 jsonb,                                                 -- the curriculum level's names by language code (an added child); never a school's own free text
   subject_label         text check (subject_label is null or char_length(subject_label) between 1 and 80),
   status                text not null default 'PUBLISHED' check (status in ('PUBLISHED', 'HIDDEN_BY_MODERATION', 'WITHDRAWN')),
   source_completed_at   timestamptz not null,                                  -- when the lesson or enrolment completed: where the window starts

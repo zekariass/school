@@ -2796,7 +2796,8 @@
         "libraryResource": "You are reporting this library resource.",
         "tutorProfile": "You are reporting this tutor's profile.",
         "tutoringLesson": "You are reporting this lesson.",
-        "tutoringGroupSession": "You are reporting this class session."
+        "tutoringGroupSession": "You are reporting this class session.",
+        "tutorReview": "You are reporting this review of a tutor."
       },
       "reasonLabel": "What is the problem?",
       "reason": {
@@ -20646,12 +20647,12 @@
     },
     "tutor": {
       "title": "Reviews",
-      "hint": "What families said about your lessons. You see who wrote a review only as a parent or a learner, the grade and the subject.",
+      "hint": "What families said about your lessons. A review shows only a parent or a learner, the curriculum level or age group and the subject.",
       "loadFailed": "We couldn't load your reviews. Please try again.",
       "off": "Reviews are not open in your country yet.",
       "count": "{count, plural, one {# review} other {# reviews}}",
       "shown": "Families see your rating and these reviews on your profile.",
-      "notShown": "Families see your rating and reviews once at least {min} different families have reviewed you.",
+      "notShown": "You and families will see your reviews and your rating once at least {min} different families have reviewed you. Until then nobody sees them, so no review can be traced to a family.",
       "empty": "No reviews yet. Families can review a lesson or class after it is completed.",
       "reply": "Reply",
       "replyTitle": "Reply to this review",

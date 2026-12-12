@@ -55,9 +55,8 @@ export function reviewControl(state: ReviewState | undefined): ReviewControl {
   return state.canReview ? "write" : "none";
 }
 
-/** The learner's grade for display (the school's own label, else the curriculum level's name in the language), else nothing. */
-export function gradeOf(review: Pick<PublicReview, "gradeLabel" | "grade"> | Pick<TutorReview, "gradeLabel" | "grade">, locale: string): string {
-  if (review.gradeLabel) return review.gradeLabel;
+/** The learner's curriculum level for display (its name in the language, else any), else nothing. A school's own grade name is never stored. */
+export function gradeOf(review: Pick<PublicReview, "grade"> | Pick<TutorReview, "grade">, locale: string): string {
   const names = review.grade ?? {};
   return names[locale] ?? names.en ?? Object.values(names)[0] ?? "";
 }

@@ -87,6 +87,15 @@ abstract class ReviewTestSupport extends GroupTestSupport {
 		return enrolment;
 	}
 
+	/** The share of one held session of an enrolment was refunded (a recorded return): the session no longer counts as held. */
+	protected void refundSession(UUID enrolment, int seq) {
+		this.jdbc.update("""
+				insert into tutoring_refunds (id, group_enrolment_id, group_session_id, payment_id, amount_minor, currency_code, reason_code, requested_at)
+				select uuidv7(), e.id, x.id, e.payment_id, 1000, 'ETB', 'TUTOR_ABSENT', now()
+				  from tutoring_group_enrolments e join tutoring_group_sessions x on x.section_id = e.section_id and x.seq = ?
+				 where e.id = ?""", seq, enrolment);
+	}
+
 	protected JsonNode review(Persona who, UUID booking, int rating, String text, int status) throws Exception {
 		java.util.Map<String, Object> body = new java.util.LinkedHashMap<>();
 		body.put("rating", rating);
@@ -95,14 +104,14 @@ abstract class ReviewTestSupport extends GroupTestSupport {
 	}
 
 	/** {@code count} different families each with one completed, reviewed lesson of the tutor (every family its own adult, each at a later hour). */
-	/** The next free day (from day 2) for a lesson of this test's tutors. */
+	/** The next free day (from day 12) for a lesson of this test's tutors. */
 	private int slot = 0;
 
 	protected List<UUID> reviewed(Tutor tutor, int count, int rating, String label) throws Exception {
 		List<UUID> reviews = new ArrayList<>();
 		for (int i = 0; i < count; i++) {
 			Persona family = adult(label + "-fam-" + i);
-			UUID booking = completedLesson(family, learner(family, "Child" + i), tutor, at(2 + this.slot++, 10));
+			UUID booking = completedLesson(family, learner(family, "Child" + i), tutor, at(12 + this.slot++, 10));
 			reviews.add(id(review(family, booking, rating, label + " review " + i, 201)));
 		}
 		return reviews;

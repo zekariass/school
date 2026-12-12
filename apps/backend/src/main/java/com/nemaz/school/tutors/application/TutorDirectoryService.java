@@ -544,7 +544,7 @@ public class TutorDirectoryService {
 		for (com.nemaz.school.tutors.TutorRatings source : this.ratings) {
 			com.nemaz.school.tutors.TutorRatings.ReviewPage page = source.reviews(tutorId, audience.countryCode(), cursor, limit);
 			for (com.nemaz.school.tutors.TutorRatings.Review r : page.items()) {
-				items.add(new TutorDirectoryModels.DirectoryReview(r.id(), r.authorRole(), r.ageBand(), r.gradeLabel(), r.grade(), r.subject(), r.rating(), r.body(),
+				items.add(new TutorDirectoryModels.DirectoryReview(r.id(), r.authorRole(), r.ageBand(), r.grade(), r.subject(), r.rating(), r.body(),
 						r.createdAt(), r.edited(), (r.reply() == null) ? null : new TutorDirectoryModels.DirectoryReviewReply(r.reply().body(), r.reply().at())));
 			}
 			next = page.nextCursor();

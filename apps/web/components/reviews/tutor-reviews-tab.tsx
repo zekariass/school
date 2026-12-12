@@ -56,7 +56,7 @@ export function TutorReviewsTab() {
             {t("off")}
           </p>
         ) : null}
-        {summary && summary.count && summary.count > 0 ? (
+        {summary && summary.shownPublicly && summary.count && summary.count > 0 ? (
           <div className="flex flex-col gap-1" data-testid="tutor-summary">
             <p className="flex flex-wrap items-center gap-2">
               <StarRow value={summary.average} size="md" />
@@ -64,15 +64,20 @@ export function TutorReviewsTab() {
               <span className="text-sm text-muted-foreground">{t("count", { count: summary.count })}</span>
             </p>
             <p className="text-sm text-muted-foreground" data-testid="shown-publicly">
-              {summary.shownPublicly ? t("shown") : t("notShown", { min: summary.publicMinimum ?? 0 })}
+              {t("shown")}
             </p>
           </div>
         ) : null}
-        {query.isSuccess && items.length === 0 ? <EmptyNotice icon={StarIcon}>{t("empty")}</EmptyNotice> : null}
+        {summary && summary.reviewsEnabled && !summary.shownPublicly ? (
+          <p role="status" className="rounded-xl border p-3 text-sm" data-testid="not-public-yet">
+            {t("notShown", { min: summary.publicMinimum ?? 0 })}
+          </p>
+        ) : null}
+        {query.isSuccess && summary?.shownPublicly && items.length === 0 ? <EmptyNotice icon={StarIcon}>{t("empty")}</EmptyNotice> : null}
         <ul className="flex flex-col gap-3">
           {items.map((review) => (
             <li key={review.id} className="flex flex-col gap-2">
-              <ReviewItem review={{ ...review, body: review.text, edited: review.edited }} />
+              <ReviewItem review={{ ...review, body: review.text, edited: review.edited }} reportable />
               {review.canReply && review.id ? <ReplyButton reviewId={review.id} /> : null}
             </li>
           ))}

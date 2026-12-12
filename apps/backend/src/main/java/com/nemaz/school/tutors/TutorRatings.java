@@ -25,14 +25,26 @@ public interface TutorRatings {
 
 	/** The tutor's one public reply to a review. */
 	record Reply(String body, Instant at) {
+
+		@Override
+		public String toString() {
+			return "Reply[text=redacted]";
+		}
+
 	}
 
 	/**
-	 * A published review as the public reads it: the author's role label (PARENT or LEARNER), the learner's grade (or, without one, age
-	 * band) and the subject of the lesson, the rating and the words. Never a name, an id of the author or the booking.
+	 * A published review as the public reads it: the author's role label (PARENT or LEARNER), the learner's curriculum level (or, without one,
+	 * age band) and the subject of the lesson, the rating and the words. Never a name, an id of the author or the booking.
 	 */
-	record Review(UUID id, String authorRole, String ageBand, String gradeLabel, Map<String, String> grade, String subject, int rating, String body,
+	record Review(UUID id, String authorRole, String ageBand, Map<String, String> grade, String subject, int rating, String body,
 			Instant createdAt, boolean edited, Reply reply) {
+
+		@Override
+		public String toString() {
+			return "Review[id=" + this.id + ", text=redacted]";
+		}
+
 	}
 
 	/** One page of reviews, newest first, and the cursor of the next page (null at the end). */

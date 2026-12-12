@@ -47,7 +47,7 @@ function render(node: React.ReactNode, locale: "en" | "am" = "en", seed?: (clien
 const review = (over: Partial<PublicReview> = {}): PublicReview => ({
   id: "rv-1",
   authorRole: "PARENT",
-  gradeLabel: "Grade 6",
+  grade: { en: "Grade 6" },
   subject: "Maths",
   rating: 4,
   body: "Patient and clear.",
@@ -110,7 +110,7 @@ describe("a review as the public reads it", () => {
   });
 
   it("falls back to the age group when there is no grade, and labels a learner", () => {
-    const html = render(<ReviewItem review={review({ authorRole: "LEARNER", gradeLabel: undefined, ageBand: "AGE_10_TO_12" })} />);
+    const html = render(<ReviewItem review={review({ authorRole: "LEARNER", grade: undefined, ageBand: "AGE_10_TO_12" })} />);
     expect(html).toContain("Learner · 10 to 12 · Maths");
   });
 
@@ -181,7 +181,7 @@ describe("the tutor's reviews", () => {
   const page = (over: Partial<TutorReviews> = {}): TutorReviews => ({
     summary: { count: 3, average: 4.7, publicMinimum: 3, shownPublicly: true, reviewsEnabled: true },
     items: [
-      { id: "t1", rating: 5, text: "Lovely", authorRole: "PARENT", gradeLabel: "Grade 6", subject: "Maths", createdAt: "2026-12-10T09:00:00Z", edited: false, canReply: true },
+      { id: "t1", rating: 5, text: "Lovely", authorRole: "PARENT", grade: { en: "Grade 6" }, subject: "Maths", createdAt: "2026-12-10T09:00:00Z", edited: false, canReply: true },
       { id: "t2", rating: 4, text: "Good", authorRole: "LEARNER", subject: "Maths", createdAt: "2026-12-09T09:00:00Z", edited: false, canReply: false, reply: { body: "Thanks", at: "2026-12-10T09:00:00Z" } },
     ],
     ...over,
@@ -195,15 +195,19 @@ describe("the tutor's reviews", () => {
     expect(html).toContain("Families see your rating and these reviews on your profile.");
     expect(html.match(/data-testid="reply-review"/g)).toHaveLength(1);
     expect(html).toContain("Thanks");
-    expect(html).not.toContain('data-testid="report-review"');
+    // the tutor may report a review about them
+    expect(html.match(/data-testid="report-review"/g)).toHaveLength(2);
   });
 
-  it("says when families do not see the rating yet, with the platform's minimum", () => {
-    expect(tab(page({ summary: { count: 2, average: 4, publicMinimum: 3, shownPublicly: false, reviewsEnabled: true } }))).toContain("once at least 3 different families have reviewed you");
+  it("before the reviews are public shows no review and no count, only when they will be", () => {
+    const html = tab(page({ summary: { count: 0, publicMinimum: 3, shownPublicly: false, reviewsEnabled: true }, items: [] }));
+    expect(html).toContain("once at least 3 different families have reviewed you");
+    expect(html).not.toContain('data-testid="tutor-summary"');
+    expect(html).not.toContain("No reviews yet");
   });
 
   it("says reviews are off when the API says so, and an empty list is told what to expect", () => {
     expect(tab(page({ summary: { count: 0, publicMinimum: 3, shownPublicly: false, reviewsEnabled: false }, items: [] }))).toContain("Reviews are not open in your country yet.");
-    expect(tab(page({ summary: { count: 0, publicMinimum: 3, shownPublicly: false, reviewsEnabled: true }, items: [] }))).toContain("No reviews yet");
+    expect(tab(page({ summary: { count: 0, publicMinimum: 3, shownPublicly: true, reviewsEnabled: true }, items: [] }))).toContain("No reviews yet");
   });
 });

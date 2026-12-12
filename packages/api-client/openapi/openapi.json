@@ -84976,7 +84976,7 @@
       },
       "TutorDirectoryReview" : {
         "type" : "object",
-        "description" : "A published review of a tutor from the adult who paid for a completed lesson or class (M50): authorRole is PARENT or LEARNER (a label, never a name), the learner's grade (gradeLabel, or the level's names by language code in grade) or, without one, ageBand, and the subject of the lesson; rating 1 to 5; body is plain text (never links or markup); edited says the author changed it once. No name, no id of the author, the booking or the child",
+        "description" : "A published review of a tutor from the adult who paid for a completed lesson or class (M50): authorRole is PARENT or LEARNER (a label, never a name), the learner's curriculum level (its names by language code in grade) or, without one, ageBand, and the subject of the lesson; rating 1 to 5; body is plain text (never links or markup); edited says the author changed it once. No name, no id of the author, the booking or the child",
         "properties" : {
           "ageBand" : {
             "type" : "string"
@@ -84999,9 +84999,6 @@
             "additionalProperties" : {
               "type" : "string"
             }
-          },
-          "gradeLabel" : {
-            "type" : "string"
           },
           "id" : {
             "type" : "string",
@@ -90852,8 +90849,8 @@
           },
           "text" : {
             "type" : "string",
-            "maxLength" : 1000,
-            "minLength" : 0
+            "description" : "At most 1000 characters (counted as people count them, code points)",
+            "maxLength" : 1000
           }
         },
         "required" : [ "rating" ]
@@ -90873,8 +90870,7 @@
           },
           "text" : {
             "type" : "string",
-            "maxLength" : 1000,
-            "minLength" : 0
+            "maxLength" : 1000
           }
         }
       },
@@ -90921,7 +90917,7 @@
       },
       "TutoringReviewSummary" : {
         "type" : "object",
-        "description" : "The tutor's published reviews: count and average (null without reviews), the platform's minimum before a rating and the reviews are \\\nshown to families and whether they are shown now (reviews on in the country and count at the minimum)",
+        "description" : "The tutor's rating as families see it: the number of different adults who reviewed and the mean of each adult's own mean (one family \\\ncounts once), the platform's minimum number of adults before anything is shown, and whether it is shown now. Until the minimum is met \\\nthe tutor sees no review and no count (count is 0 and the list empty): reviews written before become visible together",
         "properties" : {
           "average" : {
             "type" : "number",
@@ -90970,7 +90966,7 @@
       },
       "TutoringTutorReview" : {
         "type" : "object",
-        "description" : "A review as the tutor reads it: the author's role label, the learner's grade or age band, the subject, the rating, the words and the \\\ntutor's reply. Never a name, an id of the author or of the lesson. canReply says no reply was given yet",
+        "description" : "A review as the tutor reads it: the author's role label, the learner's curriculum level or age band, the subject, the rating, the words and the \\\ntutor's reply. Never a name, an id of the author or of the lesson. canReply says no reply was given yet",
         "properties" : {
           "ageBand" : {
             "type" : "string"
@@ -90995,9 +90991,6 @@
             "additionalProperties" : {
               "type" : "string"
             }
-          },
-          "gradeLabel" : {
-            "type" : "string"
           },
           "id" : {
             "type" : "string",

@@ -83,7 +83,7 @@ class ReviewModeration implements ReportTarget, ModerationTarget {
 		}
 		return this.store.find(targetId, false)
 			.filter((r) -> r.status() == ReviewStatus.PUBLISHED && r.moderationHiddenAt() == null)
-			.filter((r) -> reporter.userId().equals(r.tutorId()) || readable(reporter, r))
+			.filter((r) -> r.tutorId() != null && (reporter.userId().equals(r.tutorId()) ? this.directory.shown(r.tutorId(), r.countryCode()) : readable(reporter, r)))
 			.map(ReviewModeration::ref);
 	}
 
@@ -102,7 +102,7 @@ class ReviewModeration implements ReportTarget, ModerationTarget {
 	@Override
 	@Transactional
 	public void hold(String targetType, UUID targetId, UUID caseId) {
-		this.jdbc.sql("update tutor_reviews set moderation_case_id = :c where id = :id and moderation_case_id is null").param("c", caseId).param("id", targetId).update();
+		this.jdbc.sql("update tutor_reviews set moderation_case_id = :c where id = :id and moderation_case_id is null and status = 'PUBLISHED'").param("c", caseId).param("id", targetId).update();
 	}
 
 	@Override
@@ -123,7 +123,7 @@ class ReviewModeration implements ReportTarget, ModerationTarget {
 	@Transactional
 	public void restore(String targetType, UUID targetId, UUID caseId, UUID actorId) {
 		this.jdbc.sql("""
-				update tutor_reviews set moderation_hidden_at = null, status = 'PUBLISHED', updated_at = :now, version = version + 1
+				update tutor_reviews set moderation_hidden_at = null, moderation_case_id = null, status = 'PUBLISHED', updated_at = :now, version = version + 1
 				 where id = :id and moderation_case_id = :c and status = 'HIDDEN_BY_MODERATION'""")
 			.param("now", Timestamp.from(this.clock.instant()))
 			.param("c", caseId)
@@ -138,7 +138,7 @@ class ReviewModeration implements ReportTarget, ModerationTarget {
 			StringBuilder text = new StringBuilder();
 			text.append("rating=").append(r.rating()).append('\n');
 			text.append("authorRole=").append(r.authorRole()).append('\n');
-			text.append("grade=").append((r.gradeLabel() == null) ? "" : r.gradeLabel()).append('\n');
+			text.append("grade=").append((r.grade() == null || r.grade().isEmpty()) ? "" : String.join(" / ", r.grade().values())).append('\n');
 			text.append("ageBand=").append((r.ageBand() == null) ? "" : r.ageBand()).append('\n');
 			text.append("subject=").append((r.subject() == null) ? "" : r.subject()).append('\n');
 			text.append("TUTOR=").append(r.tutorId()).append('\n');

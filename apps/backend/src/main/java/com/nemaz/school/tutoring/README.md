@@ -374,16 +374,17 @@ The reviews live **here** (they hang off bookings and enrolments); the directory
    one `COMPLETED` session the enrolment paid for (`seq <= sessions_paid`); never the tutor, never a student's or managed account (404 `tutoring.not_found`
    first); once per booking or enrolment (unique indexes; a withdrawn review still uses the place); inside `tutoring.review_window_days` from `completed_at`;
    `tutoring.reviews_enabled` of the booking's country (403 `tutoring.review_disabled`). Edit once (`edited_at`), not after a reply, not unless PUBLISHED;
-   withdraw any time unless a case holds it (`moderation_case_id`), which removes the words and the reply.
-2. **Labels, never names**: the author is `PARENT` (the adult booked for a learner) or `LEARNER` (the SELF learner) with a snapshot of the learner's grade
-   label or level names and age band and of the subject, taken when written. A public answer carries **no id of the author, the booking or the child**; the age
+   withdraw any time unless a case holds it (`moderation_case_id`: neither edit nor withdraw while it does, 409 `tutoring.review_locked`; a restore or a NO_ACTION/WARN_USER decision ends the hold), which removes the words and the reply.
+2. **Labels, never names**: the author is `PARENT` (the adult booked for a learner) or `LEARNER` (the SELF learner) with a snapshot of the learner's curriculum
+   level (a child the adult added; a school's own grade name is never copied, a linked child shows the age band only) or age band and of the subject, taken when written. A public answer carries **no id of the author, the booking or the child**; the age
    band is shown only when there is no grade. The words are `PlainText.clean`ed, at most 1,000 characters, shown as text.
 3. **What is shown** (`ReviewDirectory`): nothing while the switch is off in the country; the rating (average to one decimal, count) and the reviews only when at
-   least `tutoring.reviews_min_count` (floor 2) **different adults** have PUBLISHED reviews (a withdrawn or hidden review counts for nothing); "recently booked"
-   counts COMPLETED bookings and COMPLETED enrolments (with a held session) of the last 90 days from `tutoring.recently_booked_min` (floor 2). Cards and the profile
+   least `tutoring.reviews_min_count` (floor 3) **different adults** have PUBLISHED reviews (a withdrawn or hidden review counts for nothing; **the count is that number of adults and the
+   average is the mean of each adult's own mean**, `ReviewStore.figures`); "recently booked" counts the **different families** with a COMPLETED booking or enrolment (a held session whose
+   share was not refunded) of the last 90 days from `tutoring.recently_booked_min` (floor 3). Cards and the profile
    get `rating` and `recentlyBooked` (absent, never zero); the profile's reviews are `GET /tutor-directory/tutors/{id}/reviews` (same audience and 404 as the profile).
    **The directory's order never reads any of it** (`TutorReviewsTest#aRatingNeverChangesTheOrderOfTheDirectory`).
-4. **The tutor** reads their PUBLISHED reviews with the summary (`GET /tutoring/teaching/reviews`) and gives one public reply (`POST .../{id}/reply`, 409
+4. **The tutor** reads their PUBLISHED reviews with the summary (`GET /tutoring/teaching/reviews`) **only while the reviews are public** (the same minimum; before it the list is empty, the count 0, a reply 404, no notice, no report, no export; the reviews appear together with one generic notice) and gives one public reply (`POST .../{id}/reply`, 409
    `tutoring.review_reply_exists`), which the author is told about generically. Notifications (`TUTORING_REVIEW_RECEIVED`, `TUTORING_REVIEW_REPLIED`) carry
    no rating, words or name; a take-down tells nobody.
 5. **Moderation** (`ReviewModeration`, `TUTOR_REVIEW`): reportable by the tutor and by a verified adult of the tutor's country who can read the review now (listing live,

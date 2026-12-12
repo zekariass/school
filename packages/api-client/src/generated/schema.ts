@@ -27635,7 +27635,7 @@ export interface components {
             /** Format: int32 */
             count?: number;
         };
-        /** @description A published review of a tutor from the adult who paid for a completed lesson or class (M50): authorRole is PARENT or LEARNER (a label, never a name), the learner's grade (gradeLabel, or the level's names by language code in grade) or, without one, ageBand, and the subject of the lesson; rating 1 to 5; body is plain text (never links or markup); edited says the author changed it once. No name, no id of the author, the booking or the child */
+        /** @description A published review of a tutor from the adult who paid for a completed lesson or class (M50): authorRole is PARENT or LEARNER (a label, never a name), the learner's curriculum level (its names by language code in grade) or, without one, ageBand, and the subject of the lesson; rating 1 to 5; body is plain text (never links or markup); edited says the author changed it once. No name, no id of the author, the booking or the child */
         TutorDirectoryReview: {
             ageBand?: string;
             authorRole?: string;
@@ -27646,7 +27646,6 @@ export interface components {
             grade?: {
                 [key: string]: string;
             };
-            gradeLabel?: string;
             /** Format: uuid */
             id?: string;
             /** Format: int32 */
@@ -30361,6 +30360,7 @@ export interface components {
         TutoringReviewCreateRequest: {
             /** Format: int32 */
             rating: number;
+            /** @description At most 1000 characters (counted as people count them, code points) */
             text?: string;
         };
         /**
@@ -30395,8 +30395,9 @@ export interface components {
             reviewUntil?: string;
         };
         /**
-         * @description The tutor's published reviews: count and average (null without reviews), the platform's minimum before a rating and the reviews are \
-         *     shown to families and whether they are shown now (reviews on in the country and count at the minimum)
+         * @description The tutor's rating as families see it: the number of different adults who reviewed and the mean of each adult's own mean (one family \
+         *     counts once), the platform's minimum number of adults before anything is shown, and whether it is shown now. Until the minimum is met \
+         *     the tutor sees no review and no count (count is 0 and the list empty): reviews written before become visible together
          */
         TutoringReviewSummary: {
             /** Format: double */
@@ -30423,7 +30424,7 @@ export interface components {
             id?: string;
         };
         /**
-         * @description A review as the tutor reads it: the author's role label, the learner's grade or age band, the subject, the rating, the words and the \
+         * @description A review as the tutor reads it: the author's role label, the learner's curriculum level or age band, the subject, the rating, the words and the \
          *     tutor's reply. Never a name, an id of the author or of the lesson. canReply says no reply was given yet
          */
         TutoringTutorReview: {
@@ -30440,7 +30441,6 @@ export interface components {
             grade?: {
                 [key: string]: string;
             };
-            gradeLabel?: string;
             /** Format: uuid */
             id?: string;
             /** Format: int32 */

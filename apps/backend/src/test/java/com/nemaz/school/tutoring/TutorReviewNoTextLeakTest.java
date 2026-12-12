@@ -28,12 +28,11 @@ class TutorReviewNoTextLeakTest extends ReviewTestSupport {
 	@Test
 	void theWordsOfAReviewItsReplyAndItsReportStayInTheirOwnTables(CapturedOutput output) throws Exception {
 		Tutor tutor = tutor("leak-tutor");
-		set("tutoring.reviews_min_count", 2);
 		Persona family = adult("leak-family");
 		UUID lesson = completedLesson(family, learner(family, "Leaky"), tutor, at(3, 10));
 		UUID review = id(review(family, lesson, 2, MARK + "-WORDS of the family", 201));
 		call(HttpMethod.PATCH, REVIEWS + "/" + review, family, map("text", MARK + "-EDITED words"), 200);
-		reviewed(tutor, 1, 5, "leakb");
+		reviewed(tutor, 2, 5, "leakb");
 		call(HttpMethod.POST, TEACHING_REVIEWS + "/" + review + "/reply", tutor.persona(), map("text", MARK + "-REPLY of the tutor"), 201);
 		Persona reader = adult("leak-reader");
 		call(HttpMethod.GET, TEACHING_REVIEWS, tutor.persona(), null, 200);

@@ -205,15 +205,27 @@ public final class TutorDirectoryModels {
 
 	@Schema(name = "TutorDirectoryReviewReply", description = "The tutor's one public reply to a review")
 	public record DirectoryReviewReply(String body, Instant at) {
+
+		@Override
+		public String toString() {
+			return "DirectoryReviewReply[text=redacted]";
+		}
+
 	}
 
 	@Schema(name = "TutorDirectoryReview", description = """
 			A published review of a tutor from the adult who paid for a completed lesson or class (M50): authorRole is PARENT or LEARNER (a \
-			label, never a name), the learner's grade (gradeLabel, or the level's names by language code in grade) or, without one, ageBand, \
+			label, never a name), the learner's curriculum level (its names by language code in grade) or, without one, ageBand, \
 			and the subject of the lesson; rating 1 to 5; body is plain text (never links or markup); edited says the author changed it once. \
 			No name, no id of the author, the booking or the child""")
-	public record DirectoryReview(UUID id, String authorRole, String ageBand, String gradeLabel, Map<String, String> grade, String subject, int rating,
+	public record DirectoryReview(UUID id, String authorRole, String ageBand, Map<String, String> grade, String subject, int rating,
 			String body, Instant createdAt, boolean edited, DirectoryReviewReply reply) {
+
+		@Override
+		public String toString() {
+			return "DirectoryReview[id=" + this.id + ", text=redacted]";
+		}
+
 	}
 
 	@Schema(name = "TutorDirectoryGroupClass", description = """

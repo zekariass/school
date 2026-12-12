@@ -34,7 +34,7 @@ class ReviewStore {
 
 	/** The words are the author's and the tutor's own: never in a log. */
 	record Row(UUID id, UUID tutorId, UUID authorId, UUID bookingId, UUID enrolmentId, String countryCode, int rating, String body, AuthorRole authorRole,
-			String ageBand, String gradeLabel, Map<String, String> grade, String subject, ReviewStatus status, Instant sourceCompletedAt, Instant editedAt,
+			String ageBand, Map<String, String> grade, String subject, ReviewStatus status, Instant sourceCompletedAt, Instant editedAt,
 			String replyBody, Instant repliedAt, UUID moderationCaseId, Instant moderationHiddenAt, Instant createdAt) {
 
 		@Override
@@ -45,7 +45,7 @@ class ReviewStore {
 	}
 
 	static final String COLUMNS = """
-			r.id, r.tutor_id, r.author_id, r.booking_id, r.enrolment_id, r.country_code, r.rating, r.body, r.author_role, r.age_band, r.grade_label,
+			r.id, r.tutor_id, r.author_id, r.booking_id, r.enrolment_id, r.country_code, r.rating, r.body, r.author_role, r.age_band,
 			r.grade::text as grade_json, r.subject_label, r.status, r.source_completed_at, r.edited_at, r.reply_body, r.replied_at, r.moderation_case_id,
 			r.moderation_hidden_at, r.created_at""";
 
@@ -53,7 +53,7 @@ class ReviewStore {
 		String grade = rs.getString("grade_json");
 		return new Row(Rows.uuid(rs, "id"), Rows.uuid(rs, "tutor_id"), Rows.uuid(rs, "author_id"), Rows.uuid(rs, "booking_id"), Rows.uuid(rs, "enrolment_id"),
 				rs.getString("country_code").trim(), rs.getInt("rating"), rs.getString("body"), AuthorRole.valueOf(rs.getString("author_role")),
-				rs.getString("age_band"), rs.getString("grade_label"), (grade == null) ? null : this.json.readValue(grade, LABELS), rs.getString("subject_label"),
+				rs.getString("age_band"), (grade == null) ? null : this.json.readValue(grade, LABELS), rs.getString("subject_label"),
 				ReviewStatus.valueOf(rs.getString("status")), Rows.instant(rs, "source_completed_at"), Rows.instant(rs, "edited_at"), rs.getString("reply_body"),
 				Rows.instant(rs, "replied_at"), Rows.uuid(rs, "moderation_case_id"), Rows.instant(rs, "moderation_hidden_at"), Rows.instant(rs, "created_at"));
 	}
@@ -71,6 +71,19 @@ class ReviewStore {
 
 	Optional<Row> ofEnrolment(UUID enrolmentId) {
 		return this.jdbc.sql("select " + COLUMNS + " from tutor_reviews r where r.enrolment_id = :id").param("id", enrolmentId).query(this::row).optional();
+	}
+
+	/** One tutor's PUBLISHED reviews as a rating counts them: the number of different adults and the mean of each adult's own mean (one family counts once). */
+	record Figures(int authors, Double average) {
+	}
+
+	Figures figures(UUID tutorId) {
+		return this.jdbc.sql("""
+				select count(*) as authors, round(avg(m)::numeric, 1) as average
+				  from (select avg(rating) as m from tutor_reviews where tutor_id = :t and status = 'PUBLISHED' group by author_id) a""")
+			.param("t", tutorId)
+			.query((rs, i) -> new Figures(rs.getInt("authors"), (rs.getBigDecimal("average") == null) ? null : rs.getBigDecimal("average").doubleValue()))
+			.single();
 	}
 
 	String gradeJson(Map<String, String> grade) {

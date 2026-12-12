@@ -55,8 +55,7 @@ describe("what the family may do with a review, from the API's state alone", () 
 });
 
 describe("the learner's grade as a review shows it", () => {
-  it("prefers the school's own label, then the level's name in the language, then any", () => {
-    expect(gradeOf({ gradeLabel: "Grade 6" }, "am")).toBe("Grade 6");
+  it("is the level's name in the language, then English, then any (never a school's own label)", () => {
     expect(gradeOf({ grade: { en: "Grade 6", am: "ክፍል 6" } }, "am")).toBe("ክፍል 6");
     expect(gradeOf({ grade: { en: "Grade 6" } }, "am")).toBe("Grade 6");
     expect(gradeOf({ grade: { sw: "Darasa 6" } }, "am")).toBe("Darasa 6");

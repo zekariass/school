@@ -133,7 +133,8 @@ public class LessonReviewService {
 				       (select ts.subject_name from tutoring_group_sections s join tutoring_group_classes c on c.id = s.class_id
 				          join tutor_subjects ts on ts.id = c.tutor_subject_id where s.id = e.section_id) as subject,
 				       exists (select 1 from tutoring_group_sessions x where x.section_id = e.section_id and x.status = 'COMPLETED'
-				                  and x.seq <= e.sessions_paid) as held
+			                  and x.seq <= e.sessions_paid
+			                  and not exists (select 1 from tutoring_refunds f where f.group_enrolment_id = e.id and f.group_session_id = x.id)) as held
 				  from tutoring_group_enrolments e where e.id = :id""")
 			.param("id", id)
 			.query((rs, i) -> new Source(null, Rows.uuid(rs, "id"), Rows.uuid(rs, "booked_by"), Rows.uuid(rs, "tutor_id"), Rows.uuid(rs, "learner_id"),
@@ -212,19 +213,19 @@ public class LessonReviewService {
 			throw ApiException.conflict("tutoring.review_exists");
 		}
 		String body = clean(request.text());
-		// the display snapshot of the learner: a role label, the grade (or the age band) and the subject
+		// the display snapshot of the learner: a role label, the curriculum level of a child the adult added (never a school's own free-text grade
+		// name: a linked child shows the age band only) or the age band, and the subject
 		Optional<LearnerView> learner = this.learners.usable(user.userId(), source.learnerId());
 		AuthorRole role = learner.map((l) -> l.kind() == LearnerKind.SELF).orElse(false) ? AuthorRole.LEARNER : AuthorRole.PARENT;
 		String band = learner.map((l) -> AgeBand.of(l.ageYears(), l.minor()).name()).orElse(null);
-		String gradeLabel = learner.map(LearnerView::gradeLabel).filter((g) -> !g.isBlank()).map((g) -> trim(g, 60)).orElse(null);
-		Map<String, String> grade = learner.map(LearnerView::grade).map(LearnerModels.LevelRef::name).orElse(null);
+		Map<String, String> grade = learner.filter((l) -> l.kind() != LearnerKind.LINKED).map(LearnerView::grade).map(LearnerModels.LevelRef::name).orElse(null);
 		String subject = (source.subject() == null) ? null : trim(source.subject(), 80);
 		UUID id = Ids.newId();
 		try {
 			this.jdbc.sql("""
-					insert into tutor_reviews (id, tutor_id, author_id, booking_id, enrolment_id, country_code, rating, body, author_role, age_band, grade_label,
+					insert into tutor_reviews (id, tutor_id, author_id, booking_id, enrolment_id, country_code, rating, body, author_role, age_band,
 					                           grade, subject_label, status, source_completed_at, created_at, updated_at)
-					values (:id, :tutor, :author, :booking, :enrolment, :country, :rating, :body, :role, :band, :gradeLabel, cast(:grade as jsonb), :subject,
+					values (:id, :tutor, :author, :booking, :enrolment, :country, :rating, :body, :role, :band, cast(:grade as jsonb), :subject,
 					        'PUBLISHED', :completed, :now, :now)""")
 				.param("id", id)
 				.param("tutor", source.tutorId())
@@ -236,7 +237,6 @@ public class LessonReviewService {
 				.param("body", body)
 				.param("role", role.name())
 				.param("band", band)
-				.param("gradeLabel", gradeLabel)
 				.param("grade", this.store.gradeJson(grade))
 				.param("subject", subject)
 				.param("completed", Timestamp.from(source.completedAt()))
@@ -251,7 +251,11 @@ public class LessonReviewService {
 			.metadata("tutor", source.tutorId().toString())
 			.metadata("rating", request.rating())
 			.metadata("withText", body != null));
-		this.notices.received(source.tutorId(), id);
+		// the tutor sees a review, and is told, only while the reviews are public (the minimum number of different adults); the reviews written
+		// before are shown together with the one that makes it so, with this one generic notice
+		if (visibleToTutor(source.tutorId(), source.country())) {
+			this.notices.received(source.tutorId(), id);
+		}
 		return own(this.store.find(id, false).orElseThrow(), now);
 	}
 
@@ -269,7 +273,7 @@ public class LessonReviewService {
 			throw ApiException.badRequest("validation.required");
 		}
 		Instant now = this.clock.instant();
-		if (r.status() != ReviewStatus.PUBLISHED || r.editedAt() != null || r.repliedAt() != null) {
+		if (r.status() != ReviewStatus.PUBLISHED || r.editedAt() != null || r.repliedAt() != null || r.moderationCaseId() != null) {
 			throw ApiException.conflict("tutoring.review_locked");
 		}
 		if (now.isAfter(until(r.sourceCompletedAt()))) {
@@ -318,7 +322,8 @@ public class LessonReviewService {
 
 	private OwnReview own(Row r, Instant now) {
 		Instant editableUntil = until(r.sourceCompletedAt());
-		boolean canEdit = r.status() == ReviewStatus.PUBLISHED && r.editedAt() == null && r.repliedAt() == null && !now.isAfter(editableUntil);
+		boolean canEdit = r.status() == ReviewStatus.PUBLISHED && r.editedAt() == null && r.repliedAt() == null && r.moderationCaseId() == null
+				&& !now.isAfter(editableUntil);
 		boolean canWithdraw = r.status() != ReviewStatus.WITHDRAWN && r.moderationCaseId() == null;
 		ReplyView reply = (r.replyBody() == null || r.status() != ReviewStatus.PUBLISHED) ? null : new ReplyView(r.replyBody(), r.repliedAt());
 		return new OwnReview(r.id(), r.rating(), r.body(), r.status(), r.createdAt(), r.editedAt(), canEdit, canEdit ? editableUntil : null, canWithdraw, reply);
@@ -368,6 +373,11 @@ public class LessonReviewService {
 	@Transactional(readOnly = true)
 	public TutorReviewsView tutorList(CurrentUser user, String cursor, Integer limit) {
 		String country = requireTutor(user);
+		ReviewSummary summary = summary(user.userId(), country);
+		if (!summary.shownPublicly()) {
+			// not public yet: the tutor sees no review and no count (they would tell who wrote them); they all appear together once it is
+			return new TutorReviewsView(summary, List.of(), null);
+		}
 		int n = Cursors.clampLimit(limit);
 		StringBuilder where = new StringBuilder("r.tutor_id = :t and r.status = 'PUBLISHED'");
 		var statement = new java.util.LinkedHashMap<String, Object>();
@@ -396,27 +406,29 @@ public class LessonReviewService {
 			next = Cursors.encode(last.createdAt().toString(), last.id().toString());
 		}
 		List<TutorReviewView> items = rows.stream()
-			.map((r) -> new TutorReviewView(r.id(), r.rating(), r.body(), r.authorRole(), publicBand(r), r.gradeLabel(), r.grade(), r.subject(), r.createdAt(),
+			.map((r) -> new TutorReviewView(r.id(), r.rating(), r.body(), r.authorRole(), publicBand(r), r.grade(), r.subject(), r.createdAt(),
 					r.editedAt() != null, (r.replyBody() == null) ? null : new ReplyView(r.replyBody(), r.repliedAt()), r.replyBody() == null))
 			.toList();
-		return new TutorReviewsView(summary(user.userId(), country), items, next);
+		return new TutorReviewsView(summary, items, next);
 	}
 
 	/** The age band is shown only when there is no grade (one label of the learner is enough). */
 	static String publicBand(Row r) {
-		return (r.gradeLabel() != null || (r.grade() != null && !r.grade().isEmpty())) ? null : r.ageBand();
+		return (r.grade() != null && !r.grade().isEmpty()) ? null : r.ageBand();
 	}
 
+	/** The tutor's rating as families see it; nothing (count 0) until the reviews are public. */
 	private ReviewSummary summary(UUID tutorId, String country) {
-		record Figures(int n, int authors, Double avg) {
-		}
-		Figures f = this.jdbc.sql("select count(*) as n, count(distinct author_id) as authors, round(avg(rating)::numeric, 1) as avg from tutor_reviews where tutor_id = :t and status = 'PUBLISHED'")
-			.param("t", tutorId)
-			.query((rs, i) -> new Figures(rs.getInt("n"), rs.getInt("authors"), (rs.getBigDecimal("avg") == null) ? null : rs.getBigDecimal("avg").doubleValue()))
-			.single();
+		ReviewStore.Figures f = this.store.figures(tutorId);
 		boolean enabled = this.settings.reviewsEnabled(country);
 		int min = this.settings.reviewsMinCount();
-		return new ReviewSummary(f.n(), f.avg(), min, enabled && f.authors() >= min, enabled);
+		boolean shown = enabled && f.authors() >= min;
+		return new ReviewSummary(shown ? f.authors() : 0, shown ? f.average() : null, min, shown, enabled);
+	}
+
+	/** Whether the tutor's reviews are public now (reviews on in the country and at least the minimum of different adults): the tutor's own rule too. */
+	private boolean visibleToTutor(UUID tutorId, String country) {
+		return this.settings.reviewsEnabled(country) && this.store.figures(tutorId).authors() >= this.settings.reviewsMinCount();
 	}
 
 	/** The tutor's one public reply. */
@@ -428,6 +440,9 @@ public class LessonReviewService {
 			.orElseThrow(() -> ApiException.notFound("tutoring.review_not_found"));
 		if (!this.settings.reviewsEnabled(country)) {
 			throw ApiException.forbidden("tutoring.review_disabled");
+		}
+		if (!visibleToTutor(user.userId(), country)) {
+			throw ApiException.notFound("tutoring.review_not_found");
 		}
 		if (r.replyBody() != null) {
 			throw ApiException.conflict("tutoring.review_reply_exists");
@@ -445,7 +460,7 @@ public class LessonReviewService {
 		this.audit.record(AuditEntry.of("tutoring.review.reply", AuditOutcome.SUCCESS).target("tutor_review", reviewId));
 		this.notices.replied(r.authorId(), reviewId, r.bookingId(), r.enrolmentId());
 		Row updated = this.store.find(reviewId, false).orElseThrow();
-		return new TutorReviewView(updated.id(), updated.rating(), updated.body(), updated.authorRole(), publicBand(updated), updated.gradeLabel(), updated.grade(),
+		return new TutorReviewView(updated.id(), updated.rating(), updated.body(), updated.authorRole(), publicBand(updated), updated.grade(),
 				updated.subject(), updated.createdAt(), updated.editedAt() != null, new ReplyView(updated.replyBody(), updated.repliedAt()), false);
 	}
 

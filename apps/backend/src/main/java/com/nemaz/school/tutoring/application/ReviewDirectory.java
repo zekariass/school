@@ -26,10 +26,12 @@ import org.springframework.transaction.annotation.Transactional;
  * {@link TutorRatings} for the directory (M50): what families said about a tutor, as far as it may be shown.
  * <ul>
  * <li>Nothing at all while {@code tutoring.reviews_enabled} is off in the country (no rating, no count of recent bookings, no reviews).</li>
- * <li>The <b>rating</b> and the <b>reviews</b> only when at least {@code tutoring.reviews_min_count} <b>different adults</b> wrote PUBLISHED reviews
+ * <li>The <b>rating</b> (the mean of each adult's own mean: one family counts once; the count is the number of different adults) and the
+ * <b>reviews</b> only when at least {@code tutoring.reviews_min_count} <b>different adults</b> wrote PUBLISHED reviews
  * (a review hidden by moderation or withdrawn is not one), so a single family is never picked out by its words or its stars.</li>
- * <li>"<b>Recently booked</b>" counts the tutor's COMPLETED lessons and COMPLETED group enrolments (with a held session) of the last 90
- * days, never holds, cancellations or refunds, and only from {@code tutoring.recently_booked_min}.</li>
+ * <li>"<b>Recently booked</b>" counts the <b>different adults (families)</b> with a COMPLETED lesson or a COMPLETED group enrolment (with a
+ * held session whose share was not refunded) of the last 90 days, never holds, cancellations or refunds, and only from
+ * {@code tutoring.recently_booked_min}.</li>
  * <li>Never an input of the directory's order (the order is relevance, the week of the last change and a daily rotation).</li>
  * </ul>
  */
@@ -63,8 +65,9 @@ class ReviewDirectory implements TutorRatings {
 		}
 		Map<UUID, Rating> ratings = new HashMap<>();
 		this.jdbc.sql("""
-				select tutor_id, count(*) as n, round(avg(rating)::numeric, 1) as avg from tutor_reviews
-				 where tutor_id in (:ids) and status = 'PUBLISHED' group by tutor_id having count(distinct author_id) >= :min""")
+				select tutor_id, count(*) as n, round(avg(m)::numeric, 1) as avg
+				  from (select tutor_id, avg(rating) as m from tutor_reviews where tutor_id in (:ids) and status = 'PUBLISHED' group by tutor_id, author_id) a
+				 group by tutor_id having count(*) >= :min""")
 			.param("ids", tutorIds)
 			.param("min", this.settings.reviewsMinCount())
 			.query((rs, i) -> ratings.put(Rows.uuid(rs, "tutor_id"), new Rating(rs.getBigDecimal("avg").doubleValue(), rs.getInt("n"))))
@@ -72,12 +75,15 @@ class ReviewDirectory implements TutorRatings {
 		Map<UUID, Integer> booked = new HashMap<>();
 		Timestamp since = Timestamp.from(this.clock.instant().minus(Duration.ofDays(RECENT_DAYS)));
 		this.jdbc.sql("""
-				select tutor_id, count(*) as n from (
-				  select b.tutor_id from tutoring_bookings b where b.tutor_id in (:ids) and b.status = 'COMPLETED' and b.completed_at >= :since
+				select tutor_id, count(distinct booked_by) as n from (
+				  select b.tutor_id, b.booked_by from tutoring_bookings b
+				   where b.tutor_id in (:ids) and b.status = 'COMPLETED' and b.completed_at >= :since and b.booked_by is not null
 				  union all
-				  select e.tutor_id from tutoring_group_enrolments e where e.tutor_id in (:ids) and e.status = 'COMPLETED' and e.completed_at >= :since
-				     and exists (select 1 from tutoring_group_sessions x where x.section_id = e.section_id and x.status = 'COMPLETED' and x.seq <= e.sessions_paid)
-				) c group by tutor_id having count(*) >= :min""")
+				  select e.tutor_id, e.booked_by from tutoring_group_enrolments e
+				   where e.tutor_id in (:ids) and e.status = 'COMPLETED' and e.completed_at >= :since and e.booked_by is not null
+				     and exists (select 1 from tutoring_group_sessions x where x.section_id = e.section_id and x.status = 'COMPLETED' and x.seq <= e.sessions_paid
+				                    and not exists (select 1 from tutoring_refunds f where f.group_enrolment_id = e.id and f.group_session_id = x.id))
+				) c group by tutor_id having count(distinct booked_by) >= :min""")
 			.param("ids", tutorIds)
 			.param("since", since)
 			.param("min", this.settings.recentlyBookedMin())
@@ -96,8 +102,7 @@ class ReviewDirectory implements TutorRatings {
 		if (!this.settings.reviewsEnabled(countryCode)) {
 			return false;
 		}
-		Integer n = this.jdbc.sql("select count(distinct author_id) from tutor_reviews where tutor_id = :t and status = 'PUBLISHED'").param("t", tutorId).query(Integer.class).single();
-		return n != null && n >= this.settings.reviewsMinCount();
+		return this.store.figures(tutorId).authors() >= this.settings.reviewsMinCount();
 	}
 
 	@Override
@@ -135,7 +140,7 @@ class ReviewDirectory implements TutorRatings {
 			next = Cursors.encode(last.createdAt().toString(), last.id().toString());
 		}
 		return new ReviewPage(rows.stream()
-			.map((r) -> new Review(r.id(), r.authorRole().name(), LessonReviewService.publicBand(r), r.gradeLabel(), r.grade(), r.subject(), r.rating(), r.body(),
+			.map((r) -> new Review(r.id(), r.authorRole().name(), LessonReviewService.publicBand(r), r.grade(), r.subject(), r.rating(), r.body(),
 					r.createdAt(), r.editedAt() != null, (r.replyBody() == null) ? null : new Reply(r.replyBody(), r.repliedAt())))
 			.toList(), next);
 	}

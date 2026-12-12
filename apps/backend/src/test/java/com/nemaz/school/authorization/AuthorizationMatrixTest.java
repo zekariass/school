@@ -3902,6 +3902,13 @@ class AuthorizationMatrixTest {
 		this.jdbc.update("""
 				insert into tutor_reviews (id, tutor_id, author_id, booking_id, country_code, rating, body, author_role, status, source_completed_at)
 				values (?, ?, ?, ?, 'ET', 4, 'Matrix review', 'PARENT', 'PUBLISHED', now())""", id, tutor, this.m27Adult, booking);
+		// the reviews are public (and so visible to the tutor) from three different adults: two more families wrote one
+		for (int i = 0; i < 2; i++) {
+			this.jdbc.update("""
+					insert into tutor_reviews (id, tutor_id, author_id, booking_id, country_code, rating, body, author_role, status, source_completed_at)
+					values (uuidv7(), ?, ?, ?, 'ET', 5, 'Another family', 'PARENT', 'PUBLISHED', now())""", tutor,
+					this.personas.createUser("m50-family-" + i + "-" + id.toString().substring(24), "ACTIVE"), m50Completed(tutor));
+		}
 		return id;
 	}
 

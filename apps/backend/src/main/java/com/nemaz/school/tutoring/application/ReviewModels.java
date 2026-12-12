@@ -9,7 +9,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 
 /**
  * Requests and answers of the reviews of tutors (M50). The words of a review are plain text; request records with text override
@@ -36,7 +35,7 @@ public final class ReviewModels {
 
 	@Schema(name = "TutoringReviewCreateRequest", description = "A rating from 1 to 5 and, optionally, words (plain text, at most 1000 characters)")
 	public record ReviewCreateRequest(@NotNull(message = "validation.required") @Min(1) @Max(5) Integer rating,
-			@Size(max = 1000, message = "validation.tooLong") String text) {
+			@Schema(maxLength = 1000, description = "At most 1000 characters (counted as people count them, code points)") String text) {
 
 		@Override
 		public String toString() {
@@ -48,7 +47,7 @@ public final class ReviewModels {
 	@Schema(name = "TutoringReviewEditRequest", description = """
 			The one edit of a review (while its window is open and the tutor has not replied): a new rating and/or new words; clearText removes the \\
 			words. At least one field""")
-	public record ReviewEditRequest(@Min(1) @Max(5) Integer rating, @Size(max = 1000, message = "validation.tooLong") String text, Boolean clearText) {
+	public record ReviewEditRequest(@Min(1) @Max(5) Integer rating, @Schema(maxLength = 1000) String text, Boolean clearText) {
 
 		@Override
 		public String toString() {
@@ -58,7 +57,7 @@ public final class ReviewModels {
 	}
 
 	@Schema(name = "TutoringReviewReplyRequest", description = "The tutor's one public reply (plain text, 1 to 1000 characters)")
-	public record ReviewReplyRequest(@NotNull(message = "validation.required") @Size(min = 1, max = 1000, message = "validation.tooLong") String text) {
+	public record ReviewReplyRequest(@NotNull(message = "validation.required") @Schema(minLength = 1, maxLength = 1000) String text) {
 
 		@Override
 		public String toString() {
@@ -69,6 +68,12 @@ public final class ReviewModels {
 
 	@Schema(name = "TutoringReviewReply", description = "The tutor's one reply")
 	public record ReplyView(String body, Instant at) {
+
+		@Override
+		public String toString() {
+			return "ReplyView[text=redacted]";
+		}
+
 	}
 
 	@Schema(name = "TutoringOwnReview", description = """
@@ -76,6 +81,12 @@ public final class ReviewModels {
 			still be edited (once, until editableUntil, and not after the tutor replied) and the tutor's reply""")
 	public record OwnReview(UUID id, int rating, String text, ReviewStatus status, Instant createdAt, Instant editedAt, boolean canEdit, Instant editableUntil,
 			boolean canWithdraw, ReplyView reply) {
+
+		@Override
+		public String toString() {
+			return "OwnReview[id=" + this.id + ", text=redacted]";
+		}
+
 	}
 
 	@Schema(name = "TutoringReviewState", description = """
@@ -86,15 +97,22 @@ public final class ReviewModels {
 	}
 
 	@Schema(name = "TutoringTutorReview", description = """
-			A review as the tutor reads it: the author's role label, the learner's grade or age band, the subject, the rating, the words and the \\
+			A review as the tutor reads it: the author's role label, the learner's curriculum level or age band, the subject, the rating, the words and the \\
 			tutor's reply. Never a name, an id of the author or of the lesson. canReply says no reply was given yet""")
-	public record TutorReviewView(UUID id, int rating, String text, AuthorRole authorRole, String ageBand, String gradeLabel, Map<String, String> grade,
+	public record TutorReviewView(UUID id, int rating, String text, AuthorRole authorRole, String ageBand, Map<String, String> grade,
 			String subject, Instant createdAt, boolean edited, ReplyView reply, boolean canReply) {
+
+		@Override
+		public String toString() {
+			return "TutorReviewView[id=" + this.id + ", text=redacted]";
+		}
+
 	}
 
 	@Schema(name = "TutoringReviewSummary", description = """
-			The tutor's published reviews: count and average (null without reviews), the platform's minimum before a rating and the reviews are \\
-			shown to families and whether they are shown now (reviews on in the country and count at the minimum)""")
+			The tutor's rating as families see it: the number of different adults who reviewed and the mean of each adult's own mean (one family \\
+			counts once), the platform's minimum number of adults before anything is shown, and whether it is shown now. Until the minimum is met \\
+			the tutor sees no review and no count (count is 0 and the list empty): reviews written before become visible together""")
 	public record ReviewSummary(int count, Double average, int publicMinimum, boolean shownPublicly, boolean reviewsEnabled) {
 	}
 

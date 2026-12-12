@@ -4339,12 +4339,12 @@ tutoring_learner_blocks (                                -- a learner's committe
 
 -- M50 reviews of tutors (module tutoring; docs/Tutor_Marketplace.md 1 row 10)
 tutor_reviews (
-  id uuid pk, tutor_id uuid not null references users, author_id uuid not null references users (the booking adult; check author_id <> tutor_id),
+  id uuid pk, tutor_id uuid references users (null only after the tutor's erasure, for a review a case holds), author_id uuid not null references users (the booking adult; check author_id <> tutor_id),
   booking_id uuid references tutoring_bookings, enrolment_id uuid references tutoring_group_enrolments,   -- exactly one (check)
   country_code char(2) not null (the booking's: whose settings apply), rating smallint check between 1 and 5,
   body text check null or 1 to 1000 chars (plain text; null after a withdrawal),
   author_role text check in ('PARENT','LEARNER') (the only label of the author),
-  age_band text (the lesson API's age bands), grade_label text <= 60, grade jsonb (curriculum level names by language), subject_label text <= 80,
+  age_band text (the lesson API's age bands), grade jsonb (the curriculum level's names by language; never a school's free-text grade name), subject_label text <= 80,
                                                           -- a display snapshot taken when written: never a name, an age in years, a school or a contact
   status text check in ('PUBLISHED','HIDDEN_BY_MODERATION','WITHDRAWN') default 'PUBLISHED',
   source_completed_at timestamptz (where the window starts), edited_at, withdrawn_at,
@@ -4353,8 +4353,9 @@ tutor_reviews (
   unique (booking_id) where booking_id is not null, unique (enrolment_id) where enrolment_id is not null,   -- once per source, a withdrawn one still uses it
   index (tutor_id, created_at desc, id desc) where status = 'PUBLISHED', index (author_id)
 );  -- only PUBLISHED reviews are read by lists, the average, the count and the minimums; a review of a person goes with their erasure
--- settings: tutoring.reviews_enabled (switch, platform.tutoring.manage), tutoring.review_window_days (30), tutoring.reviews_min_count (3, floor 2,
--- counted in DIFFERENT adults), tutoring.recently_booked_min (5, floor 2); notification types TUTORING_REVIEW_RECEIVED, TUTORING_REVIEW_REPLIED
+-- settings: tutoring.reviews_enabled (switch, platform.tutoring.manage), tutoring.review_window_days (30), tutoring.reviews_min_count (3, floor 3,
+-- counted in DIFFERENT adults: the count shown is that number and the average is the mean of each adult's own mean), tutoring.recently_booked_min (5, floor 3,
+-- different families); the tutor sees reviews only once they are public; notification types TUTORING_REVIEW_RECEIVED, TUTORING_REVIEW_REPLIED
 
 alter table tutor_wallet_entries add group_enrolment_id uuid references tutoring_group_enrolments,
                                  add group_session_id uuid references tutoring_group_sessions;

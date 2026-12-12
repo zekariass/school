@@ -94,13 +94,14 @@ public class LessonSettings {
 		return this.settings.getInt("tutoring.review_window_days", SettingScope.platform()).orElse(30);
 	}
 
-	/** The fewest published reviews a tutor needs before a rating or a review is shown (at least 2: one family is never picked out). */
+	/** The fewest different adults with published reviews a tutor needs before a rating or a review is shown (at least 3: one family is never picked out). */
 	int reviewsMinCount() {
-		return Math.max(2, this.settings.getInt("tutoring.reviews_min_count", SettingScope.platform()).orElse(3));
+		return Math.max(3, this.settings.getInt("tutoring.reviews_min_count", SettingScope.platform()).orElse(3));
 	}
 
+	/** The fewest different families with a completed lesson or class (last 90 days) before "recently booked" is shown (at least 3). */
 	int recentlyBookedMin() {
-		return Math.max(2, this.settings.getInt("tutoring.recently_booked_min", SettingScope.platform()).orElse(5));
+		return Math.max(3, this.settings.getInt("tutoring.recently_booked_min", SettingScope.platform()).orElse(5));
 	}
 
 	int joinOpensMinutes() {

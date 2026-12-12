@@ -54,9 +54,15 @@ class TutoringDataSubject implements PersonalDataHook {
 
 	private final GroupCancellations groups;
 
+	private final ReviewStore reviews;
+
+	private final LessonSettings settings;
+
 	TutoringDataSubject(JdbcClient jdbc, HomeRequestData homeRequests, LessonCancellations cancellations, Clock clock, ApplicationEventPublisher events,
-			GroupCancellations groups) {
+			GroupCancellations groups, ReviewStore reviews, LessonSettings settings) {
 		this.groups = groups;
+		this.reviews = reviews;
+		this.settings = settings;
 		this.jdbc = jdbc;
 		this.homeRequests = homeRequests;
 		this.cancellations = cancellations;
@@ -304,7 +310,7 @@ class TutoringDataSubject implements PersonalDataHook {
 		// M50: the reviews the person wrote (their own words and the tutor's reply) and, as a tutor, the reviews about them (the words, the
 		// role label and the reply: never who wrote them)
 		List<Map<String, Object>> written = this.jdbc.sql("""
-				select id, tutor_id, rating, body, status, author_role, grade_label, subject_label, reply_body, created_at, edited_at
+				select id, tutor_id, rating, body, status, author_role, subject_label, reply_body, created_at, edited_at
 				  from tutor_reviews where author_id = :id order by created_at, id""")
 			.param("id", id)
 			.query((rs, i) -> {
@@ -315,7 +321,6 @@ class TutoringDataSubject implements PersonalDataHook {
 				put(row, "text", rs.getString("body"));
 				row.put("status", rs.getString("status"));
 				row.put("authorRole", rs.getString("author_role"));
-				put(row, "gradeLabel", rs.getString("grade_label"));
 				put(row, "subject", rs.getString("subject_label"));
 				put(row, "tutorReply", rs.getString("reply_body"));
 				row.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
@@ -326,28 +331,36 @@ class TutoringDataSubject implements PersonalDataHook {
 		if (!written.isEmpty()) {
 			sections.put("reviewsWritten", written);
 		}
-		List<Map<String, Object>> received = this.jdbc.sql("""
-				select id, rating, body, status, author_role, grade_label, subject_label, reply_body, created_at
+		// only while the reviews are public (the tutor sees none before), and a hidden review is its id and status only: never its words
+		List<Map<String, Object>> received = reviewsPublicTo(id) ? this.jdbc.sql("""
+				select id, rating, body, status, author_role, subject_label, reply_body, created_at
 				  from tutor_reviews where tutor_id = :id and status <> 'WITHDRAWN' order by created_at, id""")
 			.param("id", id)
 			.query((rs, i) -> {
 				Map<String, Object> row = new LinkedHashMap<>();
 				row.put("id", rs.getObject("id").toString());
-				row.put("rating", rs.getInt("rating"));
-				put(row, "text", rs.getString("body"));
 				row.put("status", rs.getString("status"));
-				row.put("authorRole", rs.getString("author_role"));
-				put(row, "gradeLabel", rs.getString("grade_label"));
-				put(row, "subject", rs.getString("subject_label"));
-				put(row, "myReply", rs.getString("reply_body"));
-				row.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
+				if ("PUBLISHED".equals(rs.getString("status"))) {
+					row.put("rating", rs.getInt("rating"));
+					put(row, "text", rs.getString("body"));
+					row.put("authorRole", rs.getString("author_role"));
+					put(row, "subject", rs.getString("subject_label"));
+					put(row, "myReply", rs.getString("reply_body"));
+					row.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
+				}
 				return row;
 			})
-			.list();
+			.list() : List.of();
 		if (!received.isEmpty()) {
 			sections.put("reviewsReceived", received);
 		}
 		return sections.isEmpty() ? ExportSection.empty(module()) : new ExportSection(module(), sections);
+	}
+
+	/** Whether the person is a tutor whose reviews are public now: the export shows the tutor what the tutor may see. */
+	private boolean reviewsPublicTo(UUID tutorId) {
+		String country = this.jdbc.sql("select country_code from tutor_profiles where user_id = :u").param("u", tutorId).query(String.class).optional().map(String::trim).orElse(null);
+		return country != null && this.settings.reviewsEnabled(country) && this.reviews.figures(tutorId).authors() >= this.settings.reviewsMinCount();
 	}
 
 	private static Map<String, Object> lesson(ResultSet rs) throws SQLException {
@@ -433,8 +446,10 @@ class TutoringDataSubject implements PersonalDataHook {
 		// the home requests of the person (with their sealed addresses and calendar blocks) first (M48)
 		int removed = this.homeRequests.erase(id);
 		// M50: the reviews the person wrote go with them (the words are theirs; an open case about one blocks the erasure before this runs),
-		// and a tutor's erasure takes the reviews about them (and the replies) with the listing
-		removed += this.jdbc.sql("delete from tutor_reviews where author_id = :id or tutor_id = :id").param("id", id).update();
+		// and a tutor's erasure takes the reviews about them (and the replies) with the listing, except one a case holds as evidence (kept with the tutor link removed)
+		removed += this.jdbc.sql("delete from tutor_reviews where author_id = :id or (tutor_id = :id and moderation_case_id is null)").param("id", id).update();
+		// a review a moderation case holds is evidence: it stays with the tutor link removed (the case still reads it)
+		this.jdbc.sql("update tutor_reviews set tutor_id = null where tutor_id = :id").param("id", id).update();
 		removed += this.jdbc.sql("delete from tutoring_learners where owner_user_id = :id or student_id = :id").param("id", id).update();
 		// 3. what is kept: the accounting rows (money taken, refunds decided, the tutor's ledger)
 		boolean records = this.jdbc.sql("""

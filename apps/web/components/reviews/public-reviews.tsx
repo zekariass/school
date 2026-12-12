@@ -46,7 +46,7 @@ export function RatingSummary({ rating, recentlyBooked, className }: { rating: D
 /**
  * The reviews of a tutor on the public profile, newest first, a page at a time. The section exists only while the profile carries a
  * `rating` (the API sends none below its minimum or while reviews are off), so nothing is asked and nothing is drawn otherwise. A review
- * shows the author's role label, the learner's grade (or age group) and the subject, the stars, the words as plain text and the tutor's
+ * shows the author's role label, the learner's curriculum level (or age group) and the subject, the stars, the words as plain text and the tutor's
  * one reply: never a name. Report opens the one report dialog with the review's id.
  */
 export function ProfileReviews({ tutorId, rating }: { tutorId: string; rating: DirectoryRating | undefined }) {
@@ -87,7 +87,7 @@ export function ProfileReviews({ tutorId, rating }: { tutorId: string; rating: D
 }
 
 /** One review as the public (and the tutor) reads it. */
-export function ReviewItem({ review, reportable = false }: { review: Pick<PublicReview, "id" | "authorRole" | "ageBand" | "gradeLabel" | "grade" | "subject" | "rating" | "body" | "createdAt" | "edited" | "reply">; reportable?: boolean }) {
+export function ReviewItem({ review, reportable = false }: { review: Pick<PublicReview, "id" | "authorRole" | "ageBand" | "grade" | "subject" | "rating" | "body" | "createdAt" | "edited" | "reply">; reportable?: boolean }) {
   const t = useTranslations("reviews.item");
   const tAge = useTranslations("lessons.ageBand");
   const locale = useLocale();
