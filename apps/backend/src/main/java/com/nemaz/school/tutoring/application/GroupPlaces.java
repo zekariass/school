@@ -52,7 +52,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Places in HOME group classes (M47d, docs/Tutor_Marketplace.md 1 row 13, 4.4, 6.1; decision D65): a class taught at a physical place, with
+ * Places in HOME group classes (M47d, docs/Tutor_Marketplace.md 1 row 13, 4.4, 6.1; decision D66): a class taught at a physical place, with
  * <b>no money at all</b>. A family asks for a place for one of its learners, the tutor accepts or declines, and only an accepted place is
  * a seat. Rules every change keeps:
  * <ul>

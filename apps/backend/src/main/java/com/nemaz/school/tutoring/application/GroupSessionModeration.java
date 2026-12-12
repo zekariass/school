@@ -45,6 +45,11 @@ import org.springframework.transaction.annotation.Transactional;
  * {@code moderation.decision_not_applicable}); {@link #hold} has nothing to mark.
  *
  * <p>
+ * <b>A session of a HOME weekly time</b> (M47d, no money) is reportable by the tutor and by the adult of an ACCEPTED (or completed) place in
+ * that weekly time, with the same facts-only read (the delivery HOME and the number of accepted places instead of the format and the paid
+ * places; never the venue, the area of a family, a learner or another family).
+ *
+ * <p>
  * The case-bound read shows facts only: the session's reference, status, number, times and zone, length and format, the weekly time's
  * status, how many places are paid, and the tutor's id, public name and role label. <b>Never</b> a family, a learner (not even a first
  * name: the reader does not know which family reported, and other families' children are never shown), an age, a grade or a contact.
@@ -61,7 +66,10 @@ class GroupSessionModeration implements ReportTarget, ModerationTarget {
 
 	private final TutorContacts tutors;
 
-	GroupSessionModeration(GroupStore store, AdultConfirmation adults, TutorContacts tutors) {
+	private final GroupPlaceStore places;
+
+	GroupSessionModeration(GroupStore store, GroupPlaceStore places, AdultConfirmation adults, TutorContacts tutors) {
+		this.places = places;
 		this.store = store;
 		this.adults = adults;
 		this.tutors = tutors;
@@ -96,6 +104,13 @@ class GroupSessionModeration implements ReportTarget, ModerationTarget {
 				// several families share the session: the case names none of them
 				return Optional.of(ref(session, null));
 			}
+			if (section.home()) {
+				// M47d: a session at a place is reportable by the adult of an ACCEPTED (or completed) place in that weekly time; no money exists
+				boolean placed = this.places.of(section.id(), GroupModels.PlaceStatus.ACCEPTED, GroupModels.PlaceStatus.COMPLETED)
+					.stream()
+					.anyMatch((p) -> reporter.userId().equals(p.requestedBy()));
+				return placed ? Optional.of(ref(session, section.tutorId())) : Optional.empty();
+			}
 			boolean paid = this.store.enrolmentsOf(section.id(), EnrolmentStatus.CONFIRMED, EnrolmentStatus.COMPLETED, EnrolmentStatus.CANCELLED)
 				.stream()
 				.anyMatch((e) -> reporter.userId().equals(e.bookedBy()) && e.pays(session.seq()));
@@ -128,10 +143,12 @@ class GroupSessionModeration implements ReportTarget, ModerationTarget {
 	@Transactional(readOnly = true)
 	public ReviewContent read(String targetType, UUID targetId) {
 		List<ReviewContent.Item> items = session(targetId).flatMap((session) -> this.store.findSection(session.sectionId(), false).map((section) -> {
-			long paid = this.store.enrolmentsOf(section.id(), EnrolmentStatus.CONFIRMED, EnrolmentStatus.COMPLETED, EnrolmentStatus.CANCELLED)
-				.stream()
-				.filter((e) -> e.pays(session.seq()))
-				.count();
+			long paid = section.home()
+					? this.places.of(section.id(), GroupModels.PlaceStatus.ACCEPTED, GroupModels.PlaceStatus.COMPLETED).size()
+					: this.store.enrolmentsOf(section.id(), EnrolmentStatus.CONFIRMED, EnrolmentStatus.COMPLETED, EnrolmentStatus.CANCELLED)
+						.stream()
+						.filter((e) -> e.pays(session.seq()))
+						.count();
 			StringBuilder text = new StringBuilder();
 			text.append("reference=").append(GroupReferences.session(session.id())).append('\n');
 			text.append("status=").append(session.status()).append('\n');
@@ -140,9 +157,9 @@ class GroupSessionModeration implements ReportTarget, ModerationTarget {
 			text.append("endsAt=").append(session.endsAt()).append('\n');
 			text.append("timeZone=").append(section.timeZone()).append('\n');
 			text.append("minutes=").append(section.sessionMinutes()).append('\n');
-			text.append("format=").append(section.mediaFormat()).append('\n');
+			text.append(section.home() ? "delivery=HOME" : "format=" + section.mediaFormat()).append('\n');
 			text.append("weeklyTime=").append(section.status()).append('\n');
-			text.append("paidPlaces=").append(paid).append('\n');
+			text.append(section.home() ? "acceptedPlaces=" : "paidPlaces=").append(paid).append('\n');
 			text.append("TUTOR=").append(section.tutorId()).append(" (").append(this.tutors.displayName(section.tutorId())).append(')');
 			return new ReviewContent.Item(TargetTypes.TUTORING_GROUP_SESSION, session.id(), section.tutorId(), "TUTOR", text.toString(),
 					session.status().name(), List.of(), session.startsAt(), true);

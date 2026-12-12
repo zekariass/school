@@ -107,6 +107,12 @@ class DefaultGroupClassOffering implements GroupClassOffering {
 	}
 
 	@Override
+	@Transactional(readOnly = true)
+	public boolean floorApplies(String countryCode) {
+		return this.services.groupFloorApplies(countryCode);
+	}
+
+	@Override
 	@Transactional
 	public void reviewedContentChanged(UUID tutorId) {
 		boolean found = this.jdbc.sql("select user_id from tutor_profiles where user_id = :t for update").param("t", tutorId).query(UUID.class).optional().isPresent();

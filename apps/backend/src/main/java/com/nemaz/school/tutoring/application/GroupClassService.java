@@ -468,7 +468,8 @@ public class GroupClassService {
 	public TeachingCapabilities capabilities(CurrentUser user) {
 		TutorBasics tutor = this.audience.requireTutor(user, false);
 		this.audience.limitReads(user);
-		boolean floorApplies = floor(tutor, "VIDEO", this.offering.durations(tutor.countryCode()).stream().findFirst().orElse(60), 1, true) != null;
+		// asked without computing a floor: a missing exchange rate must not throw inside this read-only transaction (it would be marked rollback-only)
+		boolean floorApplies = this.offering.floorApplies(tutor.countryCode());
 		return new TeachingCapabilities(this.settings.groupClassesEnabled(tutor.countryCode()), tutor.countryCode(), tutor.currencyCode(),
 				this.offering.durations(tutor.countryCode()), 1, this.settings.groupMaxLearners(), this.settings.groupMaxSessions(), floorApplies,
 				this.safeguarding.mayTeachMinors(tutor.tutorId()), this.settings.homeEnabled(tutor.countryCode()));
@@ -489,21 +490,13 @@ public class GroupClassService {
 		if (minLearners < 1 || minLearners > this.settings.groupMaxLearners()) {
 			throw ApiException.badRequest("tutoring.group_seats_invalid");
 		}
-		Long floor = floor(tutor, media.name(), minutes, minLearners, false);
+		Long floor = floor(tutor, media.name(), minutes, minLearners);
 		return new PriceFloorView(floor != null, floor, tutor.currencyCode(), minutes, minLearners, media);
 	}
 
-	/** The floor, or null while the platform takes no commission; with {@code lenient} a missing exchange rate counts as "a floor applies". */
-	private Long floor(TutorBasics tutor, String media, int minutes, int learners, boolean lenient) {
-		try {
-			return this.offering.floor(tutor.countryCode(), media, minutes, learners).orElse(null);
-		}
-		catch (ApiException ex) {
-			if (lenient) {
-				return 0L;
-			}
-			throw ex;
-		}
+	/** The floor, or null while the platform takes no commission (422 {@code tutoring.fx_rate_missing} without an exchange rate). */
+	private Long floor(TutorBasics tutor, String media, int minutes, int learners) {
+		return this.offering.floor(tutor.countryCode(), media, minutes, learners).orElse(null);
 	}
 
 	TutorClassView view(GroupClass c) {

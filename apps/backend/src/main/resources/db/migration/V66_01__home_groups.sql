@@ -1,4 +1,4 @@
--- M47d · tutor marketplace: HOME group classes, no money (docs/Tutor_Marketplace.md §1 row 13, §4.4, §6.1; Spec_Review D55 to D64, D65;
+-- M47d · tutor marketplace: HOME group classes, no money (docs/Tutor_Marketplace.md §1 row 13, §4.4, §6.1; Spec_Review D55 to D64, D66;
 -- Database_Design "As built (M47d)"). Provisional version number (renumbered in merge order if another migration lands first).
 --
 -- tutoring_group_classes   delivery_mode may be HOME: an administrative area (public: where the class is held, as an area only) replaces the media

@@ -518,6 +518,64 @@ class GroupHomePlacesTest extends GroupHomeTestSupport {
 		call(HttpMethod.POST, PLACES, w.tutor(), map("learnerId", w.learnerId(), "sectionId", section), 403);
 	}
 
+	// --- the capabilities without an exchange rate, and reporting a session at a place ---
+
+	@Test
+	void theTeachingCapabilitiesAnswerWithoutAnExchangeRateWhileACommissionAppliesAndTheFloorPreviewSaysWhy() throws Exception {
+		World w = world("fx");
+		set("tutoring.commission_enabled", true);
+		set("tutoring.commission_bps", 1500);
+		this.settings.clear("classroom.cost.fx.ETB", com.nemaz.school.tenancy.SettingScope.platform(), this.personas.platformAdmin().userId());
+		JsonNode caps = call(HttpMethod.GET, TEACHING + "/group-capabilities", w.tutor(), null, 200);
+		assertThat(caps.get("floorApplies").asBoolean()).isTrue();
+		assertThat(caps.get("homeEnabled").asBoolean()).isTrue();
+		// the preview and an online class still say a rate is missing, and nothing was left rollback-only
+		assertThat(code(call(HttpMethod.GET, TEACHING + "/price-floor?minutes=60&minLearners=2&mediaFormat=VIDEO", w.tutor(), null, 422))).isEqualTo("tutoring.fx_rate_missing");
+		assertThat(call(HttpMethod.GET, TEACHING + "/group-capabilities", w.tutor(), null, 200).get("floorApplies").asBoolean()).isTrue();
+		// no commission: no floor
+		set("tutoring.commission_enabled", false);
+		assertThat(call(HttpMethod.GET, TEACHING + "/group-capabilities", w.tutor(), null, 200).get("floorApplies").asBoolean()).isFalse();
+	}
+
+	@Test
+	void aSessionAtAPlaceIsReportableByTheTutorAndTheAdultOfAnAcceptedPlaceOnlyWithAFactsOnlyCase() throws Exception {
+		World w = world("rep");
+		UUID classId = homeClass(w, 1, 3, null);
+		UUID section = publishedSection(w, classId, 6, 2, null);
+		World b = withAnotherFamily(w, "rep-b");
+		World c = withAnotherFamily(w, "rep-c");
+		UUID accepted = request(w, section);
+		accept(w, accepted);
+		UUID waiting = request(b, section);
+		UUID session = this.jdbc.queryForObject("select id from tutoring_group_sessions where section_id = ? and seq = 1", UUID.class, section);
+		var body = map("targetType", "TUTORING_GROUP_SESSION", "targetId", session, "reasonCode", "INAPPROPRIATE");
+		// only a request, a family with no place, another tutor: the same refusal as for a session that does not exist
+		assertThat(code(call(HttpMethod.POST, "/api/v1/moderation/reports", b.family(), body, 404))).isEqualTo("moderation.target_not_found");
+		assertThat(code(call(HttpMethod.POST, "/api/v1/moderation/reports", c.family(), body, 404))).isEqualTo("moderation.target_not_found");
+		assertThat(code(call(HttpMethod.POST, "/api/v1/moderation/reports", listedTutor("rep-other-tutor", "Maths"), body, 404))).isEqualTo("moderation.target_not_found");
+		// the adult of the accepted place reports: the tutor is the subject of a platform case
+		call(HttpMethod.POST, "/api/v1/moderation/reports", w.family(), body, 201);
+		UUID caseId = this.jdbc.queryForObject("select id from moderation_cases where target_type = 'TUTORING_GROUP_SESSION' and target_id = ?", UUID.class, session);
+		assertThat(this.jdbc.queryForObject("select queue from moderation_cases where id = ?", String.class, caseId)).isEqualTo("PLATFORM");
+		assertThat(this.jdbc.queryForObject("select subject_user_id from moderation_cases where id = ?", UUID.class, caseId)).isEqualTo(w.tutor().userId());
+		// the tutor's report joins the same case; a second accepted family's too
+		call(HttpMethod.POST, "/api/v1/moderation/reports", w.tutor(), body, 201);
+		accept(w, waiting);
+		call(HttpMethod.POST, "/api/v1/moderation/reports", b.family(), body, 201);
+		assertThat(this.jdbc.queryForObject("select report_count from moderation_cases where id = ?", Integer.class, caseId)).isEqualTo(3);
+		// the case read: facts only: no venue, no family, no child, no area of a family
+		Persona moderator = this.personas.platformModerator("rep-moderator");
+		JsonNode content = call(HttpMethod.GET, "/api/v1/moderation/cases/" + caseId + "/content", moderator, null, 200);
+		String text = content.get("items").get(0).get("text").asString();
+		assertThat(text).contains("delivery=HOME", "acceptedPlaces=2", "session=1 of 2", "TUTOR=" + w.tutor().userId()).doesNotContain("format=");
+		assertThat(content.toString()).doesNotContain("Bole", "blue gate", w.family().userId().toString(), b.family().userId().toString(), "Child", "grade", "birth");
+		// an ended place reports nothing any more
+		call(HttpMethod.POST, PLACES + "/" + accepted + "/cancel", w.family(), map("reasonCode", "OTHER"), 200);
+		var other = map("targetType", "TUTORING_GROUP_SESSION", "targetId", this.jdbc.queryForObject("select id from tutoring_group_sessions where section_id = ? and seq = 2", UUID.class, section),
+				"reasonCode", "SPAM");
+		assertThat(code(call(HttpMethod.POST, "/api/v1/moderation/reports", w.family(), other, 404))).isEqualTo("moderation.target_not_found");
+	}
+
 	// --- governance ---------------------------------------------------------------------------------------
 
 	@Test

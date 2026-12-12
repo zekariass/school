@@ -4387,7 +4387,7 @@ alter table tutoring_refunds add batch_id uuid;   -- only with group_session_id 
 - **Authorization:** the booking adult of the enrolment disputes (anything else 404); operations (`platform.tutoring.manage`) read and
   decide; finance (`platform.tutoring.finance`) refunds; nobody for a class they teach, booked or paid.
 
-### 4.42b HOME group classes: areas, venue and places (tutor marketplace, M47d, D65)
+### 4.42b HOME group classes: areas, venue and places (tutor marketplace, M47d, D66)
 
 Group classes and weekly times are extended; the family's side is one new table with **no money column** (a test walks them):
 

@@ -56,6 +56,9 @@ public interface GroupClassOffering {
 	 */
 	Optional<Long> floor(String countryCode, String mediaFormat, int minutes, int payingLearners);
 
+	/** Whether a floor applies to a group class's price in the country (the platform takes a commission); never throws, whatever the exchange rate. */
+	boolean floorApplies(String countryCode);
+
 	/**
 	 * Words or a picture that families will read changed (a group class's title, description or image): the listing's content revision
 	 * goes up and a LISTED listing goes back to review, exactly like a change of the bio or a service's description. Locks the profile row.

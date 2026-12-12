@@ -191,7 +191,7 @@ Rules every change must keep:
 
 ## Group classes (M47)
 
-`docs/Tutor_Marketplace.md` 1 (rows 6, 8, 10, 11, 13), 4.4, 5, 6, 7.2 and 11; decisions D55 to D61, D65 (HOME classes, item 18); `docs/as-built/M47.md`. Ships off (`tutoring.enabled`, `tutoring.group_classes_enabled`,
+`docs/Tutor_Marketplace.md` 1 (rows 6, 8, 10, 11, 13), 4.4, 5, 6, 7.2 and 11; decisions D55 to D61, D66 (HOME classes, item 18); `docs/as-built/M47.md`. Ships off (`tutoring.enabled`, `tutoring.group_classes_enabled`,
 `tutoring.payments_enabled`). Endpoints: the tutor's `/tutoring/teaching/group-classes[/{id}[/submit|archive|sections]]` and
 `/tutoring/teaching/group-sections/{id}[/publish|cancel]`; families' `GET /tutoring/group-classes[/{id}]`, `POST|GET /tutoring/group-enrolments`,
 `GET /tutoring/group-enrolments/{id}`, `POST /tutoring/group-enrolments/{id}/cancel`; both sides' `POST /tutoring/group-sessions/{id}/join`; the platform's
@@ -323,7 +323,7 @@ Rules every change must keep:
 
 ## HOME group classes (M47d, part of "Group classes")
 
-Item 18 of the group-class rules (`docs/as-built/M47d.md`, D65): a class with `delivery_mode = HOME` is taught at a place and carries **no money**.
+Item 18 of the group-class rules (`docs/as-built/M47d.md`, D66): a class with `delivery_mode = HOME` is taught at a place and carries **no money**.
 It extends the online classes (the same classes, weekly times, sessions, seats, minimum and deadline rules, D64 age groups, review of the words,
 tutor-standing listener and jobs) and adds only what differs. Ships off behind `tutoring.group_classes_enabled` **and** `tutoring.home_enabled`
 (403 `tutoring.home_disabled`; winding down needs no switch). Endpoints: families `POST|GET /tutoring/group-places`, `GET .../{id}`,
@@ -359,7 +359,9 @@ tutor-standing listener and jobs) and adds only what differs. Ships off behind `
    erasure deletes the adult's place rows; the export lists the adult's own places without the venue.
 6. **The directory:** the classes' own search shows HOME classes (filter `deliveryMode=HOME`) only where home tutorials are on; the tutor directory's
    `teachingType=GROUP` filter and profile summaries stay online-only (a follow-up). Seats left count accepted places.
-7. A new endpoint needs its case in `AuthorizationMatrixTest.homeGroupCases()`; the canary is `GroupHomeNoTextLeakTest`.
+7. **Reports:** a session of a HOME time is a `TUTORING_GROUP_SESSION` target for the tutor and for the adult of an ACCEPTED (or completed) place in that time
+   (`GroupSessionModeration`), same facts-only case read (delivery HOME, accepted places; never the venue, a family or a learner).
+8. A new endpoint needs its case in `AuthorizationMatrixTest.homeGroupCases()`; the canary is `GroupHomeNoTextLeakTest`.
 
 ## Wallet payouts and reports (M49)
 

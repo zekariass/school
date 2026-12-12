@@ -4678,6 +4678,16 @@ class AuthorizationMatrixTest {
 			UUID tutor = m47dTutor();
 			return teaching + "/group-sections/" + m47dSection(m47dClass(tutor), tutor, false) + "/venue";
 		}, (f) -> Map.of("venue", "Matrix street 4, the red gate"), m13(200, "TUTOR"), 404));
+		// M47d: a session of a HOME time is reportable by the adult of an ACCEPTED place in it (the tutor's report is the online case's)
+		cases.add(new M13Case("POST report a tutoring group session at a place (the adult of an accepted place)", HttpMethod.POST, (f) -> {
+			m47dTutor();
+			return "/api/v1/moderation/reports";
+		}, (f) -> {
+			UUID place = m47dPlace("ACCEPTED");
+			UUID session = this.jdbc.queryForObject("""
+					select x.id from tutoring_group_sessions x join tutoring_group_places p on p.section_id = x.section_id where p.id = ? and x.seq = 1""", UUID.class, place);
+			return Map.of("targetType", "TUTORING_GROUP_SESSION", "targetId", session, "reasonCode", "SPAM");
+		}, m13(201, "DIRECTORY_ADULT"), 404));
 		cases.add(new M13Case("GET the venue of my tutoring group section", HttpMethod.GET, (f) -> {
 			UUID tutor = m47dTutor();
 			return teaching + "/group-sections/" + m47dSection(m47dClass(tutor), tutor, true) + "/venue";
