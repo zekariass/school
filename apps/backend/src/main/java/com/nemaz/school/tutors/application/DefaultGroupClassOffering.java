@@ -1,6 +1,9 @@
 package com.nemaz.school.tutors.application;
 
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -34,8 +37,11 @@ class DefaultGroupClassOffering implements GroupClassOffering {
 
 	private final java.time.Clock clock;
 
+	private final com.nemaz.school.tutors.HomeServiceOffers homes;
+
 	DefaultGroupClassOffering(JdbcClient jdbc, TutorDirectoryData data, TutoringSettings settings, TutorServices services, ListingRevision revisions,
-			CountryResolver countries, java.time.Clock clock) {
+			CountryResolver countries, java.time.Clock clock, com.nemaz.school.tutors.HomeServiceOffers homes) {
+		this.homes = homes;
 		this.jdbc = jdbc;
 		this.data = data;
 		this.settings = settings;
@@ -101,12 +107,61 @@ class DefaultGroupClassOffering implements GroupClassOffering {
 	}
 
 	@Override
+	@Transactional(readOnly = true)
+	public boolean floorApplies(String countryCode) {
+		return this.services.groupFloorApplies(countryCode);
+	}
+
+	@Override
 	@Transactional
 	public void reviewedContentChanged(UUID tutorId) {
 		boolean found = this.jdbc.sql("select user_id from tutor_profiles where user_id = :t for update").param("t", tutorId).query(UUID.class).optional().isPresent();
 		if (found) {
 			this.revisions.textChanged(tutorId, this.clock.instant());
 		}
+	}
+
+
+	@Override
+	@Transactional(readOnly = true)
+	public Map<UUID, AreaName> areas(Collection<UUID> areaIds) {
+		Map<UUID, AreaName> found = new HashMap<>();
+		if (areaIds == null || areaIds.isEmpty()) {
+			return found;
+		}
+		this.jdbc.sql("select id, name_i18n::text as names from administrative_areas where id in (:ids)")
+			.param("ids", areaIds)
+			.query((rs, i) -> new AreaName(rs.getObject("id", UUID.class), this.data.labels(rs.getString("names"))))
+			.list()
+			.forEach((a) -> found.put(a.id(), a));
+		return found;
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public boolean servesHomeArea(UUID tutorId, UUID areaId) {
+		if (tutorId == null || areaId == null || !this.homes.homeOpen(tutorId)) {
+			return false;
+		}
+		return this.jdbc.sql("""
+				with recursive covered as (
+				  select l.administrative_area_id as id from tutor_services s join tutor_service_locations sl on sl.service_id = s.id
+				    join tutor_locations l on l.id = sl.tutor_location_id
+				   where s.tutor_id = :t and s.delivery_mode = 'HOME' and s.status = 'ACTIVE'
+				  union
+				  select a.parent_id from administrative_areas a join covered c on a.id = c.id where a.parent_id is not null)
+				select exists (select 1 from covered where id = :area)
+				  and (select country_code from administrative_areas where id = :area) = (select country_code from tutor_profiles where user_id = :t)""")
+			.param("area", areaId)
+			.param("t", tutorId)
+			.query(Boolean.class)
+			.single();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public boolean homeOpen(UUID tutorId) {
+		return this.homes.homeOpen(tutorId);
 	}
 
 }

@@ -158,6 +158,11 @@ public class GroupEnrolmentService {
 
 	public EnrolmentHeldView hold(CurrentUser user, EnrolmentCreateRequest r) {
 		String country = this.audience.requireFamily(user);
+		// a HOME time (M47d) is asked for with a request for a place, never held or paid: the same answer as for a time that does not exist,
+		// before anything else is asked (the family notice is about money)
+		if (this.store.findSection(r.sectionId(), false).filter(GroupStore.Section::home).isPresent()) {
+			throw ApiException.notFound("tutoring.group_section_not_found");
+		}
 		this.familyNotice.requireAccepted(user.userId(), country);
 		UUID owner = user.userId();
 		this.limiter.consume("tutoring-hold-user", owner.toString(), this.settings.holdsPerHour(), Duration.ofHours(1), GroupAudience.RATE_CODE,
@@ -167,7 +172,8 @@ public class GroupEnrolmentService {
 		GroupClass c = this.store.findClass(listed.classId(), false)
 			.filter((x) -> x.status() == GroupModels.ClassStatus.PUBLISHED && x.countryCode().equals(country) && this.listings.isContactable(x.tutorId()))
 			.orElseThrow(() -> ApiException.notFound("tutoring.group_section_not_found"));
-		if (listed.status() == SectionStatus.DRAFT) {
+		// a HOME time (M47d) is asked for with a request for a place, never held or paid: the same answer as for a time that does not exist
+		if (listed.status() == SectionStatus.DRAFT || listed.home() || c.home()) {
 			throw ApiException.notFound("tutoring.group_section_not_found");
 		}
 		// the time's own age groups (copied from the class when it was published; D64: for children or for adults)

@@ -162,6 +162,8 @@ export interface GroupFilterDraft {
   levelId: string;
   ageGroup: AgeGroup | "";
   mediaFormat: MediaFormat | "";
+  /** M47d: only online classes, or only classes at a place (empty: both). */
+  delivery: "ONLINE" | "HOME" | "";
   minPrice: string;
   maxPrice: string;
   day: string;
@@ -179,6 +181,7 @@ export const EMPTY_GROUP_FILTERS: GroupFilterDraft = {
   levelId: "",
   ageGroup: "",
   mediaFormat: "",
+  delivery: "",
   minPrice: "",
   maxPrice: "",
   day: "",
@@ -210,6 +213,7 @@ export function toGroupParams(draft: GroupFilterDraft, currency: string | undefi
   if (isUuid(draft.levelId)) params.levelId = draft.levelId;
   if (draft.ageGroup) params.ageGroup = draft.ageGroup;
   if (draft.mediaFormat) params.mediaFormat = draft.mediaFormat;
+  if (draft.delivery) params.deliveryMode = draft.delivery;
   if (isUuid(draft.tutorId)) params.tutorId = draft.tutorId;
   if (currency) {
     const min = draft.minPrice.trim() ? parseMoney(draft.minPrice, currency) : null;
@@ -375,6 +379,10 @@ export interface ClassDraft {
   description: string;
   subjectId: string;
   mediaFormat: MediaFormat;
+  /** M47d: ONLINE (a classroom, paid through the platform) or HOME (at a place, no money through the platform). Fixed once the class exists. */
+  delivery: "ONLINE" | "HOME";
+  /** A HOME class's area (an administrative area one of the tutor's home services covers); empty for an online class. */
+  areaId: string;
   audience: Audience;
   /** The children's age groups chosen (used only while the audience is children). */
   childGroups: AgeGroup[];
@@ -392,6 +400,8 @@ export const EMPTY_CLASS: ClassDraft = {
   description: "",
   subjectId: "",
   mediaFormat: "VIDEO",
+  delivery: "ONLINE",
+  areaId: "",
   audience: "CHILDREN",
   childGroups: [],
   price: "",
@@ -416,6 +426,8 @@ export function draftOfClass(mine: ClassMine, priceText: (minor: number) => stri
     description: mine.description ?? "",
     subjectId: mine.subjectId ?? "",
     mediaFormat: mine.mediaFormat ?? "VIDEO",
+    delivery: mine.deliveryMode === "HOME" ? "HOME" : "ONLINE",
+    areaId: mine.area?.id ?? "",
     audience: adults ? "ADULTS" : "CHILDREN",
     childGroups: adults ? [] : groups.filter((g) => g !== "ADULT"),
     price: mine.pricePerSessionMinor !== undefined ? priceText(mine.pricePerSessionMinor) : "",
@@ -434,6 +446,7 @@ export type ClassProblem =
   | "subjectRequired"
   | "ageGroupsRequired"
   | "priceInvalid"
+  | "areaRequired"
   | "minutesRequired"
   | "learnersInvalid"
   | "learnersOrder";
@@ -451,7 +464,11 @@ export function classProblems(draft: ClassDraft, currency: string | undefined, d
   // D64: a class is for adults, or for at least one children's age group; never both, never none.
   if (audienceGroups(draft).length === 0) problems.push("ageGroupsRequired");
   const minor = currency && draft.price.trim() ? parseMoney(draft.price, currency) : null;
-  if (minor === null || minor <= 0) problems.push("priceInvalid");
+  if (draft.delivery === "HOME") {
+    // M47d: a home class needs an area; its price is optional (informative) and is checked only when typed
+    if (!isUuid(draft.areaId)) problems.push("areaRequired");
+    if (draft.price.trim() && (minor === null || minor <= 0)) problems.push("priceInvalid");
+  } else if (minor === null || minor <= 0) problems.push("priceInvalid");
   const minutes = Number(draft.minutes);
   if (!/^\d+$/.test(draft.minutes) || (durations && durations.length > 0 && !durations.includes(minutes))) problems.push("minutesRequired");
   const min = Number(draft.minLearners);
@@ -463,13 +480,15 @@ export function classProblems(draft: ClassDraft, currency: string | undefined, d
 
 /** The body that creates a class (valid drafts only: `classProblems` is empty). */
 export function toClassCreate(draft: ClassDraft, currency: string): ClassCreate {
+  const home = draft.delivery === "HOME";
+  const price = draft.price.trim() ? parseMoney(draft.price, currency) : null;
   return {
     title: draft.title.trim(),
     description: draft.description.trim(),
     subjectId: draft.subjectId,
-    mediaFormat: draft.mediaFormat,
+    ...(home ? { deliveryMode: "HOME" as const, areaId: draft.areaId } : { mediaFormat: draft.mediaFormat }),
     ageGroups: audienceGroups(draft),
-    pricePerSessionMinor: parseMoney(draft.price, currency) ?? 0,
+    ...(home ? (price !== null && price > 0 ? { pricePerSessionMinor: price } : {}) : { pricePerSessionMinor: price ?? 0 }),
     sessionMinutes: Number(draft.minutes),
     minLearners: Number(draft.minLearners),
     maxLearners: Number(draft.maxLearners),
@@ -483,12 +502,16 @@ export function toClassUpdate(draft: ClassDraft, mine: ClassMine, currency: stri
   if (draft.title.trim() !== (mine.title ?? "")) body.title = draft.title.trim();
   if (draft.description.trim() !== (mine.description ?? "")) body.description = draft.description.trim();
   if (draft.subjectId !== (mine.subjectId ?? "")) body.subjectId = draft.subjectId;
-  if (draft.mediaFormat !== mine.mediaFormat) body.mediaFormat = draft.mediaFormat;
+  const home = mine.deliveryMode === "HOME";
+  // M47d: a home class has no classroom format; its area may change and its informative price may be removed
+  if (!home && draft.mediaFormat !== mine.mediaFormat) body.mediaFormat = draft.mediaFormat;
+  if (home && draft.areaId && draft.areaId !== (mine.area?.id ?? "")) body.areaId = draft.areaId;
   const groups = audienceGroups(draft);
   const before = mine.ageGroups ?? [];
   if (groups.length !== before.length || groups.some((g) => !before.includes(g))) body.ageGroups = groups;
-  const minor = parseMoney(draft.price, currency);
+  const minor = draft.price.trim() ? parseMoney(draft.price, currency) : null;
   if (minor !== null && minor !== mine.pricePerSessionMinor) body.pricePerSessionMinor = minor;
+  if (home && !draft.price.trim() && mine.pricePerSessionMinor !== undefined) body.removePrice = true;
   if (Number(draft.minutes) !== mine.sessionMinutes) body.sessionMinutes = Number(draft.minutes);
   if (Number(draft.minLearners) !== mine.minLearners) body.minLearners = Number(draft.minLearners);
   if (Number(draft.maxLearners) !== mine.maxLearners) body.maxLearners = Number(draft.maxLearners);

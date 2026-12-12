@@ -195,7 +195,7 @@ public class GroupPlatform {
 		return new PlatformSectionView(s.id(), s.classId(), s.tutorId(), s.status(), s.dayOfWeek(), s.startTime(), s.timeZone(), s.firstSessionOn(),
 				s.sessionCount(), s.enrolmentDeadline(), s.priceMinor(), s.currencyCode(), s.countryCode(), s.minLearners(), s.maxLearners(),
 				this.store.seatsTaken(s.id(), now), this.store.confirmed(s.id()), GroupClassService.cancellation(s), sessions, enrolmentViews, tutorCancellations,
-				s.createdAt(), firstSessionAt, s.ageGroups());
+				s.createdAt(), firstSessionAt, s.ageGroups(), s.home() ? GroupModels.DeliveryMode.HOME : GroupModels.DeliveryMode.ONLINE);
 	}
 
 	/** Operations cancel a published weekly time that has a session still to start: every family is refunded the sessions not started. */
@@ -246,7 +246,8 @@ public class GroupPlatform {
 		UUID me = user.userId();
 		boolean own = me.equals(s.tutorId()) || this.jdbc.sql("""
 				select exists (select 1 from tutoring_group_enrolments e left join payments p on p.group_enrolment_id = e.id
-				                where e.section_id = :s and (e.booked_by = :me or p.payer_id = :me))""")
+				                where e.section_id = :s and (e.booked_by = :me or p.payer_id = :me))
+				    or exists (select 1 from tutoring_group_places pl where pl.section_id = :s and pl.requested_by = :me)""")
 			.param("s", s.id())
 			.param("me", me)
 			.query(Boolean.class)

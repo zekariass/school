@@ -26,6 +26,8 @@ describe("resolveDeepLink", () => {
   it("opens a group class: the family's enrolment as it is, the tutor's weekly time as the tutor's own page", () => {
     const id = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f70";
     expect(resolveDeepLink({ path: `/tutoring/group-enrolments/${id}` })).toBe(`/tutoring/group-enrolments/${id}`);
+    // M47d: a place in a class at a home is a page of the web as it is (the tutor's path is the weekly time's page, as above)
+    expect(resolveDeepLink({ path: `/tutoring/group-places/${id}` })).toBe(`/tutoring/group-places/${id}`);
     expect(resolveDeepLink({ path: `/tutoring/teaching/group-sections/${id}` })).toBe(`/tutor/group-sections/${id}`);
     expect(resolveDeepLink({ path: "/tutoring/teaching/group-sections/not-an-id" })).not.toContain("/tutor/group-sections/");
   });

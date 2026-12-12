@@ -34,9 +34,12 @@ public class GroupCancellations {
 
 	private final GroupNotices notices;
 
+	private final GroupPlaces places;
+
 	private final Clock clock;
 
-	GroupCancellations(GroupStore store, GroupLifecycle lifecycle, GroupNotices notices, Clock clock) {
+	GroupCancellations(GroupStore store, GroupLifecycle lifecycle, GroupNotices notices, GroupPlaces places, Clock clock) {
+		this.places = places;
 		this.store = store;
 		this.lifecycle = lifecycle;
 		this.notices = notices;
@@ -76,11 +79,14 @@ public class GroupCancellations {
 		if (learnerIds.isEmpty()) {
 			return List.of();
 		}
+		// M47d: the requests and places of these learners in HOME times end too (nothing to refund)
+		this.places.endForLearners(learnerIds, reason, notify);
 		return cancelAll(this.store.enrolments("where e.learner_id = any(:l) and e.status in ('HELD', 'CONFIRMED') order by e.section_id, e.id",
 				Map.of("l", learnerIds.toArray(UUID[]::new))), reason, notify);
 	}
 
 	List<UUID> forBookingAdult(UUID userId, CancelReason reason, boolean notify) {
+		this.places.endForAdult(userId, reason, notify);
 		return cancelAll(this.store.enrolments("where e.booked_by = :u and e.status in ('HELD', 'CONFIRMED') order by e.section_id, e.id", Map.of("u", userId)), reason,
 				notify);
 	}

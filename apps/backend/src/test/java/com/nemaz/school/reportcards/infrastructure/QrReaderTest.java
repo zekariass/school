@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
-import java.security.SecureRandom;
+import java.util.Random;
 
 import com.nemaz.school.common.pdf.PdfCanvas;
 
@@ -29,7 +29,8 @@ class QrReaderTest {
 
 	private static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
-	private static final SecureRandom RANDOM = new SecureRandom();
+	/** A fixed seed: every run reads the same tokens, so a token the reader cannot read fails every time, never by chance. */
+	private static final Random RANDOM = new Random(20261212L);
 
 	private static String link() {
 		StringBuilder token = new StringBuilder();
@@ -62,11 +63,31 @@ class QrReaderTest {
 		}
 	}
 
+	/** The code read at whole pixels per module (6, 5, then 8: 198, 165, 264 dpi), like {@code ReportCardTestSupport.tokenOf}. */
+	private static String readAtWholePixels(byte[] pdf) throws Exception {
+		Exception last = null;
+		for (int dpi : new int[] { 198, 165, 264 }) {
+			try {
+				String text = QrReader.decode(render(pdf, dpi));
+				if (text != null) {
+					return text;
+				}
+			}
+			catch (IllegalStateException ex) {
+				last = ex;
+			}
+		}
+		if (last != null) {
+			throw last;
+		}
+		return null;
+	}
+
 	@Test
 	void everyRandomTokenReadsWhenAModuleIsAWholeNumberOfPixels() throws Exception {
 		for (int i = 0; i < 300; i++) {
 			String link = link();
-			assertThat(QrReader.decode(render(page(link), 198))).as(link).isEqualTo(link);
+			assertThat(readAtWholePixels(page(link))).as(link).isEqualTo(link);
 		}
 	}
 

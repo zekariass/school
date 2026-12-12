@@ -18,6 +18,7 @@ import type { ClassMine, ClassStatus, SectionSummary } from "@/lib/groups/types"
 import type { Tone } from "@/lib/tutors/view";
 import { fetchMyServices, tgk } from "@/lib/tutoring/queries";
 import type { TutorProfile } from "@/lib/tutors/types";
+import { AreaLine, HomePriceLine } from "./home-parts";
 import { useAgesText, SectionChip, useRhythm } from "./parts";
 import { ClassFormDialog } from "./class-form-dialog";
 import { SectionFormDialog } from "./section-dialogs";
@@ -108,7 +109,14 @@ export function ClassCard({ mine, onEdit, onSection, onArchive }: { mine: ClassM
           <p className="text-sm text-muted-foreground">
             {[mine.subjectName, ages(mine.ageGroups), t("minutes", { minutes: mine.sessionMinutes ?? 0 }), t("learners", { min: mine.minLearners ?? 0, max: mine.maxLearners ?? 0 })].filter(Boolean).join(" · ")}
           </p>
-          <p className="text-sm font-semibold">{t("perSession", { amount: amount(mine.pricePerSessionMinor, mine.currencyCode) })}</p>
+          {mine.deliveryMode === "HOME" ? (
+            <>
+              <AreaLine area={mine.area} />
+              <HomePriceLine pricePerSessionMinor={mine.pricePerSessionMinor} currencyCode={mine.currencyCode} />
+            </>
+          ) : (
+            <p className="text-sm font-semibold">{t("perSession", { amount: amount(mine.pricePerSessionMinor, mine.currencyCode) })}</p>
+          )}
           {status === "PENDING_REVIEW" ? (
             <p role="status" className="text-sm text-muted-foreground" data-testid="class-in-review">
               {t("inReview")}
@@ -149,13 +157,13 @@ function Sections({ mine }: { mine: ClassMine }) {
   return (
     <ul className="flex flex-col gap-2" aria-label={t("times")} data-testid="tutor-class-times">
       {sections.map((section) => (
-        <SectionLine key={section.id} section={section} minutes={mine.sessionMinutes} maxLearners={mine.maxLearners} />
+        <SectionLine key={section.id} section={section} minutes={mine.sessionMinutes} maxLearners={mine.maxLearners} home={mine.deliveryMode === "HOME"} />
       ))}
     </ul>
   );
 }
 
-function SectionLine({ section, minutes, maxLearners }: { section: SectionSummary; minutes: number | undefined; maxLearners: number | undefined }) {
+function SectionLine({ section, minutes, maxLearners, home }: { section: SectionSummary; minutes: number | undefined; maxLearners: number | undefined; home: boolean }) {
   const t = useTranslations("groupClasses.tutor");
   const rhythm = useRhythm();
   return (
@@ -164,7 +172,7 @@ function SectionLine({ section, minutes, maxLearners }: { section: SectionSummar
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{rhythm.line({ firstSessionAt: firstInstantOf(section) }, minutes)}</p>
           <p className="text-sm text-muted-foreground">
-            {t("sessionsAndPlaces", { sessions: section.sessionCount ?? 0, taken: section.seatsTaken ?? 0, max: maxLearners ?? 0, paid: section.confirmed ?? 0 })}
+            {home ? t("sessionsAndPlacesHome", { sessions: section.sessionCount ?? 0, accepted: section.confirmed ?? 0, max: maxLearners ?? 0 }) : t("sessionsAndPlaces", { sessions: section.sessionCount ?? 0, taken: section.seatsTaken ?? 0, max: maxLearners ?? 0, paid: section.confirmed ?? 0 })}
           </p>
         </div>
         <SectionChip status={section.status} />

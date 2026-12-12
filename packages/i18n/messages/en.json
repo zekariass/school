@@ -4936,6 +4936,174 @@
           "providerReference": "Payment reference",
           "status": "Your place"
         }
+      },
+      "home": {
+        "heldIn": "Held in {area}",
+        "priceArranged": "Price arranged with the tutor.",
+        "priceInformative": "About {amount} per class, paid directly to the tutor.",
+        "paymentNote": "Nothing is paid, held or charged through this platform for classes at a place. You and the tutor arrange any payment directly.",
+        "reason": "Why?",
+        "endFailed": "We couldn't do that. Please try again.",
+        "status": {
+          "REQUESTED": "Waiting for the tutor",
+          "ACCEPTED": "Place accepted",
+          "DECLINED": "Declined",
+          "CANCELLED": "Ended",
+          "COMPLETED": "Completed"
+        },
+        "reasons": {
+          "CHANGED_MIND": "Changed my mind",
+          "SCHEDULE_CONFLICT": "The time does not fit",
+          "FOUND_ANOTHER": "Found another class",
+          "NOT_AVAILABLE": "The tutor is not available",
+          "NOT_A_FIT": "Not a good fit",
+          "CLASS_FULL": "The class is full",
+          "OTHER": "Another reason",
+          "EXPIRED": "The request was not answered in time",
+          "SYSTEM": "The class time ended or changed"
+        },
+        "filter": {
+          "atHome": "Classes at a place",
+          "note": "Shows classes taught at a place near you instead of online classes. Nothing is paid through the platform for them.",
+          "chip": "At a place"
+        },
+        "class": {
+          "howTitle": "How it works",
+          "how": "You ask for a place for one learner and the tutor accepts or declines. Nothing is paid, held or charged through the platform.",
+          "venue": "The tutor shares exactly where the class is held only after accepting, and only with the adult of an accepted place. Nothing about it is shown here.",
+          "sessionsInfo": "Every weekly time has a fixed number of classes."
+        },
+        "times": {
+          "request": "Request a place",
+          "requestTime": "Request a place at {time}"
+        },
+        "venue": {
+          "title": "Where the class is held",
+          "shownLabel": "The place of the class",
+          "shownNote": "It is shown for a short time and is not kept on this phone. Screenshots are blocked while it is shown. Show it again when you need it.",
+          "hide": "Hide the place",
+          "hiddenFamily": "The place is hidden. Show it only when you need it.",
+          "hiddenTutor": "The place is hidden. Show it only when you need it. Each time it is shown is recorded.",
+          "show": "Show the place",
+          "showing": "Showing…",
+          "unprotected": "The place can't be shown safely on this phone right now, so nothing was opened. Please try again later.",
+          "failed": "We couldn't show the place. Please try again.",
+          "formTitle": "Where do you teach this time?",
+          "formTitleChange": "Change where you teach",
+          "formBody": "Only families whose place you accept can read it, only while the class runs, and it is erased when the weekly time ends. A time cannot be published without it.",
+          "formBodyChange": "Families with an accepted place are told that it changed. The new place replaces the old one.",
+          "field": "Address or meeting place",
+          "fieldHint": "Plain text, {min} to {max} characters.",
+          "problem": {
+            "short": "That is too short. Use at least {min} characters.",
+            "long": "That is too long. Use at most {max} characters."
+          },
+          "send": "Save the place",
+          "change": "Replace the place",
+          "sending": "Saving…",
+          "saved": "The place was saved.",
+          "saveFailed": "We couldn't save the place. Please try again."
+        },
+        "request": {
+          "theClass": "The class",
+          "schedule": "The weekly time",
+          "change": "Change",
+          "changeLabel": "Change the weekly time",
+          "firstClass": "First class on {date}",
+          "sessions": "Number of classes: {count}",
+          "blocked": {
+            "gone": "This weekly time is no longer open for requests.",
+            "full": "This weekly time is full."
+          },
+          "chooseAnother": "Choose another time",
+          "learner": "Who takes part?",
+          "loadFailed": "We couldn't load this class. Please try again.",
+          "noEligibleAdults": "This class is for adults, and you are not on the list of learners yet. Add yourself to continue.",
+          "noEligibleChildren": "This class is for children, and you haven't added a child it takes yet. Add the child who will take part to continue.",
+          "addSelf": "Add myself",
+          "addSelfFailed": "We couldn't add you. Please try again.",
+          "mismatch": {
+            "adultInChildrenClass": "{name} is an adult, and this class is for children.",
+            "childInAdultClass": "{name} is under 18, and this class is for adults."
+          },
+          "minorNote": "{name} is under 18. The tutor must have passed the checks to teach children, and we check this again when they answer.",
+          "chooseLearner": "Choose who takes part.",
+          "send": "Send request",
+          "sending": "Sending…",
+          "sendNote": "The tutor sees only the first name, age group and grade. You are told when they answer, and they share the place only after they accept. Nothing is paid.",
+          "sendFailed": "We couldn't send the request. Please try again.",
+          "retryAfter": "Please wait {seconds} seconds before trying again.",
+          "existing": "See the request you already sent"
+        },
+        "place": {
+          "loadFailed": "We couldn't load this place. Please try again.",
+          "waiting": "Your request was sent. The tutor accepts or declines; if they do not answer in time it ends by itself.",
+          "answerBy": "The tutor answers by {when}",
+          "accepted": "The tutor accepted this place. Show the place below when you need to find the class.",
+          "sessions": "Classes",
+          "viewClass": "View the class",
+          "withdraw": "Withdraw the request",
+          "cancel": "End this place",
+          "closureTitle": "This place has ended",
+          "closedBy": {
+            "FAMILY": "You ended it.",
+            "TUTOR": "The tutor ended it.",
+            "PLATFORM": "The platform ended it because the class time changed or its basis no longer holds.",
+            "SYSTEM": "It ended by itself."
+          },
+          "closedByUnknown": "It has ended.",
+          "nothingPaid": "Nothing was paid, so nothing is refunded."
+        },
+        "cancel": {
+          "title": "End this place?",
+          "withdrawTitle": "Withdraw this request?",
+          "body": "Nothing was paid, so there is nothing to refund. The tutor is told once.",
+          "confirm": "End the place",
+          "withdrawConfirm": "Withdraw the request"
+        },
+        "list": {
+          "title": "Classes at a place",
+          "rows": "Your requests and places in classes at a place",
+          "loadFailed": "We couldn't load your requests. Please try again.",
+          "first": "First class: {when}"
+        },
+        "tutor": {
+          "where": "Where is it taught?",
+          "whereOnline": "Online",
+          "wherePlace": "At a place",
+          "whereHint": "This cannot be changed later. A class at a place is not paid through the platform: families ask for a place and you accept or decline.",
+          "area": "Area",
+          "chooseArea": "Choose an area",
+          "areaHint": "Families see only the area. You give the exact place for each weekly time.",
+          "noAreas": "To teach at a place, add an area to a home lesson service first.",
+          "priceOptional": "Price of one class in {currency} (optional)",
+          "priceHint": "Only informative: shown as paid directly to the tutor. Leave empty to say the price is arranged with you.",
+          "problem": {
+            "areaRequired": "Choose the area where the class is taught."
+          },
+          "title": "Requests and places",
+          "counts": "{waiting} waiting for your answer, {accepted} of {max} places accepted.",
+          "empty": "No family has asked for a place in this time yet.",
+          "answerBy": "Answer by {when}",
+          "accept": "Accept",
+          "acceptFailed": "We couldn't accept this request. Please try again.",
+          "decline": "Decline",
+          "remove": "Remove from the class",
+          "declineDialog": {
+            "title": "Decline this request?",
+            "body": "The family is told that you declined. They can ask again.",
+            "confirm": "Decline"
+          },
+          "removeDialog": {
+            "title": "Remove this learner?",
+            "body": "The family is told that the place ended. Nothing was paid, so nothing is refunded.",
+            "confirm": "Remove"
+          },
+          "seats": "Places accepted: {taken} of {max}",
+          "sessionsAndSeats": "Classes: {sessions}. Places accepted: {taken}",
+          "venueFirst": "Give where you teach this time first. A weekly time cannot be published without it.",
+          "cancelSectionBody": "The families with a place are told, and every request and place in this weekly time ends. Nothing was paid, so there is nothing to refund. This counts on your record."
+        }
       }
     },
     "reviews": {
@@ -19331,17 +19499,26 @@
         "audience": "Who is it for?",
         "audienceHint": "A class is for adults or for children.",
         "classroom": "Online classroom",
-        "onlineOnly": "Group classes are online. Classes at a home or venue are not offered yet.",
+        "onlineOnly": "The classroom applies to online classes.",
         "priceHint": "The price of one class.",
         "whenHint": "Times are in your time zone.",
-        "seatsAvailable": "Only classes with places left"
+        "seatsAvailable": "Only classes with places left",
+        "where": "Where is it taught?",
+        "whereOption": {
+          "ONLINE": "Online",
+          "HOME": "At a place"
+        },
+        "whereHint": "Online classes are shown unless you choose \"At a place\". Classes at a place are asked for with a request; nothing is paid through the platform."
       },
       "card": {
         "imageAlt": "Picture of the class {title}",
         "perSession": "{amount} per class",
         "minutes": "{minutes} min",
         "pickATime": "Pick a weekly time:",
-        "onlyTutor": "Only this tutor's classes"
+        "onlyTutor": "Only this tutor's classes",
+        "heldIn": "Held in {area}",
+        "priceInformative": "About {amount} per class, paid directly to the tutor",
+        "priceArranged": "Price arranged with the tutor"
       }
     }
   },
@@ -20273,7 +20450,12 @@
       "nextClass": "First class: {date}",
       "full": "Full",
       "placesLeft": "{count, plural, one {# place left} other {# places left}}",
-      "enrol": "Enrol"
+      "enrol": "Enrol",
+      "sessionsInfoHome": "Every weekly time has a fixed number of classes. Nothing is paid through this platform: you arrange any payment directly with the tutor.",
+      "venueAfterAccept": "The tutor shares where the class is held only after they accept your request, and only with you.",
+      "requestFirst": "You ask for a place first. The tutor accepts or declines, and you are told.",
+      "requestPlace": "Request a place",
+      "sessionsCount": "{count, plural, one {# class} other {# classes}} in all"
     },
     "enrol": {
       "pageTitle": "Confirm your enrolment",
@@ -20507,8 +20689,21 @@
           "belowFloor": "This price is below the lowest allowed, {amount}.",
           "minutesRequired": "Choose one of the lengths offered.",
           "learnersInvalid": "Enter whole numbers from 1 to {max}.",
-          "learnersOrder": "The fewest learners can't be more than the most."
-        }
+          "learnersOrder": "The fewest learners can't be more than the most.",
+          "areaRequired": "Choose the area where the class is held."
+        },
+        "delivery": "Where is it taught?",
+        "deliveryOption": {
+          "ONLINE": "Online classroom",
+          "HOME": "At a place"
+        },
+        "deliveryOnlineHint": "Families pay through the platform and join the online room.",
+        "deliveryHomeHint": "Families ask for a place and you accept. Nothing is paid through the platform; you share the place only with the families you accept.",
+        "area": "Area",
+        "areaHint": "One of the areas your home lesson services cover. Families see only the area, never the address.",
+        "chooseArea": "Choose an area",
+        "homePrice": "About how much per class, paid to you directly ({currency}, optional)",
+        "homePriceHint": "Only information for families. The platform does not collect it. Leave it empty to say the price is arranged with you."
       },
       "sectionForm": {
         "addTitle": "Add a weekly time",
@@ -20596,8 +20791,12 @@
         "didAttend": "Attended",
         "didNotAttend": "Did not attend",
         "disputed": "Problem reported",
-        "disputedNote": "A family reported a problem with this class. The platform will look into it; the class's earning waits until then."
-      }
+        "disputedNote": "A family reported a problem with this class. The platform will look into it; the class's earning waits until then.",
+        "placesLineHome": "{accepted} of {max} places accepted. At least {min} are needed.",
+        "needsVenue": "Add where you teach before you publish this time.",
+        "cancelledHomeNote": "Every request and place of this time ended. Nothing was paid, so nothing is refunded."
+      },
+      "sessionsAndPlacesHome": "{sessions, plural, one {# class} other {# classes}} · {accepted} of {max} places accepted"
     },
     "ops": {
       "title": "Group classes",
@@ -20726,6 +20925,163 @@
       "confirm": "Refund",
       "reason": "Reason",
       "failed": "That did not work. Please try again."
+    },
+    "home": {
+      "heldIn": "Held in {area}",
+      "priceArranged": "Price arranged with the tutor.",
+      "priceInformative": "About {amount} per class, paid directly to the tutor.",
+      "paymentNote": "Nothing is paid, held or charged through this platform for classes at a place. You and the tutor arrange any payment directly.",
+      "status": {
+        "REQUESTED": "Waiting for the tutor",
+        "ACCEPTED": "Place accepted",
+        "DECLINED": "Declined",
+        "CANCELLED": "Ended",
+        "COMPLETED": "Completed"
+      },
+      "reasons": {
+        "CHANGED_MIND": "Changed my mind",
+        "SCHEDULE_CONFLICT": "The time does not fit",
+        "FOUND_ANOTHER": "Found another class",
+        "NOT_AVAILABLE": "The tutor is not available",
+        "NOT_A_FIT": "Not a good fit",
+        "CLASS_FULL": "The class is full",
+        "OTHER": "Another reason",
+        "EXPIRED": "The request was not answered in time",
+        "SYSTEM": "The class time ended or changed"
+      },
+      "venue": {
+        "title": "Where the class is held",
+        "shownLabel": "The place of the class",
+        "shownNote": "It is shown for a short time and is not kept on this device. Show it again when you need it.",
+        "hide": "Hide the place",
+        "hiddenFamily": "The place is hidden. Show it only when you need it.",
+        "hiddenTutor": "The place is hidden. Show it only when you need it. Each time it is shown is recorded.",
+        "show": "Show the place",
+        "showing": "Showing…",
+        "failed": "We couldn't show the place. Please try again.",
+        "formTitle": "Where do you teach this time?",
+        "formTitleChange": "Change where you teach",
+        "formBody": "Only families whose place you accept can read it, only while the class runs, and it is erased when the weekly time ends. A time cannot be published without it.",
+        "formBodyChange": "Families with an accepted place are told that it changed. The new place replaces the old one.",
+        "field": "Address or meeting place",
+        "fieldHint": "Plain text, {min} to {max} characters.",
+        "problem": {
+          "short": "That is too short. Use at least {min} characters.",
+          "long": "That is too long. Use at most {max} characters."
+        },
+        "send": "Save the place",
+        "change": "Replace the place",
+        "sending": "Saving…",
+        "saved": "The place was saved.",
+        "saveFailed": "We couldn't save the place. Please try again."
+      },
+      "request": {
+        "title": "Request a place",
+        "subtitle": "Choose who takes part and check the weekly time. The tutor accepts or declines; nothing is paid.",
+        "back": "Back to the class",
+        "loadFailed": "We couldn't load this class. Please try again.",
+        "theClass": "The class",
+        "imageAlt": "Picture of the class {title}",
+        "with": "With {tutor}",
+        "blocked": {
+          "gone": "This weekly time is no longer open for requests.",
+          "full": "This weekly time is full."
+        },
+        "chooseAnother": "Choose another time",
+        "fullAction": "Choose another time",
+        "existingAction": "See the request you already sent",
+        "learner": "Who takes part?",
+        "addChild": "Add a child",
+        "learnersFailed": "We couldn't load your children. Please try again.",
+        "noEligibleAdults": "This class is for adults, and you are not on the list of learners yet. Add yourself to continue.",
+        "noEligibleChildren": "This class is for children, and you haven't added a child it takes yet. Add the child who will take part to continue.",
+        "addSelf": "Add myself",
+        "addSelfFailed": "We couldn't add you. Please try again.",
+        "mismatch": {
+          "adultInChildrenClass": "{name} is an adult, and this class is for children.",
+          "childInAdultClass": "{name} is under 18, and this class is for adults."
+        },
+        "minorNote": "{name} is under 18. The tutor must have passed the checks to teach children, and we check this again when they answer.",
+        "schedule": "The weekly time",
+        "change": "Change",
+        "firstClass": "First class on {date}",
+        "sessions": "{count, plural, one {# class} other {# classes}} in all",
+        "send": "Send request",
+        "sending": "Sending…",
+        "sendNote": "The tutor sees only the first name, age group and grade. You are told when they answer, and they share the place only after they accept.",
+        "sendFailed": "We couldn't send the request. Please try again."
+      },
+      "place": {
+        "pageTitle": "Place in a class",
+        "title": "Place in a class",
+        "back": "Back to my group classes",
+        "loadFailed": "We couldn't load this place. Please try again.",
+        "tutor": "Tutor",
+        "learner": "Learner",
+        "weekly": "Weekly time",
+        "price": "Price",
+        "answerBy": "The tutor answers by",
+        "waiting": "Your request was sent. The tutor accepts or declines; if they do not answer in time it ends by itself.",
+        "accepted": "The tutor accepted this place. Show the place below when you need to find the class.",
+        "sessions": "Classes",
+        "sessionNumber": "Class {number}",
+        "viewClass": "View the class",
+        "withdraw": "Withdraw the request",
+        "cancel": "End this place",
+        "closureTitle": "This place has ended",
+        "closedBy": {
+          "FAMILY": "You ended it.",
+          "TUTOR": "The tutor ended it.",
+          "PLATFORM": "The platform ended it because the class time changed or its basis no longer holds.",
+          "SYSTEM": "It ended by itself."
+        },
+        "closedByUnknown": "It has ended.",
+        "nothingPaid": "Nothing was paid, so nothing is refunded."
+      },
+      "cancel": {
+        "title": "End this place?",
+        "withdrawTitle": "Withdraw this request?",
+        "body": "Nothing was paid, so there is nothing to refund. The tutor is told once.",
+        "confirm": "End the place",
+        "withdrawConfirm": "Withdraw the request",
+        "reason": "Why?",
+        "failed": "We couldn't end this place. Please try again."
+      },
+      "list": {
+        "title": "Classes at a place",
+        "loadFailed": "We couldn't load your requests. Please try again.",
+        "with": "With {tutor}",
+        "for": "for {name}",
+        "first": "First class: {when}"
+      },
+      "tutor": {
+        "title": "Requests and places",
+        "counts": "{waiting} waiting for your answer, {accepted} of {max} places accepted.",
+        "empty": "No family has asked for a place in this time yet.",
+        "answerBy": "Answer by {when}",
+        "accept": "Accept",
+        "acceptFailed": "We couldn't accept this request. Please try again.",
+        "decline": "Decline",
+        "remove": "Remove from the class",
+        "reason": "Reason",
+        "endFailed": "We couldn't do that. Please try again.",
+        "declineDialog": {
+          "title": "Decline this request?",
+          "body": "The family is told that you declined. They can ask again.",
+          "confirm": "Decline"
+        },
+        "removeDialog": {
+          "title": "Remove this learner?",
+          "body": "The family is told that the place ended. Nothing was paid, so nothing is refunded.",
+          "confirm": "Remove"
+        },
+        "reasons": {
+          "NOT_AVAILABLE": "I am not available",
+          "NOT_A_FIT": "Not a good fit for this class",
+          "CLASS_FULL": "The class is full",
+          "OTHER": "Another reason"
+        }
+      }
     }
   },
   "payouts": {

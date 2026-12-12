@@ -751,6 +751,15 @@ public class TutorServices {
 	 * takes no commission; 422 {@code tutoring.fx_rate_missing} without an exchange rate and {@code tutoring.price_floor_unreachable} for an
 	 * absurd configuration (both mean "a floor applies").
 	 */
+	/**
+	 * Whether a group class's price is checked against a floor at all: the platform takes a commission in the country. Never throws (a missing exchange
+	 * rate still means "a floor applies": the preview and the creation answer 422 {@code tutoring.fx_rate_missing}); used where a refusal would mark the
+	 * caller's read-only transaction rollback-only.
+	 */
+	boolean groupFloorApplies(String country) {
+		return PriceFloor.applies(this.settings.commissionEnabled(country), this.settings.commissionBps(country));
+	}
+
 	Optional<Long> groupFloor(String country, ServiceMedia media, int minutes, int payingLearners) {
 		if (media == null || !PriceFloor.applies(this.settings.commissionEnabled(country), this.settings.commissionBps(country))) {
 			return Optional.empty();

@@ -16,7 +16,10 @@ import { GROUPS_GC_MS, fetchMyClass, fetchMySection, gk, publishSection } from "
 import { TUTOR_GROUPS_HREF, attended, groupClassroomLink, knownAgeBand, rosterCounts, sectionActions, sessionJoinState } from "@/lib/groups/rules";
 import type { EnrolmentStatus, RosterEntry, SectionMine, SessionMine } from "@/lib/groups/types";
 import type { Tone } from "@/lib/tutors/view";
+import { HomeNote, HomePriceLine } from "./home-parts";
 import { SectionChip, SessionChip, useRhythm, ZoneNote } from "./parts";
+import { TutorPlaces } from "./tutor-places";
+import { VenueCard } from "./venue-form";
 import { CancelSectionDialog, MoveDeadlineDialog, SectionFormDialog } from "./section-dialogs";
 
 type Dialog = "edit" | "deadline" | "cancel" | null;
@@ -61,6 +64,9 @@ export function SectionBody({ section, title, minutes, now }: { section: Section
   const counts = rosterCounts(section.roster);
   const sessions = [...(section.sessions ?? [])].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
   const first = sessions[0]?.startsAt;
+  // M47d: a HOME time has no money, no classroom and no payments: places (requests and seats) and a sealed venue instead
+  const home = section.deliveryMode === "HOME";
+  const venueOpen = section.status !== "COMPLETED" && section.status !== "CANCELLED";
 
   return (
     <>
@@ -91,10 +97,20 @@ export function SectionBody({ section, title, minutes, now }: { section: Section
         <dd>{section.sessionCount}</dd>
         <dt className="text-muted-foreground">{t("price")}</dt>
         <dd className="font-semibold tabular-nums">
-          {amount(section.pricePerSessionMinor, section.currencyCode)} · {amount(section.totalMinor, section.currencyCode)}
+          {home ? (
+            <HomePriceLine pricePerSessionMinor={section.pricePerSessionMinor} currencyCode={section.currencyCode} />
+          ) : (
+            <>
+              {amount(section.pricePerSessionMinor, section.currencyCode)} · {amount(section.totalMinor, section.currencyCode)}
+            </>
+          )}
         </dd>
         <dt className="text-muted-foreground">{t("places")}</dt>
-        <dd data-testid="section-places">{t("placesLine", { taken: section.seatsTaken ?? 0, max: section.maxLearners ?? 0, paid: section.confirmed ?? counts.paid, min: section.minLearners ?? 0 })}</dd>
+        <dd data-testid="section-places">
+          {home
+            ? t("placesLineHome", { accepted: section.confirmed ?? 0, max: section.maxLearners ?? 0, min: section.minLearners ?? 0 })
+            : t("placesLine", { taken: section.seatsTaken ?? 0, max: section.maxLearners ?? 0, paid: section.confirmed ?? counts.paid, min: section.minLearners ?? 0 })}
+        </dd>
         {section.enrolmentDeadline ? (
           <>
             <dt className="text-muted-foreground">{t("deadline")}</dt>
@@ -112,8 +128,10 @@ export function SectionBody({ section, title, minutes, now }: { section: Section
         </p>
       ) : null}
 
+      {home ? <HomeNote /> : null}
+
       <div className="flex flex-wrap gap-2" data-testid="section-actions">
-        {actions.publish ? <PublishButton sectionId={section.id ?? ""} /> : null}
+        {actions.publish ? <PublishButton sectionId={section.id ?? ""} needsVenue={home && !section.venueGiven} /> : null}
         {actions.edit ? (
           <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("edit")} data-testid="edit-section">
             <PencilIcon aria-hidden />
@@ -136,8 +154,9 @@ export function SectionBody({ section, title, minutes, now }: { section: Section
 
       {section.status === "CANCELLED" ? <CancelledNote section={section} /> : null}
 
-      <SessionsList sessions={sessions} now={now} />
-      <Roster roster={section.roster ?? []} sessions={sessions} />
+      {home && venueOpen ? <VenueCard sectionId={section.id ?? ""} given={section.venueGiven === true} editable /> : null}
+      <SessionsList sessions={sessions} now={now} home={home} />
+      {home ? <TutorPlaces places={section.places ?? []} maxLearners={section.maxLearners} /> : <Roster roster={section.roster ?? []} sessions={sessions} />}
 
       {dialog === "edit" ? <SectionFormDialog classId={section.classId ?? ""} mine={section} onClose={() => setDialog(null)} /> : null}
       {dialog === "deadline" ? <MoveDeadlineDialog section={section} onClose={() => setDialog(null)} /> : null}
@@ -146,7 +165,7 @@ export function SectionBody({ section, title, minutes, now }: { section: Section
   );
 }
 
-function PublishButton({ sectionId }: { sectionId: string }) {
+function PublishButton({ sectionId, needsVenue }: { sectionId: string; needsVenue: boolean }) {
   const t = useTranslations("groupClasses.tutor.section");
   const problemText = useProblemText();
   const client = useQueryClient();
@@ -157,10 +176,15 @@ function PublishButton({ sectionId }: { sectionId: string }) {
   });
   return (
     <div className="flex flex-col gap-1">
-      <Button type="button" className="min-h-11" disabled={publish.isPending} onClick={() => publish.mutate()} data-testid="publish-section">
+      <Button type="button" className="min-h-11" disabled={publish.isPending || needsVenue} onClick={() => publish.mutate()} data-testid="publish-section">
         <SendIcon aria-hidden />
         {t("publish")}
       </Button>
+      {needsVenue ? (
+        <p role="status" className="text-sm text-muted-foreground" data-testid="publish-needs-venue">
+          {t("needsVenue")}
+        </p>
+      ) : null}
       {publish.isError ? (
         <p role="alert" className="text-sm font-medium text-destructive" data-testid="publish-problem">
           {problemText(publish.error, t("publishFailed"))}
@@ -181,7 +205,7 @@ function CancelledNote({ section }: { section: SectionMine }) {
       <h2 className="text-lg font-semibold">{t("cancelledTitle")}</h2>
       <p>{known ? tb(known) : t("cancelledGeneric")}</p>
       {c?.reasonCode ? <p className="text-muted-foreground">{c.reasonCode === "MIN_NOT_REACHED" ? t("minNotReached") : tr(knownCancel(c.reasonCode))}</p> : null}
-      <p className="text-muted-foreground">{t("refundedNote")}</p>
+      <p className="text-muted-foreground">{section.deliveryMode === "HOME" ? t("cancelledHomeNote") : t("refundedNote")}</p>
     </section>
   );
 }
@@ -190,7 +214,7 @@ const CANCEL_KEYS = ["SCHEDULE_CHANGE", "NO_LONGER_NEEDED", "LEARNER_UNWELL", "T
 const knownCancel = (code: string): (typeof CANCEL_KEYS)[number] => ((CANCEL_KEYS as readonly string[]).includes(code) ? (code as (typeof CANCEL_KEYS)[number]) : "OTHER");
 
 /** Every session with its state, how many learner seats attended, and Start (the host's seat) while it is open. */
-function SessionsList({ sessions, now }: { sessions: SessionMine[]; now: number }) {
+function SessionsList({ sessions, now, home }: { sessions: SessionMine[]; now: number; home?: boolean }) {
   const t = useTranslations("groupClasses.tutor.section");
   const when = useWhen();
   if (sessions.length === 0) return null;
@@ -208,9 +232,11 @@ function SessionsList({ sessions, now }: { sessions: SessionMine[]; now: number 
                 <div className="min-w-0">
                   <p className="font-semibold">{t("sessionNumber", { number: session.seq ?? 0 })}</p>
                   <p className="text-sm text-muted-foreground">{when.range(session.startsAt, session.endsAt)}</p>
-                  <p className="text-sm text-muted-foreground" data-testid="session-attended">
-                    {t("attended", { count: session.learnersAttended ?? 0 })}
-                  </p>
+                  {home ? null : (
+                    <p className="text-sm text-muted-foreground" data-testid="session-attended">
+                      {t("attended", { count: session.learnersAttended ?? 0 })}
+                    </p>
+                  )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {(session.openDisputes ?? 0) > 0 ? (
@@ -223,7 +249,7 @@ function SessionsList({ sessions, now }: { sessions: SessionMine[]; now: number 
                 </div>
               </div>
               {(session.openDisputes ?? 0) > 0 ? <p className="text-sm text-muted-foreground" data-testid="session-disputed-note">{t("disputedNote")}</p> : null}
-              {state !== "closed" ? (
+              {!home && state !== "closed" ? (
                 state === "open" ? (
                   <Button asChild className="min-h-12 self-start" data-testid="host-join">
                     <DocumentLink href={groupClassroomLink(session.id ?? "", "tutor")}>

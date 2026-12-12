@@ -20,6 +20,7 @@ const FILES = [
   ...sources(join(SRC, 'app', 'tutor-directory', 'group-class')),
   ...sources(join(SRC, 'app', 'tutor-directory', 'group-enrolments')),
   ...sources(join(SRC, 'app', 'tutor-directory', 'group-payment')),
+  ...sources(join(SRC, 'app', 'tutor-directory', 'group-places')),
   ...sources(join(SRC, 'app', 'tutor-directory', 'group-receipt')),
   ...sources(join(SRC, 'app', 'tutor-classroom', 'group')),
   ...sources(join(SRC, 'app', 'tutor-services', 'group-sections')),
@@ -74,7 +75,7 @@ describe('group classes privacy (a child\'s first name, a tutor, a price, a join
   });
 
   it('puts only ids and a plain seat flag into a route, never a name, a child, a price or a token', () => {
-    const allowed = new Set(['classId', 'section', 'enrolmentId', 'sessionId', 'sectionId', 'paymentId', 'tutorId', 'watch', 'host']);
+    const allowed = new Set(['classId', 'section', 'enrolmentId', 'sessionId', 'sectionId', 'paymentId', 'placeId', 'tutorId', 'watch', 'host']);
     const bad: string[] = [];
     for (const file of FILES.filter((candidate) => candidate.endsWith('.tsx'))) {
       for (const match of code(file).matchAll(/params:\s*\{([^{}]*)\}/g)) {
@@ -106,10 +107,10 @@ describe('group classes privacy (a child\'s first name, a tutor, a price, a join
     for (const line of images) expect(line).toMatch(/THUMB|SMALL|large/);
   });
 
-  it('sends an Idempotency-Key only on the three creates: the hold, a class and a weekly time', () => {
+  it('sends an Idempotency-Key only on the four creates: the hold, a request for a place, a class and a weekly time', () => {
     const requests = text(join(SRC, 'lib', 'groups', 'requests.ts'));
-    expect(requests.match(/'Idempotency-Key'/g)).toHaveLength(3);
-    for (const name of ['holdEnrolment', 'createClass', 'createSection']) expect(requests).toMatch(new RegExp(`${name} = [\\s\\S]{0,260}'Idempotency-Key'`));
+    expect(requests.match(/'Idempotency-Key'/g)).toHaveLength(4);
+    for (const name of ['holdEnrolment', 'requestPlace', 'createClass', 'createSection']) expect(requests).toMatch(new RegExp(`${name} = [\\s\\S]{0,260}'Idempotency-Key'`));
     expect(offenders(/Idempotency-Key/, FILES.filter((file) => !file.endsWith('requests.ts')))).toEqual([]);
   });
 
