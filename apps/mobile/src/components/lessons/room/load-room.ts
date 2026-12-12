@@ -11,6 +11,11 @@ export interface RealtimeRoomProps {
    * host, in our own words, and nothing about anybody else (D64).
    */
   hostOnly?: boolean;
+  /**
+   * The host's seat reference from the join answer (`hostRef`, opaque, not a credential): in a host-only seat the room keeps only the
+   * participant whose `customParticipantId` equals it, and silences everybody else. Missing means nobody is drawn (fail closed).
+   */
+  hostRef?: string | undefined;
   /** Called as soon as the kit has taken the token: the screen drops its own copy. */
   onTokenTaken: () => void;
   onConnected: () => void;

@@ -30,6 +30,8 @@ interface Held {
   role: SeatRole;
   /** The room's kind as the join answer states it (M46b): an audio lesson draws no camera and no video. */
   mediaFormat: 'VIDEO' | 'AUDIO' | undefined;
+  /** The host's opaque seat reference (a group room only): the one participant a learner's or observer's seat keeps. */
+  hostRef: string | undefined;
 }
 
 /**
@@ -67,7 +69,7 @@ export function ClassroomView({ bookingId, seat, group = false }: { bookingId: s
       const kit = isRealtimeKitProvider(ticket.provider) ? loadRealtimeRoom() : null;
       setRoom(() => kit);
       setToken(kit ? (ticket.token ?? null) : null);
-      setHeld({ provider: ticket.provider, role: knownSeatRole(ticket.role), mediaFormat: seatMediaFormat(ticket.mediaFormat, undefined) });
+      setHeld({ provider: ticket.provider, role: knownSeatRole(ticket.role), mediaFormat: seatMediaFormat(ticket.mediaFormat, undefined), hostRef: ticket.hostRef });
       dispatch({ type: 'ticket', ticket: { provider: ticket.provider }, kitAvailable: kit !== null });
       join.reset();
     },
@@ -147,6 +149,7 @@ export function ClassroomView({ bookingId, seat, group = false }: { bookingId: s
             onTokenTaken={dropToken}
             controls={controls}
             hostOnly={hostOnly}
+            hostRef={held.hostRef}
             onConnected={() => dispatch({ type: 'connected' })}
             onFailed={() => {
               dropTicket();

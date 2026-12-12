@@ -186,11 +186,17 @@ describe('the group room is host-centred (D64)', () => {
     const view = code(CLASSROOM_VIEW);
     expect(view).toMatch(/const hostOnly = group && isHostOnlySeat\(held\?\.role \?\?/);
     expect(view).toMatch(/hostOnly=\{hostOnly\}/);
+    expect(view).toMatch(/hostRef=\{held\.hostRef\}/);
+    expect(view).toMatch(/hostRef: ticket\.hostRef/);
+    expect(code(join(SRC, 'lib', 'groups', 'room.ts'))).not.toMatch(/presetName|NON_HOST_PRESET/);
   });
 
   it('draws only the host in a learner\'s or an observer\'s seat, in our own words, and shows no count of anybody else', () => {
     const room = code(ROOM);
-    expect(room).toMatch(/hostOnly \? hostOnlyParticipants\(everyone, self\.presetName\) : everyone/);
+    expect(room).toMatch(/hostOnly \? hostOnlyParticipants\(everyone, hostRef\) : everyone/);
+    // The host is the participant with the host's seat reference, never a preset name or a display name; everybody else is silenced locally.
+    expect(room).toMatch(/silenceOthers\(meeting\.participants\.joined as unknown as JoinedLike, hostRef\)/);
+    expect(room).not.toMatch(/presetName/);
     expect(room).toMatch(/name=\{hostOnly \? t\('mobile\.groups\.room\.tutor'\) : participant\.name\}/);
     expect(room).not.toMatch(/\{\s*(others|everyone|joined)[^}]*\.(length|size)\s*\}/);
     expect(room).not.toMatch(/participants\.(active|pinned|waitlisted)|count:/);
