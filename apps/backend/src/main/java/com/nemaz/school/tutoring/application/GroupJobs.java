@@ -39,7 +39,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <li>{@code tutoring.group-settlement} (every five minutes): a session is settled once its end plus 15 minutes has passed <b>and</b> the
  * classroom's nightly reconciliation covered its room, or {@code tutoring.settlement_wait_hours} passed, or it has no room (the individual
  * lessons' rule, M46). The tutor counts as present only with verified presence of at least {@code tutoring.min_tutor_presence_pct} of the
- * session's minutes. Then pending group earnings older than {@code tutoring.earnings_hold_days} are released.</li>
+ * session's minutes. Then pending group earnings older than {@code tutoring.earnings_hold_days} are released, each under its enrolment's row
+ * lock, <b>except while a dispute of that enrolment and session is open</b> (M47c: the hold lasts until operations decide).</li>
  * <li>{@code tutoring.group-reminders} (every five minutes): 24 hours before a weekly time's first session (when it was paid earlier) and 15
  * minutes before every session, to the tutor and the paying families, once each.</li>
  * </ul>
@@ -189,24 +190,47 @@ public class GroupJobs {
 			afterId = page.get(page.size() - 1).id();
 		}
 		int released = 0;
+		Instant before = this.clock.instant().minus(Duration.ofDays(this.settings.earningsHoldDays()));
+		Instant afterAt = null;
+		UUID afterEntry = null;
 		while (true) {
-			List<TutorWallet.GroupRelease> entries = this.tx.execute((status) -> {
-				Instant at = this.clock.instant();
-				List<TutorWallet.GroupRelease> done = this.wallet.releaseGroupEarnings(at.minus(Duration.ofDays(this.settings.earningsHoldDays())), at, BATCH);
-				// one notice per session (the notices are once per source)
-				done.forEach((r) -> this.notices.released(r.tutorId(), r.sessionId()));
-				return done;
-			});
-			int n = (entries != null) ? entries.size() : 0;
-			released += n;
-			if (n == 0) {
+			List<TutorWallet.GroupPending> page = this.wallet.dueGroupEarnings(before, afterAt, afterEntry, BATCH);
+			for (TutorWallet.GroupPending p : page) {
+				if (releaseOne(p.enrolmentId(), p.sessionId())) {
+					released++;
+				}
+			}
+			if (page.size() < BATCH) {
 				break;
 			}
+			afterAt = page.get(page.size() - 1).createdAt();
+			afterEntry = page.get(page.size() - 1).entryId();
 		}
 		if (settled + released > 0) {
 			log.info("Tutoring: {} group session(s) settled, {} session earning(s) released", settled, released);
 		}
 		return settled + released;
+	}
+
+	/**
+	 * Releases one enrolment's earning of one session in its own short transaction <b>under the enrolment's row lock</b> (M47c), the lock a
+	 * dispute, its decision and a platform refund of the session also take (after the section's): so a release and a dispute (or a refund)
+	 * never interleave, and whichever comes second sees what the first wrote. Asked again under the lock: no open dispute, not released or
+	 * reversed meanwhile. This transaction holds no other row lock, so it cannot take part in a lock cycle. One notice per session.
+	 */
+	boolean releaseOne(UUID enrolmentId, UUID sessionId) {
+		Boolean done = this.tx.execute((status) -> {
+			Enrolment e = this.store.findEnrolment(enrolmentId, true).orElse(null);
+			if (e == null || this.store.openDispute(enrolmentId, sessionId)) {
+				return false;
+			}
+			if (this.wallet.releaseSession(e, sessionId, this.clock.instant())) {
+				this.notices.released(e.tutorId(), sessionId);
+				return true;
+			}
+			return false;
+		});
+		return Boolean.TRUE.equals(done);
 	}
 
 	/**

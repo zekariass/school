@@ -115,12 +115,22 @@ public class TutorWallet {
 	// --- group sessions (M47): one entry per enrolment, session and type ---------------------------------
 
 	private boolean groupEntry(UUID tutorId, UUID enrolmentId, UUID sessionId, String type, long amount, String currency, Instant now) {
+		return groupEntry(tutorId, enrolmentId, sessionId, type, amount, currency, null, now);
+	}
+
+	private boolean groupEntry(UUID tutorId, UUID enrolmentId, UUID sessionId, String type, long amount, String currency, Boolean fromReleased,
+			Instant now) {
 		if (amount <= 0) {
 			return false;
 		}
+		if ("REVERSAL".equals(type) && Boolean.TRUE.equals(fromReleased)) {
+			// a debit of the available balance (M47c): serialised with payout requests, as for a lesson
+			lock(tutorId);
+		}
 		return this.jdbc.sql("""
-				insert into tutor_wallet_entries (tutor_id, group_enrolment_id, group_session_id, entry_type, amount_minor, currency_code, created_at)
-				values (:t, :e, :s, :type, :a, :c, :now)
+				insert into tutor_wallet_entries (tutor_id, group_enrolment_id, group_session_id, entry_type, amount_minor, currency_code, from_released,
+				                                  created_at)
+				values (:t, :e, :s, :type, :a, :c, :r, :now)
 				on conflict (group_enrolment_id, group_session_id, entry_type) where group_enrolment_id is not null do nothing""")
 			.param("t", tutorId)
 			.param("e", enrolmentId)
@@ -128,8 +138,54 @@ public class TutorWallet {
 			.param("type", type)
 			.param("a", amount)
 			.param("c", currency)
+			.param("r", fromReleased)
 			.param("now", BookingStore.ts(now))
 			.update() == 1;
+	}
+
+	private Long groupAmount(UUID enrolmentId, UUID sessionId, String type) {
+		return this.jdbc.sql("select amount_minor from tutor_wallet_entries where group_enrolment_id = :e and group_session_id = :s and entry_type = :t")
+			.param("e", enrolmentId)
+			.param("s", sessionId)
+			.param("t", type)
+			.query(Long.class)
+			.optional()
+			.orElse(null);
+	}
+
+	/** Whether this enrolment's earning of the session was released (moved to the available balance). */
+	boolean sessionReleased(UUID enrolmentId, UUID sessionId) {
+		return groupAmount(enrolmentId, sessionId, "EARNING_RELEASED") != null;
+	}
+
+	/**
+	 * Releases this enrolment's pending earning of the session (M47c: called by the release job and by a dispute decided for the tutor, both
+	 * holding the enrolment's row lock and having checked that no dispute of it is open). False when it was released or reversed before, or
+	 * never earned.
+	 */
+	boolean releaseSession(GroupStore.Enrolment e, UUID sessionId, Instant now) {
+		Long pending = groupAmount(e.id(), sessionId, "EARNING_PENDING");
+		if (pending == null || groupAmount(e.id(), sessionId, "REVERSAL") != null) {
+			return false;
+		}
+		return groupEntry(e.tutorId(), e.id(), sessionId, "EARNING_RELEASED", pending, e.currencyCode(), null, now);
+	}
+
+	/**
+	 * This enrolment's share of a taught session was refunded after it was settled (M47c: a dispute decided for the family, or a platform
+	 * refund): its earning and commission are taken back, from the available balance when it was released (under the wallet lock), else
+	 * from the pending one. Written when the refund is decided (M46's rule), once per enrolment, session and type.
+	 */
+	void reverseSession(GroupStore.Enrolment e, UUID sessionId, Instant now) {
+		Long pending = groupAmount(e.id(), sessionId, "EARNING_PENDING");
+		Long commission = groupAmount(e.id(), sessionId, "COMMISSION");
+		boolean fromReleased = sessionReleased(e.id(), sessionId);
+		if (pending != null) {
+			groupEntry(e.tutorId(), e.id(), sessionId, "REVERSAL", pending, e.currencyCode(), fromReleased, now);
+		}
+		if (commission != null) {
+			groupEntry(e.tutorId(), e.id(), sessionId, "COMMISSION_REVERSAL", commission, e.currencyCode(), null, now);
+		}
 	}
 
 	/**
@@ -144,35 +200,32 @@ public class TutorWallet {
 		return written;
 	}
 
-	/** One group earning released: the tutor and the session it belongs to. */
-	record GroupRelease(UUID tutorId, UUID sessionId) {
+	/** A pending group earning that may be due for release: the ledger row (for keyset paging), the enrolment and the session. */
+	record GroupPending(UUID entryId, Instant createdAt, UUID enrolmentId, UUID sessionId) {
 	}
 
 	/**
-	 * The pending group earnings written before {@code before} that were not released yet, released now (each enrolment and session once);
-	 * answers one row per entry released.
+	 * The pending group earnings written before {@code before} that were neither released nor reversed and whose enrolment and session have
+	 * <b>no open dispute</b> (M47c: a dispute holds the share until operations decide), after the keyset ({@code afterAt}, {@code afterId});
+	 * the caller releases each under the enrolment's row lock and asks again there.
 	 */
-	List<GroupRelease> releaseGroupEarnings(Instant before, Instant now, int limit) {
-		record Pending(UUID tutorId, UUID enrolmentId, UUID sessionId, long amount, String currency) {
-		}
-		List<Pending> due = this.jdbc.sql("""
-				select w.tutor_id, w.group_enrolment_id, w.group_session_id, w.amount_minor, w.currency_code from tutor_wallet_entries w
+	List<GroupPending> dueGroupEarnings(Instant before, Instant afterAt, UUID afterId, int limit) {
+		return this.jdbc.sql("""
+				select w.id, w.created_at, w.group_enrolment_id, w.group_session_id from tutor_wallet_entries w
 				 where w.entry_type = 'EARNING_PENDING' and w.group_enrolment_id is not null and w.created_at <= :before
+				   and (cast(:at as timestamptz) is null or (w.created_at, w.id) > (cast(:at as timestamptz), cast(:after as uuid)))
 				   and not exists (select 1 from tutor_wallet_entries r where r.group_enrolment_id = w.group_enrolment_id
 				                    and r.group_session_id = w.group_session_id and r.entry_type in ('EARNING_RELEASED', 'REVERSAL'))
+				   and not exists (select 1 from tutoring_disputes d where d.group_enrolment_id = w.group_enrolment_id
+				                    and d.group_session_id = w.group_session_id and d.status = 'OPEN')
 				 order by w.created_at, w.id limit :n""")
 			.param("before", BookingStore.ts(before))
+			.param("at", BookingStore.ts(afterAt))
+			.param("after", afterId)
 			.param("n", limit)
-			.query((rs, i) -> new Pending(Rows.uuid(rs, "tutor_id"), Rows.uuid(rs, "group_enrolment_id"), Rows.uuid(rs, "group_session_id"),
-					rs.getLong("amount_minor"), rs.getString("currency_code").trim()))
+			.query((rs, i) -> new GroupPending(Rows.uuid(rs, "id"), Rows.instant(rs, "created_at"), Rows.uuid(rs, "group_enrolment_id"),
+					Rows.uuid(rs, "group_session_id")))
 			.list();
-		List<GroupRelease> released = new java.util.ArrayList<>();
-		for (Pending p : due) {
-			if (groupEntry(p.tutorId(), p.enrolmentId(), p.sessionId(), "EARNING_RELEASED", p.amount(), p.currency(), now)) {
-				released.add(new GroupRelease(p.tutorId(), p.sessionId()));
-			}
-		}
-		return released;
 	}
 
 	// --- payouts (M49): one entry per request and type ------------------------------------------------

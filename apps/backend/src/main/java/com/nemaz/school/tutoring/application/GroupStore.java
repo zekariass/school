@@ -425,6 +425,73 @@ class GroupStore {
 			.update() == 1;
 	}
 
+	/**
+	 * A refund of one taught session's share decided by platform finance (M47c), one row of the batch {@code batchId} (the rows of one
+	 * decision share it). False when the payment already has a refund of that session.
+	 */
+	boolean insertSessionRefund(UUID enrolmentId, UUID sessionId, UUID paymentId, long amount, String currency, String reason, UUID requestedBy,
+			UUID batchId, Instant now) {
+		if (amount <= 0 || paymentId == null) {
+			return false;
+		}
+		return this.jdbc.sql("""
+				insert into tutoring_refunds (group_enrolment_id, group_session_id, payment_id, amount_minor, currency_code, reason_code, requested_by, requested_at,
+				                              batch_id)
+				values (:e, :s, :p, :a, :c, :r, :by, :now, :batch)
+				on conflict (payment_id, group_session_id) where group_session_id is not null do nothing""")
+			.param("e", enrolmentId)
+			.param("s", sessionId)
+			.param("p", paymentId)
+			.param("a", amount)
+			.param("c", currency)
+			.param("r", reason)
+			.param("by", requestedBy)
+			.param("now", BookingStore.ts(now))
+			.param("batch", batchId)
+			.update() == 1;
+	}
+
+	/** Whether the payment has a refund of that session's share (one is the most there can be). */
+	boolean sessionRefunded(UUID paymentId, UUID sessionId) {
+		return paymentId != null && this.jdbc.sql("select exists (select 1 from tutoring_refunds where payment_id = :p and group_session_id = :s)")
+			.param("p", paymentId)
+			.param("s", sessionId)
+			.query(Boolean.class)
+			.single();
+	}
+
+	/** Everything owed back of a payment so far (whole and per session). */
+	long refundedOf(UUID paymentId) {
+		Long n = this.jdbc.sql("select coalesce(sum(amount_minor), 0) from tutoring_refunds where payment_id = :p")
+			.param("p", paymentId)
+			.query(Long.class)
+			.single();
+		return (n != null) ? n : 0;
+	}
+
+	/** The number of OPEN disputes of each session of the section that has any (M47c). */
+	Map<UUID, Integer> openDisputesBySession(UUID sectionId) {
+		Map<UUID, Integer> counts = new java.util.HashMap<>();
+		this.jdbc.sql("""
+				select d.group_session_id, count(*) as n from tutoring_disputes d join tutoring_group_sessions x on x.id = d.group_session_id
+				 where x.section_id = :s and d.status = 'OPEN' group by d.group_session_id""")
+			.param("s", sectionId)
+			.query((rs, i) -> Map.entry(Rows.uuid(rs, "group_session_id"), rs.getInt("n")))
+			.list()
+			.forEach((e) -> counts.put(e.getKey(), e.getValue()));
+		return counts;
+	}
+
+	/** Whether a dispute of this enrolment's share of the session is OPEN (M47c). */
+	boolean openDispute(UUID enrolmentId, UUID sessionId) {
+		return this.jdbc.sql("""
+				select exists (select 1 from tutoring_disputes where group_enrolment_id = :e and group_session_id = :s and status = 'OPEN')""")
+			.param("e", enrolmentId)
+			.param("s", sessionId)
+			.query(Boolean.class)
+			.single();
+	}
+
 	/** Whether the payment was given back whole (a refund of the whole payment exists). */
 	boolean refundedWhole(UUID paymentId) {
 		return this.jdbc.sql("select exists (select 1 from tutoring_refunds where payment_id = :p and group_session_id is null)")

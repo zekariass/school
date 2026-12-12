@@ -30,6 +30,13 @@ export type RosterEntry = S["TutoringGroupRosterEntry"];
 export type PlatformSection = S["TutoringPlatformGroupSection"];
 export type PlatformSectionPage = S["CursorPageTutoringPlatformGroupSection"];
 export type PlatformEnrolment = S["TutoringPlatformGroupEnrolment"];
+// M47c: disputes of held sessions and refunds after settlement
+export type PlatformEnrolmentSession = S["TutoringPlatformGroupEnrolmentSession"];
+export type PlatformGroupDispute = S["TutoringPlatformGroupDispute"];
+export type PlatformGroupDisputePage = S["CursorPageTutoringPlatformGroupDispute"];
+export type GroupDisputeOutcome = S["TutoringGroupDisputeDecisionRequest"]["outcome"];
+export type GroupDisputeStatus = "OPEN" | "DECIDED";
+export type SessionDisputeView = NonNullable<GroupSession["dispute"]>;
 export type PlatformCancelReason = S["TutoringPlatformCancelRequest"]["reasonCode"];
 export type FamilyCancelReason = S["TutoringFamilyCancelRequest"]["reasonCode"];
 export type TutorCancelReason = S["TutoringTutorCancelRequest"]["reasonCode"];

@@ -244,6 +244,14 @@ export function knownDecisionReason(value: string | undefined): DecisionReasonCo
   return (DECISION_REASONS as readonly string[]).includes(value ?? "") ? (value as DecisionReasonCode) : "OTHER";
 }
 
+/**
+ * The reasons a dispute decision may give, per outcome (the API's closed lists, M47c: 400 `tutoring.dispute_reason_invalid` otherwise):
+ * keeping it paid is "no fault found" or another reason; a refund is a fault or another reason.
+ */
+export function decisionReasonsFor(outcome: "COMPLETED" | "REFUNDED"): readonly DecisionReasonCode[] {
+  return outcome === "COMPLETED" ? ["NO_FAULT_FOUND", "OTHER"] : DECISION_REASONS.filter((code) => code !== "NO_FAULT_FOUND");
+}
+
 export type RefundLine = "owed" | "approved" | "returned";
 
 /** The refund's state as a sentence key: owed (asked for), approved by finance, returned (recorded). */

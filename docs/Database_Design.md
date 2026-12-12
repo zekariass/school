@@ -4360,6 +4360,33 @@ alter table payments add group_enrolment_id uuid references tutoring_group_enrol
 - **Authorization:** the tutor of a class, the booking adult of an enrolment (anything else 404); families find classes under the
   directory's audience rules; platform operations and finance at platform scope.
 
+### 4.42a Disputes of a group session and refunds after settlement (tutor marketplace, M47c)
+
+The lessons' dispute and refund tables are extended (no new table):
+
+```sql
+alter table tutoring_disputes add id uuid not null default uuidv7() primary key,      -- was keyed by booking_id
+                              alter booking_id drop not null, add unique (booking_id),
+                              add group_enrolment_id uuid references tutoring_group_enrolments,
+                              add group_session_id uuid references tutoring_group_sessions;
+  -- subject CHECK: a booking, or an enrolment and one of its sessions; unique (group_enrolment_id, group_session_id): one dispute
+  -- per enrolment and session, whatever its state; partial index of the OPEN group disputes (the queue and the release job)
+alter table tutoring_refunds add batch_id uuid;   -- only with group_session_id (CHECK): the rows of one finance refund of several
+                                                  -- settled sessions; the second-person rule compares the total of every such
+                                                  -- row of the payment (all batches: it only grows)
+```
+
+- **Money:** a dispute holds the share: the release job never releases an enrolment's earning of a session while a dispute of it is OPEN
+  (asked again under the enrolment's row lock). A dispute decided REFUNDED and a finance refund write one refund row per session (the
+  existing unique index per payment and session makes each share refundable once) and `REVERSAL` (with `from_released`) +
+  `COMMISSION_REVERSAL` per enrolment, session and type when decided. The sum of a payment's refund rows never exceeds its amount (checked
+  under the locks).
+- **Written** by `tutoring.application.GroupDisputes` (family dispute, operations' decision, finance refund) and `GroupJobs.releaseOne`.
+- **Retention:** the note follows `TUTORING_DISPUTE_NOTES` (anonymised after the policy's period once decided; erased with its author);
+  reason, outcome and dates stay with the accounting rows (`LEGAL_RECORD`).
+- **Authorization:** the booking adult of the enrolment disputes (anything else 404); operations (`platform.tutoring.manage`) read and
+  decide; finance (`platform.tutoring.finance`) refunds; nobody for a class they teach, booked or paid.
+
 ### 4.43 Wallet payouts, listing administration and marketplace figures (tutor marketplace, M49, D60)
 
 Module `tutoring` (payouts; rules: its README, "Wallet payouts and reports"), module `tutors` (listing administration), module

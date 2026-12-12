@@ -188,9 +188,12 @@ public final class GroupModels {
 
 	}
 
-	@Schema(name = "TutoringGroupSessionMine", description = "A session as the tutor sees it: times, status, how many learner seats attended and whether it may be joined now")
+	@Schema(name = "TutoringGroupSessionMine", description = """
+			A session as the tutor sees it: times, status, how many learner seats attended, whether it may be joined now and openDisputes: how \
+			many families' disputes of this session wait for platform operations (their shares are not released meanwhile; never who disputed, \
+			why or their words)""")
 	public record TutorSessionView(UUID id, int seq, Instant startsAt, Instant endsAt, SessionStatus status, int learnersAttended, boolean canJoin,
-			Instant joinOpensAt) {
+			Instant joinOpensAt, int openDisputes) {
 	}
 
 	@Schema(name = "TutoringGroupSectionMine", description = """
@@ -245,9 +248,13 @@ public final class GroupModels {
 	@Schema(name = "TutoringGroupSession", description = """
 			A session of the family's weekly time: times, status, whether this enrolment paid for it (false for sessions refunded after a \
 			cancellation), whether it may be joined now and whether the adult may sit in as an observer now (canObserve: the same window, a learner who may \
-			still take part and a verified adult)""")
+			still take part and a verified adult). M47c: refunded says that this enrolment's share of the session is owed back or was returned (a \
+			tutor's absence, a dispute decided for the family, a platform refund); canDispute whether the booking adult may report a problem with \
+			this held session now (a session that took place and that the enrolment paid for, not refunded, not disputed before, until \
+			disputeUntil: the earnings hold after the session was settled); dispute is the family's dispute of it (reason, status, outcome; never \
+			the note)""")
 	public record FamilySessionView(UUID id, int seq, Instant startsAt, Instant endsAt, SessionStatus status, boolean paid, boolean canJoin,
-			Instant joinOpensAt, boolean canObserve) {
+			Instant joinOpensAt, boolean canObserve, boolean refunded, boolean canDispute, Instant disputeUntil, BookingModels.DisputeView dispute) {
 	}
 
 	@Schema(name = "TutoringGroupEnrolmentCapabilities", description = """
@@ -310,10 +317,57 @@ public final class GroupModels {
 
 	@Schema(name = "TutoringPlatformGroupEnrolment", description = """
 			An enrolment for platform operations and finance: ids, money and states (no names); reference is the short readable code of the \
-			enrolment (GRP-XXXX-XXXX) a family quotes""")
+			enrolment (GRP-XXXX-XXXX) a family quotes. sessions (only in the single read of an enrolment, M47c) says per session what this \
+			enrolment paid for it and what became of that share""")
 	public record PlatformEnrolmentView(UUID id, EnrolmentStatus status, UUID bookedBy, UUID learnerId, long amountMinor, String currencyCode, int sessionsPaid,
 			Integer commissionBps, UUID paymentId, Integer keptSessions, CancellationView cancellation, List<RefundView> refunds, Instant createdAt,
-			UUID sectionId, String reference) {
+			UUID sectionId, String reference, List<PlatformEnrolmentSession> sessions) {
+	}
+
+	@Schema(name = "TutoringPlatformGroupEnrolmentSession", description = """
+			One session as one enrolment paid for it (M47c): shareMinor is the enrolment's share of the session (amount ÷ sessions, the remainder \
+			on the last); paid whether the enrolment still pays for it; refunded whether that share is owed back or was returned; released whether \
+			the tutor's earning of it is in the available balance; disputeStatus OPEN or DECIDED when the family disputed it; refundable whether \
+			finance may refund it now (it took place, the enrolment paid for it, it is not refunded and no dispute of it is open)""")
+	public record PlatformEnrolmentSession(UUID sessionId, int seq, Instant startsAt, SessionStatus status, long shareMinor, boolean paid, boolean refunded,
+			boolean released, String disputeStatus, boolean refundable) {
+	}
+
+	// --- disputes and refunds of held sessions (M47c) ---------------------------------------------------
+
+	@Schema(name = "TutoringGroupDisputeOutcome", description = "COMPLETED (the tutor keeps the share: released after the hold) or REFUNDED (the family's share comes back)")
+	public enum DisputeOutcome {
+
+		COMPLETED, REFUNDED
+
+	}
+
+	@Schema(name = "TutoringGroupDisputeDecisionRequest", description = "How platform operations decide a family's dispute of a group session, with a reason code")
+	public record GroupDisputeDecisionRequest(@NotNull(message = "validation.required") DisputeOutcome outcome,
+			@NotNull(message = "validation.required") BookingModels.DisputeDecisionReason reasonCode) {
+	}
+
+	@Schema(name = "TutoringGroupSessionRefundRequest", description = """
+			Platform finance refunds one or more held sessions of an enrolment after they were settled (goodwill, a service failure): the ids of \
+			the sessions (each once) and a reason code. Each session's share comes back once; never more than was paid for them""")
+	public record SessionRefundRequest(@NotNull(message = "validation.required") @Size(min = 1, max = 52, message = "validation.invalid") List<UUID> sessionIds,
+			@NotNull(message = "validation.required") BookingModels.PlatformRefundReason reasonCode) {
+	}
+
+	@Schema(name = "TutoringPlatformGroupDispute", description = """
+			A family's dispute of one enrolment's share of one held group session, for platform operations: ids, the session's number and start, \
+			the share and currency, reason, status, outcome and decision reason; released says whether the tutor's earning of it was released \
+			before (a refund then reverses it from the available balance). note (the family's words) only in the single read, gone after its \
+			retention; reference is the enrolment's GRP-XXXX-XXXX""")
+	public record PlatformGroupDisputeView(UUID id, UUID enrolmentId, UUID sessionId, UUID sectionId, UUID tutorId, UUID bookedBy, int sessionSeq,
+			Instant sessionStartsAt, long shareMinor, String currencyCode, BookingModels.DisputeReason reasonCode, String note, String status, String outcome,
+			String decisionReason, Instant openedAt, Instant decidedAt, boolean released, String reference) {
+
+		@Override
+		public String toString() {
+			return "PlatformGroupDisputeView[id=" + this.id + ", reasonCode=" + this.reasonCode + ", note=redacted, status=" + this.status + "]";
+		}
+
 	}
 
 	@Schema(name = "TutoringPlatformGroupSection", description = """

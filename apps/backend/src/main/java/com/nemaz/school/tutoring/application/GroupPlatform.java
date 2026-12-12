@@ -3,9 +3,13 @@ package com.nemaz.school.tutoring.application;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import com.nemaz.school.audit.AuditEntry;
@@ -19,6 +23,7 @@ import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.system.RateLimiter;
 import com.nemaz.school.tutoring.application.BookingModels.CancelReason;
 import com.nemaz.school.tutoring.application.GroupModels.EnrolmentStatus;
+import com.nemaz.school.tutoring.application.GroupModels.PlatformEnrolmentSession;
 import com.nemaz.school.tutoring.application.GroupModels.PlatformEnrolmentView;
 import com.nemaz.school.tutoring.application.GroupModels.PlatformSectionView;
 import com.nemaz.school.tutoring.application.GroupModels.SectionStatus;
@@ -116,13 +121,50 @@ public class GroupPlatform {
 		this.limiter.consume("tutoring-ops-read", user.userId().toString(), 300, Duration.ofHours(1), GroupAudience.RATE_CODE, RateLimiter.FailureMode.CLOSED);
 		Enrolment e = this.store.findEnrolment(enrolmentId, false).orElseThrow(() -> ApiException.notFound("tutoring.group_enrolment_not_found"));
 		this.audit.record(AuditEntry.of("tutoring.group_enrolment.read", AuditOutcome.SUCCESS).target("tutoring_group_enrolment", e.id()));
-		return enrolmentView(e);
+		return enrolmentDetail(e);
 	}
 
 	private PlatformEnrolmentView enrolmentView(Enrolment e) {
+		return enrolmentView(e, null);
+	}
+
+	private PlatformEnrolmentView enrolmentView(Enrolment e, List<PlatformEnrolmentSession> sessions) {
 		return new PlatformEnrolmentView(e.id(), e.status(), e.bookedBy(), e.learnerId(), e.amountMinor(), e.currencyCode(), e.sessionsPaid(),
 				e.commissionBps(), e.paymentId(), e.keptSessions(), GroupEnrolmentService.cancellation(e), this.enrolments.refunds(e.id()), e.createdAt(),
-				e.sectionId(), GroupReferences.enrolment(e.id()));
+				e.sectionId(), GroupReferences.enrolment(e.id()), sessions);
+	}
+
+	/**
+	 * The enrolment with, per session, its share and what became of it (M47c): what finance needs to refund held sessions. refundable is the
+	 * rule {@link GroupDisputes#refundSessions} checks again under the locks.
+	 */
+	PlatformEnrolmentView enrolmentDetail(Enrolment e) {
+		Set<UUID> refunded = new HashSet<>(this.jdbc.sql("select group_session_id from tutoring_refunds where group_enrolment_id = :e and group_session_id is not null")
+			.param("e", e.id())
+			.query(UUID.class)
+			.list());
+		Set<UUID> released = new HashSet<>(this.jdbc.sql("""
+				select group_session_id from tutor_wallet_entries where group_enrolment_id = :e and entry_type = 'EARNING_RELEASED'""")
+			.param("e", e.id())
+			.query(UUID.class)
+			.list());
+		Map<UUID, String> disputes = new HashMap<>();
+		this.jdbc.sql("select group_session_id, status from tutoring_disputes where group_enrolment_id = :e")
+			.param("e", e.id())
+			.query((rs, i) -> Map.entry(Rows.uuid(rs, "group_session_id"), rs.getString("status")))
+			.list()
+			.forEach((x) -> disputes.put(x.getKey(), x.getValue()));
+		List<PlatformEnrolmentSession> sessions = new ArrayList<>();
+		for (Session x : this.store.sessions(e.sectionId())) {
+			boolean paid = e.pays(x.seq());
+			long share = (x.seq() <= e.sessionsPaid()) ? GroupMoney.share(e.amountMinor(), e.sessionsPaid(), x.seq()) : 0;
+			boolean isRefunded = refunded.contains(x.id()) || (!paid && e.paymentId() != null && x.seq() <= e.sessionsPaid());
+			String dispute = disputes.get(x.id());
+			boolean refundable = e.paymentId() != null && x.status() == SessionStatus.COMPLETED && paid && !refunded.contains(x.id()) && !"OPEN".equals(dispute);
+			sessions.add(new PlatformEnrolmentSession(x.id(), x.seq(), x.startsAt(), x.status(), share, paid, isRefunded, released.contains(x.id()), dispute,
+					refundable));
+		}
+		return enrolmentView(e, sessions);
 	}
 
 	private PlatformSectionView view(Section s, Instant now, boolean detail) {
@@ -130,10 +172,11 @@ public class GroupPlatform {
 		List<PlatformEnrolmentView> enrolmentViews = null;
 		Long tutorCancellations = null;
 		if (detail) {
+			Map<UUID, Integer> openDisputes = this.store.openDisputesBySession(s.id());
 			sessions = this.store.sessions(s.id())
 				.stream()
 				.map((x) -> new TutorSessionView(x.id(), x.seq(), x.startsAt(), x.endsAt(), x.status(), 0, false,
-						x.startsAt().minus(Duration.ofMinutes(this.settings.joinOpensMinutes()))))
+						x.startsAt().minus(Duration.ofMinutes(this.settings.joinOpensMinutes())), openDisputes.getOrDefault(x.id(), 0)))
 				.toList();
 			enrolmentViews = this.store.enrolments("where e.section_id = :s order by e.created_at, e.id", Map.of("s", s.id()))
 				.stream()
