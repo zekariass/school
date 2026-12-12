@@ -33,3 +33,14 @@ export function parseMoney(text: string, digits: number): number | null {
   const minor = Number((whole || '0') + fraction.padEnd(digits, '0'));
   return Number.isSafeInteger(minor) ? minor : null;
 }
+
+/**
+ * "1.250" or "1,250" for a currency with 1 or 2 decimals: one lone mark followed by exactly three figures reads as thousands in one
+ * country and as a (too long) fraction in another. For money going to a bank it is refused, and the person is asked to write the
+ * amount without a thousands mark ("1250.00").
+ */
+export function isAmbiguousAmount(text: string, digits: number): boolean {
+  const cleaned = text.replace(GROUPING, '');
+  if (digits === 0 || digits >= 3 || !/^[0-9]*[.,][0-9]{3}$/.test(cleaned)) return false;
+  return (cleaned.match(/[.,]/g) ?? []).length === 1;
+}

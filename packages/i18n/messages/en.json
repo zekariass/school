@@ -4935,7 +4935,8 @@
         "removeTitle": "Remove this account?",
         "removeBody": "{method} {last} will be removed and its name and number erased. You can add it again later; it will need checking again.",
         "removeConfirm": "Remove account",
-        "removeFailed": "We couldn't remove this account. Please try again."
+        "removeFailed": "We couldn't remove this account. Please try again.",
+        "unprotected": "This screen can't be protected from screenshots on this phone, so the account form can't be opened."
       },
       "accountStatus": {
         "UNVERIFIED": {
@@ -4980,14 +4981,17 @@
             "required": "Enter an amount.",
             "invalid": "Enter an amount as a number, for example 1500.00.",
             "belowMinimum": "The smallest payout is {minimum}.",
-            "aboveAvailable": "Only {available} is available."
+            "aboveAvailable": "Only {available} is available.",
+            "ambiguous": "Write the amount without a thousands mark, for example 1250.00."
           }
         },
         "failed": "We couldn't send your request. Please try again.",
         "done": "Your request was sent. Platform finance will review it.",
         "sending": "Sending…",
         "submit": "Request payout",
-        "openChip": "Open request"
+        "openChip": "Open request",
+        "confirm": "You are asking for {amount} to be paid to {account}.",
+        "openUnknown": "We can't tell yet whether you already have a payout request open. Load your requests below and try again."
       },
       "requests": {
         "title": "My payout requests",

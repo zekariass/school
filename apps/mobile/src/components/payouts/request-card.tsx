@@ -31,7 +31,7 @@ import { Chip, PayoutProblem } from './parts';
  * retried after a lost answer, and the call is `networkMode: 'always'`: offline it fails at once and says so, it is never kept to be
  * replayed later against a balance that has moved.
  */
-export function RequestCard({ open, openKnown }: { open: Payout | undefined; openKnown: boolean }) {
+export function RequestCard({ open, openKnown, openFailed }: { open: Payout | undefined; openKnown: boolean; openFailed: boolean }) {
   const t = useTranslations();
   const { colors, spacing } = useAppTheme();
   const client = useQueryClient();
@@ -82,7 +82,11 @@ export function RequestCard({ open, openKnown }: { open: Payout | undefined; ope
   const problem = submitted && parsed && 'problem' in parsed ? parsed.problem : null;
   const state = data && accounts.data ? requestState({ terms: data, accounts: accounts.data, open }) : undefined;
   const figures = data ? { minimum: money(data.minimumMinor, data.currencyCode), available: money(data.availableMinor, data.currencyCode) } : { minimum: '', available: '' };
-  const loading = terms.isPending || accounts.isPending || !openKnown;
+  const loading = terms.isPending || accounts.isPending || (!openKnown && !openFailed);
+  // Without the list of requests the card cannot tell whether one is open: the form is not offered (the list below says what failed).
+  const formAllowed = state === 'ready' && openKnown;
+  const confirmLine =
+    data && chosen && parsed && 'minor' in parsed ? t('mobile.payouts.request.confirm', { amount: money(parsed.minor, data.currencyCode), account: `${chosen.methodName ?? ''} ${chosen.accountMasked ?? ''}`.trim() }) : null;
 
   const submit = () => {
     setSubmitted(true);
@@ -116,7 +120,12 @@ export function RequestCard({ open, openKnown }: { open: Payout | undefined; ope
           <Text variant="label">{money(open.amountMinor ?? 0, open.currencyCode ?? data?.currencyCode ?? '')}</Text>
         </View>
       ) : null}
-      {data && state === 'ready' ? (
+      {openFailed ? (
+        <Text accessibilityRole="summary" style={{ padding: spacing[3] }}>
+          {t('mobile.payouts.request.openUnknown')}
+        </Text>
+      ) : null}
+      {data && formAllowed ? (
         <View style={{ gap: spacing[4] }}>
           <View style={{ gap: spacing[2] }}>
             {fact(t('mobile.payouts.request.currency'), data.currencyCode)}
@@ -157,6 +166,11 @@ export function RequestCard({ open, openKnown }: { open: Payout | undefined; ope
             textContentType="none"
             maxLength={20}
           />
+          {confirmLine ? (
+            <Text variant="label" accessibilityLiveRegion="polite">
+              {confirmLine}
+            </Text>
+          ) : null}
           <Button label={ask.isPending ? t('mobile.payouts.request.sending') : t('mobile.payouts.request.submit')} loading={ask.isPending} disabled={ask.isPending} onPress={submit} />
         </View>
       ) : null}

@@ -26,7 +26,6 @@ const code = (file: string) =>
 const offenders = (pattern: RegExp, files: string[] = FILES) => files.filter((file) => pattern.test(code(file))).map(rel);
 
 const SHEET = join(SRC, 'components', 'payouts', 'account-sheet.tsx');
-const PARTS = join(SRC, 'components', 'payouts', 'parts.tsx');
 const REQUESTS = join(SRC, 'lib', 'payouts', 'requests.ts');
 const REQUEST_CARD = join(SRC, 'components', 'payouts', 'request-card.tsx');
 const COMPONENTS = FILES.filter((file) => file.includes(join('components', 'payouts')));
@@ -131,7 +130,7 @@ describe('the typed account number', () => {
     const sheet = code(SHEET);
     const number = /<TextField\s+label=\{t\('mobile\.payouts\.account\.number'\)\}[\s\S]*?\/>/.exec(sheet)?.[0] ?? '';
     expect(number).not.toBe('');
-    for (const attribute of ['autoComplete="off"', 'autoCorrect={false}', 'spellCheck={false}', 'importantForAutofill="no"', 'textContentType="none"', 'contextMenuHidden']) expect(number, attribute).toContain(attribute);
+    for (const attribute of ['autoComplete="off"', 'autoCorrect={false}', 'spellCheck={false}', 'importantForAutofill="no"', 'textContentType="none"', 'contextMenuHidden', 'keyboardType={numberKeyboard(method)}']) expect(number, attribute).toContain(attribute);
     // not secure: the person must be able to check what was typed, and the format check reads it
     expect(sheet).not.toContain('secureTextEntry');
   });
@@ -140,13 +139,19 @@ describe('the typed account number', () => {
     const sheet = code(SHEET);
     expect(sheet).toMatch(/AppState\.addEventListener\('change', \(state\) => \{\s*if \(state !== 'active'\) setNumber\(''\)/);
     expect(sheet).toMatch(/subscription\.remove\(\)/);
-    expect(code(join(SRC, 'components', 'payouts', 'accounts-card.tsx'))).toMatch(/\{adding \? <AccountSheet onClose=\{\(\) => setAdding\(false\)\} \/> : null\}/);
   });
 
-  it('is typed under screenshot and screen-recording protection, which lives only while the sheet is open', () => {
-    expect(offenders(/usePreventScreenCapture/, FILES.filter((file) => file !== PARTS))).toEqual([]);
-    expect(code(PARTS)).toMatch(/function CaptureGuard\(\) \{\s*usePreventScreenCapture\('payout-account'\);\s*return null;/);
-    expect(offenders(/<CaptureGuard \/>/, COMPONENTS.filter((file) => file !== SHEET))).toEqual([]);
-    expect(code(SHEET)).toContain('<CaptureGuard />');
+  it('is typed under screenshot and screen-recording protection that is on BEFORE the sheet (an Android Modal copies FLAG_SECURE only when it is created)', () => {
+    const card = code(join(SRC, 'components', 'payouts', 'accounts-card.tsx'));
+    // never a hook inside the sheet: it would turn protection on after the dialog window exists
+    expect(offenders(/usePreventScreenCapture|CaptureGuard/)).toEqual([]);
+    expect(offenders(/preventScreenCaptureAsync|allowScreenCaptureAsync/, FILES.filter((file) => !file.endsWith('accounts-card.tsx')))).toEqual([]);
+    // acquired first, then the sheet is mounted; if it cannot be turned on the sheet does not open
+    expect(card).toMatch(/if \(await lock\.acquire\(\)\) setAdding\(true\);\s*else setUnprotected\(true\);/);
+    // given back on close and when the card goes away
+    expect(card).toMatch(/const close = \(\) => \{\s*setAdding\(false\);\s*void lock\.release\(\);/);
+    expect(card).toMatch(/return \(\) => void lock\.dispose\(\);/);
+    expect(card).toContain('{adding ? <AccountSheet onClose={close} /> : null}');
+    expect(card).toContain('createCaptureLock({ prevent: preventScreenCaptureAsync, allow: allowScreenCaptureAsync }, ACCOUNT_CAPTURE_KEY)');
   });
 });

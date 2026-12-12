@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseMoney } from './amount';
+import { isAmbiguousAmount, parseMoney } from './amount';
 import {
   SUMMARIES,
   accountBody,
@@ -16,6 +16,7 @@ import {
   listedAccounts,
   normalizeAccountNumber,
   numberHint,
+  numberKeyboard,
   openPayout,
   parseAmount,
   payoutFailReason,
@@ -140,6 +141,28 @@ describe('an amount (request rules: minimum, available, currency)', () => {
   it('accepts a comma as the decimal mark (the phone keypad shows it in some languages)', () => {
     expect(parseAmount('1000,50', terms, 2)).toEqual({ minor: 100050 });
     expect(parseAmount('1.000,50', terms, 2)).toEqual({ minor: 100050 });
+  });
+
+  it('refuses an ambiguous "1.250" or "1,250" for a currency with 1 or 2 decimals, and asks for no thousands mark', () => {
+    expect(parseAmount('1.250', terms, 2)).toEqual({ problem: 'ambiguous' });
+    expect(parseAmount('1,250', terms, 2)).toEqual({ problem: 'ambiguous' });
+    expect(parseAmount('1 250', terms, 2)).toEqual({ minor: 125000 });
+    expect(parseAmount('1250.00', terms, 2)).toEqual({ minor: 125000 });
+    expect(parseAmount('1,250.00', terms, 2)).toEqual({ minor: 125000 });
+    expect(parseAmount('1.250,00', terms, 2)).toEqual({ minor: 125000 });
+    // two thousands marks are not ambiguous (read as thousands, then held to what is available)
+    expect(parseAmount('1,250,000', terms, 2)).toEqual({ problem: 'aboveAvailable' });
+    expect(isAmbiguousAmount('1.250', 2)).toBe(true);
+    expect(isAmbiguousAmount('1.250', 3)).toBe(false);
+    expect(isAmbiguousAmount('1.250', 0)).toBe(false);
+    expect(isAmbiguousAmount('12.50', 2)).toBe(false);
+  });
+
+  it('chooses a number pad for a digits-only method and a no-suggestion keyboard otherwise', () => {
+    expect(numberKeyboard({ accountPattern: '^[0-9]{10,16}$' })).toBe('number-pad');
+    expect(numberKeyboard({ accountPattern: '^[A-Z]{2}[0-9]{8}$' })).toBe('visible-password');
+    expect(numberKeyboard({})).toBe('visible-password');
+    expect(numberKeyboard(undefined)).toBe('visible-password');
   });
 
   it('respects a currency without decimals and one with three', () => {

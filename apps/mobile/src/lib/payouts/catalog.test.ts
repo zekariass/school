@@ -41,7 +41,7 @@ for (const file of ROOTS.flatMap(sources)) {
 }
 
 const NUMBER_PROBLEMS = ['required', 'characters', 'length', 'pattern'];
-const AMOUNT_PROBLEMS = ['required', 'invalid', 'belowMinimum', 'aboveAvailable'];
+const AMOUNT_PROBLEMS = ['required', 'invalid', 'ambiguous', 'belowMinimum', 'aboveAvailable'];
 const STEPS = ['requested', 'approved', 'paid', 'rejected', 'failed', 'withdrawn'];
 const STEP_STATES = ['done', 'current', 'todo', 'stopped'];
 

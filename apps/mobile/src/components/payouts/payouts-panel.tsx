@@ -19,7 +19,7 @@ export function PayoutsPanel() {
   const items = requests.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <View style={{ gap: spacing[4] }}>
-      <RequestCard open={openPayout(items)} openKnown={!requests.isPending} />
+      <RequestCard open={openPayout(items)} openKnown={requests.isSuccess} openFailed={requests.isError} />
       <RequestsCard query={requests} />
       <AccountsCard />
     </View>

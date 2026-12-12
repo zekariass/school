@@ -1,4 +1,3 @@
-import { usePreventScreenCapture } from 'expo-screen-capture';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -42,16 +41,6 @@ export function Chip({ label, tone }: { label: string; tone: Tone }) {
       </Text>
     </View>
   );
-}
-
-/**
- * Rendered only while the account sheet is open: screenshots and screen recordings are blocked for exactly that time (FLAG_SECURE
- * on Android; on iOS the recording and mirroring are blocked and a screenshot is blanked), then allowed again. The person types a
- * bank or wallet number there. The phone never shows a full number afterwards, only the API's masked one.
- */
-export function CaptureGuard() {
-  usePreventScreenCapture('payout-account');
-  return null;
 }
 
 /** A section of the wallet: a heading, one sentence, then the content. */

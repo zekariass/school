@@ -3,7 +3,7 @@
  * into words and checks that save a round trip; the API stays the authority (it answers its own 409/422 with `problem.detail`,
  * which the screens show). Nothing here decides who may be paid, how much, or when.
  */
-import { parseMoney } from './amount';
+import { isAmbiguousAmount, parseMoney } from './amount';
 import {
   ACCOUNT_REJECT_REASONS,
   ACCOUNT_STATUSES,
@@ -71,7 +71,10 @@ export function numberHint(pattern: string | undefined | null): NumberHint {
   return min >= 1 && max >= min ? { kind: 'digits', min, max } : { kind: 'default' };
 }
 
-export type HolderProblem = 'required' | 'length';
+/** The keypad for the account number: digits only when the method's pattern says so, else a keyboard with no suggestions or learning (`visible-password`). */
+export const numberKeyboard = (method: Pick<PayoutMethod, 'accountPattern'> | undefined): 'number-pad' | 'visible-password' => (numberHint(method?.accountPattern).kind === 'digits' ? 'number-pad' : 'visible-password');
+
+export type HolderProblem ='required' | 'length';
 
 export function holderProblem(text: string): HolderProblem | null {
   const length = [...text.trim()].length;
@@ -127,7 +130,7 @@ export const termsOf = (answer: PayoutTermsAnswer): PayoutTerms => ({
   availableMinor: answer.availableMinor ?? 0,
 });
 
-export type AmountProblem = 'required' | 'invalid' | 'belowMinimum' | 'aboveAvailable';
+export type AmountProblem = 'required' | 'invalid' | 'ambiguous' | 'belowMinimum' | 'aboveAvailable';
 
 /**
  * What the person typed as an amount of the terms' currency: whole minor units, or the first problem found. `digits` is the
@@ -135,6 +138,7 @@ export type AmountProblem = 'required' | 'invalid' | 'belowMinimum' | 'aboveAvai
  */
 export function parseAmount(text: string, terms: Pick<PayoutTerms, 'minimumMinor' | 'availableMinor'>, digits: number): { minor: number } | { problem: AmountProblem } {
   if (text.trim() === '') return { problem: 'required' };
+  if (isAmbiguousAmount(text, digits)) return { problem: 'ambiguous' };
   const minor = parseMoney(text, digits);
   if (minor === null || minor <= 0) return { problem: 'invalid' };
   if (minor < terms.minimumMinor) return { problem: 'belowMinimum' };

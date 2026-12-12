@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { allowScreenCaptureAsync, preventScreenCaptureAsync } from 'expo-screen-capture';
+import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { ACCOUNT_CAPTURE_KEY, createCaptureLock } from '@/lib/payouts/capture';
 import { pyk } from '@/lib/payouts/keys';
 import { usePayoutAccounts } from '@/lib/payouts/queries';
 import { removePayoutAccount } from '@/lib/payouts/requests';
@@ -25,9 +27,26 @@ export function AccountsCard() {
   const t = useTranslations();
   const { colors, spacing } = useAppTheme();
   const [adding, setAdding] = useState(false);
+  const [unprotected, setUnprotected] = useState(false);
+  const lock = useMemo(() => createCaptureLock({ prevent: preventScreenCaptureAsync, allow: allowScreenCaptureAsync }, ACCOUNT_CAPTURE_KEY), []);
+  // Given back when the card goes away (the sheet goes with it).
+  useEffect(() => {
+    lock.revive();
+    return () => void lock.dispose();
+  }, [lock]);
+  // Protection is on BEFORE the sheet is mounted (an Android Modal copies the window flag only when it is created); if it cannot be turned on the sheet does not open.
+  const open = async () => {
+    setUnprotected(false);
+    if (await lock.acquire()) setAdding(true);
+    else setUnprotected(true);
+  };
+  const close = () => {
+    setAdding(false);
+    void lock.release();
+  };
   const query = usePayoutAccounts();
   const accounts = listedAccounts(query.data ?? []);
-  const add = <Button label={t('mobile.payouts.accounts.add')} fullWidth={false} onPress={() => setAdding(true)} />;
+  const add = <Button label={t('mobile.payouts.accounts.add')} fullWidth={false} onPress={() => void open()} />;
   return (
     <Card>
       <Text variant="heading">{t('mobile.payouts.accounts.title')}</Text>
@@ -41,7 +60,12 @@ export function AccountsCard() {
         ))}
       </View>
       {query.isSuccess ? add : null}
-      {adding ? <AccountSheet onClose={() => setAdding(false)} /> : null}
+      {unprotected ? (
+        <Text variant="caption" tone="destructive" accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {t('mobile.payouts.accounts.unprotected')}
+        </Text>
+      ) : null}
+      {adding ? <AccountSheet onClose={close} /> : null}
     </Card>
   );
 }

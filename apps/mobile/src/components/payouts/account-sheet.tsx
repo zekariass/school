@@ -6,14 +6,14 @@ import { useTranslations } from 'use-intl';
 import { pyk } from '@/lib/payouts/keys';
 import { usePayoutMethods } from '@/lib/payouts/queries';
 import { addPayoutAccount } from '@/lib/payouts/requests';
-import { HOLDER_MAX, HOLDER_MIN, NUMBER_FIELD_MAX, accountBody, accountNumberProblem, enabledMethods, holderProblem, numberHint } from '@/lib/payouts/rules';
+import { HOLDER_MAX, HOLDER_MIN, NUMBER_FIELD_MAX, accountBody, accountNumberProblem, enabledMethods, holderProblem, numberHint, numberKeyboard } from '@/lib/payouts/rules';
 import { oneShotOptions, sendThrough } from '@/lib/payouts/send';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { ChoiceField } from '../tutor-directory/choice-field';
 import { Button, Sheet, Text, TextField } from '../ui';
 
-import { CaptureGuard, PayoutProblem } from './parts';
+import { PayoutProblem } from './parts';
 
 /**
  * Adds a payout account: a bank or wallet of the tutor's country (the API's methods), the holder's name and the account number.
@@ -71,7 +71,6 @@ export function AccountSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <Sheet visible avoidKeyboard title={t('mobile.payouts.account.title')} onClose={onClose}>
-      <CaptureGuard />
       <Text>{t('mobile.payouts.account.body')}</Text>
       {methods.isError ? <PayoutProblem error={methods.error} fallback={t('mobile.payouts.account.methodsFailed')} /> : null}
       <View style={{ gap: spacing[2] }}>
@@ -112,6 +111,7 @@ export function AccountSheet({ onClose }: { onClose: () => void }) {
         importantForAutofill="no"
         textContentType="none"
         contextMenuHidden
+        keyboardType={numberKeyboard(method)}
         maxLength={NUMBER_FIELD_MAX * 2}
       />
       {failure ? <PayoutProblem error={failure.error} fallback={t('mobile.payouts.account.failed')} /> : null}
