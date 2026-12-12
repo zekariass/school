@@ -8,7 +8,8 @@
  */
 import { getBrowserApi } from "@/lib/api-client";
 import { unwrap } from "@/lib/api-error";
-import type { ClassCreate, ClassUpdate, FamilyCancelReason, GroupEnrolmentCreate, PlatformCancelReason, SectionCreate, SectionUpdate, TutorCancelReason } from "./types";
+import type { DisputeDecisionReason, DisputeReason, PlatformRefundReason } from "@/lib/lessons/types";
+import type { ClassCreate, ClassUpdate, FamilyCancelReason, GroupDisputeOutcome, GroupDisputeStatus, GroupEnrolmentCreate, PlatformCancelReason, SectionCreate, SectionUpdate, TutorCancelReason } from "./types";
 
 /** A family's or a tutor's group data stays in memory for three minutes after the screen is left. */
 export const GROUPS_GC_MS = 3 * 60_000;
@@ -63,6 +64,9 @@ export const gk = {
   opsSections: (filters: object) => ["groups", "ops", "sections", filters] as const,
   opsSection: (sectionId: string) => ["groups", "ops", "section", sectionId] as const,
   opsRoot: ["groups", "ops"] as const,
+  opsDisputes: (filters: object) => ["groups", "ops", "disputes", filters] as const,
+  opsDispute: (disputeId: string) => ["groups", "ops", "dispute", disputeId] as const,
+  opsEnrolment: (enrolmentId: string) => ["groups", "ops", "enrolment", enrolmentId] as const,
 };
 
 const api = () => getBrowserApi();
@@ -99,6 +103,14 @@ export async function fetchEnrolment(enrolmentId: string) {
 
 export async function cancelEnrolment(enrolmentId: string, reasonCode: FamilyCancelReason) {
   return unwrap(await api().POST("/api/v1/tutoring/group-enrolments/{enrolmentId}/cancel", { params: { path: { enrolmentId } }, body: { reasonCode } }));
+}
+
+/**
+ * M47c: the booking adult reports a problem with one held session (a reason code and an optional note that only platform operations
+ * read). Not idempotent: a repeat is 409, so it is sent from a mutation that is stopped while it runs; the note stays in the dialog's state.
+ */
+export async function disputeGroupSession(enrolmentId: string, sessionId: string, body: { reasonCode: DisputeReason; note?: string }) {
+  return unwrap(await api().POST("/api/v1/tutoring/group-enrolments/{enrolmentId}/sessions/{sessionId}/dispute", { params: { path: { enrolmentId, sessionId } }, body }));
 }
 
 /** A seat in a group session's classroom. The answer holds the provider's token: the caller keeps it in memory and nowhere else. Not idempotent. */
@@ -170,4 +182,30 @@ export async function opsCancelSection(sectionId: string, reasonCode: PlatformCa
 
 export async function opsCancelEnrolment(enrolmentId: string, reasonCode: PlatformCancelReason) {
   return unwrap(await api().POST("/api/v1/platform/tutoring/group-enrolments/{enrolmentId}/cancel", { params: { path: { enrolmentId } }, body: { reasonCode } }));
+}
+
+// --- M47c: disputes of held sessions (operations) and refunds after settlement (finance) ---------------------------------------
+
+/** The disputes of group sessions by status, oldest first: ids, the session, the share and codes (never the family's note). */
+export async function fetchOpsGroupDisputes(status: GroupDisputeStatus | undefined, cursor: string | undefined) {
+  return unwrap(await api().GET("/api/v1/platform/tutoring/group-disputes", { params: { query: { ...(status ? { status } : {}), cursor, limit: 25 } } }));
+}
+
+/** One dispute with the family's note: an audited, rate-limited read, asked for once per view (never refetched, `gcTime` 0). */
+export async function fetchOpsGroupDispute(disputeId: string) {
+  return unwrap(await api().GET("/api/v1/platform/tutoring/group-disputes/{disputeId}", { params: { path: { disputeId } } }));
+}
+
+export async function opsDecideGroupDispute(disputeId: string, outcome: GroupDisputeOutcome, reasonCode: DisputeDecisionReason) {
+  return unwrap(await api().POST("/api/v1/platform/tutoring/group-disputes/{disputeId}/decision", { params: { path: { disputeId } }, body: { outcome, reasonCode } }));
+}
+
+/** One enrolment with what it paid per session and what became of each share (an audited, rate-limited read). */
+export async function fetchOpsEnrolment(enrolmentId: string) {
+  return unwrap(await api().GET("/api/v1/platform/tutoring/group-enrolments/{enrolmentId}", { params: { path: { enrolmentId } } }));
+}
+
+/** Finance refunds held sessions of an enrolment after settlement (no `Idempotency-Key`: the refund steps are not idempotent). */
+export async function financeRefundSessions(enrolmentId: string, sessionIds: readonly string[], reasonCode: PlatformRefundReason) {
+  return unwrap(await api().POST("/api/v1/platform/tutoring/group-enrolments/{enrolmentId}/refund", { params: { path: { enrolmentId } }, body: { sessionIds: [...sessionIds], reasonCode } }));
 }

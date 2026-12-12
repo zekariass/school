@@ -1,6 +1,8 @@
 import { api } from '@/lib/api';
 import { request, unwrap } from '@/lib/api-error';
 
+import type { DisputeReason } from '@/lib/lessons/types';
+
 import { GROUPS_PAGE } from './keys';
 import type { ClassCreate, ClassUpdate, EnrolmentScope, FamilyCancelRequest, GroupEnrolmentCreate, GroupSearchParams, SectionCreate, SectionUpdate, TutorCancelRequest } from './types';
 
@@ -28,6 +30,13 @@ export const fetchEnrolment = (enrolmentId: string) => request(async () => unwra
 
 export const cancelEnrolment = (enrolmentId: string, reasonCode: FamilyCancelRequest['reasonCode']) =>
   request(async () => unwrap(await api.POST('/api/v1/tutoring/group-enrolments/{enrolmentId}/cancel', { params: { path: { enrolmentId } }, body: { reasonCode } })));
+
+/**
+ * M47c: the booking adult reports a problem with one held session (a reason code and an optional note that only platform operations
+ * read). Not idempotent (a repeat is 409); a report needs a connection and is never queued.
+ */
+export const disputeGroupSession = (enrolmentId: string, sessionId: string, body: { reasonCode: DisputeReason; note?: string }) =>
+  request(async () => unwrap(await api.POST('/api/v1/tutoring/group-enrolments/{enrolmentId}/sessions/{sessionId}/dispute', { params: { path: { enrolmentId, sessionId } }, body })));
 
 /** A seat in a group session's classroom. The answer holds the provider's token: the caller keeps it in one component's state and nowhere else. Not idempotent. */
 export const joinGroupSession = (sessionId: string, observe: boolean) =>

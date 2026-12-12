@@ -76,7 +76,7 @@ describe("visibleSections", () => {
     expect(groups(Object.values(P))).toEqual([
       ["configuration", ["schools", "organizations", "featureFlags", "settings", "curriculum"]],
       ["safety", ["moderation", "safeguarding", "users", "tutors", "dataGovernance"]],
-      ["operations", ["audit", "support", "health", "sms", "releaseGates", "tutoringBookings", "tutoringGroups"]],
+      ["operations", ["audit", "support", "health", "sms", "releaseGates", "tutoringBookings", "tutoringGroups", "tutoringGroupDisputes"]],
       ["billing", ["billing", "tutoringRefunds", "marketplace"]],
     ]);
   });
@@ -101,13 +101,19 @@ describe("visibleSections", () => {
       "billing",
       "tutoringBookings",
       "tutoringGroups",
+      "tutoringGroupDisputes",
       "tutoringRefunds",
       "marketplace",
     ]);
   });
 
+  it("opens the group dispute queue with operations' permission only (M47c)", () => {
+    expect(ids([P.tutoringManage])).toContain("tutoringGroupDisputes");
+    expect(ids([P.tutoringFinance])).not.toContain("tutoringGroupDisputes");
+  });
+
   it("opens the lesson bookings with either tutoring permission and the refund queue with finance only (M46)", () => {
-    expect(ids([P.tutoringManage])).toEqual(["tutoringBookings", "tutoringGroups", "marketplace"]);
+    expect(ids([P.tutoringManage])).toEqual(["tutoringBookings", "tutoringGroups", "tutoringGroupDisputes", "marketplace"]);
     expect(ids([P.tutoringFinance])).toEqual(["tutoringBookings", "tutoringGroups", "tutoringRefunds", "marketplace"]);
     expect(ids([P.billingManage, P.auditRead, P.tutorsReview])).not.toContain("tutoringBookings");
     expect(P.tutoringManage).toBe("platform.tutoring.manage");

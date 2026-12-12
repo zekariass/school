@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeftIcon, CalendarClockIcon, CheckIcon, MinusIcon, PencilIcon, SendIcon, UsersIcon, VideoIcon, XCircleIcon } from "lucide-react";
+import { ArrowLeftIcon, CalendarClockIcon, CheckIcon, FlagIcon, MinusIcon, PencilIcon, SendIcon, UsersIcon, VideoIcon, XCircleIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ErrorNotice, LoadingRows } from "@/components/console/states";
@@ -212,8 +212,17 @@ function SessionsList({ sessions, now }: { sessions: SessionMine[]; now: number 
                     {t("attended", { count: session.learnersAttended ?? 0 })}
                   </p>
                 </div>
-                <SessionChip status={session.status} />
+                <div className="flex flex-wrap items-center gap-2">
+                  {(session.openDisputes ?? 0) > 0 ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive" data-testid="session-disputed">
+                      <FlagIcon className="size-3.5" aria-hidden />
+                      {t("disputed")}
+                    </span>
+                  ) : null}
+                  <SessionChip status={session.status} />
+                </div>
               </div>
+              {(session.openDisputes ?? 0) > 0 ? <p className="text-sm text-muted-foreground" data-testid="session-disputed-note">{t("disputedNote")}</p> : null}
               {state !== "closed" ? (
                 state === "open" ? (
                   <Button asChild className="min-h-12 self-start" data-testid="host-join">

@@ -223,6 +223,22 @@ on conflict (code) do update
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
 
+-- M47c group session disputes and platform refunds of settled sessions: GENERIC texts (never the family's note, the reason, the outcome
+-- in a push, a name, a title or an amount); the path carries an enrolment or weekly-time id only. Once per recipient and source.
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('TUTORING_GROUP_SESSION_DISPUTED',    'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A family reported a problem with a held group class session; its earning waits for platform operations (to the tutor; generic text: never who, why or the note)', true, false),
+  ('TUTORING_GROUP_DISPUTE_DECIDED',     'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'Platform operations decided a reported problem with a group class session (to the booking adult and the tutor; generic text: never the outcome or the note)', true, false),
+  ('TUTORING_GROUP_EARNING_REVERSED',    'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'Platform finance refunded a held group class session, so its earning was taken back from the wallet (to the tutor; generic text: never the amount or the family)', true, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
 -- m48 home tutorials: generic texts, never an address, a child's name, a time or the requirements text; the path carries the request id only
 insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
                                 defer_in_quiet_hours, urgent_overrides_preferences) values

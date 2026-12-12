@@ -19,7 +19,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The retention of the family's words in a dispute (category {@code TUTORING_DISPUTE_NOTES}, action ANONYMIZE, M21a rules): once the
+ * The retention of the family's words in a dispute of a lesson or (M47c) of a group session (category {@code TUTORING_DISPUTE_NOTES}, action
+ * ANONYMIZE, M21a rules): once the
  * platform policy's period has passed since a dispute was decided, its note is erased (the reason code, the outcome and the dates stay
  * as the booking's record). Skips the people under a legal hold (the adult who opened it, the tutor); does nothing while
  * {@code governance.retention.enabled} is off for the platform (the data has no school). Idempotent; logs counts only. The accounting
@@ -85,10 +86,12 @@ public class TutoringRetention implements RetentionPurge {
 				LegalHolds.Snapshot held = this.holds.inForce();
 				return this.jdbc.sql("""
 						update tutoring_disputes d set note = null, note_erased_at = :now
-						 where d.booking_id in (
-						   select x.booking_id from tutoring_disputes x join tutoring_bookings b on b.id = x.booking_id
+						 where d.id in (
+						   select x.id from tutoring_disputes x
+						     left join tutoring_bookings b on b.id = x.booking_id
+						     left join tutoring_group_enrolments e on e.id = x.group_enrolment_id
 						    where x.status = 'DECIDED' and x.note is not null and x.decided_at < :cutoff
-						      and not (coalesce(x.opened_by, b.tutor_id) = any(:users)) and not (b.tutor_id = any(:users))
+						      and not (coalesce(x.opened_by, b.tutor_id, e.tutor_id) = any(:users)) and not (coalesce(b.tutor_id, e.tutor_id) = any(:users))
 						    order by x.decided_at limit :n)""")
 					.param("now", Timestamp.from(now))
 					.param("cutoff", cutoff)

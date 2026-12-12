@@ -711,6 +711,27 @@ A family pays for a whole weekly time of a group class at once; refunds use the 
 4. **Jobs:** `tutoring.group-sections` (every minute: holds, deadlines, the minimum, RUNNING), `tutoring.group-settlement` (every five minutes:
    sessions, then releases) and `tutoring.group-reminders`. A session still SCHEDULED a day after its end means the settlement job is failing:
    check the health overview.
+5. **Disputes of a held session (operations, M47c).** A family may report a problem with one session that took place and that it paid
+   for, until the session's earnings would be released (`tutoring.earnings_hold_days` after it was settled). While the dispute is open that
+   family's share of that session is **not released** to the tutor, whatever the time. The queue is the console's **Group class disputes**
+   (`GET /api/v1/platform/tutoring/group-disputes?status=OPEN`, oldest first; ids, the session, the share, the reason code). Open one to read
+   the family's note (each opening is audited and counted). Decide with `POST .../group-disputes/{id}/decision`: `COMPLETED` (the tutor keeps
+   the share; released at once if the hold has passed, else at its time) or `REFUNDED` (a refund row `DISPUTE_UPHELD` of the share appears in
+   the refund queue and the tutor's earning and the commission are taken back now). Ask the tutor or the family for their side outside the
+   system if needed; never copy the note anywhere. You cannot decide a dispute of a class you teach, booked or paid for (ask a colleague).
+   Work the queue at least daily: an open dispute holds the tutor's money (the console shows how many days the oldest open one has
+   waited). The reason must fit the decision (keeping it paid: "no fault found" or another reason; a refund: a fault or another reason). The
+   tutor sees only that a session has an open dispute; when a single family paid for that session the tutor can guess who reported it, so
+   watch for retaliation and treat it as a conduct matter.
+6. **Refunding held sessions after settlement (finance, M47c).** For goodwill or a service failure that no dispute covers, open the
+   enrolment (from the weekly time's page, or `GET /api/v1/platform/tutoring/group-enrolments/{id}`), choose the sessions marked refundable
+   and refund them with a reason code (`POST .../group-enrolments/{id}/refund`). Each session's share can be refunded once; the API refuses
+   more than was paid (less what is already owed back), a session that did not take place and a session with an open dispute (decide the
+   dispute instead). One decision writes one refund row per session that share a `batchId`: approve and record them like any refund. **The
+   second-person rule counts the total of every refund of held sessions of that payment**, all decisions together: once it is above
+   `tutoring.refund_second_approval_minor` another finance person records every such row, even when each row or each decision alone is
+   below it (splitting a refund into several decisions does not avoid it). The tutor's earnings are taken back when you refund (from the available balance when
+   already released; a balance that goes negative blocks payout requests until earned back); the tutor gets a generic notice.
 
 ### 20.2 Payouts, payout accounts and the marketplace reports (finance, M49)
 

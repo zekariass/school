@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ApiRequestError } from "@/lib/api-error";
 import { GROUPS_OPS_GC_MS, gk } from "@/lib/groups/queries";
 import { parseEnrolLink } from "@/lib/groups/rules";
-import type { ClassMine, GroupClass, GroupClassCard, GroupEnrolment, PlatformSection, SectionMine } from "@/lib/groups/types";
+import type { ClassMine, GroupClass, GroupClassCard, GroupEnrolment, PlatformEnrolment, PlatformGroupDispute, PlatformSection, SectionMine } from "@/lib/groups/types";
 import { lk } from "@/lib/lessons/queries";
 import type { FamilyNotice } from "@/lib/lessons/types";
 import { metaQuery } from "@/lib/meta-query";
@@ -18,6 +18,9 @@ import { tk } from "@/lib/tutors/queries";
 import type { TutorProfile } from "@/lib/tutors/types";
 import { P } from "@/lib/console/permissions";
 import { ConsoleProvider } from "@/components/console/console-context";
+import { OpsGroupDisputeDetail } from "@/components/console/groups-dispute-detail";
+import { OpsGroupDisputesView } from "@/components/console/groups-disputes-view";
+import { OpsGroupEnrolmentDetail } from "@/components/console/groups-enrolment-detail";
 import { OpsGroupSectionDetail } from "@/components/console/groups-section-detail";
 import { OpsGroupSectionsView } from "@/components/console/groups-sections-view";
 import { RefundRow } from "@/components/console/lessons-refunds-view";
@@ -888,5 +891,95 @@ describe("the console", () => {
     expect(html).toContain("8d40f385");
     expect(html).toContain(esc(en.lessons.ops.refundRow.group));
     expect(html).not.toContain("/platform/tutoring/bookings/");
+  });
+});
+
+describe("disputes of held sessions and refunds after settlement (M47c)", () => {
+  const NOTE = "The tutor left early, Sara cried";
+  const DISPUTE = "e0a6f9eb-aaaa-4bbb-8ccc-3333dddd4444";
+  const held = (over: Record<string, unknown> = {}) => ({ id: "s1", seq: 1, status: "COMPLETED", paid: true, canJoin: false, startsAt: "2026-12-08T13:00:00.000Z", endsAt: "2026-12-08T13:25:00.000Z", ...over });
+  const familyEnrolment = (sessions: Record<string, unknown>[]): GroupEnrolment =>
+    ({ id: ENROLMENT, status: "CONFIRMED", classId: CLASS, classTitle: "Multiplication boot camp", sectionId: SECTION, learner: { id: LEARNER, firstName: "Sara" }, tutor: { id: TUTOR, displayName: "Amina W." }, amountMinor: 500000, currencyCode: "KES", sessionsPaid: 4, timeZone: "Africa/Nairobi", sessions, capabilities: { canCancel: false, canPay: false }, refunds: [] }) as GroupEnrolment;
+  const seedFamily = (data: GroupEnrolment) => (client: QueryClient) => {
+    client.setQueryData(dk.capabilities, caps());
+    client.setQueryData(gk.enrolment(ENROLMENT), data);
+  };
+
+  it("offers 'Report a problem with this class' only where the API says canDispute, and shows where a report stands", () => {
+    const html = render(<EnrolmentDetail enrolmentId={ENROLMENT} now={NOW} />, seedFamily(familyEnrolment([
+      held({ canDispute: true, disputeUntil: "2026-12-11T13:30:00.000Z" }),
+      held({ id: "s2", seq: 2, canDispute: false, dispute: { status: "OPEN", reasonCode: "CONDUCT" } }),
+      held({ id: "s3", seq: 3, canDispute: false, refunded: true, dispute: { status: "DECIDED", outcome: "REFUNDED", reasonCode: "TUTOR_ABSENT" } }),
+      held({ id: "s4", seq: 4, canDispute: false }),
+    ])));
+    expect(html.match(/data-testid="dispute-group-session"/g)).toHaveLength(1);
+    expect(html).toContain(en.groupClasses.dispute.button);
+    expect(html).toContain('data-state="open"');
+    expect(html).toContain(esc(en.groupClasses.dispute.open));
+    expect(html).toContain(esc(en.groupClasses.dispute.decidedRefunded));
+    expect(html).toContain('data-testid="session-refunded"');
+  });
+
+  it("shows the tutor that a session is disputed, never who or why", () => {
+    const section: SectionMine = {
+      id: SECTION, classId: CLASS, status: "RUNNING", firstSessionOn: "2026-12-08", startTime: "16:00:00", timeZone: "Africa/Nairobi", sessionCount: 2, currencyCode: "KES", deadlineMovable: false, canCancel: false, roster: [],
+      sessions: [
+        { id: "s1", seq: 1, status: "COMPLETED", startsAt: "2026-12-08T13:00:00.000Z", endsAt: "2026-12-08T13:25:00.000Z", learnersAttended: 2, canJoin: false, openDisputes: 1 },
+        { id: "s2", seq: 2, status: "COMPLETED", startsAt: "2026-12-09T13:00:00.000Z", endsAt: "2026-12-09T13:25:00.000Z", learnersAttended: 2, canJoin: false, openDisputes: 0 },
+      ],
+    } as SectionMine;
+    const html = render(<TutorSectionDetail sectionId={SECTION} now={NOW} />, (client) => {
+      client.setQueryData(gk.mySection(SECTION), section);
+      client.setQueryData(gk.myClass(CLASS), { id: CLASS, title: "Multiplication boot camp", sessionMinutes: 25, status: "PUBLISHED" } as ClassMine);
+    });
+    expect(html.match(/data-testid="session-disputed"/g)).toHaveLength(1);
+    expect(html).toContain(en.groupClasses.tutor.section.disputed);
+  });
+
+  const dispute = (over: Partial<PlatformGroupDispute> = {}): PlatformGroupDispute => ({ id: DISPUTE, enrolmentId: ENROLMENT, sessionId: "s1", sectionId: SECTION, tutorId: TUTOR, bookedBy: FAMILY, sessionSeq: 1, sessionStartsAt: "2026-12-08T13:00:00.000Z", shareMinor: 125000, currencyCode: "KES", reasonCode: "CONDUCT", status: "OPEN", openedAt: "2026-12-09T08:00:00.000Z", released: false, reference: "GRP-ABCD-EFGH", ...over });
+
+  it("lists group disputes with ids, the share and a state, never the family's note, for operations only", () => {
+    const seed = (client: QueryClient) => client.setQueryData(gk.opsDisputes({ status: "OPEN" }), infinite([dispute()]));
+    const html = render(<OpsGroupDisputesView />, seed, [P.tutoringManage]);
+    expect(html.match(/data-testid="group-dispute-row"/g)).toHaveLength(1);
+    expect(html).toContain('data-testid="group-disputes-oldest"');
+    expect(html).toContain(`href="/platform/tutoring/group-disputes/${DISPUTE}"`);
+    expect(html).toContain("1,250.00");
+    expect(html).not.toContain(NOTE);
+    expect(html).not.toContain(FAMILY);
+    expect(render(<OpsGroupDisputesView />, seed, [P.tutoringFinance])).toContain('data-testid="nothing-here"');
+  });
+
+  it("shows the note on the dispute's own page as text and offers the two decisions while it is open", () => {
+    const seed = (data: PlatformGroupDispute) => (client: QueryClient) => client.setQueryData(gk.opsDispute(DISPUTE), data);
+    const open = render(<OpsGroupDisputeDetail disputeId={DISPUTE} />, seed(dispute({ note: `${NOTE} <b>bold</b>` })), [P.tutoringManage]);
+    expect(open).toContain('data-testid="group-dispute-note"');
+    expect(open).toContain("&lt;b&gt;bold&lt;/b&gt;");
+    expect(open).toContain('data-testid="group-decide-completed"');
+    expect(open).toContain('data-testid="group-decide-refunded"');
+    const decided = render(<OpsGroupDisputeDetail disputeId={DISPUTE} />, seed(dispute({ status: "DECIDED", outcome: "REFUNDED", decisionReason: "CONDUCT" })), [P.tutoringManage]);
+    expect(decided).not.toContain('data-testid="group-dispute-actions"');
+    expect(decided).toContain(esc(en.groupClasses.disputes.detail.decidedRefunded));
+  });
+
+  it("lets finance choose only the sessions the API marks refundable; operations read without the action", () => {
+    const enrolment: PlatformEnrolment = {
+      id: ENROLMENT, status: "COMPLETED", bookedBy: FAMILY, amountMinor: 500000, currencyCode: "KES", sessionsPaid: 4, sectionId: SECTION, reference: "GRP-ABCD-EFGH", refunds: [],
+      sessions: [
+        { sessionId: "s1", seq: 1, status: "COMPLETED", shareMinor: 125000, paid: true, refunded: false, released: true, refundable: true },
+        { sessionId: "s2", seq: 2, status: "COMPLETED", shareMinor: 125000, paid: true, refunded: false, released: false, disputeStatus: "OPEN", refundable: false },
+        { sessionId: "s3", seq: 3, status: "TUTOR_ABSENT", shareMinor: 125000, paid: true, refunded: true, released: false, refundable: false },
+        { sessionId: "s4", seq: 4, status: "SCHEDULED", shareMinor: 125000, paid: true, refunded: false, released: false, refundable: false },
+      ],
+    };
+    const seed = (client: QueryClient) => client.setQueryData(gk.opsEnrolment(ENROLMENT), enrolment);
+    const finance = render(<OpsGroupEnrolmentDetail enrolmentId={ENROLMENT} />, seed, [P.tutoringFinance]);
+    expect(finance.match(/data-testid="refund-session-choice"/g)).toHaveLength(1);
+    expect(finance).toContain('data-testid="refund-sessions"');
+    expect(finance).toContain(en.groupClasses.refundSessions.disputed);
+    const ops = render(<OpsGroupEnrolmentDetail enrolmentId={ENROLMENT} />, seed, [P.tutoringManage]);
+    expect(ops).not.toContain('data-testid="refund-session-choice"');
+    expect(ops).not.toContain('data-testid="refund-sessions"');
+    expect(render(<OpsGroupEnrolmentDetail enrolmentId={ENROLMENT} />, seed, [P.auditRead])).toContain('data-testid="nothing-here"');
   });
 });

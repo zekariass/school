@@ -4124,7 +4124,58 @@ class AuthorizationMatrixTest {
 			m47On();
 			return platform + "/group-enrolments/" + m47Enrolled(m47Start())[1] + "/cancel";
 		}, (f) -> Map.of("reasonCode", "SAFETY"), ops, 403));
+		// --- M47c: a family disputes a held session it paid for (nobody else: the same 404); operations decide; finance refunds settled sessions
+		cases.add(new M13Case("POST dispute a tutoring group session", HttpMethod.POST, (f) -> {
+			m47On();
+			UUID[] held = m47Held(false);
+			return "/api/v1/tutoring/group-enrolments/" + held[1] + "/sessions/" + held[2] + "/dispute";
+		}, (f) -> Map.of("reasonCode", "OTHER"), m13(200, "DIRECTORY_ADULT"), 404));
+		cases.add(new M13Case("GET platform tutoring group disputes", HttpMethod.GET, (f) -> platform + "/group-disputes", null, ops, 403));
+		cases.add(new M13Case("GET a platform tutoring group dispute", HttpMethod.GET, (f) -> {
+			m47On();
+			return platform + "/group-disputes/" + m47Held(true)[3];
+		}, null, ops, 403));
+		cases.add(new M13Case("POST decide a platform tutoring group dispute", HttpMethod.POST, (f) -> {
+			m47On();
+			return platform + "/group-disputes/" + m47Held(true)[3] + "/decision";
+		}, (f) -> Map.of("outcome", "COMPLETED", "reasonCode", "NO_FAULT_FOUND"), ops, 403));
+		cases.add(new M13Case("POST refund settled tutoring group sessions", HttpMethod.POST, (f) -> {
+			m47On();
+			this.m47cHeld = m47Held(false);
+			return platform + "/group-enrolments/" + this.m47cHeld[1] + "/refund";
+		}, (f) -> Map.of("sessionIds", List.of(this.m47cHeld[2]), "reasonCode", "GOODWILL"), finance, 403));
 		return cases;
+	}
+
+	/** The last held session made for a case whose body names it (the url is built before the body). */
+	private UUID[] m47cHeld;
+
+	/**
+	 * M47c: a weekly time of a fresh tutor whose first session took place two hours ago and was settled (the tutor taught it), with one
+	 * confirmed enrolment of the matrix's verified adult whose share of it is pending in the tutor's wallet; with {@code disputed}, the family's
+	 * OPEN dispute of it. Answers {section, enrolment, session, dispute (or null)}.
+	 */
+	private UUID[] m47Held(boolean disputed) {
+		UUID tutor = this.personas.createUser("m47c-tutor", "ACTIVE");
+		m25Profile(tutor, "VERIFIED", "LISTED");
+		java.time.Instant first = java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.HOURS).minusSeconds(3 * 3_600L);
+		UUID section = m47Section(m47Class(tutor, "PUBLISHED"), tutor, "MIN_REACHED", first);
+		UUID enrolment = m47Enrolment(section, tutor);
+		UUID session = this.jdbc.queryForObject("select id from tutoring_group_sessions where section_id = ? and seq = 1", UUID.class, section);
+		this.jdbc.update("update tutoring_group_sections set status = 'RUNNING' where id = ?", section);
+		this.jdbc.update("update tutoring_group_sessions set status = 'COMPLETED', settled_at = now() - interval '1 hour' where id = ?", session);
+		this.jdbc.update("""
+				insert into tutor_wallet_entries (tutor_id, group_enrolment_id, group_session_id, entry_type, amount_minor, currency_code, created_at)
+				values (?, ?, ?, 'EARNING_PENDING', 8500, 'ETB', now() - interval '1 hour'), (?, ?, ?, 'COMMISSION', 1500, 'ETB', now() - interval '1 hour')""", tutor,
+				enrolment, session, tutor, enrolment, session);
+		UUID dispute = null;
+		if (disputed) {
+			dispute = Ids.newId();
+			this.jdbc.update("""
+					insert into tutoring_disputes (id, group_enrolment_id, group_session_id, opened_by, reason_code, opened_at) values (?, ?, ?, ?, 'OTHER', now())""",
+					dispute, enrolment, session, this.m27Adult);
+		}
+		return new UUID[] { section, enrolment, session, dispute };
 	}
 
 	List<M13Case> tutoringCases() {

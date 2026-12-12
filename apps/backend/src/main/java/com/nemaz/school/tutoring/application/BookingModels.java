@@ -105,10 +105,22 @@ public final class BookingModels {
 
 	}
 
-	@Schema(name = "TutoringDisputeDecisionReason", description = "Why platform operations decided a dispute the way they did (a closed list)")
+	@Schema(name = "TutoringDisputeDecisionReason", description = """
+			Why platform operations decided a dispute the way they did (a closed list per outcome, M47c: COMPLETED takes NO_FAULT_FOUND or \
+			OTHER; REFUNDED takes TUTOR_ABSENT, LESSON_CUT_SHORT, TECHNICAL_PROBLEM, NOT_AS_DESCRIBED, CONDUCT or OTHER; any other pair is 400 \
+			tutoring.dispute_reason_invalid)""")
 	public enum DisputeDecisionReason {
 
-		TUTOR_ABSENT, LESSON_CUT_SHORT, TECHNICAL_PROBLEM, NOT_AS_DESCRIBED, CONDUCT, NO_FAULT_FOUND, OTHER
+		TUTOR_ABSENT, LESSON_CUT_SHORT, TECHNICAL_PROBLEM, NOT_AS_DESCRIBED, CONDUCT, NO_FAULT_FOUND, OTHER;
+
+		/** Whether this reason fits a decision for the tutor ({@code refunded} false: the lesson or session stands) or for the family. */
+		public boolean fits(boolean refunded) {
+			return switch (this) {
+				case OTHER -> true;
+				case NO_FAULT_FOUND -> !refunded;
+				default -> refunded;
+			};
+		}
 
 	}
 
@@ -370,10 +382,12 @@ public final class BookingModels {
 	@Schema(name = "TutoringPlatformRefund", description = """
 			A refund for platform finance: the booking (an individual lesson) or the group enrolment (and, for a session's share, the group \\
 			session) it belongs to, the payment it returns, the amount, the state and its people (ids). reference is the short readable code of \
-			the lesson (LSN-XXXX-XXXX) or the group enrolment (GRP-XXXX-XXXX) the refund belongs to""")
+			the lesson (LSN-XXXX-XXXX) or the group enrolment (GRP-XXXX-XXXX) the refund belongs to. batchId (M47c) groups the rows of one \
+			platform refund of several settled group sessions: for such a row secondPersonRequired compares the total of every finance refund \
+			of settled sessions of the same payment (all batches, a sum that only grows), not one row, with tutoring.refund_second_approval_minor""")
 	public record PlatformRefundView(UUID id, UUID bookingId, UUID groupEnrolmentId, UUID groupSessionId, UUID paymentId, UUID payerId, String providerCode,
 			long amountMinor, String currencyCode, String reasonCode, RefundStatus status, UUID requestedBy, Instant requestedAt, UUID approvedBy,
-			Instant approvedAt, UUID recordedBy, Instant recordedAt, String returnReference, boolean secondPersonRequired, String reference) {
+			Instant approvedAt, UUID recordedBy, Instant recordedAt, String returnReference, boolean secondPersonRequired, String reference, UUID batchId) {
 	}
 
 }

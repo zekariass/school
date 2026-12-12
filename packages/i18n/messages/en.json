@@ -4894,6 +4894,20 @@
       "notice": {
         "title": "Before the class",
         "intro": "Please read this and accept it before you enrol. The class's audio and video pass through a video provider."
+      },
+      "dispute": {
+        "button": "Report a problem with this class",
+        "title": "Report a problem",
+        "body": "You can report a problem with this class until {until}. Platform staff look at it and decide. The note is read by them only.",
+        "bodyNoDate": "You can report a problem only for a short time after the class. Platform staff look at it and decide. The note is read by them only.",
+        "reason": "What went wrong?",
+        "note": "Tell us more (optional)",
+        "send": "Send",
+        "failed": "We couldn't send your report",
+        "open": "You reported a problem with this class. We are looking at it and will tell you the outcome.",
+        "decidedRefunded": "We looked at it and decided in your favour: this class is refunded.",
+        "decidedCompleted": "We looked at it and this class stands as held.",
+        "refundedPill": "Refunded"
       }
     }
   },
@@ -4947,7 +4961,8 @@
       "tutoringBookings": "Lesson bookings",
       "tutoringRefunds": "Lesson refunds",
       "tutoringGroups": "Group classes",
-      "marketplace": "Tutor marketplace"
+      "marketplace": "Tutor marketplace",
+      "tutoringGroupDisputes": "Group class disputes"
     },
     "overview": {
       "schools": "Create schools, set their plan and choose who administers them.",
@@ -4969,7 +4984,8 @@
       "tutoringBookings": "Individual online lessons: their state, money and disputes. Cancel a lesson, refund a completed one and decide a dispute.",
       "tutoringRefunds": "Refunds of online lessons: approve, then record the return made outside the system with its reference.",
       "tutoringGroups": "Weekly times of group classes: seats, enrolments and money. Cancel a time or an enrolment with a reason.",
-      "marketplace": "Commission, price floor, listing runs, tutors' payouts, group classes, home requests and the finance report of the tutor marketplace."
+      "marketplace": "Commission, price floor, listing runs, tutors' payouts, group classes, home requests and the finance report of the tutor marketplace.",
+      "tutoringGroupDisputes": "Problems families reported with held group class sessions. Read one, then keep the session paid to the tutor or refund it."
     },
     "filters": {
       "status": "Status",
@@ -20101,7 +20117,8 @@
       "cancelledTitle": "Cancelled",
       "cancelledGeneric": "Cancelled",
       "refundedLate": "This payment arrived after the place was gone, so it is owed back in full.",
-      "kept": "{count, plural, one {# class stayed} other {# classes stayed}} paid because it was too close to its start to be refunded."
+      "kept": "{count, plural, one {# class stayed} other {# classes stayed}} paid because it was too close to its start to be refunded.",
+      "refundedSession": "Refunded"
     },
     "cancel": {
       "button": "Cancel my place",
@@ -20278,7 +20295,9 @@
         "grade": "Grade",
         "place": "Place",
         "didAttend": "Attended",
-        "didNotAttend": "Did not attend"
+        "didNotAttend": "Did not attend",
+        "disputed": "Problem reported",
+        "disputedNote": "A family reported a problem with this class. The platform will look into it; the class's earning waits until then."
       }
     },
     "ops": {
@@ -20325,6 +20344,88 @@
         "noEnrolments": "No enrolments.",
         "sessionsPaid": "{count, plural, one {# class paid} other {# classes paid}}, {kept} kept by the tutor"
       }
+    },
+    "dispute": {
+      "button": "Report a problem with this class",
+      "title": "Report a problem",
+      "body": "You can report a problem with this class until {until}. Platform staff look at it and decide. The note is read by them only.",
+      "bodyNoDate": "You can report a problem only for a short time after the class. Platform staff look at it and decide. The note is read by them only.",
+      "confirm": "Send",
+      "reason": "What went wrong?",
+      "note": "Tell us more (optional)",
+      "failed": "We couldn't send your report. Please try again.",
+      "open": "You reported a problem with this class. We are looking at it and will tell you the outcome.",
+      "decidedRefunded": "We looked at it and decided in your favour: this class is refunded.",
+      "decidedCompleted": "We looked at it and this class stands as held."
+    },
+    "disputes": {
+      "title": "Group class disputes",
+      "subtitle": "Problems families reported with held sessions of group classes. The session's earning waits while a dispute is open. Ids only: no names.",
+      "back": "Group class disputes",
+      "loadFailed": "We couldn't load this. Please try again.",
+      "empty": "No disputes match.",
+      "filters": {
+        "status": "State",
+        "any": "Any"
+      },
+      "status": {
+        "OPEN": "Open",
+        "DECIDED": "Decided"
+      },
+      "row": {
+        "session": "Class {number}",
+        "opened": "reported {when}",
+        "ids": "Enrolment {enrolment} · tutor {tutor}"
+      },
+      "detail": {
+        "title": "Group class dispute",
+        "reference": "Reference",
+        "enrolment": "Enrolment",
+        "tutor": "Tutor",
+        "bookedBy": "Booked by",
+        "session": "Class",
+        "share": "The family's share of the class",
+        "earning": "Tutor's earning",
+        "released": "Released (in the available balance)",
+        "pending": "Pending (not released)",
+        "dispute": "The family's report",
+        "open": "Open: waiting for a decision.",
+        "decidedRefunded": "Decided: the class was refunded.",
+        "decidedCompleted": "Decided: the class stands as held.",
+        "decideCompleted": "Keep it paid to the tutor",
+        "decideRefunded": "Refund the class",
+        "decideCompletedTitle": "Keep this class paid to the tutor?",
+        "decideRefundedTitle": "Refund this class to the family?",
+        "decideCompletedBody": "The tutor keeps the family's share of this class. It is released to the wallet once the dispute window is over. A reason from the list is required.",
+        "decideRefundedBody": "The family's share of this class is owed back and the tutor's earning and the commission are taken back now. Finance then approves and records the return. A reason from the list is required.",
+        "decideConfirm": "Decide",
+        "reason": "Reason",
+        "actionFailed": "That did not work. Please try again."
+      },
+      "oldest": "The oldest open dispute was reported {when} ({days, plural, one {# day} other {# days}} ago). Its share waits until it is decided."
+    },
+    "refundSessions": {
+      "back": "Weekly time",
+      "title": "Group enrolment",
+      "loadFailed": "We couldn't load this enrolment. Please try again.",
+      "reference": "Reference",
+      "enrolment": "Enrolment",
+      "bookedBy": "Booked by",
+      "amount": "Paid",
+      "sessions": "Classes and what this enrolment paid for each",
+      "hint": "Choose the held classes to refund. Each class can be refunded once, never more than was paid for it.",
+      "choose": "Refund class {number}",
+      "sessionNumber": "Class {number}",
+      "refunded": "Refunded",
+      "released": "Earning released",
+      "disputed": "Dispute open",
+      "button": "Refund chosen classes",
+      "buttonAmount": "Refund chosen classes ({amount})",
+      "dialogTitle": "Refund these classes?",
+      "dialogBody": "{amount} is owed back to the family. The tutor's earning and the commission of these classes are taken back now (from the available balance when already released). Above the second-approval amount, another finance person records the return.",
+      "confirm": "Refund",
+      "reason": "Reason",
+      "failed": "That did not work. Please try again."
     }
   },
   "payouts": {

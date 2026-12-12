@@ -9,6 +9,7 @@ import { useEnrolment } from '@/lib/groups/queries';
 import { runGroupPayment } from '@/lib/groups/pay-flow';
 import {
   enrolmentTone,
+  groupDisputeState,
   groupPayStepOf,
   groupRoomParams,
   isGone,
@@ -34,6 +35,7 @@ import { Failure, NeedsConnection, NothingHere } from '../tutor-directory/states
 import { Button, Card, Text } from '../ui';
 
 import { CancelEnrolmentSheet } from './cancel-sheet';
+import { GroupDisputeSheet } from './dispute-sheet';
 import { Pill, useGroupTimes } from './parts';
 
 /**
@@ -96,7 +98,7 @@ function Body({ enrolment }: { enrolment: GroupEnrolment }) {
         <View style={{ gap: spacing[2] }} accessibilityLabel={t('mobile.groups.enrolment.sessions')}>
           <Text variant="heading">{t('mobile.groups.enrolment.sessions')}</Text>
           {(enrolment.sessions ?? []).map((session) => (
-            <SessionRow key={session.id ?? session.seq} session={session} now={now} />
+            <SessionRow key={session.id ?? session.seq} enrolmentId={enrolment.id} session={session} now={now} />
           ))}
           <Text variant="caption">{t('mobile.groups.enrolment.hostOnly')}</Text>
           <Text variant="caption">{t('mobile.groups.enrolment.notRecorded')}</Text>
@@ -138,16 +140,18 @@ function Body({ enrolment }: { enrolment: GroupEnrolment }) {
 }
 
 /** One class: its number, day and time in the person's zone, its state, and Join / Watch while the API's `canJoin` says so. */
-function SessionRow({ session, now }: { session: GroupSession; now: number }) {
+function SessionRow({ enrolmentId, session, now }: { enrolmentId: string | undefined; session: GroupSession; now: number }) {
   const t = useTranslations();
   const { colors, radii, spacing } = useAppTheme();
   const times = useGroupTimes();
+  const [disputing, setDisputing] = useState(false);
   const state = sessionJoinState(session, now);
   const status = knownSessionStatus(session.status);
   // A class this enrolment no longer pays for (refunded or kept after a cancellation) says so.
   const notPaid = session.paid === false;
   const opensAt = session.joinOpensAt ? times.when(session.joinOpensAt) : '';
   const id = session.id;
+  const dispute = groupDisputeState(session);
   return (
     <View style={{ gap: spacing[2], padding: spacing[3], borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
       <Text variant="label">{t('mobile.groups.enrolment.sessionNumber', { number: session.seq ?? 0 })}</Text>
@@ -155,7 +159,15 @@ function SessionRow({ session, now }: { session: GroupSession; now: number }) {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
         <Pill label={t(`mobile.groups.status.session.${status}`)} tone={sessionTone(status)} />
         {notPaid ? <Pill label={t('mobile.groups.enrolment.notPaid')} tone="neutral" /> : null}
+        {session.refunded === true && status === 'COMPLETED' ? <Pill label={t('mobile.groups.dispute.refundedPill')} tone="neutral" /> : null}
       </View>
+      {dispute === 'open' ? <Text variant="caption">{t('mobile.groups.dispute.open')}</Text> : null}
+      {dispute === 'refunded' ? <Text variant="caption">{t('mobile.groups.dispute.decidedRefunded')}</Text> : null}
+      {dispute === 'completed' ? <Text variant="caption">{t('mobile.groups.dispute.decidedCompleted')}</Text> : null}
+      {session.canDispute === true && id && enrolmentId ? <Button variant="ghost" label={t('mobile.groups.dispute.button')} onPress={() => setDisputing(true)} /> : null}
+      {disputing && id && enrolmentId ? (
+        <GroupDisputeSheet enrolmentId={enrolmentId} sessionId={id} until={session.disputeUntil ? times.when(session.disputeUntil) : ''} onClose={() => setDisputing(false)} />
+      ) : null}
       {state === 'open' && id ? (
         <>
           <Button label={t('mobile.groups.enrolment.join')} onPress={() => router.push({ pathname: '/tutor-classroom/group/[sessionId]', params: groupRoomParams(id, 'family') })} />
