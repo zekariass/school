@@ -13,6 +13,7 @@ export default function TutorServicesStack() {
       <Stack.Screen name="index" />
       <Stack.Screen name="lessons" />
       <Stack.Screen name="wallet" />
+      <Stack.Screen name="reviews" />
       <Stack.Screen name="time-off" options={{ title: t('mobile.tutorServices.timeOff.title') }} />
     </Stack>
   );

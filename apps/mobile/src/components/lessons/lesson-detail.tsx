@@ -12,6 +12,7 @@ import { KIND_LABEL } from '@/lib/tutoring/labels';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { useMoney } from '../fees/fee-ui';
+import { ReviewPanel } from '../reviews/review-panel';
 import { Failure, NeedsConnection, NothingHere } from '../tutor-directory/states';
 import { Button, Card, Text } from '../ui';
 
@@ -124,6 +125,9 @@ function Body({ booking }: { booking: Booking }) {
       ) : null}
 
       {booking.capabilities?.canDispute === true ? <Button variant="ghost" label={t('mobile.lessons.dispute.open')} onPress={() => setSheet('dispute')} /> : null}
+
+      {/* M50: absent while reviews are off in the country; otherwise "Rate this lesson" from the API's `review.canReview` and the family's own review. */}
+      {booking.id ? <ReviewPanel source={{ kind: 'booking', id: booking.id }} state={booking.review} /> : null}
 
       {isReportableLesson(booking.status) && booking.id ? <ReportLesson bookingId={booking.id} /> : null}
 

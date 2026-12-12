@@ -10,6 +10,7 @@ import { availableDaysSummary, cardSubjects } from '@/lib/tutoring/lessons';
 import type { DirectoryCard } from '@/lib/tutor-directory/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
+import { RatingSummary } from '../reviews/rating-summary';
 import { MessageTutorButton } from '../tutoring/message-tutor-button';
 import { CardKinds } from '../tutoring/service-kind';
 import { SaveButton } from '../tutoring/save-button';
@@ -19,7 +20,8 @@ import { TutorPhoto, VerifiedMark, useStartingPriceText } from './parts';
 
 /**
  * One search result, with only what the API's card holds: photo, name, the VERIFIED mark only when the API says so, subjects, the
- * kinds of lesson with their icons, the starting price with its length and the years of experience. No rating. The heart saves the
+ * kinds of lesson with their icons, the starting price with its length and the years of experience, and the rating and "recently booked" only
+ * where the API sent them (`RatingSummary`: nothing is drawn otherwise, never a zero). The heart saves the
  * tutor; "Choose tutor" opens the profile (the route holds the tutor id only); "Message tutor" opens the first-message form.
  */
 export function TutorCard({ card }: { card: DirectoryCard }) {
@@ -53,6 +55,7 @@ export function TutorCard({ card }: { card: DirectoryCard }) {
           ))}
         </View>
       </View>
+      <RatingSummary rating={card.rating} recentlyBooked={card.recentlyBooked} />
       {card.headline ? <Text numberOfLines={3}>{card.headline}</Text> : null}
       <CardKinds services={card.services} />
       {days.days.length > 0 ? <Text variant="caption">{days.all ? t('mobile.tutoring.card.everyDay') : t('mobile.tutoring.card.availableOn', { days: days.days.map((day) => dayShort(day, locale)).join(', ') })}</Text> : null}
