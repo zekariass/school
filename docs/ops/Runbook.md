@@ -738,7 +738,7 @@ payment, wallet entry or classroom exists for it. What operations may meet: (a) 
 as above) ends every request and place of it, tells the families and the tutor once (generic text) and erases its venue; (b) the jobs
 `tutoring.group-sections` (also ends unanswered requests after `tutoring.home_request_expiry_hours`), `tutoring.group-settlement` (a session of a
 HOME time simply completes: no presence is read) and `tutoring.group-venue-retention` (hourly: a venue nobody ended is erased once the last session is
-`tutoring.home_address_retention_days` past); (c) the venue cannot be read by operations (no endpoint; the support view lists no venue); (d) switching
+two hours and a day past); (c) the venue cannot be read by operations (no endpoint; the support view lists no venue); (d) switching
 `tutoring.home_enabled` on needs the encryption key (409 `tutoring.home_key_required`), HOME classes also need `tutoring.group_classes_enabled`.
 A complaint about a home class is a report of the tutor or of a person (the existing reportable targets).
 

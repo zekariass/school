@@ -74,8 +74,9 @@ public interface GroupClassOffering {
 	Map<UUID, AreaName> areas(Collection<UUID> areaIds);
 
 	/**
-	 * Whether the tutor has an ACTIVE HOME service (home tutorials switched on in the tutor's country) that covers this area or one that
-	 * contains it, in the tutor's country (M47d: a HOME group class is held in an area the tutor already serves). Read live.
+	 * Whether the tutor has an ACTIVE HOME service (home tutorials switched on in the tutor's country) whose places are this area or inside it:
+	 * the area must be a place of the service or one that contains a place, never a finer one (a class shows no more precisely than the services
+	 * already do), in the tutor's country (M47d: a HOME group class is held in an area the tutor already serves). Read live.
 	 */
 	boolean servesHomeArea(UUID tutorId, UUID areaId);
 

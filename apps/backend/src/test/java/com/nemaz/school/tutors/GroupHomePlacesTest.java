@@ -71,6 +71,16 @@ class GroupHomePlacesTest extends GroupHomeTestSupport {
 		// an online class still needs its format and price, and has no area
 		assertThat(code(call(HttpMethod.POST, TEACHING + "/group-classes", w.tutor(), map("title", "Online one", "description", "Online", "subjectId",
 				subjectIds(w.tutor()).get(0), "ageGroups", List.of("PRIMARY"), "sessionMinutes", 60, "minLearners", 1, "maxLearners", 4), 400))).isEqualTo("tutoring.group_class_invalid");
+		// the area is a place of the tutor's service or one that contains it, never a finer one (the family's woreda is inside the service's sub-city)
+		var finer = new java.util.LinkedHashMap<>(base);
+		finer.put("areaId", w.familyArea());
+		assertThat(code(call(HttpMethod.POST, TEACHING + "/group-classes", w.tutor(), finer, 400))).isEqualTo("tutoring.group_area_invalid");
+		UUID city = area("A city that holds the sub-city");
+		this.jdbc.update("update administrative_areas set parent_id = ? where id = ?", city, w.serviceArea());
+		var coarser = new java.util.LinkedHashMap<>(base);
+		coarser.put("areaId", city);
+		call(HttpMethod.POST, TEACHING + "/group-classes", w.tutor(), coarser, 201);
+		this.jdbc.update("update administrative_areas set parent_id = null where id = ?", w.serviceArea());
 		// home tutorials off: no home class
 		set("tutoring.home_enabled", false);
 		assertThat(code(call(HttpMethod.POST, TEACHING + "/group-classes", w.tutor(), base, 403))).isEqualTo("tutoring.home_disabled");
@@ -109,7 +119,8 @@ class GroupHomePlacesTest extends GroupHomeTestSupport {
 		assertThat(detail.toString()).doesNotContain("Bole");
 		assertThat(call(HttpMethod.GET, CLASSES + "?deliveryMode=HOME", w.family(), null, 200).get("items")).hasSize(1);
 		assertThat(call(HttpMethod.GET, CLASSES + "?deliveryMode=ONLINE", w.family(), null, 200).get("items")).isEmpty();
-		assertThat(call(HttpMethod.GET, CLASSES, w.family(), null, 200).get("items")).hasSize(1);
+		// a search that does not ask for HOME never shows a home class (clients that know no home classes)
+		assertThat(call(HttpMethod.GET, CLASSES, w.family(), null, 200).get("items")).isEmpty();
 		// the informative price, when given, is shown as a number only (and is never money through the platform)
 		call(HttpMethod.PATCH, TEACHING + "/group-classes/" + classId, w.tutor(), map("pricePerSessionMinor", 15_000), 200);
 		assertThat(call(HttpMethod.GET, TEACHING + "/group-classes/" + classId, w.tutor(), null, 200).get("pricePerSessionMinor").asLong()).isEqualTo(15_000);
@@ -136,7 +147,7 @@ class GroupHomePlacesTest extends GroupHomeTestSupport {
 		// home tutorials off: families neither find nor ask (a class is 404 by id, the search is empty)
 		set("tutoring.home_enabled", false);
 		call(HttpMethod.GET, CLASSES + "/" + classId, w.family(), null, 404);
-		assertThat(call(HttpMethod.GET, CLASSES, w.family(), null, 200).get("items")).isEmpty();
+		assertThat(call(HttpMethod.GET, CLASSES + "?deliveryMode=HOME", w.family(), null, 200).get("items")).isEmpty();
 		assertThat(code(requestCall(w.family(), w.learnerId(), section, 403))).isEqualTo("tutoring.home_disabled");
 	}
 
@@ -433,7 +444,6 @@ class GroupHomePlacesTest extends GroupHomeTestSupport {
 		assertThat(call(HttpMethod.GET, PLACES + "/" + accepted + "/venue", w.family(), null, 200).get("venue").asString()).contains("library");
 		await().atMost(Duration.ofSeconds(15)).until(() -> notices(w.family().userId(), "TUTORING_GROUP_VENUE_CHANGED") == 1);
 		assertThat(notices(b.family().userId(), "TUTORING_GROUP_VENUE_CHANGED")).isZero();
-		// a family whose child's link no longer holds reads nothing (the learner is deleted with the link; here the place's learner is gone)
 		// the window closes after the last session plus a short grace
 		this.clock.advance(Duration.ofDays(14));
 		call(HttpMethod.GET, PLACES + "/" + accepted + "/venue", w.family(), null, 404);
@@ -480,6 +490,57 @@ class GroupHomePlacesTest extends GroupHomeTestSupport {
 		this.store.restore();
 		assertThat(countAudit("tutoring.group_venue.read")).isEqualTo(reads);
 		assertThat(venueEnvelope(section)).isEqualTo(stored);
+	}
+
+	@Test
+	void theFamilyReadsNoVenueWhileTheTutorMayNoLongerTeachTheTimeOrTheLinkOfALinkedChildNoLongerHolds() throws Exception {
+		World w = world("fam");
+		UUID classId = homeClass(w, 1, 3, null);
+		UUID section = publishedSection(w, classId, 6, 2, null);
+		UUID place = request(w, section);
+		accept(w, place);
+		call(HttpMethod.GET, PLACES + "/" + place + "/venue", w.family(), null, 200);
+		// the tutor is no longer in good standing: nobody is shown where to go
+		this.jdbc.update("update tutor_profiles set verification_status = 'SUSPENDED' where user_id = ?", w.tutor().userId());
+		assertThat(code(call(HttpMethod.GET, PLACES + "/" + place + "/venue", w.family(), null, 404))).isEqualTo("tutoring.group_venue_not_found");
+		this.jdbc.update("update tutor_profiles set verification_status = 'VERIFIED' where user_id = ?", w.tutor().userId());
+		call(HttpMethod.GET, PLACES + "/" + place + "/venue", w.family(), null, 200);
+		// a time for children needs a tutor who passes the checks for minors
+		this.jdbc.update("update verification_requirements set required_for_minors = true where code = 'POLICE_CLEARANCE'");
+		assertThat(code(call(HttpMethod.GET, PLACES + "/" + place + "/venue", w.family(), null, 404))).isEqualTo("tutoring.group_venue_not_found");
+		this.jdbc.update("update verification_requirements set required_for_minors = false");
+		call(HttpMethod.GET, PLACES + "/" + place + "/venue", w.family(), null, 200);
+
+		// a linked child: once the link is restricted the adult reads no venue
+		UUID school = this.personas.newSchool("home-group-linked-" + UUID.randomUUID().toString().substring(0, 8));
+		UUID child = this.personas.newStudent(school, "GroupLinkedKid");
+		this.personas.setDateOfBirth(child, java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusYears(10));
+		this.personas.linkGuardian(child, w.family().userId(), "ACTIVE", false);
+		UUID linked = id(call(HttpMethod.POST, LEARNERS, w.family(), map("kind", "LINKED", "studentId", child), 201), "id");
+		UUID second = id(call(HttpMethod.POST, PLACES, w.family(), map("learnerId", linked, "sectionId", section), 201), "id");
+		accept(w, second);
+		call(HttpMethod.GET, PLACES + "/" + second + "/venue", w.family(), null, 200);
+		this.jdbc.update("update student_guardians set custody_restricted = true where student_id = ? and guardian_id = ?", child, w.family().userId());
+		assertThat(code(call(HttpMethod.GET, PLACES + "/" + second + "/venue", w.family(), null, 404))).isEqualTo("tutoring.group_venue_not_found");
+	}
+
+	@Test
+	void aHomeTimeIsNeverHeldOrPaidWithOrWithoutAnInformativePrice() throws Exception {
+		for (Long price : new Long[] { null, 15_000L }) {
+			World w = world("hold" + (price == null ? "n" : "p"));
+			UUID classId = homeClass(w, 1, 3, price);
+			UUID section = publishedSection(w, classId, 6, 2, null);
+			// the enrolment entry point answers as for a time that does not exist (before the family notice, which is about money)
+			assertThat(code(call(HttpMethod.POST, "/api/v1/tutoring/group-enrolments", w.family(), map("learnerId", w.learnerId(), "sectionId", section), 404)))
+				.isEqualTo("tutoring.group_section_not_found");
+			// the database refuses it too
+			org.assertj.core.api.Assertions.assertThatThrownBy(() -> this.jdbc.update("""
+					insert into tutoring_group_enrolments (section_id, learner_id, booked_by, tutor_id, amount_minor, currency_code, country_code, sessions_paid,
+					                                       status, hold_expires_at)
+					values (?, ?, ?, ?, 1000, 'ETB', 'ET', 2, 'HELD', now() + interval '10 minutes')""", section, w.learnerId(), w.family().userId(), w.tutor().userId()))
+				.hasMessageContaining("home class");
+			assertThat(this.jdbc.queryForObject("select count(*) from tutoring_group_enrolments where section_id = ?", Integer.class, section)).isZero();
+		}
 	}
 
 	// --- who may ask --------------------------------------------------------------------------------------
@@ -569,7 +630,16 @@ class GroupHomePlacesTest extends GroupHomeTestSupport {
 		String text = content.get("items").get(0).get("text").asString();
 		assertThat(text).contains("delivery=HOME", "acceptedPlaces=2", "session=1 of 2", "TUTOR=" + w.tutor().userId()).doesNotContain("format=");
 		assertThat(content.toString()).doesNotContain("Bole", "blue gate", w.family().userId().toString(), b.family().userId().toString(), "Child", "grade", "birth");
-		// an ended place reports nothing any more
+		// an ended place reports only the sessions that started before it ended: a session that started, then the place ended
+		UUID third = request(c, section);
+		accept(w, third);
+		this.jdbc.update("update tutoring_group_sessions set starts_at = now() - interval '2 hours', ends_at = now() - interval '1 hour' where id = ?", session);
+		call(HttpMethod.POST, PLACES + "/" + third + "/cancel", c.family(), map("reasonCode", "OTHER"), 200);
+		call(HttpMethod.POST, "/api/v1/moderation/reports", c.family(), body, 201);
+		var later = map("targetType", "TUTORING_GROUP_SESSION", "targetId", this.jdbc.queryForObject("select id from tutoring_group_sessions where section_id = ? and seq = 2", UUID.class, section),
+				"reasonCode", "SPAM");
+		assertThat(code(call(HttpMethod.POST, "/api/v1/moderation/reports", c.family(), later, 404))).isEqualTo("moderation.target_not_found");
+		// the other adult ends a place: the sessions that start after it ended are no longer reportable by it
 		call(HttpMethod.POST, PLACES + "/" + accepted + "/cancel", w.family(), map("reasonCode", "OTHER"), 200);
 		var other = map("targetType", "TUTORING_GROUP_SESSION", "targetId", this.jdbc.queryForObject("select id from tutoring_group_sessions where section_id = ? and seq = 2", UUID.class, section),
 				"reasonCode", "SPAM");

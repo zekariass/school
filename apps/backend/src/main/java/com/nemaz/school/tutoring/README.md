@@ -333,7 +333,9 @@ tutor-standing listener and jobs) and adds only what differs. Ships off behind `
 1. **No money.** No payable, commission, wallet entry, refund, hold or classroom; `tutoring_group_places` has no amount, currency, hold or payment
    column (`GroupHomePlacesTest` walks them). The class's price is optional and informative ("paid directly to the tutor"); no floor applies. A
    HOME class has an **area** (an administrative area one of the tutor's ACTIVE HOME services covers: `GroupClassOffering.servesHomeArea`; public,
-   never an address) and no media format. Nobody joins a HOME session (`GroupParticipation` answers nothing: 404).
+   never an address) and no media format. Nobody joins a HOME session (`GroupParticipation` answers nothing: 404), and a HOME time is never held or paid: `GroupEnrolmentService.hold` answers 404
+   `tutoring.group_section_not_found` before anything else and a trigger refuses an enrolment of a HOME time. A HOME place is not reviewable (M50) and does not count in
+   "recently booked" for now (follow-up).
 2. **A place is a request first.** A verified adult asks for a place for one of their own learners (`GroupPlaces.request`: the same checks as a hold
    without payment: the class PUBLISHED and offered in their country with home tutorials on, the tutor contactable, the minors rule, before the
    deadline and the first session; one live request per learner and weekly time, 10 requests a day, all fail closed; `Idempotency-Key`). A request
@@ -352,14 +354,19 @@ tutor-standing listener and jobs) and adds only what differs. Ships off behind `
    minors for a time for children) and the adult of an ACCEPTED place whose learner they may still act for, while the time is live and until the last
    session plus two hours; everybody else 404 `tutoring.group_venue_not_found`. `Cache-Control: no-store`; every read audited (`tutoring.group_venue.read`,
    ids and role); reads 60 and writes 20 an hour, fail closed. A change after publication tells the accepted families once (generic). It is erased in
-   the same UPDATE that completes or cancels the time (a CHECK enforces it), and by `tutoring.group-venue-retention` (hourly) for a time nobody ended.
+   the same UPDATE that completes or cancels the time (a CHECK enforces it), and by `tutoring.group-venue-retention` (hourly) for a time nobody ended: its
+   last session plus the two hours of the reading window plus one day (not `tutoring.home_address_retention_days`). The family's read also needs the tutor in good
+   standing and, for a child or a time for children, `mayTeachMinors` (404 otherwise). **A country that switches home tutorials off keeps its venue reads until the
+   times end** (winding down, like M48's address): requesting, accepting, giving a venue and creating need the switch, reading does not. The area of a class is a
+   place of one of the tutor's ACTIVE home services or one that contains it, never a finer one (a class is no more precise in public than the services are).
 5. **Standing and links.** A tutor who loses standing or the checks for minors ends the time through the existing `GroupTutorEvents` (places ended,
    families told); a learner whose link ends or narrows, or an erased adult, ends their places (`GroupCancellations` also calls
    `GroupPlaces.endForLearners` / `endForAdult`); a learner with a live request or seat cannot be deleted (409 `tutoring.learner_has_bookings`);
    erasure deletes the adult's place rows; the export lists the adult's own places without the venue.
-6. **The directory:** the classes' own search shows HOME classes (filter `deliveryMode=HOME`) only where home tutorials are on; the tutor directory's
+6. **The directory:** the classes' own search shows HOME classes only when `deliveryMode=HOME` is asked for explicitly (a search without it is the online classes, so a client that
+   knows no home classes never sees one) and only where home tutorials are on; the tutor directory's
    `teachingType=GROUP` filter and profile summaries stay online-only (a follow-up). Seats left count accepted places.
-7. **Reports:** a session of a HOME time is a `TUTORING_GROUP_SESSION` target for the tutor and for the adult of an ACCEPTED (or completed) place in that time
+7. **Reports:** a session of a HOME time is a `TUTORING_GROUP_SESSION` target for the tutor and for the adult of an ACCEPTED (or completed) place in that time, and after it ended for the sessions that started before it ended
    (`GroupSessionModeration`), same facts-only case read (delivery HOME, accepted places; never the venue, a family or a learner).
 8. A new endpoint needs its case in `AuthorizationMatrixTest.homeGroupCases()`; the canary is `GroupHomeNoTextLeakTest`.
 

@@ -144,14 +144,13 @@ class DefaultGroupClassOffering implements GroupClassOffering {
 			return false;
 		}
 		return this.jdbc.sql("""
-				with recursive up as (
-				  select id, parent_id from administrative_areas where id = :area
-				  union all
-				  select a.id, a.parent_id from administrative_areas a join up on a.id = up.parent_id)
-				select exists (
-				  select 1 from tutor_services s join tutor_service_locations sl on sl.service_id = s.id
+				with recursive covered as (
+				  select l.administrative_area_id as id from tutor_services s join tutor_service_locations sl on sl.service_id = s.id
 				    join tutor_locations l on l.id = sl.tutor_location_id
-				   where s.tutor_id = :t and s.delivery_mode = 'HOME' and s.status = 'ACTIVE' and l.administrative_area_id in (select id from up))
+				   where s.tutor_id = :t and s.delivery_mode = 'HOME' and s.status = 'ACTIVE'
+				  union
+				  select a.parent_id from administrative_areas a join covered c on a.id = c.id where a.parent_id is not null)
+				select exists (select 1 from covered where id = :area)
 				  and (select country_code from administrative_areas where id = :area) = (select country_code from tutor_profiles where user_id = :t)""")
 			.param("area", areaId)
 			.param("t", tutorId)

@@ -437,7 +437,11 @@ public class GroupPlaces {
 			.orElseThrow(() -> ApiException.notFound("tutoring.group_venue_not_found"));
 		Section s = this.store.findSection(p.sectionId(), false).filter((x) -> x.home() && x.venueGiven() && x.status().live())
 			.orElseThrow(() -> ApiException.notFound("tutoring.group_venue_not_found"));
-		this.learners.usable(user.userId(), p.learnerId()).orElseThrow(() -> ApiException.notFound("tutoring.group_venue_not_found"));
+		LearnerView learner = this.learners.usable(user.userId(), p.learnerId()).orElseThrow(() -> ApiException.notFound("tutoring.group_venue_not_found"));
+		// the tutor must still be one who may teach this time (standing, and for a child or a time for children the checks for minors): else nobody is shown where to go
+		if (!this.tutors.inGoodStanding(s.tutorId()) || ((learner.minor() || s.openToChildren()) && !this.safeguarding.mayTeachMinors(s.tutorId()))) {
+			throw ApiException.notFound("tutoring.group_venue_not_found");
+		}
 		Instant until = readableUntil(s);
 		if (until != null && this.clock.instant().isAfter(until)) {
 			throw ApiException.notFound("tutoring.group_venue_not_found");
@@ -558,11 +562,12 @@ public class GroupPlaces {
 	}
 
 	/**
-	 * The retention backstop of the venue (hourly job): a venue still sealed on a HOME time whose last session ended more than the retention
-	 * period ago (a time nobody ended), or on a draft whose first session is long past and can never be published. Answers how many.
+	 * The retention backstop of the venue (hourly job): a venue still sealed on a HOME time whose last session ended more than its reading window
+	 * (two hours) and a day ago (a time nobody ended), or on a draft whose first session is long past and can never be published. Answers how many.
 	 */
 	public int eraseStaleVenues(Instant now) {
-		Instant before = now.minus(Duration.ofDays(this.settings.homeRetentionDays()));
+		// the venue's own reading window ends at the last session plus GRACE; the backstop waits one more day
+		Instant before = now.minus(GRACE).minus(Duration.ofDays(1));
 		return this.jdbc.sql("""
 				update tutoring_group_sections s set venue_envelope = null, venue_set_at = null, updated_at = :now, version = version + 1
 				 where s.venue_envelope is not null and s.delivery_mode = 'HOME'

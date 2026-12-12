@@ -46,7 +46,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>
  * <b>A session of a HOME weekly time</b> (M47d, no money) is reportable by the tutor and by the adult of an ACCEPTED (or completed) place in
- * that weekly time, with the same facts-only read (the delivery HOME and the number of accepted places instead of the format and the paid
+ * that weekly time (and, after the place ended, for the sessions that started before it ended), with the same facts-only read (the delivery HOME and the number of accepted places instead of the format and the paid
  * places; never the venue, the area of a family, a learner or another family).
  *
  * <p>
@@ -106,9 +106,12 @@ class GroupSessionModeration implements ReportTarget, ModerationTarget {
 			}
 			if (section.home()) {
 				// M47d: a session at a place is reportable by the adult of an ACCEPTED (or completed) place in that weekly time; no money exists
-				boolean placed = this.places.of(section.id(), GroupModels.PlaceStatus.ACCEPTED, GroupModels.PlaceStatus.COMPLETED)
+				// an ended place (CANCELLED after it was accepted) still reports the sessions that started before it ended
+				boolean placed = this.places.of(section.id(), GroupModels.PlaceStatus.ACCEPTED, GroupModels.PlaceStatus.COMPLETED, GroupModels.PlaceStatus.CANCELLED)
 					.stream()
-					.anyMatch((p) -> reporter.userId().equals(p.requestedBy()));
+					.filter((p) -> reporter.userId().equals(p.requestedBy()))
+					.anyMatch((p) -> p.status() != GroupModels.PlaceStatus.CANCELLED
+							|| (p.acceptedAt() != null && p.closedAt() != null && session.startsAt().isBefore(p.closedAt())));
 				return placed ? Optional.of(ref(session, section.tutorId())) : Optional.empty();
 			}
 			boolean paid = this.store.enrolmentsOf(section.id(), EnrolmentStatus.CONFIRMED, EnrolmentStatus.COMPLETED, EnrolmentStatus.CANCELLED)

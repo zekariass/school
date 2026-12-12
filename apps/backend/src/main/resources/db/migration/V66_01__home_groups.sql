@@ -110,6 +110,18 @@ $$;
 create trigger tr_tutoring_group_places_home_only before insert on tutoring_group_places
   for each row execute function tutoring_group_places_home_only();
 
+-- an enrolment (money, a hold) may never belong to a HOME weekly time (the service refuses it first with 404; this is the backstop)
+create function tutoring_group_enrolments_online_only() returns trigger language plpgsql as $$
+begin
+  if exists (select 1 from tutoring_group_sections where id = new.section_id and delivery_mode = 'HOME') then
+    raise exception 'tutoring_group_enrolments: the weekly time is a home class' using errcode = 'check_violation';
+  end if;
+  return new;
+end;
+$$;
+create trigger tr_tutoring_group_enrolments_online_only before insert on tutoring_group_enrolments
+  for each row execute function tutoring_group_enrolments_online_only();
+
 -- --- 4. a learner's committed times: places join the lessons, enrolments and home lessons ---------------------------------------
 
 do $$

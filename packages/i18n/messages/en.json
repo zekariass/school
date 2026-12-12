@@ -19226,7 +19226,7 @@
           "ONLINE": "Online",
           "HOME": "At a place"
         },
-        "whereHint": "Classes at a place are asked for with a request; nothing is paid through the platform."
+        "whereHint": "Online classes are shown unless you choose \"At a place\". Classes at a place are asked for with a request; nothing is paid through the platform."
       },
       "card": {
         "imageAlt": "Picture of the class {title}",

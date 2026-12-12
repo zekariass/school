@@ -141,6 +141,7 @@ public class GroupDirectoryService implements GroupClassDirectory {
 		Instant now = this.clock.instant();
 		boolean homeOn = this.lessonSettings.homeEnabled(country);
 		// M47d: HOME classes are found only where home tutorials are on too; any other delivery answers nothing
+		// a search that does not say HOME asks for online classes (clients that know no home classes never see one)
 		if (q.deliveryMode() != null && !"ONLINE".equals(q.deliveryMode()) && !("HOME".equals(q.deliveryMode()) && homeOn)) {
 			return new ClassPage(List.of(), null);
 		}
@@ -174,10 +175,8 @@ public class GroupDirectoryService implements GroupClassDirectory {
 		StringBuilder where = new StringBuilder("where c.country_code = :country and c.status = 'PUBLISHED' and c.erased_at is null"
 				+ " and (c.delivery_mode = 'ONLINE' or :homeOn)"
 				+ " and exists (select 1 from tutoring_group_sections s where s.class_id = c.id and " + SECTION_OFFERED + section + ")");
-		if (q.deliveryMode() != null) {
-			where.append(" and c.delivery_mode = :delivery");
-			params.put("delivery", q.deliveryMode());
-		}
+		where.append(" and c.delivery_mode = :delivery");
+		params.put("delivery", (q.deliveryMode() == null) ? "ONLINE" : q.deliveryMode());
 		if (q.mediaFormat() != null) {
 			where.append(" and c.media_format = :media");
 			params.put("media", q.mediaFormat().name());

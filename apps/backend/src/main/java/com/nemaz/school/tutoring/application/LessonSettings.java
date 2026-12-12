@@ -95,11 +95,6 @@ public class LessonSettings {
 		return this.settings.getInt("tutoring.home_request_expiry_hours", SettingScope.platform()).orElse(72);
 	}
 
-	/** M47d: days after the last session that a venue stays readable by the families (the home tutorials' own setting). */
-	int homeRetentionDays() {
-		return this.settings.getInt("tutoring.home_address_retention_days", SettingScope.platform()).orElse(30);
-	}
-
 	int joinOpensMinutes() {
 		return this.settings.getInt("classroom.join_opens_minutes", SettingScope.platform()).orElse(10);
 	}
