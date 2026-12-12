@@ -3813,9 +3813,10 @@ class AuthorizationMatrixTest {
 		UUID id = Ids.newId();
 		this.jdbc.update("""
 				insert into tutoring_group_classes (id, tutor_id, title, description, tutor_subject_id, age_groups, media_format, price_per_session_minor,
-				                                    currency_code, country_code, session_minutes, min_learners, max_learners, status, published_at)
-				values (?, ?, 'Matrix class', 'A matrix class', ?, array['ADULT'], 'VIDEO', 10000, 'ETB', 'ET', 60, 1, 6, ?, case when ? = 'PUBLISHED' then now() end)""", id,
-				tutor, subject, status, status);
+				                                    currency_code, country_code, session_minutes, min_learners, max_learners, status, published_at, approved_rev)
+				values (?, ?, 'Matrix class', 'A matrix class', ?, array['ADULT'], 'VIDEO', 10000, 'ETB', 'ET', 60, 1, 6, ?, case when ? = 'PUBLISHED' then now() end,
+				        case when ? = 'PUBLISHED' then 1 end)""", id,
+				tutor, subject, status, status, status);
 		return id;
 	}
 
@@ -4155,6 +4156,15 @@ class AuthorizationMatrixTest {
 			this.m47cHeld = m47Held(false);
 			return platform + "/group-enrolments/" + this.m47cHeld[1] + "/refund";
 		}, (f) -> Map.of("sessionIds", List.of(this.m47cHeld[2]), "reasonCode", "GOODWILL"), finance, 403));
+		// --- D67: a group class is reviewed on its own (platform.tutors.review: administrators and moderators; nobody else)
+		Map<String, Integer> classReviewers = m13(200, "PLATFORM_ADMIN", "PLATFORM_MODERATOR");
+		cases.add(new M13Case("GET platform tutoring group class reviews", HttpMethod.GET, (f) -> platform + "/group-class-reviews", null, classReviewers, 403));
+		cases.add(new M13Case("POST a platform tutoring group class review", HttpMethod.POST, (f) -> {
+			m47On();
+			UUID tutor = this.personas.createUser("m67-review-tutor", "ACTIVE");
+			m25Profile(tutor, "VERIFIED", "LISTED");
+			return platform + "/group-classes/" + m47Class(tutor, "PENDING_REVIEW") + "/review";
+		}, (f) -> Map.of("decision", "APPROVE", "contentRev", 1), m13(204, "PLATFORM_ADMIN", "PLATFORM_MODERATOR"), 403));
 		return cases;
 	}
 
@@ -4675,8 +4685,8 @@ class AuthorizationMatrixTest {
 		UUID id = Ids.newId();
 		this.jdbc.update("""
 				insert into tutoring_group_classes (id, tutor_id, title, description, tutor_subject_id, age_groups, media_format, price_per_session_minor,
-				                                    currency_code, country_code, session_minutes, min_learners, max_learners, status, published_at, delivery_mode, area_id)
-				values (?, ?, 'Matrix home class', 'A matrix class at a place', ?, array['ADULT'], null, null, 'ETB', 'ET', 60, 1, 6, 'PUBLISHED', now(), 'HOME', ?)""", id,
+				                                    currency_code, country_code, session_minutes, min_learners, max_learners, status, published_at, approved_rev, delivery_mode, area_id)
+				values (?, ?, 'Matrix home class', 'A matrix class at a place', ?, array['ADULT'], null, null, 'ETB', 'ET', 60, 1, 6, 'PUBLISHED', now(), 1, 'HOME', ?)""", id,
 				tutor, subject, m48Area());
 		return id;
 	}

@@ -9,6 +9,8 @@
 const UUID = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
 export const FAMILY_GROUP_PATH = new RegExp(`^/tutoring/group-enrolments/(${UUID})$`);
 export const TUTOR_GROUP_PATH = new RegExp(`^/tutoring/teaching/group-sections/(${UUID})$`);
+/** D67: a reviewer decided on one of the tutor's classes; the tutor's list of classes shows the result (the id is checked and not put in the route). */
+export const TUTOR_CLASS_PATH = new RegExp(`^/tutoring/teaching/group-classes/(${UUID})$`);
 /** M47d: the adult's place in a class at a home (`GroupNotices.placePath`). The tutor's notices of a home class use the weekly time's path above. */
 export const FAMILY_PLACE_PATH = new RegExp(`^/tutoring/group-places/(${UUID})$`);
 
@@ -20,7 +22,8 @@ export function groupNotificationRoute(path: unknown): string | null {
   const place = FAMILY_PLACE_PATH.exec(path)?.[1];
   if (place) return `/tutor-directory/group-places/${place}`;
   const tutor = TUTOR_GROUP_PATH.exec(path)?.[1];
-  return tutor ? `/tutor-services/group-sections/${tutor}` : null;
+  if (tutor) return `/tutor-services/group-sections/${tutor}`;
+  return TUTOR_CLASS_PATH.test(path) ? '/tutor-services/group-classes' : null;
 }
 
 export const GROUP_NOTIFICATION_TYPES = [
@@ -35,6 +38,8 @@ export const GROUP_NOTIFICATION_TYPES = [
   'TUTORING_GROUP_SESSION_REFUNDED',
   'TUTORING_GROUP_SESSION_DISPUTED',
   'TUTORING_GROUP_DISPUTE_DECIDED',
+  // D67: a class is reviewed on its own (generic text; the path holds the class id only)
+  'TUTORING_GROUP_CLASS_REVIEWED',
   // M47d: classes at a home (generic texts; the paths hold the place's or the weekly time's id only)
   'TUTORING_GROUP_PLACE_REQUESTED',
   'TUTORING_GROUP_PLACE_ACCEPTED',

@@ -9,8 +9,8 @@ import java.util.UUID;
 /**
  * What the group classes of the booking module (M47) ask the tutors module about the tutor who offers them, in one place: the tutor's
  * country, currency and zone, the lengths a session may have, whether a subject is the tutor's own, the price floor of a group session
- * (docs/Tutor_Marketplace.md 6.2 with the class's least number of learners as the paying learners) and the listing review of the class's
- * words and image. Read live; nothing is cached.
+ * (docs/Tutor_Marketplace.md 6.2 with the class's least number of learners as the paying learners). A class's own words and image are reviewed on their own
+ * (D67), not through the tutor's listing. Read live; nothing is cached.
  */
 public interface GroupClassOffering {
 
@@ -58,13 +58,6 @@ public interface GroupClassOffering {
 
 	/** Whether a floor applies to a group class's price in the country (the platform takes a commission); never throws, whatever the exchange rate. */
 	boolean floorApplies(String countryCode);
-
-	/**
-	 * Words or a picture that families will read changed (a group class's title, description or image): the listing's content revision
-	 * goes up and a LISTED listing goes back to review, exactly like a change of the bio or a service's description. Locks the profile row.
-	 */
-	void reviewedContentChanged(UUID tutorId);
-
 
 	/** An administrative area as a class shows it: its id and its names by language code (never anything finer than an area). */
 	record AreaName(UUID id, Map<String, String> name) {

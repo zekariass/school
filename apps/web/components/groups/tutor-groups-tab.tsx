@@ -15,7 +15,8 @@ import { useAmount } from "@/components/lessons/hooks";
 import { GROUPS_GC_MS, archiveClass, fetchMyClasses, gk, submitClass } from "@/lib/groups/queries";
 import { classActions, firstInstantOf, tutorSectionHref } from "@/lib/groups/rules";
 import type { ClassMine, ClassStatus, SectionSummary } from "@/lib/groups/types";
-import type { Tone } from "@/lib/tutors/view";
+import { CLASS_REVIEW_REASONS } from "@/lib/tutors/types";
+import { knownOr, type Tone } from "@/lib/tutors/view";
 import { fetchMyServices, tgk } from "@/lib/tutoring/queries";
 import type { TutorProfile } from "@/lib/tutors/types";
 import { AreaLine, HomePriceLine } from "./home-parts";
@@ -120,6 +121,12 @@ export function ClassCard({ mine, onEdit, onSection, onArchive }: { mine: ClassM
           {status === "PENDING_REVIEW" ? (
             <p role="status" className="text-sm text-muted-foreground" data-testid="class-in-review">
               {t("inReview")}
+              {mine.everApproved ? ` ${t("inReviewRunning")}` : ""}
+            </p>
+          ) : null}
+          {status === "DRAFT" && mine.reasonCode ? (
+            <p role="status" className="text-sm font-medium" data-testid="class-returned">
+              {t("returned", { reason: t(`reason.${knownOr(mine.reasonCode, CLASS_REVIEW_REASONS, "OTHER")}`) })}
             </p>
           ) : null}
         </div>

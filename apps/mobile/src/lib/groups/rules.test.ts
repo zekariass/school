@@ -8,6 +8,7 @@ import {
   classImageTarget,
   expiredNeedsWatch,
   knownEnrolmentStatus,
+  knownReviewReason,
   paymentIsForEnrolment,
   EMPTY_GROUP_FILTERS,
   ageKind,
@@ -552,5 +553,14 @@ describe('a payment and its enrolment', () => {
     expect(knownEnrolmentStatus('SOMETHING_NEW')).toBeNull();
     expect(knownEnrolmentStatus(undefined)).toBeNull();
     expect(enrolmentTone(null)).toBe('neutral');
+  });
+});
+
+describe('the reason a reviewer gave for returning a class to its draft (D67)', () => {
+  it('knows the codes of the API and answers the generic one for any other', () => {
+    expect(knownReviewReason('IMAGE_NOT_ACCEPTED')).toBe('IMAGE_NOT_ACCEPTED');
+    expect(knownReviewReason('INCOMPLETE')).toBe('INCOMPLETE');
+    expect(knownReviewReason('SOMETHING_NEW')).toBe('OTHER');
+    expect(knownReviewReason(undefined)).toBe('OTHER');
   });
 });

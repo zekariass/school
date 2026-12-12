@@ -220,12 +220,28 @@ export async function seedMarketplace(ctx) {
 
 // ================================================================================================================ helpers
 
-/** Approves every listing waiting in the platform queue (a service's or a class's words are reviewed with the listing). */
+/** Approves every listing waiting in the platform queue (the profile's and the services' words; a group class is reviewed on its own, D67). */
 async function approveWaitingListings(ctx) {
   const P = ctx.platformPhone;
   const queue = list(await ctx.c.ok(P, 'GET', '/platform/tutors/listing-reviews'));
   for (const r of queue) await ctx.c.ok(P, 'POST', `/platform/tutors/${r.tutorId}/listing/decision`, { decision: 'APPROVE', contentRev: r.contentRev });
   return queue.length;
+}
+
+/** Approves every group class waiting for review (D67), as the second platform administrator: nobody reviews their own class and the tutors are neither. */
+async function approveWaitingClasses(ctx) {
+  const reviewer = ctx.mk.admin2;
+  let approved = 0;
+  let cursor;
+  do {
+    const page = await ctx.c.ok(reviewer, 'GET', `/platform/tutoring/group-class-reviews?limit=50${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`);
+    for (const r of list(page)) {
+      await ctx.c.ok(reviewer, 'POST', `/platform/tutoring/group-classes/${r.classId}/review`, { decision: 'APPROVE', contentRev: r.contentRev });
+      approved += 1;
+    }
+    cursor = page.nextCursor ?? undefined;
+  } while (cursor);
+  return approved;
 }
 
 /** First slots of a service at least `minDays` ahead, as the family sees them. */
@@ -345,6 +361,7 @@ async function groupClass(ctx, dagim, DONE) {
   const full = await c.ok(who, 'GET', `/tutoring/teaching/group-classes/${cls.id}`);
   if (['DRAFT'].includes(full.status)) await c.ok(who, 'POST', `/tutoring/teaching/group-classes/${cls.id}/submit`);
   await approveWaitingListings(ctx);
+  await approveWaitingClasses(ctx);
   const sections = list(full.sections ?? full.weeklyTimes ?? []);
   const nextOn = (dow, weeksAhead) => {
     const d = new Date(Date.now() + weeksAhead * 7 * DAY);

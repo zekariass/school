@@ -5,10 +5,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { ConsoleProvider } from "@/components/console/console-context";
 import { TutorRequestPanel, TutorRequestView } from "@/components/console/tutor-request-view";
+import { ClassReviewCard } from "@/components/console/tutor-class-reviews";
 import { ListingCard, RequestRow, TutorsView } from "@/components/console/tutors-view";
 import { P } from "@/lib/console/permissions";
 import { tk } from "@/lib/tutors/queries";
-import type { TutorCapabilities, TutorListingReviewItem, TutorProfile, TutorQueueItem, TutorReviewDetail, TutorVerification } from "@/lib/tutors/types";
+import { CLASS_REVIEW_REASONS } from "@/lib/tutors/types";
+import { classDecisionBody } from "@/lib/tutors/view";
+import type { ClassReviewItem, TutorCapabilities, TutorListingReviewItem, TutorProfile, TutorQueueItem, TutorReviewDetail, TutorVerification } from "@/lib/tutors/types";
 import { CreateProfile } from "./create-profile";
 import { ListingTab } from "./listing-tab";
 import { QualificationsTab } from "./qualifications-tab";
@@ -415,17 +418,6 @@ describe("the listing review", () => {
     expect(html).toContain('data-testid="tutor-listing-reject"');
   });
 
-  it("shows the reviewer what else waits for review: a group class's title, words and picture as plain text (walk finding)", () => {
-    const html = render(<ListingCard item={item({ otherContent: [{ id: "c1", kind: "GROUP_CLASS", title: "Science <i>stories</i>", text: "Weekly experiments.", mediaId: "m1" }] })} />);
-    expect(html).toContain('data-testid="tutor-listing-other-content"');
-    expect(html).toContain("Group class");
-    expect(html).toContain("Science &lt;i&gt;stories&lt;/i&gt;");
-    expect(html).not.toContain("<i>stories");
-    expect(html).toContain("Weekly experiments.");
-    expect(render(<ListingCard item={item()} />)).not.toContain('data-testid="tutor-listing-other-content"');
-    expect(render(<ListingCard item={item({ otherContent: [{ id: "c2", kind: "SOMETHING_NEW", title: "x" }] })} />)).toContain("Other part of the listing");
-  });
-
   it("offers reinstate for a suspended tutor", () => {
     expect(render(<ListingCard item={item({ verificationStatus: "SUSPENDED" })} />)).toContain('data-testid="tutor-reinstate"');
   });
@@ -434,6 +426,70 @@ describe("the listing review", () => {
     const html = render(<TutorsView />, (client) => client.setQueryData(tk.listings, { pages: [{ items: [item()] }], pageParams: [undefined] }));
     // The listing tab is rendered on demand; the tabs themselves are present.
     expect(html).toContain(en.console.tutors.tabs.listings);
+  });
+});
+
+describe("the review of a group class on its own (D67)", () => {
+  const CLASS = "9c3f2e74-3333-4444-8555-666677778888";
+  const item = (over: Partial<ClassReviewItem> = {}): ClassReviewItem => ({
+    classId: CLASS,
+    tutorId: TUTOR,
+    tutorName: "Amina Otieno",
+    countryCode: "KE",
+    deliveryMode: "ONLINE",
+    title: "Science <i>stories</i>",
+    description: "Weekly experiments.\nBring a notebook.",
+    subjectName: "Physics",
+    ageGroups: ["PRIMARY"],
+    imageMediaId: "new-picture",
+    approvedImageMediaId: "old-picture",
+    submittedAt: "2026-12-01T08:00:00Z",
+    contentRev: 4,
+    everApproved: true,
+    ...over,
+  });
+
+  it("shows one class's words as plain text, the new and the approved picture, and names the revision", () => {
+    const html = render(<ClassReviewCard item={item()} />);
+    expect(html).toContain("Science &lt;i&gt;stories&lt;/i&gt;");
+    expect(html).not.toContain("<i>stories");
+    expect(html).toContain("Weekly experiments.");
+    expect(html).toContain('data-rev="4"');
+    expect(html).toContain("Revision 4");
+    expect(html).toContain('data-media="new-picture"');
+    expect(html).toContain('data-media="old-picture"');
+    expect(html).toContain(en.console.tutors.classes.newImage);
+    expect(html).toContain(en.console.tutors.classes.approvedImage);
+    expect(html).toContain(en.console.tutors.classes.isChange);
+    expect(html).toContain('data-testid="tutor-class-approve"');
+    expect(html).toContain('data-testid="tutor-class-reject"');
+  });
+
+  it("marks a new class, and shows one picture when nothing changed in it", () => {
+    const html = render(<ClassReviewCard item={item({ everApproved: false, approvedImageMediaId: undefined })} />);
+    expect(html).toContain(en.console.tutors.classes.isNew);
+    expect(html).not.toContain(en.console.tutors.classes.approvedImage);
+    expect(render(<ClassReviewCard item={item({ imageMediaId: undefined, approvedImageMediaId: undefined })} />)).toContain(en.console.tutors.classes.noImage);
+  });
+
+  it("has its own tab in the tutors' console, apart from the listings", () => {
+    const html = render(<TutorsView />, (client) => client.setQueryData(tk.classReviews, { pages: [{ items: [item()] }], pageParams: [undefined] }));
+    expect(html).toContain(en.console.tutors.tabs.classes);
+    expect(html).toContain(en.console.tutors.tabs.listings);
+  });
+
+  it("builds a decision that names the revision and needs a reason for a return to draft", () => {
+    expect(classDecisionBody(4, "APPROVE", "")).toEqual({ ok: true, body: { contentRev: 4, decision: "APPROVE" } });
+    expect(classDecisionBody(4, "REJECT", "")).toEqual({ ok: false, problem: "reasonRequired" });
+    expect(classDecisionBody(4, "REJECT", "IMAGE_NOT_ACCEPTED")).toEqual({ ok: true, body: { contentRev: 4, decision: "REJECT", reasonCode: "IMAGE_NOT_ACCEPTED" } });
+  });
+
+  it("has words for every reason the API knows, in both languages", () => {
+    for (const code of CLASS_REVIEW_REASONS) {
+      expect(en.console.tutors.classReason[code]).toBeTruthy();
+      expect(messages.am.console.tutors.classReason[code]).toBeTruthy();
+      expect(en.groupClasses.tutor.reason[code]).toBeTruthy();
+    }
   });
 });
 

@@ -159,13 +159,12 @@ Group classes live in the `tutoring` module (its README, "Group classes"); this 
 
 1. **`GroupClassOffering`** (port, `DefaultGroupClassOffering`): the tutor's country, currency and zone, `tutoring.durations`, whether a subject is the
    tutor's own, the **price floor of a group session** (`TutorServices.checkGroupFloor`: the service rule with the class's `min_learners` as the paying
-   learners, the same 422s) and `reviewedContentChanged` (the class's title, description or image changed: `ListingRevision.textChanged` under the profile's
-   row lock, so a LISTED listing goes back to review).
-2. **`ReviewedListingContent`** (SPI, implemented by `tutoring`): the listing queue's `otherContent` shows every bean's pending items (a group class's title,
-   description and image); `decideListing` tells every bean in the reviewer's transaction (approve publishes, reject returns to draft). The decision still
-   names the content revision, so nothing is approved unseen. **Reviewers' guidance (like the listing photo): a class image shows nobody but the
-   tutor, never an identifiable child (no pupils, no classroom photo with children); reject the listing otherwise.** Only the image an approval saw is
-   shown to families (`approved_image_media_id`), also to families already enrolled while a new one waits.
+   learners, the same 422s) and the HOME-class helpers. **A class is reviewed on its own (D67)**: the former `reviewedContentChanged` call and the
+   `ReviewedListingContent` SPI (the listing queue's `otherContent`) are gone, so a class change never sends a LISTED listing back to review; the queue
+   and the decision of classes are `tutoring.application.GroupClassReview` (`platform.tutors.review`).
+2. **Reviewers' guidance for a class's picture** (like the listing photo): a class image shows nobody but the tutor, never an identifiable child (no
+   pupils, no classroom photo with children); return the class to its draft with `IMAGE_NOT_ACCEPTED` otherwise. Only the image an approval saw is shown to
+   families (`approved_image_media_id`), also to families already enrolled while a new one waits.
 3. **`GroupClassDirectory`** (SPI, implemented by `tutoring`): the `teachingType=GROUP` filter (a SQL subquery over `p` from `offeringPredicate`, the booking
    module's one definition, with `groupCountry`/`groupNow` bound: tutors offering a class open for enrolment in the visitor's country), the card's `groupClassCount` and the profile's `groupClasses` (published title, price of a session, length, next first session). Ids,
    reviewed words, numbers and instants only; the order is unchanged (no money in it).

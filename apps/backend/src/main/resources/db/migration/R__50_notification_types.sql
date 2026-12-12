@@ -308,3 +308,17 @@ on conflict (code) do update
       description = excluded.description,
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+-- Tutor marketplace, review of a group class on its own (D67): GENERIC text, the class id in the path only: never the title, the words, the
+-- decision, the reason code or who decided. Sent once per decision (alreadyNotified); the tutor reads the result in the class's own screen.
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('TUTORING_GROUP_CLASS_REVIEWED', 'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A reviewer decided on one of the tutor''s group classes (to the tutor; generic text: never the class, the decision, the reason or who decided)', true, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;

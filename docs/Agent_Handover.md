@@ -81,8 +81,7 @@ the tutor directory's group filter and profile for HOME classes; a console view 
 group-sections list; a review metric in `analytics`; the review label of a linked child (needs school grades mapped to
 curriculum levels); `serviceId` on the tutor's home request; a by-id area read; removing the interim preset-name guard
 (`classroom.preset_name_invalid`) now that both clients use `hostRef`; operations finding a lesson by its `LSN-` reference.
-`docs/as-built/e2e-marketplace.md` does not exist (no end-to-end note for the marketplace was written; the e2e notes of learning and
-school money are the model if one is wanted).
+The browser walk of the marketplace is `docs/as-built/e2e-marketplace.md` (two rounds, the fixes made and its "Open items" section: read it before the next walk). Its product question about sending a class for review is answered by D67 and `docs/as-built/MK-class-review.md`.
 
 ---
 ## 5. How I worked (keep doing this)

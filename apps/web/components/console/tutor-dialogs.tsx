@@ -14,13 +14,15 @@ import { FormField } from "./form-field";
  * for a decision on a request, an internal note that only reviewers see. Everything typed stays in this dialog's state
  * and goes nowhere but the one request.
  */
-export function ReasonDialog({
+export function ReasonDialog<C extends string = ReasonCode>({
   title,
   description,
   confirmLabel,
   showReason = true,
   reasonRequired = true,
   withNote = false,
+  codes = REASON_CODES as readonly string[] as readonly C[],
+  reasonKey = "reason",
   icon = GraduationCapIcon,
   pending,
   error,
@@ -34,14 +36,17 @@ export function ReasonDialog({
   showReason?: boolean;
   reasonRequired?: boolean;
   withNote?: boolean;
+  /** The codes to choose from (the listing's by default) and the catalog branch that names them (`console.tutors.<reasonKey>.<CODE>`). */
+  codes?: readonly C[];
+  reasonKey?: string;
   icon?: LucideIcon;
   pending: boolean;
   error: string | null;
-  onSubmit: (reasonCode: ReasonCode | "", note: string) => void;
+  onSubmit: (reasonCode: C | "", note: string) => void;
   onClose: () => void;
 }) {
   const t = useTranslations("console.tutors");
-  const [reason, setReason] = useState<ReasonCode | "">("");
+  const [reason, setReason] = useState<C | "">("");
   const [note, setNote] = useState("");
   const [showErrors, setShowErrors] = useState(false);
   const noteTooLong = note.trim().length > LIMITS.note;
@@ -65,14 +70,14 @@ export function ReasonDialog({
       {showReason ? (
         <FormField label={t("reasonLabel")} error={showErrors && reasonMissing ? t("reasonRequired") : null}>
           {(props) => (
-            <Select value={reason} onValueChange={(value) => setReason(value as ReasonCode)}>
+            <Select value={reason} onValueChange={(value) => setReason(value as C)}>
               <SelectTrigger {...props} className="w-full" data-testid="tutor-reason-select">
                 <SelectValue placeholder={t("reasonChoose")} />
               </SelectTrigger>
               <SelectContent>
-                {REASON_CODES.map((code) => (
+                {codes.map((code) => (
                   <SelectItem key={code} value={code}>
-                    {t(`reason.${code}`)}
+                    {t(`${reasonKey}.${code}` as Parameters<typeof t>[0])}
                   </SelectItem>
                 ))}
               </SelectContent>

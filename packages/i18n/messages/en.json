@@ -4589,7 +4589,7 @@
         "weekly": "{minutes}-minute weekly class",
         "weeklyHint": "Meets every week online.",
         "forWhom": "Who the class is made for.",
-        "upTo": "Up to {count} learners in a class",
+        "upTo": "Most learners in a class: {count}",
         "sessionsInfo": "Every weekly time has a fixed number of classes. You pay for all of them when you enrol, and the price of one class is shown with the total.",
         "rules": "Room rules",
         "hostOnly": "In the online room you see and hear only the tutor. Other learners are not shown, and there is no chat.",
@@ -4603,7 +4603,7 @@
         "nextClass": "First class: {date}",
         "full": "Full",
         "placesLeft": "Places left: {count}",
-        "total": "Total for all {count} classes: {amount}",
+        "total": "Total for all classes ({count}): {amount}",
         "enrol": "Enrol",
         "enrolTime": "Enrol in the weekly time {time}",
         "more": "See more time options"
@@ -4764,13 +4764,13 @@
       },
       "tutor": {
         "subtitle": "Your classes and their weekly times.",
-        "hint": "Small classes that meet every week. Create a class, then add its weekly times. Families see a class once its words and picture are approved with your listing.",
+        "hint": "Small classes that meet every week. Create a class, then add its weekly times. Each class is reviewed on its own: families find a class once a reviewer has approved its words and picture. Your listing is not affected.",
         "newClass": "New class",
         "loadFailed": "We couldn't load your classes. Please try again.",
         "emptyTitle": "No group classes yet",
         "empty": "Create your first class to open a weekly time for families.",
         "learners": "Learners: {min} to {max}",
-        "inReview": "Waiting for review. Families can't find the class until its words and picture are approved.",
+        "inReview": "Waiting for review. Families can't find this class until a reviewer approves its words and picture. Your listing is not affected.",
         "times": "Weekly times",
         "noTimes": "No weekly time yet. Add one to open the class for enrolment.",
         "sectionLine": "From {date}, {time}",
@@ -4789,7 +4789,7 @@
         "form": {
           "addTitle": "New group class",
           "editTitle": "Edit the class",
-          "hint": "The title, the description and the picture are reviewed with your listing. Families see them once they are approved.",
+          "hint": "The title, the description and the picture are reviewed on their own, apart from your listing. Families see them once a reviewer approves them.",
           "webHint": "A long description is easier to write on the website; everything here works on the phone too.",
           "add": "Create the class",
           "saveChanges": "Save changes",
@@ -4885,7 +4885,7 @@
           "classes": "Number of classes: {count}",
           "total": "Total for a learner: {amount}",
           "places": "Places taken: {taken} of {max} (paid: {paid})",
-          "minimum": "The class runs when at least {count} learners have paid.",
+          "minimum": "Paid learners needed for the class to run: {count}.",
           "deadline": "Enrolment closes: {when}",
           "publish": "Publish the weekly time",
           "publishFailed": "We couldn't publish the weekly time. Please try again.",
@@ -4899,6 +4899,15 @@
           "rosterCounts": "Paid: {paid} · Held: {held}",
           "noRoster": "Nobody has a place in this weekly time yet.",
           "attendedClasses": "Attended classes: {classes}"
+        },
+        "inReviewRunning": "Weekly times that are already open or running go on.",
+        "returned": "A reviewer returned this class to your drafts. Reason: {reason}. Change it and send it for review again.",
+        "reason": {
+          "INCOMPLETE": "Incomplete",
+          "UNREADABLE": "Hard to read",
+          "NOT_ACCEPTED": "The words are not accepted",
+          "IMAGE_NOT_ACCEPTED": "The picture is not accepted",
+          "OTHER": "Other"
         }
       },
       "notice": {
@@ -5925,7 +5934,8 @@
       "tabsLabel": "Tutor review",
       "tabs": {
         "requests": "Verification requests",
-        "listings": "Listings"
+        "listings": "Listings",
+        "classes": "Classes"
       },
       "filters": {
         "status": "Status"
@@ -6051,13 +6061,40 @@
         "approveBody": "This approves the text and photo of this revision only.",
         "approveConfirm": "Approve",
         "changed": "The tutor changed the listing meanwhile. The list was refreshed; read the new text first.",
-        "serviceTexts": "Lesson descriptions and travel notes (paused services included)",
-        "otherContent": "Also waiting for review: group classes (title, description and picture)",
-        "otherKind": {
-          "GROUP_CLASS": "Group class",
-          "unknown": "Other part of the listing"
+        "serviceTexts": "Lesson descriptions and travel notes (paused services included)"
+      },
+      "emptyClasses": "No group classes are waiting for review.",
+      "classReason": {
+        "INCOMPLETE": "Incomplete",
+        "UNREADABLE": "Hard to read",
+        "NOT_ACCEPTED": "The words are not accepted",
+        "IMAGE_NOT_ACCEPTED": "The picture is not accepted",
+        "OTHER": "Other"
+      },
+      "classes": {
+        "own": "A group class is reviewed on its own. The tutor's listing is not touched.",
+        "revision": "Revision {rev}",
+        "submitted": "Sent {when}",
+        "kind": {
+          "ONLINE": "Online class",
+          "HOME": "Class at a place"
         },
-        "classImageAlt": "Picture of the group class"
+        "isNew": "New class",
+        "isChange": "Change of a class that was already approved",
+        "newImage": "New picture",
+        "approvedImage": "Picture families see now",
+        "noImage": "No picture",
+        "imageAlt": "Picture of the class",
+        "subject": "Subject",
+        "approve": "Approve",
+        "reject": "Return to draft",
+        "approveTitle": "Approve this class?",
+        "approveBody": "This approves the title, the description and the picture of this revision of this class only. Families find the class once it has a weekly time open for enrolment.",
+        "approveConfirm": "Approve",
+        "rejectTitle": "Return this class to its draft",
+        "rejectBody": "The tutor sees the reason, never a note, and can change the class and send it again. Weekly times that are already running go on.",
+        "rejectConfirm": "Return to draft",
+        "changed": "The tutor changed the class meanwhile. The list was refreshed; read the new words first."
       }
     },
     "curriculum": {
@@ -12753,7 +12790,7 @@
         "empty": "There are no rooms yet.",
         "loadFailed": "We couldn't load the rooms. Please try again.",
         "saveFailed": "We couldn't save this. Please try again.",
-        "seats": "{count} seats",
+        "seats": "{count, plural, one {# seat} other {# seats}}",
         "inactive": "Not in use",
         "edit": "Edit {name}",
         "saved": "Room saved.",
@@ -20658,7 +20695,7 @@
     },
     "tutor": {
       "title": "Group classes",
-      "hint": "Small classes that meet every week. Create a class, then add its weekly times. Families see a class once its words and picture are approved with your listing. Sending a class for review also sends your listing back to review: until a reviewer approves it, families cannot find you.",
+      "hint": "Small classes that meet every week. Create a class, then add its weekly times. Each class is reviewed on its own: families find a class once a reviewer has approved its words and picture. Your listing is not affected.",
       "newClass": "New class",
       "loadFailed": "We couldn't load your classes. Please try again.",
       "empty": "You have no group classes yet. Create the first one to open a weekly time for families.",
@@ -20666,7 +20703,7 @@
       "minutes": "{minutes} min",
       "learners": "{min} to {max} learners",
       "perSession": "{amount} per class",
-      "inReview": "Waiting for review. Families can't find the class until its words and picture are approved.",
+      "inReview": "Waiting for review. Families can't find this class until a reviewer approves its words and picture. Your listing is not affected.",
       "noTimes": "No weekly time yet. Add one to open the class for enrolment.",
       "times": "Weekly times",
       "sessionsAndPlaces": "{sessions, plural, one {# class} other {# classes}} · {taken} of {max} places taken · {paid} paid",
@@ -20684,7 +20721,7 @@
       "form": {
         "addTitle": "New group class",
         "editTitle": "Edit the class",
-        "hint": "The title, the description and the picture are reviewed with your listing. Families see them once they are approved.",
+        "hint": "The title, the description and the picture are reviewed on their own, apart from your listing. Families see them once a reviewer approves them.",
         "add": "Create the class",
         "saveChanges": "Save changes",
         "saveFailed": "We couldn't save the class. Please try again.",
@@ -20723,7 +20760,7 @@
         "imageChoose": "Choose a picture",
         "imageChange": "Change the picture",
         "imageRemove": "Remove the picture",
-        "reviewWarning": "Changing the title, the description or the picture sends the class back to review, and families can't find it until it is approved again.",
+        "reviewWarning": "Changing the title, the description or the picture sends this class back to review, and families can't find it until it is approved again. Your listing and the weekly times that are running are not affected.",
         "problem": {
           "titleShort": "The title needs at least {min} characters.",
           "titleLong": "The title can have at most {max} characters.",
@@ -20842,7 +20879,16 @@
         "needsVenue": "Add where you teach before you publish this time.",
         "cancelledHomeNote": "Every request and place of this time ended. Nothing was paid, so nothing is refunded."
       },
-      "sessionsAndPlacesHome": "{sessions, plural, one {# class} other {# classes}} · {accepted} of {max} places accepted"
+      "sessionsAndPlacesHome": "{sessions, plural, one {# class} other {# classes}} · {accepted} of {max} places accepted",
+      "inReviewRunning": "Weekly times that are already open or running go on.",
+      "returned": "A reviewer returned this class to your drafts. Reason: {reason}. Change it and send it for review again.",
+      "reason": {
+        "INCOMPLETE": "Incomplete",
+        "UNREADABLE": "Hard to read",
+        "NOT_ACCEPTED": "The words are not accepted",
+        "IMAGE_NOT_ACCEPTED": "The picture is not accepted",
+        "OTHER": "Other"
+      }
     },
     "ops": {
       "title": "Group classes",

@@ -9,7 +9,7 @@ import { gk } from '@/lib/groups/keys';
 import { useMyClasses } from '@/lib/groups/queries';
 import { archiveClass, submitClass } from '@/lib/groups/requests';
 import { isHomeClass } from '@/lib/groups/places';
-import { classActions, isGroupsDisabled, knownSectionStatus, sectionTone } from '@/lib/groups/rules';
+import { classActions, isGroupsDisabled, knownReviewReason, knownSectionStatus, sectionTone } from '@/lib/groups/rules';
 import type { ClassMine, SectionSummary } from '@/lib/groups/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
@@ -93,7 +93,8 @@ function ClassCard({ group, onEdit }: { group: ClassMine; onEdit: () => void }) 
         </>
       ) : null}
       {!isHomeClass(group.deliveryMode) && group.pricePerSessionMinor !== undefined && group.currencyCode ? <Text variant="label">{t('mobile.groups.card.perClass', { amount: money(group.pricePerSessionMinor, group.currencyCode) })}</Text> : null}
-      {group.status === 'PENDING_REVIEW' ? <Text variant="caption">{t('mobile.groups.tutor.inReview')}</Text> : null}
+      {group.status === 'PENDING_REVIEW' ? <Text variant="caption">{[t('mobile.groups.tutor.inReview'), group.everApproved ? t('mobile.groups.tutor.inReviewRunning') : ''].filter(Boolean).join(' ')}</Text> : null}
+      {group.status === 'DRAFT' && group.reasonCode ? <Text variant="label">{t('mobile.groups.tutor.returned', { reason: t(`mobile.groups.tutor.reason.${knownReviewReason(group.reasonCode)}`) })}</Text> : null}
 
       <View style={{ gap: spacing[2] }}>
         <Text variant="label">{t('mobile.groups.tutor.times')}</Text>

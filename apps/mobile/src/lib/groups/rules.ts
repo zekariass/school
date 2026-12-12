@@ -18,8 +18,10 @@ import { dayIn } from '@/lib/tutoring/week';
 
 import {
   CHILD_AGE_GROUPS,
+  CLASS_REVIEW_REASONS,
   type AgeGroup,
   type ClassCreate,
+  type ClassReviewReason,
   type ClassMine,
   type ClassUpdate,
   type EnrolmentStatus,
@@ -277,6 +279,8 @@ export const SESSION_STATUSES: readonly SessionStatus[] = ['SCHEDULED', 'COMPLET
 /** A status this app knows, else null: the screen then shows a neutral label (never "Place held" for something it cannot read). */
 export const knownEnrolmentStatus = (status: string | undefined): EnrolmentStatus | null => (ENROLMENT_STATUSES.includes(status as EnrolmentStatus) ? (status as EnrolmentStatus) : null);
 export const knownSectionStatus = (status: string | undefined): SectionStatus => (SECTION_STATUSES.includes(status as SectionStatus) ? (status as SectionStatus) : 'DRAFT');
+/** The reason a reviewer gave for returning a class to its draft (D67): a code the app has words for, else the generic one. */
+export const knownReviewReason = (code: string | undefined): ClassReviewReason => (CLASS_REVIEW_REASONS.includes(code as ClassReviewReason) ? (code as ClassReviewReason) : 'OTHER');
 export const knownSessionStatus = (status: string | undefined): SessionStatus => (SESSION_STATUSES.includes(status as SessionStatus) ? (status as SessionStatus) : 'SCHEDULED');
 
 export type Tone = 'good' | 'bad' | 'neutral';

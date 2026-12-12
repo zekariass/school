@@ -24,10 +24,11 @@ import { ErrorNotice, EmptyNotice, LoadMore, LoadingRows } from "./states";
 import { SECTION_ICONS } from "./section-icons";
 import { ReasonDialog } from "./tutor-dialogs";
 import { SuspendControls } from "./tutor-parts";
+import { ClassReviewList } from "./tutor-class-reviews";
 
 /**
- * `/platform/tutors`: the verification requests (one status at a time, oldest first) and the listings waiting for
- * review. A row holds a display name, a country, a status and counts, never a document; the request page is where one
+ * `/platform/tutors`: the verification requests (one status at a time, oldest first), the listings waiting for
+ * review and, on their own (D67), the group classes waiting for review. A row holds a display name, a country, a status and counts, never a document; the request page is where one
  * is opened (one audited read). Lists are kept in memory for a minute after the screen is left.
  */
 export function TutorsView() {
@@ -45,12 +46,18 @@ export function TutorsView() {
           <TabsTrigger value="listings" className="min-h-11 px-4">
             {t("tabs.listings")}
           </TabsTrigger>
+          <TabsTrigger value="classes" className="min-h-11 px-4">
+            {t("tabs.classes")}
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="requests">
           <RequestsList />
         </TabsContent>
         <TabsContent value="listings">
           <ListingsList />
+        </TabsContent>
+        <TabsContent value="classes">
+          <ClassReviewList />
         </TabsContent>
       </Tabs>
     </div>
@@ -218,27 +225,6 @@ export function ListingCard({ item }: { item: TutorListingReviewItem }) {
                 {(item.serviceTexts ?? []).map((text, index) => (
                   <li key={index} className="break-words whitespace-pre-wrap">
                     {text}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-          {(item.otherContent ?? []).length > 0 ? (
-            <div className="mt-3 flex flex-col gap-2" data-testid="tutor-listing-other-content">
-              <p className="text-sm font-semibold">{t("listing.otherContent")}</p>
-              <ul className="flex flex-col gap-3">
-                {(item.otherContent ?? []).map((content, index) => (
-                  <li key={content.id ?? index} className="flex items-start gap-3 rounded-xl border p-3 text-sm" data-testid="tutor-listing-other-item">
-                    {content.mediaId ? (
-                      <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-muted">
-                        <MediaImage mediaId={content.mediaId} variant="SMALL" alt={t("listing.classImageAlt")} width={64} height={64} className="size-full object-cover" fallback={<span className="px-1 text-center text-xs text-muted-foreground">{t("listing.noPhoto")}</span>} />
-                      </span>
-                    ) : null}
-                    <div className="min-w-0">
-                      <p className="text-xs text-muted-foreground">{t(`listing.otherKind.${content.kind === "GROUP_CLASS" ? "GROUP_CLASS" : "unknown"}`)}</p>
-                      {content.title ? <p className="font-semibold break-words">{content.title}</p> : null}
-                      {content.text ? <p className="break-words whitespace-pre-wrap">{content.text}</p> : null}
-                    </div>
                   </li>
                 ))}
               </ul>

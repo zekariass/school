@@ -80,6 +80,8 @@ const TARGETS: Record<string, [path: string, route: string][]> = {
     [ENROLMENT, `/tutor-directory/group-enrolments/${ID}`],
   ],
   TUTORING_GROUP_EARNING_REVERSED: [[WALLET, '/tutor-services/wallet']],
+  // D67: a reviewer decided on one class; the tutor's list of classes shows the result
+  TUTORING_GROUP_CLASS_REVIEWED: [[`/tutoring/teaching/group-classes/${ID}`, '/tutor-services/group-classes']],
   // M47d: classes at a home (the adult's place has its own path; the tutor's notices use the weekly time's)
   TUTORING_GROUP_PLACE_REQUESTED: [[SECTION, `/tutor-services/group-sections/${ID}`]],
   TUTORING_GROUP_PLACE_ACCEPTED: [[PLACE, `/tutor-directory/group-places/${ID}`]],

@@ -30,8 +30,9 @@ public final class GroupModels {
 	}
 
 	@Schema(name = "TutoringGroupClassStatus", description = """
-			DRAFT (the tutor's own), PENDING_REVIEW (submitted: the title, description and image wait for the listing review), PUBLISHED \
-			(families can find it), ARCHIVED (no new times)""")
+			DRAFT (the tutor's own, or returned by a reviewer with a reason code), PENDING_REVIEW (submitted or changed: the title, description \
+			and image wait for a reviewer's decision on this class, and families do not find it; the tutor's listing is not touched), PUBLISHED \
+			(approved: families can find it), ARCHIVED (no new times)""")
 	public enum ClassStatus {
 
 		DRAFT, PENDING_REVIEW, PUBLISHED, ARCHIVED
@@ -204,11 +205,48 @@ public final class GroupModels {
 	public record TutorClassView(UUID id, ClassStatus status, String title, String description, UUID subjectId, String subjectName, List<AgeGroup> ageGroups,
 			String deliveryMode, MediaFormat mediaFormat, Long pricePerSessionMinor, String currencyCode, int sessionMinutes, int minLearners, int maxLearners,
 			UUID imageMediaId, List<TutorSectionSummary> sections, Instant submittedAt, Instant publishedAt, Instant createdAt, boolean mayTeachMinors,
-				AreaView area) {
+			AreaView area, ClassReviewReason reasonCode, Instant reviewedAt, boolean everApproved) {
 
 		@Override
 		public String toString() {
 			return "TutorClassView[id=" + this.id + ", status=" + this.status + ", title=redacted, description=redacted]";
+		}
+
+	}
+
+	@Schema(name = "TutoringGroupClassReviewReason", description = "Why a reviewer returned a class to its draft: a code, never free text")
+	public enum ClassReviewReason {
+
+		INCOMPLETE, UNREADABLE, NOT_ACCEPTED, IMAGE_NOT_ACCEPTED, OTHER
+
+	}
+
+	@Schema(name = "TutoringGroupClassReviewDecision")
+	public enum ClassReviewDecision {
+
+		APPROVE, REJECT
+
+	}
+
+	@Schema(name = "TutoringGroupClassReviewRequest", description = """
+			A reviewer's decision on one group class at the revision they read (409 tutoring.group_class_changed when the tutor changed the \
+			words or the image meanwhile, 409 tutoring.group_class_not_pending); a rejection needs a reason code and returns the class to its \
+			draft; an approval publishes it""")
+	public record ClassReviewRequest(@NotNull(message = "validation.required") ClassReviewDecision decision, ClassReviewReason reasonCode,
+			@NotNull(message = "validation.required") Integer contentRev) {
+	}
+
+	@Schema(name = "TutoringGroupClassReviewItem", description = """
+			A group class waiting for review: its title, description and image as the tutor wants them shown, the image families read now (the \
+			last approved one, null when none), the revision a decision must name, and whether an earlier version was ever approved (a change of \
+			a published class). Plain text""")
+	public record ClassReviewItem(UUID classId, UUID tutorId, String tutorName, String countryCode, DeliveryMode deliveryMode, String title,
+			String description, String subjectName, List<AgeGroup> ageGroups, UUID imageMediaId, UUID approvedImageMediaId, Instant submittedAt,
+			int contentRev, boolean everApproved) {
+
+		@Override
+		public String toString() {
+			return "ClassReviewItem[classId=" + this.classId + ", title=redacted, description=redacted]";
 		}
 
 	}

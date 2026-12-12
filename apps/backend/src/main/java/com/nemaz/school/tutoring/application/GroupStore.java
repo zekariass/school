@@ -53,7 +53,8 @@ class GroupStore {
 
 	record GroupClass(UUID id, UUID tutorId, String title, String description, UUID subjectId, List<AgeGroup> ageGroups, String mediaFormat, Long priceMinor,
 			String currencyCode, String countryCode, int sessionMinutes, int minLearners, int maxLearners, UUID imageMediaId, ClassStatus status,
-			Instant submittedAt, Instant publishedAt, Instant erasedAt, Instant createdAt, String deliveryMode, UUID areaId) {
+			Instant submittedAt, Instant publishedAt, Instant erasedAt, Instant createdAt, String deliveryMode, UUID areaId, int contentRev,
+			Integer approvedRev, String reasonCode, Instant reviewedAt, UUID approvedImageMediaId) {
 
 		/** A HOME class (M47d): no classroom, no money; its families request places. */
 		boolean home() {
@@ -110,7 +111,7 @@ class GroupStore {
 	private static final String CLASS_COLUMNS = """
 			c.id, c.tutor_id, c.title, c.description, c.tutor_subject_id, c.age_groups, c.media_format, c.price_per_session_minor, c.currency_code,
 			c.country_code, c.session_minutes, c.min_learners, c.max_learners, c.image_media_id, c.status, c.submitted_at, c.published_at, c.erased_at,
-			c.created_at, c.delivery_mode, c.area_id""";
+			c.created_at, c.delivery_mode, c.area_id, c.content_rev, c.approved_rev, c.reason_code, c.reviewed_at, c.approved_image_media_id""";
 
 	static GroupClass classRow(ResultSet rs, int i) throws SQLException {
 		java.sql.Array groups = rs.getArray("age_groups");
@@ -120,7 +121,8 @@ class GroupStore {
 				rs.getString("currency_code").trim(), rs.getString("country_code").trim(), rs.getInt("session_minutes"), rs.getInt("min_learners"),
 				rs.getInt("max_learners"), Rows.uuid(rs, "image_media_id"), ClassStatus.valueOf(rs.getString("status")), Rows.instant(rs, "submitted_at"),
 				Rows.instant(rs, "published_at"), Rows.instant(rs, "erased_at"), Rows.instant(rs, "created_at"), rs.getString("delivery_mode"),
-				Rows.uuid(rs, "area_id"));
+				Rows.uuid(rs, "area_id"), rs.getInt("content_rev"), Rows.integer(rs, "approved_rev"), rs.getString("reason_code"), Rows.instant(rs, "reviewed_at"),
+				Rows.uuid(rs, "approved_image_media_id"));
 	}
 
 	static final String SECTION_COLUMNS = """

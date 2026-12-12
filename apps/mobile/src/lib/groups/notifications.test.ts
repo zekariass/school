@@ -27,7 +27,17 @@ describe('group class notification paths', () => {
     }
   });
 
-  it('follows nothing that is not exactly one of the two paths with a UUID', () => {
+  it('opens the tutor\'s list of classes from /tutoring/teaching/group-classes/{id} (D67) and puts no id in the route', () => {
+    expect(groupNotificationRoute(`/tutoring/teaching/group-classes/${ID}`)).toBe('/tutor-services/group-classes');
+    expect(routeForPath(`/tutoring/teaching/group-classes/${ID}?x=1#y`, '/(teacher)/classes')).toBe('/tutor-services/group-classes');
+    expect(routeForPath(`/tutoring/teaching/group-classes/${ID}`, null)).toBeNull();
+    expect(GROUP_NOTIFICATION_TYPES).toContain('TUTORING_GROUP_CLASS_REVIEWED');
+    for (const path of ['/tutoring/teaching/group-classes', '/tutoring/teaching/group-classes/not-a-uuid', `/tutoring/teaching/group-classes/${ID}/submit`]) {
+      expect(groupNotificationRoute(path)).toBeNull();
+    }
+  });
+
+  it('follows nothing that is not exactly one of the paths with a UUID', () => {
     for (const path of [
       undefined,
       null,

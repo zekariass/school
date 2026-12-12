@@ -129,8 +129,8 @@ public class TutoringGroupController {
 
 	@PostMapping("/teaching/group-classes/{classId}/submit")
 	@Operation(operationId = "submitTutoringGroupClass", summary = """
-			Submit a DRAFT class for the listing review (its title, description and image are approved with the listing; a listed listing goes \
-			back to review). 409 tutoring.invalid_state""")
+			Submit a DRAFT class for review (D67): its title, description and image wait for a reviewer's decision on this class and families do \
+			not find it until then; the tutor's listing is not touched. 409 tutoring.invalid_state""")
 	public TutorClassView submitClass(@PathVariable UUID classId) {
 		return this.classes.submit(CurrentUser.require(), classId);
 	}

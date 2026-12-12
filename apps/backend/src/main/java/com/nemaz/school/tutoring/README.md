@@ -203,10 +203,18 @@ Rules every change must keep:
    groups, VIDEO or AUDIO, a price per learner and session (at least the floor computed with `min_learners` as the paying learners:
    `tutors.GroupClassOffering.checkFloor`), a length from `tutoring.durations`, 1 ≤ min ≤ max ≤ `tutoring.group_max_learners` (12), an optional image (media
    purpose GROUP_CLASS). DRAFT → PENDING_REVIEW (submitted) → PUBLISHED → ARCHIVED.
-2. **Reviewed with the listing.** Submitting a class, or changing its title, description or image while it waits or is published, calls
-   `tutors.GroupClassOffering.reviewedContentChanged`: the listing's content revision goes up and a LISTED listing goes back to review (exactly like a
-   service's description). Only the reviewer's approval of the listing publishes the class (`GroupClassReview`, the `tutors.ReviewedListingContent` SPI:
-   the queue shows the words and image in `otherContent`); a rejection returns it to DRAFT. A class back in review is not offered; its running times go on.
+2. **Reviewed on its own (D67, MK class review).** A class (and its image) is reviewed apart from the tutor's listing: submitting it, or changing its
+   title, description or image while it waits, is published or was returned, raises `content_rev`; a PUBLISHED class goes back to PENDING_REVIEW and every
+   class that waits is out of the search, the tutor's profile and the enrolment (`GroupDirectoryService.OFFERED` asks `status = 'PUBLISHED'`; a CHECK keeps
+   `approved_rev = content_rev` for a published class). **The tutor's listing is never touched** (no call into `tutors` any more) and weekly times that are
+   already open or running go on. `GroupClassReview` (platform, `platform.tutors.review`: `GET /platform/tutoring/group-class-reviews` lists the waiting
+   classes oldest first with the words and the new and the last approved image; `POST /platform/tutoring/group-classes/{id}/review` decides) approves
+   (PUBLISHED, `approved_image_media_id` set, the tutor must be in good standing: 409 `tutor.not_verified`) or returns the class to DRAFT with a reason
+   code (`INCOMPLETE`, `UNREADABLE`, `NOT_ACCEPTED`, `IMAGE_NOT_ACCEPTED`, `OTHER`; never a note). The decision names the `content_rev` the reviewer read
+   (409 `tutoring.group_class_changed`), needs the class to wait (409 `tutoring.group_class_not_pending`) and **a reviewer never reviews their own class**
+   (403 `tutor.review_own`). The tutor gets one generic `TUTORING_GROUP_CLASS_REVIEWED` notice per decision (path `/tutoring/teaching/group-classes/{id}`,
+   never the decision, the reason or the words) and reads the state and the reason code on the class (`TutorClassView.reasonCode`, `reviewedAt`,
+   `everApproved`). Audit: `tutoring.group_class.review` with ids and codes only (`GroupClassReviewNoTextLeakTest`).
 3. **A weekly time** (a section) is a DRAFT until published (only from a PUBLISHED class, by a tutor in good standing): the class's price, length and seats
    are copied onto it, its sessions are written (one a week at the same wall-clock time in its zone, `GroupMoney.schedule`: daylight saving moves the
    instants, a time in a spring gap moves forward, the earlier instant in an autumn overlap) and **each session takes the tutor's time through
@@ -261,7 +269,7 @@ Rules every change must keep:
       only the tutor, no participant list, no other names, no chat, polls, files or plugins); a blank group preset is 503. Seat names stay first
       names only.
     - **A payment for a HELD enrolment whose hold ran out** (the job not run yet) takes the late-payment path with its full re-checks.
-    - **Images:** families see only the image the last listing approval saw (`approved_image_media_id`), the enrolled ones included; the
+    - **Images:** families see only the image the last approval of the class saw (`approved_image_media_id`), the enrolled ones included; the
       reviewers refuse an image showing anybody but the tutor.
     - **Home lessons (M48) are learner blocks too:** an AGREED home time writes its `tutoring_learner_blocks` row by trigger (live while the request
       is ACCEPTED, deleted with the time); a clash is 409 `tutoring.learner_busy` in `HomeRequestService`.

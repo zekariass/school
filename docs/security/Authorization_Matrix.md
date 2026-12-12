@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 1129 |
-| Endpoints with at least one matrix case | 1116 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 1131 |
+| Endpoints with at least one matrix case | 1118 |
 | Endpoints outside the matrix on the justified allow-list | 13 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 32 |
-| Matrix cases | 1203 (941 in the main suite, 262 in the moderation and safeguarding suite) |
+| Matrix cases | 1205 (941 in the main suite, 264 in the moderation and safeguarding suite) |
 | Personas | 31 (22 fixture personas, 9 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -1367,7 +1367,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### tutoring
 
-117 of 117 endpoints have a matrix case; 117 cases.
+119 of 119 endpoints have a matrix case; 119 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -1377,6 +1377,8 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `POST /api/v1/platform/tutoring/bookings/{bookingId}/dispute-decision` | POST decide a tutoring dispute | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/tutoring/bookings/{bookingId}/refund` | POST refund a platform tutoring booking | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/tutoring/bookings/{bookingId}/reschedule` | POST reschedule a platform tutoring booking | **401**: `SUSPENDED_USER`<br>**422**: `PLATFORM_ADMIN`, `TUTORING_OPS`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutoring/group-class-reviews` | GET platform tutoring group class reviews | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutoring/group-classes/{classId}/review` | POST a platform tutoring group class review | **204**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/platform/tutoring/group-disputes` | GET platform tutoring group disputes | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/platform/tutoring/group-disputes/{disputeId}` | GET a platform tutoring group dispute | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/tutoring/group-disputes/{disputeId}/decision` | POST decide a platform tutoring group dispute | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |

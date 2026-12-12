@@ -107,6 +107,9 @@ export function resolveDeepLink(
   // tutor's is an API path (`/tutoring/teaching/group-sections/{id}`) and opens the tutor's own page of that weekly time. Ids only.
   const tutorGroup = TUTOR_GROUP_SECTION.exec(base);
   if (tutorGroup) return `/tutor/group-sections/${tutorGroup[1]}`;
+  // The review of a class (`TUTORING_GROUP_CLASS_REVIEWED`, D67): the tutor's `/tutoring/teaching/group-classes/{id}` opens the tutor's list of classes,
+  // where the result is shown; the id is checked as a UUID and is not put in the link.
+  if (TUTOR_GROUP_CLASS.test(base)) return "/tutor/group-classes";
   // HOME group classes (M47d): the family's place path `/tutoring/group-places/{id}` is a page of the web (the id is checked as a UUID); the tutor's
   // requests arrive on the weekly time's path above. Ids only: never a venue, an area or a name.
   const familyPlace = FAMILY_GROUP_PLACE.exec(base);
@@ -158,6 +161,7 @@ const PORTFOLIO_COLLECTION = /^\/portfolio\/collections\/([0-9a-f]{8}-[0-9a-f]{4
 const ASSIGNMENT = /^\/assignments\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const TUTOR_HOME_REQUEST = /^\/tutors\/me\/home-requests\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const TUTOR_GROUP_SECTION = /^\/tutoring\/teaching\/group-sections\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const TUTOR_GROUP_CLASS = /^\/tutoring\/teaching\/group-classes\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FAMILY_GROUP_PLACE = /^\/tutoring\/group-places\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const FAMILY_LESSON = /^\/tutoring\/bookings\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const TUTOR_LESSON = /^\/tutoring\/lessons\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
