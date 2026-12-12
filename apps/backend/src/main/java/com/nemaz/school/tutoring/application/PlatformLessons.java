@@ -12,6 +12,7 @@ import java.util.UUID;
 import com.nemaz.school.audit.AuditEntry;
 import com.nemaz.school.audit.AuditLog;
 import com.nemaz.school.audit.AuditOutcome;
+import com.nemaz.school.classroom.Classroom;
 import com.nemaz.school.common.error.ApiException;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.pagination.Cursors;
@@ -24,8 +25,10 @@ import com.nemaz.school.tutoring.application.BookingModels.DisputeReason;
 import com.nemaz.school.tutoring.application.BookingModels.PlatformBookingView;
 import com.nemaz.school.tutoring.application.BookingModels.PlatformDisputeView;
 import com.nemaz.school.tutoring.application.BookingModels.PlatformRefundView;
+import com.nemaz.school.tutoring.application.BookingModels.RescheduleReason;
 import com.nemaz.school.tutoring.application.BookingModels.RefundStatus;
 import com.nemaz.school.tutoring.application.BookingStore.Booking;
+import com.nemaz.school.tutors.LessonOffers;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -69,9 +72,15 @@ public class PlatformLessons {
 
 	private final GroupNotices groupNotices;
 
+	private final LessonOffers offers;
+
+	private final Classroom classroom;
+
 	PlatformLessons(JdbcClient jdbc, BookingStore store, LessonLifecycle lifecycle, LessonSettings settings, LessonNotices notices, RateLimiter limiter,
-			AuditLog audit, Clock clock, GroupNotices groupNotices) {
+			AuditLog audit, Clock clock, GroupNotices groupNotices, LessonOffers offers, Classroom classroom) {
 		this.groupNotices = groupNotices;
+		this.offers = offers;
+		this.classroom = classroom;
 		this.jdbc = jdbc;
 		this.store = store;
 		this.lifecycle = lifecycle;
@@ -147,7 +156,7 @@ public class PlatformLessons {
 			.orElse(null);
 		return new PlatformBookingView(b.id(), b.status(), b.tutorId(), b.bookedBy(), b.learnerId(), b.mediaFormat(), b.startsAt(), b.endsAt(), b.timeZone(),
 				b.priceMinor(), b.currencyCode(), b.countryCode(), b.commissionBps(), b.paymentId(), b.settlement(), BookingService.cancellation(b), refund, dispute,
-				tutorCancellations, b.createdAt(), LessonReferences.booking(b.id()));
+				tutorCancellations, b.createdAt(), LessonReferences.booking(b.id()), b.rescheduleCount());
 	}
 
 	/** Platform operations cancel a CONFIRMED or running lesson (a suspension, a safety reason, an error): a full refund. */
@@ -162,6 +171,68 @@ public class PlatformLessons {
 		}
 		this.lifecycle.cancel(b, "PLATFORM", user.userId(), reason, this.clock.instant());
 		return view(this.store.find(bookingId, false).orElseThrow(), false);
+	}
+
+	/** How many times operations may move one lesson (a loop of corrections ends; the column's check says the same). */
+	static final int MAX_RESCHEDULES = 5;
+
+	/**
+	 * Platform operations move a CONFIRMED lesson that has not started to another start of <b>the same length</b> (no money changes: a
+	 * different length is 422 {@code tutoring.reschedule_length_differs}). The new start must be one the tutor's availability offers for
+	 * the lesson's own service and length now (422 {@code tutoring.slot_not_offered}: weekly windows, days off, notice, horizon); whether
+	 * the time is free is the database's answer, never a check that could race: the booking, the tutor's block (widened by the lesson's own
+	 * buffer) and the learner's block are written under the booking's row lock and a clash is 409 {@code tutoring.slot_taken} /
+	 * {@code tutoring.learner_busy}, nothing changed. Own-lesson rule as everywhere (409 {@code tutoring.own_lesson}). A lesson somebody
+	 * already entered (a classroom with a seat) is not moved (409 {@code tutoring.reschedule_started}): a room is created at the first
+	 * join and is never reopened once it was revoked, so there is nothing to revoke for a lesson that was not entered, and the join window
+	 * follows the booking's start on every join. Both sides get the generic notice; the audit row carries ids, both instants and the code.
+	 */
+	public PlatformBookingView reschedule(CurrentUser user, UUID bookingId, Instant newStart, int durationMinutes, RescheduleReason reason) {
+		Booking b = this.store.find(bookingId, true).orElseThrow(() -> ApiException.notFound("tutoring.booking_not_found"));
+		requireNotOwnLesson(user, b);
+		if (b.status() != BookingStatus.CONFIRMED) {
+			throw ApiException.conflict("tutoring.invalid_state");
+		}
+		if (durationMinutes != b.durationMinutes()) {
+			throw ApiException.unprocessable("tutoring.reschedule_length_differs");
+		}
+		Instant now = this.clock.instant();
+		if (!b.startsAt().isAfter(now) || !this.classroom.attendance(LessonLifecycle.OWNER_TYPE, b.id()).isEmpty()) {
+			throw ApiException.conflict("tutoring.reschedule_started");
+		}
+		if (b.rescheduleCount() >= MAX_RESCHEDULES) {
+			throw ApiException.conflict("tutoring.reschedule_limit");
+		}
+		if (newStart.equals(b.startsAt())) {
+			throw ApiException.unprocessable("tutoring.reschedule_same_time");
+		}
+		if (b.serviceId() == null || this.offers.offer(b.tutorId(), b.serviceId(), b.durationMinutes()).isEmpty()
+				|| !this.offers.offersStart(b.tutorId(), b.serviceId(), b.durationMinutes(), newStart)) {
+			throw ApiException.unprocessable("tutoring.slot_not_offered");
+		}
+		try {
+			this.store.reschedule(b, newStart, now);
+		}
+		catch (org.springframework.dao.DataAccessException ex) {
+			String constraint = BookingStore.exclusionViolated(ex);
+			if (BookingStore.TUTOR_OVERLAP.equals(constraint)) {
+				throw ApiException.conflict("tutoring.slot_taken");
+			}
+			if (BookingStore.LEARNER_OVERLAP.equals(constraint)) {
+				throw ApiException.conflict("tutoring.learner_busy");
+			}
+			throw ex;
+		}
+		Booking moved = this.store.find(bookingId, false).orElseThrow();
+		this.audit.record(AuditEntry.of("tutoring.booking.reschedule", AuditOutcome.SUCCESS)
+			.target("tutoring_booking", b.id())
+			.metadata("from", b.startsAt().toString())
+			.metadata("to", moved.startsAt().toString())
+			.metadata("durationMinutes", b.durationMinutes())
+			.metadata("reason", reason.name())
+			.metadata("count", moved.rescheduleCount()));
+		this.notices.rescheduled(moved);
+		return view(moved, false);
 	}
 
 	/** Platform operations refund a COMPLETED lesson (after a case, for example): the earning is reversed, from what was released if it was. */

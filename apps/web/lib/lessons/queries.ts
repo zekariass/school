@@ -7,6 +7,7 @@
  */
 import { getBrowserApi } from "@/lib/api-client";
 import { ensureOk, unwrap } from "@/lib/api-error";
+import type { RescheduleReasonCode } from "./ops";
 import type { BookingCreate, DisputeDecisionReason, DisputeRequest, FamilyCancelReason, PlatformCancelReason, PlatformRefundReason, TutorCancelReason } from "./types";
 
 /** A family's or a tutor's lessons stay in memory for three minutes after the screen is left. */
@@ -116,6 +117,11 @@ export async function fetchOpsBooking(bookingId: string) {
 
 export async function opsCancelBooking(bookingId: string, reasonCode: PlatformCancelReason) {
   return unwrap(await api().POST("/api/v1/platform/tutoring/bookings/{bookingId}/cancel", { params: { path: { bookingId } }, body: { reasonCode } }));
+}
+
+/** Operations move a CONFIRMED lesson that has not started to another start of the same length (a reason code; no money changes). */
+export async function opsRescheduleBooking(bookingId: string, body: { startsAt: string; durationMinutes: number; reasonCode: RescheduleReasonCode }) {
+  return unwrap(await api().POST("/api/v1/platform/tutoring/bookings/{bookingId}/reschedule", { params: { path: { bookingId } }, body }));
 }
 
 export async function opsRefundBooking(bookingId: string, reasonCode: PlatformRefundReason) {

@@ -691,6 +691,14 @@ refund (D30, D60): **a refund is a record** that finance approves, pays back out
 6. **Settlement waits** for the classroom's nightly reconciliation (04:10 UTC) or `tutoring.settlement_wait_hours` (26) after a lesson's end. A
    lesson stuck in IN_PROGRESS a day later means the job `tutoring.lesson-settlement` is failing: check it in the health overview.
 
+7. **Moving a lesson** (Console → Lesson bookings → the booking → **Move the lesson**, `platform.tutoring.manage`; MK small gaps). Use it when a lesson has to
+   change time and both sides agree (the tutor or the family asked, a scheduling mistake, a video-provider outage): a CONFIRMED lesson that has not started goes to another
+   start of **the same length** that the tutor's availability offers (the tutor's weekly windows, days off, notice and horizon; the lesson's service must still be ACTIVE).
+   Pick the time on the clock of the console's own time zone (the dialog names it) and a reason from the list. **No money changes**: the payment, the price and the
+   commission stay; for another length cancel the lesson (a full refund) and let the family book again. A clash with another lesson of the tutor or of the child is refused
+   and nothing moves; a lesson moved five times, a lesson that has started or been entered, and one of your own are refused too. Both sides get a generic notice (no time,
+   no reason): tell them the new time yourself if needed, the lesson page shows it. Families and tutors cannot move a lesson themselves.
+
 ### 20.1 Group classes (M47)
 
 A family pays for a whole weekly time of a group class at once; refunds use the same queue and steps as above. What is different:

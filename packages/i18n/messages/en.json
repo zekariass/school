@@ -4227,7 +4227,9 @@
           "status": "The lesson",
           "refund": "Refund"
         },
-        "note": "This receipt does not name the child."
+        "note": "This receipt does not name the child.",
+        "share": "Share receipt",
+        "currency": "Currency"
       },
       "report": {
         "button": "Report this lesson"
@@ -4729,7 +4731,8 @@
           "returned": "Returned:"
         },
         "viewClass": "See the class",
-        "report": "Report a problem"
+        "report": "Report a problem",
+        "receipt": "Receipt"
       },
       "cancel": {
         "button": "Cancel my place",
@@ -4907,6 +4910,30 @@
         "decidedRefunded": "We looked at it and decided in your favour: this class is refunded.",
         "decidedCompleted": "We looked at it and this class stands as held.",
         "refundedPill": "Refunded"
+      },
+      "receipt": {
+        "title": "Class receipt",
+        "titleWith": "Receipt for {reference}",
+        "hint": "What you paid for this class.",
+        "none": "This place has no receipt: no payment of yours was recorded for it.",
+        "loadFailed": "We couldn't load the receipt. Please try again.",
+        "back": "Back to the class",
+        "share": "Share receipt",
+        "currency": "Currency",
+        "note": "This receipt does not name the learner.",
+        "fields": {
+          "number": "Receipt number",
+          "reference": "Class reference",
+          "class": "Class",
+          "tutor": "Tutor",
+          "first": "First class",
+          "sessions": "Classes paid for",
+          "amount": "Amount paid",
+          "paid": "Paid on",
+          "provider": "Paid with",
+          "providerReference": "Payment reference",
+          "status": "Your place"
+        }
       }
     },
     "payouts": {
@@ -5127,7 +5154,6 @@
       "sms": "SMS delivery",
       "tutoringBookings": "Lesson bookings",
       "tutoringRefunds": "Lesson refunds",
-      "tutoringGroups": "Group classes",
       "marketplace": "Tutor marketplace",
       "tutoringGroupDisputes": "Group class disputes"
     },
@@ -5150,7 +5176,6 @@
       "sms": "How sign-in codes reach people: providers per country, limits and budgets, alerts and what was delivered. Counts only, never a code or a number.",
       "tutoringBookings": "Individual online lessons: their state, money and disputes. Cancel a lesson, refund a completed one and decide a dispute.",
       "tutoringRefunds": "Refunds of online lessons: approve, then record the return made outside the system with its reference.",
-      "tutoringGroups": "Weekly times of group classes: seats, enrolments and money. Cancel a time or an enrolment with a reason.",
       "marketplace": "Commission, price floor, listing runs, tutors' payouts, group classes, home requests and the finance report of the tutor marketplace.",
       "tutoringGroupDisputes": "Problems families reported with held group class sessions. Read one, then keep the session paid to the tutor or refund it."
     },
@@ -7097,7 +7122,8 @@
         "created": "Made",
         "expires": "Expires",
         "accepted": "Accepted",
-        "closed": "Closed"
+        "closed": "Closed",
+        "allTimes": "Open the full list of weekly times, with the page of each time and enrolment"
       },
       "reports": {
         "title": "Marketplace report",
@@ -19499,6 +19525,13 @@
         "NOT_AS_DESCRIBED": "Not as described",
         "CONDUCT": "A problem with conduct",
         "OTHER": "Another reason"
+      },
+      "reschedule": {
+        "TUTOR_ASKED": "The tutor asked",
+        "FAMILY_ASKED": "The family asked",
+        "SCHEDULING_ERROR": "A scheduling mistake",
+        "PROVIDER_OUTAGE": "A problem with the video provider",
+        "OTHER": "Another reason"
       }
     },
     "cancelledBy": {
@@ -19736,7 +19769,23 @@
           "COMPLETED": "the lesson stands as completed",
           "REFUNDED": "the lesson was refunded"
         },
-        "reference": "Reference"
+        "reference": "Reference",
+        "moveButton": "Move the lesson",
+        "moveTitle": "Move this lesson?",
+        "moveBody": "The lesson moves to another start of the same length that the tutor offers. No money changes, and the family and the tutor are told. A reason from the list is required.",
+        "moveConfirm": "Move",
+        "moveStart": "New start",
+        "moveZone": "Picked on the clock of {zone}.",
+        "moveLength": "Length: {minutes} minutes (it does not change).",
+        "moveChoose": "Choose a reason",
+        "moveReasonRequired": "Choose a reason.",
+        "moveProblems": {
+          "invalid": "Pick a date and a time.",
+          "past": "Pick a time in the future.",
+          "same": "That is the lesson's own time.",
+          "length": "This lesson has no length that can be kept."
+        },
+        "moved": "{count, plural, one {moved # time} other {moved # times}}"
       },
       "refunds": {
         "title": "Lesson refunds",
@@ -20505,7 +20554,8 @@
         "enrolments": "Enrolments",
         "noEnrolments": "No enrolments.",
         "sessionsPaid": "{count, plural, one {# class paid} other {# classes paid}}, {kept} kept by the tutor"
-      }
+      },
+      "toMarketplace": "Tutor marketplace"
     },
     "dispute": {
       "button": "Report a problem with this class",

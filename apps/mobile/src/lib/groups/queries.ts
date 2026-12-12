@@ -5,7 +5,7 @@ import { scaledInterval } from '@/lib/data-saver/rules';
 
 import { clearGroupsOff, groupsKnownOff, noteGroupsOff } from './availability';
 import { GROUP_CHECK_MS, GROUP_POLL_MS, GROUPS_GC_MS, GROUPS_PAGE, GROUPS_STALE_MS, gk, nextGroupPage } from './keys';
-import { fetchEnrolment, fetchEnrolments, fetchGroupClass, fetchMyClasses, fetchMySection, searchGroupClasses } from './requests';
+import { fetchEnrolment, fetchEnrolments, fetchGroupClass, fetchGroupReceipt, fetchMyClasses, fetchMySection, searchGroupClasses } from './requests';
 import { expiredNeedsWatch, groupPayStepOf, isGroupsDisabled, sectionNeedsRefresh, sessionsNeedRefresh } from './rules';
 import type { EnrolmentScope, GroupClassPage, GroupEnrolment, GroupEnrolmentPage, GroupSearchParams, SectionMine } from './types';
 
@@ -77,6 +77,10 @@ export const useEnrolment = (enrolmentId: string | undefined, enabled = true) =>
       return scaledInterval(groupPayStepOf(enrolment, Date.now()) === 'checking' ? GROUP_CHECK_MS : GROUP_POLL_MS, getDataSaver());
     },
   });
+
+/** The receipt of a paid enrolment: read when its screen opens, kept in memory for the usual three minutes. */
+export const useGroupReceipt = (enrolmentId: string | undefined) =>
+  useQuery({ queryKey: gk.receipt(enrolmentId ?? ''), queryFn: () => fetchGroupReceipt(enrolmentId!), enabled: !!enrolmentId, ...MEMORY, staleTime: 0, refetchOnWindowFocus: false });
 
 /**
  * Whether the family has any group enrolment at all (one row of each scope, asked once): the switch of My lessons offers the group page

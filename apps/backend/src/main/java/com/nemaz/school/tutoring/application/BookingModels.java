@@ -198,6 +198,21 @@ public final class BookingModels {
 
 	}
 
+	@Schema(name = "TutoringRescheduleReason", description = "Why platform operations moved a lesson: a closed list, never text")
+	public enum RescheduleReason {
+
+		TUTOR_ASKED, FAMILY_ASKED, SCHEDULING_ERROR, PROVIDER_OUTAGE, OTHER
+
+	}
+
+	@Schema(name = "TutoringPlatformRescheduleRequest", description = """
+			Move a CONFIRMED lesson that has not started to another start of the SAME length (durationMinutes must be the lesson's own: 422 \\
+			tutoring.reschedule_length_differs), a start the tutor's availability offers (422 tutoring.slot_not_offered), with a reason code; no \\
+			money changes""")
+	public record PlatformRescheduleRequest(@NotNull(message = "validation.required") Instant startsAt,
+			@NotNull(message = "validation.required") @Min(5) @Max(480) Integer durationMinutes, @NotNull(message = "validation.required") RescheduleReason reasonCode) {
+	}
+
 	@Schema(name = "TutoringJoinRequest", description = "observe=true: the booking adult watches as an observer instead of taking the learner's seat")
 	public record JoinRequest(Boolean observe) {
 	}
@@ -359,11 +374,12 @@ public final class BookingModels {
 
 	@Schema(name = "TutoringPlatformBooking", description = """
 			A booking for platform operations and finance: ids, times, money and states only (no names). tutorCancellations counts the lessons \\
-			the tutor cancelled; dispute carries the note only in the single read; reference is the short readable code of the lesson (LSN-XXXX-XXXX)""")
+			the tutor cancelled; dispute carries the note only in the single read; reference is the short readable code of the lesson (LSN-XXXX-XXXX); \\
+			rescheduleCount is how many times operations moved the lesson to another start (at most five)""")
 	public record PlatformBookingView(UUID id, BookingStatus status, UUID tutorId, UUID bookedBy, UUID learnerId, String mediaFormat, Instant startsAt,
 			Instant endsAt, String timeZone, long priceMinor, String currencyCode, String countryCode, Integer commissionBps, UUID paymentId,
 			String settlement, CancellationView cancellation, RefundView refund, PlatformDisputeView dispute, Long tutorCancellations, Instant createdAt,
-			String reference) {
+			String reference, int rescheduleCount) {
 	}
 
 	@Schema(name = "TutoringPlatformDispute", description = "A dispute for platform operations; note only in the single read (and gone after its retention)")

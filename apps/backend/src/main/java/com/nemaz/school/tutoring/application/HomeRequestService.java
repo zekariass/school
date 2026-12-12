@@ -56,6 +56,7 @@ import com.nemaz.school.tutors.HomeServiceOffers.HomeOffer;
 import com.nemaz.school.tutors.TutorContacts;
 import com.nemaz.school.tutors.TutorSafeguardingChecks;
 
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.dao.DataAccessException;
 
 import org.springframework.dao.DuplicateKeyException;
@@ -507,7 +508,7 @@ public class HomeRequestService {
 		FamilyCapabilities caps = new FamilyCapabilities(row.status() == HomeStatus.PROPOSED && open, row.status() == HomeStatus.PROPOSED && open,
 				row.status() == HomeStatus.REQUESTED || row.status() == HomeStatus.PROPOSED || row.status() == HomeStatus.ACCEPTED, inWindow,
 				inWindow && row.addressGiven());
-		return new FamilyHomeRequest(row.id(), row.status(), row.tutorId(), this.contacts.displayName(row.tutorId()), row.serviceId(), shown, row.areaId(), row.timeZone(),
+		return new FamilyHomeRequest(row.id(), row.status(), row.tutorId(), this.contacts.displayName(row.tutorId()), row.serviceId(), shown, row.areaId(), areaName(row.areaId()), row.timeZone(),
 				row.requirements(), views(times(row.id(), "PREFERRED")), views(times(row.id(), "PROPOSED")), views(times(row.id(), "AGREED")), row.expiresAt(), row.reason(),
 				row.closedBy(), row.addressGiven(), until, row.createdAt(), row.version(), caps);
 	}
@@ -542,9 +543,14 @@ public class HomeRequestService {
 				row.status() == HomeStatus.REQUESTED && open, row.status() == HomeStatus.ACCEPTED && finished,
 				row.status() == HomeStatus.PROPOSED || row.status() == HomeStatus.ACCEPTED, inWindow && row.addressGiven());
 		Instant until = (row.status() == HomeStatus.ACCEPTED && row.addressGiven() && !redact) ? tutorReadableUntil(row) : null;
-		return new TutorHomeRequest(row.id(), row.status(), learner, row.areaId(), row.timeZone(), (ended || redact) ? null : row.requirements(),
+		return new TutorHomeRequest(row.id(), row.status(), learner, row.areaId(), areaName(row.areaId()), row.timeZone(), (ended || redact) ? null : row.requirements(),
 				views(times(row.id(), "PREFERRED")), views(times(row.id(), "PROPOSED")), views(agreed), row.expiresAt(), row.reason(), row.closedBy(), row.addressGiven(), until,
 				row.createdAt(), row.version(), caps);
+	}
+
+	/** The family's area in the language of the request (Accept-Language), else English, else any name the area has; null when it has none. */
+	private String areaName(UUID areaId) {
+		return AreaNames.pick(this.offers.areaNames(areaId), LocaleContextHolder.getLocale());
 	}
 
 	private static TutorLearner tutorLearner(LearnerView l) {

@@ -35,14 +35,14 @@ class BookingStore {
 	record Booking(UUID id, UUID learnerId, UUID bookedBy, UUID tutorId, UUID serviceId, String mediaFormat, Instant startsAt, Instant endsAt,
 			String timeZone, int bufferMinutes, int durationMinutes, long priceMinor, String currencyCode, String countryCode, Integer commissionBps,
 			BookingStatus status, Instant holdExpiresAt, UUID paymentId, Instant confirmedAt, Instant startedAt, Instant completedAt, String settlement,
-			Instant cancelledAt, UUID cancelledBy, String cancelledByRole, String cancelReason, Instant createdAt) {
+			Instant cancelledAt, UUID cancelledBy, String cancelledByRole, String cancelReason, Instant createdAt, int rescheduleCount) {
 	}
 
 	static final String COLUMNS = """
 			b.id, b.learner_id, b.booked_by, b.tutor_id, b.service_id, b.media_format, b.starts_at, b.ends_at, b.time_zone, b.buffer_minutes,
 			b.duration_minutes, b.price_minor, b.currency_code, b.country_code, b.commission_bps, b.status, b.hold_expires_at, b.payment_id,
 			b.confirmed_at, b.started_at, b.completed_at, b.settlement, b.cancelled_at, b.cancelled_by, b.cancelled_by_role, b.cancel_reason,
-			b.created_at""";
+			b.created_at, b.reschedule_count""";
 
 	static Booking row(ResultSet rs, int i) throws SQLException {
 		return new Booking(Rows.uuid(rs, "id"), Rows.uuid(rs, "learner_id"), Rows.uuid(rs, "booked_by"), Rows.uuid(rs, "tutor_id"),
@@ -52,7 +52,7 @@ class BookingStore {
 				BookingStatus.valueOf(rs.getString("status")), Rows.instant(rs, "hold_expires_at"), Rows.uuid(rs, "payment_id"),
 				Rows.instant(rs, "confirmed_at"), Rows.instant(rs, "started_at"), Rows.instant(rs, "completed_at"), rs.getString("settlement"),
 				Rows.instant(rs, "cancelled_at"), Rows.uuid(rs, "cancelled_by"), rs.getString("cancelled_by_role"), rs.getString("cancel_reason"),
-				Rows.instant(rs, "created_at"));
+				Rows.instant(rs, "created_at"), rs.getInt("reschedule_count"));
 	}
 
 	Optional<Booking> find(UUID id, boolean lock) {
@@ -179,6 +179,41 @@ class BookingStore {
 		if (statement.update() != 1) {
 			throw ApiException.conflict("tutoring.invalid_state");
 		}
+	}
+
+	/**
+	 * Moves a CONFIRMED booking the caller locked to another start of the same length: the booking, the tutor's block (widened by the
+	 * booking's own buffer) and the learner's block, in the caller's transaction. A clash is the database's exclusion violation (see
+	 * {@link #exclusionViolated}); the caller turns it into a 409. {@code hold_expires_at} never passes the start (a check of the table).
+	 */
+	void reschedule(Booking b, Instant newStart, Instant now) {
+		Instant newEnd = newStart.plusSeconds(60L * b.durationMinutes());
+		Instant from = newStart.minusSeconds(60L * b.bufferMinutes());
+		Instant to = newEnd.plusSeconds(60L * b.bufferMinutes());
+		int moved = this.jdbc.sql("""
+				update tutoring_bookings set starts_at = :s, ends_at = :e, hold_expires_at = least(hold_expires_at, :s), reschedule_count = reschedule_count + 1,
+				       updated_at = :now, version = version + 1
+				 where id = :id and status = 'CONFIRMED'""")
+			.param("s", ts(newStart))
+			.param("e", ts(newEnd))
+			.param("now", ts(now))
+			.param("id", b.id())
+			.update();
+		int block = this.jdbc.sql("update tutor_time_blocks set period = tstzrange(:from, :to, '[)') where source_type = :type and source_id = :id and active")
+			.param("from", ts(from))
+			.param("to", ts(to))
+			.param("type", BLOCK_SOURCE)
+			.param("id", b.id())
+			.update();
+		if (moved != 1 || block != 1) {
+			throw ApiException.conflict("tutoring.invalid_state");
+		}
+		// the learner's block follows the booking (the bookings' trigger writes it, but only follows the status)
+		this.jdbc.sql("update tutoring_learner_blocks set period = tstzrange(:s, :e, '[)') where source_type = 'BOOKING' and source_id = :id")
+			.param("s", ts(newStart))
+			.param("e", ts(newEnd))
+			.param("id", b.id())
+			.update();
 	}
 
 	// --- the tutor's time --------------------------------------------------------------------------

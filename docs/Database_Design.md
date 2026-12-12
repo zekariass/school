@@ -4245,6 +4245,7 @@ tutoring_bookings (
   hold_expires_at, payment_id uuid references payments, confirmed_at, started_at, completed_at,
   settlement text check in ('TUTOR_PRESENT','TUTOR_ABSENT'),
   cancelled_at, cancelled_by uuid references users, cancelled_by_role text check in ('FAMILY','TUTOR','PLATFORM'), cancel_reason text (code),
+  reschedule_count int not null default 0 check between 0 and 5,   -- times operations moved the lesson (same length; the booking's and both blocks' rows move together)
   created_at, updated_at, version,
   -- paid statuses carry payment_id, commission_bps, confirmed_at; COMPLETED/DISPUTED carry completed_at; CANCELLED carries who and why
   exclude using gist (learner_id with =, tstzrange(starts_at, ends_at) with &&) where (status in ('HELD','CONFIRMED','IN_PROGRESS'))

@@ -434,8 +434,12 @@ describe("the tutor's home requests", () => {
     });
 
   it("a new request: the learner, the area, the words, the times, accept (all ticked), decline and propose; no price", () => {
-    const html = detail(tutorRequest(), (client) => client.setQueryData(["tutors", "me"], { locations: [{ area: { id: AREA, name: { en: "Kilimani" } } }] }));
+    const html = detail(tutorRequest({ areaName: "Kilimani" }));
     expect(html).toContain('data-testid="tutor-home-learner"');
+    // the area is named by the API, not guessed from the tutor's places
+    expect(html).toContain("Kilimani");
+    expect(html).not.toContain(esc(en.home.tutor.areaInside));
+    expect(detail(tutorRequest())).toContain(esc(en.home.tutor.areaInside));
     expect(html).toContain("Sara");
     expect(html).toContain(en.home.ageBand.FROM_6_TO_9);
     expect(html).toContain("Grade 4");

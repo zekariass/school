@@ -18,6 +18,8 @@ export const gk = {
   enrolments: (scope: EnrolmentScope) => [TUTORING_ROOT, GROUPS_SEGMENT, 'enrolments', scope] as const,
   enrolmentsRoot: [TUTORING_ROOT, GROUPS_SEGMENT, 'enrolments'] as const,
   enrolment: (enrolmentId: string) => [TUTORING_ROOT, GROUPS_SEGMENT, 'enrolment', enrolmentId] as const,
+  /** The receipt of a paid enrolment (a paid amount, a tutor's name): read once, in memory only. */
+  receipt: (enrolmentId: string) => [TUTORING_ROOT, GROUPS_SEGMENT, 'receipt', enrolmentId] as const,
   /** Whether the family has any enrolment at all: one row of each scope, asked once. */
   probe: [TUTORING_ROOT, GROUPS_SEGMENT, 'probe'] as const,
   /** The tutor's own classes and one weekly time. */

@@ -839,6 +839,9 @@ describe("the console", () => {
     expect(html).toContain("1 time cancelled by the tutor");
     expect(html).toContain(`href="/platform/tutoring/groups/${SECTION}"`);
     expect(html).toContain('data-testid="ops-group-status"');
+    // the way back is Marketplace > Classes, the console's one entry for group classes
+    expect(html).toContain('href="/platform/marketplace/classes"');
+    expect(html).toContain('data-testid="ops-groups-back"');
     expect(html).not.toContain(CLASS);
   });
 

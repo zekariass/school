@@ -2,6 +2,7 @@ package com.nemaz.school.tutors.application;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -76,6 +77,19 @@ class DefaultHomeServiceOffers implements HomeServiceOffers {
 			.param("s", serviceId)
 			.query(Boolean.class)
 			.single();
+	}
+
+	@Override
+	public Map<String, String> areaNames(UUID areaId) {
+		if (areaId == null) {
+			return Map.of();
+		}
+		return this.jdbc.sql("select name_i18n::text from administrative_areas where id = :a")
+			.param("a", areaId)
+			.query(String.class)
+			.optional()
+			.map(this.data::labels)
+			.orElse(Map.of());
 	}
 
 	@Override

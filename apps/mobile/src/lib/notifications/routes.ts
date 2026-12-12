@@ -4,6 +4,7 @@ import { GROUPS_PATH, conversationIdFromPath } from '@/lib/messaging/notificatio
 import { isModerationPath } from '@/lib/moderation/notifications';
 import { inquiryIdFromPath } from '@/lib/tutor-inquiries/notifications';
 import { timetableRoute } from '@/lib/timetable/notifications';
+import { lessonNotificationRoute } from '@/lib/tutoring/notifications';
 
 /**
  * Where a notification's `data.path` may take the user. The server sends relative in-app
@@ -139,6 +140,10 @@ export function routeForPath(path: unknown, homeRoute: string | null, data?: unk
   // Group classes (TUTORING_GROUP_*): the family's `/tutoring/group-enrolments/{id}` and the tutor's `/tutoring/teaching/group-sections/{id}`; the id only.
   const groupRoute = groupNotificationRoute(trimmed);
   if (groupRoute) return homeRoute ? groupRoute : null;
+  // Individual lessons and the tutor's wallet (TUTORING_BOOKING_*, _LESSON_*, _PAYOUT_*, _EARNINGS_*): the family's `/tutoring/bookings/{id}`,
+  // the tutor's `/tutoring/lessons/{id}` (their lesson list) and `/tutoring/wallet[/payouts/{id}]` (their wallet). Ids are checked as UUIDs.
+  const lessonRoute = lessonNotificationRoute(trimmed);
+  if (lessonRoute) return homeRoute ? lessonRoute : null;
   const event = CALENDAR_EVENT.exec(trimmed);
   if (event) {
     if (!homeRoute) return null;

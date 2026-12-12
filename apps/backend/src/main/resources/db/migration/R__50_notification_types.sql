@@ -190,7 +190,8 @@ insert into notification_types (code, category, default_channels, can_be_urgent,
   ('TUTORING_LESSON_CANCELLED',  'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A lesson was cancelled (to the side that did not cancel it, both when the platform did; generic text: never who or why)', false, false),
   ('TUTORING_REFUND_RECORDED',   'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'Platform finance returned the money of a lesson (to the payer; generic text: never the amount)', true, false),
   ('TUTORING_LESSON_REMINDER',   'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A lesson starts within a day or within 15 minutes (to the booking adult and the tutor; generic text: never the time or a name)', false, false),
-  ('TUTORING_EARNINGS_RELEASED', 'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'The earnings of a completed lesson are available after the dispute window (to the tutor; generic text: never the amount)', true, false)
+  ('TUTORING_EARNINGS_RELEASED', 'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'The earnings of a completed lesson are available after the dispute window (to the tutor; generic text: never the amount)', true, false),
+  ('TUTORING_LESSON_RESCHEDULED','MARKETPLACE', '{IN_APP,PUSH}', false, true, 'Platform operations moved a lesson to another time (to the booking adult and the tutor; generic text: never the time, who or why)', false, false)
 on conflict (code) do update
   set category = excluded.category,
       default_channels = excluded.default_channels,

@@ -10,6 +10,7 @@ import { runGroupPayment } from '@/lib/groups/pay-flow';
 import {
   enrolmentTone,
   groupDisputeState,
+  hasGroupReceipt,
   groupPayStepOf,
   groupRoomParams,
   isGone,
@@ -129,6 +130,9 @@ function Body({ enrolment }: { enrolment: GroupEnrolment }) {
         </Card>
       ) : null}
 
+      {hasGroupReceipt(enrolment.status) && enrolment.id ? (
+        <Button variant="ghost" label={t('mobile.groups.enrolment.receipt')} onPress={() => router.push({ pathname: '/tutor-directory/group-receipt/[enrolmentId]', params: { enrolmentId: enrolment.id! } })} />
+      ) : null}
       {enrolment.classId ? <Button variant="ghost" label={t('mobile.groups.enrolment.viewClass')} onPress={() => router.push({ pathname: '/tutor-directory/group-class/[classId]', params: { classId: enrolment.classId! } })} /> : null}
       {tutorId && status !== 'HELD' && status !== 'EXPIRED' ? <Button variant="ghost" label={t('mobile.groups.enrolment.report')} onPress={() => setReporting(true)} /> : null}
 

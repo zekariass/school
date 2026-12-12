@@ -76,7 +76,7 @@ describe("visibleSections", () => {
     expect(groups(Object.values(P))).toEqual([
       ["configuration", ["schools", "organizations", "featureFlags", "settings", "curriculum"]],
       ["safety", ["moderation", "safeguarding", "users", "tutors", "dataGovernance"]],
-      ["operations", ["audit", "support", "health", "sms", "releaseGates", "tutoringBookings", "tutoringGroups", "tutoringGroupDisputes"]],
+      ["operations", ["audit", "support", "health", "sms", "releaseGates", "tutoringBookings", "tutoringGroupDisputes"]],
       ["billing", ["billing", "tutoringRefunds", "marketplace"]],
     ]);
   });
@@ -100,7 +100,6 @@ describe("visibleSections", () => {
       "releaseGates",
       "billing",
       "tutoringBookings",
-      "tutoringGroups",
       "tutoringGroupDisputes",
       "tutoringRefunds",
       "marketplace",
@@ -113,8 +112,8 @@ describe("visibleSections", () => {
   });
 
   it("opens the lesson bookings with either tutoring permission and the refund queue with finance only (M46)", () => {
-    expect(ids([P.tutoringManage])).toEqual(["tutoringBookings", "tutoringGroups", "tutoringGroupDisputes", "marketplace"]);
-    expect(ids([P.tutoringFinance])).toEqual(["tutoringBookings", "tutoringGroups", "tutoringRefunds", "marketplace"]);
+    expect(ids([P.tutoringManage])).toEqual(["tutoringBookings", "tutoringGroupDisputes", "marketplace"]);
+    expect(ids([P.tutoringFinance])).toEqual(["tutoringBookings", "tutoringRefunds", "marketplace"]);
     expect(ids([P.billingManage, P.auditRead, P.tutorsReview])).not.toContain("tutoringBookings");
     expect(P.tutoringManage).toBe("platform.tutoring.manage");
     expect(P.tutoringFinance).toBe("platform.tutoring.finance");
