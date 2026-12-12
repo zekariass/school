@@ -243,11 +243,13 @@ class TutorReviewsTest extends ReviewTestSupport {
 		Tutor third = tutor("rv5-c");
 		Persona viewer = adult("rv5-viewer");
 		set("tutoring.reviews_enabled", false);
-		List<String> before = searchOrder(viewer);
-		assertThat(before).contains(first.id().toString(), second.id().toString(), third.id().toString());
+		// one word for the three tutors of this test: the search returns exactly them (the shared database holds many others), and only their order is compared
+		String word = shareWord(first, second, third);
+		List<String> before = searchOrder(viewer, word);
+		assertThat(before).containsExactlyInAnyOrder(first.id().toString(), second.id().toString(), third.id().toString());
 		// the lowest-ranked tutor gets the best reviews and the highest-ranked the worst: the order stays
 		List<Tutor> all = List.of(first, second, third);
-		List<String> ours = before.stream().filter((t) -> all.stream().anyMatch((x) -> x.id().toString().equals(t))).toList();
+		List<String> ours = before;
 		Tutor best = all.stream().filter((x) -> x.id().toString().equals(ours.get(ours.size() - 1))).findFirst().orElseThrow();
 		Tutor worst = all.stream().filter((x) -> x.id().toString().equals(ours.get(0))).findFirst().orElseThrow();
 		set("tutoring.reviews_enabled", true);
@@ -255,7 +257,7 @@ class TutorReviewsTest extends ReviewTestSupport {
 		reviewed(worst, 3, 1, "rv5worst");
 		assertThat(card(viewer, best.id()).get("rating").get("average").asDouble()).isEqualTo(5.0);
 		assertThat(card(viewer, worst.id()).get("rating").get("average").asDouble()).isEqualTo(1.0);
-		assertThat(searchOrder(viewer)).isEqualTo(before);
+		assertThat(searchOrder(viewer, word)).isEqualTo(before);
 		JsonNode capabilities = call(HttpMethod.GET, "/api/v1/tutor-directory/capabilities", viewer, null, 200);
 		assertThat(capabilities.get("ordering").get("factors").toString()).doesNotContain("RATING");
 	}
