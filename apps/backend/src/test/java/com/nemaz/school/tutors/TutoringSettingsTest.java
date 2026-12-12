@@ -57,6 +57,10 @@ class TutoringSettingsTest extends TutorServicesTestSupport {
 		assertThat(this.settings.getInt("tutoring.home_address_retention_days", SettingScope.platform())).contains(30);
 		assertThat(this.settings.getObject("tutoring.durations", SettingScope.platform(), int[].class)).get().isEqualTo(new int[] { 30, 45, 60, 90 });
 		assertThat(this.settings.getString("tutor_listing.mode", SettingScope.platform())).contains("PAID");
+		// M50: the review window and the two minimums that keep one family from being picked out
+		assertThat(this.settings.getInt("tutoring.review_window_days", SettingScope.platform())).contains(30);
+		assertThat(this.settings.getInt("tutoring.reviews_min_count", SettingScope.platform())).contains(3);
+		assertThat(this.settings.getInt("tutoring.recently_booked_min", SettingScope.platform())).contains(5);
 		// the classroom cost: 0.002 and 0.0005 per participant-minute, 10,000 free minutes of each, a safety factor of 1.5, in US dollars
 		assertThat(this.settings.getInt("classroom.cost.video_per_minute_micro_usd", SettingScope.platform())).contains(2000);
 		assertThat(this.settings.getInt("classroom.cost.audio_per_minute_micro_usd", SettingScope.platform())).contains(500);
@@ -141,7 +145,7 @@ class TutoringSettingsTest extends TutorServicesTestSupport {
 		}
 		// the switches need platform.tutoring.manage at platform scope: a country administrator may not open the marketplace, nor finance alone
 		Persona manage = this.personas.withPlatformPermissions(Permissions.PLATFORM_SETTINGS_MANAGE, Permissions.PLATFORM_TUTORING_MANAGE);
-		for (String key : List.of("tutoring.enabled", "tutoring.home_enabled", "tutoring.group_classes_enabled")) {
+		for (String key : List.of("tutoring.enabled", "tutoring.home_enabled", "tutoring.group_classes_enabled", "tutoring.reviews_enabled")) {
 			assertThat(code(call(HttpMethod.PUT, SETTINGS, countryAdmin, put(key, country(), true), 403))).as(key).isEqualTo("tutoring.manage_required");
 			assertThat(code(call(HttpMethod.PUT, SETTINGS, settingsOnly, put(key, platform(), true), 403))).isEqualTo("tutoring.manage_required");
 			assertThat(code(call(HttpMethod.PUT, SETTINGS, finance, put(key, platform(), true), 403))).isEqualTo("tutoring.manage_required");
@@ -153,9 +157,9 @@ class TutoringSettingsTest extends TutorServicesTestSupport {
 		// the manage permission does not open the money
 		assertThat(code(call(HttpMethod.PUT, SETTINGS, manage, put("tutoring.commission_bps", platform(), 1000), 403))).isEqualTo("tutoring.finance_required");
 		// a setting that is neither money nor a switch stays with whoever manages settings
-		call(HttpMethod.PUT, SETTINGS, countryAdmin, put("tutoring.reviews_enabled", country(), true), 200);
-		assertThat(this.settings.getBoolean("tutoring.reviews_enabled", SettingScope.country(COUNTRY))).isTrue();
-		this.settings.clear("tutoring.reviews_enabled", SettingScope.country(COUNTRY), admin.userId());
+		call(HttpMethod.PUT, SETTINGS, settingsOnly, put("tutoring.review_window_days", platform(), 45), 200);
+		assertThat(this.settings.getInt("tutoring.review_window_days", SettingScope.platform())).contains(45);
+		this.settings.clear("tutoring.review_window_days", SettingScope.platform(), admin.userId());
 		// a change made outside a request (a job, a fixture) is not asked
 		this.settings.set("tutoring.commission_bps", SettingScope.platform(), this.json.valueToTree(1500), admin.userId());
 		// nobody gets the permission by being a moderator or a school administrator

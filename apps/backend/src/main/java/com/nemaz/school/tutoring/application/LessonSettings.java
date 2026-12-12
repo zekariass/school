@@ -85,6 +85,24 @@ public class LessonSettings {
 		return this.settings.getInt("tutoring.group_max_sessions", SettingScope.platform()).orElse(12);
 	}
 
+	/** M50: reviews and ratings may be written and shown in the country (until then no rating is shown anywhere). */
+	boolean reviewsEnabled(String countryCode) {
+		return this.settings.getBoolean("tutoring.reviews_enabled", country(countryCode));
+	}
+
+	int reviewWindowDays() {
+		return this.settings.getInt("tutoring.review_window_days", SettingScope.platform()).orElse(30);
+	}
+
+	/** The fewest published reviews a tutor needs before a rating or a review is shown (at least 2: one family is never picked out). */
+	int reviewsMinCount() {
+		return Math.max(2, this.settings.getInt("tutoring.reviews_min_count", SettingScope.platform()).orElse(3));
+	}
+
+	int recentlyBookedMin() {
+		return Math.max(2, this.settings.getInt("tutoring.recently_booked_min", SettingScope.platform()).orElse(5));
+	}
+
 	int joinOpensMinutes() {
 		return this.settings.getInt("classroom.join_opens_minutes", SettingScope.platform()).orElse(10);
 	}

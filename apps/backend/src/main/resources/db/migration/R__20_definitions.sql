@@ -783,3 +783,21 @@ on conflict (key) do update
       default_value = excluded.default_value,
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
+
+-- M50 reviews and ratings (module tutoring; docs/Tutor_Marketplace.md section 1 row 10). Own statement so that other lanes' additions merge
+-- cleanly. tutoring.reviews_enabled (above) is a switch (platform.tutoring.manage); these three are tuning values with floors that keep one
+-- family from being picked out (a minimum of 2 reviews or bookings).
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values
+  ('tutoring.review_window_days', 'tutoring', '{"type": "integer", "minimum": 1, "maximum": 365}', '30', array['PLATFORM'],
+   'How many days after a lesson or a group class completed the paying adult may write, edit or withdraw a review of it'),
+  ('tutoring.reviews_min_count', 'tutoring', '{"type": "integer", "minimum": 2, "maximum": 50}', '3', array['PLATFORM'],
+   'A tutor''s rating and reviews are shown only when the tutor has at least this many published reviews (so one family cannot be picked out)'),
+  ('tutoring.recently_booked_min', 'tutoring', '{"type": "integer", "minimum": 2, "maximum": 100}', '5', array['PLATFORM'],
+   'A tutor''s "recently booked" count (completed lessons and classes of the last 90 days) is shown only at or above this number')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
