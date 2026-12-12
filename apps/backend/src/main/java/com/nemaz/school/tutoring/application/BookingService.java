@@ -139,10 +139,13 @@ public class BookingService {
 
 	private final FamilyNotice familyNotice;
 
+	private final LessonReviewService reviews;
+
 	BookingService(JdbcClient jdbc, BookingStore store, LessonLifecycle lifecycle, LessonSettings settings, LearnerService learners, AdultConfirmation adults,
 			UserDirectory users, CountryResolver countries, LessonOffers offers, TutorListingStatus listings, TutorSafeguardingChecks safeguarding,
 			TutorContacts tutors, Classroom classroom, RateLimiter limiter, AuditLog audit, MessageSource messages, TransactionTemplate tx, Clock clock,
-			LessonBasis basis, FamilyNotice familyNotice) {
+			LessonBasis basis, FamilyNotice familyNotice, LessonReviewService reviews) {
+		this.reviews = reviews;
 		this.basis = basis;
 		this.familyNotice = familyNotice;
 		this.jdbc = jdbc;
@@ -566,7 +569,7 @@ public class BookingService {
 				canDispute, (b.status() == BookingStatus.COMPLETED || b.status() == BookingStatus.DISPUTED) ? disputeUntil : null, canObserve);
 		return new FamilyBookingView(b.id(), b.status(), learner, tutor, b.serviceId(), "ONLINE", b.mediaFormat(), b.startsAt(), b.endsAt(), b.timeZone(),
 				b.durationMinutes(), b.priceMinor(), b.currencyCode(), (b.status() == BookingStatus.HELD) ? b.holdExpiresAt() : null,
-				LessonPayments.PAYABLE_TYPE, b.id(), b.paymentId(), cancellation(b), refund(b), dispute(b.id()), caps, LessonReferences.booking(b.id()));
+				LessonPayments.PAYABLE_TYPE, b.id(), b.paymentId(), cancellation(b), refund(b), dispute(b.id()), caps, LessonReferences.booking(b.id()), this.reviews.stateOf(b, now));
 	}
 
 	static CancellationView cancellation(Booking b) {

@@ -30,6 +30,10 @@ describe("resolveDeepLink", () => {
     expect(resolveDeepLink({ path: "/tutoring/teaching/group-sections/not-an-id" })).not.toContain("/tutor/group-sections/");
   });
 
+  it("opens the tutor's reviews for a new review (the path carries nothing of the review)", () => {
+    expect(resolveDeepLink({ path: "/tutoring/teaching/reviews" })).toBe("/tutor/reviews");
+  });
+
   it("opens the families page for a connection waiting to be checked", () => {
     expect(resolveDeepLink({ path: "/s/hope/guardian-links" })).toBe("/s/hope/families");
     expect(resolveDeepLink({ path: "/s/hope/guardian-links/x" })).toBe("/s/hope/guardian-links/x");

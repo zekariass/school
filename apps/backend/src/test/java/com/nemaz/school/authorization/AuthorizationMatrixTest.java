@@ -3883,6 +3883,88 @@ class AuthorizationMatrixTest {
 		return new UUID[] { section, m47Enrolment(section, tutor) };
 	}
 
+	// ---- t4 tutor marketplace: reviews and ratings (M50) --------------------------------------------------------------------
+
+	private void m50On() {
+		m47On();
+		this.settingsService.set("tutoring.reviews_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+	}
+
+	/** A COMPLETED lesson of the matrix's verified adult with the tutor: the booking. */
+	private UUID m50Completed(UUID tutor) {
+		return m46Booking(tutor, null, "COMPLETED", java.time.Instant.now().minusSeconds(7_200));
+	}
+
+	/** A PUBLISHED review of the matrix's adult about the tutor (a completed lesson behind it): the review. */
+	private UUID m50Review(UUID tutor) {
+		UUID booking = m50Completed(tutor);
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into tutor_reviews (id, tutor_id, author_id, booking_id, country_code, rating, body, author_role, status, source_completed_at)
+				values (?, ?, ?, ?, 'ET', 4, 'Matrix review', 'PARENT', 'PUBLISHED', now())""", id, tutor, this.m27Adult, booking);
+		// the reviews are public (and so visible to the tutor) from three different adults: two more families wrote one
+		for (int i = 0; i < 2; i++) {
+			this.jdbc.update("""
+					insert into tutor_reviews (id, tutor_id, author_id, booking_id, country_code, rating, body, author_role, status, source_completed_at)
+					values (uuidv7(), ?, ?, ?, 'ET', 5, 'Another family', 'PARENT', 'PUBLISHED', now())""", tutor,
+					this.personas.createUser("m50-family-" + i + "-" + id.toString().substring(24), "ACTIVE"), m50Completed(tutor));
+		}
+		return id;
+	}
+
+	List<M13Case> reviewCases() {
+		List<M13Case> cases = new ArrayList<>();
+		String teaching = "/api/v1/tutoring/teaching";
+		Map<String, Integer> students = m13(404, "STUDENT_A1", "STUDENT_A2", "STUDENT_FORMER_A", "STUDENT_B1");
+		// the author is the booking adult of the paid, completed lesson; the tutor and every other adult meet the lesson's 404, a student the 404 of the marketplace
+		cases.add(new M13Case("POST review a tutoring booking", HttpMethod.POST, (f) -> {
+			m50On();
+			m25Reset("fresh");
+			return "/api/v1/tutoring/bookings/" + m50Completed(this.m25Tutor) + "/review";
+		}, (f) -> Map.of("rating", 5, "text", "Matrix"), m13(201, "DIRECTORY_ADULT"), 404));
+		cases.add(new M13Case("POST review a tutoring group enrolment", HttpMethod.POST, (f) -> {
+			m50On();
+			UUID[] enrolled = m47Enrolled(java.time.Instant.now().plusSeconds(86_400));
+			UUID session = this.jdbc.queryForObject("select id from tutoring_group_sessions where section_id = ? and seq = 1", UUID.class, enrolled[0]);
+			this.jdbc.update("update tutoring_group_sessions set status = 'COMPLETED', settled_at = now() where id = ?", session);
+			this.jdbc.update("update tutoring_group_enrolments set status = 'COMPLETED', completed_at = now() where id = ?", enrolled[1]);
+			return "/api/v1/tutoring/group-enrolments/" + enrolled[1] + "/review";
+		}, (f) -> Map.of("rating", 5), m13(201, "DIRECTORY_ADULT"), 404));
+		cases.add(new M13Case("PATCH a tutoring review", HttpMethod.PATCH, (f) -> {
+			m50On();
+			m25Reset("fresh");
+			return "/api/v1/tutoring/reviews/" + m50Review(this.m25Tutor);
+		}, (f) -> Map.of("rating", 2), m13(200, "DIRECTORY_ADULT"), 404));
+		cases.add(new M13Case("DELETE a tutoring review", HttpMethod.DELETE, (f) -> {
+			m50On();
+			m25Reset("fresh");
+			return "/api/v1/tutoring/reviews/" + m50Review(this.m25Tutor);
+		}, null, m13(204, "DIRECTORY_ADULT"), 404));
+		// the tutor's own reviews and the one reply: the tutor only (everybody else, students included, meets "no profile")
+		cases.add(new M13Case("GET my tutoring reviews", HttpMethod.GET, (f) -> {
+			m50On();
+			m25Reset("fresh");
+			return teaching + "/reviews";
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST reply to a tutoring review", HttpMethod.POST, (f) -> {
+			m50On();
+			m25Reset("fresh");
+			return teaching + "/reviews/" + m50Review(this.m25Tutor) + "/reply";
+		}, (f) -> Map.of("text", "Thank you"), m13(201, "TUTOR"), 404));
+		// the public list is the directory's: verified adults, a student 404, everybody else 403
+		cases.add(new M13Case("GET the reviews of a tutor in the directory", HttpMethod.GET, (f) -> {
+			m50On();
+			return TUTOR_DIRECTORY + "/tutors/" + m44Listed()[0] + "/reviews";
+		}, null, m13(m13(200, "GUARDIAN_A1", "GUARDIAN_OF_A2", "DIRECTORY_ADULT"), students), 403));
+		// TUTOR_REVIEW is reportable by the tutor it is about and by a verified adult who reads it (here: the tutor; the rest is in TutorReviewReportTest)
+		cases.add(new M13Case("POST report a tutor review (the tutor)", HttpMethod.POST, (f) -> {
+			m50On();
+			m25Reset("fresh");
+			return "/api/v1/moderation/reports";
+		}, (f) -> Map.of("targetType", "TUTOR_REVIEW", "targetId", m50Review(this.m25Tutor), "reasonCode", "SPAM"), m13(201, "TUTOR"), 404));
+		return cases;
+	}
+
 	List<M13Case> groupCases() {
 		List<M13Case> cases = new ArrayList<>();
 		String teaching = "/api/v1/tutoring/teaching";
@@ -4210,6 +4292,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(lessonCases());
 		// --- group classes (M47)
 		cases.addAll(groupCases());
+		cases.addAll(reviewCases());
 		// --- payouts, listing administration and reports (M49)
 		cases.addAll(payoutCases());
 		return cases;
