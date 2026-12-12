@@ -15,9 +15,10 @@ import { Button, Sheet, Text } from '../ui';
 /**
  * The family notice: the lesson's audio and video pass through a third-party provider, and a booking adult accepts the version in
  * force before a lesson is held. The text is the API's (plain text, in the reader's language, never a link or markup); accepting
- * sends exactly that version, then the screen asks for the hold again. Nothing is stored: closing the sheet changes nothing.
+ * sends exactly that version, then the screen asks for the hold again. Nothing is stored: closing the sheet changes nothing. `group` says
+ * "class" instead of "lesson" in the two sentences around the API's text (a group class's enrolment asks for the same notice).
  */
-export function FamilyNoticeSheet({ onAccepted, onClose }: { onAccepted: () => void; onClose: () => void }) {
+export function FamilyNoticeSheet({ onAccepted, onClose, group = false }: { onAccepted: () => void; onClose: () => void; group?: boolean }) {
   const t = useTranslations();
   const { colors, spacing } = useAppTheme();
   const client = useQueryClient();
@@ -34,8 +35,8 @@ export function FamilyNoticeSheet({ onAccepted, onClose }: { onAccepted: () => v
   const versionId = notice.data?.versionId;
 
   return (
-    <Sheet visible title={notice.data?.title || t('mobile.lessons.notice.title')} titleLanguage={notice.data?.languageCode} onClose={onClose}>
-      <Text>{t('mobile.lessons.notice.intro')}</Text>
+    <Sheet visible title={notice.data?.title || t(group ? 'mobile.groups.notice.title' : 'mobile.lessons.notice.title')} titleLanguage={notice.data?.languageCode} onClose={onClose}>
+      <Text>{t(group ? 'mobile.groups.notice.intro' : 'mobile.lessons.notice.intro')}</Text>
       {notice.isError ? <Failure error={notice.error} fallback={t('mobile.lessons.notice.loadFailed')} onRetry={() => void notice.refetch()} /> : null}
       {notice.isPending && notice.fetchStatus !== 'idle' ? <ActivityIndicator color={colors.primary} /> : null}
       {notice.data?.content ? (

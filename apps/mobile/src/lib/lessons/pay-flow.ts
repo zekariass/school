@@ -24,8 +24,13 @@ export type LessonPayResult =
 
 export const lessonPayable = (bookingId: string): Payable => ({ payableType: 'TUTORING_BOOKING', payableId: bookingId });
 
-export async function runLessonPayment(bookingId: string, deps: PayDeps): Promise<LessonPayResult> {
-  const payable = lessonPayable(bookingId);
+export const runLessonPayment = (bookingId: string, deps: PayDeps): Promise<LessonPayResult> => runPayableFlow(lessonPayable(bookingId), (paymentId) => rememberLessonPayment({ paymentId, bookingId }), deps);
+
+/**
+ * The hand-off for any payable of the tutoring marketplace (a held lesson, a held group-class place): `remember` stores the two ids
+ * the way back from the provider's page needs, and is called only once the link is known to be safe.
+ */
+export async function runPayableFlow(payable: Payable, remember: (paymentId: string) => void, deps: PayDeps): Promise<LessonPayResult> {
   const epoch = feesEpoch();
   const signedOut = () => feesEpoch() !== epoch;
 
@@ -46,7 +51,7 @@ export async function runLessonPayment(bookingId: string, deps: PayDeps): Promis
   if (signedOut()) return { kind: 'ignored' };
   if (next.kind === 'unsafe') return { kind: 'unsafe' };
 
-  rememberLessonPayment({ paymentId: payment.id, bookingId });
+  remember(payment.id);
   if (next.kind === 'open') {
     try {
       await deps.open(next.url);
