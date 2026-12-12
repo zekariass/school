@@ -88,6 +88,13 @@ describe("the frame and the landing page", () => {
     expect(html).toContain(m.tabs.reports);
   });
 
+  it("is the one way into the group classes: a link to the full list of weekly times, which links back", () => {
+    const html = render(<MarketplaceClassesView />).html;
+    expect(html).toContain('data-testid="all-weekly-times"');
+    expect(html).toContain('href="/platform/tutoring/groups"');
+    expect(html).toContain(esc(m.classes.allTimes));
+  });
+
   it("keeps the payouts page from operations alone", () => {
     const html = render(<MarketplaceClassesView />, undefined, [P.tutoringFinance]).html;
     expect(html).toContain('data-testid="nothing-here"');

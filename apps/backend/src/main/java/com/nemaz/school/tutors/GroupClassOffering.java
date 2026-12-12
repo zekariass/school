@@ -1,6 +1,8 @@
 package com.nemaz.school.tutors;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -54,10 +56,31 @@ public interface GroupClassOffering {
 	 */
 	Optional<Long> floor(String countryCode, String mediaFormat, int minutes, int payingLearners);
 
+	/** Whether a floor applies to a group class's price in the country (the platform takes a commission); never throws, whatever the exchange rate. */
+	boolean floorApplies(String countryCode);
+
 	/**
 	 * Words or a picture that families will read changed (a group class's title, description or image): the listing's content revision
 	 * goes up and a LISTED listing goes back to review, exactly like a change of the bio or a service's description. Locks the profile row.
 	 */
 	void reviewedContentChanged(UUID tutorId);
+
+
+	/** An administrative area as a class shows it: its id and its names by language code (never anything finer than an area). */
+	record AreaName(UUID id, Map<String, String> name) {
+	}
+
+	/** The names of these areas (M47d: where a HOME class is held); an unknown id is absent. */
+	Map<UUID, AreaName> areas(Collection<UUID> areaIds);
+
+	/**
+	 * Whether the tutor has an ACTIVE HOME service (home tutorials switched on in the tutor's country) whose places are this area or inside it:
+	 * the area must be a place of the service or one that contains a place, never a finer one (a class shows no more precisely than the services
+	 * already do), in the tutor's country (M47d: a HOME group class is held in an area the tutor already serves). Read live.
+	 */
+	boolean servesHomeArea(UUID tutorId, UUID areaId);
+
+	/** Whether home tutorials are switched on in the tutor's country now (M47d). */
+	boolean homeOpen(UUID tutorId);
 
 }

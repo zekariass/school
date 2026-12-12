@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { ChevronRightIcon, FileSearchIcon } from "lucide-react";
+import { ArrowLeftIcon, ChevronRightIcon, FileSearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { SectionChip } from "@/components/groups/parts";
@@ -48,7 +48,11 @@ function Sections() {
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <div className={pageContainerClass("wide")}>
-      <PageHeader icon={SECTION_ICONS.tutoringGroups} title={t("title")} description={t("subtitle")} />
+      <Link href="/platform/marketplace/classes" className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground" data-testid="ops-groups-back">
+        <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
+        {t("toMarketplace")}
+      </Link>
+      <PageHeader icon={SECTION_ICONS.marketplace} title={t("title")} description={t("subtitle")} />
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-3">
         <ChipGroup<string>
           label={t("filters.status")}

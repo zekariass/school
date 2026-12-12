@@ -150,7 +150,7 @@ Rules every change must keep:
     rows with the learner set to null. A service any booking points at is 409 `tutor.service_has_bookings` (`tutors.ServiceBookings`): the tutor pauses it instead.
 13. **Notifications** (`LessonNotices`, generic texts, once per source): `TUTORING_BOOKING_CONFIRMED`, `TUTORING_LESSON_BOOKED`, `TUTORING_PAYMENT_FAILED`,
     `TUTORING_LESSON_CANCELLED` (to the side that did not cancel), `TUTORING_REFUND_RECORDED`, `TUTORING_LESSON_REMINDER` (24 h when booked earlier, and 15 minutes;
-    `tutoring.lesson-reminders`), `TUTORING_EARNINGS_RELEASED`. Never a child's name, a price, a time or anything typed.
+    `tutoring.lesson-reminders`), `TUTORING_LESSON_RESCHEDULED` (operations moved the lesson, both sides), `TUTORING_EARNINGS_RELEASED`. Never a child's name, a price, a time or anything typed.
 14. **Governance**: `TutoringDataSubject` exports the person's bookings (their own dispute notes included), a tutor's lessons without the learner, and the ledger; erasure
     cancels what has not happened (quietly), erases notes and nulls the person's links, deletes learners, and keeps the accounting rows (`LEGAL_RECORD`). The canary is
     `TutoringLessonGovernanceTest` (a learner's first name and a dispute note over logs, audit, events, notifications and the idempotency store).
@@ -191,8 +191,7 @@ Rules every change must keep:
 
 ## Group classes (M47)
 
-`docs/Tutor_Marketplace.md` 1 (rows 6, 8, 10, 11), 4.4, 5, 6, 7.2 and 11; decisions D55 to D61; `docs/as-built/M47.md`. **ONLINE only**: a group class at
-home (no money, a venue note shared with the confirmed families) is a later milestone. Ships off (`tutoring.enabled`, `tutoring.group_classes_enabled`,
+`docs/Tutor_Marketplace.md` 1 (rows 6, 8, 10, 11, 13), 4.4, 5, 6, 7.2 and 11; decisions D55 to D61, D66 (HOME classes, item 18); `docs/as-built/M47.md`. Ships off (`tutoring.enabled`, `tutoring.group_classes_enabled`,
 `tutoring.payments_enabled`). Endpoints: the tutor's `/tutoring/teaching/group-classes[/{id}[/submit|archive|sections]]` and
 `/tutoring/teaching/group-sections/{id}[/publish|cancel]`; families' `GET /tutoring/group-classes[/{id}]`, `POST|GET /tutoring/group-enrolments`,
 `GET /tutoring/group-enrolments/{id}`, `POST /tutoring/group-enrolments/{id}/cancel`; both sides' `POST /tutoring/group-sessions/{id}/join`; the platform's
@@ -322,6 +321,55 @@ Rules every change must keep:
       `GroupDisputeNoTextLeakTest`); it is exported to its author and anonymised by `TutoringRetention` like a lesson's. The analytics count
       `marketplace.disputes.opened`, `marketplace.disputes.refunded` (by teaching type) and `marketplace.session_refunds.platform`.
 
+## HOME group classes (M47d, part of "Group classes")
+
+Item 18 of the group-class rules (`docs/as-built/M47d.md`, D66): a class with `delivery_mode = HOME` is taught at a place and carries **no money**.
+It extends the online classes (the same classes, weekly times, sessions, seats, minimum and deadline rules, D64 age groups, review of the words,
+tutor-standing listener and jobs) and adds only what differs. Ships off behind `tutoring.group_classes_enabled` **and** `tutoring.home_enabled`
+(403 `tutoring.home_disabled`; winding down needs no switch). Endpoints: families `POST|GET /tutoring/group-places`, `GET .../{id}`,
+`POST .../{id}/cancel`, `GET .../{id}/venue`; the tutor `POST /tutoring/teaching/group-places/{id}/accept|decline|remove`,
+`PUT|GET /tutoring/teaching/group-sections/{id}/venue`. Rules every change must keep:
+
+1. **No money.** No payable, commission, wallet entry, refund, hold or classroom; `tutoring_group_places` has no amount, currency, hold or payment
+   column (`GroupHomePlacesTest` walks them). The class's price is optional and informative ("paid directly to the tutor"); no floor applies. A
+   HOME class has an **area** (an administrative area one of the tutor's ACTIVE HOME services covers: `GroupClassOffering.servesHomeArea`; public,
+   never an address) and no media format. Nobody joins a HOME session (`GroupParticipation` answers nothing: 404), and a HOME time is never held or paid: `GroupEnrolmentService.hold` answers 404
+   `tutoring.group_section_not_found` before anything else and a trigger refuses an enrolment of a HOME time. A HOME place is not reviewable (M50) and does not count in
+   "recently booked" for now (follow-up).
+2. **A place is a request first.** A verified adult asks for a place for one of their own learners (`GroupPlaces.request`: the same checks as a hold
+   without payment: the class PUBLISHED and offered in their country with home tutorials on, the tutor contactable, the minors rule, before the
+   deadline and the first session; one live request per learner and weekly time, 10 requests a day, all fail closed; `Idempotency-Key`). A request
+   counts no seat. The tutor accepts (re-checks standing, the learner and the minors rule, then **counts accepted places under the section's row
+   lock**: 409 `tutoring.section_full`; the learner's times are `tutoring_learner_blocks` of source GROUP_PLACE: 409 `tutoring.learner_busy`), declines
+   (a tutor's reason code) or later removes an accepted place; the family withdraws or ends its own (a family's reason code). An unanswered request
+   ends CANCELLED (EXPIRED, by the system) at `answer_by` = the earlier of `tutoring.home_request_expiry_hours` and the enrolment deadline (job
+   `tutoring.group-sections`; answering after it is 409 `tutoring.group_place_expired` whether or not the job ran).
+3. **Seats and times.** `GroupStore.seatsTaken` and `confirmed` count ACCEPTED places, so `recount` moves the time OPEN, MIN_REACHED and FULL as for
+   online classes; at the deadline a time still below its minimum is CANCELLED (`MIN_NOT_REACHED`) and **every request and place of it ends** with the
+   side that did not act told once (`TUTORING_GROUP_PLACE_ENDED`, generic); there is nothing to refund. Sessions of a HOME time complete when they end
+   (`GroupLifecycle.settleHomeSession`): the time and its accepted places COMPLETE with the last one.
+4. **The venue** (per weekly time, given by the tutor before it is published: 422 `tutoring.group_venue_required`) is 5 to 300 characters of plain text,
+   **sealed** with `HomeAddressCipher` (context `group-section:<id>:venue`, the M48 keys), never in a view, list, log, audit row, event, notification,
+   idempotency record or export. Read on demand by exactly two kinds of person: the tutor of the time (in good standing, and passing the checks for
+   minors for a time for children) and the adult of an ACCEPTED place whose learner they may still act for, while the time is live and until the last
+   session plus two hours; everybody else 404 `tutoring.group_venue_not_found`. `Cache-Control: no-store`; every read audited (`tutoring.group_venue.read`,
+   ids and role); reads 60 and writes 20 an hour, fail closed. A change after publication tells the accepted families once (generic). It is erased in
+   the same UPDATE that completes or cancels the time (a CHECK enforces it), and by `tutoring.group-venue-retention` (hourly) for a time nobody ended: its
+   last session plus the two hours of the reading window plus one day (not `tutoring.home_address_retention_days`). The family's read also needs the tutor in good
+   standing and, for a child or a time for children, `mayTeachMinors` (404 otherwise). **A country that switches home tutorials off keeps its venue reads until the
+   times end** (winding down, like M48's address): requesting, accepting, giving a venue and creating need the switch, reading does not. The area of a class is a
+   place of one of the tutor's ACTIVE home services or one that contains it, never a finer one (a class is no more precise in public than the services are).
+5. **Standing and links.** A tutor who loses standing or the checks for minors ends the time through the existing `GroupTutorEvents` (places ended,
+   families told); a learner whose link ends or narrows, or an erased adult, ends their places (`GroupCancellations` also calls
+   `GroupPlaces.endForLearners` / `endForAdult`); a learner with a live request or seat cannot be deleted (409 `tutoring.learner_has_bookings`);
+   erasure deletes the adult's place rows; the export lists the adult's own places without the venue.
+6. **The directory:** the classes' own search shows HOME classes only when `deliveryMode=HOME` is asked for explicitly (a search without it is the online classes, so a client that
+   knows no home classes never sees one) and only where home tutorials are on; the tutor directory's
+   `teachingType=GROUP` filter and profile summaries stay online-only (a follow-up). Seats left count accepted places.
+7. **Reports:** a session of a HOME time is a `TUTORING_GROUP_SESSION` target for the tutor and for the adult of an ACCEPTED (or completed) place in that time, and after it ended for the sessions that started before it ended
+   (`GroupSessionModeration`), same facts-only case read (delivery HOME, accepted places; never the venue, a family or a learner).
+8. A new endpoint needs its case in `AuthorizationMatrixTest.homeGroupCases()`; the canary is `GroupHomeNoTextLeakTest`.
+
 ## Wallet payouts and reports (M49)
 
 `docs/Tutor_Marketplace.md` 1 row 14, 4.6, 5, 6.5, 10, 11; D60; `docs/as-built/M49.md`. **A payout is a record of a transfer** platform finance made
@@ -363,6 +411,30 @@ finance's `/platform/tutoring/payout-methods[/{code}]`, `/payout-accounts[/{id}/
 7. Erasure (`TutoringDataSubject`): accounts erased, a REQUESTED or UNDER_REVIEW request rejected (`ACCOUNT_ERASED`, by the system), an APPROVED one left for
    finance (it may have been transferred), requests and the ledger kept (`LEGAL_RECORD`).
 8. New endpoints need their case in `AuthorizationMatrixTest.payoutCases()`.
+
+## Small gaps (`docs/as-built/MK-small-gaps.md`)
+
+1. **Operations move a lesson** (`PlatformLessons.reschedule`, `POST /platform/tutoring/bookings/{id}/reschedule`, `platform.tutoring.manage`; body `startsAt`,
+   `durationMinutes`, `reasonCode` from the closed list `RescheduleReason`). Only a **CONFIRMED** individual online lesson that has **not started** (its start is still ahead
+   and **joining has not opened yet** (`now < start - classroom.join_opens_minutes`) and no room has a seat: 409 `tutoring.reschedule_started`; any other state 409 `tutoring.invalid_state`), moved **at most five times** (409 `tutoring.reschedule_limit`,
+   `tutoring_bookings.reschedule_count` with a CHECK), to **the same length** (422 `tutoring.reschedule_length_differs`: no money changes, the price, the payment, the
+   commission and the refund rules stay as they were) at a start the tutor's availability offers for the lesson's own ACTIVE service now (`LessonOffers.offersStart`: weekly
+   windows, days off, notice, horizon; 422 `tutoring.slot_not_offered`; the same time 422 `tutoring.reschedule_same_time`). **Under the booking's row lock** the booking, the
+   tutor's `tutor_time_blocks` row (widened by the lesson's own buffer) and the learner's `tutoring_learner_blocks` row are rewritten in one transaction (`BookingStore.reschedule`);
+   whether the time is free is the exclusion constraints' answer, never a pre-check: a clash is 409 `tutoring.slot_taken` / `tutoring.learner_busy` and nothing moved. The
+   holds of the tutor and the learner that ran out are expired first (as a new hold does), so an unswept hold does not block the move; a deadlock between two writers is 409 `tutoring.slot_taken`. The
+   own-lesson rule is the cancel's (409 `tutoring.own_lesson`: the tutor, the booking adult and the payer). **No room is revoked:** a room is created at the first join, and the first
+   join also starts the lesson, so a CONFIRMED lesson has none; a room is never reopened once revoked, so revoking would make the new time unjoinable; the join window follows
+   the booking's own start on every join. A lesson somebody entered (a seat exists) is refused instead. **A join in flight** (it read the old start, made its seat, then takes the last step CONFIRMED to IN_PROGRESS in `BookingService.startLesson`) re-checks under the booking's lock that the start is still the one it began with; if not, the just-made room is revoked and the join answers 409 `tutoring.reschedule_started` (a window of milliseconds, because a move is refused from the moment joining opens; a revoked room is never reopened, so operations then cancel and refund such a lesson).
+   **A move never shortens the family's free cancellation** (decision of the owner): `tutoring_bookings.free_cancel_until` is stored at payment (the start less `tutoring.cancel_free_hours`) and a move keeps the LATER of it and the recomputed value, so moving a lesson earlier leaves the family its original deadline and moving it later extends it; `capabilities.cancelFreeUntil` and the family's cancel read it (a lesson paid before the column reads as the start less the setting). Both sides get the generic `TUTORING_LESSON_RESCHEDULED` notice once
+   per move (never the time, who or why); the reminders use the move count in their once-only key, so the new time is reminded again. The audit row
+   `tutoring.booking.reschedule` has ids, the old and new instants, the length, the code and the count. Families and tutors cannot move a lesson themselves (the endpoint is
+   operations' only; asking is a conversation or a cancel and a new booking); that is by design, not a gap.
+2. **`areaName` on home requests** (`FamilyHomeRequest`, `TutorHomeRequest`): the family's area named in the language of the request (`Accept-Language`, else English, else the first
+   name the area has by language code, else null), read through `HomeServiceOffers.areaNames` (public reference data of `administrative_areas`); `areaId` stays. No by-id area
+   read was added: the views carry the name, and the pickers use the country's area list.
+3. **Notification paths**: every `TUTORING_*` notification path is mapped on the phone (`lib/tutoring/notifications.ts`, `lib/groups`, `lib/home`) and on the web
+   (`lib/notifications/deep-link.ts`); each client has a test that lists every type the seed (`R__50_notification_types.sql`) holds, so a new type needs its row there.
 
 ## Reviews and ratings (M50)
 

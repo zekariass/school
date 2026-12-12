@@ -12,6 +12,7 @@ import com.nemaz.school.tutoring.application.BookingModels.PlatformCancelRequest
 import com.nemaz.school.tutoring.application.BookingModels.PlatformBookingView;
 import com.nemaz.school.tutoring.application.BookingModels.PlatformRefundRequest;
 import com.nemaz.school.tutoring.application.BookingModels.PlatformRefundView;
+import com.nemaz.school.tutoring.application.BookingModels.PlatformRescheduleRequest;
 import com.nemaz.school.tutoring.application.BookingModels.RefundRecordRequest;
 import com.nemaz.school.tutoring.application.BookingModels.RefundStatus;
 import com.nemaz.school.tutoring.application.PlatformLessons;
@@ -73,6 +74,16 @@ public class PlatformTutoringController {
 	@Operation(operationId = "cancelPlatformTutoringBooking", summary = "Cancel a paid lesson that has not ended, with a reason code: a full refund. 409 tutoring.invalid_state")
 	public PlatformBookingView cancel(@PathVariable UUID bookingId, @Valid @RequestBody PlatformCancelRequest request) {
 		return this.lessons.cancel(CurrentUser.require(), bookingId, request.reason());
+	}
+
+	@PostMapping("/bookings/{bookingId}/reschedule")
+	@PreAuthorize(MANAGE)
+	@Operation(operationId = "reschedulePlatformTutoringBooking", summary = """
+			Move a CONFIRMED lesson that has not started to another start of the same length that the tutor's availability offers, with a \\
+			reason code. No money changes. 409 tutoring.invalid_state, tutoring.own_lesson, tutoring.reschedule_started, tutoring.reschedule_limit, \\
+			tutoring.slot_taken, tutoring.learner_busy; 422 tutoring.reschedule_length_differs, tutoring.slot_not_offered, tutoring.reschedule_same_time""")
+	public PlatformBookingView reschedule(@PathVariable UUID bookingId, @Valid @RequestBody PlatformRescheduleRequest request) {
+		return this.lessons.reschedule(CurrentUser.require(), bookingId, request.startsAt(), request.durationMinutes(), request.reasonCode());
 	}
 
 	@PostMapping("/bookings/{bookingId}/refund")

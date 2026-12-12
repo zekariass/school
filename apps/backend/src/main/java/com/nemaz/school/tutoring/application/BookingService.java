@@ -302,6 +302,10 @@ public class BookingService {
 			if (BookingStore.LEARNER_OVERLAP.equals(constraint)) {
 				throw ApiException.conflict("tutoring.learner_busy");
 			}
+			if (BookingStore.deadlock(ex)) {
+				// two writers took each other's time at the same instant: the database aborted this one, exactly as if the constraint had refused it
+				throw ApiException.conflict("tutoring.slot_taken");
+			}
 			throw ex;
 		}
 		this.audit.record(AuditEntry.of("tutoring.booking.hold", AuditOutcome.SUCCESS)
@@ -334,7 +338,7 @@ public class BookingService {
 		if (b.status() != BookingStatus.CONFIRMED) {
 			throw ApiException.conflict("tutoring.invalid_state");
 		}
-		if (!LessonMoney.familyMayCancel(now, b.startsAt(), this.settings.cancelFreeHours(b.countryCode()))) {
+		if (now.isAfter(freeUntil(b))) {
 			throw ApiException.conflict("tutoring.cancel_window_passed");
 		}
 		this.lifecycle.cancel(b, "FAMILY", user.userId(), reason, now);
@@ -394,11 +398,35 @@ public class BookingService {
 		}
 		JoinTicket ticket = this.classroom.join(LessonLifecycle.OWNER_TYPE, b.id(),
 				new com.nemaz.school.classroom.JoinRequest(role, user.userId(), name, MediaFormat.valueOf(b.mediaFormat()), b.startsAt(), b.endsAt(), b.tutorId()));
-		// the first join starts the lesson
-		this.tx.executeWithoutResult((status) -> this.store.find(b.id(), true)
-			.filter((current) -> current.status() == BookingStatus.CONFIRMED)
-			.ifPresent((current) -> this.store.move(current, BookingStatus.IN_PROGRESS, this.clock.instant(), "started_at = :at", "at", this.clock.instant())));
+		// the first join starts the lesson, unless operations moved it while the seat was being made (see startLesson)
+		startLesson(b.id(), b.startsAt());
 		return new JoinTicketView(ticket.token(), ticket.expiresAt(), ticket.roomRef(), ticket.provider(), role.name(), b.mediaFormat(), ticket.hostRef());
+	}
+
+	/**
+	 * The first join starts the lesson: CONFIRMED to IN_PROGRESS under the booking's lock, but only when its start is still the one the join
+	 * began with. If operations moved the lesson meanwhile (a move is refused from the moment joining opens, so this is a window of
+	 * milliseconds), the seat that was just made belongs to a time that no longer holds: the room is revoked and the join is 409
+	 * {@code tutoring.reschedule_started} (the lesson then needs operations, who see the revoked room; a room is never reopened). Public
+	 * for the module's tests only; called by {@link #join} and nothing else.
+	 */
+	public void startLesson(UUID bookingId, Instant joinedWithStart) {
+		Boolean moved = this.tx.execute((status) -> {
+			Booking current = this.store.find(bookingId, true).orElse(null);
+			if (current == null || current.status() != BookingStatus.CONFIRMED) {
+				return false;
+			}
+			if (!current.startsAt().equals(joinedWithStart)) {
+				return true;
+			}
+			Instant now = this.clock.instant();
+			this.store.move(current, BookingStatus.IN_PROGRESS, now, "started_at = :at", "at", now);
+			return false;
+		});
+		if (Boolean.TRUE.equals(moved)) {
+			this.classroom.revokeAll(LessonLifecycle.OWNER_TYPE, bookingId);
+			throw ApiException.conflict("tutoring.reschedule_started");
+		}
 	}
 
 	/** A name the provider may show: the given one (at most 40 characters), else the localized label of the key. */
@@ -549,6 +577,11 @@ public class BookingService {
 				paid.amountMinor(), paid.currencyCode(), paid.paidAt(), paid.providerCode(), paid.providerReference(), b.status(), refund(b));
 	}
 
+	/** The last instant of the family's free cancellation (the stored value, which a move by operations never shortens). */
+	private Instant freeUntil(Booking b) {
+		return LessonMoney.cancelFreeUntil(b.freeCancelUntil(), b.startsAt(), this.settings.cancelFreeHours(b.countryCode()));
+	}
+
 	FamilyBookingView familyView(Booking b, Instant now) {
 		LearnerRef learner = new LearnerRef(b.learnerId(),
 				this.learners.usable(b.bookedBy(), b.learnerId()).map(LearnerView::firstName).orElse(null));
@@ -556,7 +589,7 @@ public class BookingService {
 		Instant joinOpens = b.startsAt().minus(Duration.ofMinutes(this.settings.joinOpensMinutes()));
 		boolean joinable = (b.status() == BookingStatus.CONFIRMED || b.status() == BookingStatus.IN_PROGRESS) && !now.isBefore(joinOpens)
 				&& now.isBefore(b.endsAt());
-		Instant freeUntil = LessonMoney.cancelFreeUntil(b.startsAt(), this.settings.cancelFreeHours(b.countryCode()));
+		Instant freeUntil = freeUntil(b);
 		boolean canCancel = b.status() == BookingStatus.CONFIRMED && !now.isAfter(freeUntil);
 		Instant disputeUntil = disputeUntil(b);
 		boolean canDispute = b.status() == BookingStatus.COMPLETED && disputeUntil != null && now.isBefore(disputeUntil) && !released(b.id())

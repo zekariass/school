@@ -9,6 +9,7 @@ import { lk } from "@/lib/lessons/queries";
 import { DECISION_REASONS, PLATFORM_CANCEL_REASONS, type PlatformBooking, type PlatformRefund } from "@/lib/lessons/types";
 import { ConsoleProvider } from "./console-context";
 import { OpsBookingDetail } from "./lessons-booking-detail";
+import { RescheduleDialog } from "./lessons-reschedule-dialog";
 import { OpsBookingsView } from "./lessons-bookings-view";
 import { OpsRefundsView, RecordDialog, RefundRow } from "./lessons-refunds-view";
 
@@ -177,6 +178,23 @@ describe("one booking", () => {
     for (const id of hidden) expect(html, id).not.toContain(`data-testid="${id}"`);
   });
 
+  it("offers Move only for a confirmed lesson that has not started and was moved fewer than five times, and says how often it was moved", () => {
+    const later = { startsAt: "2099-01-05T09:00:00.000Z", endsAt: "2099-01-05T10:00:00.000Z" };
+    const moved = render(<OpsBookingDetail bookingId={BOOKING} />, seed(booking({ ...later, rescheduleCount: 2 })));
+    expect(moved).toContain('data-testid="ops-move"');
+    expect(moved).toContain(en.lessons.ops.detail.moveButton);
+    expect(moved).toContain("moved 2 times");
+    expect(render(<OpsBookingDetail bookingId={BOOKING} />, seed(booking({ ...later, rescheduleCount: 1 })))).toContain("moved 1 time");
+    expect(render(<OpsBookingDetail bookingId={BOOKING} />, seed(booking({ ...later })))).not.toContain('data-testid="ops-moved"');
+    // not at the limit, not once it started, not in another state, not for finance alone
+    expect(render(<OpsBookingDetail bookingId={BOOKING} />, seed(booking({ ...later, rescheduleCount: 5 })))).not.toContain('data-testid="ops-move"');
+    expect(render(<OpsBookingDetail bookingId={BOOKING} />, seed(booking()))).not.toContain('data-testid="ops-move"');
+    for (const status of ["IN_PROGRESS", "COMPLETED", "DISPUTED", "CANCELLED", "REFUNDED"] as const) {
+      expect(render(<OpsBookingDetail bookingId={BOOKING} />, seed(booking({ ...later, status }))), status).not.toContain('data-testid="ops-move"');
+    }
+    expect(render(<OpsBookingDetail bookingId={BOOKING} />, seed(booking({ ...later })), [P.tutoringFinance])).not.toContain('data-testid="ops-move"');
+  });
+
   it("gives finance alone no way to act on a booking, only to read it", () => {
     const html = render(<OpsBookingDetail bookingId={BOOKING} />, seed(booking({ status: "CONFIRMED" })), [P.tutoringFinance]);
     expect(html).toContain("ops-booking-detail");
@@ -185,6 +203,29 @@ describe("one booking", () => {
 
   it("shows nothing without a tutoring permission", () => {
     expect(render(<OpsBookingDetail bookingId={BOOKING} />, seed(booking()), [P.auditRead])).toContain('data-testid="nothing-here"');
+  });
+});
+
+describe("the move dialog", () => {
+  const dialog = (error: string | null = null) => (
+    <RescheduleDialog booking={{ startsAt: "2099-01-05T09:00:00.000Z", endsAt: "2099-01-05T10:30:00.000Z" }} pending={false} error={error} onSubmit={() => undefined} onClose={() => undefined} />
+  );
+
+  it("picks the start on the display place's clock, names that zone, shows the lesson's own length and a reason", () => {
+    const html = render(dialog());
+    expect(html).toContain('type="datetime-local"');
+    expect(html).toContain("Picked on the clock of Africa/Nairobi.");
+    expect(html).toContain("Length: 90 minutes (it does not change).");
+    expect(html).toContain('data-testid="reason-select"');
+    // no field for the length, the price or a note: only the start and a reason from the list
+    expect(html).not.toContain("<textarea");
+    expect(html).not.toContain('type="number"');
+  });
+
+  it("shows the API's refusal in its own words", () => {
+    const html = render(dialog("That time is not offered for this lesson."));
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("That time is not offered for this lesson.");
   });
 });
 

@@ -11,6 +11,7 @@ import com.nemaz.school.audit.AuditOutcome;
 import com.nemaz.school.classroom.Classroom;
 import com.nemaz.school.tutoring.application.BookingModels.CancelReason;
 import com.nemaz.school.tutoring.application.GroupModels.EnrolmentStatus;
+import com.nemaz.school.tutoring.application.GroupModels.PlaceStatus;
 import com.nemaz.school.tutoring.application.GroupModels.SectionStatus;
 import com.nemaz.school.tutoring.application.GroupModels.SessionStatus;
 import com.nemaz.school.tutoring.application.GroupStore.Enrolment;
@@ -46,6 +47,8 @@ public class GroupLifecycle {
 
 	private final GroupStore store;
 
+	private final GroupPlaceStore placeStore;
+
 	private final TutorWallet wallet;
 
 	private final GroupNotices notices;
@@ -58,9 +61,10 @@ public class GroupLifecycle {
 
 	private final Classroom classroom;
 
-	GroupLifecycle(GroupStore store, TutorWallet wallet, GroupNotices notices, LessonSettings settings, AuditLog audit, ApplicationEventPublisher events,
-			Classroom classroom) {
+	GroupLifecycle(GroupStore store, GroupPlaceStore placeStore, TutorWallet wallet, GroupNotices notices, LessonSettings settings, AuditLog audit,
+			ApplicationEventPublisher events, Classroom classroom) {
 		this.store = store;
+		this.placeStore = placeStore;
 		this.wallet = wallet;
 		this.notices = notices;
 		this.settings = settings;
@@ -154,7 +158,8 @@ public class GroupLifecycle {
 	List<UUID> cancelSection(Section s, String role, UUID actor, CancelReason reason, Instant now, boolean notify) {
 		List<Session> sessions = this.store.sessions(s.id());
 		int kept = GroupMoney.started(now, sessions.stream().map(Session::startsAt).toList());
-		this.store.move(s, SectionStatus.CANCELLED, now, "cancelled_at = :at, cancelled_by = :by, cancelled_by_role = :role, cancel_reason = :reason", "at", now,
+		this.store.move(s, SectionStatus.CANCELLED, now,
+				"cancelled_at = :at, cancelled_by = :by, cancelled_by_role = :role, cancel_reason = :reason, venue_envelope = null, venue_set_at = null", "at", now,
 				"by", actor, "role", role, "reason", reason.name());
 		List<UUID> notStarted = sessions.stream().filter((x) -> x.seq() > kept && x.status() == SessionStatus.SCHEDULED).map(Session::id).toList();
 		for (UUID id : notStarted) {
@@ -182,10 +187,12 @@ public class GroupLifecycle {
 				}
 			}
 		}
+		int placesEnded = s.home() ? endPlacesOfSection(s, role, actor, reason, now, notify) : 0;
 		this.audit.record(entry("tutoring.group_section.cancel", "tutoring_group_section", s.id()).metadata("role", role)
 			.metadata("reason", reason.name())
 			.metadata("sessionsHeld", kept)
-			.metadata("enrolmentsCancelled", cancelled.size()));
+			.metadata("enrolmentsCancelled", cancelled.size())
+			.metadata("placesEnded", placesEnded));
 		if (notify) {
 			this.notices.sectionCancelledToTutor(s, actor);
 		}
@@ -224,6 +231,53 @@ public class GroupLifecycle {
 		completeIfDone(this.store.findSection(s.id(), false).orElseThrow(), now);
 	}
 
+	/**
+	 * A session of a HOME time is over (M47d): there is no classroom and no money, so nothing says whether the tutor was present; it simply
+	 * took place (COMPLETED) and the time completes when its last session did. A family that has a problem reports the session or the tutor.
+	 */
+	void settleHomeSession(Section s, Session session, Instant now) {
+		this.store.settleSession(session.id(), SessionStatus.COMPLETED, now);
+		this.audit.record(entry("tutoring.group_session.settle", "tutoring_group_session", session.id()).metadata("section", s.id().toString())
+			.metadata("outcome", "HOME"));
+		completeIfDone(this.store.findSection(s.id(), false).orElseThrow(), now);
+	}
+
+	// --- places of HOME times (M47d) ----------------------------------------------------------------------
+
+	/**
+	 * Ends one request or place (the caller locked the section, then this place): CANCELLED with who and why, the learner's times freed, the
+	 * seats counted again and, with {@code notify}, the side that did not act told once (generic). Nothing to refund: no money exists here.
+	 */
+	void endPlace(Section s, GroupPlaceStore.Place p, String role, UUID actor, String reasonCode, Instant now, boolean notify) {
+		boolean wasSeat = p.status() == PlaceStatus.ACCEPTED;
+		this.placeStore.close(p, PlaceStatus.CANCELLED, role, reasonCode, now);
+		this.store.releasePlaceBlocks(p.id());
+		this.audit.record(entry("tutoring.group_place.end", "tutoring_group_place", p.id()).metadata("section", s.id().toString())
+			.metadata("role", role)
+			.metadata("reason", reasonCode)
+			.metadata("wasSeat", wasSeat));
+		if (notify) {
+			this.notices.placeEnded(p, actor);
+		}
+		if (wasSeat) {
+			Section current = this.store.findSection(s.id(), false).orElseThrow();
+			recount(current, now);
+		}
+	}
+
+	/** A section ended (cancelled): every request and place of it is CANCELLED with the section's reason. Answers how many. */
+	private int endPlacesOfSection(Section s, String role, UUID actor, CancelReason reason, Instant now, boolean notify) {
+		int ended = 0;
+		for (GroupPlaceStore.Place listed : this.placeStore.of(s.id(), PlaceStatus.REQUESTED, PlaceStatus.ACCEPTED)) {
+			GroupPlaceStore.Place p = this.placeStore.find(listed.id(), true).orElseThrow();
+			if (p.live()) {
+				endPlace(s, p, role, actor, reason.name(), now, notify);
+				ended++;
+			}
+		}
+		return ended;
+	}
+
 	/** A RUNNING section whose sessions are all settled is COMPLETED, and its paid enrolments with it. */
 	void completeIfDone(Section s, Instant now) {
 		if (s.status() != SectionStatus.RUNNING) {
@@ -233,7 +287,14 @@ public class GroupLifecycle {
 		if (open) {
 			return;
 		}
-		this.store.move(s, SectionStatus.COMPLETED, now, "completed_at = :at", "at", now);
+		this.store.move(s, SectionStatus.COMPLETED, now, "completed_at = :at, venue_envelope = null, venue_set_at = null", "at", now);
+		for (GroupPlaceStore.Place listed : this.placeStore.of(s.id(), PlaceStatus.ACCEPTED)) {
+			GroupPlaceStore.Place p = this.placeStore.find(listed.id(), true).orElseThrow();
+			if (p.status() == PlaceStatus.ACCEPTED) {
+				this.placeStore.close(p, PlaceStatus.COMPLETED, "SYSTEM", "COMPLETED", now);
+				this.store.releasePlaceBlocks(p.id());
+			}
+		}
 		for (Enrolment listed : this.store.enrolmentsOf(s.id(), EnrolmentStatus.CONFIRMED)) {
 			Enrolment e = this.store.findEnrolment(listed.id(), true).orElseThrow();
 			if (e.status() == EnrolmentStatus.CONFIRMED) {

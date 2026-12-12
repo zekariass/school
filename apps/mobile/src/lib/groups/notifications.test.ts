@@ -15,6 +15,18 @@ describe('group class notification paths', () => {
     expect(groupNotificationRoute(`/tutoring/teaching/group-sections/${ID}`)).toBe(`/tutor-services/group-sections/${ID}`);
   });
 
+  it('opens the adult\'s place of a class at a home from /tutoring/group-places/{id} (M47d)', () => {
+    expect(groupNotificationRoute(`/tutoring/group-places/${ID}`)).toBe(`/tutor-directory/group-places/${ID}`);
+    expect(routeForPath(`/tutoring/group-places/${ID}?venue=x#y`, '/(guardian)/home')).toBe(`/tutor-directory/group-places/${ID}`);
+    expect(routeForPath(`/tutoring/group-places/${ID}`, null)).toBeNull();
+    for (const type of ['TUTORING_GROUP_PLACE_REQUESTED', 'TUTORING_GROUP_PLACE_ACCEPTED', 'TUTORING_GROUP_PLACE_DECLINED', 'TUTORING_GROUP_PLACE_ENDED', 'TUTORING_GROUP_VENUE_CHANGED']) {
+      expect(GROUP_NOTIFICATION_TYPES).toContain(type);
+    }
+    for (const path of ['/tutoring/group-places', '/tutoring/group-places/not-a-uuid', `/tutoring/group-places/${ID}/venue`, `/tutoring/group-places/${ID}/cancel`, `//evil.example/tutoring/group-places/${ID}`]) {
+      expect(groupNotificationRoute(path)).toBeNull();
+    }
+  });
+
   it('follows nothing that is not exactly one of the two paths with a UUID', () => {
     for (const path of [
       undefined,

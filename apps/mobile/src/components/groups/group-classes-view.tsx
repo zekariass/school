@@ -78,6 +78,7 @@ export function GroupClassesView({ capabilities }: { capabilities: DirectoryCapa
           {draft.subjectId && subjectName ? <Removable label={subjectName} onRemove={() => apply({ subjectId: '', levelId: '' })} /> : null}
           {draft.tutorId ? <Removable label={t('mobile.groups.list.tutorChip', { name: draft.tutorName })} onRemove={() => apply({ tutorId: '', tutorName: '' })} /> : null}
           {draft.ageGroup ? <Removable label={t(AGE_LABEL[draft.ageGroup as AgeGroup])} onRemove={() => apply({ ageGroup: '' })} /> : null}
+          {draft.atHome ? <Removable label={t('mobile.groups.home.filter.chip')} onRemove={() => apply({ atHome: false })} /> : null}
           {draft.seatsAvailable ? <Removable label={t('mobile.groups.filters.seats')} onRemove={() => apply({ seatsAvailable: false })} /> : null}
         </View>
       ) : null}

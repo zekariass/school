@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeftIcon, CheckIcon, FlagIcon, RotateCcwIcon, XIcon } from "lucide-react";
+import { ArrowLeftIcon, CalendarClockIcon, CheckIcon, FlagIcon, RotateCcwIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { StatusChip, useAmount, useWhen } from "@/components/lessons/hooks";
@@ -13,21 +13,22 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { ApiRequestError } from "@/lib/api-error";
 import { P } from "@/lib/console/permissions";
-import { fetchOpsBooking, lk, opsCancelBooking, opsDecideDispute, opsRefundBooking } from "@/lib/lessons/queries";
-import { opsActionsFor } from "@/lib/lessons/ops";
+import { fetchOpsBooking, lk, opsCancelBooking, opsDecideDispute, opsRefundBooking, opsRescheduleBooking } from "@/lib/lessons/queries";
+import { canReschedule, opsActionsFor } from "@/lib/lessons/ops";
 import { decisionReasonsFor, knownCancelCode, knownDecisionReason, knownOutcome, knownSettlement, referenceOf, refundLineOf } from "@/lib/lessons/rules";
 import { PLATFORM_CANCEL_REASONS, REFUND_REASONS, type DisputeDecisionReason, type PlatformBooking, type PlatformCancelReason, type PlatformRefundReason } from "@/lib/lessons/types";
 import { useCan } from "./console-context";
+import { RescheduleDialog } from "./lessons-reschedule-dialog";
 import { ErrorNotice, LoadingRows } from "./states";
 import { SECTION_ICONS } from "./section-icons";
 
-type Dialog = { kind: "cancel" } | { kind: "refund" } | { kind: "decide"; outcome: "COMPLETED" | "REFUNDED" } | null;
+type Dialog = { kind: "cancel" } | { kind: "move" } | { kind: "refund" } | { kind: "decide"; outcome: "COMPLETED" | "REFUNDED" } | null;
 
 /**
  * One booking for platform operations (`/platform/tutoring/bookings/{id}`): ids, times, money, settlement, the cancellation,
  * the refund and a dispute with the family's note (plain text). Opening it is one audited, rate-limited read (the note is the
  * family's words), so the read never refetches by itself and nothing is kept once the screen is left. Cancel, refund and
- * decide need `platform.tutoring.manage`; each takes a reason code from a closed list, and the API's refusals (a lesson of the
+ * decide need `platform.tutoring.manage`; so does Move (a CONFIRMED lesson that has not started, to another start of the same length the tutor offers; no money changes); each takes a reason code from a closed list, and the API's refusals (a lesson of the
  * operator's own, a booking in the wrong state) are shown inside the dialog in its words.
  */
 export function OpsBookingDetail({ bookingId }: { bookingId: string }) {
@@ -85,10 +86,12 @@ function Detail({ booking, canManage }: { booking: PlatformBooking; canManage: b
     setDialog(null);
   };
   const cancel = useMutation({ gcTime: 0, mutationFn: (code: string) => opsCancelBooking(id, code as PlatformCancelReason), onSuccess: done });
+  const move = useMutation({ gcTime: 0, mutationFn: (body: Parameters<typeof opsRescheduleBooking>[1]) => opsRescheduleBooking(id, body), onSuccess: done });
   const refund = useMutation({ gcTime: 0, mutationFn: (code: string) => opsRefundBooking(id, code as PlatformRefundReason), onSuccess: done });
   const decide = useMutation({ gcTime: 0, mutationFn: (vars: { outcome: "COMPLETED" | "REFUNDED"; code: string }) => opsDecideDispute(id, vars.outcome, vars.code as DisputeDecisionReason), onSuccess: done });
   const close = () => {
     cancel.reset();
+    move.reset();
     refund.reset();
     decide.reset();
     setDialog(null);
@@ -122,7 +125,10 @@ function Detail({ booking, canManage }: { booking: PlatformBooking; canManage: b
         <dt className="text-muted-foreground">{t("learner")}</dt>
         <dd className="font-mono text-xs break-all">{booking.learnerId}</dd>
         <dt className="text-muted-foreground">{t("when")}</dt>
-        <dd className="font-semibold">{when.range(booking.startsAt, booking.endsAt)}</dd>
+        <dd className="font-semibold">
+          {when.range(booking.startsAt, booking.endsAt)}
+          {(booking.rescheduleCount ?? 0) > 0 ? <span className="ml-2 text-xs font-normal text-muted-foreground" data-testid="ops-moved">{t("moved", { count: booking.rescheduleCount ?? 0 })}</span> : null}
+        </dd>
         <dt className="text-muted-foreground">{t("price")}</dt>
         <dd className="font-semibold tabular-nums">
           {amount(booking.priceMinor, booking.currencyCode)}
@@ -171,6 +177,12 @@ function Detail({ booking, canManage }: { booking: PlatformBooking; canManage: b
 
       {canManage && (actions.cancel || actions.refund || actions.decide) ? (
         <div className="flex flex-wrap gap-2" data-testid="ops-actions">
+          {canReschedule(booking, new Date()) ? (
+            <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog({ kind: "move" })} data-testid="ops-move">
+              <CalendarClockIcon aria-hidden />
+              {t("moveButton")}
+            </Button>
+          ) : null}
           {actions.cancel ? (
             <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog({ kind: "cancel" })} data-testid="ops-cancel">
               <XIcon aria-hidden />
@@ -212,6 +224,7 @@ function Detail({ booking, canManage }: { booking: PlatformBooking; canManage: b
           onClose={close}
         />
       ) : null}
+      {dialog?.kind === "move" ? <RescheduleDialog booking={booking} pending={move.isPending} error={errorOf(move)} onSubmit={(body) => move.mutate(body)} onClose={close} /> : null}
       {dialog?.kind === "refund" ? (
         <LessonReasonDialog
           title={t("refundTitle")}

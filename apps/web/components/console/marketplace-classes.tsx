@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
-import { ChevronDownIcon, ChevronUpIcon, FileSearchIcon, HouseIcon, UsersIcon, XIcon } from "lucide-react";
+import { ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, FileSearchIcon, HouseIcon, UsersIcon, XIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useFormatDate, useFormatInstant } from "@/components/calendar-preference";
@@ -11,6 +11,7 @@ import { ChipGroup } from "@/components/moderation/chips";
 import { ToneBadge, useProblemText } from "@/components/tutors/shared";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Link } from "@/i18n/navigation";
 import {
   HOME_STATUSES,
   MARKETPLACE_GC_MS,
@@ -59,6 +60,10 @@ export function MarketplaceClassesView() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="groups" className="mt-4 flex flex-col gap-4">
+          <Link href="/platform/tutoring/groups" className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary hover:underline" data-testid="all-weekly-times">
+            <ChevronRightIcon className="size-4 rtl:rotate-180" aria-hidden />
+            {t("allTimes")}
+          </Link>
           <GroupSections />
         </TabsContent>
         <TabsContent value="home" className="mt-4 flex flex-col gap-4">

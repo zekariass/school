@@ -53,7 +53,6 @@ export type SectionId =
   | "billing"
   | "sms"
   | "tutoringBookings"
-  | "tutoringGroups"
   | "tutoringGroupDisputes"
   | "tutoringRefunds"
   | "marketplace";
@@ -100,8 +99,8 @@ export const SECTIONS: readonly Section[] = [
   { id: "billing", group: "billing", href: "/platform/billing", anyOf: [P.billingManage] },
   // Individual online lessons: the bookings (operations and finance read them; the API gates each action again).
   { id: "tutoringBookings", group: "operations", href: "/platform/tutoring/bookings", anyOf: [P.tutoringManage, P.tutoringFinance] },
-  // Group classes (M47): the weekly times and their enrolments, for operations and finance to read; cancelling needs manage (the API checks again).
-  { id: "tutoringGroups", group: "operations", href: "/platform/tutoring/groups", anyOf: [P.tutoringManage, P.tutoringFinance] },
+  // Group classes (M47) have no entry of their own: Marketplace > Classes lists the weekly times and links to the page of every time and
+  // enrolment (`/platform/tutoring/groups/...`), where operations and finance read them and operations cancel (the API checks again).
   // M47c: families' disputes of held group sessions (operations decide them; the family's words are read one dispute at a time).
   { id: "tutoringGroupDisputes", group: "operations", href: "/platform/tutoring/group-disputes", anyOf: [P.tutoringManage] },
   // The refund queue of those lessons: finance only (approve, then record the return made outside the system).

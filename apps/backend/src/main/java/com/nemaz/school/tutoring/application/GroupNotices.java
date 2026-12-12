@@ -1,5 +1,6 @@
 package com.nemaz.school.tutoring.application;
 
+import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -51,6 +52,20 @@ class GroupNotices {
 
 	static final String SOURCE_DISPUTE = "tutoring_dispute";
 
+	// --- home places (M47d): generic texts, never a name, an area, a venue or a reason ----------------------------------------
+
+	static final String SOURCE_PLACE = "tutoring_group_place";
+
+	static final String PLACE_REQUESTED = "TUTORING_GROUP_PLACE_REQUESTED";
+
+	static final String PLACE_ACCEPTED = "TUTORING_GROUP_PLACE_ACCEPTED";
+
+	static final String PLACE_DECLINED = "TUTORING_GROUP_PLACE_DECLINED";
+
+	static final String PLACE_ENDED = "TUTORING_GROUP_PLACE_ENDED";
+
+	static final String VENUE_CHANGED = "TUTORING_GROUP_VENUE_CHANGED";
+
 	private final NotificationService notifications;
 
 	GroupNotices(NotificationService notifications) {
@@ -59,6 +74,10 @@ class GroupNotices {
 
 	static String familyPath(UUID enrolmentId) {
 		return "/tutoring/group-enrolments/" + enrolmentId;
+	}
+
+	static String placePath(UUID placeId) {
+		return "/tutoring/group-places/" + placeId;
 	}
 
 	static String tutorPath(UUID sectionId) {
@@ -145,6 +164,36 @@ class GroupNotices {
 	/** Finance refunded held sessions of an enrolment (M47c): to the tutor, once per refund decision (its batch). */
 	void earningReversed(UUID tutorId, UUID batchId) {
 		send(EARNING_REVERSED, tutorId, "/tutoring/wallet", "tutoring_refund_batch", batchId);
+	}
+
+	/** A family asked for a place: to the tutor, once per request. */
+	void placeRequested(GroupPlaceStore.Place p) {
+		send(PLACE_REQUESTED, p.tutorId(), tutorPath(p.sectionId()), SOURCE_PLACE, p.id());
+	}
+
+	/** The tutor accepted a place: to the requesting adult. */
+	void placeAccepted(GroupPlaceStore.Place p) {
+		send(PLACE_ACCEPTED, p.requestedBy(), placePath(p.id()), SOURCE_PLACE, p.id());
+	}
+
+	/** The tutor declined a request: to the requesting adult. */
+	void placeDeclined(GroupPlaceStore.Place p) {
+		send(PLACE_DECLINED, p.requestedBy(), placePath(p.id()), SOURCE_PLACE, p.id());
+	}
+
+	/** A request or place ended: to the side that did not end it (both when the platform did); never who or why. */
+	void placeEnded(GroupPlaceStore.Place p, UUID actor) {
+		if (!Objects.equals(actor, p.requestedBy())) {
+			send(PLACE_ENDED, p.requestedBy(), placePath(p.id()), SOURCE_PLACE, p.id());
+		}
+		if (!Objects.equals(actor, p.tutorId())) {
+			send(PLACE_ENDED, p.tutorId(), tutorPath(p.sectionId()), SOURCE_PLACE, p.id());
+		}
+	}
+
+	/** The venue of a weekly time changed after it was given: to the adult of an accepted place, once per change (never the venue). */
+	void venueChanged(GroupPlaceStore.Place p, Instant changedAt) {
+		send(VENUE_CHANGED, p.requestedBy(), placePath(p.id()), SOURCE_PLACE, LessonNotices.sourceOf(p.id(), "venue-" + changedAt.toEpochMilli()));
 	}
 
 	/** The earnings of a session were released: once per session. */

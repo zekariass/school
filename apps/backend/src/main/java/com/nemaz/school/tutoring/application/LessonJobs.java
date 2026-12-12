@@ -237,10 +237,22 @@ public class LessonJobs {
 		return sent;
 	}
 
+	/** Whether the booking is, now, in the window the reminder of that kind is for (the listing's own conditions). */
+	static boolean inWindow(Booking b, String kind, Instant now) {
+		if ("24H".equals(kind)) {
+			return b.startsAt().isAfter(now.plus(Duration.ofHours(1))) && !b.startsAt().isAfter(now.plus(Duration.ofHours(24)))
+					&& b.confirmedAt() != null && !b.confirmedAt().isAfter(b.startsAt().minus(Duration.ofHours(24)));
+		}
+		return b.startsAt().isAfter(now) && !b.startsAt().isAfter(now.plus(Duration.ofMinutes(15)));
+	}
+
 	/** One reminder, the booking re-read under its row lock: a lesson cancelled since it was listed gets none. */
 	private int remindOne(UUID bookingId, String kind, java.util.Set<BookingStatus> statuses) {
+		Instant now = this.clock.instant();
 		Integer n = this.tx.execute((s) -> this.store.find(bookingId, true)
 			.filter((b) -> statuses.contains(b.status()))
+			// the window is asked again under the lock: a lesson moved since it was listed is not reminded for its old time
+			.filter((b) -> inWindow(b, kind, now))
 			.map((b) -> this.notices.reminder(b, kind))
 			.orElse(0));
 		return (n != null) ? n : 0;

@@ -14,6 +14,7 @@ import tools.jackson.databind.JsonNode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpMethod;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -98,6 +99,37 @@ class HomeRequestsTest extends HomeRequestTestSupport {
 		assertThat(this.json.readTree(second.getContentAsString())).isEqualTo(this.json.readTree(first.getContentAsString()));
 		assertThat(this.jdbc.queryForObject("select count(*) from tutoring_home_requests where tutor_id = ?", Integer.class, w.tutor().userId())).isEqualTo(1);
 		assertThat(first.getContentAsString()).doesNotContain("Child");
+	}
+
+	@Test
+	void bothSidesSeeTheFamilysAreaByNameInTheReadersLanguageWithEnglishAsTheFallback() throws Exception {
+		World w = world("areaname");
+		this.jdbc.update("update administrative_areas set name_i18n = '{\"en\": \"Bole\", \"am\": \"ቦሌ\"}'::jsonb where id = ?", w.familyArea());
+		UUID id = id(call(HttpMethod.POST, HOME, w.family(), body(w, time(day(3), 60)), 201), "id");
+
+		assertThat(call(HttpMethod.GET, HOME + "/" + id, w.family(), null, 200).get("areaName").asString()).isEqualTo("Bole");
+		assertThat(call(HttpMethod.GET, TUTOR_HOME + "/" + id, w.tutor(), null, 200).get("areaName").asString()).isEqualTo("Bole");
+		assertThat(call(HttpMethod.GET, HOME, w.family(), null, 200).get("items").get(0).get("areaName").asString()).isEqualTo("Bole");
+		assertThat(call(HttpMethod.GET, TUTOR_HOME, w.tutor(), null, 200).get("items").get(0).get("areaName").asString()).isEqualTo("Bole");
+
+		// the reader's language (Accept-Language), else English
+		assertThat(areaNameIn(HOME + "/" + id, w.family(), "am")).isEqualTo("ቦሌ");
+		assertThat(areaNameIn(TUTOR_HOME + "/" + id, w.tutor(), "am")).isEqualTo("ቦሌ");
+		assertThat(areaNameIn(HOME + "/" + id, w.family(), "fr")).isEqualTo("Bole");
+
+		// an area with no usable name has none (the id is still there), and the tutor's view still never names the family
+		this.jdbc.update("update administrative_areas set name_i18n = '{}'::jsonb where id = ?", w.familyArea());
+		JsonNode nameless = call(HttpMethod.GET, HOME + "/" + id, w.family(), null, 200);
+		assertThat(absent(nameless, "areaName")).isTrue();
+		assertThat(nameless.get("areaId").asString()).isEqualTo(w.familyArea().toString());
+		this.jdbc.update("update administrative_areas set name_i18n = '{\"ti\": \"ቦሌ ትግ\"}'::jsonb where id = ?", w.familyArea());
+		assertThat(call(HttpMethod.GET, TUTOR_HOME + "/" + id, w.tutor(), null, 200).get("areaName").asString()).isEqualTo("ቦሌ ትግ");
+	}
+
+	private String areaNameIn(String url, Persona as, String language) throws Exception {
+		var response = this.mvc.perform(MockMvcRequestBuilders.get(url).with(as.bearer()).header("Accept-Language", language)).andReturn().getResponse();
+		assertThat(response.getStatus()).isEqualTo(200);
+		return this.json.readTree(response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).get("areaName").asString();
 	}
 
 	// --- proposals, declines and cancellations -------------------------------------------------------------

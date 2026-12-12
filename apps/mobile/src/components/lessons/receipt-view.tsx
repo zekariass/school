@@ -9,6 +9,7 @@ import type { Receipt } from '@/lib/lessons/types';
 import { isGone } from '@/lib/tutor-directory/model';
 import { KIND_LABEL } from '@/lib/tutoring/labels';
 import { serviceKind } from '@/lib/tutoring/lessons';
+import { receiptShareText } from '@/lib/tutoring/receipt-share';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { useMoney } from '../fees/fee-ui';
@@ -16,6 +17,7 @@ import { Failure, NeedsConnection, NothingHere } from '../tutor-directory/states
 import { Button, Card, Text } from '../ui';
 
 import { useLessonTime } from './parts';
+import { ShareReceiptButton } from './share-receipt-button';
 
 /**
  * The receipt of a paid lesson: the booking reference and receipt number, the tutor's public name, when (in the person's own zone,
@@ -45,10 +47,42 @@ export function ReceiptView({ bookingId }: { bookingId: string }) {
   return (
     <View style={{ gap: spacing[4] }}>
       <ReceiptBody receipt={query.data} />
+      <ShareLessonReceipt receipt={query.data} />
       <Text variant="caption">{t('mobile.lessons.receipt.note')}</Text>
       <Button variant="ghost" label={t('mobile.lessons.receipt.back')} onPress={back} />
     </View>
   );
+}
+
+/** Share: a plain-text receipt of the facts below (reference, date, amount, currency, the tutor's public name), built by `receiptShareText`. */
+function ShareLessonReceipt({ receipt }: { receipt: Receipt }) {
+  const t = useTranslations();
+  const money = useMoney();
+  const lessonTime = useLessonTime();
+  const format = useFormatInstant();
+  const reference = referenceOf(receipt.bookingReference);
+  const text = receiptShareText(
+    { number: receipt.number, reference, tutor: receipt.tutor, when: receipt.startsAt, amountMinor: receipt.amountMinor, currencyCode: receipt.currencyCode, paidAt: receipt.paidAt },
+    {
+      title: reference ? t('mobile.lessons.receipt.titleWith', { reference }) : t('mobile.lessons.receipt.title'),
+      labels: {
+        number: t('mobile.lessons.receipt.fields.number'),
+        reference: t('mobile.lessons.receipt.fields.reference'),
+        tutor: t('mobile.lessons.receipt.fields.tutor'),
+        when: t('mobile.lessons.receipt.fields.when'),
+        amount: t('mobile.lessons.receipt.fields.amount'),
+        currency: t('mobile.lessons.receipt.currency'),
+        paid: t('mobile.lessons.receipt.fields.paid'),
+      },
+      tutorFallback: t('mobile.lessons.confirm.tutorFallback'),
+    },
+    {
+      money,
+      // The lesson's start is said in the person's own zone, with the zone named (the same words as the receipt on screen); the payment's instant plainly.
+      instant: (iso) => (iso === receipt.startsAt ? [lessonTime(iso, receipt.timeZone).when, lessonTime(iso, receipt.timeZone).zone].filter(Boolean).join(' ') : format(iso)),
+    },
+  );
+  return <ShareReceiptButton text={text} label={t('mobile.lessons.receipt.share')} />;
 }
 
 /** The receipt as facts in the order a receipt is read, nothing about the child. */

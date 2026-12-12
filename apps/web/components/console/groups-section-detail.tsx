@@ -55,7 +55,7 @@ export function OpsGroupSectionDetail({ sectionId }: { sectionId: string }) {
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>
-      <PageHeader icon={SECTION_ICONS.tutoringGroups} title={t("detail.title")} />
+      <PageHeader icon={SECTION_ICONS.marketplace} title={t("detail.title")} />
       {section.isPending ? <LoadingRows rows={4} /> : null}
       {section.isError ? <ErrorNotice message={problemText(section.error, t("loadFailed"))} onRetry={() => void section.refetch()} /> : null}
       {section.data ? <Detail section={section.data} canManage={manage} /> : null}

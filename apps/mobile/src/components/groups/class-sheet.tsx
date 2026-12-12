@@ -14,9 +14,11 @@ import { createClass, updateClass } from '@/lib/groups/requests';
 import { useMe } from '@/lib/auth/use-me';
 import { CLASS_LIMITS, EMPTY_CLASS, classImageTarget, classProblems, draftOfClass, returnsToReview, toClassCreate, toClassUpdate, type ClassDraft, type ClassProblem } from '@/lib/groups/rules';
 import { CHILD_AGE_GROUPS, type ClassMine } from '@/lib/groups/types';
+import { defaultHomeArea, homeAreaOptions } from '@/lib/groups/places';
 import { reduceAttachments, readyAttachments, type Attachment } from '@/lib/media/attachments';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { AGE_LABEL } from '@/lib/tutor-directory/labels';
+import { localName } from '@/lib/tutor-directory/model';
 import { useCountries } from '@/lib/tutor-directory/queries';
 import { attemptFor, type Attempt } from '@/lib/tutoring/attempt';
 import { MEDIA_LABEL } from '@/lib/tutoring/labels';
@@ -39,6 +41,7 @@ const PROBLEM_LABEL = {
   subjectRequired: 'mobile.groups.tutor.problem.subjectRequired',
   ageGroupsRequired: 'mobile.groups.tutor.problem.ageGroupsRequired',
   priceInvalid: 'mobile.groups.tutor.problem.priceInvalid',
+  areaRequired: 'mobile.groups.home.tutor.problem.areaRequired',
   minutesRequired: 'mobile.groups.tutor.problem.minutesRequired',
   learnersInvalid: 'mobile.groups.tutor.problem.learnersInvalid',
   learnersOrder: 'mobile.groups.tutor.problem.learnersOrder',
@@ -66,7 +69,13 @@ export function ClassSheet({ mine, onClose }: { mine: ClassMine | null; onClose:
   const digits = currency ? currencyDigits(currency, currencyUnits(countries.data)) : 2;
   const durations = services.data?.durations;
   const subjects = (profile.data?.subjects ?? []).flatMap((subject) => (subject.id ? [{ value: subject.id, label: subject.subjectName ?? '' }] : []));
+  // M47d: a class at a place (no money through the platform) needs home tutorials on and an area one of the tutor's home services covers.
+  const homeOn = services.data?.homeEnabled === true;
+  const areas = homeAreaOptions(services.data?.services, (names) => localName(names, locale));
   const [draft, setDraft] = useState<ClassDraft>(() => (mine ? draftOfClass(mine, currency, digits) : EMPTY_CLASS));
+  const home = draft.delivery === 'HOME';
+  // The only area there is is chosen for a new class (the tutor picks among several).
+  const areaId = draft.areaId || (!mine ? defaultHomeArea(areas) : '');
   const [tried, setTried] = useState(false);
   const [attachments, dispatch] = useReducer(imageReducer, []);
   // The picture belongs to the tutor: purpose GROUP_CLASS in their own USER context (the API refuses an upload without it).
@@ -76,7 +85,7 @@ export function ClassSheet({ mine, onClose }: { mine: ClassMine | null; onClose:
   const attempt = useRef<Attempt | null>(null);
   // The upload that became READY is the class's picture (derived, not copied into the draft by an effect).
   const ready = readyAttachments(attachments)[0]?.mediaId;
-  const form: ClassDraft = ready ? { ...draft, imageMediaId: ready } : draft;
+  const form: ClassDraft = { ...draft, areaId, ...(ready ? { imageMediaId: ready } : {}) };
   const problems = classProblems(form, currency ? digits : undefined, durations);
   const update = mine ? toClassUpdate(form, mine, digits) : null;
   const money = (minor: number) => (currency ? formatMoney(minor, currency, locale, { [currency]: digits }) : String(minor));
@@ -156,15 +165,48 @@ export function ClassSheet({ mine, onClose }: { mine: ClassMine | null; onClose:
         </Text>
       ) : null}
 
-      <View style={{ gap: spacing[2] }}>
-        <Text variant="label">{t('mobile.groups.tutor.form.media')}</Text>
-        <ChipSelect
-          accessibilityLabel={t('mobile.groups.tutor.form.media')}
-          options={(['VIDEO', 'AUDIO'] as const).map((format) => ({ value: format, label: t(MEDIA_LABEL[format]) }))}
-          selected={[draft.mediaFormat]}
-          onChange={([format]) => format && set({ mediaFormat: format })}
-        />
-      </View>
+      {/* Where the class is taught is fixed once the class exists (the API refuses a change). */}
+      {!mine && homeOn ? (
+        <View style={{ gap: spacing[2] }}>
+          <Text variant="label">{t('mobile.groups.home.tutor.where')}</Text>
+          <ChipSelect
+            accessibilityLabel={t('mobile.groups.home.tutor.where')}
+            options={[
+              { value: 'ONLINE', label: t('mobile.groups.home.tutor.whereOnline') },
+              { value: 'HOME', label: t('mobile.groups.home.tutor.wherePlace') },
+            ]}
+            selected={[draft.delivery]}
+            onChange={([delivery]) => delivery && set({ delivery })}
+          />
+          <Text variant="caption">{t('mobile.groups.home.tutor.whereHint')}</Text>
+        </View>
+      ) : null}
+
+      {home ? (
+        <View style={{ gap: spacing[2] }}>
+          {areas.length === 0 ? (
+            <Text variant="caption">{t('mobile.groups.home.tutor.noAreas')}</Text>
+          ) : (
+            <ChoiceField label={t('mobile.groups.home.tutor.area')} noneLabel={t('mobile.groups.home.tutor.chooseArea')} value={areaId} options={areas} onChange={(next) => set({ areaId: next })} />
+          )}
+          <Text variant="caption">{t('mobile.groups.home.tutor.areaHint')}</Text>
+          {show('areaRequired') ? (
+            <Text variant="caption" tone="destructive" accessibilityRole="alert">
+              {show('areaRequired')}
+            </Text>
+          ) : null}
+        </View>
+      ) : (
+        <View style={{ gap: spacing[2] }}>
+          <Text variant="label">{t('mobile.groups.tutor.form.media')}</Text>
+          <ChipSelect
+            accessibilityLabel={t('mobile.groups.tutor.form.media')}
+            options={(['VIDEO', 'AUDIO'] as const).map((format) => ({ value: format, label: t(MEDIA_LABEL[format]) }))}
+            selected={[draft.mediaFormat]}
+            onChange={([format]) => format && set({ mediaFormat: format })}
+          />
+        </View>
+      )}
 
       <View style={{ gap: spacing[2] }}>
         <Text variant="label">{t('mobile.groups.tutor.form.audience')}</Text>
@@ -198,8 +240,8 @@ export function ClassSheet({ mine, onClose }: { mine: ClassMine | null; onClose:
       </View>
 
       <TextField
-        label={currency ? t('mobile.groups.tutor.form.price', { currency }) : t('mobile.groups.tutor.form.priceNoCurrency')}
-        hint={t('mobile.groups.tutor.form.priceHint')}
+        label={home ? t('mobile.groups.home.tutor.priceOptional', { currency: currency ?? '' }) : currency ? t('mobile.groups.tutor.form.price', { currency }) : t('mobile.groups.tutor.form.priceNoCurrency')}
+        hint={home ? t('mobile.groups.home.tutor.priceHint') : t('mobile.groups.tutor.form.priceHint')}
         error={floor?.code === 'tutoring.price_below_floor' ? (floor.floorMinor !== undefined ? t('mobile.groups.tutor.form.floor', { amount: money(floor.floorMinor) }) : t('mobile.groups.tutor.form.floorRefused')) : show('priceInvalid')}
         value={draft.price}
         onChangeText={(price) => set({ price })}

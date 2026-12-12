@@ -60,6 +60,10 @@ public class GroupJobs {
 
 	private final GroupNotices notices;
 
+	private final GroupPlaces places;
+
+	private final GroupPlaceStore placeStore;
+
 	private final TutorWallet wallet;
 
 	private final LessonSettings settings;
@@ -70,8 +74,10 @@ public class GroupJobs {
 
 	private final Clock clock;
 
-	GroupJobs(JdbcClient jdbc, GroupStore store, GroupLifecycle lifecycle, GroupNotices notices, TutorWallet wallet, LessonSettings settings,
-			Classroom classroom, TransactionTemplate tx, Clock clock) {
+	GroupJobs(JdbcClient jdbc, GroupStore store, GroupLifecycle lifecycle, GroupNotices notices, GroupPlaces places, GroupPlaceStore placeStore,
+			TutorWallet wallet, LessonSettings settings, Classroom classroom, TransactionTemplate tx, Clock clock) {
+		this.places = places;
+		this.placeStore = placeStore;
 		this.jdbc = jdbc;
 		this.store = store;
 		this.lifecycle = lifecycle;
@@ -103,6 +109,15 @@ public class GroupJobs {
 			}
 		}
 		Instant now = this.clock.instant();
+		// M47d: requests for places that the tutor did not answer by their time end (both sides told once)
+		while (true) {
+			Integer ended = this.tx.execute((status) -> this.places.expireDue(this.clock.instant(), BATCH));
+			int n = (ended != null) ? ended : 0;
+			changed += n;
+			if (n < BATCH) {
+				break;
+			}
+		}
 		// below the minimum when the deadline passed: cancelled with full refunds (a section whose minimum was reached is never OPEN then)
 		for (Section listed : this.store.sections("where s.status = 'OPEN' and s.enrolment_deadline <= :now order by s.enrolment_deadline, s.id limit :n",
 				Map.of("now", BookingStore.ts(now), "n", BATCH))) {
@@ -243,6 +258,10 @@ public class GroupJobs {
 			return false;
 		}
 		Instant now = this.clock.instant();
+		Section sectionPeek = this.store.findSection(peek.sectionId(), false).orElse(null);
+		if (sectionPeek != null && sectionPeek.home()) {
+			return settleHome(sessionId, now);
+		}
 		List<SeatAttendance> seats = this.classroom.attendance(GroupLifecycle.OWNER_TYPE, sessionId);
 		boolean waited = !now.isBefore(peek.endsAt().plus(Duration.ofHours(waitHours)));
 		if (!seats.isEmpty() && !waited && !this.classroom.reconciled(GroupLifecycle.OWNER_TYPE, sessionId)) {
@@ -266,6 +285,50 @@ public class GroupJobs {
 			return true;
 		});
 		return Boolean.TRUE.equals(done);
+	}
+
+	/** A session of a HOME time (M47d) has no classroom to read: it took place; no money moves. */
+	private boolean settleHome(UUID sessionId, Instant now) {
+		Boolean done = this.tx.execute((status) -> {
+			Session peek = this.store.findSession(sessionId, false).orElse(null);
+			if (peek == null) {
+				return false;
+			}
+			Section s = this.store.findSection(peek.sectionId(), true).orElse(null);
+			Session session = this.store.findSession(sessionId, true).orElse(null);
+			if (s == null || session == null || session.status() != SessionStatus.SCHEDULED) {
+				return false;
+			}
+			if (s.status().beforeStart()) {
+				this.store.move(s, SectionStatus.RUNNING, now, null);
+				s = this.store.findSection(s.id(), true).orElseThrow();
+			}
+			this.lifecycle.settleHomeSession(s, session, now);
+			return true;
+		});
+		return Boolean.TRUE.equals(done);
+	}
+
+	// --- the venue's retention backstop (M47d) ---------------------------------------------------------------
+
+	@Scheduled(cron = "10 25 * * * *", zone = "UTC")
+	@SchedulerLock(name = "tutoring.group-venue-retention", lockAtMostFor = "PT30M")
+	public Integer venueRetentionJob() {
+		return eraseStaleVenues();
+	}
+
+	/**
+	 * One pass (also what tests call): a venue still sealed on a HOME weekly time that nobody ended and whose last session is more than the
+	 * retention period past (or on a draft whose first session is long past) is erased. Normally the venue goes with the weekly time's end
+	 * in the same transaction; this is the backstop. How many were erased.
+	 */
+	public Integer eraseStaleVenues() {
+		Integer erased = this.tx.execute((status) -> this.places.eraseStaleVenues(this.clock.instant()));
+		int n = (erased != null) ? erased : 0;
+		if (n > 0) {
+			log.info("Tutoring: {} stale group venue(s) erased", n);
+		}
+		return n;
 	}
 
 	// --- reminders -----------------------------------------------------------------------------------
@@ -324,6 +387,12 @@ public class GroupJobs {
 				continue;
 			}
 			if (this.notices.reminder(e.bookedBy(), GroupNotices.familyPath(e.id()), session.id(), kind)) {
+				sent++;
+			}
+		}
+		// M47d: the adults of the accepted places of a HOME time (the same generic reminder)
+		for (GroupPlaceStore.Place p : this.placeStore.of(s.id(), GroupModels.PlaceStatus.ACCEPTED)) {
+			if (this.notices.reminder(p.requestedBy(), GroupNotices.placePath(p.id()), session.id(), kind)) {
 				sent++;
 			}
 		}

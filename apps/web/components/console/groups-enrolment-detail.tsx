@@ -55,7 +55,7 @@ export function OpsGroupEnrolmentDetail({ enrolmentId }: { enrolmentId: string }
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>
-      <PageHeader icon={SECTION_ICONS.tutoringGroups} title={t("title")} />
+      <PageHeader icon={SECTION_ICONS.marketplace} title={t("title")} />
       {enrolment.isPending ? <LoadingRows rows={4} /> : null}
       {enrolment.isError ? <ErrorNotice message={problemText(enrolment.error, t("loadFailed"))} onRetry={() => void enrolment.refetch()} /> : null}
       {enrolment.data ? <Detail enrolment={enrolment.data} canRefund={finance} /> : null}

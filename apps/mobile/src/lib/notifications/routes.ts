@@ -5,6 +5,7 @@ import { isModerationPath } from '@/lib/moderation/notifications';
 import { reviewNotificationRoute } from '@/lib/reviews/notifications';
 import { inquiryIdFromPath } from '@/lib/tutor-inquiries/notifications';
 import { timetableRoute } from '@/lib/timetable/notifications';
+import { lessonNotificationRoute } from '@/lib/tutoring/notifications';
 
 /**
  * Where a notification's `data.path` may take the user. The server sends relative in-app
@@ -144,6 +145,10 @@ export function routeForPath(path: unknown, homeRoute: string | null, data?: unk
   // (the group enrolment's path is the group classes' own). The id is the only thing that reaches the route; the screen asks the API.
   const review = reviewNotificationRoute(trimmed);
   if (review) return homeRoute ? review : null;
+  // Individual lessons and the tutor's wallet (TUTORING_BOOKING_*, _LESSON_*, _PAYOUT_*, _EARNINGS_*): the family's `/tutoring/bookings/{id}`,
+  // the tutor's `/tutoring/lessons/{id}` (their lesson list) and `/tutoring/wallet[/payouts/{id}]` (their wallet). Ids are checked as UUIDs.
+  const lessonRoute = lessonNotificationRoute(trimmed);
+  if (lessonRoute) return homeRoute ? lessonRoute : null;
   const event = CALENDAR_EVENT.exec(trimmed);
   if (event) {
     if (!homeRoute) return null;

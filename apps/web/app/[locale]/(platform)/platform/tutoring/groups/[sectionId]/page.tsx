@@ -8,7 +8,7 @@ import { isUuid } from "@/lib/feed/ids";
 export async function generateMetadata() {
   const t = await getTranslations("console.nav");
   // The document title never carries an id, a status or an amount.
-  return { title: t("tutoringGroups") };
+  return { title: t("marketplace") };
 }
 
 /** `sectionId` is runtime data, read inside Suspense. It is the only thing in the address. */
