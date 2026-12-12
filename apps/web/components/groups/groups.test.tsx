@@ -552,6 +552,18 @@ describe("the group classroom's wording", () => {
     const learner = render(<ClassroomView bookingId={SESSION} watch={false} group />);
     expect(learner).toContain(esc(en.lessons.classroom.groupHostOnly));
   });
+
+  it("says class, not lesson, on the buttons and notes of a group room (walk finding), and lesson in a lesson's room", () => {
+    const learner = render(<ClassroomView bookingId={SESSION} watch={false} group />);
+    expect(learner).toContain(esc(en.lessons.classroom.groupJoin));
+    expect(learner).toContain(esc(en.lessons.classroom.groupBack));
+    expect(learner).toContain(esc(en.lessons.classroom.groupNotRecorded));
+    expect(learner).not.toContain(esc(en.lessons.classroom.join));
+    expect(render(<ClassroomView bookingId={SESSION} watch group />)).toContain(esc(en.lessons.classroom.groupWatch));
+    const lesson = render(<ClassroomView bookingId={SESSION} watch={false} />);
+    expect(lesson).toContain(esc(en.lessons.classroom.join));
+    expect(lesson).not.toContain(esc(en.lessons.classroom.groupJoin));
+  });
 });
 
 describe("my group classes", () => {

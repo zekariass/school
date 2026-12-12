@@ -52,7 +52,7 @@ const SCHOOL_SETTINGS = [
 ];
 
 /** SQL against the demo database: only for the step the public API has no endpoint for (see enableSimulatedPayments). */
-function psql(statement) {
+export function psql(statement) {
   const url = process.env.SEED_DEMO_DATABASE_URL ?? 'postgresql://school:school@localhost:5442/school_demo';
   const dbName = new URL(url).pathname.replace(/^\//, '');
   if (dbName === 'school' || !dbName) {

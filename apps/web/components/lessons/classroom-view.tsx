@@ -62,7 +62,7 @@ export function ClassroomView({ bookingId, watch, host = false, group = false }:
       <PageHeader icon={VideoIcon} title={group ? t("groupTitle") : t("title")} description={group ? (watch ? t("groupWatchLead") : t("groupLead")) : watch ? t("watchLead") : t("lead")} />
       <p className="flex items-start gap-2 rounded-2xl bg-muted p-4 text-sm" data-testid="not-recorded">
         <VideoOffIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-        {t("notRecorded")}
+        {group ? t("groupNotRecorded") : t("notRecorded")}
       </p>
       {group ? (
         <p className="flex items-start gap-2 rounded-2xl bg-muted p-4 text-sm" data-testid="host-centred-note">
@@ -96,11 +96,11 @@ export function ClassroomView({ bookingId, watch, host = false, group = false }:
               data-testid="classroom-join"
             >
               <VideoIcon aria-hidden />
-              {join.isPending ? t("joining") : watch ? t("watch") : t("join")}
+              {join.isPending ? t("joining") : watch ? t(group ? "groupWatch" : "watch") : t(group ? "groupJoin" : "join")}
             </Button>
             <Button asChild variant="outline" className="min-h-12">
               <DocumentLink href={group ? backAfterGroupRoom(host) : backAfterClassroom(host)} data-testid="classroom-back">
-                {host ? t("backTutor") : t("back")}
+                {group ? (host ? t("groupBackTutor") : t("groupBack")) : host ? t("backTutor") : t("back")}
               </DocumentLink>
             </Button>
           </div>
@@ -143,7 +143,7 @@ export function Stage({ ticket, bookingId, host, group = false, onLeave, onFaile
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" className="min-h-11" onClick={finish} data-testid="classroom-leave">
           <LogOutIcon aria-hidden />
-          {t("leave")}
+          {group ? t("groupLeave") : t("leave")}
         </Button>
         {!seatIsHost && hasBooking ? (
           <Button type="button" variant="outline" className="min-h-11" onClick={() => setReporting(true)} data-testid="classroom-report">

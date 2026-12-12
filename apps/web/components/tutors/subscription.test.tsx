@@ -213,7 +213,8 @@ describe("invoices and receipts", () => {
     expect(html).toContain('data-kind="paid"');
     expect(html).toContain("Receipt for invoice PI-2026-000001");
     expect(html).toContain("at 2026-12-09T09:30:00Z");
-    expect(html).toContain("SIMULATED");
+    expect(html).toContain("Test payment (no real money)");
+    expect(html).not.toContain("SIMULATED");
     expect(html).toContain('data-testid="tutor-invoice-print"');
     expect(html).not.toContain('data-testid="tutor-invoice-pay"');
     // The payment's id is not for the screen.

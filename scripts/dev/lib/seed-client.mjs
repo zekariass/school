@@ -22,8 +22,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  *   log file. Without a log the client asks for each code on the terminal (fine for one sign-in, not for a whole demo).
  *   sessionFile: keeps the refresh tokens of the people it signed in (file mode 600) so that a second run does not ask for
  *   new codes: the API allows 5 codes per phone and 30 per address an hour.
+ *   onSignInLimited: optional async function called when the API refuses a sign-in code because of those limits; when it returns
+ *   true (it cleared the limits of the demo's own Redis index) the request is made again once.
  */
-export function createClient({ api, log, sessionFile }) {
+export function createClient({ api, log, sessionFile, onSignInLimited }) {
   assertLocalApi(api);
   const v1 = `${api.replace(/\/$/, '')}/api/v1`;
   const sessions = new Map(); // key (phone or "student:<code>") -> { accessToken, refreshToken, at }
@@ -91,7 +93,8 @@ export function createClient({ api, log, sessionFile }) {
 
   async function otpCode(phone) {
     const before = smsLines().length;
-    const r = await raw('POST', '/auth/otp/request', { body: { phone } });
+    let r = await raw('POST', '/auth/otp/request', { body: { phone } });
+    if (r.status === 429 && onSignInLimited && (await onSignInLimited())) r = await raw('POST', '/auth/otp/request', { body: { phone } });
     if (r.status === 429) {
       throw new Error('The API limits sign-in codes per phone number: wait a few minutes (or restart the API) and run again.');
     }

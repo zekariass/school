@@ -2,6 +2,7 @@
 
 import { GlobeIcon, PlusIcon, XIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useFormatDate } from "@/components/calendar-preference";
 import { FormField } from "@/components/console/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,6 +45,8 @@ export function TimeRowsField({
 }) {
   const t = useTranslations("home.form");
   const locale = useLocale();
+  // the browser's own date field is always Gregorian: the chosen day is also written in the calendar of the rest of the page
+  const formatDate = useFormatDate();
   const setRow = (index: number, patch: Partial<TimeRow>) => onChange(rows.map((row, i) => (i === index ? { ...row, ...patch } : row)));
 
   return (
@@ -60,7 +63,7 @@ export function TimeRowsField({
         return (
           <div key={index} role="group" aria-label={t("timeRow", { n: index + 1 })} className="flex flex-col gap-2 rounded-2xl border p-3" data-testid={`${testId}-row`}>
             <div className="flex flex-wrap items-end gap-3">
-              <FormField label={t("date")} className="min-w-40 flex-1">
+              <FormField label={t("date")} {...(row.date ? { hint: formatDate(row.date) } : {})} className="min-w-40 flex-1">
                 {(props) => <Input {...props} type="date" min={today} value={row.date} onChange={(event) => setRow(index, { date: event.target.value })} className="h-11" />}
               </FormField>
               <FormField label={t("start")} className="min-w-32">

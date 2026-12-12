@@ -223,6 +223,27 @@ export function ListingCard({ item }: { item: TutorListingReviewItem }) {
               </ul>
             </div>
           ) : null}
+          {(item.otherContent ?? []).length > 0 ? (
+            <div className="mt-3 flex flex-col gap-2" data-testid="tutor-listing-other-content">
+              <p className="text-sm font-semibold">{t("listing.otherContent")}</p>
+              <ul className="flex flex-col gap-3">
+                {(item.otherContent ?? []).map((content, index) => (
+                  <li key={content.id ?? index} className="flex items-start gap-3 rounded-xl border p-3 text-sm" data-testid="tutor-listing-other-item">
+                    {content.mediaId ? (
+                      <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-muted">
+                        <MediaImage mediaId={content.mediaId} variant="SMALL" alt={t("listing.classImageAlt")} width={64} height={64} className="size-full object-cover" fallback={<span className="px-1 text-center text-xs text-muted-foreground">{t("listing.noPhoto")}</span>} />
+                      </span>
+                    ) : null}
+                    <div className="min-w-0">
+                      <p className="text-xs text-muted-foreground">{t(`listing.otherKind.${content.kind === "GROUP_CLASS" ? "GROUP_CLASS" : "unknown"}`)}</p>
+                      {content.title ? <p className="font-semibold break-words">{content.title}</p> : null}
+                      {content.text ? <p className="break-words whitespace-pre-wrap">{content.text}</p> : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
       </div>
       {changed ? (
