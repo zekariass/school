@@ -4189,7 +4189,6 @@
         "loadFailed": "We couldn't load your wallet.",
         "emptyTitle": "Nothing earned yet",
         "emptyBody": "Your earnings appear here after your first completed lesson.",
-        "payoutsSoon": "Payouts to your bank are not available yet. They arrive in a later update.",
         "balance": "Balance",
         "available": "Available",
         "pending": "Pending (inside the dispute period)",
