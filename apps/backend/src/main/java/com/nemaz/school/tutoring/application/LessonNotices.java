@@ -36,6 +36,8 @@ class LessonNotices {
 
 	static final String RELEASED = "TUTORING_EARNINGS_RELEASED";
 
+	static final String RESCHEDULED = "TUTORING_LESSON_RESCHEDULED";
+
 	private final NotificationService notifications;
 
 	LessonNotices(NotificationService notifications) {
@@ -87,7 +89,8 @@ class LessonNotices {
 
 	/** One reminder of the given kind ({@code 24H} or {@code 15M}) to both sides; how many were new. */
 	int reminder(Booking b, String kind) {
-		UUID source = sourceOf(b.id(), "reminder-" + kind);
+		// a lesson operations moved is reminded again for its new time (the count is part of the once-only key; a lesson never moved keeps its old key)
+		UUID source = sourceOf(b.id(), "reminder-" + kind + (b.rescheduleCount() > 0 ? "-r" + b.rescheduleCount() : ""));
 		List<UUID> sent = new ArrayList<>();
 		for (UUID person : new UUID[] { b.bookedBy(), b.tutorId() }) {
 			if (person != null && !this.notifications.alreadyNotified(person, REMINDER, SOURCE, source)) {
@@ -99,6 +102,13 @@ class LessonNotices {
 			}
 		}
 		return sent.size();
+	}
+
+	/** Operations moved the lesson to another start: both sides, once per move (the count of moves is part of the key); generic text, never the time. */
+	void rescheduled(Booking b) {
+		UUID source = sourceOf(b.id(), "rescheduled-" + b.rescheduleCount());
+		send(RESCHEDULED, b.bookedBy(), familyPath(b.id()), SOURCE, source);
+		send(RESCHEDULED, b.tutorId(), tutorPath(b.id()), SOURCE, source);
 	}
 
 	void released(Booking b) {

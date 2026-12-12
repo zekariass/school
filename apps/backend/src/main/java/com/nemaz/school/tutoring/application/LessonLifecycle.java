@@ -67,7 +67,8 @@ public class LessonLifecycle {
 	/** HELD (or EXPIRED, when the slot is still free) to CONFIRMED with the payment and the commission rate in force now. */
 	void confirm(Booking b, UUID paymentId, Instant now) {
 		int bps = this.settings.commissionBps(b.countryCode());
-		this.store.move(b, BookingStatus.CONFIRMED, now, "payment_id = :p, commission_bps = :bps, confirmed_at = :now2", "p", paymentId, "bps", bps, "now2", now);
+		this.store.move(b, BookingStatus.CONFIRMED, now, "payment_id = :p, commission_bps = :bps, confirmed_at = :now2, free_cancel_until = :fcu", "p", paymentId, "bps", bps, "now2", now,
+				"fcu", LessonMoney.cancelFreeUntil(b.startsAt(), this.settings.cancelFreeHours(b.countryCode())));
 		this.store.keepBlock(b.id());
 		this.audit.record(entry("tutoring.booking.confirm", b).metadata("payment", paymentId.toString()).metadata("commissionBps", bps));
 		this.notices.confirmed(b);

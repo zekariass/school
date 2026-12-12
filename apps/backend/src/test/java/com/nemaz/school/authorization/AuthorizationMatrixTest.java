@@ -3775,6 +3775,10 @@ class AuthorizationMatrixTest {
 		cases.add(new M13Case("POST cancel a platform tutoring booking", HttpMethod.POST,
 				(f) -> platform + "/bookings/" + m46Booking(this.personas.createUser("m46-cancel-tutor", "ACTIVE"), null, "CONFIRMED", later.get()) + "/cancel",
 				(f) -> Map.of("reasonCode", "SAFETY"), ops, 403));
+		// the matrix's booking has no service, so the move is refused as a time that is not offered (422): who may try is operations only (403 for the rest)
+		cases.add(new M13Case("POST reschedule a platform tutoring booking", HttpMethod.POST,
+				(f) -> platform + "/bookings/" + m46Booking(this.personas.createUser("m46-move-tutor", "ACTIVE"), null, "CONFIRMED", later.get()) + "/reschedule",
+				(f) -> Map.of("startsAt", later.get().plusSeconds(86_400L).toString(), "durationMinutes", 60, "reasonCode", "SCHEDULING_ERROR"), m13(422, "PLATFORM_ADMIN", "TUTORING_OPS"), 403));
 		cases.add(new M13Case("POST refund a platform tutoring booking", HttpMethod.POST,
 				(f) -> platform + "/bookings/" + m46Booking(this.personas.createUser("m46-refund-tutor", "ACTIVE"), null, "COMPLETED",
 						java.time.Instant.now().minusSeconds(7_200)) + "/refund",

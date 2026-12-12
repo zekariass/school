@@ -107,6 +107,14 @@ export function resolveDeepLink(
   // tutor's is an API path (`/tutoring/teaching/group-sections/{id}`) and opens the tutor's own page of that weekly time. Ids only.
   const tutorGroup = TUTOR_GROUP_SECTION.exec(base);
   if (tutorGroup) return `/tutor/group-sections/${tutorGroup[1]}`;
+  // Individual lessons and the tutor's wallet (`TUTORING_BOOKING_*`, `TUTORING_LESSON_*`, `TUTORING_PAYMENT_FAILED`, `_REFUND_RECORDED`,
+  // `_EARNINGS_RELEASED`, `TUTORING_PAYOUT_*`, `TUTORING_GROUP_EARNING_REVERSED`): the family's API path `/tutoring/bookings/{id}` opens the
+  // family's lesson page; the tutor's `/tutoring/lessons/{id}` (the tutor has no page of one lesson) opens the Lessons tab of the tutor's
+  // area and `/tutoring/wallet[/payouts/{id}]` its Wallet tab. The id is checked as a UUID and no id reaches the tutor's links.
+  const familyLesson = FAMILY_LESSON.exec(base);
+  if (familyLesson) return `/tutoring/lessons/${familyLesson[1]}`;
+  if (TUTOR_LESSON.test(base)) return "/tutor/lessons";
+  if (TUTOR_WALLET.test(base)) return "/tutor/wallet";
   // Messaging: `/messages/{conversation}`, the approvals queue and the reviewers' page (ids are checked as UUIDs).
   const messaging = messagingDeepLink(base);
   if (messaging) return messaging;
@@ -146,6 +154,9 @@ const PORTFOLIO_COLLECTION = /^\/portfolio\/collections\/([0-9a-f]{8}-[0-9a-f]{4
 const ASSIGNMENT = /^\/assignments\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const TUTOR_HOME_REQUEST = /^\/tutors\/me\/home-requests\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const TUTOR_GROUP_SECTION = /^\/tutoring\/teaching\/group-sections\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const FAMILY_LESSON = /^\/tutoring\/bookings\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const TUTOR_LESSON = /^\/tutoring\/lessons\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const TUTOR_WALLET = /^\/tutoring\/wallet(?:\/payouts\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?$/i;
 const GRADES = "/grades";
 const DOCUMENTS = "/documents";
 const FEE_INVOICE = /^\/fees\/invoices\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;

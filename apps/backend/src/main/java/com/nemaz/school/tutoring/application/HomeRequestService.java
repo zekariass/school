@@ -56,6 +56,7 @@ import com.nemaz.school.tutors.HomeServiceOffers.HomeOffer;
 import com.nemaz.school.tutors.TutorContacts;
 import com.nemaz.school.tutors.TutorSafeguardingChecks;
 
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.dao.DataAccessException;
 
 import org.springframework.dao.DuplicateKeyException;
@@ -436,7 +437,7 @@ public class HomeRequestService {
 	@Transactional(readOnly = true)
 	public CursorPage<FamilyHomeRequest> listForFamily(CurrentUser user, HomeStatus status, String cursor, Integer limit) {
 		requireFamily(user, false, true);
-		return page("requested_by", user.userId(), status, cursor, limit, (row) -> familyView(row));
+		return page("requested_by", user.userId(), status, cursor, limit, (row, area) -> familyView(row, area));
 	}
 
 	@Transactional(readOnly = true)
@@ -449,7 +450,7 @@ public class HomeRequestService {
 	public CursorPage<TutorHomeRequest> listForTutor(CurrentUser user, HomeStatus status, String cursor, Integer limit) {
 		requireTutor(user, false, true);
 		requireStanding(user.userId());
-		return page("tutor_id", user.userId(), status, cursor, limit, (row) -> tutorView(row, true));
+		return page("tutor_id", user.userId(), status, cursor, limit, (row, area) -> tutorView(row, true, area));
 	}
 
 	@Transactional(readOnly = true)
@@ -470,7 +471,7 @@ public class HomeRequestService {
 		}
 	}
 
-	private <T> CursorPage<T> page(String column, UUID owner, HomeStatus status, String cursor, Integer limit, java.util.function.Function<Row, T> view) {
+	private <T> CursorPage<T> page(String column, UUID owner, HomeStatus status, String cursor, Integer limit, java.util.function.BiFunction<Row, java.util.function.Function<UUID, String>, T> view) {
 		int size = Cursors.clampLimit(limit);
 		List<String> position = (cursor != null) ? Cursors.decode(cursor, 2) : null;
 		var sql = this.jdbc.sql("select " + COLUMNS + " from tutoring_home_requests where " + column + " = :u" + ((status != null) ? " and status = :st" : "")
@@ -492,12 +493,18 @@ public class HomeRequestService {
 		boolean more = rows.size() > size;
 		List<Row> pageRows = more ? rows.subList(0, size) : rows;
 		// a view may be withheld (null): the page then has fewer items, never a placeholder
-		List<T> items = pageRows.stream().map(view).filter(java.util.Objects::nonNull).toList();
+		// the names of the page's areas in one read
+		java.util.function.Function<UUID, String> area = areaLookup(pageRows.stream().map(Row::areaId).toList());
+		List<T> items = pageRows.stream().map((row) -> view.apply(row, area)).filter(java.util.Objects::nonNull).toList();
 		String next = more ? Cursors.encode(pageRows.getLast().createdAt().toString(), pageRows.getLast().id().toString()) : null;
 		return new CursorPage<>(items, next);
 	}
 
 	private FamilyHomeRequest familyView(Row row) {
+		return familyView(row, areaLookup(List.of(row.areaId())));
+	}
+
+	private FamilyHomeRequest familyView(Row row, java.util.function.Function<UUID, String> area) {
 		Optional<LearnerView> learner = this.learners.usable(row.requestedBy(), row.learnerId());
 		FamilyLearner shown = learner.map((l) -> new FamilyLearner(l.id(), l.kind(), l.firstName(), l.ageYears(), true))
 			.orElseGet(() -> new FamilyLearner(row.learnerId(), null, null, null, false));
@@ -507,7 +514,7 @@ public class HomeRequestService {
 		FamilyCapabilities caps = new FamilyCapabilities(row.status() == HomeStatus.PROPOSED && open, row.status() == HomeStatus.PROPOSED && open,
 				row.status() == HomeStatus.REQUESTED || row.status() == HomeStatus.PROPOSED || row.status() == HomeStatus.ACCEPTED, inWindow,
 				inWindow && row.addressGiven());
-		return new FamilyHomeRequest(row.id(), row.status(), row.tutorId(), this.contacts.displayName(row.tutorId()), row.serviceId(), shown, row.areaId(), row.timeZone(),
+		return new FamilyHomeRequest(row.id(), row.status(), row.tutorId(), this.contacts.displayName(row.tutorId()), row.serviceId(), shown, row.areaId(), area.apply(row.areaId()), row.timeZone(),
 				row.requirements(), views(times(row.id(), "PREFERRED")), views(times(row.id(), "PROPOSED")), views(times(row.id(), "AGREED")), row.expiresAt(), row.reason(),
 				row.closedBy(), row.addressGiven(), until, row.createdAt(), row.version(), caps);
 	}
@@ -519,6 +526,10 @@ public class HomeRequestService {
 	 * 404 or a missing item) or, for the answer to the tutor's own action, redacted.
 	 */
 	private TutorHomeRequest tutorView(Row row, boolean strict) {
+		return tutorView(row, strict, areaLookup(List.of(row.areaId())));
+	}
+
+	private TutorHomeRequest tutorView(Row row, boolean strict, java.util.function.Function<UUID, String> area) {
 		boolean ended = row.status() == HomeStatus.DECLINED || row.status() == HomeStatus.CANCELLED || row.status() == HomeStatus.COMPLETED;
 		TutorLearner learner = null;
 		boolean redact = false;
@@ -542,9 +553,16 @@ public class HomeRequestService {
 				row.status() == HomeStatus.REQUESTED && open, row.status() == HomeStatus.ACCEPTED && finished,
 				row.status() == HomeStatus.PROPOSED || row.status() == HomeStatus.ACCEPTED, inWindow && row.addressGiven());
 		Instant until = (row.status() == HomeStatus.ACCEPTED && row.addressGiven() && !redact) ? tutorReadableUntil(row) : null;
-		return new TutorHomeRequest(row.id(), row.status(), learner, row.areaId(), row.timeZone(), (ended || redact) ? null : row.requirements(),
+		return new TutorHomeRequest(row.id(), row.status(), learner, row.areaId(), area.apply(row.areaId()), row.timeZone(), (ended || redact) ? null : row.requirements(),
 				views(times(row.id(), "PREFERRED")), views(times(row.id(), "PROPOSED")), views(agreed), row.expiresAt(), row.reason(), row.closedBy(), row.addressGiven(), until,
 				row.createdAt(), row.version(), caps);
+	}
+
+	/** The family's area in the language of the request (Accept-Language), else English, else any name the area has; null when it has none. */
+	private java.util.function.Function<UUID, String> areaLookup(java.util.Collection<UUID> areaIds) {
+		Map<UUID, Map<String, String>> names = this.offers.areaNames(areaIds);
+		java.util.Locale locale = LocaleContextHolder.getLocale();
+		return (id) -> AreaNames.pick(names.get(id), locale);
 	}
 
 	private static TutorLearner tutorLearner(LearnerView l) {

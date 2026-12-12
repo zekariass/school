@@ -660,6 +660,14 @@ export function sectionNeedsRefresh(sessions: readonly { status?: SessionStatus 
 /** The group classes' API is off for this person's country: a 403 `tutoring.group_classes_disabled` (the screens then say so, and no screen asks again soon). */
 export const isGroupsDisabled = (error: unknown): boolean => error instanceof ApiRequestError && error.status === 403 && error.problem?.code === 'tutoring.group_classes_disabled';
 
+const GROUP_REFERENCE = /^GRP-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+
+/** The short readable code of an enrolment (`GRP-XXXX-XXXX`) when the API sent one in that shape, else nothing (a code of another shape is never shown or shared). */
+export const groupReferenceOf = (reference: string | undefined): string => (reference && GROUP_REFERENCE.test(reference) ? reference : '');
+
+/** Whether a receipt link is offered: the place was paid for at some point (a hold that ran out never was). The API answers 404 `tutoring.receipt_not_found` otherwise. */
+export const hasGroupReceipt = (status: string | undefined): boolean => status === 'CONFIRMED' || status === 'COMPLETED' || status === 'CANCELLED' || status === 'REFUNDED';
+
 /** A 404 is "nothing here". */
 export const isGone = (error: unknown): boolean => error instanceof ApiRequestError && error.status === 404;
 

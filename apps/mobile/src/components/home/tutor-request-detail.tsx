@@ -56,10 +56,8 @@ function Body({ request, requestId }: { request: TutorRequest; requestId: string
   const times = currentTimes(request);
   const expired = hasExpired(request.expiresAt, request.status, now);
   const learner = request.learner;
-  const services = useOwnServices();
-  // The area is named from the tutor's own places when it is one of them; an area inside one is "inside one of your places".
-  const homeService = (services.data?.services ?? []).find((service) => service.deliveryMode === 'HOME');
-  const areaName = areaNameOf(request.areaId, homeService?.locations, (name) => localName(name, locale));
+  // The family's area is named by the API in the reader's language (`areaName`); "inside an area you cover" only when it sent none.
+  const areaName = areaNameOf(request.areaName);
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => allSelected(request.preferredTimes ?? []));
   const [proposing, setProposing] = useState(false);
   const [completing, setCompleting] = useState(false);

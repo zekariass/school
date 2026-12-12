@@ -10,6 +10,7 @@ import { runGroupPayment } from '@/lib/groups/pay-flow';
 import {
   enrolmentTone,
   groupDisputeState,
+  hasGroupReceipt,
   groupPayStepOf,
   groupRoomParams,
   isGone,
@@ -130,6 +131,9 @@ function Body({ enrolment }: { enrolment: GroupEnrolment }) {
         </Card>
       ) : null}
 
+      {hasGroupReceipt(enrolment.status) && enrolment.id ? (
+        <Button variant="ghost" label={t('mobile.groups.enrolment.receipt')} onPress={() => router.push({ pathname: '/tutor-directory/group-receipt/[enrolmentId]', params: { enrolmentId: enrolment.id! } })} />
+      ) : null}
       {/* M50: absent while reviews are off in the country; otherwise "Rate this class" from the API's `review.canReview` and the family's own review. */}
       {enrolment.id ? <ReviewPanel source={{ kind: 'enrolment', id: enrolment.id }} state={enrolment.review} /> : null}
 

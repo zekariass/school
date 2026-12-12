@@ -150,7 +150,7 @@ Rules every change must keep:
     rows with the learner set to null. A service any booking points at is 409 `tutor.service_has_bookings` (`tutors.ServiceBookings`): the tutor pauses it instead.
 13. **Notifications** (`LessonNotices`, generic texts, once per source): `TUTORING_BOOKING_CONFIRMED`, `TUTORING_LESSON_BOOKED`, `TUTORING_PAYMENT_FAILED`,
     `TUTORING_LESSON_CANCELLED` (to the side that did not cancel), `TUTORING_REFUND_RECORDED`, `TUTORING_LESSON_REMINDER` (24 h when booked earlier, and 15 minutes;
-    `tutoring.lesson-reminders`), `TUTORING_EARNINGS_RELEASED`. Never a child's name, a price, a time or anything typed.
+    `tutoring.lesson-reminders`), `TUTORING_LESSON_RESCHEDULED` (operations moved the lesson, both sides), `TUTORING_EARNINGS_RELEASED`. Never a child's name, a price, a time or anything typed.
 14. **Governance**: `TutoringDataSubject` exports the person's bookings (their own dispute notes included), a tutor's lessons without the learner, and the ledger; erasure
     cancels what has not happened (quietly), erases notes and nulls the person's links, deletes learners, and keeps the accounting rows (`LEGAL_RECORD`). The canary is
     `TutoringLessonGovernanceTest` (a learner's first name and a dispute note over logs, audit, events, notifications and the idempotency store).
@@ -411,6 +411,30 @@ finance's `/platform/tutoring/payout-methods[/{code}]`, `/payout-accounts[/{id}/
 7. Erasure (`TutoringDataSubject`): accounts erased, a REQUESTED or UNDER_REVIEW request rejected (`ACCOUNT_ERASED`, by the system), an APPROVED one left for
    finance (it may have been transferred), requests and the ledger kept (`LEGAL_RECORD`).
 8. New endpoints need their case in `AuthorizationMatrixTest.payoutCases()`.
+
+## Small gaps (`docs/as-built/MK-small-gaps.md`)
+
+1. **Operations move a lesson** (`PlatformLessons.reschedule`, `POST /platform/tutoring/bookings/{id}/reschedule`, `platform.tutoring.manage`; body `startsAt`,
+   `durationMinutes`, `reasonCode` from the closed list `RescheduleReason`). Only a **CONFIRMED** individual online lesson that has **not started** (its start is still ahead
+   and **joining has not opened yet** (`now < start - classroom.join_opens_minutes`) and no room has a seat: 409 `tutoring.reschedule_started`; any other state 409 `tutoring.invalid_state`), moved **at most five times** (409 `tutoring.reschedule_limit`,
+   `tutoring_bookings.reschedule_count` with a CHECK), to **the same length** (422 `tutoring.reschedule_length_differs`: no money changes, the price, the payment, the
+   commission and the refund rules stay as they were) at a start the tutor's availability offers for the lesson's own ACTIVE service now (`LessonOffers.offersStart`: weekly
+   windows, days off, notice, horizon; 422 `tutoring.slot_not_offered`; the same time 422 `tutoring.reschedule_same_time`). **Under the booking's row lock** the booking, the
+   tutor's `tutor_time_blocks` row (widened by the lesson's own buffer) and the learner's `tutoring_learner_blocks` row are rewritten in one transaction (`BookingStore.reschedule`);
+   whether the time is free is the exclusion constraints' answer, never a pre-check: a clash is 409 `tutoring.slot_taken` / `tutoring.learner_busy` and nothing moved. The
+   holds of the tutor and the learner that ran out are expired first (as a new hold does), so an unswept hold does not block the move; a deadlock between two writers is 409 `tutoring.slot_taken`. The
+   own-lesson rule is the cancel's (409 `tutoring.own_lesson`: the tutor, the booking adult and the payer). **No room is revoked:** a room is created at the first join, and the first
+   join also starts the lesson, so a CONFIRMED lesson has none; a room is never reopened once revoked, so revoking would make the new time unjoinable; the join window follows
+   the booking's own start on every join. A lesson somebody entered (a seat exists) is refused instead. **A join in flight** (it read the old start, made its seat, then takes the last step CONFIRMED to IN_PROGRESS in `BookingService.startLesson`) re-checks under the booking's lock that the start is still the one it began with; if not, the just-made room is revoked and the join answers 409 `tutoring.reschedule_started` (a window of milliseconds, because a move is refused from the moment joining opens; a revoked room is never reopened, so operations then cancel and refund such a lesson).
+   **A move never shortens the family's free cancellation** (decision of the owner): `tutoring_bookings.free_cancel_until` is stored at payment (the start less `tutoring.cancel_free_hours`) and a move keeps the LATER of it and the recomputed value, so moving a lesson earlier leaves the family its original deadline and moving it later extends it; `capabilities.cancelFreeUntil` and the family's cancel read it (a lesson paid before the column reads as the start less the setting). Both sides get the generic `TUTORING_LESSON_RESCHEDULED` notice once
+   per move (never the time, who or why); the reminders use the move count in their once-only key, so the new time is reminded again. The audit row
+   `tutoring.booking.reschedule` has ids, the old and new instants, the length, the code and the count. Families and tutors cannot move a lesson themselves (the endpoint is
+   operations' only; asking is a conversation or a cancel and a new booking); that is by design, not a gap.
+2. **`areaName` on home requests** (`FamilyHomeRequest`, `TutorHomeRequest`): the family's area named in the language of the request (`Accept-Language`, else English, else the first
+   name the area has by language code, else null), read through `HomeServiceOffers.areaNames` (public reference data of `administrative_areas`); `areaId` stays. No by-id area
+   read was added: the views carry the name, and the pickers use the country's area list.
+3. **Notification paths**: every `TUTORING_*` notification path is mapped on the phone (`lib/tutoring/notifications.ts`, `lib/groups`, `lib/home`) and on the web
+   (`lib/notifications/deep-link.ts`); each client has a test that lists every type the seed (`R__50_notification_types.sql`) holds, so a new type needs its row there.
 
 ## Reviews and ratings (M50)
 

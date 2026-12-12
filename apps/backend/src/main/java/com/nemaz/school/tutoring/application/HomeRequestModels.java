@@ -138,9 +138,10 @@ public final class HomeRequestModels {
 	}
 
 	@Schema(name = "TutoringHomeRequest", description = """
-			A request as the family sees it. addressGiven says only that an address was given (never what it is). Times are instants; timeZone is \\
-			the tutor's zone, the one the lessons are shown in""")
-	public record FamilyHomeRequest(UUID id, HomeStatus status, UUID tutorId, String tutorName, UUID serviceId, FamilyLearner learner, UUID areaId, String timeZone,
+			A request as the family sees it. addressGiven says only that an address was given (never what it is). areaName is the name of the \\
+			family's area in the language of the request (Accept-Language, else English; null when the area has no name). Times are instants; \\
+			timeZone is the tutor's zone, the one the lessons are shown in""")
+	public record FamilyHomeRequest(UUID id, HomeStatus status, UUID tutorId, String tutorName, UUID serviceId, FamilyLearner learner, UUID areaId, String areaName, String timeZone,
 			String requirements, List<TimeView> preferredTimes, List<TimeView> proposedTimes, List<TimeView> agreedTimes, Instant expiresAt, ReasonCode reasonCode,
 			ClosedBy closedBy, boolean addressGiven, Instant readableUntil, Instant createdAt, int version, FamilyCapabilities capabilities) {
 
@@ -152,9 +153,10 @@ public final class HomeRequestModels {
 	}
 
 	@Schema(name = "TutoringHomeTutorRequest", description = """
-			A request as the tutor sees it: the learner's first name, age band and grade, the family's area, the requirements text and the times. \\
+			A request as the tutor sees it: the learner's first name, age band and grade, the family's area (id and name in the language of the \\
+			request), the requirements text and the times. \\
 			Never who the family is, the learner's id or the address (read it with the address endpoint after accepting)""")
-	public record TutorHomeRequest(UUID id, HomeStatus status, TutorLearner learner, UUID areaId, String timeZone, String requirements, List<TimeView> preferredTimes,
+	public record TutorHomeRequest(UUID id, HomeStatus status, TutorLearner learner, UUID areaId, String areaName, String timeZone, String requirements, List<TimeView> preferredTimes,
 			List<TimeView> proposedTimes, List<TimeView> agreedTimes, Instant expiresAt, ReasonCode reasonCode, ClosedBy closedBy, boolean addressShared,
 			Instant readableUntil, Instant createdAt, int version, TutorCapabilities capabilities) {
 
