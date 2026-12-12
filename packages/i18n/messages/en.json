@@ -4160,7 +4160,8 @@
           "lessons": "Lessons",
           "wallet": "Wallet",
           "home": "Home requests",
-          "groups": "Group classes"
+          "groups": "Group classes",
+          "reviews": "Reviews"
         },
         "lessonsSubtitle": "Your paid lessons.",
         "loadFailed": "We couldn't load your lessons.",
@@ -4909,6 +4910,87 @@
         "decidedRefunded": "We looked at it and decided in your favour: this class is refunded.",
         "decidedCompleted": "We looked at it and this class stands as held.",
         "refundedPill": "Refunded"
+      }
+    },
+    "reviews": {
+      "stars": {
+        "rated": "Rated {rating} out of 5",
+        "option": "{rating} out of 5"
+      },
+      "summary": {
+        "count": "Reviews: {count}",
+        "recentlyBooked": "Booked in the last 90 days: {count}",
+        "label": "Rated {average} out of 5, reviews: {count}"
+      },
+      "rate": {
+        "titleLesson": "Rate this lesson",
+        "titleClass": "Rate this class",
+        "body": "Tell other families how it went. Your review shows only that you are a parent or a learner, the grade and the subject: never your name or your child's.",
+        "editTitle": "Edit your review",
+        "editBody": "You can change your review once. After the tutor has replied it can no longer be changed.",
+        "rating": "Your rating",
+        "ratingRequired": "Choose a rating from 1 to 5 stars.",
+        "text": "Your words (optional)",
+        "hint": "Plain text, at most {max} characters ({count} so far). Please do not write names, phone numbers or other contact details.",
+        "tooLong": "Please keep your words to {max} characters.",
+        "submit": "Send review",
+        "saveEdit": "Save changes",
+        "failed": "We couldn't save your review."
+      },
+      "own": {
+        "rateTitle": "How was it?",
+        "rateBody": "Only the adult who paid can review a completed lesson or class, once.",
+        "until": "You can review until {date}.",
+        "rateLesson": "Rate this lesson",
+        "rateClass": "Rate this class",
+        "yours": "Your review",
+        "outOf": "{rating} out of 5",
+        "withdrawn": "You withdrew this review.",
+        "hidden": "This review is not shown to other families at the moment.",
+        "edited": "You changed this review once.",
+        "reply": "Reply from the tutor",
+        "editUntil": "You can change it once, until {date}.",
+        "edit": "Edit review",
+        "withdraw": "Withdraw review",
+        "withdrawTitle": "Withdraw your review?",
+        "withdrawBody": "Your words and the tutor's reply are removed and the review is no longer counted. You cannot write another review of this lesson or class.",
+        "withdrawConfirm": "Withdraw review",
+        "withdrawKeep": "Keep my review",
+        "withdrawFailed": "We couldn't withdraw your review."
+      },
+      "profile": {
+        "title": "Reviews",
+        "loadFailed": "We couldn't load the reviews."
+      },
+      "item": {
+        "parent": "Parent",
+        "learner": "Learner",
+        "edited": "Edited by its author.",
+        "reply": "Reply from the tutor",
+        "report": "Report this review"
+      },
+      "tutor": {
+        "subtitle": "What families said about your lessons",
+        "hint": "A review shows only a parent or a learner, the curriculum level or age group and the subject: never who wrote it.",
+        "loadFailed": "We couldn't load your reviews.",
+        "offTitle": "Reviews are not open yet",
+        "off": "Reviews are not open in your country yet.",
+        "notShownTitle": "Not shown yet",
+        "notShown": "You and families will see your reviews and your rating once at least {min} different families have reviewed you. Until then nobody sees them, so no review can be traced to a family.",
+        "notShownNoMin": "You and families will see your reviews and your rating once enough different families have reviewed you. Until then nobody sees them, so no review can be traced to a family.",
+        "count": "Reviews: {count}",
+        "shown": "Families see your rating and these reviews on your profile.",
+        "emptyTitle": "No reviews yet",
+        "empty": "Families can review a lesson or class after it is completed.",
+        "reply": "Reply",
+        "replyTitle": "Reply to this review",
+        "replyBody": "Your reply is public, next to the review. You can reply once and cannot change it afterwards.",
+        "replyText": "Your reply",
+        "replyHint": "Plain text, at most {max} characters ({count} so far).",
+        "replyEmpty": "Write your reply.",
+        "replyTooLong": "Please keep your reply to {max} characters.",
+        "replySubmit": "Post reply",
+        "replyFailed": "We couldn't post your reply."
       }
     }
   },

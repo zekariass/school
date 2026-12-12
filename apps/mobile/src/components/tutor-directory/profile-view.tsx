@@ -17,6 +17,8 @@ import { QUALIFICATION_LABEL } from '@/lib/tutoring/labels';
 import { useSaved } from '@/lib/tutoring/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
+import { ProfileReviews } from '../reviews/profile-reviews';
+import { RatingSummary } from '../reviews/rating-summary';
 import { KindLine } from '../tutoring/service-kind';
 import { Button, Card, Text } from '../ui';
 
@@ -29,7 +31,7 @@ const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL;
  * One public profile as the API sent it: header with Save and Share, About, the lessons offered (one block per service with its
  * prices and lengths), Subjects and grades (expandable per level), Education and certifications (the API's VERIFIED ones: type,
  * title, institution, year; never a document), Languages and the places (areas only, never an address). Plain text only; there is
- * no contact detail and no rating. Booking is the sticky bar below the scroll (`components/tutoring/booking-bar.tsx`).
+ * no contact detail. The rating, "recently booked" and the paged reviews appear only where the API sent a rating. Booking is the sticky bar below the scroll (`components/tutoring/booking-bar.tsx`).
  */
 export function ProfileView({ profile }: { profile: DirectoryProfile }) {
   const t = useTranslations();
@@ -51,6 +53,7 @@ export function ProfileView({ profile }: { profile: DirectoryProfile }) {
           {profile.verified ? <VerifiedMark /> : null}
           {profile.yearsExperience !== undefined ? <Text variant="caption">{t('tutorDirectory.years', { years: profile.yearsExperience })}</Text> : null}
           <Text variant="caption">{t(profile.settings?.acceptingLearners ? 'tutorDirectory.accepting.yes' : 'tutorDirectory.accepting.no')}</Text>
+          <RatingSummary rating={profile.rating} recentlyBooked={profile.recentlyBooked} />
         </View>
       </View>
       <HeaderActions tutorId={profile.tutorId} name={profile.displayName ?? ''} saved={profile.saved} />
@@ -115,6 +118,9 @@ export function ProfileView({ profile }: { profile: DirectoryProfile }) {
           <Text variant="caption">{t('tutorDirectory.profile.availabilityNote')}</Text>
         </Section>
       ) : null}
+
+      {/* M50: only while the API sent a rating (its minimums are met and reviews are on): the section is neither asked for nor drawn otherwise. */}
+      <ProfileReviews tutorId={profile.tutorId} rating={profile.rating} />
     </View>
   );
 }
