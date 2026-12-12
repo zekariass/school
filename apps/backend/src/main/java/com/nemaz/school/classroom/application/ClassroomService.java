@@ -148,6 +148,10 @@ public class ClassroomService implements Classroom {
 		if (seat.joins() >= this.props.maxJoinsPerSeat()) {
 			throw ApiException.tooManyRequests("classroom.too_many_joins", 3600);
 		}
+		// the host's seat exists before the tutor joins, so a learner's answer can carry the host's reference
+		String hostRef = (request.role() == com.nemaz.school.classroom.SeatRole.HOST) ? seat.seatRef()
+				: ((request.hostUserId() == null) ? null : this.tx.execute((status) -> this.store.ensureSeat(room.id(), request.hostUserId(),
+						com.nemaz.school.classroom.SeatRole.HOST, newSeatRef(), now)).seatRef());
 		Instant expires = JoinWindow.tokenExpiry(request.windowEnd());
 		IssuedParticipant issued;
 		try {
@@ -188,7 +192,7 @@ public class ClassroomService implements Classroom {
 			}
 			throw ex;
 		}
-		return new JoinTicket(issued.token(), expires, room.id().toString(), code);
+		return new JoinTicket(issued.token(), expires, room.id().toString(), code, hostRef);
 	}
 
 	/** The owner's room; the first join creates it and the provider's meeting, under the room's row lock. */

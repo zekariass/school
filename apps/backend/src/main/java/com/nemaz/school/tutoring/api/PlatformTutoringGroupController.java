@@ -6,6 +6,7 @@ import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
 import com.nemaz.school.tutoring.application.BookingModels.PlatformCancelRequest;
+import com.nemaz.school.tutoring.application.GroupModels.PlatformEnrolmentView;
 import com.nemaz.school.tutoring.application.GroupModels.PlatformSectionView;
 import com.nemaz.school.tutoring.application.GroupModels.SectionStatus;
 import com.nemaz.school.tutoring.application.GroupPlatform;
@@ -59,6 +60,15 @@ public class PlatformTutoringGroupController {
 			(audited, rate limited)""")
 	public PlatformSectionView get(@PathVariable UUID sectionId) {
 		return this.groups.get(CurrentUser.require(), sectionId);
+	}
+
+	@GetMapping("/group-enrolments/{enrolmentId}")
+	@PreAuthorize(MANAGE + " or " + FINANCE)
+	@Operation(operationId = "getPlatformTutoringGroupEnrolment", summary = """
+			One enrolment by id with its money, states, refunds and reference (ids and codes only, no names); audited, rate limited. 404 \
+			tutoring.group_enrolment_not_found""")
+	public PlatformEnrolmentView getEnrolment(@PathVariable UUID enrolmentId) {
+		return this.groups.getEnrolment(CurrentUser.require(), enrolmentId);
 	}
 
 	@PostMapping("/group-sections/{sectionId}/cancel")

@@ -29,6 +29,11 @@ public final class LessonReferences {
 		return format("LRC", paymentId);
 	}
 
+	/** {@code PREFIX-XXXX-XXXX} of any id: the one derivation behind the lessons' and the group classes' ({@link GroupReferences}) codes. */
+	static String code(String prefix, UUID id) {
+		return format(prefix, id);
+	}
+
 	private static String format(String prefix, UUID id) {
 		if (id == null) {
 			return null;

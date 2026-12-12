@@ -11,6 +11,7 @@ import {
   GROUP_SEAT_FORBIDDEN_ELEMENTS,
   elementsOf,
   hostOnlyMeeting,
+  silenceOthers,
   isGoogleFontHref,
   isHostParticipant,
   removeGoogleFontLinks,
@@ -258,7 +259,8 @@ describe("a group room's learner and observer seat (D64: host-centred, the secon
 });
 
 describe("the participants a learner's or observer's kit is given", () => {
-  const person = (id: string, presetName?: string) => ({ id, presetName });
+  const HOST = "host-seat-ref-0123456789";
+  const person = (id: string, customParticipantId?: string, presetName?: string) => ({ id, customParticipantId, presetName });
   const mapOf = (people: ReturnType<typeof person>[]) => {
     const listeners: string[] = [];
     return {
@@ -269,8 +271,9 @@ describe("the participants a learner's or observer's kit is given", () => {
       note: "plain",
     };
   };
+  // The presets are named for what they are here, and one learner's preset is deliberately called "tutor": only the seat reference counts.
   const meeting = () => {
-    const people = [person("h", "group-host-video"), person("l1", "group-learner-video"), person("l2", "Group learner, audio"), person("o", "group-observer"), person("me", "group-learner-video"), person("x")];
+    const people = [person("h", HOST, "group-host-video"), person("l1", "ref-l1", "group-learner-video"), person("l2", "ref-l2", "tutor"), person("o", "ref-o", "group-observer"), person("me", "ref-me", "group-learner-video"), person("x")];
     return {
       self: { presetName: "group-learner-video" },
       leave: () => "left",
@@ -278,30 +281,38 @@ describe("the participants a learner's or observer's kit is given", () => {
     };
   };
 
-  it("takes the host and nobody else for the host: not another learner, an observer, oneself or a nameless seat", () => {
-    expect(isHostParticipant({ presetName: "group-host-video" }, "group-learner-video")).toBe(true);
-    expect(isHostParticipant({ presetName: "Tutor" }, "group-observer")).toBe(true);
-    expect(isHostParticipant({ presetName: "group-learner-audio" }, "group-learner-video")).toBe(false);
-    expect(isHostParticipant({ presetName: "Group observer" }, "group-learner-video")).toBe(false);
-    expect(isHostParticipant({ presetName: "group-learner-video" }, "group-learner-video")).toBe(false);
-    expect(isHostParticipant({ presetName: "same-name" }, "same-name")).toBe(false);
-    expect(isHostParticipant({}, "group-learner-video")).toBe(false);
+  it("takes the participant whose seat reference is the host's for the host, and nobody else, whatever the preset is called", () => {
+    expect(isHostParticipant({ customParticipantId: HOST }, HOST)).toBe(true);
+    expect(isHostParticipant({ customParticipantId: HOST }, "group-learner-video")).toBe(false);
+    expect(isHostParticipant({ customParticipantId: "ref-l2" }, HOST)).toBe(false);
+    expect(isHostParticipant({}, HOST)).toBe(false);
+    // Without a host reference nobody is the host: the seat fails closed.
+    expect(isHostParticipant({ customParticipantId: HOST }, undefined)).toBe(false);
+    expect(isHostParticipant({ customParticipantId: "" }, "")).toBe(false);
   });
 
   it("lists only the host in the active, pinned, joined and waiting lists, so the grid draws one tile", () => {
-    const given = hostOnlyMeeting(meeting());
+    const given = hostOnlyMeeting(meeting(), HOST);
     for (const name of ["active", "pinned", "joined", "waitlisted"] as const) {
       const list = given.participants[name] as ReturnType<typeof mapOf>;
       expect(list.toArray().map((p) => p.id), name).toEqual(["h"]);
       expect(list.get("l1")).toBeUndefined();
+      expect(list.get("l2")).toBeUndefined();
       expect(list.get("h")?.id).toBe("h");
     }
     expect([...(given.participants.joined as unknown as Iterable<{ id: string }>)].map((p) => p.id)).toEqual(["h"]);
   });
 
+  it("draws nobody when the host's reference is absent, or when no participant carries it", () => {
+    for (const hostRef of [undefined, "", "not-in-this-room"]) {
+      const given = hostOnlyMeeting(meeting(), hostRef);
+      for (const name of ["active", "pinned", "joined", "waitlisted"] as const) expect((given.participants[name] as ReturnType<typeof mapOf>).toArray(), `${name} ${hostRef}`).toEqual([]);
+    }
+  });
+
   it("leaves everything that is not a participant list as the SDK's own, and the real meeting untouched", () => {
     const real = meeting();
-    const given = hostOnlyMeeting(real);
+    const given = hostOnlyMeeting(real, HOST);
     expect((given as unknown as { leave: () => string }).leave()).toBe("left");
     expect(given.participants.other).toBe(7);
     (given.participants.active as ReturnType<typeof mapOf>).addListener("participantJoined");
@@ -309,6 +320,105 @@ describe("the participants a learner's or observer's kit is given", () => {
     expect(real.participants.active.toArray()).toHaveLength(6);
     // A meeting without lists is returned as it is.
     const bare = { self: {}, participants: undefined as never };
-    expect(hostOnlyMeeting(bare)).toBe(bare);
+    expect(hostOnlyMeeting(bare, HOST)).toBe(bare);
+  });
+});
+
+describe("silenceOthers: the media of everybody but the host is switched off locally", () => {
+  const HOST = "host-seat-ref-0123456789";
+  const remote = (customParticipantId: string | undefined, media: { audio?: boolean; video?: boolean; screen?: boolean } = {}) => {
+    const handlers = new Map<string, Set<() => void>>();
+    const calls: string[] = [];
+    const p = {
+      customParticipantId,
+      audioEnabled: media.audio ?? true,
+      videoEnabled: media.video ?? true,
+      screenShareEnabled: media.screen ?? false,
+      calls,
+      setAudioEnabled(value: boolean, emit?: boolean) {
+        calls.push(`audio:${value}:${emit}`);
+        p.audioEnabled = value;
+      },
+      setVideoEnabled(value: boolean, emit?: boolean) {
+        calls.push(`video:${value}:${emit}`);
+        p.videoEnabled = value;
+      },
+      setScreenShareEnabled(value: boolean, emit?: boolean) {
+        calls.push(`screen:${value}:${emit}`);
+        p.screenShareEnabled = value;
+      },
+      on(event: string, listener: () => void) {
+        handlers.set(event, (handlers.get(event) ?? new Set()).add(listener));
+      },
+      removeListener(event: string, listener: () => void) {
+        handlers.get(event)?.delete(listener);
+      },
+      emit(event: string) {
+        handlers.get(event)?.forEach((listener) => listener());
+      },
+      listening: () => [...handlers.values()].reduce((n, set) => n + set.size, 0),
+    };
+    return p;
+  };
+  const roomOf = (people: ReturnType<typeof remote>[]) => {
+    const handlers = new Map<string, Set<(p: ReturnType<typeof remote>) => void>>();
+    const joined = {
+      toArray: () => [...people],
+      on: (event: string, listener: (p: ReturnType<typeof remote>) => void) => void handlers.set(event, (handlers.get(event) ?? new Set()).add(listener)),
+      removeListener: (event: string, listener: (p: ReturnType<typeof remote>) => void) => void handlers.get(event)?.delete(listener),
+    };
+    return { meeting: { participants: { joined } }, emit: (event: string, p: ReturnType<typeof remote>) => handlers.get(event)?.forEach((listener) => listener(p)), listeners: () => [...handlers.values()].reduce((n, set) => n + set.size, 0) };
+  };
+
+  it("turns off audio, video and screen of every other participant at once and leaves the host's alone", () => {
+    const host = remote(HOST);
+    const learner = remote("ref-l", { screen: true });
+    const nameless = remote(undefined);
+    silenceOthers(roomOf([host, learner, nameless]).meeting, HOST);
+    expect(host.calls).toEqual([]);
+    expect(learner.calls).toEqual(["audio:false:false", "video:false:false", "screen:false:false"]);
+    expect(nameless.calls).toEqual(["audio:false:false", "video:false:false"]);
+  });
+
+  it("silences everybody, the host's own tile included, when there is no host reference", () => {
+    const host = remote(HOST);
+    silenceOthers(roomOf([host]).meeting, undefined);
+    expect(host.calls).toEqual(["audio:false:false", "video:false:false"]);
+  });
+
+  it("silences a participant who joins later, and again whenever the SDK turns their media back on", () => {
+    const room = roomOf([]);
+    silenceOthers(room.meeting, HOST);
+    const late = remote("ref-late");
+    room.emit("participantJoined", late);
+    expect(late.calls).toEqual(["audio:false:false", "video:false:false"]);
+    late.audioEnabled = true;
+    late.emit("audioUpdate");
+    late.videoEnabled = true;
+    late.emit("videoUpdate");
+    late.screenShareEnabled = true;
+    late.emit("screenShareUpdate");
+    expect(late.calls.slice(2)).toEqual(["audio:false:false", "video:false:false", "screen:false:false"]);
+    // The host who joins is never touched.
+    const host = remote(HOST);
+    room.emit("participantJoined", host);
+    host.emit("audioUpdate");
+    expect(host.calls).toEqual([]);
+  });
+
+  it("removes every listener it added, never calls the host-only disable or kick, and survives a failing SDK", () => {
+    const learner = remote("ref-l");
+    const broken = remote("ref-b");
+    broken.setAudioEnabled = () => {
+      throw new Error("sdk");
+    };
+    const room = roomOf([learner, broken]);
+    const stop = silenceOthers(room.meeting, HOST);
+    expect(room.listeners()).toBe(2);
+    expect(learner.listening()).toBe(3);
+    stop();
+    expect(room.listeners()).toBe(0);
+    expect(learner.listening()).toBe(0);
+    expect(silenceOthers({ participants: {} }, HOST)).toBeTypeOf("function");
   });
 });

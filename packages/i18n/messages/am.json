@@ -2795,7 +2795,8 @@
         "announcement": "ይህንን ማስታወቂያ ሪፖርት እያደረጉ ነው።",
         "libraryResource": "ይህን የቤተ መጻሕፍት ግብዓት ሪፖርት እያደረጉ ነው።",
         "tutorProfile": "የዚህን አስተማሪ መገለጫ ሪፖርት እያደረጉ ነው።",
-        "tutoringLesson": "ይህን ትምህርት ሪፖርት እያደረጉ ነው።"
+        "tutoringLesson": "ይህን ትምህርት ሪፖርት እያደረጉ ነው።",
+        "tutoringGroupSession": "ይህን የቡድን ክፍል ትምህርት ሪፖርት እያደረጉ ነው።"
       },
       "reasonLabel": "ችግሩ ምንድን ነው?",
       "reason": {
@@ -7308,7 +7309,8 @@
         "ANNOUNCEMENT": "ይህን ማስታወቂያ ሪፖርት ያድርጉ",
         "LIBRARY_RESOURCE": "ይህን የቤተ መጻሕፍት ጽሑፍ ሪፖርት ያድርጉ",
         "TUTOR_PROFILE": "ይህን አስጠኚ ሪፖርት አድርግ",
-        "TUTORING_LESSON": "ይህን ትምህርት ሪፖርት አድርግ"
+        "TUTORING_LESSON": "ይህን ትምህርት ሪፖርት አድርግ",
+        "TUTORING_GROUP_SESSION": "ይህን የቡድን ክፍል ትምህርት ሪፖርት አድርግ"
       },
       "description": "ችግሩ ምን እንደሆነ ይንገሩን። ሪፖርት ያደረጉት ሰው እርስዎ ሪፖርት እንዳደረጉ አይነገረውም።",
       "reasonLabel": "ችግሩ ምንድን ነው?",
@@ -7384,7 +7386,8 @@
         "ANNOUNCEMENT": "ማስታወቂያ",
         "LIBRARY_RESOURCE": "የቤተ መጻሕፍት ጽሑፍ",
         "TUTOR_PROFILE": "የአስጠኚ መገለጫ",
-        "TUTORING_LESSON": "ትምህርት"
+        "TUTORING_LESSON": "ትምህርት",
+        "TUTORING_GROUP_SESSION": "የቡድን ክፍል ትምህርት"
       },
       "reason": {
         "INAPPROPRIATE": "ተገቢ አይደለም",
@@ -7416,7 +7419,8 @@
         "ANNOUNCEMENT": "ሪፖርት የተደረገ ማስታወቂያ",
         "LIBRARY_RESOURCE": "ሪፖርት የተደረገ የቤተ መጻሕፍት ጽሑፍ",
         "TUTOR_PROFILE": "ሪፖርት የተደረገ የአስጠኚ መገለጫ",
-        "TUTORING_LESSON": "ሪፖርት የተደረገ ትምህርት"
+        "TUTORING_LESSON": "ሪፖርት የተደረገ ትምህርት",
+        "TUTORING_GROUP_SESSION": "ሪፖርት የተደረገ የቡድን ክፍል ትምህርት"
       },
       "platformQueue": "የመድረኩ ወረፋ",
       "assignedToYou": "ለእርስዎ ተመድቧል",
@@ -7495,7 +7499,8 @@
         "ANNOUNCEMENT": "ማስታወቂያ",
         "LIBRARY_RESOURCE": "የቤተ መጻሕፍት ጽሑፍ",
         "TUTOR_PROFILE": "የአስጠኚ መገለጫ",
-        "TUTORING_LESSON": "ትምህርት"
+        "TUTORING_LESSON": "ትምህርት",
+        "TUTORING_GROUP_SESSION": "የቡድን ክፍል ትምህርት"
       },
       "status": {
         "PUBLISHED": "ታትሟል",

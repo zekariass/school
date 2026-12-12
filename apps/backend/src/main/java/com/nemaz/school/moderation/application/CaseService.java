@@ -336,6 +336,11 @@ public class CaseService {
 			.list();
 		this.jdbc.sql("update content_reports set status = 'CLOSED' where case_id = :c and status = 'OPEN'").param("c", row.id()).update();
 		for (R report : reports) {
+			if (report.reporter().equals(row.subjectUserId())) {
+				// a person who reported a case in which they are the subject (a tutor who reported their own session first, then a family's
+				// report named them) keeps their report as evidence but is not told "reviewed" about their own case
+				continue;
+			}
 			this.notifier.reviewed(report.reporter(), row.schoolId(), report.id());
 		}
 	}

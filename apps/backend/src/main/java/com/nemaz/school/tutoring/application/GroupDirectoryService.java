@@ -361,6 +361,11 @@ public class GroupDirectoryService implements GroupClassDirectory {
 		return found;
 	}
 
+	private static List<GroupModels.AgeGroup> ageGroups(java.sql.ResultSet rs) throws java.sql.SQLException {
+		java.sql.Array groups = rs.getArray("age_groups");
+		return (groups == null) ? null : java.util.Arrays.stream((String[]) groups.getArray()).map(GroupModels.AgeGroup::valueOf).toList();
+	}
+
 	/** The weekly times that take enrolments now, per class, soonest first, with the places left. */
 	private Map<UUID, List<PublicSection>> weeklyTimes(Collection<UUID> classIds, Instant now) {
 		Map<UUID, List<PublicSection>> found = new LinkedHashMap<>();
@@ -368,7 +373,7 @@ public class GroupDirectoryService implements GroupClassDirectory {
 			return found;
 		}
 		this.jdbc.sql("select s.class_id, s.id, s.day_of_week, s.start_time, s.time_zone, s.session_count, s.max_learners, s.price_per_session_minor, "
-				+ "s.currency_code, s.enrolment_deadline, (select x.starts_at from tutoring_group_sessions x where x.section_id = s.id and x.seq = 1) as first_at, "
+				+ "s.currency_code, s.enrolment_deadline, s.age_groups, (select x.starts_at from tutoring_group_sessions x where x.section_id = s.id and x.seq = 1) as first_at, "
 				+ "(select count(*) from tutoring_group_enrolments e where e.section_id = s.id and (e.status = 'CONFIRMED' "
 				+ "or (e.status = 'HELD' and e.hold_expires_at > :now))) as taken from tutoring_group_sections s where s.class_id in (:ids) and "
 				+ SECTION_OFFERED + " order by first_at, s.id")
@@ -381,7 +386,7 @@ public class GroupDirectoryService implements GroupClassDirectory {
 				found.computeIfAbsent(Rows.uuid(rs, "class_id"), (k) -> new ArrayList<>())
 					.add(new PublicSection(Rows.uuid(rs, "id"), rs.getInt("day_of_week"), rs.getObject("start_time", LocalTime.class), rs.getString("time_zone"),
 							Rows.instant(rs, "first_at"), count, left, price, price * count, rs.getString("currency_code").trim(),
-							Rows.instant(rs, "enrolment_deadline")));
+							Rows.instant(rs, "enrolment_deadline"), ageGroups(rs)));
 				return null;
 			})
 			.list();

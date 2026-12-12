@@ -28,8 +28,11 @@ public final class TargetTypes {
 	/** A paid individual online lesson (M46b); a platform-scope target. */
 	public static final String TUTORING_LESSON = "TUTORING_LESSON";
 
+	/** One session of a weekly time of a group class (M47b); a platform-scope target. */
+	public static final String TUTORING_GROUP_SESSION = "TUTORING_GROUP_SESSION";
+
 	public static final List<String> ALL = List.of(POST, POST_COMMENT, STORY, MESSAGE, USER, PORTFOLIO_ITEM, ANNOUNCEMENT,
-			TUTOR_PROFILE, LIBRARY_RESOURCE, MEDIA, TUTORING_LESSON);
+			TUTOR_PROFILE, LIBRARY_RESOURCE, MEDIA, TUTORING_LESSON, TUTORING_GROUP_SESSION);
 
 	private TargetTypes() {
 	}

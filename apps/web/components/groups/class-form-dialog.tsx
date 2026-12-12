@@ -30,7 +30,7 @@ type Vars = { create: ClassCreate } | { update: ClassUpdate };
  * with the listing**: it must show nobody but the tutor, never a child. What is typed lives in this dialog's state only. A new
  * class keeps its `Idempotency-Key` only while the same form is retried after a lost answer.
  */
-export function ClassFormDialog({ mine, view, profile, onClose }: { mine?: ClassMine; view: ServicesView | undefined; profile: TutorProfile; onClose: () => void }) {
+export function ClassFormDialog({ mine, view, profile, userId, onClose }: { mine?: ClassMine; view: ServicesView | undefined; profile: TutorProfile; userId: string; onClose: () => void }) {
   const t = useTranslations("groupClasses.tutor.form");
   const td = useTranslations("tutorDirectory");
   const locale = useLocale();
@@ -195,6 +195,8 @@ export function ClassFormDialog({ mine, view, profile, onClose }: { mine?: Class
         </div>
         <ImageUploader
           purpose="GROUP_CLASS"
+          // the picture belongs to the tutor's own account: the API fills a missing context only for an avatar
+          context={{ type: "USER", id: userId }}
           hasImage={!!draft.imageMediaId}
           labels={{ choose: t("imageChoose"), change: t("imageChange"), remove: t("imageRemove") }}
           onUploaded={async (mediaId) => set({ imageMediaId: mediaId })}

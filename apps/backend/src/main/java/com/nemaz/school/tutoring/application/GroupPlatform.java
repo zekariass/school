@@ -14,6 +14,7 @@ import com.nemaz.school.audit.AuditOutcome;
 import com.nemaz.school.common.error.ApiException;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.pagination.Cursors;
+import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.system.RateLimiter;
 import com.nemaz.school.tutoring.application.BookingModels.CancelReason;
@@ -110,6 +111,20 @@ public class GroupPlatform {
 		return view(s, this.clock.instant(), true);
 	}
 
+	/** One enrolment (ids, money, states, refunds, no names) by id, audited and rate limited like the weekly time's read (M47b). */
+	public PlatformEnrolmentView getEnrolment(CurrentUser user, UUID enrolmentId) {
+		this.limiter.consume("tutoring-ops-read", user.userId().toString(), 300, Duration.ofHours(1), GroupAudience.RATE_CODE, RateLimiter.FailureMode.CLOSED);
+		Enrolment e = this.store.findEnrolment(enrolmentId, false).orElseThrow(() -> ApiException.notFound("tutoring.group_enrolment_not_found"));
+		this.audit.record(AuditEntry.of("tutoring.group_enrolment.read", AuditOutcome.SUCCESS).target("tutoring_group_enrolment", e.id()));
+		return enrolmentView(e);
+	}
+
+	private PlatformEnrolmentView enrolmentView(Enrolment e) {
+		return new PlatformEnrolmentView(e.id(), e.status(), e.bookedBy(), e.learnerId(), e.amountMinor(), e.currencyCode(), e.sessionsPaid(),
+				e.commissionBps(), e.paymentId(), e.keptSessions(), GroupEnrolmentService.cancellation(e), this.enrolments.refunds(e.id()), e.createdAt(),
+				e.sectionId(), GroupReferences.enrolment(e.id()));
+	}
+
 	private PlatformSectionView view(Section s, Instant now, boolean detail) {
 		List<TutorSessionView> sessions = null;
 		List<PlatformEnrolmentView> enrolmentViews = null;
@@ -122,18 +137,22 @@ public class GroupPlatform {
 				.toList();
 			enrolmentViews = this.store.enrolments("where e.section_id = :s order by e.created_at, e.id", Map.of("s", s.id()))
 				.stream()
-				.map((e) -> new PlatformEnrolmentView(e.id(), e.status(), e.bookedBy(), e.learnerId(), e.amountMinor(), e.currencyCode(), e.sessionsPaid(),
-						e.commissionBps(), e.paymentId(), e.keptSessions(), GroupEnrolmentService.cancellation(e), this.enrolments.refunds(e.id()), e.createdAt()))
+				.map(this::enrolmentView)
 				.toList();
 			tutorCancellations = this.jdbc.sql("select count(*) from tutoring_group_sections where tutor_id = :t and cancelled_by_role = 'TUTOR'")
 				.param("t", s.tutorId())
 				.query(Long.class)
 				.single();
 		}
+		Instant firstSessionAt = this.jdbc.sql("select starts_at from tutoring_group_sessions where section_id = :s and seq = 1")
+			.param("s", s.id())
+			.query((rs, i) -> Rows.instant(rs, "starts_at"))
+			.optional()
+			.orElse(null);
 		return new PlatformSectionView(s.id(), s.classId(), s.tutorId(), s.status(), s.dayOfWeek(), s.startTime(), s.timeZone(), s.firstSessionOn(),
 				s.sessionCount(), s.enrolmentDeadline(), s.priceMinor(), s.currencyCode(), s.countryCode(), s.minLearners(), s.maxLearners(),
 				this.store.seatsTaken(s.id(), now), this.store.confirmed(s.id()), GroupClassService.cancellation(s), sessions, enrolmentViews, tutorCancellations,
-				s.createdAt());
+				s.createdAt(), firstSessionAt, s.ageGroups());
 	}
 
 	/** Operations cancel a published weekly time that has a session still to start: every family is refunded the sessions not started. */
