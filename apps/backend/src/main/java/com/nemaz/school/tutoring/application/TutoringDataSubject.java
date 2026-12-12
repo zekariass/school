@@ -226,6 +226,27 @@ class TutoringDataSubject implements PersonalDataHook {
 		if (!enrolments.isEmpty()) {
 			sections.put("groupEnrolments", enrolments);
 		}
+		// M47d: the person's own requests and places in HOME group classes (ids, state and who ended them; never the venue, which is read on demand only)
+		List<Map<String, Object>> groupPlaces = this.jdbc.sql("""
+				select p.id, p.section_id, s.class_id, p.status, p.learner_id, p.closed_by_role, p.reason_code, p.created_at
+				  from tutoring_group_places p join tutoring_group_sections s on s.id = p.section_id where p.requested_by = :id order by p.created_at, p.id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("id", rs.getObject("id").toString());
+				row.put("sectionId", rs.getObject("section_id").toString());
+				row.put("classId", rs.getObject("class_id").toString());
+				row.put("status", rs.getString("status"));
+				put(row, "learnerId", rs.getObject("learner_id"));
+				put(row, "closedBy", rs.getString("closed_by_role"));
+				put(row, "reasonCode", rs.getString("reason_code"));
+				row.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
+				return row;
+			})
+			.list();
+		if (!groupPlaces.isEmpty()) {
+			sections.put("groupPlaces", groupPlaces);
+		}
 		// M47c: the person's own disputes of group sessions, with their own words (never another family's)
 		List<Map<String, Object>> groupDisputes = this.jdbc.sql("""
 				select d.id, d.group_enrolment_id, d.group_session_id, d.reason_code, d.note, d.status, d.outcome, d.opened_at, d.decided_at
@@ -384,8 +405,10 @@ class TutoringDataSubject implements PersonalDataHook {
 			.param("id", id)
 			.param("now", now)
 			.update();
-		// the home requests of the person (with their sealed addresses and calendar blocks) first (M48)
+		// the home requests of the person (with their sealed addresses and calendar blocks) first (M48); then the places they asked for in HOME group classes
+		// (M47d: ended above; nothing of money exists in them, so the rows go) and the tutor's weekly times lose their sealed venue when they end
 		int removed = this.homeRequests.erase(id);
+		removed += this.jdbc.sql("delete from tutoring_group_places where requested_by = :id").param("id", id).update();
 		removed += this.jdbc.sql("delete from tutoring_learners where owner_user_id = :id or student_id = :id").param("id", id).update();
 		// 3. what is kept: the accounting rows (money taken, refunds decided, the tutor's ledger)
 		boolean records = this.jdbc.sql("""

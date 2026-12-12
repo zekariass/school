@@ -109,6 +109,18 @@ class GroupClassMediaPolicy implements MediaPurposePolicy {
 		if (enrolled) {
 			return true;
 		}
+		// M47d: the adult of a request or a place in a HOME weekly time of the class reads the approved image too
+		boolean placed = this.jdbc.sql("""
+				select exists (select 1 from tutoring_group_places pl join tutoring_group_sections s on s.id = pl.section_id
+				                join tutoring_group_classes c on c.id = s.class_id
+				                where c.approved_image_media_id = :m and pl.requested_by = :u and pl.status in ('REQUESTED', 'ACCEPTED', 'COMPLETED'))""")
+			.param("m", media.id())
+			.param("u", user.userId())
+			.query(Boolean.class)
+			.single();
+		if (placed) {
+			return true;
+		}
 		if (this.adults.isChildAccount(user.userId()) || !this.adults.isVerifiedAdult(user.userId())) {
 			return false;
 		}
@@ -122,6 +134,7 @@ class GroupClassMediaPolicy implements MediaPurposePolicy {
 			.param("t", tutorId)
 			.param("country", country)
 			.param("now", Timestamp.from(this.clock.instant()))
+			.param("homeOn", this.settings.homeEnabled(country))
 			.query(Boolean.class)
 			.single();
 		return offered && this.listings.isContactable(tutorId);

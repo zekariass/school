@@ -32,9 +32,12 @@ import com.nemaz.school.tutoring.application.GroupModels.ClassCard;
 import com.nemaz.school.tutoring.application.GroupModels.ClassDetail;
 import com.nemaz.school.tutoring.application.GroupModels.ClassPage;
 import com.nemaz.school.tutoring.application.GroupModels.ClassTutor;
+import com.nemaz.school.tutoring.application.GroupModels.AreaView;
+import com.nemaz.school.tutoring.application.GroupModels.DeliveryMode;
 import com.nemaz.school.tutoring.application.GroupModels.MediaFormat;
 import com.nemaz.school.tutoring.application.GroupModels.PublicSection;
 import com.nemaz.school.tutors.GroupClassDirectory;
+import com.nemaz.school.tutors.GroupClassOffering;
 import com.nemaz.school.tutors.TutorListingStatus;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -69,8 +72,8 @@ public class GroupDirectoryService implements GroupClassDirectory {
 			and exists (select 1 from tutoring_group_sessions x1 where x1.section_id = s.id and x1.seq = 1 and x1.starts_at > :now)""";
 
 	/** A class with a weekly time that takes enrolments now (alias {@code c}; binds {@code :now}); the tutor's visibility is asked apart. */
-	static final String OFFERED = "c.status = 'PUBLISHED' and c.erased_at is null and exists (select 1 from tutoring_group_sections s where s.class_id = c.id and "
-			+ SECTION_OFFERED + ")";
+	static final String OFFERED = "c.status = 'PUBLISHED' and c.erased_at is null and (c.delivery_mode = 'ONLINE' or :homeOn)"
+			+ " and exists (select 1 from tutoring_group_sections s where s.class_id = c.id and " + SECTION_OFFERED + ")";
 
 	/** The search's filters. */
 	public record SearchQuery(String q, UUID subjectId, UUID levelId, AgeGroup ageGroup, Long minPrice, Long maxPrice, String deliveryMode,
@@ -93,8 +96,11 @@ public class GroupDirectoryService implements GroupClassDirectory {
 
 	private final Clock clock;
 
+	private final GroupClassOffering offering;
+
 	GroupDirectoryService(JdbcClient jdbc, GroupAudience audience, LessonSettings lessonSettings, SettingsService settings, TutorListingStatus listings,
-			CurriculumCatalog catalog, RateLimiter limiter, Clock clock) {
+			CurriculumCatalog catalog, RateLimiter limiter, Clock clock, GroupClassOffering offering) {
+		this.offering = offering;
 		this.jdbc = jdbc;
 		this.audience = audience;
 		this.lessonSettings = lessonSettings;
@@ -133,12 +139,15 @@ public class GroupDirectoryService implements GroupClassDirectory {
 			throw ApiException.badRequest("tutor.search_invalid");
 		}
 		Instant now = this.clock.instant();
-		if (q.deliveryMode() != null && !"ONLINE".equals(q.deliveryMode())) {
-			return new ClassPage(List.of(), null); // group classes at home are a later milestone
+		boolean homeOn = this.lessonSettings.homeEnabled(country);
+		// M47d: HOME classes are found only where home tutorials are on too; any other delivery answers nothing
+		if (q.deliveryMode() != null && !"ONLINE".equals(q.deliveryMode()) && !("HOME".equals(q.deliveryMode()) && homeOn)) {
+			return new ClassPage(List.of(), null);
 		}
 		Map<String, Object> params = new LinkedHashMap<>();
 		params.put("country", country);
 		params.put("now", Timestamp.from(now));
+		params.put("homeOn", homeOn);
 		StringBuilder section = new StringBuilder();
 		if (q.day() != null) {
 			section.append(" and s.day_of_week = :day");
@@ -158,11 +167,17 @@ public class GroupDirectoryService implements GroupClassDirectory {
 			params.put("maxPrice", q.maxPrice());
 		}
 		if (Boolean.TRUE.equals(q.seatsAvailable())) {
-			section.append(" and (select count(*) from tutoring_group_enrolments e where e.section_id = s.id"
-					+ " and (e.status = 'CONFIRMED' or (e.status = 'HELD' and e.hold_expires_at > :now))) < s.max_learners");
+			section.append(" and ((select count(*) from tutoring_group_enrolments e where e.section_id = s.id"
+					+ " and (e.status = 'CONFIRMED' or (e.status = 'HELD' and e.hold_expires_at > :now)))"
+					+ " + (select count(*) from tutoring_group_places pl where pl.section_id = s.id and pl.status = 'ACCEPTED')) < s.max_learners");
 		}
 		StringBuilder where = new StringBuilder("where c.country_code = :country and c.status = 'PUBLISHED' and c.erased_at is null"
+				+ " and (c.delivery_mode = 'ONLINE' or :homeOn)"
 				+ " and exists (select 1 from tutoring_group_sections s where s.class_id = c.id and " + SECTION_OFFERED + section + ")");
+		if (q.deliveryMode() != null) {
+			where.append(" and c.delivery_mode = :delivery");
+			params.put("delivery", q.deliveryMode());
+		}
 		if (q.mediaFormat() != null) {
 			where.append(" and c.media_format = :media");
 			params.put("media", q.mediaFormat().name());
@@ -281,23 +296,26 @@ public class GroupDirectoryService implements GroupClassDirectory {
 				GroupAudience.RATE_CODE, RateLimiter.FailureMode.CLOSED);
 		Instant now = this.clock.instant();
 		record Head(UUID tutorId, String title, String description, UUID image, UUID subject, List<AgeGroup> ages, String media, int minutes, int min, int max,
-				long price, String currency) {
+				Long price, String currency, String delivery, UUID area) {
 		}
 		Head head = this.jdbc.sql("select c.* from tutoring_group_classes c where c.id = :id and c.country_code = :country and " + OFFERED)
 			.param("id", classId)
 			.param("country", country)
 			.param("now", Timestamp.from(now))
+			.param("homeOn", this.lessonSettings.homeEnabled(country))
 			.query((rs, i) -> new Head(Rows.uuid(rs, "tutor_id"), rs.getString("title"), rs.getString("description"), Rows.uuid(rs, "approved_image_media_id"),
 					Rows.uuid(rs, "tutor_subject_id"), ages(rs.getArray("age_groups")), rs.getString("media_format"), rs.getInt("session_minutes"),
-					rs.getInt("min_learners"), rs.getInt("max_learners"), rs.getLong("price_per_session_minor"), rs.getString("currency_code").trim()))
+					rs.getInt("min_learners"), rs.getInt("max_learners"), (Long) rs.getObject("price_per_session_minor", Long.class),
+					rs.getString("currency_code").trim(), rs.getString("delivery_mode"), Rows.uuid(rs, "area_id")))
 			.optional()
 			.filter((h) -> this.listings.isContactable(h.tutorId()))
 			.orElseThrow(() -> ApiException.notFound("tutoring.group_class_not_found"));
 		List<PublicSection> times = weeklyTimes(List.of(classId), now).getOrDefault(classId, List.of());
 		// the price families pay is the weekly time's (copied when it was published), not the class's current one
-		long price = times.isEmpty() ? head.price() : times.get(0).pricePerSessionMinor();
-		return new ClassDetail(classId, head.title(), head.description(), head.image(), subjectName(head.subject()), head.ages(), MediaFormat.valueOf(head.media()),
-				head.minutes(), head.min(), head.max(), price, head.currency(), tutors(List.of(head.tutorId())).get(head.tutorId()), times);
+		Long price = times.isEmpty() ? head.price() : times.get(0).pricePerSessionMinor();
+		return new ClassDetail(classId, head.title(), head.description(), head.image(), subjectName(head.subject()), head.ages(),
+				(head.media() == null) ? null : MediaFormat.valueOf(head.media()), head.minutes(), head.min(), head.max(), price, head.currency(),
+				tutors(List.of(head.tutorId())).get(head.tutorId()), times, DeliveryMode.valueOf(head.delivery()), areaOf(head.area()));
 	}
 
 	// --- building cards --------------------------------------------------------------------------------
@@ -317,33 +335,45 @@ public class GroupDirectoryService implements GroupClassDirectory {
 		if (ids.isEmpty()) {
 			return List.of();
 		}
-		record CardRow(UUID id, UUID tutorId, String title, UUID image, String subject, List<AgeGroup> ages, String media, long price, String currency,
-				int minutes, int max) {
+		record CardRow(UUID id, UUID tutorId, String title, UUID image, String subject, List<AgeGroup> ages, String media, Long price, String currency,
+				int minutes, int max, String delivery, UUID area) {
 		}
 		Map<UUID, CardRow> rows = new HashMap<>();
 		this.jdbc.sql("""
 				select c.id, c.tutor_id, c.title, c.approved_image_media_id as image_media_id, ts.subject_name, c.age_groups, c.media_format, c.price_per_session_minor, c.currency_code,
-				       c.session_minutes, c.max_learners
+				       c.session_minutes, c.max_learners, c.delivery_mode, c.area_id
 				  from tutoring_group_classes c left join tutor_subjects ts on ts.id = c.tutor_subject_id where c.id in (:ids)""")
 			.param("ids", ids)
 			.query((rs, i) -> new CardRow(Rows.uuid(rs, "id"), Rows.uuid(rs, "tutor_id"), rs.getString("title"), Rows.uuid(rs, "image_media_id"),
-					rs.getString("subject_name"), ages(rs.getArray("age_groups")), rs.getString("media_format"), rs.getLong("price_per_session_minor"),
-					rs.getString("currency_code").trim(), rs.getInt("session_minutes"), rs.getInt("max_learners")))
+					rs.getString("subject_name"), ages(rs.getArray("age_groups")), rs.getString("media_format"),
+					(Long) rs.getObject("price_per_session_minor", Long.class), rs.getString("currency_code").trim(), rs.getInt("session_minutes"),
+					rs.getInt("max_learners"), rs.getString("delivery_mode"), Rows.uuid(rs, "area_id")))
 			.list()
 			.forEach((r) -> rows.put(r.id(), r));
 		Map<UUID, ClassTutor> tutors = tutors(rows.values().stream().map(CardRow::tutorId).distinct().toList());
 		Map<UUID, List<PublicSection>> times = weeklyTimes(ids, now);
+		Map<UUID, GroupClassOffering.AreaName> areas = this.offering.areas(rows.values().stream().map(CardRow::area).filter(java.util.Objects::nonNull).distinct().toList());
 		List<ClassCard> cards = new ArrayList<>();
 		for (UUID id : ids) {
 			CardRow r = rows.get(id);
 			if (r != null) {
 				List<PublicSection> own = times.getOrDefault(id, List.of());
-				long price = own.isEmpty() ? r.price() : own.get(0).pricePerSessionMinor();   // the soonest weekly time's (copied) price
-				cards.add(new ClassCard(r.id(), r.title(), r.image(), r.subject(), r.ages(), MediaFormat.valueOf(r.media()), price, r.currency(), r.minutes(),
-						r.max(), tutors.get(r.tutorId()), own, relevance.getOrDefault(id, 0)));
+				Long price = own.isEmpty() ? r.price() : own.get(0).pricePerSessionMinor();   // the soonest weekly time's (copied) price
+				GroupClassOffering.AreaName area = (r.area() == null) ? null : areas.get(r.area());
+				cards.add(new ClassCard(r.id(), r.title(), r.image(), r.subject(), r.ages(), (r.media() == null) ? null : MediaFormat.valueOf(r.media()), price,
+						r.currency(), r.minutes(), r.max(), tutors.get(r.tutorId()), own, relevance.getOrDefault(id, 0), DeliveryMode.valueOf(r.delivery()),
+						(r.area() == null) ? null : new AreaView(r.area(), (area == null) ? Map.of() : area.name())));
 			}
 		}
 		return cards;
+	}
+
+	private AreaView areaOf(UUID areaId) {
+		if (areaId == null) {
+			return null;
+		}
+		GroupClassOffering.AreaName name = this.offering.areas(List.of(areaId)).get(areaId);
+		return new AreaView(areaId, (name == null) ? Map.of() : name.name());
 	}
 
 	/** The tutors as the directory shows them (public name, listing photo, headline). */
@@ -374,18 +404,19 @@ public class GroupDirectoryService implements GroupClassDirectory {
 		}
 		this.jdbc.sql("select s.class_id, s.id, s.day_of_week, s.start_time, s.time_zone, s.session_count, s.max_learners, s.price_per_session_minor, "
 				+ "s.currency_code, s.enrolment_deadline, s.age_groups, (select x.starts_at from tutoring_group_sessions x where x.section_id = s.id and x.seq = 1) as first_at, "
-				+ "(select count(*) from tutoring_group_enrolments e where e.section_id = s.id and (e.status = 'CONFIRMED' "
-				+ "or (e.status = 'HELD' and e.hold_expires_at > :now))) as taken from tutoring_group_sections s where s.class_id in (:ids) and "
+				+ "((select count(*) from tutoring_group_enrolments e where e.section_id = s.id and (e.status = 'CONFIRMED' "
+				+ "or (e.status = 'HELD' and e.hold_expires_at > :now))) + (select count(*) from tutoring_group_places pl where pl.section_id = s.id "
+				+ "and pl.status = 'ACCEPTED')) as taken from tutoring_group_sections s where s.class_id in (:ids) and "
 				+ SECTION_OFFERED + " order by first_at, s.id")
 			.param("ids", classIds)
 			.param("now", Timestamp.from(now))
 			.query((rs, i) -> {
-				long price = rs.getLong("price_per_session_minor");
+				Long price = (Long) rs.getObject("price_per_session_minor", Long.class);
 				int count = rs.getInt("session_count");
 				int left = Math.max(0, rs.getInt("max_learners") - rs.getInt("taken"));
 				found.computeIfAbsent(Rows.uuid(rs, "class_id"), (k) -> new ArrayList<>())
 					.add(new PublicSection(Rows.uuid(rs, "id"), rs.getInt("day_of_week"), rs.getObject("start_time", LocalTime.class), rs.getString("time_zone"),
-							Rows.instant(rs, "first_at"), count, left, price, price * count, rs.getString("currency_code").trim(),
+							Rows.instant(rs, "first_at"), count, left, price, (price == null) ? null : price * count, rs.getString("currency_code").trim(),
 							Rows.instant(rs, "enrolment_deadline"), ageGroups(rs)));
 				return null;
 			})
@@ -401,8 +432,9 @@ public class GroupDirectoryService implements GroupClassDirectory {
 			return java.util.Optional.empty();
 		}
 		// the one definition (OFFERED) as a subquery of the directory's search: parameters renamed so they never meet the search's own
+		// M47d: only the online classes count for the directory's filter and the tutor cards (a home class is found in the classes' own search)
 		return java.util.Optional.of("exists (select 1 from tutoring_group_classes c where c.tutor_id = p.user_id and c.country_code = :" + COUNTRY_PARAM
-				+ " and " + OFFERED.replace(":now", ":" + NOW_PARAM) + ")");
+				+ " and c.delivery_mode = 'ONLINE' and " + OFFERED.replace(":now", ":" + NOW_PARAM).replace(":homeOn", "false") + ")");
 	}
 
 	@Override
@@ -414,10 +446,12 @@ public class GroupDirectoryService implements GroupClassDirectory {
 		this.jdbc.sql("select c.id, c.tutor_id, c.title, c.price_per_session_minor, c.currency_code, c.session_minutes, "
 				+ "(select min(x.starts_at) from tutoring_group_sections s join tutoring_group_sessions x on x.section_id = s.id and x.seq = 1 "
 				+ " where s.class_id = c.id and " + SECTION_OFFERED + ") as next_at "
-				+ "from tutoring_group_classes c where c.tutor_id in (:ids) and c.country_code = :country and " + OFFERED + " order by next_at, c.id")
+				+ "from tutoring_group_classes c where c.tutor_id in (:ids) and c.country_code = :country and c.delivery_mode = 'ONLINE' and " + OFFERED
+				+ " order by next_at, c.id")
 			.param("ids", tutorIds)
 			.param("country", countryCode)
 			.param("now", Timestamp.from(now))
+			.param("homeOn", false)
 			.query((rs, i) -> {
 				List<Summary> list = found.computeIfAbsent(Rows.uuid(rs, "tutor_id"), (k) -> new ArrayList<>());
 				if (list.size() < perTutor) {

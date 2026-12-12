@@ -4387,6 +4387,38 @@ alter table tutoring_refunds add batch_id uuid;   -- only with group_session_id 
 - **Authorization:** the booking adult of the enrolment disputes (anything else 404); operations (`platform.tutoring.manage`) read and
   decide; finance (`platform.tutoring.finance`) refunds; nobody for a class they teach, booked or paid.
 
+### 4.42b HOME group classes: areas, venue and places (tutor marketplace, M47d, D65)
+
+Group classes and weekly times are extended; the family's side is one new table with **no money column** (a test walks them):
+
+```sql
+alter table tutoring_group_classes
+  drop check (delivery_mode = 'ONLINE'),  alter price_per_session_minor drop not null,  alter media_format drop not null,
+  add area_id uuid references administrative_areas;       -- CHECK: ONLINE = format and price, no area; HOME = area, no format (price optional, informative)
+alter table tutoring_group_sections
+  add delivery_mode text not null default 'ONLINE' check (delivery_mode in ('ONLINE', 'HOME')),   -- copied from the class
+  add venue_envelope text, add venue_set_at timestamptz;  -- AES-256-GCM envelope (HomeAddressCipher, bound to group-section:<id>:venue)
+  -- CHECKs: a published HOME time needs no price or format; the venue exists only for a HOME time that has not ended (COMPLETED and
+  -- CANCELLED null it in the same UPDATE) and its date goes with it
+
+create table tutoring_group_places (          -- a family's request for a place in a HOME weekly time; no amount, currency, hold or payment
+  id, section_id references tutoring_group_sections, learner_id references tutoring_learners on delete cascade,
+  requested_by references users, tutor_id references users, country_code,
+  status in ('REQUESTED','ACCEPTED','DECLINED','CANCELLED','COMPLETED'),   -- trigger: REQUESTED to ACCEPTED, DECLINED or CANCELLED; ACCEPTED to CANCELLED or COMPLETED
+  answer_by timestamptz,                    -- an unanswered request ends here (the earlier of tutoring.home_request_expiry_hours and the deadline)
+  accepted_at, closed_at, closed_by_role in ('FAMILY','TUTOR','PLATFORM','SYSTEM'), reason_code, created_at, updated_at, version);
+  -- unique live place per (section_id, learner_id); a trigger refuses a place in a section that is not HOME
+alter table tutoring_learner_blocks   -- source_type gains GROUP_PLACE (the accepted place's sessions), session_id required for it as for GROUP_ENROLMENT
+```
+
+- **Seats** count only ACCEPTED places (`GroupStore.seatsTaken` / `confirmed` add them), under the weekly time's row lock; a request counts nothing.
+- **Written** by `tutoring.application.GroupPlaces` (requests, answers, venue) and `GroupLifecycle.endPlace` / `settleHomeSession` / `completeIfDone`
+  (endings); the venue is erased in the transaction that completes or cancels the time, and by `tutoring.group-venue-retention` (hourly).
+- **Authorization:** the requesting adult reads their own places (anything else 404); the tutor answers requests of their own times; the venue only
+  the tutor of the time and the adult of an ACCEPTED place, audited (`tutoring.group_venue.read`, ids and role only).
+- **Retention / governance:** an erased adult's places are ended and deleted; the export lists the adult's own places (ids, state, who ended them),
+  never the venue; the sealed venue is never exported.
+
 ### 4.43 Wallet payouts, listing administration and marketplace figures (tutor marketplace, M49, D60)
 
 Module `tutoring` (payouts; rules: its README, "Wallet payouts and reports"), module `tutors` (listing administration), module

@@ -65,7 +65,8 @@ class BookingReferences implements BusyTimes, ServiceBookings, LearnerBookings {
 				select exists (select 1 from tutoring_bookings
 				                where learner_id = :l and (status in ('CONFIRMED', 'IN_PROGRESS') or (status = 'HELD' and hold_expires_at > :now)))
 				    or exists (select 1 from tutoring_group_enrolments e
-				                where e.learner_id = :l and (e.status = 'CONFIRMED' or (e.status = 'HELD' and e.hold_expires_at > :now)))""")
+				                where e.learner_id = :l and (e.status = 'CONFIRMED' or (e.status = 'HELD' and e.hold_expires_at > :now)))
+				    or exists (select 1 from tutoring_group_places p where p.learner_id = :l and p.status in ('REQUESTED', 'ACCEPTED'))""")
 			.param("l", learnerId)
 			.param("now", Timestamp.from(this.clock.instant()))
 			.query(Boolean.class)

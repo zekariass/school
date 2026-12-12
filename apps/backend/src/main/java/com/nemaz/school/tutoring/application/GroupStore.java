@@ -37,6 +37,9 @@ class GroupStore {
 
 	static final String LEARNER_BLOCK_SOURCE = "GROUP_ENROLMENT";
 
+	/** The source type of the learner blocks of an accepted place of a HOME time (M47d). */
+	static final String PLACE_BLOCK_SOURCE = "GROUP_PLACE";
+
 	/** The learner's no-overlap rule over individual lessons and group sessions. */
 	static final String LEARNER_BLOCK_OVERLAP = "ex_tutoring_learner_blocks_overlap";
 
@@ -48,9 +51,14 @@ class GroupStore {
 
 	// --- rows ----------------------------------------------------------------------------------------
 
-	record GroupClass(UUID id, UUID tutorId, String title, String description, UUID subjectId, List<AgeGroup> ageGroups, String mediaFormat, long priceMinor,
+	record GroupClass(UUID id, UUID tutorId, String title, String description, UUID subjectId, List<AgeGroup> ageGroups, String mediaFormat, Long priceMinor,
 			String currencyCode, String countryCode, int sessionMinutes, int minLearners, int maxLearners, UUID imageMediaId, ClassStatus status,
-			Instant submittedAt, Instant publishedAt, Instant erasedAt, Instant createdAt) {
+			Instant submittedAt, Instant publishedAt, Instant erasedAt, Instant createdAt, String deliveryMode, UUID areaId) {
+
+		/** A HOME class (M47d): no classroom, no money; its families request places. */
+		boolean home() {
+			return "HOME".equals(this.deliveryMode);
+		}
 
 		@Override
 		public String toString() {
@@ -63,7 +71,12 @@ class GroupStore {
 			Instant enrolmentDeadline, Instant deadlineMovedAt, Long priceMinor, String currencyCode, String countryCode, String mediaFormat,
 			Integer sessionMinutes, Integer minLearners, Integer maxLearners, List<AgeGroup> ageGroups, SectionStatus status, Instant publishedAt,
 			Instant completedAt, Instant cancelledAt, UUID cancelledBy, String cancelledByRole, String cancelReason, Instant belowMinimumNoticedAt,
-			Instant createdAt) {
+			Instant createdAt, String deliveryMode, boolean venueGiven) {
+
+		/** A HOME weekly time (M47d): families request places, nothing is paid through the platform, the venue is sealed. */
+		boolean home() {
+			return "HOME".equals(this.deliveryMode);
+		}
 
 		/** D64: a published time is either for children (no ADULT group) or for adults (exactly ADULT), copied from its class when published. */
 		boolean openToChildren() {
@@ -97,23 +110,24 @@ class GroupStore {
 	private static final String CLASS_COLUMNS = """
 			c.id, c.tutor_id, c.title, c.description, c.tutor_subject_id, c.age_groups, c.media_format, c.price_per_session_minor, c.currency_code,
 			c.country_code, c.session_minutes, c.min_learners, c.max_learners, c.image_media_id, c.status, c.submitted_at, c.published_at, c.erased_at,
-			c.created_at""";
+			c.created_at, c.delivery_mode, c.area_id""";
 
 	static GroupClass classRow(ResultSet rs, int i) throws SQLException {
 		java.sql.Array groups = rs.getArray("age_groups");
 		List<AgeGroup> ages = (groups == null) ? null : Arrays.stream((String[]) groups.getArray()).map(AgeGroup::valueOf).toList();
 		return new GroupClass(Rows.uuid(rs, "id"), Rows.uuid(rs, "tutor_id"), rs.getString("title"), rs.getString("description"),
-				Rows.uuid(rs, "tutor_subject_id"), ages, rs.getString("media_format"), rs.getLong("price_per_session_minor"),
+				Rows.uuid(rs, "tutor_subject_id"), ages, rs.getString("media_format"), (Long) rs.getObject("price_per_session_minor", Long.class),
 				rs.getString("currency_code").trim(), rs.getString("country_code").trim(), rs.getInt("session_minutes"), rs.getInt("min_learners"),
 				rs.getInt("max_learners"), Rows.uuid(rs, "image_media_id"), ClassStatus.valueOf(rs.getString("status")), Rows.instant(rs, "submitted_at"),
-				Rows.instant(rs, "published_at"), Rows.instant(rs, "erased_at"), Rows.instant(rs, "created_at"));
+				Rows.instant(rs, "published_at"), Rows.instant(rs, "erased_at"), Rows.instant(rs, "created_at"), rs.getString("delivery_mode"),
+				Rows.uuid(rs, "area_id"));
 	}
 
 	static final String SECTION_COLUMNS = """
 			s.id, s.class_id, s.tutor_id, s.day_of_week, s.start_time, s.time_zone, s.first_session_on, s.session_count, s.enrolment_deadline,
 			s.deadline_moved_at, s.price_per_session_minor, s.currency_code, s.country_code, s.media_format, s.session_minutes, s.min_learners,
 			s.max_learners, s.age_groups, s.status, s.published_at, s.completed_at, s.cancelled_at, s.cancelled_by, s.cancelled_by_role, s.cancel_reason,
-			s.below_minimum_noticed_at, s.created_at""";
+			s.below_minimum_noticed_at, s.created_at, s.delivery_mode, s.venue_envelope is not null as venue_given""";
 
 	static Section sectionRow(ResultSet rs, int i) throws SQLException {
 		String currency = rs.getString("currency_code");
@@ -128,7 +142,7 @@ class GroupStore {
 				Rows.integer(rs, "session_minutes"), Rows.integer(rs, "min_learners"), Rows.integer(rs, "max_learners"), ages,
 				SectionStatus.valueOf(rs.getString("status")), Rows.instant(rs, "published_at"), Rows.instant(rs, "completed_at"),
 				Rows.instant(rs, "cancelled_at"), Rows.uuid(rs, "cancelled_by"), rs.getString("cancelled_by_role"), rs.getString("cancel_reason"),
-				Rows.instant(rs, "below_minimum_noticed_at"), Rows.instant(rs, "created_at"));
+				Rows.instant(rs, "below_minimum_noticed_at"), Rows.instant(rs, "created_at"), rs.getString("delivery_mode"), rs.getBoolean("venue_given"));
 	}
 
 	static Session sessionRow(ResultSet rs, int i) throws SQLException {
@@ -232,9 +246,11 @@ class GroupStore {
 
 	/** Places taken now: holds that have not run out and paid enrolments. */
 	int seatsTaken(UUID sectionId, Instant now) {
+		// M47d: an accepted place of a HOME time is a seat too (a request is not: it counts nothing until the tutor accepts)
 		Integer n = this.jdbc.sql("""
-				select count(*) from tutoring_group_enrolments
-				 where section_id = :s and (status = 'CONFIRMED' or (status = 'HELD' and hold_expires_at > :now))""")
+				select (select count(*) from tutoring_group_enrolments
+				         where section_id = :s and (status = 'CONFIRMED' or (status = 'HELD' and hold_expires_at > :now)))
+				     + (select count(*) from tutoring_group_places where section_id = :s and status = 'ACCEPTED')""")
 			.param("s", sectionId)
 			.param("now", BookingStore.ts(now))
 			.query(Integer.class)
@@ -243,7 +259,9 @@ class GroupStore {
 	}
 
 	int confirmed(UUID sectionId) {
-		Integer n = this.jdbc.sql("select count(*) from tutoring_group_enrolments where section_id = :s and status in ('CONFIRMED', 'COMPLETED')")
+		Integer n = this.jdbc.sql("""
+				select (select count(*) from tutoring_group_enrolments where section_id = :s and status in ('CONFIRMED', 'COMPLETED'))
+				     + (select count(*) from tutoring_group_places where section_id = :s and status in ('ACCEPTED', 'COMPLETED'))""")
 			.param("s", sectionId)
 			.query(Integer.class)
 			.single();
@@ -319,6 +337,23 @@ class GroupStore {
 
 	/** The learner's time for every session of the enrolment's section; throws the exclusion violation when the learner is busy then. */
 	void insertLearnerBlocks(UUID enrolmentId, UUID learnerId, List<Session> sessions) {
+		insertLearnerBlocks(LEARNER_BLOCK_SOURCE, enrolmentId, learnerId, sessions);
+	}
+
+	/** The learner's time for every session of an accepted place of a HOME time (M47d); the exclusion violation when the learner is busy then. */
+	void insertPlaceBlocks(UUID placeId, UUID learnerId, List<Session> sessions) {
+		insertLearnerBlocks(PLACE_BLOCK_SOURCE, placeId, learnerId, sessions);
+	}
+
+	/** The place's learner blocks stop counting (the place ended). */
+	void releasePlaceBlocks(UUID placeId) {
+		this.jdbc.sql("update tutoring_learner_blocks set active = false where source_type = :type and source_id = :p and active")
+			.param("type", PLACE_BLOCK_SOURCE)
+			.param("p", placeId)
+			.update();
+	}
+
+	private void insertLearnerBlocks(String sourceType, UUID enrolmentId, UUID learnerId, List<Session> sessions) {
 		for (Session s : sessions) {
 			this.jdbc.sql("""
 					insert into tutoring_learner_blocks (learner_id, period, source_type, source_id, session_id)
@@ -326,7 +361,7 @@ class GroupStore {
 				.param("l", learnerId)
 				.param("from", BookingStore.ts(s.startsAt()))
 				.param("to", BookingStore.ts(s.endsAt()))
-				.param("type", LEARNER_BLOCK_SOURCE)
+				.param("type", sourceType)
 				.param("e", enrolmentId)
 				.param("s", s.id())
 				.update();

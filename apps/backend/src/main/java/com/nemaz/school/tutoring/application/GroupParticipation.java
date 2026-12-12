@@ -47,7 +47,8 @@ class GroupParticipation {
 			return null;
 		}
 		Section s = this.store.findSection(session.sectionId(), false).orElse(null);
-		if (s == null || !(s.status() == SectionStatus.MIN_REACHED || s.status() == SectionStatus.FULL || s.status() == SectionStatus.RUNNING)) {
+		// a HOME time (M47d) has no classroom: nobody joins it
+		if (s == null || s.home() || !(s.status() == SectionStatus.MIN_REACHED || s.status() == SectionStatus.FULL || s.status() == SectionStatus.RUNNING)) {
 			return null;
 		}
 		List<Enrolment> paying = this.store.enrolmentsOf(s.id(), EnrolmentStatus.CONFIRMED, EnrolmentStatus.CANCELLED)

@@ -96,6 +96,19 @@ export function GroupFilters({
           <p className="text-sm text-muted-foreground">{t("audienceHint")}</p>
         </Block>
 
+        <Block title={t("where")}>
+          <ChoiceChips
+            label={t("where")}
+            value={draft.delivery}
+            options={[
+              { value: "ONLINE", label: t("whereOption.ONLINE") },
+              { value: "HOME", label: t("whereOption.HOME") },
+            ]}
+            onChange={(value) => set({ delivery: value as GroupFilterDraft["delivery"] })}
+          />
+          <p className="text-sm text-muted-foreground">{t("whereHint")}</p>
+        </Block>
+
         <Block title={t("classroom")}>
           <ChoiceChips
             label={t("classroom")}

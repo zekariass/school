@@ -19,6 +19,7 @@ import { hasProblemCode } from "@/lib/console/errors";
 import { GROUP_COUNTED_READ, fetchGroupClass, gk } from "@/lib/groups/queries";
 import { GROUP_LIST_HREF, enrolHref, isFullTime, shownPrice, soonestFirst, splitTimes } from "@/lib/groups/rules";
 import type { GroupClass, WeeklyTime } from "@/lib/groups/types";
+import { AreaLine, HomeNote, HomePriceLine } from "./home-parts";
 import { useAgesText, usePriceLines, useRhythm, ZoneNote } from "./parts";
 
 /**
@@ -60,6 +61,8 @@ export function ClassBody({ data }: { data: GroupClass }) {
   const times = soonestFirst(data.weeklyTimes);
   const price = shownPrice(times, data.pricePerSessionMinor);
   const currency = times[0]?.currencyCode ?? data.currencyCode;
+  // M47d: a class at a place has an area and no price through the platform (an informative amount, or "arranged with the tutor")
+  const home = data.deliveryMode === "HOME";
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
       <div className="flex min-w-0 flex-col gap-6">
@@ -68,7 +71,9 @@ export function ClassBody({ data }: { data: GroupClass }) {
             {data.title}
           </h1>
           {data.subjectName ? <p className="text-muted-foreground">{data.subjectName}</p> : null}
-          {price !== undefined ? (
+          {home ? <AreaLine area={data.area} /> : null}
+          {home ? <HomePriceLine pricePerSessionMinor={price} currencyCode={currency} className="text-base font-semibold" /> : null}
+          {!home && price !== undefined ? (
             <p className="text-xl font-bold" data-testid="class-price">
               {t("pricePerSession", { amount: amount(price, currency) })}
             </p>
@@ -106,7 +111,7 @@ export function ClassBody({ data }: { data: GroupClass }) {
             <Fact icon={UsersIcon} title={t("small")} hint={t("upTo", { count: data.maxLearners ?? 0 })} />
           </ul>
           <p className="text-sm text-muted-foreground" data-testid="class-sessions-info">
-            {t("sessionsInfo")}
+            {home ? t("sessionsInfoHome") : t("sessionsInfo")}
           </p>
         </section>
 
@@ -114,16 +119,29 @@ export function ClassBody({ data }: { data: GroupClass }) {
           <h2 id="class-expect" className="text-2xl font-bold">
             {t("expect")}
           </h2>
-          <ul className="flex flex-col gap-3">
-            <li className="flex items-start gap-3">
-              <EyeOffIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-              <span>{t("hostOnly")}</span>
-            </li>
-            <li className="flex items-start gap-3">
-              <VideoOffIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-              <span>{t("notRecorded")}</span>
-            </li>
-          </ul>
+          {home ? (
+            <ul className="flex flex-col gap-3" data-testid="class-expect-home">
+              <li className="flex items-start gap-3">
+                <EyeOffIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <span>{t("venueAfterAccept")}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <UsersIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <span>{t("requestFirst")}</span>
+              </li>
+            </ul>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              <li className="flex items-start gap-3">
+                <EyeOffIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <span>{t("hostOnly")}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <VideoOffIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <span>{t("notRecorded")}</span>
+              </li>
+            </ul>
+          )}
         </section>
       </div>
       <aside aria-label={t("timesTitle")} className="lg:sticky lg:top-4">
@@ -170,12 +188,14 @@ export function TimesPanel({ data, times, price, currency }: { data: GroupClass;
   const [all, setAll] = useState(false);
   const { shown, hidden } = splitTimes(times, all);
   const first = times[0];
+  const home = data.deliveryMode === "HOME";
   return (
     <div className="flex flex-col gap-4 rounded-3xl border bg-card p-5 shadow-sm" data-testid="times-panel">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-xl font-bold">{t("timesTitle")}</h2>
-        {price !== undefined ? <p className="font-bold whitespace-nowrap">{t("pricePerSession", { amount: amount(price, currency) })}</p> : null}
+        {!home && price !== undefined ? <p className="font-bold whitespace-nowrap">{t("pricePerSession", { amount: amount(price, currency) })}</p> : null}
       </div>
+      {home ? <HomeNote /> : null}
       <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <CalendarClockIcon className="size-4" aria-hidden />
@@ -193,7 +213,7 @@ export function TimesPanel({ data, times, price, currency }: { data: GroupClass;
       ) : (
         <ul className="flex flex-col divide-y">
           {shown.map((time) => (
-            <TimeBlock key={time.id} classId={data.id ?? ""} time={time} minutes={data.sessionMinutes} />
+            <TimeBlock key={time.id} classId={data.id ?? ""} time={time} minutes={data.sessionMinutes} home={home} />
           ))}
         </ul>
       )}
@@ -207,7 +227,7 @@ export function TimesPanel({ data, times, price, currency }: { data: GroupClass;
   );
 }
 
-function TimeBlock({ classId, time, minutes }: { classId: string; time: WeeklyTime; minutes: number | undefined }) {
+function TimeBlock({ classId, time, minutes, home }: { classId: string; time: WeeklyTime; minutes: number | undefined; home?: boolean }) {
   const t = useTranslations("groupClasses.detail");
   const rhythm = useRhythm();
   const when = useWhen();
@@ -232,17 +252,23 @@ function TimeBlock({ classId, time, minutes }: { classId: string; time: WeeklyTi
           ) : (
             <Button asChild className="min-h-12 min-w-28" data-testid="enrol">
               <Link href={enrolHref(classId, time.id)}>
-                {t("enrol")}
+                {home ? t("requestPlace") : t("enrol")}
                 <ChevronRightIcon className="rtl:rotate-180" aria-hidden />
               </Link>
             </Button>
           )}
         </div>
       </div>
-      <p className="text-sm text-muted-foreground" data-testid="time-total">
-        {prices.total(time)}
-        {time.pricePerSessionMinor !== undefined ? ` · ${prices.perSession(time.pricePerSessionMinor, time.currencyCode)}` : ""}
-      </p>
+      {home ? (
+        <p className="text-sm text-muted-foreground" data-testid="time-sessions">
+          {t("sessionsCount", { count: time.sessionCount ?? 0 })}
+        </p>
+      ) : (
+        <p className="text-sm text-muted-foreground" data-testid="time-total">
+          {prices.total(time)}
+          {time.pricePerSessionMinor !== undefined ? ` · ${prices.perSession(time.pricePerSessionMinor, time.currencyCode)}` : ""}
+        </p>
+      )}
     </li>
   );
 }

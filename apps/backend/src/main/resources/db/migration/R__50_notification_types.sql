@@ -275,3 +275,21 @@ on conflict (code) do update
       description = excluded.description,
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+-- M47d HOME group classes (places at a physical venue, no money): GENERIC texts, a place or weekly-time id in the path only: never a child's name,
+-- an area, a venue, a time, a reason or anything typed. Each is sent once per recipient and source (alreadyNotified).
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('TUTORING_GROUP_PLACE_REQUESTED', 'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A family asked for a place in a weekly time of the tutor''s home group class (to the tutor; generic text: never the learner or the family)', true, false),
+  ('TUTORING_GROUP_PLACE_ACCEPTED',  'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'The tutor accepted a place in a home group class (to the requesting adult; generic text: never the venue)', true, false),
+  ('TUTORING_GROUP_PLACE_DECLINED',  'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'The tutor declined a request for a place in a home group class (to the requesting adult; generic text: never why)', true, false),
+  ('TUTORING_GROUP_PLACE_ENDED',     'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A request or place in a home group class ended (to the side that did not end it, both when the platform did; generic text: never who or why; nothing is refunded because nothing was paid)', false, false),
+  ('TUTORING_GROUP_VENUE_CHANGED',   'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'The tutor changed where a home group class is held (to the adults of the accepted places; generic text: never the venue)', false, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;

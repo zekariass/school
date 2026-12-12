@@ -26,6 +26,17 @@ export type SectionUpdate = S["TutoringGroupSectionUpdateRequest"];
 export type SessionMine = S["TutoringGroupSessionMine"];
 export type RosterEntry = S["TutoringGroupRosterEntry"];
 
+// --- HOME group classes (M47d): requests for places, the area and the venue ---------------------------------------------------------
+export type GroupPlace = S["TutoringGroupPlace"];
+export type GroupPlacePage = S["CursorPageTutoringGroupPlace"];
+export type PlaceRequested = S["TutoringGroupPlaceRequested"];
+export type RosterPlace = S["TutoringGroupPlaceRosterEntry"];
+export type GroupVenue = S["TutoringGroupVenue"];
+export type GroupArea = S["TutoringGroupArea"];
+export type PlaceReason = S["TutoringGroupPlaceReasonRequest"]["reasonCode"];
+export type PlaceStatus = NonNullable<GroupPlace["status"]>;
+export type DeliveryMode = "ONLINE" | "HOME";
+
 // --- the console -------------------------------------------------------------------------------------------------------
 export type PlatformSection = S["TutoringPlatformGroupSection"];
 export type PlatformSectionPage = S["CursorPageTutoringPlatformGroupSection"];
@@ -55,6 +66,10 @@ export const ADULT_AGE_GROUPS = ["ADULT"] as const satisfies readonly AgeGroup[]
 export const CLASS_STATUSES: readonly ClassStatus[] = ["DRAFT", "PENDING_REVIEW", "PUBLISHED", "ARCHIVED"];
 export const SECTION_STATUSES: readonly SectionStatus[] = ["DRAFT", "OPEN", "MIN_REACHED", "FULL", "RUNNING", "COMPLETED", "CANCELLED"];
 export const ENROLMENT_STATUSES: readonly EnrolmentStatus[] = ["HELD", "EXPIRED", "CONFIRMED", "COMPLETED", "CANCELLED", "REFUNDED"];
+export const PLACE_STATUSES: readonly PlaceStatus[] = ["REQUESTED", "ACCEPTED", "DECLINED", "CANCELLED", "COMPLETED"];
+/** The reasons each side may give when a place is withdrawn, declined or removed (the API's closed lists, M47d). */
+export const FAMILY_PLACE_REASONS = ["CHANGED_MIND", "SCHEDULE_CONFLICT", "FOUND_ANOTHER", "OTHER"] as const satisfies readonly PlaceReason[];
+export const TUTOR_PLACE_REASONS = ["NOT_AVAILABLE", "NOT_A_FIT", "CLASS_FULL", "OTHER"] as const satisfies readonly PlaceReason[];
 export const SESSION_STATUSES: readonly SessionStatus[] = ["SCHEDULED", "COMPLETED", "TUTOR_ABSENT", "CANCELLED"];
 export const AGE_BANDS: readonly AgeBand[] = ["UNDER_6", "AGE_6_TO_9", "AGE_10_TO_12", "AGE_13_TO_15", "AGE_16_TO_17", "MINOR", "ADULT"];
 
@@ -71,6 +86,8 @@ type Whole<Union extends string, List extends readonly string[]> = [Exclude<Unio
 export const _classStatusIsWhole: Whole<ClassStatus, typeof CLASS_STATUSES> = true;
 export const _sectionStatusIsWhole: Whole<SectionStatus, typeof SECTION_STATUSES> = true;
 export const _enrolmentStatusIsWhole: Whole<EnrolmentStatus, typeof ENROLMENT_STATUSES> = true;
+export const _placeStatusIsWhole: Whole<PlaceStatus, typeof PLACE_STATUSES> = true;
+export const _placeReasonIsWhole: Whole<PlaceReason, readonly [...typeof FAMILY_PLACE_REASONS, ...typeof TUTOR_PLACE_REASONS]> = true;
 export const _sessionStatusIsWhole: Whole<SessionStatus, typeof SESSION_STATUSES> = true;
 export const _ageBandIsWhole: Whole<AgeBand, typeof AGE_BANDS> = true;
 export const _familyCancelIsWhole: Whole<FamilyCancelReason, typeof GROUP_FAMILY_CANCEL_REASONS> = true;

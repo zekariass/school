@@ -115,13 +115,16 @@ public class GroupClassService {
 
 	private final TutorSafeguardingChecks safeguarding;
 
+	private final GroupPlaces places;
+
 	private final AuditLog audit;
 
 	private final Clock clock;
 
 	GroupClassService(JdbcClient jdbc, GroupStore store, GroupLifecycle lifecycle, GroupAudience audience, GroupClassOffering offering, TutorContacts tutors,
-			LessonSettings settings, LearnerService learners, MediaService media, Classroom classroom, TutorSafeguardingChecks safeguarding, AuditLog audit,
-			Clock clock) {
+			LessonSettings settings, LearnerService learners, MediaService media, Classroom classroom, TutorSafeguardingChecks safeguarding, GroupPlaces places,
+			AuditLog audit, Clock clock) {
+		this.places = places;
 		this.jdbc = jdbc;
 		this.store = store;
 		this.lifecycle = lifecycle;
@@ -180,6 +183,36 @@ public class GroupClassService {
 		return distinct;
 	}
 
+	/** A HOME class (M47d) needs home tutorials on in the tutor's country, besides group classes (403 {@code tutoring.home_disabled}). */
+	private void requireHome(TutorBasics tutor) {
+		if (!this.settings.homeEnabled(tutor.countryCode())) {
+			throw ApiException.forbidden("tutoring.home_disabled");
+		}
+	}
+
+	/** The area of a HOME class: one an ACTIVE home service of the tutor covers (400 {@code tutoring.group_area_invalid}). */
+	private void checkArea(TutorBasics tutor, UUID areaId) {
+		if (areaId == null || !this.offering.servesHomeArea(tutor.tutorId(), areaId)) {
+			throw ApiException.badRequest("tutoring.group_area_invalid");
+		}
+	}
+
+	/** The numbers of a HOME class: the subject, the length and the seats; the informative price needs no floor (nothing is paid through the platform). */
+	private void checkHomeNumbers(TutorBasics tutor, UUID subjectId, int minutes, int min, int max, Long price) {
+		if (!this.offering.ownSubject(tutor.tutorId(), subjectId)) {
+			throw ApiException.badRequest("tutoring.group_class_invalid");
+		}
+		if (!this.offering.durations(tutor.countryCode()).contains(minutes)) {
+			throw ApiException.badRequest("tutoring.duration_invalid");
+		}
+		if (min < 1 || max < min || max > this.settings.groupMaxLearners()) {
+			throw ApiException.badRequest("tutoring.group_seats_invalid");
+		}
+		if (price != null && price <= 0) {
+			throw ApiException.badRequest("tutoring.group_class_invalid");
+		}
+	}
+
 	/** The numbers of a class: the subject, the length, the seats and the price floor. */
 	private void checkNumbers(TutorBasics tutor, UUID subjectId, String media, int minutes, int min, int max, long price) {
 		if (!this.offering.ownSubject(tutor.tutorId(), subjectId)) {
@@ -221,24 +254,42 @@ public class GroupClassService {
 	public TutorClassView create(CurrentUser user, ClassCreateRequest r) {
 		TutorBasics tutor = this.audience.requireTutor(user, true);
 		this.audience.limitWrites(user);
+		boolean home = r.deliveryMode() == GroupModels.DeliveryMode.HOME;
 		String title = title(r.title());
 		String description = description(r.description());
-		checkNumbers(tutor, r.subjectId(), r.mediaFormat().name(), r.sessionMinutes(), r.minLearners(), r.maxLearners(), r.pricePerSessionMinor());
+		if (home) {
+			// M47d: a class at a place, with no money through the platform: an area and no media format; the price is optional and informative
+			requireHome(tutor);
+			if (r.mediaFormat() != null || r.areaId() == null) {
+				throw ApiException.badRequest("tutoring.group_class_invalid");
+			}
+			checkArea(tutor, r.areaId());
+			checkHomeNumbers(tutor, r.subjectId(), r.sessionMinutes(), r.minLearners(), r.maxLearners(), r.pricePerSessionMinor());
+		}
+		else {
+			if (r.mediaFormat() == null || r.pricePerSessionMinor() == null || r.areaId() != null) {
+				throw ApiException.badRequest("tutoring.group_class_invalid");
+			}
+			checkNumbers(tutor, r.subjectId(), r.mediaFormat().name(), r.sessionMinutes(), r.minLearners(), r.maxLearners(), r.pricePerSessionMinor());
+		}
 		UUID image = image(user, r.imageMediaId());
 		UUID id = Ids.newId();
 		Instant now = this.clock.instant();
 		this.jdbc.sql("""
 				insert into tutoring_group_classes (id, tutor_id, title, description, tutor_subject_id, age_groups, media_format, price_per_session_minor,
-				                                    currency_code, country_code, session_minutes, min_learners, max_learners, image_media_id, created_at, updated_at)
-				values (:id, :t, :title, :d, :s, cast(:ages as text[]), :m, :p, :c, :country, :min, :lo, :hi, :img, :now, :now)""")
+				                                    currency_code, country_code, session_minutes, min_learners, max_learners, image_media_id, delivery_mode,
+				                                    area_id, created_at, updated_at)
+				values (:id, :t, :title, :d, :s, cast(:ages as text[]), :m, :p, :c, :country, :min, :lo, :hi, :img, :mode, :area, :now, :now)""")
 			.param("id", id)
 			.param("t", tutor.tutorId())
 			.param("title", title)
 			.param("d", description)
 			.param("s", r.subjectId())
 			.param("ages", ageArray(checkAges(r.ageGroups())))
-			.param("m", r.mediaFormat().name())
+			.param("m", home ? null : r.mediaFormat().name())
 			.param("p", r.pricePerSessionMinor())
+			.param("mode", home ? "HOME" : "ONLINE")
+			.param("area", home ? r.areaId() : null)
 			.param("c", tutor.currencyCode())
 			.param("country", tutor.countryCode())
 			.param("min", r.sessionMinutes())
@@ -248,7 +299,8 @@ public class GroupClassService {
 			.param("now", BookingStore.ts(now))
 			.update();
 		this.audit.record(AuditEntry.of("tutoring.group_class.create", AuditOutcome.SUCCESS).target("tutoring_group_class", id)
-			.metadata("withImage", image != null));
+			.metadata("withImage", image != null)
+			.metadata("delivery", home ? "HOME" : "ONLINE"));
 		return view(this.store.findClass(id, false).orElseThrow());
 	}
 
@@ -278,11 +330,37 @@ public class GroupClassService {
 		int minutes = (r.sessionMinutes() == null) ? c.sessionMinutes() : r.sessionMinutes();
 		int min = (r.minLearners() == null) ? c.minLearners() : r.minLearners();
 		int max = (r.maxLearners() == null) ? c.maxLearners() : r.maxLearners();
-		long price = (r.pricePerSessionMinor() == null) ? c.priceMinor() : r.pricePerSessionMinor();
-		boolean numbers = !Objects.equals(subject, c.subjectId()) || !mediaFormat.equals(c.mediaFormat()) || minutes != c.sessionMinutes()
-				|| min != c.minLearners() || max != c.maxLearners() || price != c.priceMinor() || r.ageGroups() != null;
+		UUID area = c.areaId();
+		Long price = (r.pricePerSessionMinor() == null) ? c.priceMinor() : r.pricePerSessionMinor();
+		if (c.home()) {
+			// M47d: a HOME class has no media format; its price is informative and may be removed; its area is one the tutor's home service covers
+			if (r.mediaFormat() != null) {
+				throw ApiException.badRequest("tutoring.group_class_invalid");
+			}
+			if (Boolean.TRUE.equals(r.removePrice())) {
+				price = null;
+			}
+			if (r.areaId() != null) {
+				area = r.areaId();
+			}
+		}
+		else if (r.areaId() != null || Boolean.TRUE.equals(r.removePrice())) {
+			throw ApiException.badRequest("tutoring.group_class_invalid");
+		}
+		boolean numbers = !Objects.equals(subject, c.subjectId()) || !Objects.equals(mediaFormat, c.mediaFormat()) || minutes != c.sessionMinutes()
+				|| min != c.minLearners() || max != c.maxLearners() || !Objects.equals(price, c.priceMinor()) || r.ageGroups() != null
+				|| !Objects.equals(area, c.areaId());
 		if (numbers) {
-			checkNumbers(tutor, subject, mediaFormat, minutes, min, max, price);
+			if (c.home()) {
+				requireHome(tutor);
+				if (!Objects.equals(area, c.areaId())) {
+					checkArea(tutor, area);
+				}
+				checkHomeNumbers(tutor, subject, minutes, min, max, price);
+			}
+			else {
+				checkNumbers(tutor, subject, mediaFormat, minutes, min, max, price);
+			}
 			fields.add("numbers");
 		}
 		if (fields.isEmpty()) {
@@ -293,7 +371,7 @@ public class GroupClassService {
 		this.jdbc.sql("""
 				update tutoring_group_classes set title = :title, description = :d, image_media_id = :img, tutor_subject_id = :s,
 				       age_groups = case when :agesGiven then cast(:ages as text[]) else age_groups end, media_format = :m, session_minutes = :min,
-				       min_learners = :lo, max_learners = :hi, price_per_session_minor = :p,
+				       min_learners = :lo, max_learners = :hi, price_per_session_minor = :p, area_id = :area,
 				       status = case when :review then 'PENDING_REVIEW' else status end,
 				       submitted_at = case when :review then :now else submitted_at end,
 				       updated_at = :now, version = version + 1
@@ -309,6 +387,7 @@ public class GroupClassService {
 			.param("lo", min)
 			.param("hi", max)
 			.param("p", price)
+			.param("area", area)
 			.param("review", backToReview)
 			.param("now", BookingStore.ts(now))
 			.param("id", c.id())
@@ -392,7 +471,7 @@ public class GroupClassService {
 		boolean floorApplies = floor(tutor, "VIDEO", this.offering.durations(tutor.countryCode()).stream().findFirst().orElse(60), 1, true) != null;
 		return new TeachingCapabilities(this.settings.groupClassesEnabled(tutor.countryCode()), tutor.countryCode(), tutor.currencyCode(),
 				this.offering.durations(tutor.countryCode()), 1, this.settings.groupMaxLearners(), this.settings.groupMaxSessions(), floorApplies,
-				this.safeguarding.mayTeachMinors(tutor.tutorId()));
+				this.safeguarding.mayTeachMinors(tutor.tutorId()), this.settings.homeEnabled(tutor.countryCode()));
 	}
 
 	/**
@@ -439,8 +518,9 @@ public class GroupClassService {
 					s.enrolmentDeadline(), this.store.seatsTaken(s.id(), now), this.store.confirmed(s.id()), s.ageGroups()))
 			.toList();
 		return new TutorClassView(c.id(), c.status(), c.title(), c.description(), c.subjectId(), this.offering.subjectName(c.subjectId()), c.ageGroups(),
-				"ONLINE", GroupModels.MediaFormat.valueOf(c.mediaFormat()), c.priceMinor(), c.currencyCode(), c.sessionMinutes(), c.minLearners(),
-				c.maxLearners(), c.imageMediaId(), sections, c.submittedAt(), c.publishedAt(), c.createdAt(), mayTeachMinors);
+				c.deliveryMode(), (c.mediaFormat() == null) ? null : GroupModels.MediaFormat.valueOf(c.mediaFormat()), c.priceMinor(), c.currencyCode(),
+				c.sessionMinutes(), c.minLearners(), c.maxLearners(), c.imageMediaId(), sections, c.submittedAt(), c.publishedAt(), c.createdAt(), mayTeachMinors,
+				this.places.area(c));
 	}
 
 	// --- weekly times ------------------------------------------------------------------------------
@@ -477,14 +557,17 @@ public class GroupClassService {
 		if (c.status() == ClassStatus.ARCHIVED) {
 			throw ApiException.conflict("tutoring.invalid_state");
 		}
+		if (c.home()) {
+			requireHome(tutor);
+		}
 		Instant now = this.clock.instant();
 		ZoneId zone = zone(r.timeZone(), tutor);
 		Instant deadline = checkSchedule(r.dayOfWeek(), r.startTime(), zone, r.firstSessionOn(), r.sessionCount(), r.enrolmentDeadline(), now);
 		UUID id = Ids.newId();
 		this.jdbc.sql("""
 				insert into tutoring_group_sections (id, class_id, tutor_id, day_of_week, start_time, time_zone, first_session_on, session_count,
-				                                     enrolment_deadline, created_at, updated_at)
-				values (:id, :c, :t, :day, :time, :zone, :first, :count, :deadline, :now, :now)""")
+				                                     enrolment_deadline, delivery_mode, created_at, updated_at)
+				values (:id, :c, :t, :day, :time, :zone, :first, :count, :deadline, :mode, :now, :now)""")
 			.param("id", id)
 			.param("c", c.id())
 			.param("t", tutor.tutorId())
@@ -494,6 +577,7 @@ public class GroupClassService {
 			.param("first", r.firstSessionOn())
 			.param("count", r.sessionCount())
 			.param("deadline", BookingStore.ts(deadline))
+			.param("mode", c.deliveryMode())
 			.param("now", BookingStore.ts(now))
 			.update();
 		this.audit.record(AuditEntry.of("tutoring.group_section.create", AuditOutcome.SUCCESS).target("tutoring_group_section", id)
@@ -571,7 +655,21 @@ public class GroupClassService {
 		Instant now = this.clock.instant();
 		ZoneId zone = ZoneId.of(s.timeZone());
 		checkSchedule(s.dayOfWeek(), s.startTime(), zone, s.firstSessionOn(), s.sessionCount(), s.enrolmentDeadline(), now);
-		this.offering.checkFloor(c.countryCode(), c.mediaFormat(), c.sessionMinutes(), c.minLearners(), c.priceMinor());
+		if (c.home()) {
+			// M47d: a time at a place needs its venue (sealed) and an area the tutor still serves, and a tutor who may teach the children it admits;
+			// no price floor and no commission: nothing is paid through the platform
+			requireHome(tutor);
+			if (!s.venueGiven()) {
+				throw ApiException.unprocessable("tutoring.group_venue_required");
+			}
+			checkArea(tutor, c.areaId());
+			if (c.ageGroups() != null && !c.ageGroups().contains(AgeGroup.ADULT) && !this.safeguarding.mayTeachMinors(tutor.tutorId())) {
+				throw ApiException.conflict("tutoring.service_not_bookable");
+			}
+		}
+		else {
+			this.offering.checkFloor(c.countryCode(), c.mediaFormat(), c.sessionMinutes(), c.minLearners(), c.priceMinor());
+		}
 		List<Instant> starts = GroupMoney.schedule(s.firstSessionOn(), s.startTime(), zone, s.sessionCount());
 		Duration length = Duration.ofMinutes(c.sessionMinutes());
 		try {
@@ -673,7 +771,8 @@ public class GroupClassService {
 		boolean canCancel = s.status().live() && sessions.stream().anyMatch((x) -> x.status() == SessionStatus.SCHEDULED && x.startsAt().isAfter(now));
 		return new TutorSectionView(s.id(), s.classId(), s.status(), s.dayOfWeek(), s.startTime(), s.timeZone(), s.firstSessionOn(), s.sessionCount(),
 				s.enrolmentDeadline(), movable, s.priceMinor(), total, s.currencyCode(), s.minLearners(), s.maxLearners(), this.store.seatsTaken(s.id(), now),
-				this.store.confirmed(s.id()), sessionViews, roster, cancellation(s), canCancel, s.ageGroups());
+				this.store.confirmed(s.id()), sessionViews, roster, cancellation(s), canCancel, s.ageGroups(),
+				s.home() ? GroupModels.DeliveryMode.HOME : GroupModels.DeliveryMode.ONLINE, s.venueGiven(), s.home() ? this.places.roster(s) : List.of());
 	}
 
 	static BookingModels.CancellationView cancellation(Section s) {

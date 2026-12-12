@@ -4572,6 +4572,119 @@ class AuthorizationMatrixTest {
 		return cases;
 	}
 
+
+	// ---- t4 tutor marketplace: HOME group classes, places and the venue (M47d) ------------------------------------------------
+
+	/** The matrix's tutor in the directory with an ACTIVE HOME service, group classes and home tutorials on: the tutor's id. */
+	private UUID m47dTutor() {
+		m47On();
+		m48Tutor();
+		return this.m25Tutor;
+	}
+
+	/** A published HOME class (for adults) of the tutor in the matrix area, with no price. */
+	private UUID m47dClass(UUID tutor) {
+		UUID subject = this.jdbc.queryForObject("select id from tutor_subjects where tutor_id = ? order by id limit 1", UUID.class, tutor);
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into tutoring_group_classes (id, tutor_id, title, description, tutor_subject_id, age_groups, media_format, price_per_session_minor,
+				                                    currency_code, country_code, session_minutes, min_learners, max_learners, status, published_at, delivery_mode, area_id)
+				values (?, ?, 'Matrix home class', 'A matrix class at a place', ?, array['ADULT'], null, null, 'ETB', 'ET', 60, 1, 6, 'PUBLISHED', now(), 'HOME', ?)""", id,
+				tutor, subject, m48Area());
+		return id;
+	}
+
+	/** A published HOME weekly time (OPEN, two sessions), with a sealed venue when {@code venue}. */
+	private UUID m47dSection(UUID classId, UUID tutor, boolean venue) {
+		UUID id = Ids.newId();
+		java.time.Instant first = m47Start();
+		java.time.ZonedDateTime start = first.atZone(java.time.ZoneOffset.UTC);
+		this.jdbc.update("""
+				insert into tutoring_group_sections (id, class_id, tutor_id, day_of_week, start_time, time_zone, first_session_on, session_count, enrolment_deadline,
+				                                     currency_code, country_code, session_minutes, min_learners, max_learners, age_groups, status, delivery_mode)
+				values (?, ?, ?, ?, ?, 'UTC', ?, 2, ?, 'ETB', 'ET', 60, 1, 6, array['ADULT'], 'DRAFT', 'HOME')""", id, classId, tutor, start.getDayOfWeek().getValue(),
+				start.toLocalTime(), start.toLocalDate(), java.sql.Timestamp.from(first.minusSeconds(60)));
+		for (int seq = 1; seq <= 2; seq++) {
+			UUID session = Ids.newId();
+			java.time.Instant at = first.plusSeconds(7L * 86_400 * (seq - 1));
+			this.jdbc.update("insert into tutoring_group_sessions (id, section_id, seq, starts_at, ends_at) values (?, ?, ?, ?, ?)", session, id, seq,
+					java.sql.Timestamp.from(at), java.sql.Timestamp.from(at.plusSeconds(3600)));
+			this.jdbc.update("insert into tutor_time_blocks (tutor_id, period, source_type, source_id) values (?, tstzrange(?, ?, '[)'), 'GROUP_SESSION', ?)", tutor,
+					java.sql.Timestamp.from(at), java.sql.Timestamp.from(at.plusSeconds(3600)), session);
+		}
+		if (venue) {
+			// sealed with the module's own cipher (package-private, so by reflection): the venue endpoints are limited per person and the cases are many
+			try {
+				Class<?> type = Class.forName("com.nemaz.school.tutoring.application.HomeAddressCipher");
+				Object cipher = this.applicationContext.getBean(type);
+				java.lang.reflect.Method context = type.getDeclaredMethod("venueContextOf", UUID.class);
+				java.lang.reflect.Method encrypt = type.getDeclaredMethod("encrypt", String.class, String.class);
+				context.setAccessible(true);
+				encrypt.setAccessible(true);
+				String envelope = (String) encrypt.invoke(cipher, "Matrix street 3, the green gate", context.invoke(null, id));
+				this.jdbc.update("update tutoring_group_sections set venue_envelope = ?, venue_set_at = now() where id = ?", envelope, id);
+			}
+			catch (ReflectiveOperationException ex) {
+				throw new IllegalStateException(ex);
+			}
+		}
+		this.jdbc.update("update tutoring_group_sections set status = 'OPEN', published_at = now() where id = ?", id);
+		return id;
+	}
+
+	/** A place of DIRECTORY_ADULT's adult learner in a fresh published HOME time of the matrix's tutor, in the given state. */
+	private UUID m47dPlace(String status) {
+		UUID tutor = m47dTutor();
+		UUID section = m47dSection(m47dClass(tutor), tutor, true);
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into tutoring_group_places (id, section_id, learner_id, requested_by, tutor_id, country_code, status, answer_by, accepted_at)
+				values (?, ?, ?, ?, ?, 'ET', 'REQUESTED', now() + interval '1 day', null)""", id, section, m46AdultLearner(), this.m27Adult, tutor);
+		if (!"REQUESTED".equals(status)) {
+			this.jdbc.update("update tutoring_group_places set status = 'ACCEPTED', accepted_at = now() where id = ?", id);
+		}
+		return id;
+	}
+
+	List<M13Case> homeGroupCases() {
+		List<M13Case> cases = new ArrayList<>();
+		String family = "/api/v1/tutoring/group-places";
+		String teaching = "/api/v1/tutoring/teaching";
+		Map<String, Integer> students = m13(404, "STUDENT_A1", "STUDENT_A2", "STUDENT_FORMER_A", "STUDENT_B1");
+		Map<String, Integer> notOwners = m13(m13(404, "GUARDIAN_A1", "GUARDIAN_OF_A2"), students);
+		cases.add(new M13Case("GET my tutoring group places", HttpMethod.GET, (f) -> {
+			m47dTutor();
+			return family;
+		}, null, students, 200));
+		cases.add(new M13Case("POST a tutoring group place (a request)", HttpMethod.POST, (f) -> {
+			m47dTutor();
+			return family;
+		}, (f) -> {
+			UUID tutor = m47dTutor();
+			return Map.of("learnerId", m46AdultLearner(), "sectionId", m47dSection(m47dClass(tutor), tutor, true));
+		}, m13(m13(201, "DIRECTORY_ADULT"), notOwners), 403));
+		cases.add(new M13Case("GET a tutoring group place", HttpMethod.GET, (f) -> family + "/" + m47dPlace("REQUESTED"), null, m13(m13(200, "DIRECTORY_ADULT"), notOwners), 404));
+		cases.add(new M13Case("POST cancel a tutoring group place", HttpMethod.POST, (f) -> family + "/" + m47dPlace("ACCEPTED") + "/cancel", (f) -> Map.of("reasonCode", "OTHER"),
+				m13(m13(200, "DIRECTORY_ADULT"), notOwners), 404));
+		cases.add(new M13Case("GET the venue of a tutoring group place", HttpMethod.GET, (f) -> family + "/" + m47dPlace("ACCEPTED") + "/venue", null,
+				m13(m13(200, "DIRECTORY_ADULT"), notOwners), 404));
+		cases.add(new M13Case("POST accept a tutoring group place", HttpMethod.POST, (f) -> teaching + "/group-places/" + m47dPlace("REQUESTED") + "/accept", null,
+				m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST decline a tutoring group place", HttpMethod.POST, (f) -> teaching + "/group-places/" + m47dPlace("REQUESTED") + "/decline",
+				(f) -> Map.of("reasonCode", "NOT_A_FIT"), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST remove a tutoring group place", HttpMethod.POST, (f) -> teaching + "/group-places/" + m47dPlace("ACCEPTED") + "/remove",
+				(f) -> Map.of("reasonCode", "NOT_AVAILABLE"), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("PUT the venue of a tutoring group section", HttpMethod.PUT, (f) -> {
+			UUID tutor = m47dTutor();
+			return teaching + "/group-sections/" + m47dSection(m47dClass(tutor), tutor, false) + "/venue";
+		}, (f) -> Map.of("venue", "Matrix street 4, the red gate"), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("GET the venue of my tutoring group section", HttpMethod.GET, (f) -> {
+			UUID tutor = m47dTutor();
+			return teaching + "/group-sections/" + m47dSection(m47dClass(tutor), tutor, true) + "/venue";
+		}, null, m13(200, "TUTOR"), 404));
+		return cases;
+	}
+
 	/** The HOME service of the matrix's tutor made by the last {@link #m48Tutor()} (read by the body of the create case). */
 	private UUID m48Service;
 
@@ -4766,6 +4879,7 @@ class AuthorizationMatrixTest {
 		// --- t4 tutor marketplace (M44): before the case below, which gives every adult who calls it a tutor profile
 		cases.addAll(tutoringCases());
 		cases.addAll(homeTutorialCases());
+		cases.addAll(homeGroupCases());
 		// --- last, because every adult who calls it gets a profile: students are refused, the matrix's tutor already has one
 		Map<String, Integer> notAdults = m13(403, "STUDENT_A1", "STUDENT_A2", "STUDENT_FORMER_A", "STUDENT_B1");
 		Map<String, Integer> adults = new HashMap<>();

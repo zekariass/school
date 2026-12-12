@@ -13,9 +13,11 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { formatMoney, minorToInput } from "@/lib/fees/money";
+import { homeAreaOptions } from "@/lib/groups/places";
 import { createClass, gk, updateClass } from "@/lib/groups/queries";
 import { CLASS_LIMITS, EMPTY_CLASS, classProblems, draftOfClass, returnsToReview, toClassCreate, toClassUpdate, type Audience, type ClassDraft, type ClassProblem } from "@/lib/groups/rules";
 import { CHILD_AGE_GROUPS, type AgeGroup, type ClassCreate, type ClassMine, type ClassUpdate, type MediaFormat } from "@/lib/groups/types";
+import { localName } from "@/lib/tutor-directory/view";
 import { priceProblemOf } from "@/lib/tutoring/service-form";
 import type { ServicesView } from "@/lib/tutoring/types";
 import type { TutorProfile } from "@/lib/tutors/types";
@@ -56,6 +58,10 @@ export function ClassFormDialog({ mine, view, profile, userId, onClose }: { mine
 
   const toggleGroup = (group: AgeGroup, on: boolean) => set({ childGroups: on ? [...draft.childGroups, group] : draft.childGroups.filter((g) => g !== group) });
   const durations = view?.durations ?? [];
+  // M47d: a class at a place (no money through the platform) is offered only where home tutorials are on; its delivery is fixed once it exists
+  const home = draft.delivery === "HOME";
+  const areas = homeAreaOptions(view?.services, (names) => localName(names, locale));
+  const canChooseDelivery = !mine && view?.homeEnabled === true;
 
   return (
     <FormDialog
@@ -76,6 +82,20 @@ export function ClassFormDialog({ mine, view, profile, userId, onClose }: { mine
       }}
       className="sm:max-w-2xl"
     >
+      {canChooseDelivery ? (
+        <fieldset className="flex flex-col gap-2" data-testid="class-delivery">
+          <legend className="text-sm font-medium">{t("delivery")}</legend>
+          <div className="flex flex-wrap gap-x-6">
+            {(["ONLINE", "HOME"] as const).map((delivery) => (
+              <label key={delivery} className="flex min-h-11 items-center gap-3 text-sm">
+                <input type="radio" name="class-delivery" className="size-5 accent-primary" checked={draft.delivery === delivery} onChange={() => set({ delivery })} />
+                {t(`deliveryOption.${delivery}`)}
+              </label>
+            ))}
+          </div>
+          <p className="text-sm text-muted-foreground">{home ? t("deliveryHomeHint") : t("deliveryOnlineHint")}</p>
+        </fieldset>
+      ) : null}
       <FormField label={t("title")} hint={t("titleHint", { min: CLASS_LIMITS.titleMin, max: CLASS_LIMITS.titleMax })} error={has("titleShort") ? t("problem.titleShort", { min: CLASS_LIMITS.titleMin }) : has("titleLong") ? t("problem.titleLong", { max: CLASS_LIMITS.titleMax }) : null}>
         {(props) => <Input {...props} autoComplete="off" value={draft.title} onChange={(e) => set({ title: e.target.value })} />}
       </FormField>
@@ -100,19 +120,38 @@ export function ClassFormDialog({ mine, view, profile, userId, onClose }: { mine
             </Select>
           )}
         </FormField>
-        <FormField label={t("media")} hint={t("mediaHint")}>
-          {(props) => (
-            <Select value={draft.mediaFormat} onValueChange={(value) => set({ mediaFormat: value as MediaFormat })}>
-              <SelectTrigger {...props} className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="VIDEO">{t("mediaOption.VIDEO")}</SelectItem>
-                <SelectItem value="AUDIO">{t("mediaOption.AUDIO")}</SelectItem>
-              </SelectContent>
-            </Select>
-          )}
-        </FormField>
+        {home ? (
+          <FormField label={t("area")} hint={t("areaHint")} error={has("areaRequired") ? t("problem.areaRequired") : null}>
+            {(props) => (
+              <Select value={draft.areaId} onValueChange={(areaId) => set({ areaId })}>
+                <SelectTrigger {...props} className="w-full" data-testid="class-area">
+                  <SelectValue placeholder={t("chooseArea")} />
+                </SelectTrigger>
+                <SelectContent>
+                  {areas.map((area) => (
+                    <SelectItem key={area.value} value={area.value}>
+                      {area.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </FormField>
+        ) : (
+          <FormField label={t("media")} hint={t("mediaHint")}>
+            {(props) => (
+              <Select value={draft.mediaFormat} onValueChange={(value) => set({ mediaFormat: value as MediaFormat })}>
+                <SelectTrigger {...props} className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="VIDEO">{t("mediaOption.VIDEO")}</SelectItem>
+                  <SelectItem value="AUDIO">{t("mediaOption.AUDIO")}</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          </FormField>
+        )}
       </div>
 
       <fieldset className="flex flex-col gap-2" data-testid="class-audience">
@@ -145,8 +184,8 @@ export function ClassFormDialog({ mine, view, profile, userId, onClose }: { mine
 
       <div className="grid gap-3 sm:grid-cols-2">
         <FormField
-          label={currency ? t("price", { currency }) : t("priceNoCurrency")}
-          hint={refusedFloor !== undefined && currency ? t("floor", { amount: formatMoney(refusedFloor, currency, locale) }) : t("priceHint")}
+          label={currency ? t(home ? "homePrice" : "price", { currency }) : t("priceNoCurrency")}
+          hint={home ? t("homePriceHint") : refusedFloor !== undefined && currency ? t("floor", { amount: formatMoney(refusedFloor, currency, locale) }) : t("priceHint")}
           error={has("priceInvalid") ? t("problem.priceInvalid") : refusedFloor !== undefined && currency ? t("problem.belowFloor", { amount: formatMoney(refusedFloor, currency, locale) }) : null}
         >
           {(props) => <Input {...props} inputMode="decimal" autoComplete="off" value={draft.price} onChange={(e) => set({ price: e.target.value })} />}

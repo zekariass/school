@@ -85,6 +85,21 @@ public class LessonSettings {
 		return this.settings.getInt("tutoring.group_max_sessions", SettingScope.platform()).orElse(12);
 	}
 
+	/** M47d: home tutorials (and so HOME group classes) may be used in the country. */
+	boolean homeEnabled(String countryCode) {
+		return this.settings.getBoolean("tutoring.home_enabled", country(countryCode));
+	}
+
+	/** M47d: hours a request for a place may wait for the tutor's answer (the home tutorials' own setting). */
+	int homeRequestExpiryHours() {
+		return this.settings.getInt("tutoring.home_request_expiry_hours", SettingScope.platform()).orElse(72);
+	}
+
+	/** M47d: days after the last session that a venue stays readable by the families (the home tutorials' own setting). */
+	int homeRetentionDays() {
+		return this.settings.getInt("tutoring.home_address_retention_days", SettingScope.platform()).orElse(30);
+	}
+
 	int joinOpensMinutes() {
 		return this.settings.getInt("classroom.join_opens_minutes", SettingScope.platform()).orElse(10);
 	}

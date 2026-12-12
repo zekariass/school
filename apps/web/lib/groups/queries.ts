@@ -9,7 +9,7 @@
 import { getBrowserApi } from "@/lib/api-client";
 import { unwrap } from "@/lib/api-error";
 import type { DisputeDecisionReason, DisputeReason, PlatformRefundReason } from "@/lib/lessons/types";
-import type { ClassCreate, ClassUpdate, FamilyCancelReason, GroupDisputeOutcome, GroupDisputeStatus, GroupEnrolmentCreate, PlatformCancelReason, SectionCreate, SectionUpdate, TutorCancelReason } from "./types";
+import type { ClassCreate, ClassUpdate, FamilyCancelReason, PlaceReason, GroupDisputeOutcome, GroupDisputeStatus, GroupEnrolmentCreate, PlatformCancelReason, SectionCreate, SectionUpdate, TutorCancelReason } from "./types";
 
 /** A family's or a tutor's group data stays in memory for three minutes after the screen is left. */
 export const GROUPS_GC_MS = 3 * 60_000;
@@ -55,6 +55,9 @@ export const gk = {
   detail: (classId: string) => ["groups", "class", classId] as const,
   enrolments: (scope: EnrolmentScope) => ["groups", "enrolments", scope] as const,
   enrolmentsRoot: ["groups", "enrolments"] as const,
+  places: (scope: EnrolmentScope) => ["groups", "places", scope] as const,
+  placesRoot: ["groups", "places"] as const,
+  place: (placeId: string) => ["groups", "place", placeId] as const,
   existing: (sectionId: string) => ["groups", "existing", sectionId] as const,
   probe: ["groups", "probe"] as const,
   enrolment: (enrolmentId: string) => ["groups", "enrolment", enrolmentId] as const,
@@ -94,7 +97,14 @@ export async function fetchEnrolments(scope: EnrolmentScope, cursor: string | un
 export async function probeEnrolments(): Promise<boolean> {
   const upcoming = await fetchEnrolments("UPCOMING", undefined, 1);
   if (upcoming.items.length > 0) return true;
-  return (await fetchEnrolments("PAST", undefined, 1)).items.length > 0;
+  if ((await fetchEnrolments("PAST", undefined, 1)).items.length > 0) return true;
+  // M47d: a request or a place in a HOME class is a group lesson too (the answer is 403 while home tutorials are off: then there is none)
+  try {
+    if ((await fetchPlaces("UPCOMING", undefined, 1)).items.length > 0) return true;
+    return (await fetchPlaces("PAST", undefined, 1)).items.length > 0;
+  } catch {
+    return false;
+  }
 }
 
 export async function fetchEnrolment(enrolmentId: string) {
@@ -116,6 +126,51 @@ export async function disputeGroupSession(enrolmentId: string, sessionId: string
 /** A seat in a group session's classroom. The answer holds the provider's token: the caller keeps it in memory and nowhere else. Not idempotent. */
 export async function joinGroupSession(sessionId: string, observe: boolean) {
   return unwrap(await api().POST("/api/v1/tutoring/group-sessions/{sessionId}/join", { params: { path: { sessionId } }, body: { observe } }));
+}
+
+// --- M47d: places in HOME classes (no money: a request, the tutor's answer, the venue on demand) -------------------------------------
+
+/** Asks for a place for one learner. The answer holds ids and the time to answer by only (it is idempotent, so it holds no name). */
+export async function requestPlace(body: { learnerId: string; sectionId: string }, idempotencyKey: string) {
+  return unwrap(await api().POST("/api/v1/tutoring/group-places", { body, headers: { "Idempotency-Key": idempotencyKey } }));
+}
+
+export async function fetchPlaces(scope: EnrolmentScope, cursor: string | undefined, limit: number = GROUPS_PAGE) {
+  return unwrap(await api().GET("/api/v1/tutoring/group-places", { params: { query: { scope, cursor, limit } } }));
+}
+
+export async function fetchPlace(placeId: string) {
+  return unwrap(await api().GET("/api/v1/tutoring/group-places/{placeId}", { params: { path: { placeId } } }));
+}
+
+export async function cancelPlace(placeId: string, reasonCode: PlaceReason) {
+  return unwrap(await api().POST("/api/v1/tutoring/group-places/{placeId}/cancel", { params: { path: { placeId } }, body: { reasonCode } }));
+}
+
+/** The venue to the adult of an accepted place: `no-store`, audited and counted by the API; call it only from a one-shot mutation (`lib/groups/venue.ts`). */
+export async function readFamilyVenue(placeId: string) {
+  return unwrap(await api().GET("/api/v1/tutoring/group-places/{placeId}/venue", { params: { path: { placeId } } }));
+}
+
+export async function acceptPlace(placeId: string) {
+  return unwrap(await api().POST("/api/v1/tutoring/teaching/group-places/{placeId}/accept", { params: { path: { placeId } } }));
+}
+
+export async function declinePlace(placeId: string, reasonCode: PlaceReason) {
+  return unwrap(await api().POST("/api/v1/tutoring/teaching/group-places/{placeId}/decline", { params: { path: { placeId } }, body: { reasonCode } }));
+}
+
+export async function removePlace(placeId: string, reasonCode: PlaceReason) {
+  return unwrap(await api().POST("/api/v1/tutoring/teaching/group-places/{placeId}/remove", { params: { path: { placeId } }, body: { reasonCode } }));
+}
+
+/** Gives or corrects the venue of one of the tutor's HOME weekly times (sealed by the API; the answer is the weekly time, never the venue). */
+export async function putVenue(sectionId: string, venue: string) {
+  return unwrap(await api().PUT("/api/v1/tutoring/teaching/group-sections/{sectionId}/venue", { params: { path: { sectionId } }, body: { venue } }));
+}
+
+export async function readTutorVenue(sectionId: string) {
+  return unwrap(await api().GET("/api/v1/tutoring/teaching/group-sections/{sectionId}/venue", { params: { path: { sectionId } } }));
 }
 
 // --- the tutor ---------------------------------------------------------------------------------------------------------------

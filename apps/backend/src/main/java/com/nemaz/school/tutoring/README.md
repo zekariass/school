@@ -191,8 +191,7 @@ Rules every change must keep:
 
 ## Group classes (M47)
 
-`docs/Tutor_Marketplace.md` 1 (rows 6, 8, 10, 11), 4.4, 5, 6, 7.2 and 11; decisions D55 to D61; `docs/as-built/M47.md`. **ONLINE only**: a group class at
-home (no money, a venue note shared with the confirmed families) is a later milestone. Ships off (`tutoring.enabled`, `tutoring.group_classes_enabled`,
+`docs/Tutor_Marketplace.md` 1 (rows 6, 8, 10, 11, 13), 4.4, 5, 6, 7.2 and 11; decisions D55 to D61, D65 (HOME classes, item 18); `docs/as-built/M47.md`. Ships off (`tutoring.enabled`, `tutoring.group_classes_enabled`,
 `tutoring.payments_enabled`). Endpoints: the tutor's `/tutoring/teaching/group-classes[/{id}[/submit|archive|sections]]` and
 `/tutoring/teaching/group-sections/{id}[/publish|cancel]`; families' `GET /tutoring/group-classes[/{id}]`, `POST|GET /tutoring/group-enrolments`,
 `GET /tutoring/group-enrolments/{id}`, `POST /tutoring/group-enrolments/{id}/cancel`; both sides' `POST /tutoring/group-sessions/{id}/join`; the platform's
@@ -321,6 +320,46 @@ Rules every change must keep:
       `TUTORING_GROUP_EARNING_REVERSED` to the tutor after a finance refund). The note never leaves its column (canary
       `GroupDisputeNoTextLeakTest`); it is exported to its author and anonymised by `TutoringRetention` like a lesson's. The analytics count
       `marketplace.disputes.opened`, `marketplace.disputes.refunded` (by teaching type) and `marketplace.session_refunds.platform`.
+
+## HOME group classes (M47d, part of "Group classes")
+
+Item 18 of the group-class rules (`docs/as-built/M47d.md`, D65): a class with `delivery_mode = HOME` is taught at a place and carries **no money**.
+It extends the online classes (the same classes, weekly times, sessions, seats, minimum and deadline rules, D64 age groups, review of the words,
+tutor-standing listener and jobs) and adds only what differs. Ships off behind `tutoring.group_classes_enabled` **and** `tutoring.home_enabled`
+(403 `tutoring.home_disabled`; winding down needs no switch). Endpoints: families `POST|GET /tutoring/group-places`, `GET .../{id}`,
+`POST .../{id}/cancel`, `GET .../{id}/venue`; the tutor `POST /tutoring/teaching/group-places/{id}/accept|decline|remove`,
+`PUT|GET /tutoring/teaching/group-sections/{id}/venue`. Rules every change must keep:
+
+1. **No money.** No payable, commission, wallet entry, refund, hold or classroom; `tutoring_group_places` has no amount, currency, hold or payment
+   column (`GroupHomePlacesTest` walks them). The class's price is optional and informative ("paid directly to the tutor"); no floor applies. A
+   HOME class has an **area** (an administrative area one of the tutor's ACTIVE HOME services covers: `GroupClassOffering.servesHomeArea`; public,
+   never an address) and no media format. Nobody joins a HOME session (`GroupParticipation` answers nothing: 404).
+2. **A place is a request first.** A verified adult asks for a place for one of their own learners (`GroupPlaces.request`: the same checks as a hold
+   without payment: the class PUBLISHED and offered in their country with home tutorials on, the tutor contactable, the minors rule, before the
+   deadline and the first session; one live request per learner and weekly time, 10 requests a day, all fail closed; `Idempotency-Key`). A request
+   counts no seat. The tutor accepts (re-checks standing, the learner and the minors rule, then **counts accepted places under the section's row
+   lock**: 409 `tutoring.section_full`; the learner's times are `tutoring_learner_blocks` of source GROUP_PLACE: 409 `tutoring.learner_busy`), declines
+   (a tutor's reason code) or later removes an accepted place; the family withdraws or ends its own (a family's reason code). An unanswered request
+   ends CANCELLED (EXPIRED, by the system) at `answer_by` = the earlier of `tutoring.home_request_expiry_hours` and the enrolment deadline (job
+   `tutoring.group-sections`; answering after it is 409 `tutoring.group_place_expired` whether or not the job ran).
+3. **Seats and times.** `GroupStore.seatsTaken` and `confirmed` count ACCEPTED places, so `recount` moves the time OPEN, MIN_REACHED and FULL as for
+   online classes; at the deadline a time still below its minimum is CANCELLED (`MIN_NOT_REACHED`) and **every request and place of it ends** with the
+   side that did not act told once (`TUTORING_GROUP_PLACE_ENDED`, generic); there is nothing to refund. Sessions of a HOME time complete when they end
+   (`GroupLifecycle.settleHomeSession`): the time and its accepted places COMPLETE with the last one.
+4. **The venue** (per weekly time, given by the tutor before it is published: 422 `tutoring.group_venue_required`) is 5 to 300 characters of plain text,
+   **sealed** with `HomeAddressCipher` (context `group-section:<id>:venue`, the M48 keys), never in a view, list, log, audit row, event, notification,
+   idempotency record or export. Read on demand by exactly two kinds of person: the tutor of the time (in good standing, and passing the checks for
+   minors for a time for children) and the adult of an ACCEPTED place whose learner they may still act for, while the time is live and until the last
+   session plus two hours; everybody else 404 `tutoring.group_venue_not_found`. `Cache-Control: no-store`; every read audited (`tutoring.group_venue.read`,
+   ids and role); reads 60 and writes 20 an hour, fail closed. A change after publication tells the accepted families once (generic). It is erased in
+   the same UPDATE that completes or cancels the time (a CHECK enforces it), and by `tutoring.group-venue-retention` (hourly) for a time nobody ended.
+5. **Standing and links.** A tutor who loses standing or the checks for minors ends the time through the existing `GroupTutorEvents` (places ended,
+   families told); a learner whose link ends or narrows, or an erased adult, ends their places (`GroupCancellations` also calls
+   `GroupPlaces.endForLearners` / `endForAdult`); a learner with a live request or seat cannot be deleted (409 `tutoring.learner_has_bookings`);
+   erasure deletes the adult's place rows; the export lists the adult's own places without the venue.
+6. **The directory:** the classes' own search shows HOME classes (filter `deliveryMode=HOME`) only where home tutorials are on; the tutor directory's
+   `teachingType=GROUP` filter and profile summaries stay online-only (a follow-up). Seats left count accepted places.
+7. A new endpoint needs its case in `AuthorizationMatrixTest.homeGroupCases()`; the canary is `GroupHomeNoTextLeakTest`.
 
 ## Wallet payouts and reports (M49)
 

@@ -1,6 +1,8 @@
 package com.nemaz.school.tutors;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -59,5 +61,22 @@ public interface GroupClassOffering {
 	 * goes up and a LISTED listing goes back to review, exactly like a change of the bio or a service's description. Locks the profile row.
 	 */
 	void reviewedContentChanged(UUID tutorId);
+
+
+	/** An administrative area as a class shows it: its id and its names by language code (never anything finer than an area). */
+	record AreaName(UUID id, Map<String, String> name) {
+	}
+
+	/** The names of these areas (M47d: where a HOME class is held); an unknown id is absent. */
+	Map<UUID, AreaName> areas(Collection<UUID> areaIds);
+
+	/**
+	 * Whether the tutor has an ACTIVE HOME service (home tutorials switched on in the tutor's country) that covers this area or one that
+	 * contains it, in the tutor's country (M47d: a HOME group class is held in an area the tutor already serves). Read live.
+	 */
+	boolean servesHomeArea(UUID tutorId, UUID areaId);
+
+	/** Whether home tutorials are switched on in the tutor's country now (M47d). */
+	boolean homeOpen(UUID tutorId);
 
 }
