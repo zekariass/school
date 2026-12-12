@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { useGroupClass } from '@/lib/groups/queries';
+import { isHomeClass } from '@/lib/groups/places';
 import { CARD_TIMES, enrolParams, isFullTime, isGone, shownPrice, soonestFirst, splitTimes, totalOf } from '@/lib/groups/rules';
 import type { GroupClass, WeeklyTime } from '@/lib/groups/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -14,6 +15,7 @@ import { Failure, NeedsConnection, NothingHere } from '../tutor-directory/states
 import { MessageTutorButton } from '../tutoring/message-tutor-button';
 import { Button, Card, Sheet, Text } from '../ui';
 
+import { AreaLine, HomeNote, HomePriceLine } from './home-parts';
 import { ClassImage, TutorLine, useAgesText, useGroupTimes } from './parts';
 
 /**
@@ -46,7 +48,8 @@ export function ClassBar({ classId }: { classId: string }) {
   const [open, setOpen] = useState(false);
   if (!query.data) return null;
   const priceMinor = shownPrice(query.data.weeklyTimes, query.data.pricePerSessionMinor);
-  const price = priceMinor !== undefined && query.data.currencyCode ? t('mobile.groups.card.perClass', { amount: money(priceMinor, query.data.currencyCode) }) : null;
+  const home = isHomeClass(query.data.deliveryMode);
+  const price = !home && priceMinor !== undefined && query.data.currencyCode ? t('mobile.groups.card.perClass', { amount: money(priceMinor, query.data.currencyCode) }) : null;
   return (
     <View
       style={{
@@ -70,7 +73,7 @@ export function ClassBar({ classId }: { classId: string }) {
       <View style={{ flex: price ? 1.2 : 2 }}>
         <Button label={t('mobile.groups.times.open')} accessibilityState={{ expanded: open }} onPress={() => setOpen(true)} />
       </View>
-      {open ? <TimesSheet group={query.data} onClose={() => setOpen(false)} /> : null}
+      {open ? <TimesSheet group={query.data} home={home} onClose={() => setOpen(false)} /> : null}
     </View>
   );
 }
@@ -83,6 +86,7 @@ function Body({ group }: { group: GroupClass }) {
   const title = group.title ?? '';
   const priceMinor = shownPrice(group.weeklyTimes, group.pricePerSessionMinor);
   const tutorId = group.tutor?.id;
+  const home = isHomeClass(group.deliveryMode);
 
   return (
     <>
@@ -91,10 +95,18 @@ function Body({ group }: { group: GroupClass }) {
         <Text variant="title" accessibilityRole="header">
           {title}
         </Text>
-        {priceMinor !== undefined && group.currencyCode ? <Text variant="label">{t('mobile.groups.card.perClass', { amount: money(priceMinor, group.currencyCode) })}</Text> : null}
+        {home ? (
+          <>
+            <AreaLine area={group.area} />
+            <HomePriceLine priceMinor={priceMinor} currency={group.currencyCode} />
+          </>
+        ) : priceMinor !== undefined && group.currencyCode ? (
+          <Text variant="label">{t('mobile.groups.card.perClass', { amount: money(priceMinor, group.currencyCode) })}</Text>
+        ) : null}
         {group.subjectName ? <Text variant="caption">{group.subjectName}</Text> : null}
       </View>
       {group.description ? <Text>{group.description}</Text> : null}
+      {home ? <HomeNote /> : null}
 
       <Card>
         <Text variant="heading">{t('mobile.groups.class.tutor')}</Text>
@@ -110,15 +122,23 @@ function Body({ group }: { group: GroupClass }) {
         <Text>{agesText(group.ageGroups)}</Text>
         <Text variant="caption">{t('mobile.groups.class.forWhom')}</Text>
         {group.maxLearners ? <Text>{t('mobile.groups.class.upTo', { count: group.maxLearners })}</Text> : null}
-        <Text variant="caption">{t('mobile.groups.class.sessionsInfo')}</Text>
+        <Text variant="caption">{t(home ? 'mobile.groups.home.class.sessionsInfo' : 'mobile.groups.class.sessionsInfo')}</Text>
       </Card>
 
-      <Card>
-        <Text variant="heading">{t('mobile.groups.class.rules')}</Text>
-        <Text>{t('mobile.groups.class.hostOnly')}</Text>
-        <Text>{t('mobile.groups.class.notRecorded')}</Text>
-        <Text>{t('mobile.groups.class.rulesOff')}</Text>
-      </Card>
+      {home ? (
+        <Card>
+          <Text variant="heading">{t('mobile.groups.home.class.howTitle')}</Text>
+          <Text>{t('mobile.groups.home.class.how')}</Text>
+          <Text>{t('mobile.groups.home.class.venue')}</Text>
+        </Card>
+      ) : (
+        <Card>
+          <Text variant="heading">{t('mobile.groups.class.rules')}</Text>
+          <Text>{t('mobile.groups.class.hostOnly')}</Text>
+          <Text>{t('mobile.groups.class.notRecorded')}</Text>
+          <Text>{t('mobile.groups.class.rulesOff')}</Text>
+        </Card>
+      )}
     </>
   );
 }
@@ -129,7 +149,7 @@ function Body({ group }: { group: GroupClass }) {
  * holds the class id and the time's id). The zone is named, and the class's own only where its clock differs. Three times are shown,
  * the rest after "See more time options".
  */
-function TimesSheet({ group, onClose }: { group: GroupClass; onClose: () => void }) {
+function TimesSheet({ group, home, onClose }: { group: GroupClass; home: boolean; onClose: () => void }) {
   const t = useTranslations();
   const { spacing } = useAppTheme();
   const times = useGroupTimes();
@@ -145,6 +165,7 @@ function TimesSheet({ group, onClose }: { group: GroupClass; onClose: () => void
           <TimeBlock
             key={time.id}
             time={time}
+            home={home}
             onEnrol={() => {
               onClose();
               if (group.id && time.id) router.push({ pathname: '/tutor-directory/group-class/[classId]/enrol', params: enrolParams(group.id, time.id) });
@@ -157,7 +178,7 @@ function TimesSheet({ group, onClose }: { group: GroupClass; onClose: () => void
   );
 }
 
-function TimeBlock({ time, onEnrol }: { time: WeeklyTime; onEnrol: () => void }) {
+function TimeBlock({ time, home, onEnrol }: { time: WeeklyTime; home: boolean; onEnrol: () => void }) {
   const t = useTranslations();
   const { colors, radii, spacing } = useAppTheme();
   const money = useMoney();
@@ -174,10 +195,14 @@ function TimeBlock({ time, onEnrol }: { time: WeeklyTime; onEnrol: () => void })
       <Text variant="label" tone={full ? 'destructive' : 'default'}>
         {full ? t('mobile.groups.times.full') : t('mobile.groups.times.placesLeft', { count: time.seatsLeft ?? 0 })}
       </Text>
-      {total !== undefined && currency ? <Text variant="label">{t('mobile.groups.times.total', { amount: money(total, currency), count: time.sessionCount ?? 0 })}</Text> : null}
-      {time.pricePerSessionMinor !== undefined && currency ? <Text variant="caption">{t('mobile.groups.card.perClass', { amount: money(time.pricePerSessionMinor, currency) })}</Text> : null}
+      {!home && total !== undefined && currency ? <Text variant="label">{t('mobile.groups.times.total', { amount: money(total, currency), count: time.sessionCount ?? 0 })}</Text> : null}
+      {!home && time.pricePerSessionMinor !== undefined && currency ? <Text variant="caption">{t('mobile.groups.card.perClass', { amount: money(time.pricePerSessionMinor, currency) })}</Text> : null}
       {zoneNote ? <Text variant="caption">{zoneNote}</Text> : null}
-      <Button label={t('mobile.groups.times.enrol')} accessibilityLabel={t('mobile.groups.times.enrolTime', { time: times.short(time) })} disabled={full} onPress={onEnrol} />
+      {home ? (
+        <Button label={t('mobile.groups.home.times.request')} accessibilityLabel={t('mobile.groups.home.times.requestTime', { time: times.short(time) })} disabled={full} onPress={onEnrol} />
+      ) : (
+        <Button label={t('mobile.groups.times.enrol')} accessibilityLabel={t('mobile.groups.times.enrolTime', { time: times.short(time) })} disabled={full} onPress={onEnrol} />
+      )}
     </View>
   );
 }

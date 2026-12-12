@@ -131,6 +131,22 @@ function Fields({ draft, set, currency, problems }: { draft: GroupFilterDraft; s
         <Text variant="caption">{t('mobile.groups.filters.whoNote')}</Text>
       </Group>
 
+      <Pressable
+        accessibilityRole="switch"
+        accessibilityLabel={t('mobile.groups.home.filter.atHome')}
+        accessibilityState={{ checked: draft.atHome }}
+        onPress={() => set({ atHome: !draft.atHome, mediaFormat: '' })}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: minTouchTarget }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text>{t('mobile.groups.home.filter.atHome')}</Text>
+          <Text variant="caption">{t('mobile.groups.home.filter.note')}</Text>
+        </View>
+        <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Switch accessibilityLabel={t('mobile.groups.home.filter.atHome')} value={draft.atHome} trackColor={{ true: colors.primary, false: colors.border }} />
+        </View>
+      </Pressable>
+
+      {draft.atHome ? null : (
       <Group title={t('mobile.groups.filters.classroom')}>
         <ChipSelect
           accessibilityLabel={t('mobile.groups.filters.classroom')}
@@ -140,8 +156,9 @@ function Fields({ draft, set, currency, problems }: { draft: GroupFilterDraft; s
           onChange={([format]) => set({ mediaFormat: format ?? '' })}
         />
       </Group>
+      )}
 
-      {currency ? (
+      {currency && !draft.atHome ? (
         <Group title={t('mobile.groups.filters.price')}>
           <TextField
             label={t('mobile.tutoring.filters.minPrice', { currency: currency.code })}

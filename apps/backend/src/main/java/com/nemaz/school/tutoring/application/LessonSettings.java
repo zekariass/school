@@ -85,6 +85,16 @@ public class LessonSettings {
 		return this.settings.getInt("tutoring.group_max_sessions", SettingScope.platform()).orElse(12);
 	}
 
+	/** M47d: home tutorials (and so HOME group classes) may be used in the country. */
+	boolean homeEnabled(String countryCode) {
+		return this.settings.getBoolean("tutoring.home_enabled", country(countryCode));
+	}
+
+	/** M47d: hours a request for a place may wait for the tutor's answer (the home tutorials' own setting). */
+	int homeRequestExpiryHours() {
+		return this.settings.getInt("tutoring.home_request_expiry_hours", SettingScope.platform()).orElse(72);
+	}
+
 	/** M50: reviews and ratings may be written and shown in the country (until then no rating is shown anywhere). */
 	boolean reviewsEnabled(String countryCode) {
 		return this.settings.getBoolean("tutoring.reviews_enabled", country(countryCode));

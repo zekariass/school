@@ -3,11 +3,12 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { getDataSaver } from '@/lib/data-saver/state';
 import { scaledInterval } from '@/lib/data-saver/rules';
 
+import { placesAreOff } from './places';
 import { clearGroupsOff, groupsKnownOff, noteGroupsOff } from './availability';
 import { GROUP_CHECK_MS, GROUP_POLL_MS, GROUPS_GC_MS, GROUPS_PAGE, GROUPS_STALE_MS, gk, nextGroupPage } from './keys';
-import { fetchEnrolment, fetchEnrolments, fetchGroupClass, fetchGroupReceipt, fetchMyClasses, fetchMySection, searchGroupClasses } from './requests';
+import { fetchEnrolment, fetchEnrolments, fetchGroupClass, fetchGroupReceipt, fetchMyClasses, fetchMySection, fetchPlace, fetchPlaces, searchGroupClasses } from './requests';
 import { expiredNeedsWatch, groupPayStepOf, isGroupsDisabled, sectionNeedsRefresh, sessionsNeedRefresh } from './rules';
-import type { EnrolmentScope, GroupClassPage, GroupEnrolment, GroupEnrolmentPage, GroupSearchParams, SectionMine } from './types';
+import type { EnrolmentScope, GroupClassPage, GroupEnrolment, GroupEnrolmentPage, GroupPlace, GroupPlacePage, GroupSearchParams, SectionMine } from './types';
 
 const MEMORY = { gcTime: GROUPS_GC_MS, networkMode: 'online', retry: false } as const;
 /** The API counts searches and class reads per person: nothing here repeats one on its own. */
@@ -78,6 +79,42 @@ export const useEnrolment = (enrolmentId: string | undefined, enabled = true) =>
     },
   });
 
+/**
+ * The family's requests and places in HOME classes of one scope (M47d), a page at a time. The answer is 403 while home tutorials are off:
+ * the list then says nothing and the switch does not offer the page.
+ */
+export const usePlaces = (scope: EnrolmentScope, enabled = true) =>
+  useInfiniteQuery({
+    queryKey: gk.places(scope),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last: GroupPlacePage, all) => nextGroupPage(last, all.length),
+    queryFn: ({ pageParam }) => fetchPlaces(scope, pageParam),
+    enabled,
+    ...MEMORY,
+    staleTime: 15_000,
+    refetchOnWindowFocus: false,
+    retryOnMount: false,
+  });
+
+/** The first page of the family's upcoming places, read when a refused request says one exists already (to link to it). */
+export const useFirstUpcomingPlaces = (enabled: boolean) =>
+  useQuery({ queryKey: [...gk.places('UPCOMING'), 'first'], queryFn: () => fetchPlaces('UPCOMING', undefined), enabled, ...MEMORY, staleTime: 15_000, refetchOnWindowFocus: false });
+
+/**
+ * One place of the family. A request that waits for the tutor is read again every 30 s (doubled by the data saver) so the answer shows
+ * without a pull; nothing else is polled. The venue is never part of it (it is read on demand, `lib/groups/venue.ts`).
+ */
+export const usePlace = (placeId: string | undefined) =>
+  useQuery({
+    queryKey: gk.place(placeId ?? ''),
+    queryFn: () => fetchPlace(placeId!),
+    enabled: !!placeId,
+    ...MEMORY,
+    staleTime: 15_000,
+    refetchOnWindowFocus: false,
+    refetchInterval: (query) => ((query.state.data as GroupPlace | undefined)?.status === 'REQUESTED' ? scaledInterval(GROUP_POLL_MS, getDataSaver()) : false),
+  });
+
 /** The receipt of a paid enrolment: read when its screen opens, kept in memory for the usual three minutes. */
 export const useGroupReceipt = (enrolmentId: string | undefined) =>
   useQuery({ queryKey: gk.receipt(enrolmentId ?? ''), queryFn: () => fetchGroupReceipt(enrolmentId!), enabled: !!enrolmentId, ...MEMORY, staleTime: 0, refetchOnWindowFocus: false });
@@ -93,7 +130,16 @@ export function useHasGroupEnrolments(enabled: boolean) {
       noting(async () => {
         const upcoming = await fetchEnrolments('UPCOMING', undefined, 1);
         if (upcoming.items.length > 0) return true;
-        return (await fetchEnrolments('PAST', undefined, 1)).items.length > 0;
+        if ((await fetchEnrolments('PAST', undefined, 1)).items.length > 0) return true;
+        // M47d: a request or a place in a class at a home is a group class too (the answer is a refusal while home tutorials are off: then there is none).
+        try {
+          if ((await fetchPlaces('UPCOMING', undefined, 1)).items.length > 0) return true;
+          return (await fetchPlaces('PAST', undefined, 1)).items.length > 0;
+        } catch (error) {
+          // Only "home tutorials are off" (a refusal) means none; a network failure is not an answer and is left to the probe's own failure.
+          if (placesAreOff(error)) return false;
+          throw error;
+        }
       }),
     enabled: enabled && !groupsKnownOff(),
     ...MEMORY,

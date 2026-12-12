@@ -85,6 +85,7 @@ abstract class GroupTestSupport extends BookingTestSupport {
 			this.jdbc.update("delete from payment_transactions where payment_id in (select id from payments where payable_type = 'GROUP_ENROLMENT')");
 			this.jdbc.update("delete from payment_webhook_events where payment_id in (select id from payments where payable_type = 'GROUP_ENROLMENT')");
 			this.jdbc.update("delete from payments where payable_type = 'GROUP_ENROLMENT'");
+			this.jdbc.update("delete from tutoring_group_places");
 			this.jdbc.update("delete from tutoring_learner_blocks");
 			this.jdbc.update("delete from tutoring_group_enrolments");
 			this.jdbc.update("delete from tutor_time_blocks where source_type = 'GROUP_SESSION'");

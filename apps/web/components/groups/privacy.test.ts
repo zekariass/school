@@ -22,6 +22,7 @@ const PAGES = [
   join(APP, "(app)", "tutoring", "group-classes", "[classId]", "enrol", "page.tsx"),
   join(APP, "(app)", "tutoring", "group-enrolments", "page.tsx"),
   join(APP, "(app)", "tutoring", "group-enrolments", "[enrolmentId]", "page.tsx"),
+  join(APP, "(app)", "tutoring", "group-places", "[placeId]", "page.tsx"),
   join(APP, "(app)", "tutor", "group-classes", "page.tsx"),
   join(APP, "(app)", "tutor", "group-sections", "[sectionId]", "page.tsx"),
   join(APP, "(platform)", "platform", "tutoring", "groups", "page.tsx"),
@@ -69,7 +70,7 @@ describe("what the group class screens never do", () => {
         expect(match[1], name(path)).toMatch(/^(\/tutor-directory\/\$\{[A-Za-z.]*[iI]d\})$/);
       }
       // A client-side push only to a path built from an id by a helper.
-      for (const match of source.matchAll(/router\.push\(([^)]*)\)/g)) expect(match[1], name(path)).toMatch(/^(enrolmentHref\(|PAYMENT_RETURN_PATH)/);
+      for (const match of source.matchAll(/router\.push\(([^)]*)\)/g)) expect(match[1], name(path)).toMatch(/^(enrolmentHref\(|placeHref\(|PAYMENT_RETURN_PATH)/);
     }
   });
 
@@ -77,7 +78,7 @@ describe("what the group class screens never do", () => {
     for (const path of PAGES) {
       const source = read(path);
       expect(source, name(path)).toMatch(/export async function generateMetadata\(\)/);
-      if (/\[(classId|enrolmentId|sectionId)\]/.test(path)) expect(source, name(path)).toMatch(/isUuid|parseEnrolLink/);
+      if (/\[(classId|enrolmentId|sectionId|placeId)\]/.test(path)) expect(source, name(path)).toMatch(/isUuid|parseEnrolLink/);
     }
   });
 
@@ -130,6 +131,49 @@ describe("a roster is first names, age bands and grades", () => {
   it("shows the console a section by ids and states only", () => {
     const detail = read(file("components", "console", "groups-section-detail.tsx"));
     expect(detail).not.toMatch(/bookedBy|learnerId|paymentId|firstName|displayName/);
+  });
+});
+
+describe("the venue of a class at a place (M47d)", () => {
+  const reveal = read(file("components", "groups", "venue-reveal.tsx"));
+  const form = read(file("components", "groups", "venue-form.tsx"));
+  const venueLib = read(file("lib", "groups", "venue.ts"));
+
+  it("is read only from a one-shot mutation that is dropped at once, copied into component state and reset, never a query", () => {
+    expect(venueLib).toMatch(/gcTime: 0, retry: false, mutationFn: read/);
+    expect(reveal).toMatch(/useMutation\(venueReadOptions\(/);
+    expect(reveal).toMatch(/read\.reset\(\)/);
+    for (const path of SCREENS.filter((p) => p.endsWith(".tsx"))) {
+      const source = read(path);
+      expect(source, name(path)).not.toMatch(/useQuery\(\{[^}]*(readFamilyVenue|readTutorVenue)/);
+      if (!path.endsWith("venue-reveal.tsx")) expect(source, name(path)).not.toMatch(/readFamilyVenue|readTutorVenue/);
+    }
+  });
+
+  it("leaves the screen when it is hidden, put away or left, and is never printed", () => {
+    expect(reveal).toMatch(/pagehide/);
+    expect(reveal).toMatch(/visibilitychange/);
+    expect(reveal).toMatch(/print:hidden/);
+  });
+
+  it("keeps the typed venue out of every cache: the mutation is reset after every outcome and the field is not remembered by the browser", () => {
+    expect(form).toMatch(/saveAddressThrough\(\{ run: save\.mutateAsync, reset: save\.reset \}/);
+    expect(form).toMatch(/autoComplete="off"/);
+    expect(form).toMatch(/spellCheck=\{false\}/);
+    expect(venueLib).toMatch(/venueSaveOptions[\s\S]*gcTime: 0, retry: false/);
+  });
+
+  it("puts only ids in the address of a place and never a venue, an area or a name in a title", () => {
+    const places = read(file("lib", "groups", "places.ts"));
+    expect(places).toContain("export const placeHref = (placeId: string) => `/tutoring/group-places/${placeId}`;");
+    expect(read(file("app", "[locale]", "(app)", "tutoring", "group-places", "[placeId]", "page.tsx"))).toMatch(/title: t\("pageTitle"\)/);
+  });
+
+  it("shows a tutor's roster of requests as first name, age band and grade only", () => {
+    const source = read(file("components", "groups", "tutor-places.tsx"));
+    const members = [...source.matchAll(/entry\.(\w+)/g)].map((m) => m[1]);
+    expect(new Set(members)).toEqual(new Set(["placeId", "firstName", "gradeLabel", "status", "ageBand", "answerBy"]));
+    expect(source).not.toMatch(/bookedBy|requestedBy|paymentId|learnerId|userId|email|phone|address|family|guardian|venue/i);
   });
 });
 

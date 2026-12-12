@@ -23,6 +23,7 @@ import { ENROLMENTS_HREF, defaultEligibleId, enrolmentHref, enrolmentInSection, 
 import type { GroupClass } from "@/lib/groups/types";
 import { LEARNERS_GC_MS, OWN_STALE_MS, createLearner, fetchLearners, tgk } from "@/lib/tutoring/queries";
 import { usePriceLines, useRhythm, ZoneNote } from "./parts";
+import { RequestPlace } from "./request-place";
 
 /** The state the page starts in. Only tests pass it: it shows the states that otherwise need a click (a refused hold, the notice). */
 export interface EnrolInitial {
@@ -39,7 +40,17 @@ export interface EnrolInitial {
  * and opens the enrolment's page, where the family pays. Never claims anything is paid.
  */
 export function EnrolView({ link, initial }: { link: { classId: string; sectionId: string } | null; initial?: EnrolInitial }) {
-  return <TutoringArea>{() => (link ? <Enrol classId={link.classId} sectionId={link.sectionId} {...(initial ? { initial } : {})} /> : <NothingHere />)}</TutoringArea>;
+  return <TutoringArea>{() => (link ? <EnrolOrRequest classId={link.classId} sectionId={link.sectionId} {...(initial ? { initial } : {})} /> : <NothingHere />)}</TutoringArea>;
+}
+
+/**
+ * The same address serves both kinds of class: an online class is held and paid (`Enrol`), a class at a place (M47d) is **requested**
+ * (`RequestPlace`: nothing is paid or held). The class is asked once (the same query both read).
+ */
+function EnrolOrRequest({ classId, sectionId, initial }: { classId: string; sectionId: string; initial?: EnrolInitial }) {
+  const query = useQuery({ queryKey: gk.detail(classId), queryFn: () => fetchGroupClass(classId), ...GROUP_COUNTED_READ });
+  if (query.data?.deliveryMode === "HOME") return <RequestPlace classId={classId} sectionId={sectionId} />;
+  return <Enrol classId={classId} sectionId={sectionId} {...(initial ? { initial } : {})} />;
 }
 
 function Enrol({ classId, sectionId, initial }: { classId: string; sectionId: string; initial?: EnrolInitial }) {

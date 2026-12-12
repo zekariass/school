@@ -18,6 +18,7 @@ import { GROUPS_GC_MS, fetchEnrolments, gk, type EnrolmentScope } from "@/lib/gr
 import { GROUP_LIST_HREF, enrolmentHref, groupClassroomLink, nextSessionOf, sessionJoinState, sessionProgress } from "@/lib/groups/rules";
 import type { GroupEnrolment } from "@/lib/groups/types";
 import { EnrolmentChip } from "./parts";
+import { PlacesList } from "./places-list";
 
 /**
  * The family's group classes (`/tutoring/group-enrolments`, the third page of "My lessons"): upcoming (held or paid) and past
@@ -62,6 +63,7 @@ function List({ now: nowOverride }: { now?: number }) {
       </div>
       {query.isPending ? <LoadingRows rows={3} /> : null}
       {query.isError ? <ErrorNotice message={problemText(query.error, t("loadFailed"))} onRetry={() => void query.refetch()} /> : null}
+      <PlacesList scope={scope} />
       {query.isSuccess && items.length === 0 ? (
         <EmptyNotice
           icon={UsersIcon}

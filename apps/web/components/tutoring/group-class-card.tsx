@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarIcon, ImageIcon } from "lucide-react";
+import { CalendarIcon, HandCoinsIcon, ImageIcon, MapPinIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { MediaImage } from "@/components/media/media-image";
 import { TutorPhoto, VerifiedBadge } from "@/components/tutor-directory/profile-view";
@@ -44,8 +44,22 @@ export function GroupClassCard({ model, onlyTutor }: { model: GroupClassCardMode
             {model.title}
           </Link>
         </h3>
+        {model.home ? (
+          <div className="flex flex-col gap-1 text-sm" data-testid="group-card-home">
+            {model.areaName ? (
+              <p className="flex items-center gap-1.5 text-muted-foreground">
+                <MapPinIcon className="size-4 shrink-0 text-primary" aria-hidden />
+                {t("heldIn", { area: model.areaName })}
+              </p>
+            ) : null}
+            <p className="flex items-start gap-1.5">
+              <HandCoinsIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+              {price ? t("priceInformative", { amount: price }) : t("priceArranged")}
+            </p>
+          </div>
+        ) : null}
         <p className="text-sm text-muted-foreground">
-          {[price ? t("perSession", { amount: price }) : "", model.sessionMinutes ? t("minutes", { minutes: model.sessionMinutes }) : "", model.levels ?? ""].filter(Boolean).join(" · ")}
+          {[!model.home && price ? t("perSession", { amount: price }) : "", model.sessionMinutes ? t("minutes", { minutes: model.sessionMinutes }) : "", model.levels ?? ""].filter(Boolean).join(" · ")}
         </p>
         {model.subject ? <p className="text-sm text-muted-foreground">{model.subject}</p> : null}
         <div className="flex items-center gap-3">

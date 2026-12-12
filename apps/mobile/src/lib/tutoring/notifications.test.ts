@@ -26,6 +26,7 @@ const FAMILY_HOME = `/tutoring/home-requests/${ID}`;
 const TUTOR_HOME_REQUEST = `/tutors/me/home-requests/${ID}`;
 const ENROLMENT = `/tutoring/group-enrolments/${ID}`;
 const SECTION = `/tutoring/teaching/group-sections/${ID}`;
+const PLACE = `/tutoring/group-places/${ID}`;
 
 /**
  * Every TUTORING_ notification type with the paths the backend sends for it (LessonNotices, PayoutNotices, GroupNotices,
@@ -79,6 +80,15 @@ const TARGETS: Record<string, [path: string, route: string][]> = {
     [ENROLMENT, `/tutor-directory/group-enrolments/${ID}`],
   ],
   TUTORING_GROUP_EARNING_REVERSED: [[WALLET, '/tutor-services/wallet']],
+  // M47d: classes at a home (the adult's place has its own path; the tutor's notices use the weekly time's)
+  TUTORING_GROUP_PLACE_REQUESTED: [[SECTION, `/tutor-services/group-sections/${ID}`]],
+  TUTORING_GROUP_PLACE_ACCEPTED: [[PLACE, `/tutor-directory/group-places/${ID}`]],
+  TUTORING_GROUP_PLACE_DECLINED: [[PLACE, `/tutor-directory/group-places/${ID}`]],
+  TUTORING_GROUP_PLACE_ENDED: [
+    [PLACE, `/tutor-directory/group-places/${ID}`],
+    [SECTION, `/tutor-services/group-sections/${ID}`],
+  ],
+  TUTORING_GROUP_VENUE_CHANGED: [[PLACE, `/tutor-directory/group-places/${ID}`]],
   TUTORING_HOME_REQUEST_RECEIVED: [[TUTOR_HOME_REQUEST, `/tutor-services/home-requests/${ID}`]],
   TUTORING_HOME_REQUEST_ACCEPTED: [
     [FAMILY_HOME, `/tutor-directory/home-requests/${ID}`],

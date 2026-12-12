@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { useEnrolments } from '@/lib/groups/queries';
+import { placesAreOff } from '@/lib/groups/places';
+import { useEnrolments, usePlaces } from '@/lib/groups/queries';
 import { enrolmentTone, groupRoomParams, knownEnrolmentStatus, nextSessionOf, sessionJoinState, sessionProgress } from '@/lib/groups/rules';
 import type { EnrolmentScope, GroupEnrolment } from '@/lib/groups/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -14,6 +15,7 @@ import { Failure, NeedsConnection } from '../tutor-directory/states';
 import { Button, EmptyState, SegmentedControl, Text } from '../ui';
 
 import { Pill, useGroupTimes } from './parts';
+import { PlacesRows } from './places-list';
 
 /**
  * "My group classes": the family's upcoming and past enrolments (the API's two scopes, paged). A row is the class, the tutor, the
@@ -46,10 +48,18 @@ function Rows({ scope }: { scope: EnrolmentScope }) {
   const t = useTranslations();
   const { colors, spacing } = useAppTheme();
   const enrolments = useEnrolments(scope);
+  // M47d: the family's requests and places in classes at a home are listed under the classes (a refusal while home tutorials are off says nothing).
+  const places = usePlaces(scope);
+  const placeRows = places.data?.pages.flatMap((page) => page.items) ?? [];
+  const placeError = places.isError && !placesAreOff(places.error) ? places.error : null;
   const retry = () => void enrolments.refetch();
   if (enrolments.isError && !enrolments.data) return <Failure error={enrolments.error} fallback={t('mobile.groups.mine.loadFailed')} onRetry={retry} />;
   if (!enrolments.data) return enrolments.fetchStatus === 'paused' ? <NeedsConnection onRetry={retry} /> : <ActivityIndicator color={colors.primary} />;
   const rows = enrolments.data.pages.flatMap((page) => page.items);
+  const placesList = (
+    <PlacesRows rows={placeRows} error={placeError} hasNextPage={places.hasNextPage} fetching={places.isFetchingNextPage} onMore={() => void places.fetchNextPage()} onRetry={() => void (placeRows.length ? places.fetchNextPage() : places.refetch())} />
+  );
+  if (rows.length === 0 && (placeRows.length > 0 || placeError)) return <View style={{ gap: spacing[3] }}>{placesList}</View>;
   if (rows.length === 0) {
     return (
       <EmptyState
@@ -67,6 +77,7 @@ function Rows({ scope }: { scope: EnrolmentScope }) {
       ))}
       {enrolments.isError ? <Failure error={enrolments.error} fallback={t('mobile.groups.mine.loadFailed')} onRetry={() => void enrolments.fetchNextPage()} /> : null}
       {enrolments.hasNextPage && !enrolments.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={enrolments.isFetchingNextPage} onPress={() => void enrolments.fetchNextPage()} /> : null}
+      {placesList}
     </View>
   );
 }

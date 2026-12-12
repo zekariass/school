@@ -26,4 +26,7 @@ export interface GroupClassCardModel {
   tutor: GroupClassTutor;
   /** The next weekly times, already written in the viewer's zone ("Tue 16:00"). */
   nextTimes: readonly string[];
+  /** M47d: a class at a place (no money through the platform): its area, already named; the price is informative or absent. */
+  home?: boolean | undefined;
+  areaName?: string | undefined;
 }

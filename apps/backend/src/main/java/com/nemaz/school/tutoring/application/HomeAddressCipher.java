@@ -87,6 +87,11 @@ class HomeAddressCipher {
 		return "home-request:" + requestId + ":address";
 	}
 
+	/** The context the venue of a HOME group class's weekly time (M47d) is bound to: a venue cannot be moved to another time. */
+	static String venueContextOf(UUID sectionId) {
+		return "group-section:" + sectionId + ":venue";
+	}
+
 	/** Seals {@code plain} for the context {@code aad}; fails closed (503) without an active key. */
 	String encrypt(String plain, String aad) {
 		if (this.activeKeyId == null) {

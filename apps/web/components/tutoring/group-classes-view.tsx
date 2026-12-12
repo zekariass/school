@@ -192,6 +192,8 @@ export function useCardModels(cards: readonly GroupClassCard[]): GroupClassCardM
         levels: ages(card.ageGroups),
         subject: card.subjectName,
         tutor: { id: card.tutor?.id, name: card.tutor?.displayName ?? "", photoMediaId: card.tutor?.photoMediaId, verified: card.tutor?.verified === true },
+        home: card.deliveryMode === "HOME",
+        areaName: card.area ? localName(card.area.name, locale) : undefined,
         nextTimes: times
           .filter((time) => time.firstSessionAt)
           .slice(0, 3)
