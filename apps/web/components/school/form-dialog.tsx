@@ -29,6 +29,7 @@ export function FormDialog({
   onSubmit,
   onClose,
   hideCancel = false,
+  cancelLabel,
   className,
   children,
 }: {
@@ -43,6 +44,8 @@ export function FormDialog({
   onClose: () => void;
   /** Leaves out Cancel where there is nothing to cancel (a dialog that only shows a result and ends with its one button). */
   hideCancel?: boolean;
+  /** Wording of the dismiss button when "Cancel" would sit next to a confirm button that also says cancel (a lesson). */
+  cancelLabel?: string;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -75,7 +78,7 @@ export function FormDialog({
           <DialogFooter>
             {hideCancel ? null : (
               <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
-                {t("cancel")}
+                {cancelLabel ?? t("cancel")}
               </Button>
             )}
             <Button type="submit" disabled={pending}>

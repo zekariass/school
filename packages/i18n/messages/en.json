@@ -3,6 +3,12 @@
     "name": "School"
   },
   "common": {
+    "paymentProviders": {
+      "SIMULATED": "Test payment (no real money)",
+      "CHAPA": "Chapa",
+      "ARIFPAY": "ArifPay",
+      "unknown": "Online payment"
+    },
     "save": "Save",
     "cancel": "Cancel",
     "continue": "Continue",
@@ -5852,7 +5858,13 @@
         "approveBody": "This approves the text and photo of this revision only.",
         "approveConfirm": "Approve",
         "changed": "The tutor changed the listing meanwhile. The list was refreshed; read the new text first.",
-        "serviceTexts": "Lesson descriptions and travel notes (paused services included)"
+        "serviceTexts": "Lesson descriptions and travel notes (paused services included)",
+        "otherContent": "Also waiting for review: group classes (title, description and picture)",
+        "otherKind": {
+          "GROUP_CLASS": "Group class",
+          "unknown": "Other part of the listing"
+        },
+        "classImageAlt": "Picture of the group class"
       }
     },
     "curriculum": {
@@ -18971,7 +18983,7 @@
       "noSubjects": "No subjects listed.",
       "levelRange": "{from} to {to}",
       "languages": "Languages",
-      "lessons": "Lessons",
+      "lessons": "Who they teach",
       "delivery": "How",
       "radius": "up to {km} km",
       "ages": "Learners",
@@ -19607,12 +19619,13 @@
       "familyBody": "A full refund is returned by our finance team when you cancel until {until}. After that the lesson can't be cancelled here.",
       "familyBodyNoDate": "A full refund is returned by our finance team when you cancel in time. If it is too late, we will tell you.",
       "confirm": "Cancel the lesson",
+      "keep": "Keep the lesson",
       "reason": "Why are you cancelling?",
       "failed": "We couldn't cancel the lesson. Please try again."
     },
     "dispute": {
-      "button": "Report a problem with this lesson",
-      "title": "Report a problem",
+      "button": "Dispute this lesson",
+      "title": "Dispute this lesson",
       "body": "You can dispute a lesson until {until}. Platform staff look at it and decide. The note is read by them only.",
       "bodyNoDate": "You can dispute a lesson only for a short time after it. Platform staff look at it and decide. The note is read by them only.",
       "confirm": "Send",
@@ -19700,6 +19713,12 @@
       "groupLead": "Join when you are ready.",
       "groupHostOnly": "In this class you see and hear only the tutor. Other learners are not shown, and there is no chat.",
       "groupHostNote": "You are the host. Learners and observers see and hear only you, and nobody can chat or share files.",
+      "groupNotRecorded": "This class is not recorded. The video and audio pass through the classroom provider named in the notice you accepted.",
+      "groupJoin": "Join the class",
+      "groupWatch": "Watch the class",
+      "groupBack": "Back to my group classes",
+      "groupBackTutor": "Back to my group classes",
+      "groupLeave": "Leave the class",
       "groupWatchLead": "You are watching this class. You see and hear only the tutor, and you don't take part."
     },
     "tutor": {
@@ -19837,6 +19856,23 @@
         "RECORDED": "Returned"
       },
       "refundRow": {
+        "reasons": {
+          "CANCELLED_BY_FAMILY": "Cancelled by the family",
+          "CANCELLED_BY_TUTOR": "Cancelled by the tutor",
+          "CANCELLED_BY_PLATFORM": "Cancelled by the platform",
+          "TUTOR_ABSENT": "The tutor did not come",
+          "DISPUTE_UPHELD": "A dispute decided for the family",
+          "BASIS_GONE": "The lesson could no longer take place",
+          "LATE_PAYMENT_NOT_OFFERED": "Paid late, the time was no longer offered",
+          "LATE_PAYMENT_SLOT_GONE": "Paid late, the time was taken",
+          "ENROLMENT_MOVES": "The enrolment moved",
+          "SERVICE_FAILURE": "The lesson failed",
+          "SAFETY": "A safety reason",
+          "PLATFORM_ERROR": "A mistake on our side",
+          "GOODWILL": "Goodwill",
+          "OTHER": "Another reason",
+          "unknown": "Another reason"
+        },
         "lesson": "Lesson",
         "requested": "Requested {when}",
         "reference": "Return reference: {reference}",
@@ -20391,7 +20427,7 @@
     },
     "tutor": {
       "title": "Group classes",
-      "hint": "Small classes that meet every week. Create a class, then add its weekly times. Families see a class once its words and picture are approved with your listing.",
+      "hint": "Small classes that meet every week. Create a class, then add its weekly times. Families see a class once its words and picture are approved with your listing. Sending a class for review also sends your listing back to review: until a reviewer approves it, families cannot find you.",
       "newClass": "New class",
       "loadFailed": "We couldn't load your classes. Please try again.",
       "empty": "You have no group classes yet. Create the first one to open a weekly time for families.",

@@ -215,7 +215,8 @@ describe("the refund queue", () => {
     const html = render(<OpsRefundsView />, seed([refund()]));
     expect(html).toContain("2,500.00");
     expect(html).toContain("7c3f2e74");
-    expect(html).toContain("CANCELLED_BY_FAMILY");
+    expect(html).toContain("Cancelled by the family");
+    expect(html).not.toContain("CANCELLED_BY_FAMILY");
     expect(html).toContain('data-testid="refund-approve"');
     expect(html).not.toContain('data-testid="refund-record"');
   });

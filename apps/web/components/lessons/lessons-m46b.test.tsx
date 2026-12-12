@@ -206,7 +206,9 @@ describe("the receipt", () => {
     expect(html).toContain("12:00 PM to 01:00 PM");
     expect(html).toContain("Africa/Nairobi (GMT+3)");
     expect(html).toContain("2,500.00");
-    expect(html).toContain("TELEBIRR");
+    // a provider this list does not know is a neutral label, never the raw code
+    expect(html).toContain("Online payment");
+    expect(html).not.toContain("TELEBIRR");
     expect(html).toContain("PRV-123-ABC");
     expect(html).toContain(en.lessons.status.COMPLETED);
     expect(html).toContain('data-testid="receipt-print"');

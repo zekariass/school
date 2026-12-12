@@ -2,6 +2,7 @@
 // one-time code read from the API log, and a page recorder (screenshot, horizontal overflow, console errors, failed requests).
 // DEVELOPMENT ONLY: it refuses every address that is not on localhost.
 import { chromium } from 'playwright';
+import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync, appendFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +31,12 @@ const smsLines = () => (API_LOG ? readFileSync(API_LOG, 'utf8').split('\n').filt
 async function signIn(ctx, phone) {
   const before = smsLines().length;
   const headers = { origin: APP, 'content-type': 'application/json' };
-  const asked = await ctx.request.post(`${APP}/api/auth/otp/request`, { data: { phone }, headers });
+  let asked = await ctx.request.post(`${APP}/api/auth/otp/request`, { data: { phone }, headers });
+  if (asked.status() === 429 && process.env.WALK_REDIS_INDEX && Number(process.env.WALK_REDIS_INDEX) > 0) {
+    // the API allows 30 sign-in codes per address an hour: clear the limits of the walk's own Redis index (never index 0) and ask again
+    execFileSync('docker', ['exec', process.env.WALK_REDIS_CONTAINER ?? 'school-redis-1', 'redis-cli', '-n', String(Number(process.env.WALK_REDIS_INDEX)), 'flushdb'], { stdio: 'ignore' });
+    asked = await ctx.request.post(`${APP}/api/auth/otp/request`, { data: { phone }, headers });
+  }
   if (!asked.ok()) throw new Error(`otp request ${phone}: ${asked.status()} ${(await asked.text()).slice(0, 200)}`);
   const tail = phone.slice(-3);
   for (let i = 0; i < 40; i++) {

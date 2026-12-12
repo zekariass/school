@@ -3,6 +3,7 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { BanknoteArrowDownIcon, CheckIcon, FileSearchIcon, ReceiptIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { knownRefundReason } from "@/lib/payments/labels";
 import { useState } from "react";
 import { FormField } from "@/components/console/form-field";
 import { useAmount, useWhen } from "@/components/lessons/hooks";
@@ -83,6 +84,7 @@ function Refunds() {
 export function RefundRow({ refund }: { refund: PlatformRefund }) {
   const t = useTranslations("lessons.ops");
   const ts = useTranslations("lessons.ops.refundStatus");
+  const trr = useTranslations("lessons.ops.refundRow.reasons");
   const amount = useAmount();
   const when = useWhen();
   const [dialog, setDialog] = useState<"approve" | "record" | null>(null);
@@ -108,7 +110,7 @@ export function RefundRow({ refund }: { refund: PlatformRefund }) {
                 </Link>
               </>
             )}
-            {refund.reasonCode ? ` · ${refund.reasonCode}` : ""}
+            {refund.reasonCode ? ` · ${trr(knownRefundReason(refund.reasonCode))}` : ""}
           </p>
           {refund.requestedAt ? <p className="text-sm text-muted-foreground">{t("refundRow.requested", { when: `${when.day(refund.requestedAt)}, ${when.clock(refund.requestedAt)}` })}</p> : null}
           {refund.returnReference ? (

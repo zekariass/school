@@ -94,8 +94,8 @@ export function TimeOffCard({ profile, today: todayOverride }: { profile: TutorP
           }}
         >
           <div className="grid gap-3 sm:grid-cols-2">
-            <FormField label={t("from")}>{(props) => <Input {...props} type="date" min={today || undefined} value={draft.startsOn} onChange={(e) => set({ startsOn: e.target.value, ...(draft.endsOn === "" || draft.endsOn < e.target.value ? { endsOn: e.target.value } : {}) })} />}</FormField>
-            <FormField label={t("to")} error={problem && problem !== "windowBoth" && problem !== "windowOneDay" && problem !== "windowOrder" ? t(`problem.${problem}`) : null}>
+            <FormField label={t("from")} {...(draft.startsOn ? { hint: formatDate(draft.startsOn) } : {})}>{(props) => <Input {...props} type="date" min={today || undefined} value={draft.startsOn} onChange={(e) => set({ startsOn: e.target.value, ...(draft.endsOn === "" || draft.endsOn < e.target.value ? { endsOn: e.target.value } : {}) })} />}</FormField>
+            <FormField label={t("to")} {...(draft.endsOn ? { hint: formatDate(draft.endsOn) } : {})} error={problem && problem !== "windowBoth" && problem !== "windowOneDay" && problem !== "windowOrder" ? t(`problem.${problem}`) : null}>
               {(props) => <Input {...props} type="date" min={draft.startsOn || today || undefined} value={draft.endsOn} onChange={(e) => set({ endsOn: e.target.value })} />}
             </FormField>
             <FormField label={t("startTime")} hint={t("windowHint")}>

@@ -171,13 +171,14 @@ export async function seedMarketplace(ctx) {
     { family: 'bekele', learner: 'linked', stars: 4, text: 'Patient and well prepared. Would like a little more practice work to take home (invented demo review).' },
     { family: 'mulu', learner: 'linked', stars: 5, text: 'Very kind with children. We booked again for next week (invented demo review).' },
     { family: 'haile', learner: 'linked', stars: null }, // completed, left for the browser: review it and dispute it
+    { family: 'almaz', learner: 'own', stars: null }, // a second completed lesson of Almaz (Lulit): left unrated for the rating dialog
   ];
   for (const [i, d] of DONE.entries()) {
-    await ctx.step(`lesson ${i + 1} of 4: ${d.family} books and pays Dagim, both join the simulated classroom, the lesson moves into the past`, async () => {
+    await ctx.step(`lesson ${i + 1} of ${DONE.length}: ${d.family} books and pays Dagim, both join the simulated classroom, the lesson moves into the past`, async () => {
       d.booking = await completedLesson(ctx, { family: ph(M[d.family]), tutor: dagim, learner: s.learners[d.family][d.learner], weeksBack: 4 - i });
     });
   }
-  await ctx.step('the platform\'s settlement job (every five minutes) decides the four lessons: tutor present, so COMPLETED', async () => {
+  await ctx.step('the platform\'s settlement job (every five minutes) decides the completed lessons: tutor present, so COMPLETED', async () => {
     for (const d of DONE) if (d.booking) await waitCompleted(ctx, ph(M[d.family]), d.booking);
   });
   await ctx.step('upcoming confirmed online lesson: Almaz and Dagim, paid through the simulated provider', async () => {
@@ -254,9 +255,9 @@ async function bookAndPay(ctx, { family, tutor, learner, minDays = 3, pick = 0, 
   const slot = slots[pick];
   const held = await c.ok(family, 'POST', '/tutoring/bookings', { tutorId: tutor.id, serviceId: tutor.online.id, learnerId: learner.id, startsAt: slot.startsAt, durationMinutes: minutes }, { idem: true });
   await payWithSimulated(ctx, family, held.payableType, held.payableId);
-  for (let i = 0; i < 40; i++) {
-    const b = await c.ok(family, 'GET', `/tutoring/bookings/${held.id}`);
-    if (b.status === 'CONFIRMED') return { id: held.id, startsAt: slot.startsAt, durationMinutes: minutes };
+  for (let i = 0; i < 60; i++) {
+    const r = await c.call(family, 'GET', `/tutoring/bookings/${held.id}`);
+    if (r.status < 300 && r.body.status === 'CONFIRMED') return { id: held.id, startsAt: slot.startsAt, durationMinutes: minutes };
     await sleep(500);
   }
   throw new Error('the lesson did not become CONFIRMED after the payment');
@@ -269,9 +270,10 @@ async function bookAndPay(ctx, { family, tutor, learner, minDays = 3, pick = 0, 
 async function completedLesson(ctx, { family, tutor, learner, weeksBack }) {
   const { c } = ctx;
   const past = list(await c.ok(family, 'GET', '/tutoring/bookings?scope=PAST'));
-  const done = past.find((b) => ['COMPLETED', 'DISPUTED'].includes(b.status));
+  // one completed lesson per learner of the family (Almaz has two: Abel's is reviewed, Lulit's is left to rate)
+  const done = past.find((b) => ['COMPLETED', 'DISPUTED'].includes(b.status) && b.learner?.id === learner.id);
   if (done) return done.id;
-  const live = list(await c.ok(family, 'GET', '/tutoring/bookings?scope=UPCOMING')).find((b) => b.status === 'IN_PROGRESS' || (b.status === 'CONFIRMED' && new Date(b.startsAt) < new Date(Date.now() - DAY)));
+  const live = list(await c.ok(family, 'GET', '/tutoring/bookings?scope=UPCOMING')).find((b) => b.learner?.id === learner.id && (b.status === 'IN_PROGRESS' || (b.status === 'CONFIRMED' && new Date(b.startsAt) < new Date(Date.now() - DAY))));
   let booking = live ? { id: live.id, startsAt: live.startsAt, durationMinutes: live.durationMinutes } : await bookAndPay(ctx, { family, tutor, learner, minDays: 2, pick: 0 });
   const id = booking.id;
   const minutes = booking.durationMinutes;
@@ -298,14 +300,18 @@ async function completedLesson(ctx, { family, tutor, learner, weeksBack }) {
 /** The platform's own job (every five minutes) settles it: tutor present, so COMPLETED. */
 async function waitCompleted(ctx, family, id) {
   const { c } = ctx;
-  for (let i = 0; i < 90; i++) {
-    const b = await c.ok(family, 'GET', `/tutoring/bookings/${id}`);
-    if (b.status === 'COMPLETED') break;
-    if (['REFUNDED', 'CANCELLED'].includes(b.status)) throw new Error(`the lesson was settled as ${b.status} (the tutor was not counted as present)`);
+  let status = '';
+  for (let i = 0; i < 120; i++) {
+    // a busy local machine may answer a read with a 5xx for a moment (a pool of connections that ran out): ask again
+    const r = await c.call(family, 'GET', `/tutoring/bookings/${id}`);
+    if (r.status < 300) {
+      status = r.body.status;
+      if (status === 'COMPLETED') return;
+      if (['REFUNDED', 'CANCELLED'].includes(status)) throw new Error(`the lesson was settled as ${status} (the tutor was not counted as present)`);
+    }
     await sleep(5000);
   }
-  const final = await c.ok(family, 'GET', `/tutoring/bookings/${id}`);
-  if (final.status !== 'COMPLETED') throw new Error(`the lesson is ${final.status}; the settlement job runs every five minutes`);
+  throw new Error(`the lesson is ${status || 'unreadable'}; the settlement job runs every five minutes`);
 }
 
 /** Moves a booking, its time block (buffer kept) and its hold deadline: one statement, one transaction. */
@@ -442,4 +448,18 @@ export async function startLessonNow(ctx) {
   const start = new Date(Math.ceil((Date.now() + 5 * 60_000) / 60_000) * 60_000);
   moveBooking(next.id, start, next.durationMinutes);
   console.log(`Almaz's lesson ${next.id} now starts at ${start.toISOString()}: sign in as ${who} and open /en/tutoring/lessons/${next.id}`);
+}
+
+/** `--live-class`: the first class of Bekele's group enrolment starts in six minutes (the classroom opens ten minutes before). */
+export async function startClassNow(ctx) {
+  const who = ctx.phone(MARKETPLACE.bekele);
+  const enrolment = list(await ctx.c.ok(who, 'GET', '/tutoring/group-enrolments?scope=UPCOMING')).find((e) => e.status === 'CONFIRMED');
+  const session = enrolment?.sessions?.find((x) => x.seq === 1) ?? enrolment?.sessions?.[0];
+  if (!enrolment || !session) throw new Error('Bekele has no paid group enrolment with a class to move: run the demo seed first');
+  const start = new Date(Math.ceil((Date.now() + 6 * 60_000) / 60_000) * 60_000).toISOString();
+  psql(`with s as (select id, starts_at, ends_at from tutoring_group_sessions where id = '${session.id}')
+        update tutor_time_blocks t set period = tstzrange(lower(t.period) + ('${start}'::timestamptz - s.starts_at), upper(t.period) + ('${start}'::timestamptz - s.starts_at), '[)')
+          from s where t.source_type = 'GROUP_SESSION' and t.source_id = s.id;
+        update tutoring_group_sessions set ends_at = '${start}'::timestamptz + (ends_at - starts_at), starts_at = '${start}'::timestamptz where id = '${session.id}';`);
+  console.log(`Class ${session.id} of Bekele's group enrolment ${enrolment.id} now starts at ${start}: Bekele opens /en/tutoring/group-enrolments/${enrolment.id}, Dagim /en/tutor/group-sections/${enrolment.sectionId}`);
 }

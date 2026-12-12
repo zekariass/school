@@ -415,6 +415,17 @@ describe("the listing review", () => {
     expect(html).toContain('data-testid="tutor-listing-reject"');
   });
 
+  it("shows the reviewer what else waits for review: a group class's title, words and picture as plain text (walk finding)", () => {
+    const html = render(<ListingCard item={item({ otherContent: [{ id: "c1", kind: "GROUP_CLASS", title: "Science <i>stories</i>", text: "Weekly experiments.", mediaId: "m1" }] })} />);
+    expect(html).toContain('data-testid="tutor-listing-other-content"');
+    expect(html).toContain("Group class");
+    expect(html).toContain("Science &lt;i&gt;stories&lt;/i&gt;");
+    expect(html).not.toContain("<i>stories");
+    expect(html).toContain("Weekly experiments.");
+    expect(render(<ListingCard item={item()} />)).not.toContain('data-testid="tutor-listing-other-content"');
+    expect(render(<ListingCard item={item({ otherContent: [{ id: "c2", kind: "SOMETHING_NEW", title: "x" }] })} />)).toContain("Other part of the listing");
+  });
+
   it("offers reinstate for a suspended tutor", () => {
     expect(render(<ListingCard item={item({ verificationStatus: "SUSPENDED" })} />)).toContain('data-testid="tutor-reinstate"');
   });

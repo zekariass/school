@@ -26,7 +26,11 @@ for (const step of steps) {
     } else if (cmd === 'fill') {
       const [label, ...v] = arg.split('=');
       await page.getByLabel(rx(label)).first().fill(v.join('='), { timeout: 8000 });
-    } else if (cmd === 'ta') await page.locator('textarea').first().fill(arg, { timeout: 8000 });
+    } else if (cmd === 'sel') {
+      const m = arg.match(/^(.*)@(\d+)=(.*)$/);
+      await page.locator(m[1]).nth(Number(m[2])).fill(m[3], { timeout: 8000 });
+    } else if (cmd === 'star') await page.locator(`label:has(input[type=radio][value="${arg}"])`).first().click({ timeout: 8000 });
+    else if (cmd === 'ta') await page.locator('textarea').first().fill(arg, { timeout: 8000 });
     else if (cmd === 'check') await page.getByLabel(rx(arg)).first().check({ timeout: 8000 });
     else if (cmd === 'pick') {
       const [label, option] = arg.split('=');
@@ -53,6 +57,7 @@ for (const step of steps) {
   }
 }
 const left = p.issues.splice(0);
-if (left.length) console.log('ISSUES', JSON.stringify(left.map((x) => x.text)));
+const uniq = [...new Set(left.filter((x) => !/ERR_ABORTED/.test(x.text)).map((x) => x.text))].slice(0, 6);
+if (uniq.length) console.log('ISSUES', JSON.stringify(uniq));
 await end(p);
 await closeBrowser();

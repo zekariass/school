@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/school/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ApiRequestError } from "@/lib/api-error";
+import { knownProvider } from "@/lib/payments/labels";
 import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
 import { SUBSCRIPTION_GC_MS, fetchInvoice, invoiceKind, promotionOf, sk, voidReasonOf, type PlatformInvoice } from "@/lib/tutors/subscription";
@@ -72,6 +73,7 @@ export function InvoicePage({ invoice }: { invoice: PlatformInvoice }) {
 /** The facts of an invoice or receipt, in the order a receipt is read. */
 export function InvoiceFacts({ invoice }: { invoice: PlatformInvoice }) {
   const t = useTranslations("tutors.subscription.invoice");
+  const tp = useTranslations("common.paymentProviders");
   const money = useMoney();
   const formatDate = useFormatDate();
   const formatInstant = useFormatInstant();
@@ -90,7 +92,7 @@ export function InvoiceFacts({ invoice }: { invoice: PlatformInvoice }) {
     { key: "issued", label: t("fields.issued"), value: formatInstant(invoice.issuedAt) },
     ...(kind === "open" || kind === "expired" ? [{ key: "due", label: t("fields.due"), value: formatDate(invoice.dueDate) }] : []),
     ...(kind === "paid" && invoice.paidAt ? [{ key: "paid", label: t("fields.paid"), value: formatInstant(invoice.paidAt) }] : []),
-    ...(kind === "paid" && invoice.providerCode ? [{ key: "provider", label: t("fields.provider"), value: invoice.providerCode }] : []),
+    ...(kind === "paid" && invoice.providerCode ? [{ key: "provider", label: t("fields.provider"), value: tp(knownProvider(invoice.providerCode)) }] : []),
     ...(invoice.voidedAt ? [{ key: "voided", label: t("fields.voided"), value: formatInstant(invoice.voidedAt) }] : []),
     ...(reason ? [{ key: "reason", label: t("fields.reason"), value: t(`reason.${reason}`) }] : []),
   ];
