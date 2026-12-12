@@ -18843,7 +18843,7 @@
   },
   "tutorDirectory": {
     "title": "Find a tutor",
-    "subtitle": "Tutors in your country whose identity and listing a reviewer has checked. Lessons are not booked or paid for here.",
+    "subtitle": "Tutors in your country whose identity and listing a reviewer has checked. Choose a tutor to see their lessons and book one.",
     "notVerified": "Only adults whose account has been verified can use the tutor directory. Your account isn't verified yet.",
     "loadFailed": "We couldn't load this. Please try again.",
     "searchFailed": "We couldn't search right now. Please try again.",
@@ -20008,6 +20008,11 @@
         "agreed": "Agreed: {when}",
         "proposed": "Proposed: {when}",
         "preferred": "You asked for: {when}"
+      },
+      "firstTutor": {
+        "agreed": "Agreed: {when}",
+        "proposed": "You proposed: {when}",
+        "preferred": "Asked for: {when}"
       }
     },
     "detail": {
@@ -20107,6 +20112,11 @@
       "acceptTitle": "Accept",
       "acceptBody": "Accept all the times, or untick the ones that don't suit you.",
       "acceptChoose": "Times asked for",
+      "timesKind": {
+        "agreed": "Agreed times",
+        "proposed": "Times you proposed",
+        "preferred": "Times the family asked for"
+      },
       "accept": "Accept",
       "accepting": "Accepting…",
       "acceptFailed": "We couldn't accept. Please try again.",
@@ -20211,7 +20221,7 @@
       "weeklyHint": "Meets every week online",
       "agesHint": "Who the class is made for",
       "small": "Small group setting",
-      "upTo": "Up to {count} learners in a class",
+      "upTo": "Up to {count, plural, one {# learner} other {# learners}} in a class",
       "sessionsInfo": "Every weekly time has a fixed number of classes. You pay for all of them when you enrol, and the price per class is shown with the total.",
       "expect": "What to expect",
       "hostOnly": "In the online room you see and hear only the tutor. Other learners are not shown, and there is no chat.",
@@ -20520,10 +20530,10 @@
         "sessionsCount": "Number of classes",
         "price": "Price per class and in all",
         "places": "Places",
-        "placesLine": "{taken} of {max} places taken, {paid} paid. At least {min} paid learners are needed.",
+        "placesLine": "{taken} of {max} places taken, {paid} paid. At least {min, plural, one {# paid learner is} other {# paid learners are}} needed.",
         "deadline": "Enrol until",
         "deadlineMovable": "You can move this deadline once.",
-        "minNote": "If fewer than {min} learners have paid when the deadline passes, the time is cancelled and every payment is refunded.",
+        "minNote": "If fewer than {min, plural, one {# learner has} other {# learners have}} paid when the deadline passes, the time is cancelled and every payment is refunded.",
         "publish": "Publish the time",
         "publishFailed": "We couldn't publish the time. Please try again.",
         "edit": "Edit the time",

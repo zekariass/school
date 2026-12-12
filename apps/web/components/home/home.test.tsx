@@ -423,6 +423,15 @@ describe("the tutor's home requests", () => {
     noKeys(html);
   });
 
+  it("speaks to the tutor as the tutor: the family asked, the tutor never did (walk finding)", () => {
+    const html = render(<TutorRequestsTab />, seedList([tutorRequest()]));
+    expect(html).not.toContain("You asked for");
+    expect(html).toContain(esc(en.home.list.firstTutor.preferred.replace("{when}", "")).trim().split(":")[0]);
+    const detailHtml = render(<TutorRequestDetail requestId={REQUEST} now={NOW} />, (client) => client.setQueryData(hk.tutorOne(REQUEST), tutorRequest()));
+    expect(detailHtml).not.toContain("Times you asked for");
+    expect(detailHtml).toContain(esc(en.home.tutor.timesKind.preferred));
+  });
+
   it("says when there is nothing", () => {
     expect(render(<TutorRequestsTab />, seedList([]))).toContain(esc(en.home.tutorList.empty));
   });

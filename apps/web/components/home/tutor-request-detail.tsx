@@ -72,7 +72,6 @@ export function TutorRequestDetail({ requestId, now: nowOverride }: { requestId:
 export function TutorRequestBody({ request, requestId, now }: { request: TutorRequest; requestId: string; now: number }) {
   const t = useTranslations("home.tutor");
   const tc = useTranslations("home.closed");
-  const td = useTranslations("home.detail");
   const when = useWhen();
   const locale = useLocale();
   const ageText = useAgeBandText();
@@ -167,7 +166,7 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
         ) : null}
         <dt className="text-muted-foreground">{t("times")}</dt>
         <dd className="flex flex-col gap-3">
-          <TimesList times={times.times} testId={`tutor-home-times-${times.kind}`} label={td(`timesKind.${times.kind}`)} />
+          <TimesList times={times.times} testId={`tutor-home-times-${times.kind}`} label={t(`timesKind.${times.kind}`)} />
         </dd>
       </dl>
 

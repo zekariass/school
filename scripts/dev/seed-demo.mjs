@@ -31,6 +31,7 @@ import { seedPortfolio } from './demo/portfolio.mjs';
 import { seedMoney, seedPayments } from './demo/money.mjs';
 import { seedIdCards, seedGovernance } from './demo/misc.mjs';
 import { seedTutors } from './demo/tutors.mjs';
+import { seedMarketplace, startLessonNow } from './demo/marketplace.mjs';
 import { printSummary } from './demo/summary.mjs';
 import { seedSecondSchool } from './demo/second-school.mjs';
 
@@ -140,6 +141,19 @@ async function main() {
     return;
   }
 
+  // --only-marketplace: the tutor directory and the marketplace on top of it (an existing demo database); --live-lesson: Almaz's next
+  // lesson starts in five minutes, so the simulated classroom can be joined (see demo/marketplace.mjs)
+  if (process.argv.includes('--live-lesson')) {
+    await startLessonNow(ctx);
+    return;
+  }
+  if (process.argv.includes('--only-marketplace')) {
+    await seedTutors(ctx);
+    await seedMarketplace(ctx);
+    printSummary(ctx, Date.now() - started);
+    return;
+  }
+
   await setupPlatform(ctx);
   await seedPeople(ctx);
   await seedInvitations(ctx);
@@ -163,6 +177,7 @@ async function main() {
   await seedPayments(ctx);
   await seedIdCards(ctx);
   await seedTutors(ctx);
+  if (process.env.SEED_DEMO_MARKETPLACE !== 'no') await seedMarketplace(ctx);
   await seedGovernance(ctx);
   if (process.env.SEED_DEMO_SECOND !== 'no') {
     // the second school re-uses the clients and the platform administrator; it keeps its own state in ctx.second
