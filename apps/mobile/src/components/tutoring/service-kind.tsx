@@ -9,7 +9,7 @@ import type { CardService } from '@/lib/tutor-directory/types';
 
 import { Text } from '../ui';
 
-const ICON: Record<ServiceKind, { ios: string; android: string }> = {
+export const KIND_ICON: Record<ServiceKind, { ios: string; android: string }> = {
   ONLINE_VIDEO: { ios: 'video.fill', android: 'videocam' },
   ONLINE_AUDIO: { ios: 'mic.fill', android: 'mic' },
   HOME: { ios: 'house.fill', android: 'home' },
@@ -19,7 +19,7 @@ const ICON: Record<ServiceKind, { ios: string; android: string }> = {
 export function KindLine({ kind }: { kind: ServiceKind }) {
   const t = useTranslations();
   const { colors, spacing } = useAppTheme();
-  const icon = ICON[kind];
+  const icon = KIND_ICON[kind];
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

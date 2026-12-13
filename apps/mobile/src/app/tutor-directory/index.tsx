@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { SearchFilters } from '@/components/tutor-directory/search-filters';
@@ -59,18 +60,41 @@ function Search({ capabilities }: { capabilities: DirectoryCapabilities }) {
   );
 }
 
-/** How results are ordered: the factors the API answered with, in its order. */
+/**
+ * How results are ordered: the factors the API answered with, in its order, folded under one line so the results come first. The
+ * line says it in the API's words when opened; nothing about the order is hidden, only collapsed.
+ */
 function Ordering({ ordering }: { ordering: SearchOrdering | undefined }) {
   const t = useTranslations();
+  const { colors, spacing, minTouchTarget } = useAppTheme();
+  const [open, setOpen] = useState(false);
   const factors = knownFactors(ordering);
   if (factors.length === 0) return null;
   return (
-    <Card>
-      <Text variant="label">{t('tutorDirectory.ordering.title')}</Text>
-      {factors.map((factor, index) => (
-        <Text key={factor} variant="caption">{`${index + 1}. ${t(FACTOR_LABEL[factor])}`}</Text>
-      ))}
-      {ordering?.paidPlacement === false ? <Text variant="caption">{t('tutorDirectory.ordering.noPaidPlacement')}</Text> : null}
-    </Card>
+    <View style={{ gap: spacing[2] }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen((value) => !value)}
+        style={{ minHeight: minTouchTarget, flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <SymbolView name={{ ios: 'info.circle', android: 'info', web: 'info' } as SymbolViewProps['name']} size={18} tintColor={colors.primary} />
+        </View>
+        <Text variant="label" tone="primary" style={{ flex: 1 }}>
+          {t('tutorDirectory.ordering.title')}
+        </Text>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <SymbolView name={{ ios: open ? 'chevron.up' : 'chevron.down', android: open ? 'expand_less' : 'expand_more', web: 'expand_more' } as SymbolViewProps['name']} size={14} tintColor={colors.primary} />
+        </View>
+      </Pressable>
+      {open ? (
+        <Card>
+          {factors.map((factor, index) => (
+            <Text key={factor} variant="caption">{`${index + 1}. ${t(FACTOR_LABEL[factor])}`}</Text>
+          ))}
+          {ordering?.paidPlacement === false ? <Text variant="caption">{t('tutorDirectory.ordering.noPaidPlacement')}</Text> : null}
+        </Card>
+      ) : null}
+    </View>
   );
 }

@@ -9,7 +9,7 @@ import type { DirectoryCard, RateView } from '@/lib/tutor-directory/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { FeedImage } from '../feed/feed-image';
-import { Text } from '../ui';
+import { Tag } from '../ui';
 
 /** The listing photo: a small rendition, kept in memory only; a plain mark without one. */
 export function TutorPhoto({ mediaId, name, large = false }: { mediaId: string | undefined; name: string; large?: boolean }) {
@@ -25,13 +25,10 @@ export function TutorPhoto({ mediaId, name, large = false }: { mediaId: string |
   );
 }
 
+/** The platform's check of the tutor, as a small tag with a seal (only when the API says VERIFIED). */
 export function VerifiedMark() {
   const t = useTranslations();
-  return (
-    <Text variant="label" tone="primary">
-      {t('tutorDirectory.verified')}
-    </Text>
-  );
+  return <Tag tone="primary" icon={{ ios: 'checkmark.seal.fill', android: 'verified' }} label={t('tutorDirectory.verified')} />;
 }
 
 /** "From <amount> for 45 min": the lowest price of an active service with its length; the informational rate, else "No rate given". */

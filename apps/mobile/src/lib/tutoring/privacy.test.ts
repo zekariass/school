@@ -97,7 +97,7 @@ describe('tutor marketplace privacy (learners, saved tutors, free times, the tut
 
   it('offers a tutor\'s services on the home screens of the roles an adult tutor can hold, from the tutor capabilities only', () => {
     for (const screen of [['(guardian)', 'home.tsx'], ['(teacher)', 'classes.tsx']]) {
-      expect(text(join(SRC, 'app', screen[0]!, screen[1]!))).toMatch(/<TutorServicesEntry \/>/);
+      expect(text(join(SRC, 'app', screen[0]!, screen[1]!))).toMatch(/<TutorServicesEntry( quiet)? \/>/);
     }
     expect(text(join(SRC, 'components', 'tutor-services', 'entry.tsx'))).toMatch(/showsServicesEntry\(capabilities\.data\)/);
   });

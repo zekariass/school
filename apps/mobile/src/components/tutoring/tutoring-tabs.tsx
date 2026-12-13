@@ -1,5 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { useRef, type ComponentRef } from 'react';
 import { Pressable, ScrollView } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -20,14 +21,17 @@ const TABS = [
 /**
  * The segments of the Tutors area: Find a tutor, Group classes, My lessons, Saved, My children. One row of pills that scrolls on a small
  * phone; every pill is a screen of its own (a switch replaces the screen, so Back leaves the area). The active pill is the soft
- * brand colour with a primary-coloured icon, as in the signed-in shell. Drawn only inside `DirectoryGate`, i.e. when the API
+ * brand colour with a primary-coloured icon, as in the signed-in shell; the row scrolls the active pill into view, so it is never
+ * cut off at the edge. Drawn only inside `DirectoryGate`, i.e. when the API
  * says this person may use the directory.
  */
 export function TutoringTabs({ active }: { active: TutoringTab }) {
   const t = useTranslations();
   const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const row = useRef<ComponentRef<typeof ScrollView>>(null);
   return (
     <ScrollView
+      ref={row}
       horizontal
       showsHorizontalScrollIndicator={false}
       accessibilityRole="tablist"
@@ -42,6 +46,7 @@ export function TutoringTabs({ active }: { active: TutoringTab }) {
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             accessibilityLabel={t(tab.label)}
+            onLayout={on ? (event) => row.current?.scrollTo({ x: Math.max(0, event.nativeEvent.layout.x - spacing[4]), animated: false }) : undefined}
             onPress={() => {
               if (!on) router.replace(tab.href);
             }}

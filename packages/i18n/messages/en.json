@@ -4126,7 +4126,10 @@
         "emptyUpcomingBody": "When you book a lesson it appears here.",
         "emptyPastTitle": "No past lessons yet",
         "emptyPastBody": "Lessons that are over appear here.",
-        "find": "Find a tutor"
+        "find": "Find a tutor",
+        "today": "Today",
+        "tomorrow": "Tomorrow",
+        "allChildren": "All children"
       },
       "classroom": {
         "title": "Lesson",
@@ -5369,6 +5372,9 @@
       "problem": {
         "wait": "Please wait {seconds} seconds, then try again."
       }
+    },
+    "family": {
+      "linkedAs": "Linked as {relationship}"
     }
   },
   "schoolPicker": {

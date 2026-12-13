@@ -10,5 +10,5 @@ export function TutorDirectoryEntry() {
   const t = useTranslations();
   const capabilities = useDirectoryCapabilities();
   if (capabilities.isError || !showsDirectoryEntry(capabilities.data)) return null;
-  return <EntryCard title={t('mobile.tutoring.entry.title')} body={t('mobile.tutoring.entry.hint')} icon={{ ios: 'graduationcap.fill', android: 'school' }} href="/tutor-directory" />;
+  return <EntryCard title={t('mobile.tutoring.entry.title')} body={t('mobile.tutoring.entry.hint')} icon={{ ios: 'graduationcap.fill', android: 'school' }} href="/tutor-directory" quiet />;
 }

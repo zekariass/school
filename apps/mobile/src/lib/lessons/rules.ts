@@ -346,3 +346,24 @@ export function nextPage(last: { nextCursor?: string | undefined }, pagesLoaded:
   if (pagesLoaded >= MAX_PAGES) return undefined;
   return last.nextCursor || undefined;
 }
+
+// --- "today" and "tomorrow" on a lesson row ----------------------------------------------------------------------------------
+
+/** The Gregorian civil day of an instant in a zone, as a day count (calendar-free: only "same day" and "next day" are asked). */
+function civilDay(ms: number, zone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(ms);
+  const part = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  return Date.UTC(part('year'), part('month') - 1, part('day')) / 86_400_000;
+}
+
+/**
+ * Whether a lesson starts today or tomorrow in the viewer's zone (never the phone's when the place is known), else null. Days are
+ * counted on the civil date, so a lesson at 00:30 tomorrow is "tomorrow" even when it is only an hour away. Unknown instants and
+ * lessons already started are null.
+ */
+export function dayLabelOf(startsAt: string | undefined, now: number, zone: string): 'today' | 'tomorrow' | null {
+  const start = startsAt ? Date.parse(startsAt) : Number.NaN;
+  if (Number.isNaN(start) || start < now) return null;
+  const diff = civilDay(start, zone) - civilDay(now, zone);
+  return diff === 0 ? 'today' : diff === 1 ? 'tomorrow' : null;
+}
