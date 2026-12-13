@@ -39,7 +39,12 @@ export function VerifiedSeal() {
 /** The platform's check of the tutor, as a small tag with a seal (only when the API says VERIFIED). */
 export function VerifiedMark() {
   const t = useTranslations();
-  return <Tag tone="primary" icon={{ ios: 'checkmark.seal.fill', android: 'verified' }} label={t('tutorDirectory.verified')} />;
+  // In its own row, so the tag keeps its width inside a column (the profile, a class's tutor line).
+  return (
+    <View style={{ flexDirection: 'row' }}>
+      <Tag tone="primary" icon={{ ios: 'checkmark.seal.fill', android: 'verified' }} label={t('tutorDirectory.verified')} />
+    </View>
+  );
 }
 
 /** "From <amount> for 45 min": the lowest price of an active service with its length; the informational rate, else "No rate given". */

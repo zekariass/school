@@ -29,7 +29,7 @@ export function Tag({ label, icon, tone = 'neutral', iconOnly = false }: TagProp
     <View
       accessible={iconOnly}
       accessibilityLabel={iconOnly ? label : undefined}
-      style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: spacing[1], paddingHorizontal: iconOnly ? 8 : 10, paddingVertical: 4, borderRadius: radii.full, backgroundColor: bg }}>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1], paddingHorizontal: iconOnly ? 8 : 10, paddingVertical: 4, borderRadius: radii.full, backgroundColor: bg }}>
       {icon ? (
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <SymbolView name={{ ios: icon.ios, android: icon.android, web: icon.android } as SymbolViewProps['name']} size={14} tintColor={fg} />
