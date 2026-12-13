@@ -13,26 +13,33 @@ export interface TagProps {
   /** A decorative icon before the word (hidden from screen readers: the word carries the meaning). */
   icon?: { ios: string; android: string } | undefined;
   tone?: TagTone;
+  /** Draw the icon only; the label is still what a screen reader says. */
+  iconOnly?: boolean;
 }
 
 /**
  * A small read-only pill for a fact (a subject, a kind of lesson, a class): a word with an optional icon, in theme colours only.
  * It is not a control; filters use `ChipSelect`.
  */
-export function Tag({ label, icon, tone = 'neutral' }: TagProps) {
+export function Tag({ label, icon, tone = 'neutral', iconOnly = false }: TagProps) {
   const { colors, radii, spacing } = useAppTheme();
   const bg = tone === 'primary' ? colors.accent : colors.muted;
   const fg = tone === 'primary' ? colors.accentForeground : colors.foreground;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1], paddingHorizontal: 10, paddingVertical: 4, borderRadius: radii.full, backgroundColor: bg }}>
+    <View
+      accessible={iconOnly}
+      accessibilityLabel={iconOnly ? label : undefined}
+      style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: spacing[1], paddingHorizontal: iconOnly ? 8 : 10, paddingVertical: 4, borderRadius: radii.full, backgroundColor: bg }}>
       {icon ? (
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <SymbolView name={{ ios: icon.ios, android: icon.android, web: icon.android } as SymbolViewProps['name']} size={14} tintColor={fg} />
         </View>
       ) : null}
-      <Text variant="caption" dense style={{ color: fg }}>
-        {label}
-      </Text>
+      {iconOnly ? null : (
+        <Text variant="caption" dense style={{ color: fg }}>
+          {label}
+        </Text>
+      )}
     </View>
   );
 }

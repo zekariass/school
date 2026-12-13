@@ -3684,7 +3684,6 @@
         "title": "Tutors",
         "hint": "Find a tutor, save tutors and manage your children."
       },
-      "choose": "Choose tutor",
       "chooseNamed": "Choose tutor {name}",
       "message": "Message tutor",
       "save": {

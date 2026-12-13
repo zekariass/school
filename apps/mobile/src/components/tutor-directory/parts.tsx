@@ -12,15 +12,26 @@ import { FeedImage } from '../feed/feed-image';
 import { Tag } from '../ui';
 
 /** The listing photo: a small rendition, kept in memory only; a plain mark without one. */
-export function TutorPhoto({ mediaId, name, large = false }: { mediaId: string | undefined; name: string; large?: boolean }) {
+export function TutorPhoto({ mediaId, name, large = false, compact = false }: { mediaId: string | undefined; name: string; large?: boolean; compact?: boolean }) {
   const t = useTranslations();
   const { colors, radii } = useAppTheme();
-  const size = large ? 128 : 64;
+  const size = large ? 128 : compact ? 52 : 64;
   const frame = { width: size, height: size, borderRadius: radii['2xl'] };
   if (mediaId) return <FeedImage mediaId={mediaId} available={[]} variant={large ? 'SMALL' : 'THUMB'} label={t('tutorDirectory.photoAlt', { name })} style={frame} />;
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[frame, { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.muted }]}>
       <SymbolView name={{ ios: 'person.fill', android: 'person', web: 'person' }} size={size / 2} tintColor={colors.mutedForeground} />
+    </View>
+  );
+}
+
+/** The platform's check as a seal beside a name (the search card): the seal is labelled for screen readers. */
+export function VerifiedSeal() {
+  const t = useTranslations();
+  const { colors } = useAppTheme();
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={t('tutorDirectory.verified')}>
+      <SymbolView name={{ ios: 'checkmark.seal.fill', android: 'verified', web: 'verified' }} size={18} tintColor={colors.primary} />
     </View>
   );
 }
