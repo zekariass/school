@@ -20,6 +20,7 @@ export function TutorInquiriesEntry() {
       body={tutor ? t('mobile.tutorInquiries.entry.bodyTutor') : t('mobile.tutorInquiries.entry.body')}
       icon={{ ios: 'bubble.left.and.bubble.right.fill', android: 'forum' }}
       href="/tutor-inquiries"
+      quiet
     />
   );
 }

@@ -1,70 +1,105 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
-
-import { languageLabel } from '@school/i18n';
 
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { dayShort, localName } from '@/lib/tutor-directory/model';
-import { availableDaysSummary, cardSubjects } from '@/lib/tutoring/lessons';
+import { KIND_LABEL } from '@/lib/tutoring/labels';
+import { availableDaysSummary, cardKinds, cardSubjects } from '@/lib/tutoring/lessons';
 import type { DirectoryCard } from '@/lib/tutor-directory/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { RatingSummary } from '../reviews/rating-summary';
-import { MessageTutorButton } from '../tutoring/message-tutor-button';
-import { CardKinds } from '../tutoring/service-kind';
+import { KIND_ICON } from '../tutoring/service-kind';
 import { SaveButton } from '../tutoring/save-button';
-import { Button, Card, Text } from '../ui';
+import { Tag, TagRow, Text } from '../ui';
 
-import { TutorPhoto, VerifiedMark, useStartingPriceText } from './parts';
+import { TutorPhoto, VerifiedSeal, useStartingPriceText } from './parts';
 
 /**
- * One search result, with only what the API's card holds: photo, name, the VERIFIED mark only when the API says so, subjects, the
- * kinds of lesson with their icons, the starting price with its length and the years of experience, and the rating and "recently booked" only
- * where the API sent them (`RatingSummary`: nothing is drawn otherwise, never a zero). The heart saves the
- * tutor; "Choose tutor" opens the profile (the route holds the tutor id only); "Message tutor" opens the first-message form.
+ * One search result, small enough to compare about three tutors on one screen, with only what the API's card holds: photo, name
+ * with the VERIFIED seal only when the API says so, the rating and "recently booked" only where the API sent them
+ * (`RatingSummary` draws nothing otherwise, never a zero), the starting price with its length, the headline, the subjects (tags in
+ * the brand tint) and the kinds of lesson (icon tags, named for screen readers), then one line with the years of experience,
+ * days and areas (languages are on the profile), and "not accepting new learners" only when that is so. The whole card opens the profile (the route
+ * holds the tutor id only), where the booking bar and the first message live; the heart saves the tutor. For screen readers the
+ * card is not one element: the name is the link to the profile and the heart its own button.
  */
 export function TutorCard({ card }: { card: DirectoryCard }) {
   const t = useTranslations();
   const { locale } = usePreferences();
-  const { spacing } = useAppTheme();
+  const { colors, radii, spacing, cardShadow, scheme } = useAppTheme();
   const price = useStartingPriceText()(card);
   const subjects = cardSubjects(card, locale);
+  const kinds = cardKinds(card.services);
   const days = availableDaysSummary(card.availableDays);
   const areas = (card.areas ?? []).map((area) => localName(area.name, locale)).filter(Boolean);
   const tutorId = card.tutorId;
   const name = card.displayName ?? '';
   const open = () => tutorId && router.push({ pathname: '/tutor-directory/[tutorId]', params: { tutorId } });
+  const facts = [
+    card.yearsExperience !== undefined ? t('tutorDirectory.years', { years: card.yearsExperience }) : null,
+    days.days.length > 0 ? (days.all ? t('mobile.tutoring.card.everyDay') : t('mobile.tutoring.card.availableOn', { days: days.days.map((day) => dayShort(day, locale)).join(', ') })) : null,
+    areas.length > 0 ? areas.join(', ') : null,
+  ].filter(Boolean);
 
   return (
-    <Card>
+    <Pressable
+      accessible={false}
+      accessibilityRole="link"
+      disabled={!tutorId}
+      onPress={open}
+      style={({ pressed }) => ({
+        gap: spacing[2],
+        padding: spacing[4],
+        borderRadius: radii['2xl'],
+        backgroundColor: pressed ? colors.muted : colors.card,
+        borderWidth: scheme === 'dark' ? 1 : 0,
+        borderColor: colors.border,
+        boxShadow: scheme === 'dark' ? undefined : cardShadow,
+      })}>
       <View style={{ flexDirection: 'row', gap: spacing[3] }}>
-        <TutorPhoto mediaId={card.photoMediaId} name={name} />
-        <View style={{ flex: 1, gap: spacing[1] }}>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing[2] }}>
-            <Text variant="heading" style={{ flex: 1 }}>
-              {name}
-            </Text>
-            <SaveButton tutorId={tutorId} name={name} saved={card.saved} />
+        <TutorPhoto compact mediaId={card.photoMediaId} name={name} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
+            <Pressable accessibilityRole="link" accessibilityLabel={t('mobile.tutoring.chooseNamed', { name })} disabled={!tutorId} onPress={open} style={{ flexShrink: 1 }}>
+              <Text variant="label" numberOfLines={1} style={{ fontSize: 17, lineHeight: 22 }}>
+                {name}
+              </Text>
+            </Pressable>
+            {card.verified ? <VerifiedSeal /> : null}
           </View>
-          {card.verified ? <VerifiedMark /> : null}
-          {subjects.map((subject) => (
-            <Text key={subject.name} variant="label">
-              {[subject.name, subject.from ? (subject.to ? t('tutorDirectory.profile.levelRange', { from: subject.from, to: subject.to }) : subject.from) : null].filter(Boolean).join(' · ')}
-            </Text>
-          ))}
+          <RatingSummary rating={card.rating} recentlyBooked={card.recentlyBooked} />
+          <Text variant="label" tone="primary">
+            {price}
+          </Text>
         </View>
+        <SaveButton tutorId={tutorId} name={name} saved={card.saved} />
       </View>
-      <RatingSummary rating={card.rating} recentlyBooked={card.recentlyBooked} />
-      {card.headline ? <Text numberOfLines={3}>{card.headline}</Text> : null}
-      <CardKinds services={card.services} />
-      {days.days.length > 0 ? <Text variant="caption">{days.all ? t('mobile.tutoring.card.everyDay') : t('mobile.tutoring.card.availableOn', { days: days.days.map((day) => dayShort(day, locale)).join(', ') })}</Text> : null}
-      {areas.length > 0 ? <Text variant="caption">{areas.join(' · ')}</Text> : null}
-      {(card.languages ?? []).length > 0 ? <Text variant="caption">{(card.languages ?? []).map((code) => languageLabel(code, locale)).join(' · ')}</Text> : null}
-      <Text variant="label">{[price, card.yearsExperience !== undefined ? t('tutorDirectory.years', { years: card.yearsExperience }) : null].filter(Boolean).join(' · ')}</Text>
-      <Text variant="caption">{t(card.acceptingLearners ? 'tutorDirectory.accepting.yes' : 'tutorDirectory.accepting.no')}</Text>
-      <Button label={t('mobile.tutoring.choose')} accessibilityLabel={t('mobile.tutoring.chooseNamed', { name })} disabled={!tutorId} onPress={open} />
-      <MessageTutorButton tutorId={tutorId} accepting={card.acceptingLearners} />
-    </Card>
+
+      {card.headline ? <Text numberOfLines={2}>{card.headline}</Text> : null}
+
+      {subjects.length > 0 || kinds.length > 0 ? (
+        <TagRow>
+          {subjects.map((subject) => (
+            <Tag
+              key={subject.name}
+              tone="primary"
+              label={[subject.name, subject.from ? (subject.to ? t('tutorDirectory.profile.levelRange', { from: subject.from, to: subject.to }) : subject.from) : null].filter(Boolean).join(' · ')}
+            />
+          ))}
+          {kinds.map((kind) => (
+            <Tag key={kind} iconOnly icon={KIND_ICON[kind]} label={t(KIND_LABEL[kind])} />
+          ))}
+        </TagRow>
+      ) : null}
+
+      {facts.length > 0 ? (
+        <Text variant="caption" numberOfLines={2}>
+          {facts.join(' · ')}
+        </Text>
+      ) : null}
+      {card.acceptingLearners === false ? <Text variant="caption">{t('tutorDirectory.accepting.no')}</Text> : null}
+    </Pressable>
   );
 }

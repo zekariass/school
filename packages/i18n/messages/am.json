@@ -3684,7 +3684,6 @@
         "title": "አስተማሪዎች",
         "hint": "አስተማሪ ያግኙ፣ አስተማሪዎችን ያስቀምጡ እና ልጆችዎን ያስተዳድሩ።"
       },
-      "choose": "አስተማሪ ምረጥ",
       "chooseNamed": "አስተማሪ {name} ምረጥ",
       "message": "ለአስተማሪ መልእክት ላክ",
       "save": {
@@ -4126,7 +4125,10 @@
         "emptyUpcomingBody": "ትምህርት ሲይዙ እዚህ ይታያል።",
         "emptyPastTitle": "እስካሁን ያለፈ ትምህርት የለም",
         "emptyPastBody": "ያበቁ ትምህርቶች እዚህ ይታያሉ።",
-        "find": "አስተማሪ ያግኙ"
+        "find": "አስተማሪ ያግኙ",
+        "today": "ዛሬ",
+        "tomorrow": "ነገ",
+        "allChildren": "ሁሉም ልጆች"
       },
       "classroom": {
         "title": "ትምህርት",
@@ -5369,6 +5371,9 @@
       "problem": {
         "wait": "እባክዎ {seconds} ሰከንድ ይጠብቁና እንደገና ይሞክሩ።"
       }
+    },
+    "family": {
+      "linkedAs": "የተገናኙት እንደ {relationship}"
     }
   },
   "schoolPicker": {
