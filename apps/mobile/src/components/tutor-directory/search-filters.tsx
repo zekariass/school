@@ -1,9 +1,12 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, Switch, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
+import { Pressable, Switch, TextInput, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { languageLabel } from '@school/i18n';
 
+import { INPUT_FONT_SCALE_CAP } from '@/lib/a11y/font-scale';
+import { useAnnounce } from '@/lib/a11y/use-announce';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { AGE_LABEL } from '@/lib/tutor-directory/labels';
 import {
@@ -23,7 +26,7 @@ import { AGE_GROUPS, DELIVERY_LABEL, FILTER_PROBLEM_LABEL, MEDIA_LABEL, TEACHING
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { ChipSelect } from '../tutoring/chips';
-import { Button, Card, Sheet, Text, TextField } from '../ui';
+import { Button, Sheet, Text, TextField } from '../ui';
 
 import { ChoiceField } from './choice-field';
 
@@ -33,13 +36,15 @@ interface AreaStep {
 }
 
 /**
- * The search words and the filter sheet. What is typed lives in this component's state only (never a route or storage), and a search
- * is sent only by a button: searches are counted by the API. The filters open in a sheet (the phone's version of the web's left
- * column) and are applied together with "Show tutors".
+ * The search bar and the filter sheet. One row: the words field (a search icon at its end) and a round Filters button that shows
+ * how many filters are set; "Clear filters" appears under it only when something is set. What is typed lives in this component's
+ * state only (never a route or storage), and a search is sent only by an action of the person (the keyboard's Search key or the
+ * search icon): searches are counted by the API. The filters open in a sheet (the phone's version of the web's left column) and
+ * are applied together with "Show tutors".
  */
 export function SearchFilters({ currency, lengths, onSearch }: { currency: Currency | undefined; lengths: readonly number[]; onSearch: (params: SearchParams) => void }) {
   const t = useTranslations();
-  const { spacing } = useAppTheme();
+  const { colors, radii, spacing, minTouchTarget, text } = useAppTheme();
   const [draft, setDraft] = useState<FilterDraft>(EMPTY_FILTERS);
   const [areaPath, setAreaPath] = useState<AreaStep[]>([]);
   const [open, setOpen] = useState(false);
@@ -47,6 +52,8 @@ export function SearchFilters({ currency, lengths, onSearch }: { currency: Curre
   const problems = filterProblems(draft, currency);
   const count = activeFilterCount(draft, areaPath.length > 0 && draft.deliveryMode === 'HOME');
   const set = (patch: Partial<FilterDraft>) => setDraft((current) => ({ ...current, ...patch }));
+  const error = tried && problems.q ? t(FILTER_PROBLEM_LABEL[problems.q]) : undefined;
+  useAnnounce(error);
 
   function search() {
     setTried(true);
@@ -67,34 +74,89 @@ export function SearchFilters({ currency, lengths, onSearch }: { currency: Curre
   }
 
   return (
-    <Card>
-      <TextField
-        label={t('mobile.tutoring.find.words')}
-        hint={t('mobile.tutoring.find.wordsHint')}
-        error={tried && problems.q ? t(FILTER_PROBLEM_LABEL[problems.q]) : undefined}
-        value={draft.q}
-        onChangeText={(q) => set({ q })}
-        autoCorrect={false}
-        autoComplete="off"
-        returnKeyType="search"
-        onSubmitEditing={search}
-      />
-      <Button label={t('mobile.tutoring.find.search')} onPress={search} />
-      <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-        <View style={{ flex: 1 }}>
-          <Button
-            variant="ghost"
-            label={count > 0 ? t('mobile.tutoring.find.filtersCount', { count }) : t('mobile.tutoring.find.filters')}
-            accessibilityState={{ expanded: open }}
-            onPress={() => setOpen(true)}
+    <View style={{ gap: spacing[2] }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
+        <View
+          style={{
+            flex: 1,
+            minHeight: minTouchTarget + 8,
+            flexDirection: 'row',
+            alignItems: 'center',
+            borderRadius: radii.full,
+            borderWidth: error ? 2 : 1,
+            borderColor: error ? colors.destructive : colors.input,
+            backgroundColor: colors.card,
+            paddingStart: spacing[4],
+          }}>
+          <TextInput
+            accessibilityLabel={t('mobile.tutoring.find.words')}
+            accessibilityHint={t('mobile.tutoring.find.wordsHint')}
+            placeholder={t('mobile.tutoring.find.placeholder')}
+            placeholderTextColor={colors.mutedForeground}
+            selectionColor={colors.primary}
+            maxFontSizeMultiplier={INPUT_FONT_SCALE_CAP}
+            value={draft.q}
+            onChangeText={(q) => set({ q })}
+            autoCorrect={false}
+            autoComplete="off"
+            returnKeyType="search"
+            onSubmitEditing={search}
+            style={{ ...text('body'), flex: 1, color: colors.foreground, paddingVertical: spacing[2], lineHeight: undefined }}
           />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('mobile.tutoring.find.search')}
+            onPress={search}
+            hitSlop={4}
+            style={{ width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center' }}>
+            <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={20} tintColor={colors.primary} />
+          </Pressable>
         </View>
-        {count > 0 || draft.q ? (
-          <View style={{ flex: 1 }}>
-            <Button variant="ghost" label={t('mobile.tutoring.filters.reset')} onPress={reset} />
-          </View>
-        ) : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={count > 0 ? t('mobile.tutoring.find.filtersCount', { count }) : t('mobile.tutoring.find.filters')}
+          accessibilityState={{ expanded: open }}
+          onPress={() => setOpen(true)}
+          hitSlop={4}
+          style={{
+            width: minTouchTarget + 8,
+            height: minTouchTarget + 8,
+            borderRadius: radii.full,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderWidth: 1,
+            borderColor: count > 0 ? colors.primary : colors.input,
+            backgroundColor: count > 0 ? colors.accent : colors.card,
+          }}>
+          <SymbolView
+            name={{ ios: 'slider.horizontal.3', android: 'tune', web: 'tune' }}
+            size={22}
+            tintColor={count > 0 ? colors.accentForeground : colors.primary}
+          />
+          {count > 0 ? (
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{ position: 'absolute', top: -2, end: -2, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary }}>
+              <Text variant="caption" dense style={{ color: colors.primaryForeground, fontSize: 12, lineHeight: 16 }}>
+                {count}
+              </Text>
+            </View>
+          ) : null}
+        </Pressable>
       </View>
+      {error ? (
+        <Text variant="caption" tone="destructive" accessibilityRole="alert">
+          {error}
+        </Text>
+      ) : null}
+      {count > 0 || draft.q ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={t('mobile.tutoring.filters.reset')} onPress={reset} hitSlop={6} style={{ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }}>
+          <Text variant="label" tone="primary">
+            {t('mobile.tutoring.filters.reset')}
+          </Text>
+        </Pressable>
+      ) : null}
       {open ? (
         <Sheet visible title={t('mobile.tutoring.filters.title')} onClose={() => setOpen(false)}>
           <FilterFields draft={draft} set={set} areaPath={areaPath} onArea={setAreaPath} currency={currency} lengths={lengths} problems={tried ? problems : {}} />
@@ -102,7 +164,7 @@ export function SearchFilters({ currency, lengths, onSearch }: { currency: Curre
           <Button variant="ghost" label={t('mobile.tutoring.filters.reset')} onPress={reset} />
         </Sheet>
       ) : null}
-    </Card>
+    </View>
   );
 }
 

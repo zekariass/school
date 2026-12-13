@@ -3698,7 +3698,8 @@
         "search": "Search",
         "filters": "Filters",
         "filtersCount": "Filters ({count})",
-        "results": "Tutors"
+        "results": "Tutors",
+        "placeholder": "Subject, tutor or headline"
       },
       "filters": {
         "title": "Filters",
