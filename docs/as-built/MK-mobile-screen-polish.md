@@ -6,8 +6,8 @@ control still comes from the API's flags, nothing new is fetched, stored or deri
 - **Tutor list** (`components/tutor-directory/tutor-card.tsx`): a compact card, about three tutors per screen. Header: a 52 pt
   photo, the name with the VERIFIED seal (`VerifiedSeal`, labelled for screen readers), the rating, the starting price; the heart
   at the end. Then the headline in two lines, subjects as brand-tinted tags (before, they looked like languages), the kinds of
-  lesson as icon-only tags (`Tag iconOnly`, the word is the spoken label), and one line with the years of experience, languages,
-  days and areas. "Not accepting new learners" shows only when so. The whole card opens the profile (for screen readers the card
+  lesson as icon-only tags (`Tag iconOnly`, the word is the spoken label), and one line with the years of experience, days and
+  areas (languages are on the profile, with their level). "Not accepting new learners" shows only when so. The whole card opens the profile (for screen readers the card
   is not one element: the name is the link and the heart its own button); the card's buttons are gone ("Choose tutor", whose key
   is removed, and "Message tutor": the profile has the booking bar and the contact section). The "how results are ordered"
   explanation is folded under one line (`index.tsx`, still the API's factors in its order, including "nobody can pay to be shown
