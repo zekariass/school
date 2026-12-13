@@ -10,6 +10,7 @@ import { ApiRequestError } from '@/lib/api-error';
 import { useClock } from '@/lib/feed/use-clock';
 import { useInquiries, useInquiryCapabilities } from '@/lib/tutor-inquiries/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * The tutor conversations of this person, newest first: the ones a family started and the ones a tutor was asked, each row with
@@ -26,7 +27,7 @@ export default function TutorInquiryList() {
   const gone = query.error instanceof ApiRequestError && query.error.status === 404;
   if (gone) {
     return (
-      <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5] }}>
+      <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET }}>
         <NothingHere onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       </SafeAreaView>
     );
@@ -39,12 +40,12 @@ export default function TutorInquiryList() {
         data={items}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <View style={{ paddingHorizontal: spacing[5], paddingBottom: spacing[2] }}>
+          <View style={{ paddingHorizontal: SCREEN_INSET, paddingBottom: spacing[2] }}>
             <InquiryRow item={item} now={now} />
           </View>
         )}
         ListHeaderComponent={
-          <View style={{ padding: spacing[5], gap: spacing[3] }}>
+          <View style={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[3] }}>
             <Text tone="muted">{tutor ? t('mobile.tutorInquiries.inbox.introTutor') : t('mobile.tutorInquiries.inbox.intro')}</Text>
             <Button fullWidth={false} variant="ghost" label={t('mobile.tutorInquiries.inbox.blocked')} onPress={() => router.push('/tutor-inquiries/blocked')} />
           </View>
@@ -60,7 +61,7 @@ export default function TutorInquiryList() {
         ListEmptyComponent={
           query.isPending ? (
             query.fetchStatus === 'paused' ? (
-              <View style={{ flex: 1, paddingHorizontal: spacing[5] }}>
+              <View style={{ flex: 1, paddingHorizontal: SCREEN_INSET }}>
                 <NeedsConnection onRetry={() => void query.refetch()} />
               </View>
             ) : (
@@ -69,11 +70,11 @@ export default function TutorInquiryList() {
               </View>
             )
           ) : query.isError ? (
-            <View style={{ paddingHorizontal: spacing[5] }}>
+            <View style={{ paddingHorizontal: SCREEN_INSET }}>
               <Failure error={query.error} onRetry={() => void query.refetch()} />
             </View>
           ) : (
-            <View style={{ flex: 1, paddingHorizontal: spacing[5] }}>
+            <View style={{ flex: 1, paddingHorizontal: SCREEN_INSET }}>
               <EmptyState
                 icon={{ ios: 'bubble.left.and.bubble.right.fill', android: 'forum' }}
                 title={t('mobile.tutorInquiries.inbox.emptyTitle')}
@@ -87,7 +88,7 @@ export default function TutorInquiryList() {
           query.isFetchingNextPage ? (
             <ActivityIndicator color={colors.primary} style={{ paddingVertical: spacing[4] }} />
           ) : query.isError && items.length > 0 ? (
-            <View style={{ paddingHorizontal: spacing[5], gap: spacing[2] }}>
+            <View style={{ paddingHorizontal: SCREEN_INSET, gap: spacing[2] }}>
               <Text tone="muted">{t('mobile.tutorInquiries.inbox.nextPageFailed')}</Text>
               <Button variant="ghost" fullWidth={false} label={t('common.retry')} onPress={() => void query.fetchNextPage()} />
             </View>

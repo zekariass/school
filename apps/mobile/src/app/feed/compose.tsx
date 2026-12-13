@@ -55,6 +55,7 @@ import { useRoster, useStudentSearch } from '@/lib/people/queries';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { useSession } from '@/lib/session/session-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 type Params = { kind?: string; schoolId: string; classId?: string; postId?: string };
 
@@ -255,7 +256,7 @@ function Composer({ kind, schoolId, classId, caps, existing }: { kind: ComposerK
 
   if (done) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], justifyContent: 'center' }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' }}>
         <EmptyState
           icon={{ ios: 'checkmark.circle.fill', android: 'check_circle' }}
           title={caps?.contributionNeedsApproval === false ? t('mobile.feed.contribute.sharedTitle') : t('mobile.feed.contribute.sentTitle')}
@@ -272,7 +273,7 @@ function Composer({ kind, schoolId, classId, caps, existing }: { kind: ComposerK
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack.Screen options={{ title, headerLeft: () => <CancelButton /> }} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        <ScrollView contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           {kind === 'contribution' ? (
             <View style={{ padding: spacing[4], borderRadius: 16, backgroundColor: colors.accent }}>
               <Text style={{ color: colors.accentForeground }}>{caps?.contributionNeedsApproval === false ? t('mobile.feed.contribute.noApproval') : t('mobile.feed.contribute.needsApproval')}</Text>

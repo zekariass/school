@@ -36,6 +36,7 @@ import { MediaGrid } from './media-grid';
 import { ReactionBar } from './reaction-bar';
 import { StudentRow } from './student-row';
 import { Tint } from './tint';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 export interface PostCardProps {
   post: PostView;
@@ -92,8 +93,8 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
     <Card
       style={{
         // Full width, edge to edge, with a divider under the post (the list and the detail screen both pad their content by spacing[5]).
-        marginHorizontal: -spacing[5],
-        paddingHorizontal: spacing[5],
+        marginHorizontal: -SCREEN_INSET,
+        paddingHorizontal: SCREEN_INSET,
         paddingVertical: spacing[4],
         gap: spacing[3],
         borderRadius: 0,

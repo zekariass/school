@@ -27,6 +27,7 @@ import { useInquiry, useInquiryMessages, useInquiryPolling } from '@/lib/tutor-i
 import { blockPerson, closeInquiry } from '@/lib/tutor-inquiries/requests';
 import { markInquiryRead, outbox, useOutboxEntries } from '@/lib/tutor-inquiries/runtime';
 import type { InquiryMessage, InquiryView } from '@/lib/tutor-inquiries/types';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * One tutor conversation. The words, the names and the age band are in memory only. What the screen offers comes from the API's
@@ -41,7 +42,7 @@ export default function InquiryScreen() {
   if (inquiry.isPending) {
     // Offline the first read waits for the network: say so instead of an endless spinner.
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', padding: spacing[5] }}>
+      <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', padding: spacing[5], paddingHorizontal: SCREEN_INSET }}>
         {inquiry.fetchStatus === 'paused' ? <NeedsConnection onRetry={() => void inquiry.refetch()} /> : <ActivityIndicator color={colors.primary} />}
       </View>
     );
@@ -49,7 +50,7 @@ export default function InquiryScreen() {
   if (inquiry.isError || !inquiry.data) {
     const gone = inquiry.error instanceof ApiRequestError && (inquiry.error.status === 404 || inquiry.error.status === 403);
     return (
-      <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], justifyContent: 'center' }}>
+      <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' }}>
         {gone ? <NothingHere onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : <Failure error={inquiry.error} onRetry={() => void inquiry.refetch()} />}
       </SafeAreaView>
     );

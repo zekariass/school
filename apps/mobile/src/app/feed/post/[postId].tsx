@@ -24,6 +24,7 @@ import { createComment, deleteComment, markPostSeen } from '@/lib/feed/requests'
 import type { CommentView } from '@/lib/feed/types';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 const MAX_COMMENT = 1000;
 
@@ -52,7 +53,7 @@ export default function PostScreen() {
     const failure = lookup ? anywhere.error : direct.error;
     const missing = failure instanceof ApiRequestError && failure.status === 404;
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], justifyContent: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' }}>
         {pending && !failure ? (
           <ActivityIndicator color={colors.primary} />
         ) : failure && !missing ? (
@@ -144,7 +145,7 @@ function CommentsList({
         keyExtractor={(comment) => comment.id}
         renderItem={({ item }) => <CommentRow comment={item} post={post} onReport={() => setReporting(item.id)} />}
         ListHeaderComponent={header}
-        contentContainerStyle={{ padding: spacing[5], gap: spacing[3] }}
+        contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[3] }}
         onEndReachedThreshold={0.5}
         onEndReached={() => {
           if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();

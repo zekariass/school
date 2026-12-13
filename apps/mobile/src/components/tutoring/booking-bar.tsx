@@ -13,6 +13,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 import { Button, Text } from '../ui';
 
 import { BookingSheet } from './booking-sheet';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * The bar fixed to the bottom of a tutor's profile: "From <price> for <length>" and "Book a lesson", which opens the booking sheet.
@@ -39,7 +40,7 @@ export function BookingBar({ profile }: { profile: DirectoryProfile }) {
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing[3],
-        paddingHorizontal: spacing[5],
+        paddingHorizontal: SCREEN_INSET,
         paddingTop: spacing[3],
         paddingBottom: Math.max(insets.bottom, spacing[3]),
         backgroundColor: colors.card,

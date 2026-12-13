@@ -50,6 +50,7 @@ import { useClock } from '@/lib/feed/use-clock';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 import { languageLabel } from '@school/i18n';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 type Params = { schoolId: string; classId?: string; announcementId?: string };
 
@@ -169,7 +170,7 @@ function Composer({ schoolId, classId, caps, existing }: { schoolId: string; cla
   if (!start) {
     // A draft addressed to chosen people or a campus is edited on the web: the phone cannot show those rows.
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], justifyContent: 'center' }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' }}>
         <EmptyState icon={{ ios: 'desktopcomputer', android: 'computer' }} title={t('mobile.announcements.compose.webOnlyTitle')} body={t('mobile.announcements.compose.webOnlyBody')}>
           <Button label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         </EmptyState>
@@ -269,7 +270,7 @@ function Composer({ schoolId, classId, caps, existing }: { schoolId: string; cla
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack.Screen options={{ title: existing ? t('mobile.announcements.compose.editDraftTitle') : t('mobile.announcements.compose.title'), headerLeft: () => <CancelButton /> }} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: spacing[5], gap: spacing[5] }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        <ScrollView contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[5] }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           <View style={{ gap: spacing[2] }}>
             <Text variant="heading">{t('mobile.announcements.compose.typeLabel')}</Text>
             {types.map((type) => (
@@ -449,7 +450,7 @@ function PublishedEditor({ view }: { view: AnnouncementView }) {
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack.Screen options={{ title: t('mobile.announcements.edit.title'), headerLeft: () => <CancelButton /> }} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        <ScrollView contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           <Text tone="muted">{t('mobile.announcements.edit.intro')}</Text>
           <TextField
             label={t('mobile.announcements.compose.titleLabel')}

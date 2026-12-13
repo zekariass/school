@@ -39,6 +39,7 @@ import { isUuid } from '@/lib/sync/types';
 import { syncEngine, useAttentionOperations, usePendingOperations } from '@/lib/sync/runtime';
 import { isRollOp, type AttendanceStatus } from '@/lib/sync/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * The teacher's quick roll. Everybody starts unmarked and one confirmed tap marks them all present; after that a tap
@@ -183,7 +184,7 @@ export default function ClassAttendance() {
 
   if (!cls && query.isPending) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5] }}>
+      <View style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET }}>
         {header}
         <ActivityIndicator color={colors.primary} />
       </View>
@@ -191,7 +192,7 @@ export default function ClassAttendance() {
   }
   if (!cls) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5] }}>
+      <View style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET }}>
         {header}
         <EmptyState icon={{ ios: 'questionmark.circle', android: 'help' }} title={t('mobile.classes.notFoundTitle')} body={t('mobile.classes.notFoundBody')}>
           <Button label={t('common.back')} onPress={() => router.back()} />
@@ -209,7 +210,7 @@ export default function ClassAttendance() {
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
-        contentContainerStyle={{ paddingHorizontal: spacing[5], paddingTop: spacing[2], paddingBottom: (bottomBar ? 112 : spacing[6]) + insets.bottom, gap: spacing[3] }}>
+        contentContainerStyle={{ paddingHorizontal: SCREEN_INSET, paddingTop: spacing[2], paddingBottom: (bottomBar ? 112 : spacing[6]) + insets.bottom, gap: spacing[3] }}>
         <ScreenBand title={t('mobile.attendance.title')} subtitle={cls.name} icon={{ ios: 'checklist', android: 'checklist' }} />
         {roll && today ? (
           <DateSwitcher

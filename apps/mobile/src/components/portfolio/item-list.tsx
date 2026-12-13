@@ -15,6 +15,7 @@ import { Button, EmptyState, Text } from '../ui';
 
 import { ItemCard } from './item-card';
 import { NeedsConnection } from './needs-connection';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 export function openItem(item: Pick<PortfolioItem, 'id' | 'schoolId'>) {
   router.push({ pathname: '/portfolio/item/[itemId]', params: { itemId: item.id, schoolId: item.schoolId } });
@@ -55,7 +56,7 @@ export function ItemList({ query, items, header, empty, showStudent = false, edg
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <ItemCard item={item} showStudent={showStudent} onPress={openItem} />}
         ListHeaderComponent={header ?? undefined}
-        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: spacing[5], paddingVertical: spacing[4], gap: spacing[3] }}
+        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: SCREEN_INSET, paddingVertical: spacing[4], gap: spacing[3] }}
         refreshControl={<RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={() => void refresh()} tintColor={colors.primary} />}
         onEndReachedThreshold={0.6}
         onEndReached={() => {

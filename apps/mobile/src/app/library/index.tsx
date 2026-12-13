@@ -14,6 +14,7 @@ import { categoryName, searchTerm } from '@/lib/library/model';
 import { useCategories, useLibraryCollections, useLibrarySchools, useResources } from '@/lib/library/queries';
 import type { LibraryCapabilities, LibraryCollection } from '@/lib/library/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 const ICON = { ios: 'books.vertical', android: 'library_books' } as const;
 
@@ -92,7 +93,7 @@ function Resources({ schoolId, capabilities, header }: { schoolId: string; capab
         data={resources}
         keyExtractor={(resource) => resource.id}
         renderItem={({ item }) => <ResourceCard resource={item} />}
-        contentContainerStyle={{ flexGrow: 1, padding: spacing[5], gap: spacing[3] }}
+        contentContainerStyle={{ flexGrow: 1, padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[3] }}
         keyboardShouldPersistTaps="handled"
         maxToRenderPerBatch={listWindow.maxToRenderPerBatch}
         windowSize={listWindow.windowSize}
