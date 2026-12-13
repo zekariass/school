@@ -335,7 +335,12 @@
     "signIn": {
       "studentLink": "I'm a student: scan my class code",
       "settingsLink": "Language and appearance",
-      "devLink": "Developer: preview app as a role"
+      "devLink": "Developer: preview app as a role",
+      "otherWays": "Got a code from school?",
+      "studentTile": "I'm a student",
+      "studentTileHint": "Scan or type your class code",
+      "parentTile": "Parent code",
+      "parentTileHint": "Connect with your child's school"
     },
     "studentCode": {
       "title": "Student sign-in",
