@@ -3696,7 +3696,8 @@
         "search": "ፈልግ",
         "filters": "ማጣሪያዎች",
         "filtersCount": "ማጣሪያዎች ({count})",
-        "results": "አስተማሪዎች"
+        "results": "አስተማሪዎች",
+        "placeholder": "ትምህርት፣ አስተማሪ ወይም ርዕስ"
       },
       "filters": {
         "title": "ማጣሪያዎች",
