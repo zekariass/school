@@ -54,7 +54,7 @@ export function FeedHeader({ eyebrow, title, schoolName, switcher, insetTop = fa
 
   const titleText = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
-      <Text variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ color: onBand, flexShrink: 1 }}>
+      <Text variant="heading" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: onBand, flexShrink: 1, fontSize: 22, lineHeight: 28 }}>
         {title}
       </Text>
       {switchable ? <SymbolView name={{ ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} size={18} tintColor={onBand} /> : null}
@@ -70,8 +70,8 @@ export function FeedHeader({ eyebrow, title, schoolName, switcher, insetTop = fa
         style={{
           backgroundColor: colors.primary,
           overflow: 'hidden',
-          paddingTop: (insetTop ? insets.top : 0) + spacing[3],
-          paddingBottom: spacing[10],
+          paddingTop: (insetTop ? insets.top : 0) + spacing[2],
+          paddingBottom: spacing[8],
           paddingHorizontal: spacing[5],
           borderBottomLeftRadius: radii['2xl'],
           borderBottomRightRadius: radii['2xl'],
@@ -79,7 +79,7 @@ export function FeedHeader({ eyebrow, title, schoolName, switcher, insetTop = fa
         <BandShapes color={onBand} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ borderRadius: radii.lg, overflow: 'hidden' }}>
-            <Avatar name={schoolName ?? title} seed={schoolName ?? title} size={44} maxInitials={2} />
+            <Avatar name={schoolName ?? title} seed={schoolName ?? title} size={40} maxInitials={2} />
           </View>
           <View style={{ flex: 1 }}>
             {eyebrow ? (

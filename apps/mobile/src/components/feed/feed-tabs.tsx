@@ -45,15 +45,15 @@ export function FeedTabs({ value, onChange }: { value: FeedTab; onChange: (tab: 
             onPress={() => onChange(tab)}
             style={{
               flex: 1,
-              minHeight: minTouchTarget + spacing[3],
+              minHeight: minTouchTarget,
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 2,
+              gap: 1,
               paddingHorizontal: 2,
               borderRadius: radii.lg,
               backgroundColor: selected ? colors.primary : 'transparent',
             }}>
-            <SymbolView name={{ ios: TAB_ICON[tab].ios, android: TAB_ICON[tab].android, web: TAB_ICON[tab].android } as never} size={20} tintColor={tint} />
+            <SymbolView name={{ ios: TAB_ICON[tab].ios, android: TAB_ICON[tab].android, web: TAB_ICON[tab].android } as never} size={17} tintColor={tint} />
             <Text dense variant="caption" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ color: tint, fontSize: 12, lineHeight: 16 }}>
               {label}
             </Text>
