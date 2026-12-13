@@ -4,7 +4,7 @@ import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { dayLabelOf, joinStateOf, learnerFilterOptions, learnerNameOf, referenceOf } from '@/lib/lessons/rules';
+import { joinStateOf, lessonDayLabel, learnerFilterOptions, learnerNameOf, referenceOf } from '@/lib/lessons/rules';
 import { useBookings } from '@/lib/lessons/queries';
 import type { Booking, Scope } from '@/lib/lessons/types';
 import { KIND_LABEL } from '@/lib/tutoring/labels';
@@ -107,7 +107,7 @@ function Row({ booking }: { booking: Booking }) {
   const tutor = booking.tutor?.displayName ?? t('mobile.lessons.confirm.tutorFallback');
   const kind = t(KIND_LABEL[serviceKind({ deliveryMode: 'ONLINE', mediaFormat: booking.mediaFormat === 'AUDIO' ? 'AUDIO' : 'VIDEO' })]);
   const join = joinStateOf(booking, now);
-  const day = dayLabelOf(booking.startsAt, now, zone);
+  const day = lessonDayLabel(booking, now, zone);
   const reference = referenceOf(booking.reference);
   const open = () => router.push({ pathname: '/tutor-directory/lesson/[bookingId]', params: { bookingId: booking.id! } });
 

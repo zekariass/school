@@ -15,8 +15,9 @@ control still comes from the API's flags, nothing new is fetched, stored or deri
 - **Tutors area frame**: the band shows on "Find a tutor" only (the other segments go straight to their content under the
   screen title); the segment row scrolls the active pill into view.
 - **My lessons** (`components/lessons/my-lessons-view.tsx`): each row has a tile with the weekday and time (calendar-free, in
-  the viewer's zone), a "Today"/"Tomorrow" tag (`dayLabelOf` in `lib/lessons/rules.ts`, civil date in the viewer's zone, tested
-  in `day-label.test.ts`), and under it Join when open or "You can join from ten minutes before the start". The reference stays
+  the viewer's zone), a "Today"/"Tomorrow" tag (`lessonDayLabel` over `dayLabelOf` in `lib/lessons/rules.ts`, civil date in the viewer's zone, only
+  for a lesson that can still happen: HELD, CONFIRMED or IN_PROGRESS, never an expired, cancelled, refunded, disputed or
+  completed one; tested in `day-label.test.ts`), and under it Join when open or "You can join from ten minutes before the start". The reference stays
   in the row's spoken label and on the lesson. The child filter has an "All children" chip.
 - **Family home** (`app/(guardian)/home.tsx`, `components/family/child-card.tsx`): an open consent decision is a warning row
   (`NeedsAnswer`) that says what it is and leads to it, on the screen and per child; the child card shows "Linked as Mother"

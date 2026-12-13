@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { dayLabelOf } from './rules';
+import { dayLabelOf, lessonDayLabel } from './rules';
 
 const ZONE = 'Africa/Nairobi'; // UTC+3, no daylight saving
 const NOW = Date.parse('2026-12-12T20:00:00Z'); // 23:00 local on the 12th
@@ -23,5 +23,25 @@ describe('dayLabelOf', () => {
     expect(dayLabelOf(undefined, NOW, ZONE)).toBeNull();
     expect(dayLabelOf('not a date', NOW, ZONE)).toBeNull();
     expect(dayLabelOf('2026-12-12T19:00:00Z', NOW, ZONE)).toBeNull();
+  });
+});
+
+describe('lessonDayLabel', () => {
+  const TOMORROW = '2026-12-12T21:30:00Z'; // 00:30 local on the 13th
+
+  it('tags a lesson that can still happen', () => {
+    expect(lessonDayLabel({ status: 'CONFIRMED', startsAt: TOMORROW }, NOW, ZONE)).toBe('tomorrow');
+    expect(lessonDayLabel({ status: 'IN_PROGRESS', startsAt: '2026-12-12T20:30:00Z' }, NOW, ZONE)).toBe('today');
+    expect(lessonDayLabel({ status: 'HELD', startsAt: TOMORROW }, NOW, ZONE)).toBe('tomorrow');
+  });
+
+  it('never tags a lesson that is over, even when its start is still ahead', () => {
+    for (const status of ['EXPIRED', 'CANCELLED', 'REFUNDED', 'DISPUTED', 'COMPLETED'] as const) {
+      expect(lessonDayLabel({ status, startsAt: TOMORROW }, NOW, ZONE)).toBeNull();
+    }
+  });
+
+  it('does not tag a lesson whose status is unknown', () => {
+    expect(lessonDayLabel({ startsAt: TOMORROW }, NOW, ZONE)).toBeNull();
   });
 });
