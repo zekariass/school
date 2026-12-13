@@ -25,6 +25,7 @@ import { useMyChildren } from '@/lib/family/queries';
 import { shouldLookUpSchools } from '@/lib/feed/notification-school';
 import { useSession } from '@/lib/session/session-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * One assignment. Opened from a list or from a notification (`/assignments/{id}`: the school comes with the notification, and
@@ -48,7 +49,7 @@ export default function AssignmentScreen() {
     const missing = failure instanceof ApiRequestError && (failure.status === 404 || failure.status === 403);
     const retry = () => void (lookup ? anywhere.refetch() : direct.refetch());
     return (
-      <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], justifyContent: 'center' }}>
+      <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' }}>
         <Stack.Screen options={{ title: t('mobile.assignments.item.title') }} />
         {paused || needsConnection(failure) ? (
           <NeedsConnection onRetry={retry} />
@@ -101,7 +102,7 @@ function AssignmentView({ assignment, studentParam }: { assignment: Assignment; 
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack.Screen options={{ title: t('mobile.assignments.item.title') }} />
       <ScrollView
-        contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }}
+        contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}>
         <AssignmentInfo

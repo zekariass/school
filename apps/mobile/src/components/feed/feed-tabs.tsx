@@ -6,6 +6,7 @@ import { FEED_TABS, TAB_ICON, TAB_LABEL_KEY, type FeedTab } from '@/lib/feed/tab
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Text } from '../ui';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * The strip under the header: Feed, Photos, Activities, Achievements. A rounded bar that floats over the curve of the band; the
@@ -23,7 +24,7 @@ export function FeedTabs({ value, onChange }: { value: FeedTab; onChange: (tab: 
       style={{
         flexDirection: 'row',
         gap: spacing[1],
-        marginHorizontal: spacing[5],
+        marginHorizontal: SCREEN_INSET,
         marginTop: -spacing[6],
         padding: spacing[1],
         borderRadius: radii.xl,

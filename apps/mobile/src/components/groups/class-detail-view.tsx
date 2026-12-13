@@ -17,6 +17,7 @@ import { Button, Card, Sheet, Text } from '../ui';
 
 import { AreaLine, HomeNote, HomePriceLine } from './home-parts';
 import { ClassImage, TutorLine, useAgesText, useGroupTimes } from './parts';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * One group class: the approved picture, the title and the price of a class, the description (plain text), the tutor with "Message
@@ -56,7 +57,7 @@ export function ClassBar({ classId }: { classId: string }) {
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing[3],
-        paddingHorizontal: spacing[5],
+        paddingHorizontal: SCREEN_INSET,
         paddingTop: spacing[3],
         paddingBottom: Math.max(insets.bottom, spacing[3]),
         backgroundColor: colors.card,

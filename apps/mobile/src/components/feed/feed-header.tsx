@@ -14,6 +14,7 @@ import { Avatar } from '../avatar';
 import { BandShapes } from '../band';
 import { NotificationBell } from '../notification-bell';
 import { Sheet, Text } from '../ui';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 export interface HeaderSwitcher {
   /** Names the choice for screen readers and the sheet ("Show posts about", "Which feed"). */
@@ -72,7 +73,7 @@ export function FeedHeader({ eyebrow, title, schoolName, switcher, insetTop = fa
           overflow: 'hidden',
           paddingTop: (insetTop ? insets.top : 0) + spacing[2],
           paddingBottom: spacing[8],
-          paddingHorizontal: spacing[5],
+          paddingHorizontal: SCREEN_INSET,
           borderBottomLeftRadius: radii['2xl'],
           borderBottomRightRadius: radii['2xl'],
         }}>

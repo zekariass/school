@@ -15,6 +15,7 @@ import { Button, EmptyState, Text } from '../ui';
 
 import { PostCard } from './post-card';
 import { usePostMenu } from './post-menu';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /** Posts already reported as seen in this session (ids only, bounded): the API counts a viewer once anyway. */
 const seen = new Set<string>();
@@ -89,14 +90,14 @@ export function FeedList({ query, posts, band, statusStrip, header, empty, trans
         ListHeaderComponent={
           band ? (
             <View style={{ gap: spacing[4], paddingBottom: spacing[4] }}>
-              <View style={{ marginHorizontal: -spacing[5], marginTop: -spacing[4] }}>{band}</View>
+              <View style={{ marginHorizontal: -SCREEN_INSET, marginTop: -spacing[4] }}>{band}</View>
               {header}
             </View>
           ) : header ? (
             <View style={{ paddingBottom: spacing[4] }}>{header}</View>
           ) : undefined
         }
-        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: spacing[5], paddingVertical: spacing[4] }}
+        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: SCREEN_INSET, paddingVertical: spacing[4] }}
         refreshControl={
           <RefreshControl
             refreshing={query.isRefetching && !query.isFetchingNextPage}

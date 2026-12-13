@@ -27,6 +27,7 @@ import { refreshPortfolio, removeItemEverywhere, replaceItem, useItemAnywhere, u
 import { archiveItem, deleteItem, setFeatured, submitItem, unarchiveItem } from '@/lib/portfolio/requests';
 import type { PortfolioItem } from '@/lib/portfolio/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * One item in full. Opened from a list or from a notification (`/portfolio/items/{id}`: the school comes with the notification,
@@ -49,7 +50,7 @@ export default function ItemScreen() {
     const missing = failure instanceof ApiRequestError && (failure.status === 404 || failure.status === 403);
     const retry = () => void (lookup ? anywhere.refetch() : direct.refetch());
     return (
-      <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], justifyContent: 'center' }}>
+      <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' }}>
         <Stack.Screen options={{ title: t('mobile.portfolio.item.title') }} />
         {paused || needsConnection(failure) ? (
           <NeedsConnection onRetry={retry} />
@@ -142,7 +143,7 @@ function ItemView({ item }: { item: PortfolioItem }) {
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack.Screen options={{ title: t('mobile.portfolio.item.title') }} />
       <ScrollView
-        contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }}
+        contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}>
         <View style={{ gap: spacing[2] }}>
           <Text variant="title">{title}</Text>

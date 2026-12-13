@@ -39,6 +39,7 @@ import { QuestionInput } from '@/components/quizzes/question-input';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Button, Card, Text, TextField } from '../ui';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 export interface ExamEnd {
   reason: ExamEndReason;
@@ -489,7 +490,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top : 0}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingHorizontal: spacing[5], paddingVertical: spacing[3], borderBottomWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingHorizontal: SCREEN_INSET, paddingVertical: spacing[3], borderBottomWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('mobile.exams.run.leave')}
@@ -514,7 +515,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
         </View>
       </View>
 
-      <ScrollView key={page} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }}>
+      <ScrollView key={page} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }}>
         <Text variant="caption">{t('family.quizzes.attempt.answered', { count: answered, total })}</Text>
         {page === 0 && session.instructions ? <Text>{session.instructions}</Text> : null}
         {!online ? (
@@ -610,7 +611,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
         ) : null}
       </ScrollView>
 
-      <View style={{ gap: spacing[2], paddingHorizontal: spacing[5], paddingVertical: spacing[3], borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+      <View style={{ gap: spacing[2], paddingHorizontal: SCREEN_INSET, paddingVertical: spacing[3], borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
         {saveText ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[1] }}>
             <SymbolView
