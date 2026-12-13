@@ -335,7 +335,12 @@
     "signIn": {
       "studentLink": "ተማሪ ነኝ፤ የክፍሌን ኮድ ልቃኝ",
       "settingsLink": "ቋንቋና የመልክ ምርጫ",
-      "devLink": "ገንቢ፦ መተግበሪያውን በሚና ቅድመ እይታ"
+      "devLink": "ገንቢ፦ መተግበሪያውን በሚና ቅድመ እይታ",
+      "otherWays": "ከትምህርት ቤት ኮድ አለዎት?",
+      "studentTile": "ተማሪ ነኝ",
+      "studentTileHint": "የክፍልዎን ኮድ ይቃኙ ወይም ይጻፉ",
+      "parentTile": "የወላጅ ኮድ",
+      "parentTileHint": "ከልጅዎ ትምህርት ቤት ጋር ይገናኙ"
     },
     "studentCode": {
       "title": "የተማሪ መግቢያ",
