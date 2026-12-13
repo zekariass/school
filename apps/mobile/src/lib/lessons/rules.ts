@@ -367,3 +367,15 @@ export function dayLabelOf(startsAt: string | undefined, now: number, zone: stri
   const diff = civilDay(start, zone) - civilDay(now, zone);
   return diff === 0 ? 'today' : diff === 1 ? 'tomorrow' : null;
 }
+
+/** The statuses of a lesson that can still take place (an unpaid hold, a paid lesson, one in progress); every other status is over. */
+const LIVE_STATUSES: readonly BookingStatus[] = ['HELD', 'CONFIRMED', 'IN_PROGRESS'];
+
+/**
+ * The "today" or "tomorrow" tag of a lesson row: `dayLabelOf` for a lesson that can still happen, null for one that is over (an
+ * expired hold, a cancelled, refunded, disputed or completed lesson says nothing about the day, even when its start is still ahead).
+ */
+export function lessonDayLabel(lesson: { status?: BookingStatus | undefined; startsAt?: string | undefined }, now: number, zone: string): 'today' | 'tomorrow' | null {
+  if (!lesson.status || !LIVE_STATUSES.includes(lesson.status)) return null;
+  return dayLabelOf(lesson.startsAt, now, zone);
+}
