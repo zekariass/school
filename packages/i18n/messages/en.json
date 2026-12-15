@@ -3483,6 +3483,92 @@
         "body": "You can no longer see these documents."
       }
     },
+    "curriculum": {
+      "title": "Learning progress",
+      "subtitle": "The level a teacher recorded on each objective, and the work behind it.",
+      "help": "Only a teacher decides a level. Results, quizzes and portfolio work are evidence: they are listed apart and never set a level by themselves.",
+      "off": "Learning progress is not turned on for this school.",
+      "loadFailed": "The progress could not be loaded.",
+      "tryAgain": "Check your connection and try again.",
+      "more": "Show more",
+      "levelsEmpty": "No level has been recorded yet.",
+      "evidenceEmpty": "There is no evidence yet.",
+      "evidenceHelp": "Results, quiz attempts and portfolio items that touched an objective. They do not set a level by themselves.",
+      "summaryNote": "Counts of the levels listed below.",
+      "decidedOn": "Recorded {when}",
+      "teacherNote": "Teacher's note",
+      "score": "Score {percent}%",
+      "gone": {
+        "title": "Nothing to show",
+        "body": "There is nothing to show here."
+      },
+      "offline": {
+        "title": "You need a connection",
+        "body": "Learning progress is about a child, so it is never kept on the phone. Connect and try again."
+      },
+      "tabs": {
+        "label": "Progress sections",
+        "levels": "Levels",
+        "evidence": "Evidence"
+      },
+      "entry": {
+        "title": "My progress",
+        "body": "See the level your teachers recorded on each objective."
+      },
+      "school": {
+        "pick": "School"
+      },
+      "child": {
+        "open": "{name}'s learning progress",
+        "pick": "Child",
+        "none": "There is no child whose progress you can see.",
+        "noSchools": "This child is not in a school yet.",
+        "loadFailed": "The children could not be loaded."
+      },
+      "class": {
+        "open": "Learning progress",
+        "subtitle": "Choose a student to read their levels and evidence.",
+        "help": "Choose a student to see their levels and evidence and, if you teach the subject, to record a level.",
+        "empty": "This class has no students yet.",
+        "another": "Choose another student"
+      },
+      "record": {
+        "open": "Record a level",
+        "title": "Record a level for {name}",
+        "thisStudent": "this student",
+        "help": "Choose the objective and where the student stands now. This is your decision as the teacher: evidence never sets a level by itself.",
+        "objective": "Objective",
+        "change": "Choose another objective",
+        "search": "Search objectives",
+        "searchHint": "Type at least {min} characters of the code or the words.",
+        "searchShort": "Type at least {min} characters.",
+        "searchEmpty": "No objective matches.",
+        "searchFailedTitle": "The objectives could not be searched",
+        "objectiveRequired": "Choose an objective.",
+        "level": "Level",
+        "levelRequired": "Choose a level.",
+        "note": "Why this level (optional)",
+        "noteHint": "Only teachers see this note. {count} of {max} characters.",
+        "noteTooLong": "The note is too long.",
+        "submit": "Record level",
+        "saved": "Level recorded.",
+        "denied": "You cannot record this level.",
+        "failedTitle": "The level could not be recorded",
+        "failedBody": "Check your connection and try again."
+      },
+      "level": {
+        "NOT_STARTED": "Not started",
+        "EMERGING": "Emerging",
+        "DEVELOPING": "Developing",
+        "PROFICIENT": "Proficient",
+        "MASTERED": "Mastered"
+      },
+      "evidenceSource": {
+        "ASSESSMENT_RESULT": "Result",
+        "QUIZ_ATTEMPT": "Quiz",
+        "PORTFOLIO_ITEM": "Portfolio"
+      }
+    },
     "library": {
       "title": "Library",
       "resourceTitle": "Resource",
@@ -5602,7 +5688,8 @@
       "tutoringBookings": "Lesson bookings",
       "tutoringRefunds": "Lesson refunds",
       "marketplace": "Tutor marketplace",
-      "tutoringGroupDisputes": "Group class disputes"
+      "tutoringGroupDisputes": "Group class disputes",
+      "tutorRequirements": "Tutor requirements"
     },
     "overview": {
       "schools": "Create schools, set their plan and choose who administers them.",
@@ -5624,7 +5711,8 @@
       "tutoringBookings": "Individual online lessons: their state, money and disputes. Cancel a lesson, refund a completed one and decide a dispute.",
       "tutoringRefunds": "Refunds of online lessons: approve, then record the return made outside the system with its reference.",
       "marketplace": "Commission, price floor, listing runs, tutors' payouts, group classes, home requests and the finance report of the tutor marketplace.",
-      "tutoringGroupDisputes": "Problems families reported with held group class sessions. Read one, then keep the session paid to the tutor or refund it."
+      "tutoringGroupDisputes": "Problems families reported with held group class sessions. Read one, then keep the session paid to the tutor or refund it.",
+      "tutorRequirements": "What each country asks of a tutor before verification: which requirements are mandatory, which are needed before teaching children, and their order."
     },
     "filters": {
       "status": "Status",
@@ -7681,6 +7769,34 @@
           "exchangeRate": "Exchange rate",
           "rateMissing": "No exchange rate is set for {currency}: the classroom cost and the contribution are not shown."
         }
+      }
+    },
+    "tutorRequirements": {
+      "title": "Tutor requirements",
+      "subtitle": "What a country asks of a tutor before they can be verified, and in which order tutors see it.",
+      "country": "Country",
+      "listLabel": "Requirements in the order tutors see them",
+      "summary": "{total} requirements: {mandatory} mandatory, {minors} needed before teaching children.",
+      "mandatory": "Mandatory",
+      "mandatoryFor": "Mandatory: {name}",
+      "minors": "Needed before teaching children",
+      "minorsFor": "Needed before teaching children: {name}",
+      "minorsHint": "A tutor who teaches children, online or at home, needs this accepted first.",
+      "minorsNoDocument": "This requirement asks for no document, so it cannot be needed before teaching children.",
+      "documentNeeded": "Document needed",
+      "noDocument": "No document",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down",
+      "saved": "Saved.",
+      "saveFailed": "We couldn't save this change. Please try again.",
+      "loadFailed": "We couldn't load the requirements. Please try again.",
+      "empty": "This country has no verification requirements. They come with the country's reference data and cannot be added here.",
+      "effect": {
+        "title": "What a change does",
+        "verified": "Tutors who are already verified stay verified and listed. Nobody is revoked or notified.",
+        "next": "A change applies to the next submission and the next verification, including a request that is already waiting. A reviewer may then ask the tutor for the missing document.",
+        "minors": "A requirement needed before teaching children is checked when a tutor offers lessons to children, online or at home.",
+        "lastMandatory": "A country always keeps at least one mandatory requirement that asks for a document."
       }
     }
   },

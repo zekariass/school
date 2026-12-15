@@ -146,6 +146,8 @@ function RootNavigator() {
           <Stack.Screen name="quizzes" />
           {/* Report cards and transcripts (M41): a student's or a child's issued documents and transcript requests. */}
           <Stack.Screen name="documents" />
+          {/* Curriculum progress (M16): the levels a teacher recorded for a student (own or a guardian's child) and a teacher's class view; entries appear only where the API answered. */}
+          <Stack.Screen name="progress" />
           {/* Online exams (M42): a student's exam list and one exam (the paper, one page at a time). */}
           <Stack.Screen name="exams" />
           {/* The communications centre (M10): the announcements inbox, one announcement, the composer, my announcements, the report. */}
