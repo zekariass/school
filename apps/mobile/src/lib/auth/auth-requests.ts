@@ -33,6 +33,34 @@ export function signInWithLoginCode(code: string): Promise<IssuedTokens> {
   return request(async () => unwrap(await authApi.POST('/api/v1/auth/login-code', { body: { code } })));
 }
 
+/**
+ * Signs in with an e-mail address, phone number or username and a password. Every refusal (unknown account, wrong password,
+ * locked account, a school that does not allow passwords) is the same 400 `auth.invalid_credentials`; 429 carries `Retry-After`.
+ * `country` reads a phone number typed without its country code (D42).
+ */
+export function signInWithPassword(identifier: string, password: string, country?: string): Promise<IssuedTokens> {
+  return request(async () =>
+    unwrap(
+      await authApi.POST('/api/v1/auth/password', {
+        body: { identifier: identifier.trim(), password, ...(country ? { country } : {}) },
+      }),
+    ),
+  );
+}
+
+/**
+ * Sets a first password (no current one) or changes it. The API signs out the person's other sessions and keeps this one.
+ * Not idempotent by key: a repeat after a lost answer fails with `password.current_invalid` and the person types it again.
+ */
+export function changeMyPassword(newPassword: string, currentPassword?: string): Promise<void> {
+  return request(async () => {
+    const { error, response } = await api.PUT('/api/v1/me/password', {
+      body: { newPassword, ...(currentPassword !== undefined ? { currentPassword } : {}) },
+    });
+    if (error !== undefined || !response.ok) unwrap({ error, response });
+  });
+}
+
 /** The signed-in user's profile and grants. Goes through the authenticated client. */
 export function loadMe() {
   return request(async () => unwrap(await api.GET('/api/v1/me')));

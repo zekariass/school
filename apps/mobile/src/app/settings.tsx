@@ -12,6 +12,7 @@ import { Tint } from '@/components/feed/tint';
 import { NotificationSettings } from '@/components/notification-settings';
 import { Button, Card, Screen, SegmentedControl, Text } from '@/components/ui';
 import { SUPPORTED_LOCALES, isSupportedLocale } from '@school/i18n';
+import { useMe } from '@/lib/auth/use-me';
 import { metaQuery } from '@/lib/meta';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { ROLE_LABEL_KEY, homeRouteFor, type Role } from '@/lib/session/roles';
@@ -78,6 +79,8 @@ export default function SettingsScreen() {
         </Section>
       ) : null}
 
+      {status === 'signedIn' && !preview ? <PasswordSection /> : null}
+
       {status === 'signedIn' && !preview ? <NotificationSettings /> : null}
       {status === 'signedIn' && !preview ? <CommunicationChannelsCard /> : null}
 
@@ -109,6 +112,25 @@ export default function SettingsScreen() {
         </View>
       ) : null}
     </Screen>
+  );
+}
+
+/** Set a first password or change it (`app/change-password.tsx`); what the account has comes from `GET /me.hasPassword`. */
+function PasswordSection() {
+  const t = useTranslations();
+  const me = useMe();
+  const hasPassword = me.data?.hasPassword === true;
+  return (
+    <Section
+      title={t('account.password.title')}
+      hint={hasPassword ? t('account.password.cardChange') : t('account.password.cardSet')}
+      icon={{ ios: 'key.fill', android: 'key' }}>
+      <Button
+        variant="secondary"
+        label={hasPassword ? t('account.password.changeTitle') : t('account.password.setTitle')}
+        onPress={() => router.push('/change-password')}
+      />
+    </Section>
   );
 }
 

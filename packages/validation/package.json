@@ -13,7 +13,8 @@
     "./login-code": "./src/login-code.ts",
     "./country": "./src/country.ts",
     "./safety": "./src/safety.ts",
-    "./school-labels": "./src/school-labels.ts"
+    "./school-labels": "./src/school-labels.ts",
+    "./password": "./src/password.ts"
   },
   "scripts": {
     "lint": "eslint .",
