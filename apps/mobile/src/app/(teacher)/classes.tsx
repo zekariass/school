@@ -8,6 +8,7 @@ import { SchoolAnnouncementsButton } from '@/components/announcements/school-ent
 import { StaffAttendanceButton } from '@/components/attendance/staff-entry';
 import { StaffQrButtons } from '@/components/attendance-qr/entries';
 import { ClassCard } from '@/components/class-card';
+import { LessonPlansEntry } from '@/components/lesson-plans/entry';
 import { PlaceholderScreen } from '@/components/placeholder-screen';
 import { ProblemBanner } from '@/components/problem-banner';
 import { PushPromptCard } from '@/components/push-prompt-card';
@@ -56,6 +57,7 @@ function TeacherClasses() {
       <TabHeader title={t('mobile.classes.title')} icon={{ ios: 'books.vertical.fill', android: 'menu_book' }} />
       <PushPromptCard />
       <MyLessonsEntry />
+      <LessonPlansEntry />
       <TutorServicesEntry />
       <OfflineNote fromCache={classes.fromCache} fetchedAt={classes.fetchedAt} />
 

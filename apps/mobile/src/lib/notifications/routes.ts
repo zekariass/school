@@ -1,5 +1,6 @@
 import { groupNotificationRoute } from '@/lib/groups/notifications';
 import { homeRequestRoute } from '@/lib/home/notifications';
+import { lessonPlanRoute } from '@/lib/lesson-plans/notifications';
 import { GROUPS_PATH, conversationIdFromPath } from '@/lib/messaging/notifications';
 import { isModerationPath } from '@/lib/moderation/notifications';
 import { reviewNotificationRoute } from '@/lib/reviews/notifications';
@@ -158,6 +159,9 @@ export function routeForPath(path: unknown, homeRoute: string | null, data?: unk
   }
   // The timetable (TIMETABLE_PUBLISHED, TIMETABLE_LESSON_CHANGED): `/timetable[?date=]` and `/timetable/classes/{id}?date=`.
   if (trimmed === '/timetable' || trimmed.startsWith('/timetable/')) return timetableRoute(path, trimmed, homeRoute, idFrom(data, 'schoolId'));
+  // A lesson plan was decided (LESSON_PLAN_REVIEWED): `/lesson-plans/{id}` with `data.schoolId`; teachers only.
+  const lessonPlan = lessonPlanRoute(trimmed, homeRoute, idFrom(data, 'schoolId'));
+  if (lessonPlan !== undefined) return lessonPlan;
   const target = KNOWN_ROUTES[trimmed];
   if (!target) return null;
   if (target === 'points') return homeRoute?.startsWith('/(student)/') ? '/(student)/points' : homeRoute;

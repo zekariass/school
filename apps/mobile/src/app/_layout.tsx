@@ -161,6 +161,8 @@ function RootNavigator() {
           <Stack.Screen name="events" />
           {/* The timetable (M37a): "my lessons" and one class's week, read-only; shown only for schools that switched it on. */}
           <Stack.Screen name="timetable" />
+          {/* Lesson plans (M39): a teacher's plans and the review queue, one plan with quick edit; only for schools that switched them on. */}
+          <Stack.Screen name="lesson-plans" />
           {/* QR check-in outside a class (M7e): a student or staff member scanning the code, a manager's staff code and staff cards. */}
           <Stack.Screen name="attendance-qr" />
           {/* The manager's staff roll (M7d): online only; who sees an entry point comes from /me, the API checks again. */}

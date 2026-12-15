@@ -3516,6 +3516,134 @@
         "body": "Books, notes and links from your school"
       }
     },
+    "lessonPlans": {
+      "title": "Lesson plans",
+      "subtitle": "Your plans and the plans waiting for your decision.",
+      "entry": {
+        "title": "Lesson plans",
+        "body": "Read, edit and submit your plans, and decide the ones sent to you."
+      },
+      "unavailable": {
+        "title": "Nothing to show",
+        "body": "Lesson plans are not switched on for your schools, or there is nothing for you to do with them here."
+      },
+      "school": {
+        "label": "School"
+      },
+      "scope": {
+        "label": "Which plans",
+        "mine": "My plans",
+        "review": "To review",
+        "all": "All plans"
+      },
+      "level": {
+        "annual": "Annual",
+        "term": "Term",
+        "weekly": "Weekly",
+        "daily": "Daily"
+      },
+      "status": {
+        "draft": "Draft",
+        "submitted": "Waiting for review",
+        "changesRequested": "Changes asked",
+        "approved": "Approved",
+        "archived": "Archived"
+      },
+      "offline": {
+        "title": "A connection is needed",
+        "body": "Lesson plans are not kept on this phone. Connect to the internet to open them."
+      },
+      "loadFailed": {
+        "title": "We couldn’t load the plans",
+        "body": "Please try again."
+      },
+      "empty": {
+        "title": "No plans here",
+        "mine": "You have no plans yet. Make them on the web: a plan for the week, or this week’s daily plans from your timetable.",
+        "review": "Nothing is waiting for your review.",
+        "all": "There are no plans you can read yet."
+      },
+      "loadMore": "Show more",
+      "weekOf": "Week of {date}",
+      "by": "By {name}",
+      "revision": "Revision {number}",
+      "updated": "Changed {time}",
+      "format": "Format: {name}",
+      "sample": {
+        "notice": "This is a sample format, not an official one. Check which format your school or education office asks for."
+      },
+      "requiredHeading": "{heading} (needed to submit)",
+      "sectionEmpty": "Nothing written yet.",
+      "minutes": "{minutes} min",
+      "totalMinutes": "Total: {minutes} min",
+      "plan": {
+        "title": "Lesson plan",
+        "notFoundTitle": "Plan not found",
+        "notFoundBody": "This plan doesn’t exist or isn’t yours to open."
+      },
+      "actionFailed": "That didn’t work. Please try again.",
+      "edit": "Edit sections",
+      "newRevision": {
+        "title": "Start a new draft revision?",
+        "submitted": "This plan is waiting for review. A change takes it out of the review queue and starts a new draft revision; what you submitted is kept as it was. Submit again when you are done.",
+        "decided": "This plan was already reviewed. A change starts a new draft revision; what was reviewed is kept as it was, and the new revision must be submitted and reviewed again.",
+        "confirm": "Make changes"
+      },
+      "editor": {
+        "learnerNote": "Don’t write about a learner in a plan. Notes about a learner belong in portfolio feedback.",
+        "limit": "At most {max} characters.",
+        "tooLong": "This is longer than {max} characters.",
+        "activityDescription": "Write what happens in each activity, or remove the empty one.",
+        "activityMinutes": "Minutes: a whole number from {min} to {top}, or leave it empty.",
+        "tooManyActivities": "At most {activities} activities.",
+        "refused": "This section needs your attention.",
+        "activity": "Activity {number}",
+        "activityHint": "At most {max} characters.",
+        "minutesLabel": "Minutes for activity {number}",
+        "removeActivity": "Remove this activity",
+        "removeActivityNumber": "Remove activity {number}",
+        "addActivity": "Add an activity",
+        "save": "Save changes",
+        "saveFailed": "We couldn’t save your changes.",
+        "discardTitle": "Leave without saving?",
+        "discardBody": "What you wrote in this plan has not been saved.",
+        "keepEditing": "Keep editing",
+        "discard": "Leave"
+      },
+      "conflict": {
+        "title": "This plan changed meanwhile",
+        "body": "Somebody changed this plan after you opened it. You can save your text over the newer version, or drop your text and read the newer version.",
+        "keepMine": "Save my text",
+        "useNewer": "Use the newer version"
+      },
+      "submit": {
+        "action": "Submit for review",
+        "title": "Submit this plan?",
+        "body": "Reviewers see it as it is now. If you change it later, you must submit it again.",
+        "confirm": "Submit",
+        "failed": "We couldn’t submit the plan.",
+        "missing": "Fill in before submitting: {sections}"
+      },
+      "review": {
+        "open": "Review this plan",
+        "title": "Your decision",
+        "revision": "You are deciding revision {number}.",
+        "approve": "Approve",
+        "requestChanges": "Ask for changes",
+        "comment": "Comment (optional)",
+        "commentRequired": "Comment (needed when you ask for changes)",
+        "commentHint": "The author reads it. At most {max} characters. Don’t name a learner.",
+        "commentMissing": "Tell the author what to change.",
+        "commentTooLong": "A comment may have at most {max} characters.",
+        "send": "Send decision",
+        "readNewer": "Read the newer revision",
+        "offline": "Your decision was not sent: there is no connection.",
+        "failed": "We couldn’t send your decision."
+      },
+      "history": {
+        "title": "Decisions"
+      }
+    },
     "tutorDirectory": {
       "nothing": {
         "title": "Not available",
@@ -16846,7 +16974,8 @@
         "title": "Lesson plans",
         "subtitle": "Annual, term, weekly and daily plans, submitted for review.",
         "newPlan": "New plan",
-        "planWeek": "Plan this week"
+        "planWeek": "Plan this week",
+        "setup": "Formats and reviewers"
       },
       "gate": {
         "loadFailed": "We couldn't check whether lesson planning is available. Please try again.",
@@ -17076,6 +17205,120 @@
         "notifyOnReview": {
           "title": "Tell teachers when a plan is reviewed",
           "description": "The message names only the school: never the plan, the decision or the comment."
+        }
+      },
+      "setup": {
+        "title": "Formats and reviewers",
+        "subtitle": "The formats your school's lesson plans follow, and who reviews them besides the class's lead teacher.",
+        "back": "All lesson plans",
+        "tabsLabel": "Formats and reviewers",
+        "tabs": {
+          "formats": "Formats",
+          "reviewers": "Reviewers"
+        },
+        "notAvailable": "Formats and reviewers are not available to you.",
+        "formats": {
+          "help": "A format is the list of sections a plan has. A format never changes once it is made: changing it makes its next version. New plans use the newest version; plans already written keep the version they were written against.",
+          "new": "New format",
+          "loadFailed": "We couldn't load the formats.",
+          "ownTitle": "Your school's formats",
+          "ownEmpty": "Your school has no format of its own. Plans use the formats below. Start with New format, or copy one of them.",
+          "sharedTitle": "Formats from the platform",
+          "sharedHelp": "These are shared with other schools and cannot be changed here. Copy one to make a format of your own.",
+          "sharedEmpty": "There are no shared formats for your school.",
+          "default": "Default",
+          "sample": "Sample, not official",
+          "source": {
+            "MOE": "Ministry of Education",
+            "PLATFORM": "Platform",
+            "SCHOOL": "Your school"
+          },
+          "version": "Version {number}",
+          "sections": "Sections: {count}",
+          "sectionsLabel": "Sections of this format (* means a submission needs it)",
+          "newVersion": "New version",
+          "copy": "Copy as a new format",
+          "retire": "Retire",
+          "retireTitle": "Retire “{name}”?",
+          "retireBody": "New plans can no longer use this format. Plans already written with it keep it. This cannot be undone here.",
+          "retireConfirm": "Retire format",
+          "retireFailed": "We couldn't retire this format.",
+          "retired": "Format retired."
+        },
+        "dialog": {
+          "titleNew": "New format",
+          "titleVersion": "New version of this format",
+          "titleCopy": "Copy as a new format",
+          "help": "Name the format, then list the sections of a plan in the order they are written. Every section needs a heading in at least one language.",
+          "helpVersion": "This makes version {version}. The earlier version is retired for new plans; plans already written keep it.",
+          "submit": "Save format",
+          "submitVersion": "Save new version",
+          "saved": "Format saved.",
+          "failed": "We couldn't save the format.",
+          "code": "Code",
+          "codeHint": "Capital letters, digits and underscores, starting with a letter, such as ANNUAL_DAILY. Saving a code again makes its next version.",
+          "codeLocked": "A new version keeps its code and kind of plan.",
+          "level": "Kind of plan",
+          "name": "Name ({language})",
+          "nameHint": "At least one language. Do not call a format official unless your education office issued it.",
+          "sections": "Sections",
+          "sectionsHelp": "Learners are never named in a plan: notes about a learner belong in portfolio feedback.",
+          "section": "Section {number}",
+          "heading": "Heading of section {number} ({language})",
+          "type": "Kind of section {number}",
+          "types": {
+            "TEXT": "Short text",
+            "LONG_TEXT": "Long text",
+            "ACTIVITIES": "Activities with minutes"
+          },
+          "maxLength": "Longest text of section {number} (characters)",
+          "maxLengthActivity": "Longest activity of section {number} (characters)",
+          "required": "Section {number} must be filled in before a plan is submitted",
+          "requiredHint": "A draft may leave it empty.",
+          "moveUp": "Move section {number} up",
+          "moveDown": "Move section {number} down",
+          "remove": "Remove section {number}",
+          "addSection": "Add a section"
+        },
+        "problems": {
+          "code": "Use capital letters, digits and underscores, starting with a letter (2 to 64 characters).",
+          "name": "Give the format a name in at least one language.",
+          "nameTooLong": "A name may have at most {max} characters.",
+          "noFields": "Add at least one section.",
+          "tooManyFields": "A format may have at most {fields} sections.",
+          "label": "Give this section a heading in at least one language.",
+          "labelTooLong": "A heading may have at most {max} characters.",
+          "maxLength": "Enter a number from 1 to {length}."
+        },
+        "reviewers": {
+          "help": "Reviewers, such as a head of department, read and decide the submitted plans of one subject or of every subject, never their own. The lead teacher of a class always reviews that class's plans without being listed here.",
+          "add": "Appoint a reviewer",
+          "loadFailed": "We couldn't load the reviewers.",
+          "empty": "No reviewer is appointed. Lead teachers review their own classes' plans. Appoint a head of department to review more.",
+          "allSubjects": "Every subject",
+          "remove": "End appointment",
+          "removeTitle": "End the appointment of {name}?",
+          "removeBody": "They can no longer read or decide plans through this appointment. Decisions they already made stay.",
+          "removeConfirm": "End appointment",
+          "removeFailed": "We couldn't end the appointment.",
+          "removed": "Appointment ended."
+        },
+        "reviewerDialog": {
+          "title": "Appoint a reviewer",
+          "help": "Choose an active member of staff and the subject they review.",
+          "search": "Search staff",
+          "person": "Person",
+          "loading": "Loading…",
+          "choose": "Choose a person",
+          "none": "No staff member matches.",
+          "personRequired": "Choose a person.",
+          "exists": "This person already has this appointment.",
+          "subject": "Subject",
+          "everySubject": "Every subject",
+          "subjectHint": "Choose a subject to limit the appointment to it.",
+          "submit": "Appoint",
+          "done": "Reviewer appointed.",
+          "failed": "We couldn't appoint this person."
         }
       }
     },
