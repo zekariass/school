@@ -24,18 +24,18 @@ export function attemptNote(card: Pick<FamilyExamCard, 'attempt' | 'state'>): At
 }
 
 /** The catalog keys of the notes and states, written out so the catalog test finds them. */
-export const ATTEMPT_NOTE_LABEL: Record<AttemptNote, string> = {
+export const ATTEMPT_NOTE_LABEL = {
   NOT_STARTED: 'mobile.familyExams.attempt.notStarted',
   STARTED: 'mobile.familyExams.attempt.started',
   HANDED_IN: 'mobile.familyExams.attempt.handedIn',
   MISSED: 'mobile.familyExams.attempt.missed',
-};
+} as const satisfies Record<AttemptNote, string>;
 
-export const EXAM_STATE_LABEL: Record<FamilyExamCard['state'], string> = {
+export const EXAM_STATE_LABEL = {
   SCHEDULED: 'mobile.familyExams.state.scheduled',
   OPEN: 'mobile.familyExams.state.open',
   CLOSED: 'mobile.familyExams.state.closed',
-};
+} as const satisfies Record<FamilyExamCard['state'], string>;
 
 /** The buttons of a card follow the API's flags: nothing is derived from a role or a date. */
 export function familyExamActions(card: Pick<FamilyExamCard, 'resultsPublished' | 'reviewAvailable'>): { results: boolean; review: boolean } {

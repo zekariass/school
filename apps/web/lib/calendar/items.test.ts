@@ -142,7 +142,7 @@ describe("sources and filters", () => {
   });
 
   it("opens an exam in the small read-only card, never in the event detail", () => {
-    expect(isEventItem({ source: "EXAM_SITTING", eventId: null })).toBe(false);
+    expect(isEventItem({ source: "EXAM_SITTING", eventId: undefined })).toBe(false);
   });
 
   it("opens the detail only for events", () => {
