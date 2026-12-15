@@ -89,6 +89,18 @@
     "emergency": {
       "title": "If you or someone you know is in danger",
       "fallback": "If a child is in danger, contact the local authorities."
+    },
+    "passwordField": {
+      "show": "Show password",
+      "hide": "Hide password"
+    },
+    "passwordSignIn": {
+      "link": "Sign in with a password",
+      "title": "Sign in with a password",
+      "subtitle": "Use your username, phone number or e-mail address and your password.",
+      "identifier": "Username, phone or e-mail",
+      "forgot": "Forgot your password? Students: ask your teacher or the school office. Everyone else: sign in with a code.",
+      "useCode": "Sign in with a code instead"
     }
   },
   "roles": {
@@ -340,7 +352,9 @@
       "studentTile": "I'm a student",
       "studentTileHint": "Scan or type your class code",
       "parentTile": "Parent code",
-      "parentTileHint": "Connect with your child's school"
+      "parentTileHint": "Connect with your child's school",
+      "passwordTile": "Password",
+      "passwordTileHint": "Username or phone and a password"
     },
     "studentCode": {
       "title": "Student sign-in",
@@ -5403,6 +5417,11 @@
     },
     "family": {
       "linkedAs": "Linked as {relationship}"
+    },
+    "passwordSignIn": {
+      "errors": {
+        "invalid": "Those sign-in details are not right. Check them and try again."
+      }
     }
   },
   "schoolPicker": {
@@ -7813,6 +7832,39 @@
       "notYet": {
         "title": "Not yet included",
         "body": "These parts of the platform cannot yet be copied or erased by this page. They are handled by hand on request."
+      }
+    },
+    "password": {
+      "title": "Password",
+      "cardChange": "Change the password you sign in with. Your other devices will be signed out.",
+      "cardSet": "You sign in with a code. You can also set a password to sign in with.",
+      "changeTitle": "Change password",
+      "setTitle": "Set a password",
+      "changeBody": "Type your current password, then choose a new one. Your other devices will be signed out.",
+      "setBody": "Choose a password to sign in with, besides the code. Your other devices will be signed out.",
+      "changeSubmit": "Change password",
+      "setSubmit": "Set password",
+      "changed": "Your password was changed.",
+      "set": "Your password was set.",
+      "cancel": "Cancel",
+      "back": "Back to your account",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Type the new password again",
+      "rules": "At least {min} characters. A few unrelated words are easy to remember and hard to guess. Do not use your name.",
+      "saving": "Saving…",
+      "failed": "The password could not be changed. Please try again.",
+      "signInAgain": "Sign in again",
+      "requiredTitle": "Choose your own password",
+      "requiredBody": "Your school chose a password for you. Before you continue, choose a new one that only you know.",
+      "requiredSubmit": "Save and continue",
+      "signOut": "Sign out",
+      "errors": {
+        "required": "This field is required.",
+        "tooShort": "The password needs at least {min} characters.",
+        "tooLong": "The password can have at most 128 characters.",
+        "sameAsCurrent": "Choose a password different from the current one.",
+        "mismatch": "The two passwords are not the same."
       }
     }
   },
