@@ -27,6 +27,9 @@ function Search({ capabilities }: { capabilities: DirectoryCapabilities }) {
   const countries = useCountries();
   const currency = countries.data?.find((country) => country.code === capabilities.countryCode)?.currency;
   const [params, setParams] = useState<SearchParams>({});
+  // The filters keep their draft inside `SearchFilters`; a new key starts them empty ("Clear filters" of the empty state).
+  const [filtersKey, setFiltersKey] = useState(0);
+  const filtered = Object.keys(params).length > 0;
   const results = useTutorSearch(params, capabilities.maxPageSize);
   const pages = results.data?.pages ?? [];
   const cards = pages.flatMap((page) => page.items ?? []);
@@ -37,6 +40,7 @@ function Search({ capabilities }: { capabilities: DirectoryCapabilities }) {
   return (
     <View style={{ gap: spacing[4] }}>
       <SearchFilters
+        key={filtersKey}
         currency={currency}
         lengths={lessonLengths(capabilities)}
         onSearch={(next) => {
@@ -53,7 +57,20 @@ function Search({ capabilities }: { capabilities: DirectoryCapabilities }) {
         ))}
         {results.isError ? <Failure error={results.error} fallback={t('tutorDirectory.searchFailed')} onRetry={cards.length ? () => void results.fetchNextPage() : retry} /> : null}
         {results.isPending && !results.isError ? results.fetchStatus === 'paused' ? <NeedsConnection onRetry={retry} /> : <ActivityIndicator color={colors.primary} /> : null}
-        {results.data && cards.length === 0 && !results.isError ? <EmptyState icon={ICON} title={t('mobile.tutoring.find.results')} body={t('tutorDirectory.empty')} /> : null}
+        {results.data && cards.length === 0 && !results.isError ? (
+          <EmptyState icon={ICON} title={t('mobile.tutoring.find.emptyTitle')} body={t(filtered ? 'mobile.tutoring.find.emptyFiltered' : 'mobile.tutoring.find.empty')}>
+            {filtered ? (
+              <Button
+                variant="ghost"
+                label={t('mobile.tutoring.filters.reset')}
+                onPress={() => {
+                  setFiltersKey((key) => key + 1);
+                  setParams({});
+                }}
+              />
+            ) : null}
+          </EmptyState>
+        ) : null}
         {results.hasNextPage && !results.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={results.isFetchingNextPage} onPress={() => void results.fetchNextPage()} /> : null}
       </View>
     </View>

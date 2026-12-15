@@ -3519,11 +3519,11 @@
     "tutorDirectory": {
       "nothing": {
         "title": "Not available",
-        "body": "There is nothing here."
+        "body": "This isn't available right now."
       },
       "offline": {
         "title": "You need a connection",
-        "body": "The tutor directory is read online and nothing of it is kept on the phone."
+        "body": "Connect to the internet to see tutors."
       },
       "tryAgain": "Please try again.",
       "more": "Show more"
@@ -3572,10 +3572,6 @@
         "closed": "This conversation is closed. No more messages can be sent."
       },
       "contact": {
-        "title": "Contact this tutor",
-        "body": "Send a first message. The tutor reads it, and sees only whether you ask for a child or for yourself, the age group and the subject.",
-        "paused": "This tutor is not taking new learners right now.",
-        "button": "Contact this tutor",
         "report": "Report this profile"
       },
       "start": {
@@ -3675,20 +3671,19 @@
     },
     "tutoring": {
       "title": "Tutors",
-      "intro": "Find a tutor for one-to-one lessons, online or at home.",
+      "intro": "Find a tutor for one-to-one lessons or a group class, online or at home.",
       "tabs": {
         "label": "Tutor sections",
         "find": "Find a tutor",
         "groups": "Group classes",
         "saved": "Saved",
-        "children": "My children",
+        "children": "Learners",
         "lessons": "My lessons"
       },
       "entry": {
         "title": "Tutors",
-        "hint": "Find a tutor, save tutors and manage your children."
+        "hint": "Find a tutor, save tutors and manage your learners."
       },
-      "chooseNamed": "Choose tutor {name}",
       "message": "Message tutor",
       "save": {
         "add": "Save {name}",
@@ -3697,12 +3692,15 @@
       },
       "find": {
         "words": "Search",
-        "wordsHint": "A subject, a tutor's name or words of a headline (at least 2 characters).",
+        "wordsHint": "A subject or a tutor's name (at least 2 characters).",
         "search": "Search",
         "filters": "Filters",
         "filtersCount": "Filters ({count})",
         "results": "Tutors",
-        "placeholder": "Subject, tutor or headline"
+        "placeholder": "Subject or tutor name",
+        "emptyTitle": "No tutors found",
+        "empty": "No tutors are listed yet. Please check again later.",
+        "emptyFiltered": "No tutor matches these filters. Remove one or try other words."
       },
       "filters": {
         "title": "Filters",
@@ -3711,19 +3709,19 @@
         "delivery": "How lessons happen",
         "deliveryOnline": "Online",
         "deliveryHome": "At home",
-        "classroom": "Classroom",
+        "classroom": "Video or audio",
         "classroomVideo": "Video",
         "classroomAudio": "Audio only",
         "teaching": "Kind of lesson",
         "teachingIndividual": "One to one",
         "teachingGroup": "Group",
-        "teachingGroupNote": "Shows the tutors who have a group class open for enrolment. The Group classes tab lists the classes themselves.",
+        "teachingGroupNote": "Shows tutors with a group class open for enrolment. The classes themselves are under Group classes.",
         "length": "Lesson length",
         "lengthMinutes": "{minutes} min",
         "price": "Price",
         "minPrice": "Lowest price ({currency})",
         "maxPrice": "Highest price ({currency})",
-        "priceNote": "For one lesson of the chosen length, or per 60 minutes when none is chosen.",
+        "priceNote": "For one lesson of the chosen length, or per 60 minutes.",
         "when": "When",
         "timeFrom": "Free from",
         "timeTo": "Free until",
@@ -3733,12 +3731,20 @@
           "priceOrder": "The lowest price is above the highest price.",
           "timeBoth": "Choose both times, or neither.",
           "timeOrder": "The end must be after the start."
-        }
+        },
+        "remove": "Remove the filter {name}",
+        "sectionSet": "{title}, {count} set",
+        "lessons": "Lessons",
+        "curriculum": "Subject and level",
+        "more": "More",
+        "active": "Filters in use"
       },
       "card": {
         "from": "From {amount} for {minutes} min",
         "everyDay": "Available every day",
-        "availableOn": "Available: {days}"
+        "availableOn": "Available: {days}",
+        "moreSubjects": "+{count}",
+        "experience": "Years of experience: {years}"
       },
       "kind": {
         "ONLINE_VIDEO": "Online, with video",
@@ -3766,7 +3772,9 @@
           "TEACHING_LICENSE": "Teaching licence",
           "EXPERIENCE": "Experience"
         },
-        "homePayment": "Payment for home lessons is arranged directly with the tutor, not through this platform."
+        "homePayment": "Payment for home lessons is arranged directly with the tutor, not through this platform.",
+        "readMore": "Read more",
+        "readLess": "Show less"
       },
       "book": {
         "open": "Book a lesson",
@@ -3787,7 +3795,13 @@
           "SERVICE_PAUSED": "The tutor has paused this lesson for now.",
           "PAYMENTS_OFF": "Booking is not open yet because payments are switched off."
         },
-        "chooseTime": "Choose a time to continue."
+        "chooseTime": "Choose a time to continue.",
+        "summary": "{day}, {time} · {minutes} min",
+        "part": {
+          "MORNING": "Morning",
+          "AFTERNOON": "Afternoon",
+          "EVENING": "Evening"
+        }
       },
       "saved": {
         "list": "Saved tutors",
@@ -3833,6 +3847,17 @@
           "yearInvalid": "Enter a year with four digits, for example 2016.",
           "future": "That month has not come yet."
         }
+      },
+      "openNamed": "{name}, open profile",
+      "more": {
+        "open": "More options",
+        "title": "More options"
+      },
+      "chips": {
+        "priceBetween": "{min} to {max} {currency}",
+        "priceFrom": "From {min} {currency}",
+        "priceTo": "Up to {max} {currency}",
+        "time": "{from} to {to}"
       }
     },
     "tutorServices": {
@@ -3972,7 +3997,7 @@
         "minorNote": "This is a lesson for a child. You stay the booking adult and can watch the lesson.",
         "chooseLearner": "Choose who the lesson is for.",
         "chooseAnother": "Choose another time",
-        "next": "Next",
+        "next": "Hold this time and go to payment",
         "nextHint": "The time is held for you while you pay. Nothing is charged until you pay.",
         "holdFailed": "We couldn't hold this time.",
         "slotTakenHint": "Somebody else took this time. Choose another one.",
@@ -4133,7 +4158,7 @@
         "find": "Find a tutor",
         "today": "Today",
         "tomorrow": "Tomorrow",
-        "allChildren": "All children"
+        "allChildren": "All learners"
       },
       "classroom": {
         "title": "Lesson",
@@ -4556,7 +4581,6 @@
         "subjects": "Subjects",
         "results": "Group classes",
         "activeFilters": "Filters in use",
-        "remove": "Remove the filter {name}",
         "tutorChip": "Tutor: {name}",
         "with": "With {name}",
         "loadFailed": "We couldn't load the group classes. Please try again.",
@@ -4570,9 +4594,9 @@
         "title": "Filters",
         "who": "Who is it for?",
         "whoNote": "A class is for adults or for one group of children, never both.",
-        "classroom": "Classroom",
+        "classroom": "Video or audio",
         "price": "Price of one class",
-        "priceNote": "The price of one class, in your country's currency.",
+        "priceNote": "Shown in your country's currency.",
         "when": "Day and time",
         "timeNote": "A window of the day, on the tutor's own clock. Both times are needed.",
         "seats": "Only classes with places left",
@@ -4585,8 +4609,8 @@
         "view": "View the class",
         "viewNamed": "View the class {title}",
         "onlyTutor": "Only this tutor's classes",
-        "pickTime": "Weekly times",
-        "timeLabel": "Weekly time {time}"
+        "pickTime": "Choose a time to enrol",
+        "pickTimeHome": "Choose a time to ask for a place"
       },
       "class": {
         "loadFailed": "We couldn't load this class. Please try again.",
@@ -4596,11 +4620,11 @@
         "weekly": "{minutes}-minute weekly class",
         "weeklyHint": "Meets every week online.",
         "forWhom": "Who the class is made for.",
-        "upTo": "Most learners in a class: {count}",
-        "sessionsInfo": "Every weekly time has a fixed number of classes. You pay for all of them when you enrol, and the price of one class is shown with the total.",
+        "upTo": "Up to {count} learners",
+        "sessionsInfo": "Each weekly time has a set number of classes, paid in full when you enrol. The price of one class is shown with the total.",
         "rules": "Room rules",
         "hostOnly": "In the online room you see and hear only the tutor. Other learners are not shown, and there is no chat.",
-        "notRecorded": "Classes are not recorded. The video and audio pass through the classroom provider named in the notice you accept before you enrol.",
+        "notRecorded": "Classes are not recorded. Video and audio pass through the provider named in the notice you accept before you enrol.",
         "rulesOff": "The camera and the microphone start off, and your phone asks for them only when you turn one on."
       },
       "times": {
@@ -4632,7 +4656,7 @@
           "adultInChildrenClass": "{name} is an adult, and this class is for children.",
           "childInAdultClass": "{name} is under 18, and this class is for adults."
         },
-        "minorNote": "{name} is under 18. You enrol and join the class with {name}; the tutor must have passed the checks to teach children, and we check this again when the place is held.",
+        "minorNote": "{name} is under 18: you enrol and join the class with {name}. The tutor must have passed the checks to teach children; we check again when the place is held.",
         "schedule": "Your weekly time",
         "change": "Change",
         "changeLabel": "Change the weekly time",
@@ -4641,7 +4665,7 @@
         "total": "Total: {amount}",
         "paidInFull": "You pay for every class of this time now, in one payment. There is no automatic charging later.",
         "holdFailed": "We couldn't hold a place. Please try again.",
-        "next": "Next",
+        "next": "Hold my place and go to payment",
         "holdNote": "We hold a place for a few minutes while you pay. You are not charged until you pay.",
         "chooseLearner": "Choose who takes part to continue.",
         "existing": "See the place you already have",
@@ -4992,7 +5016,7 @@
         "class": {
           "howTitle": "How it works",
           "how": "You ask for a place for one learner and the tutor accepts or declines. Nothing is paid, held or charged through the platform.",
-          "venue": "The tutor shares exactly where the class is held only after accepting, and only with the adult of an accepted place. Nothing about it is shown here.",
+          "venue": "The tutor shares where the class is held only after accepting, and only with the adult of an accepted place.",
           "sessionsInfo": "Every weekly time has a fixed number of classes."
         },
         "times": {

@@ -12,10 +12,10 @@ import { usePreferences } from '@/lib/preferences/preferences-provider';
 import type { DirectoryProfile, ProfileService } from '@/lib/tutor-directory/types';
 import { onlineServices } from '@/lib/home/services';
 import { bookingBlock, defaultService, pricesByLength, serviceKind } from '@/lib/tutoring/lessons';
-import { BLOCK_LABEL, KIND_LABEL } from '@/lib/tutoring/labels';
+import { BLOCK_LABEL, KIND_LABEL, PART_LABEL } from '@/lib/tutoring/labels';
 import { useSlots } from '@/lib/tutoring/queries';
 import { dayStart } from '@/lib/calendar/zone';
-import { dayIn, deviceZone, firstDayWithSlots, groupByDay, previousStart, showsTutorZone, slotClock, weekDays, weekLimits, weekWindow, zoneNote } from '@/lib/tutoring/week';
+import { dayIn, deviceZone, firstDayWithSlots, groupByDay, groupByPartOfDay, previousStart, showsTutorZone, slotClock, weekDays, weekLimits, weekWindow, zoneNote } from '@/lib/tutoring/week';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Failure } from '../tutor-directory/states';
@@ -64,6 +64,11 @@ export function BookingSheet({ profile, onClose }: { profile: DirectoryProfile; 
   const shownAt = dayStart(day ?? start, zone);
   const loaded = slots.data !== undefined;
 
+  // One line for the footer: the chosen day and time in the viewer's zone, and the length.
+  const summary =
+    chosenSlot && duration !== undefined
+      ? t('mobile.tutoring.book.summary', { day: formatDay(dayIn(chosenSlot, zone)), time: slotClock(chosenSlot, zone, locale), minutes: duration })
+      : '';
   const canContinue = block === null && !!chosenSlot && !!service?.id && !!profile.tutorId && duration !== undefined;
   const goToConfirm = () => {
     if (!canContinue || !chosenSlot || !service?.id || !profile.tutorId || duration === undefined) return;
@@ -79,7 +84,18 @@ export function BookingSheet({ profile, onClose }: { profile: DirectoryProfile; 
   };
 
   return (
-    <Sheet visible title={t('mobile.tutoring.book.title')} onClose={onClose}>
+    <Sheet
+      visible
+      title={t('mobile.tutoring.book.title')}
+      onClose={onClose}
+      footer={
+        <>
+          <Text variant={block || !chosenSlot ? 'caption' : 'label'} accessibilityRole="summary">
+            {block ? t(BLOCK_LABEL[block]) : !chosenSlot ? t('mobile.tutoring.book.chooseTime') : summary}
+          </Text>
+          <Button label={t('common.continue')} disabled={!canContinue} onPress={goToConfirm} />
+        </>
+      }>
       {services.length > 1 ? (
         <View style={{ gap: spacing[2] }}>
           <Text variant="label">{t('mobile.tutoring.book.lesson')}</Text>
@@ -154,24 +170,31 @@ export function BookingSheet({ profile, onClose }: { profile: DirectoryProfile; 
           {day && dayTimes.length > 0 ? (
             <View style={{ gap: spacing[2] }}>
               <Text variant="label">{formatDay(day)}</Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
-                {dayTimes.map((slot) => {
-                  const on = slot.startsAt === chosenSlot;
-                  const clock = slotClock(slot.startsAt ?? '', zone, locale);
-                  return (
-                    <Pressable
-                      key={slot.startsAt}
-                      accessibilityRole="button"
-                      accessibilityLabel={clock}
-                      accessibilityState={{ selected: on }}
-                      onPress={() => setChosenSlot(slot.startsAt ?? null)}
-                      style={{ minHeight: minTouchTarget, minWidth: 84, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing[3], borderRadius: radii.xl, borderWidth: 1, borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.primary : colors.card }}>
-                      <Text variant="label" style={{ color: on ? colors.primaryForeground : colors.foreground }}>
-                        {clock}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+              <View accessibilityRole="radiogroup" accessibilityLabel={formatDay(day)} style={{ gap: spacing[3] }}>
+                {groupByPartOfDay(dayTimes, zone).map((group) => (
+                  <View key={group.part} style={{ gap: spacing[2] }}>
+                    <Text variant="caption">{t(PART_LABEL[group.part])}</Text>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
+                      {group.slots.map((slot) => {
+                        const on = slot.startsAt === chosenSlot;
+                        const clock = slotClock(slot.startsAt ?? '', zone, locale);
+                        return (
+                          <Pressable
+                            key={slot.startsAt}
+                            accessibilityRole="radio"
+                            accessibilityLabel={clock}
+                            accessibilityState={{ selected: on }}
+                            onPress={() => setChosenSlot(slot.startsAt ?? null)}
+                            style={{ minHeight: minTouchTarget, minWidth: 84, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing[3], borderRadius: radii.xl, borderWidth: 1, borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.primary : colors.card }}>
+                            <Text variant="label" style={{ color: on ? colors.primaryForeground : colors.foreground }}>
+                              {clock}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                  </View>
+                ))}
               </View>
             </View>
           ) : null}
@@ -180,10 +203,6 @@ export function BookingSheet({ profile, onClose }: { profile: DirectoryProfile; 
         </>
       ) : null}
 
-      <Button label={t('common.continue')} disabled={!canContinue} onPress={goToConfirm} />
-      <Text variant="caption" accessibilityRole="summary">
-        {block ? t(BLOCK_LABEL[block]) : !chosenSlot ? t('mobile.tutoring.book.chooseTime') : ''}
-      </Text>
       <MessageTutorButton tutorId={profile.tutorId} accepting={profile.settings?.acceptingLearners} onBeforeNavigate={onClose} />
     </Sheet>
   );

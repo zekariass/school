@@ -5,7 +5,7 @@ import { useTranslations } from 'use-intl';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { dayShort, localName } from '@/lib/tutor-directory/model';
 import { KIND_LABEL } from '@/lib/tutoring/labels';
-import { availableDaysSummary, cardKinds, cardSubjects } from '@/lib/tutoring/lessons';
+import { availableDaysSummary, cardKinds, cardSubjects, firstWithMore } from '@/lib/tutoring/lessons';
 import type { DirectoryCard } from '@/lib/tutor-directory/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
@@ -16,12 +16,16 @@ import { Tag, TagRow, Text } from '../ui';
 
 import { TutorPhoto, VerifiedSeal, useStartingPriceText } from './parts';
 
+/** Subject tags on a card; the rest are one "+N" (all of them are on the profile). */
+const SUBJECT_TAGS = 2;
+
 /**
  * One search result, small enough to compare about three tutors on one screen, with only what the API's card holds: photo, name
- * with the VERIFIED seal only when the API says so, the rating and "recently booked" only where the API sent them
- * (`RatingSummary` draws nothing otherwise, never a zero), the starting price with its length, the headline, the subjects (tags in
- * the brand tint) and the kinds of lesson (icon tags, named for screen readers), then one line with the years of experience,
- * days and areas (languages are on the profile), and "not accepting new learners" only when that is so. The whole card opens the profile (the route
+ * with the VERIFIED seal only when the API says so, the starting price with its length, a one-line headline, at most two subjects
+ * (tags in the brand tint) and "+N", the kinds of lesson (icon tags, named for screen readers), the rating (with its count) and the
+ * years of experience side by side (the rating only where the API sent it: `RatingSummary` draws nothing otherwise, never a zero;
+ * "recently booked" stays on the profile), one line with the days and areas (languages are on the profile), and "not accepting
+ * new learners" only when that is so. The whole card opens the profile (the route
  * holds the tutor id only), where the booking bar and the first message live; the heart saves the tutor. For screen readers the
  * card is not one element: the name is the link to the profile and the heart its own button.
  */
@@ -37,8 +41,8 @@ export function TutorCard({ card }: { card: DirectoryCard }) {
   const tutorId = card.tutorId;
   const name = card.displayName ?? '';
   const open = () => tutorId && router.push({ pathname: '/tutor-directory/[tutorId]', params: { tutorId } });
+  const { shown: shownSubjects, more: moreSubjects } = firstWithMore(subjects, SUBJECT_TAGS);
   const facts = [
-    card.yearsExperience !== undefined ? t('tutorDirectory.years', { years: card.yearsExperience }) : null,
     days.days.length > 0 ? (days.all ? t('mobile.tutoring.card.everyDay') : t('mobile.tutoring.card.availableOn', { days: days.days.map((day) => dayShort(day, locale)).join(', ') })) : null,
     areas.length > 0 ? areas.join(', ') : null,
   ].filter(Boolean);
@@ -62,14 +66,13 @@ export function TutorCard({ card }: { card: DirectoryCard }) {
         <TutorPhoto compact mediaId={card.photoMediaId} name={name} />
         <View style={{ flex: 1, gap: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
-            <Pressable accessibilityRole="link" accessibilityLabel={t('mobile.tutoring.chooseNamed', { name })} disabled={!tutorId} onPress={open} style={{ flexShrink: 1 }}>
+            <Pressable accessibilityRole="link" accessibilityLabel={t('mobile.tutoring.openNamed', { name })} disabled={!tutorId} onPress={open} style={{ flexShrink: 1 }}>
               <Text variant="label" numberOfLines={1} style={{ fontSize: 17, lineHeight: 22 }}>
                 {name}
               </Text>
             </Pressable>
             {card.verified ? <VerifiedSeal /> : null}
           </View>
-          <RatingSummary rating={card.rating} recentlyBooked={card.recentlyBooked} />
           <Text variant="label" tone="primary">
             {price}
           </Text>
@@ -77,25 +80,33 @@ export function TutorCard({ card }: { card: DirectoryCard }) {
         <SaveButton tutorId={tutorId} name={name} saved={card.saved} />
       </View>
 
-      {card.headline ? <Text numberOfLines={2}>{card.headline}</Text> : null}
+      {card.headline ? <Text numberOfLines={1}>{card.headline}</Text> : null}
 
       {subjects.length > 0 || kinds.length > 0 ? (
         <TagRow>
-          {subjects.map((subject) => (
+          {shownSubjects.map((subject) => (
             <Tag
               key={subject.name}
               tone="primary"
               label={[subject.name, subject.from ? (subject.to ? t('tutorDirectory.profile.levelRange', { from: subject.from, to: subject.to }) : subject.from) : null].filter(Boolean).join(' · ')}
             />
           ))}
+          {moreSubjects > 0 ? <Tag label={t('mobile.tutoring.card.moreSubjects', { count: moreSubjects })} /> : null}
           {kinds.map((kind) => (
             <Tag key={kind} iconOnly icon={KIND_ICON[kind]} label={t(KIND_LABEL[kind])} />
           ))}
         </TagRow>
       ) : null}
 
+      {card.rating || card.yearsExperience !== undefined ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing[3] }}>
+          <RatingSummary rating={card.rating} recentlyBooked={undefined} />
+          {card.yearsExperience !== undefined ? <Text variant="caption">{t('mobile.tutoring.card.experience', { years: card.yearsExperience })}</Text> : null}
+        </View>
+      ) : null}
+
       {facts.length > 0 ? (
-        <Text variant="caption" numberOfLines={2}>
+        <Text variant="caption" numberOfLines={1}>
           {facts.join(' · ')}
         </Text>
       ) : null}

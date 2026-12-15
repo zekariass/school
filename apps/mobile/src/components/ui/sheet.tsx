@@ -17,6 +17,11 @@ export interface SheetProps {
   titleLanguage?: string;
   /** The sheet holds text fields near its bottom: on iOS it moves above the keyboard. */
   avoidKeyboard?: boolean;
+  /**
+   * Content fixed under the scrolling body (the main action and its secondary one): it stays in view however long the sheet is
+   * and moves above the keyboard with the sheet when `avoidKeyboard` is set.
+   */
+  footer?: ReactNode;
   children: ReactNode;
 }
 
@@ -24,7 +29,7 @@ export interface SheetProps {
  * A bottom sheet: dims the screen, slides up (or fades with "reduce motion"), closes with the backdrop, the
  * system back gesture or the close button. Content scrolls when it is taller than 85% of the screen.
  */
-export function Sheet({ visible, onClose, title, titleLanguage, avoidKeyboard = false, children }: SheetProps) {
+export function Sheet({ visible, onClose, title, titleLanguage, avoidKeyboard = false, footer, children }: SheetProps) {
   const t = useTranslations();
   const { colors, radii, spacing } = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -49,7 +54,7 @@ export function Sheet({ visible, onClose, title, titleLanguage, avoidKeyboard = 
           accessibilityViewIsModal
           style={{
             maxHeight: height * 0.85,
-            flexShrink: avoidKeyboard ? 1 : undefined,
+            flexShrink: avoidKeyboard || footer ? 1 : undefined,
             backgroundColor: colors.background,
             borderTopLeftRadius: radii['2xl'],
             borderTopRightRadius: radii['2xl'],
@@ -71,6 +76,9 @@ export function Sheet({ visible, onClose, title, titleLanguage, avoidKeyboard = 
             ) : null}
             {children}
           </ScrollView>
+          {footer ? (
+            <View style={{ paddingHorizontal: spacing[5], paddingTop: spacing[3], gap: spacing[2], borderTopWidth: 1, borderTopColor: colors.border }}>{footer}</View>
+          ) : null}
         </View>
       </KeyboardAvoidingView>
     </Modal>
