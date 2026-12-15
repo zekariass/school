@@ -8628,6 +8628,706 @@
         "tags" : [ "safeguarding" ]
       }
     },
+    "/api/v1/platform/school-payouts/accounts" : {
+      "get" : {
+        "operationId" : "listSchoolPayoutAccounts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "UNVERIFIED (registered, platform finance has not checked it), VERIFIED (payouts may go to it), REJECTED",
+            "enum" : [ "UNVERIFIED", "VERIFIED", "REJECTED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "schoolId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageSchoolPayoutAccount"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Schools' live payout accounts by status (masked numbers), oldest first, keyset paging",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/platform/school-payouts/accounts/{accountId}/number" : {
+      "get" : {
+        "operationId" : "getSchoolPayoutAccountNumber",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "accountId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolPayoutAccountNumber"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The full number of an UNVERIFIED account, to check it with the bank (audited, rate limited, Cache-Control no-store; 409 \\\nsettlement.account_decided once decided, settlement.account_own for an account one registered). Keep it on screen only",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/platform/school-payouts/accounts/{accountId}/reject" : {
+      "post" : {
+        "operationId" : "rejectSchoolPayoutAccount",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "accountId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SchoolPayoutAccountRejectRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolPayoutAccount"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Refuse an account with a reason code (also a VERIFIED one that turned out wrong, unless a payout to it is open: 409 \\\nsettlement.account_in_use)",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/platform/school-payouts/accounts/{accountId}/verify" : {
+      "post" : {
+        "operationId" : "verifySchoolPayoutAccount",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "accountId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolPayoutAccount"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Mark an UNVERIFIED account as checked. 409 settlement.account_decided, settlement.account_own",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/platform/school-payouts/balances" : {
+      "get" : {
+        "operationId" : "listSchoolSettlementBalances",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "schoolId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "currencyCode",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "owing",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageSchoolSettlementBalance"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "What the platform owes each school with a settlement ledger, per currency (pending, available, payable now, in a payout), with the \\\naccount's status and the open payout; keyset paging; owing=true leaves out schools owed nothing",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/platform/school-payouts/balances.csv" : {
+      "get" : {
+        "operationId" : "exportSchoolSettlementBalances",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "owing",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The balances as a CSV download (UTF-8 with a byte order mark, CRLF, headers in the caller's language, formulas neutralized; no account \\\nnumber). Audited (settlements.balances.export), rate limited (20 an hour, 429 settlement.rate_limited), at most 50000 rows (422 \\\nsettlement.export_too_large)",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/platform/school-payouts/payouts" : {
+      "get" : {
+        "operationId" : "listPlatformSchoolPayouts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "CREATED (platform finance prepared it), UNDER_REVIEW (a first approval was given; a second person must approve), APPROVED, PAID \\\n(the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \\\nowed again), FAILED (the transfer came back after PAID: the amount is owed again)",
+            "enum" : [ "CREATED", "UNDER_REVIEW", "APPROVED", "PAID", "REJECTED", "FAILED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "schoolId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageSchoolPayout"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Payouts by status and school, oldest first, keyset paging; an open one carries availableMinor (the school's available balance now)",
+        "tags" : [ "school-payouts" ]
+      },
+      "post" : {
+        "operationId" : "createSchoolPayout",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SchoolPayoutCreateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolPayout"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Prepare a payout of a school's available balance up to the cut-off (default now): every uncovered ledger entry past the hold period. \\\n404 settlement.school_not_found; 403 settlement.disabled; 400 settlement.cutoff_invalid; 409 settlement.payout_open_exists, \\\nsettlement.account_unverified, settlement.payout_own, settlement.nothing_to_pay, settlement.payout_exceeds_balance",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/platform/school-payouts/payouts/{payoutId}" : {
+      "get" : {
+        "operationId" : "getPlatformSchoolPayout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "payoutId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolPayout"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One payout. 404 settlement.payout_not_found",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/platform/school-payouts/payouts/{payoutId}/approve" : {
+      "post" : {
+        "operationId" : "approveSchoolPayout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "payoutId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolPayout"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Approve (the first approval when two are needed: it moves to UNDER_REVIEW). 409 settlement.payout_invalid_state, settlement.payout_own, \\\nsettlement.payout_exceeds_balance, settlement.account_unverified; 403 settlement.disabled",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/platform/school-payouts/payouts/{payoutId}/failed" : {
+      "post" : {
+        "operationId" : "markSchoolPayoutFailed",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "payoutId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SchoolPayoutFailedRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolPayout"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A PAID transfer came back: FAILED, the PAYOUT_RETURNED ledger entry, and what it covered is owed again (WRONG_ACCOUNT or ACCOUNT_CLOSED \\\nsends the account back to UNVERIFIED)",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/platform/school-payouts/payouts/{payoutId}/lines" : {
+      "get" : {
+        "operationId" : "listPlatformSchoolPayoutLines",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "payoutId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageSchoolPayoutLine"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The statement of one payout, oldest first, keyset paging",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/platform/school-payouts/payouts/{payoutId}/paid" : {
+      "post" : {
+        "operationId" : "markSchoolPayoutPaid",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "payoutId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SchoolPayoutPaidRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolPayout"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Record the bank transfer made outside the system with its reference: PAID and the PAYOUT ledger entry. Always allowed from APPROVED. \\\n400 settlement.payout_reference_invalid; 409 settlement.payout_invalid_state",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/platform/school-payouts/payouts/{payoutId}/reject" : {
+      "post" : {
+        "operationId" : "rejectSchoolPayout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "payoutId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SchoolPayoutRejectRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolPayout"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Reject an open payout with a reason code: nothing is paid and what it covered is owed again. An APPROVED one only with NOT_TRANSFERRED \\\n(400 settlement.payout_reject_reason_invalid)",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/platform/school-payouts/payouts/{payoutId}/second-approve" : {
+      "post" : {
+        "operationId" : "secondApproveSchoolPayout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "payoutId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolPayout"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The second approval of a payout above settlements.payout_second_approval_minor, by a finance person other than the first approver (409 \\\nsettlement.payout_second_person)",
+        "tags" : [ "school-payouts" ]
+      }
+    },
     "/api/v1/platform/schools" : {
       "get" : {
         "operationId" : "listSchools",
@@ -38085,6 +38785,351 @@
         "tags" : [ "report-cards" ]
       }
     },
+    "/api/v1/schools/{schoolId}/payouts" : {
+      "get" : {
+        "operationId" : "listSchoolPayouts",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageSchoolPayout"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's payouts, newest first, keyset paging (never who in platform finance acted)",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/payouts/account" : {
+      "post" : {
+        "operationId" : "registerSchoolPayoutAccount",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SchoolPayoutAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolPayoutAccount"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Register the school's payout bank account (it replaces the current one and must be checked by platform finance again; every finance \\\nperson of the school is told). Not idempotent on purpose (the body holds the number). 400 settlement.account_number_invalid, \\\nsettlement.holder_invalid, settlement.bank_invalid; 409 settlement.account_in_use (a payout to the current account is open), \\\nsettlement.account_exists (the same number); 503 settlement.encryption_unavailable",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/payouts/entries" : {
+      "get" : {
+        "operationId" : "listSchoolSettlementEntries",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageSchoolSettlementEntry"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's settlement ledger, newest first, keyset paging: credits of in-app payments (with the receipt number), the platform's \\\nprocessing cost, reversals, payouts and returned payouts (signed minor units)",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/payouts/overview" : {
+      "get" : {
+        "operationId" : "getSchoolPayoutOverview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolSettlementOverview"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "What the platform owes the school (pending, available, in a payout, payable now, paid out) in the currency of its country, its payout \\\naccount (masked) and the payout in progress. enabled false while school payouts are off for the school's country",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/payouts/{payoutId}" : {
+      "get" : {
+        "operationId" : "getSchoolPayout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "payoutId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolPayout"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One payout of the school. 404 settlement.payout_not_found",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/payouts/{payoutId}/lines" : {
+      "get" : {
+        "operationId" : "listSchoolPayoutLines",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "payoutId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageSchoolPayoutLine"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The statement of one payout: the ledger entries it covers (payment id, receipt number, dates, amount), oldest first, keyset paging",
+        "tags" : [ "school-payouts" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/payouts/{payoutId}/statement.csv" : {
+      "get" : {
+        "operationId" : "exportSchoolPayoutStatement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "payoutId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The statement of one payout as a CSV download: UTF-8 with a byte order mark, CRLF, headers in the caller's language, formulas \\\nneutralized. Audited (settlements.statement.export), rate limited (20 an hour, 429 settlement.rate_limited)",
+        "tags" : [ "school-payouts" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/point-categories" : {
       "get" : {
         "operationId" : "listPointCategories",
@@ -64061,6 +65106,54 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageSchoolPayout" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SchoolPayout"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageSchoolPayoutAccount" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SchoolPayoutAccount"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageSchoolPayoutLine" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SchoolPayoutLine"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageSchoolResponse" : {
         "type" : "object",
         "properties" : {
@@ -64068,6 +65161,38 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SchoolResponse"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageSchoolSettlementBalance" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SchoolSettlementBalance"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageSchoolSettlementEntry" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SchoolSettlementEntry"
             }
           },
           "nextCursor" : {
@@ -80654,6 +81779,300 @@
         },
         "required" : [ "countryCode", "schoolId", "schoolName", "schoolSlug", "timezone", "type" ]
       },
+      "SchoolPayout" : {
+        "type" : "object",
+        "description" : "A payout to a school: ids, money, states and when. Platform finance also sees who acted (ids) and, while it is open, availableMinor \\\n(the school's available balance now, which the approvals check the amount against); the school sees neither",
+        "properties" : {
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "accountMasked" : {
+            "type" : "string"
+          },
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "approvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "approvedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "availableMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "bankName" : {
+            "type" : "string"
+          },
+          "countryCode" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "cutoffAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "failReasonCode" : {
+            "type" : "string"
+          },
+          "failedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "failedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lineCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "paidAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "paidBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rejectReasonCode" : {
+            "type" : "string"
+          },
+          "rejectedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "rejectedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "schoolName" : {
+            "type" : "string"
+          },
+          "secondApprovalRequired" : {
+            "type" : "boolean"
+          },
+          "secondApprovedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "secondApprovedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "CREATED (platform finance prepared it), UNDER_REVIEW (a first approval was given; a second person must approve), APPROVED, PAID \\\n(the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \\\nowed again), FAILED (the transfer came back after PAID: the amount is owed again)",
+            "enum" : [ "CREATED", "UNDER_REVIEW", "APPROVED", "PAID", "REJECTED", "FAILED" ]
+          },
+          "transferReference" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SchoolPayoutAccount" : {
+        "type" : "object",
+        "description" : "The bank account a school is paid to, as the school and platform finance see it: the number masked (****1234), never in full \\\n(finance reads it once, audited, while verifying)",
+        "properties" : {
+          "accountMasked" : {
+            "type" : "string"
+          },
+          "bankName" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "holderName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rejectReasonCode" : {
+            "type" : "string"
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "schoolName" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "UNVERIFIED (registered, platform finance has not checked it), VERIFIED (payouts may go to it), REJECTED",
+            "enum" : [ "UNVERIFIED", "VERIFIED", "REJECTED" ]
+          },
+          "verifiedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "SchoolPayoutAccountNumber" : {
+        "type" : "object",
+        "description" : "The full account number, for platform finance while verifying (audited; Cache-Control no-store)",
+        "properties" : {
+          "accountNumber" : {
+            "type" : "string"
+          },
+          "holderName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "SchoolPayoutAccountRejectRequest" : {
+        "type" : "object",
+        "description" : "A reason code; no text",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "description" : "Why platform finance refused a school's payout account (a closed list)",
+            "enum" : [ "NAME_MISMATCH", "ACCOUNT_NOT_FOUND", "NOT_THE_SCHOOLS_ACCOUNT", "DOCUMENTS_NEEDED", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
+      },
+      "SchoolPayoutAccountRequest" : {
+        "type" : "object",
+        "description" : "Register the school's payout bank account (it replaces the current one, which then needs nothing more): the bank's name, the \\\naccount holder's name and the account number (spaces and dashes are removed; 4 to 34 letters and digits; sealed when stored, never \\\nshown again in full). Platform finance checks it before any payout goes to it",
+        "properties" : {
+          "accountNumber" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 4
+          },
+          "bankName" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 2
+          },
+          "holderName" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 2
+          }
+        },
+        "required" : [ "accountNumber", "bankName", "holderName" ]
+      },
+      "SchoolPayoutCreateRequest" : {
+        "type" : "object",
+        "description" : "Prepare a payout for a school: every entry of its ledger that is past the hold period at the cut-off (default now; never in the \\\nfuture) and not covered by another payout, in the currency of the school's country",
+        "properties" : {
+          "cutoffAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "schoolId" ]
+      },
+      "SchoolPayoutFailedRequest" : {
+        "type" : "object",
+        "description" : "Why the recorded transfer came back (a reason code; no text)",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "description" : "Why a recorded transfer came back (a closed list)",
+            "enum" : [ "RETURNED_BY_BANK", "ACCOUNT_CLOSED", "WRONG_ACCOUNT", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
+      },
+      "SchoolPayoutLine" : {
+        "type" : "object",
+        "description" : "One line of a payout's statement: a ledger entry the payout covers, with its payment and receipt number",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "availableAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "entryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "entryType" : {
+            "type" : "string",
+            "description" : "PAYMENT (an in-app payment collected for the school, credited after the hold period), PROCESSING_COST (the platform's cost on it), \\\nREVERSAL and PROCESSING_COST_REVERSAL (the payment core reversed the payment), PAYOUT (a transfer to the school was recorded), \\\nPAYOUT_RETURNED (that transfer came back)",
+            "enum" : [ "PAYMENT", "PROCESSING_COST", "REVERSAL", "PROCESSING_COST_REVERSAL", "PAYOUT", "PAYOUT_RETURNED" ]
+          },
+          "occurredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "paymentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "receiptNumber" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SchoolPayoutPaidRequest" : {
+        "type" : "object",
+        "description" : "The reference of the bank transfer made outside the system",
+        "properties" : {
+          "transferReference" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "transferReference" ]
+      },
+      "SchoolPayoutRejectRequest" : {
+        "type" : "object",
+        "description" : "A reason code; no text",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "description" : "Why platform finance rejected a payout (a closed list). An APPROVED payout is rejected only with NOT_TRANSFERRED: finance states that \\\nno money left (a transfer that was made is always recorded as PAID)",
+            "enum" : [ "ACCOUNT_PROBLEM", "BALANCE_CHANGED", "UNDER_INVESTIGATION", "DUPLICATE", "NOT_TRANSFERRED", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
+      },
       "SchoolPolicy" : {
         "type" : "object",
         "properties" : {
@@ -80800,6 +82219,152 @@
           }
         },
         "required" : [ "category", "legallyReviewed", "module" ]
+      },
+      "SchoolSettlementBalance" : {
+        "type" : "object",
+        "description" : "A school's balance in one currency, for platform finance: pending, available, payable now (uncovered and past the hold), the payout in \\\nprogress and the account's status (null without an account)",
+        "properties" : {
+          "accountStatus" : {
+            "type" : "string",
+            "description" : "UNVERIFIED (registered, platform finance has not checked it), VERIFIED (payouts may go to it), REJECTED",
+            "enum" : [ "UNVERIFIED", "VERIFIED", "REJECTED" ]
+          },
+          "availableMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "countryCode" : {
+            "type" : "string"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "inOpenPayoutMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "openPayoutId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "openPayoutStatus" : {
+            "type" : "string",
+            "description" : "CREATED (platform finance prepared it), UNDER_REVIEW (a first approval was given; a second person must approve), APPROVED, PAID \\\n(the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \\\nowed again), FAILED (the transfer came back after PAID: the amount is owed again)",
+            "enum" : [ "CREATED", "UNDER_REVIEW", "APPROVED", "PAID", "REJECTED", "FAILED" ]
+          },
+          "payableNowMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "pendingMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "schoolName" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SchoolSettlementEntry" : {
+        "type" : "object",
+        "description" : "One entry of a school's settlement ledger: signed minor units (what it adds to or takes from what the platform owes the school). A \\\npayment's entries name the payment and, once the school issued it, the receipt number; a payout's entries name the payout",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "availableAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "costBps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "entryType" : {
+            "type" : "string",
+            "description" : "PAYMENT (an in-app payment collected for the school, credited after the hold period), PROCESSING_COST (the platform's cost on it), \\\nREVERSAL and PROCESSING_COST_REVERSAL (the payment core reversed the payment), PAYOUT (a transfer to the school was recorded), \\\nPAYOUT_RETURNED (that transfer came back)",
+            "enum" : [ "PAYMENT", "PROCESSING_COST", "REVERSAL", "PROCESSING_COST_REVERSAL", "PAYOUT", "PAYOUT_RETURNED" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "occurredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "paymentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "payoutId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "receiptNumber" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SchoolSettlementOverview" : {
+        "type" : "object",
+        "description" : "What the platform owes the school, in the currency of the school's country. pendingMinor: collected, still in the hold period; \\\navailableMinor: past the hold period and not yet paid out (a payout in progress included; negative after a reversal of money already \\\npaid out); inOpenPayoutMinor: the payout in progress; payableNowMinor: what a new payout would cover now; paidOutMinor: transferred \\\nto the school so far (net of transfers that came back). enabled false: school payouts are not switched on for the school's country \\\n(every other figure is then null)",
+        "properties" : {
+          "account" : {
+            "$ref" : "#/components/schemas/SchoolPayoutAccount"
+          },
+          "availableMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "holdDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "inOpenPayoutMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "openPayoutId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "openPayoutStatus" : {
+            "type" : "string",
+            "description" : "CREATED (platform finance prepared it), UNDER_REVIEW (a first approval was given; a second person must approve), APPROVED, PAID \\\n(the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \\\nowed again), FAILED (the transfer came back after PAID: the amount is owed again)",
+            "enum" : [ "CREATED", "UNDER_REVIEW", "APPROVED", "PAID", "REJECTED", "FAILED" ]
+          },
+          "paidOutMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "payableNowMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "pendingMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
       },
       "SchoolSummary" : {
         "type" : "object",

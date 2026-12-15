@@ -635,6 +635,30 @@ class DeploymentConfigValidatorTest {
 		assertThat(problems(local)).isEmpty();
 	}
 
+	// ------------------------------------------------ school payout account keys (D46)
+
+	@Test
+	void theSchoolPayoutAccountKeysAreOptionalButWhenSetMustBeRandomAndNotTheRepositorys() {
+		String valid = java.util.Base64.getEncoder().encodeToString("Q7r#pX2$wB9&kM4*zT1^eV8@nJ5%sH3!".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		for (String profile : new String[] { "staging", "prod" }) {
+			assertThat(problems(profile, (env) -> {
+				env.setProperty("school.settlements.encryption.active-key-id", "k1");
+				env.setProperty("school.settlements.encryption.keys.k1", valid);
+			})).isEmpty();
+			assertSingleProblem(problems(profile, (env) -> env.setProperty("school.settlements.encryption.keys.k1", valid)),
+					"SCHOOL_SETTLEMENTS_ENCRYPTION_ACTIVE_KEY_ID");
+		}
+		for (String key : new String[] { "oprVis6BiPfXwV62gu1X75Oo4KkPpil/hgzvsfjiLPM=", "NIgE2ESWVlKdEgwfD24sRHpq3gRSvCk+QB6ro8UvCN4=",
+				"5SWFJ9CMm9cQCqoJ7DyL68J4o74yrEIXOgVVbZII3xs=" }) {
+			List<String> problems = problems("prod", (env) -> {
+				env.setProperty("school.settlements.encryption.active-key-id", "k1");
+				env.setProperty("school.settlements.encryption.keys.k1", key);
+			});
+			assertSingleProblem(problems, "SCHOOL_SETTLEMENTS_ENCRYPTION_KEYS_K1 is a development or test key");
+			assertThat(problems.getFirst()).doesNotContain(key);
+		}
+	}
+
 	// ------------------------------------------------ home tutorial address keys (M48)
 
 	@Test

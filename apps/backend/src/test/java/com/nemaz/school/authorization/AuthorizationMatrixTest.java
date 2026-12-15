@@ -471,6 +471,8 @@ class AuthorizationMatrixTest {
 		cases.addAll(feeCashSessionCases());
 		// t3 fees (M31d): the fee reports
 		cases.addAll(feeReportCases());
+		// d46 school payouts
+		cases.addAll(schoolPayoutCases());
 		return cases;
 	}
 
@@ -8029,6 +8031,174 @@ class AuthorizationMatrixTest {
 					userOf(TEACHER_LEAD_A));
 			return api + f.schoolA() + "/assignments/" + a + "/gradebook";
 		}, null, 204, teachers, seeOnly));
+		return cases;
+	}
+
+	// ---- d46 school payouts -----------------------------------------------------------------------------------
+
+	/** School payouts are switched on for the platform (the matrix's settings are removed after the run). */
+	private void d46On() {
+		this.settingsService.set("settlements.enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+	}
+
+	private String d46Currency(UUID school) {
+		return this.jdbc.queryForObject("select c.default_currency_code from schools s join countries c on c.code = s.country_code where s.id = ?", String.class,
+				school).trim();
+	}
+
+	/** A verified in-app payment of the school, credited and past the hold period; the entry id. */
+	private UUID d46Credit(UUID school, long amount) {
+		UUID payment = Ids.newId();
+		String currency = d46Currency(school);
+		this.jdbc.update("""
+				insert into payments (id, payable_type, payable_id, school_id, country_code, payer_id, provider_code, amount_minor, currency_code, status,
+				                      verification_status, merchant_reference, idempotency_key, initiated_at, expires_at, completed_at)
+				values (?, 'TEST_CHARGE', ?, ?, (select country_code from schools where id = ?), ?, 'SIMULATED', ?, ?, 'SUCCEEDED', 'VERIFIED', ?, ?,
+				        now() - interval '40 days', now() - interval '39 days', now() - interval '30 days')""", payment, Ids.newId(), school, school,
+				this.personas.createUser("d46-payer", "ACTIVE"), amount, currency, "d46_" + payment.toString().replace("-", ""), "d46-" + payment);
+		UUID entry = Ids.newId();
+		this.jdbc.update("""
+				insert into school_settlement_entries (id, school_id, entry_type, amount_minor, currency_code, payment_id, occurred_at, available_at)
+				values (?, ?, 'PAYMENT', ?, ?, ?, now() - interval '30 days', now() - interval '23 days')""", entry, school, amount, currency, payment);
+		return entry;
+	}
+
+	/**
+	 * An account of the school registered by a fresh user (never a matrix persona, so nobody of the matrix registered it): VERIFIED or
+	 * UNVERIFIED and live, or replaced. The sealed column holds a placeholder: the matrix never reads it back.
+	 */
+	private UUID d46Account(UUID school, String status, boolean replaced) {
+		UUID id = Ids.newId();
+		UUID registrar = this.personas.createUser("d46-registrar", "ACTIVE");
+		UUID verifier = "VERIFIED".equals(status) ? this.personas.createUser("d46-verifier", "ACTIVE") : null;
+		this.jdbc.update("""
+				insert into school_payout_accounts (id, school_id, bank_name, holder_name, account_envelope, account_last4, status, created_by, verified_by,
+				                                    verified_at, replaced_at)
+				values (?, ?, 'Matrix bank', ?, ?, '1234', ?, ?, ?, case when ? then now() end, case when ? then now() end)""", id, school,
+				replaced ? null : "Matrix holder", replaced ? null : "v1.matrix.nonce.sealed-number-placeholder", status, registrar, verifier, verifier != null,
+				replaced);
+		return id;
+	}
+
+	/** A fresh school with a verified account and money available: what the platform payout cases act on. */
+	private UUID d46School() {
+		d46On();
+		UUID school = this.personas.newSchool("Matrix payout school");
+		d46Account(school, "VERIFIED", false);
+		d46Credit(school, 10_000);
+		return school;
+	}
+
+	/** A payout of {@code school} in the given state (SECOND: a first approval was given and a second is needed), covering one credit. */
+	private UUID d46Payout(UUID school, UUID account, String state) {
+		UUID entry = d46Credit(school, 10_000);
+		UUID registrar = this.jdbc.queryForObject("select created_by from school_payout_accounts where id = ?", UUID.class, account);
+		UUID creator = this.personas.createUser("d46-creator", "ACTIVE");
+		UUID approver = this.personas.createUser("d46-approver", "ACTIVE");
+		boolean second = "SECOND".equals(state);
+		boolean approved = second || "APPROVED".equals(state) || "PAID".equals(state);
+		String status = second ? "UNDER_REVIEW" : approved ? "APPROVED" : "CREATED";
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into school_payouts (id, school_id, account_id, account_registered_by, country_code, currency_code, amount_minor, cutoff_at, line_count,
+				                            second_approval_required, status, created_by, created_at, approved_by, approved_at)
+				values (?, ?, ?, ?, (select country_code from schools where id = ?), ?, 10000, now(), 1, ?, ?, ?, now(), ?, case when ? then now() end)""",
+				id, school, account, registrar, school, d46Currency(school), second, status, creator, approved ? approver : null, approved);
+		this.jdbc.update("insert into school_payout_lines (payout_id, entry_id, school_id) values (?, ?, ?)", id, entry, school);
+		if ("PAID".equals(state)) {
+			this.jdbc.update("update school_payouts set status = 'PAID', paid_by = ?, paid_at = now(), transfer_reference = 'MATRIX-T' where id = ?", approver, id);
+			this.jdbc.update("""
+					insert into school_settlement_entries (school_id, entry_type, amount_minor, currency_code, payout_id, occurred_at, available_at)
+					values (?, 'PAYOUT', -10000, ?, ?, now(), now())""", school, d46Currency(school), id);
+		}
+		return id;
+	}
+
+	private UUID d46PlatformPayout(String state) {
+		UUID school = d46School();
+		UUID account = this.jdbc.queryForObject("select id from school_payout_accounts where school_id = ? and replaced_at is null", UUID.class, school);
+		return d46Payout(school, account, state);
+	}
+
+	/** A PAID payout of school A to a replaced account (so school A's own account registration is never blocked). */
+	private UUID d46SchoolAPayout(Fixture f) {
+		d46On();
+		return d46Payout(f.schoolA(), d46Account(f.schoolA(), "VERIFIED", true), "PAID");
+	}
+
+	/** An UNVERIFIED account of a fresh school, registered through the API by its own administrator (so the number is really sealed). */
+	private UUID d46SealedAccount() {
+		d46On();
+		UUID school = this.personas.newSchool("Matrix sealed account school");
+		Persona admin = this.personas.schoolAdmin(school, "d46-school-admin");
+		try {
+			MvcResult result = this.mvc.perform(request(HttpMethod.POST, SCHOOLS + school + "/payouts/account").with(admin.bearer())
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(this.json.writeValueAsString(Map.of("bankName", "Matrix bank", "holderName", "Matrix School",
+						"accountNumber", String.valueOf(1_000_000_000L + (long) (Math.random() * 8_000_000_000L))))))
+				.andReturn();
+			return UUID.fromString(this.json.readTree(result.getResponse().getContentAsString()).get("id").asString());
+		}
+		catch (Exception ex) {
+			throw new IllegalStateException(ex);
+		}
+	}
+
+	List<Case> schoolPayoutCases() {
+		List<Case> cases = new ArrayList<>();
+		// the school's side: school.fees.manage at school A (its administrators and every administrator above it); the campus administrator,
+		// teachers and students see the school (403); the administrator of school B and everybody else find no school (404)
+		Name[] seeOnly = concat(SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		Function<Fixture, String> base = (f) -> {
+			d46On();
+			return SCHOOLS + f.schoolA() + "/payouts";
+		};
+		cases.add(school("GET a school's payout overview", HttpMethod.GET, (f) -> base.apply(f) + "/overview", null, 200, SCHOOL_A_MANAGERS, seeOnly));
+		cases.add(school("POST register a school's payout account", HttpMethod.POST, (f) -> base.apply(f) + "/account",
+				(f) -> Map.of("bankName", "Matrix bank", "holderName", "Matrix School A",
+						"accountNumber", String.valueOf(1_000_000_000L + (long) (Math.random() * 8_000_000_000L))),
+				201, SCHOOL_A_MANAGERS, seeOnly));
+		cases.add(school("GET a school's settlement entries", HttpMethod.GET, (f) -> base.apply(f) + "/entries", null, 200, SCHOOL_A_MANAGERS, seeOnly));
+		cases.add(school("GET a school's payouts", HttpMethod.GET, base, null, 200, SCHOOL_A_MANAGERS, seeOnly));
+		cases.add(school("GET one of a school's payouts", HttpMethod.GET, (f) -> base.apply(f) + "/" + d46SchoolAPayout(f), null, 200, SCHOOL_A_MANAGERS,
+				seeOnly));
+		cases.add(school("GET the statement lines of a school's payout", HttpMethod.GET, (f) -> base.apply(f) + "/" + d46SchoolAPayout(f) + "/lines", null, 200,
+				SCHOOL_A_MANAGERS, seeOnly));
+		cases.add(school("GET the statement of a school's payout as CSV", HttpMethod.GET, (f) -> base.apply(f) + "/" + d46SchoolAPayout(f) + "/statement.csv",
+				null, 200, SCHOOL_A_MANAGERS, seeOnly));
+		// platform finance: platform.school_payouts.manage at platform scope (platform administrators); everybody else 403
+		String platform = PLATFORM + "/school-payouts";
+		cases.add(new Case("GET school settlement balances", HttpMethod.GET, (f) -> {
+			d46On();
+			return platform + "/balances?owing=true";
+		}, null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET school settlement balances as CSV", HttpMethod.GET, (f) -> platform + "/balances.csv", null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET school payout accounts", HttpMethod.GET, (f) -> platform + "/accounts?status=UNVERIFIED", null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET a school payout account number", HttpMethod.GET, (f) -> platform + "/accounts/" + d46SealedAccount() + "/number", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST verify a school payout account", HttpMethod.POST,
+				(f) -> platform + "/accounts/" + d46Account(this.personas.newSchool("Matrix verify school"), "UNVERIFIED", false) + "/verify", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST reject a school payout account", HttpMethod.POST,
+				(f) -> platform + "/accounts/" + d46Account(this.personas.newSchool("Matrix reject school"), "UNVERIFIED", false) + "/reject",
+				(f) -> Map.of("reasonCode", "NAME_MISMATCH"), allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET platform school payouts", HttpMethod.GET, (f) -> platform + "/payouts?status=CREATED", null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST create a school payout", HttpMethod.POST, (f) -> platform + "/payouts", (f) -> Map.of("schoolId", d46School()),
+				allow(201, PLATFORM_ADMIN)));
+		cases.add(new Case("GET a platform school payout", HttpMethod.GET, (f) -> platform + "/payouts/" + d46PlatformPayout("CREATED"), null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET the lines of a platform school payout", HttpMethod.GET, (f) -> platform + "/payouts/" + d46PlatformPayout("CREATED") + "/lines",
+				null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST approve a school payout", HttpMethod.POST, (f) -> platform + "/payouts/" + d46PlatformPayout("CREATED") + "/approve", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST second-approve a school payout", HttpMethod.POST,
+				(f) -> platform + "/payouts/" + d46PlatformPayout("SECOND") + "/second-approve", null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST reject a school payout", HttpMethod.POST, (f) -> platform + "/payouts/" + d46PlatformPayout("CREATED") + "/reject",
+				(f) -> Map.of("reasonCode", "OTHER"), allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST mark a school payout paid", HttpMethod.POST, (f) -> platform + "/payouts/" + d46PlatformPayout("APPROVED") + "/paid",
+				(f) -> Map.of("transferReference", "MATRIX-1"), allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST mark a school payout failed", HttpMethod.POST, (f) -> platform + "/payouts/" + d46PlatformPayout("PAID") + "/failed",
+				(f) -> Map.of("reasonCode", "RETURNED_BY_BANK"), allow(200, PLATFORM_ADMIN)));
 		return cases;
 	}
 

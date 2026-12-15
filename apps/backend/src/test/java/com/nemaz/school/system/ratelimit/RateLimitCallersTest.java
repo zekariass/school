@@ -80,7 +80,10 @@ class RateLimitCallersTest {
 			// M47 group classes: reads and writes of classes, enrolments and sessions, and the directory-like search and class reads
 			"tutoring-group-read", "tutoring-group-write", "tutoring-group-search", "tutoring-group-search-day", "tutoring-group-class",
 			// M49 payouts and reports: a tutor's payout writes, finance's read of a full account number, the finance report and its export
-			"tutoring-payout-write", "tutoring-payout-read", "tutoring-payout-number-read", "tutoring-report", "tutoring-report-export");
+			"tutoring-payout-write", "tutoring-payout-read", "tutoring-payout-number-read", "tutoring-report", "tutoring-report-export",
+			// d46 school payouts: a school's account registration, finance's read of a full account number, every payout decision and the
+			// statement and balance exports (money)
+			"settlement-account-write", "settlement-number-read", "settlement-payout-write", "settlement-export");
 
 	private static final Pattern CALL = Pattern.compile("\\.(consume|check|consumeStrict)\\(");
 

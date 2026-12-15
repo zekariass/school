@@ -801,3 +801,23 @@ on conflict (key) do update
       default_value = excluded.default_value,
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
+
+-- d46 school payouts (module settlements; docs/Spec_Review.md D46). Own statement so that other lanes' additions merge cleanly. Ships OFF:
+-- settlements.enabled is false until the owner has confirmed the provider's merchant terms (collecting on behalf of schools). Every key needs
+-- platform.school_payouts.manage at platform scope, whatever endpoint carries the change (settlements.application.SettlementSettingsGuard).
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values
+  ('settlements.enabled', 'settlements', '{"type": "boolean"}', 'false', array['PLATFORM', 'COUNTRY'],
+   'Paying schools out of the money families paid in the app: the school''s payout pages, its bank account and the payouts of its country (the settlement ledger is kept whatever this says)'),
+  ('settlements.hold_days', 'settlements', '{"type": "integer", "minimum": 0, "maximum": 90}', '7', array['PLATFORM', 'COUNTRY'],
+   'Days a payment collected for a school stays pending (to absorb a reversal) before it can be paid out to the school'),
+  ('settlements.processing_cost_bps', 'settlements', '{"type": "integer", "minimum": 0, "maximum": 2000}', '0', array['PLATFORM'],
+   'The platform''s processing cost taken from each payment collected for a school, in basis points (250 = 2.5 percent), rounded down; 0 until the owner sets it. A payment keeps the rate in force when it was credited'),
+  ('settlements.payout_second_approval_minor', 'settlements', '{"type": "integer", "minimum": 0, "maximum": 1000000000000}', '5000000', array['PLATFORM', 'COUNTRY'],
+   'A payout to a school above this amount (minor units of the country''s currency) needs a second finance person')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
