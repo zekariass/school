@@ -8426,7 +8426,8 @@
       "tabs": {
         "years": "ዘመናት እና ወቅቶች",
         "grades": "የክፍል ደረጃዎች",
-        "subjects": "ትምህርቶች"
+        "subjects": "ትምህርቶች",
+        "rollover": "ቀጣዩ የትምህርት ዓመት"
       },
       "years": {
         "intro": "አንድ ዘመን ብቻ የአሁኑ ዘመን ነው። አዳዲስ ክፍሎች በእሱ ውስጥ ይጀምራሉ።",
@@ -8534,6 +8535,100 @@
           "color": "ቀለም",
           "active": "ንቁ"
         }
+      },
+      "rollover": {
+        "loadFailed": "የትምህርት ዓመታቱ ሊጫኑ አልቻሉም።",
+        "needTwoYears": "መጀመሪያ አዲሱን የትምህርት ዓመት በ“ዓመታት እና ወቅቶች” ውስጥ ያክሉ፦ ወደ ቀጣዩ ዓመት ለማሸጋገር የድሮው እና አዲሱ ዓመት ያስፈልጋሉ።",
+        "currentYear": "{name} (የአሁኑ)",
+        "intro": "በትምህርት ዓመቱ መጨረሻ የእያንዳንዱን የመማሪያ ክፍል ተማሪዎች በአዲሱ ዓመት ወደ ቀጣዩ ክፍል ያሸጋግሩ። የሚደግሙ ተማሪዎች በክፍላቸው ይቆያሉ፣ የመጨረሻው ክፍል ይመረቃል። ከድሮው ዓመት ምንም አይሰረዝም።",
+        "step1": "ዓመታቱን ይምረጡ",
+        "step1Hint": "ተማሪዎች ከድሮው ዓመት የመማሪያ ክፍሎች ወደ አዲሱ ዓመት ክፍሎች ይሸጋገራሉ።",
+        "fromYear": "ከ",
+        "toYear": "ወደ",
+        "chooseYear": "ዓመት ይምረጡ",
+        "copyLeadTeacher": "ለእያንዳንዱ አዲስ ክፍል የድሮውን ክፍል ዋና መምህር ይስጡ",
+        "copyLeadTeacherHint": "አለበለዚያ አዲሶቹ ክፍሎች ያለ መምህር ይጀምራሉ። ረዳት መምህራን እና የትምህርት ዓይነት መምህራን በጭራሽ አይገለበጡም።",
+        "preview": "ዕቅዱን አሳይ",
+        "previewAgain": "ዕቅዱን አዘምን",
+        "previewing": "ዕቅዱ እየተዘጋጀ ነው…",
+        "previewFailed": "ዕቅዱ ሊዘጋጅ አልቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "step2": "ዕቅዱን ይፈትሹ",
+        "step2Hint": "እያንዳንዱ ተማሪ የት እንደሚሄድ ለማየት ክፍል ይክፈቱ፣ የሚደግሙትን ምልክት ያድርጉ፣ የአዲሱን ክፍል ስም ይቀይሩ ወይም ክፍልን ይተዉ።",
+        "totals": {
+          "promoted": "ወደ ላይ ያልፋሉ",
+          "heldBack": "ክፍሉን ይደግማሉ",
+          "graduating": "ይመረቃሉ",
+          "classesToCreate": "አዲስ ክፍሎች",
+          "classesToReuse": "ጥቅም ላይ የሚውሉ ነባር ክፍሎች",
+          "skipped": "የቀሩ ተማሪዎች"
+        },
+        "stale": "አንድ ነገር ቀይረዋል። ከማከናወንዎ በፊት ውጤቱን ለማየት ዕቅዱን ያዘምኑ።",
+        "conflictsTitle": "መታየት ያለበት",
+        "conflict": {
+          "CLASS_NO_GRADE_LEVEL": "{count, plural, one {# ክፍል} other {# ክፍሎች}} የክፍል ደረጃ የላቸውም፤ ስለዚህ ተማሪዎቻቸው ባሉበት ይቆያሉ።",
+          "MULTIPLE_CLASSES": "{count, plural, one {# ተማሪ} other {# ተማሪዎች}} በሁለት የመማሪያ ክፍሎች ውስጥ ስለሆኑ አይሸጋገሩም።",
+          "HELD_BACK_NOT_FOUND": "እንዲደግሙ ምልክት የተደረገባቸው {count, plural, one {# ተማሪ} other {# ተማሪዎች}} በድሮው ዓመት ክፍል ውስጥ የሉም።",
+          "OVERRIDE_UNKNOWN_CLASS": "{count, plural, one {# ለውጥ} other {# ለውጦች}} የዚህ ዕቅድ አካል ያልሆነን ክፍል ይጠቅሳሉ።",
+          "OTHER": "{count, plural, one {# ሌላ ችግር} other {# ሌሎች ችግሮች}}።"
+        },
+        "classSkip": {
+          "CLASS_ARCHIVED": "በማህደር የተቀመጠ፦ ቀርቷል",
+          "SKIPPED_BY_REQUEST": "በእርስዎ ቀርቷል",
+          "NO_GRADE_LEVEL": "የክፍል ደረጃ የለውም፦ ቀርቷል",
+          "OTHER": "ቀርቷል"
+        },
+        "classEmpty": "የሚሸጋገር ተማሪ የለም",
+        "classTo": "ወደ {name} ({grade}) ያልፋል",
+        "classGraduates": "የመጨረሻ ክፍል፦ ተማሪዎቹ ይመረቃሉ",
+        "studentsMoving": "{count, plural, one {# ተማሪ} other {# ተማሪዎች}}",
+        "skipClass": "ይህን ክፍል ተወው",
+        "skipClassHint": "ተማሪዎቹ በድሮው ዓመት ክፍል ይቆያሉ።",
+        "newName": "የአዲሱ ክፍል ስም",
+        "newNameHint": "{name}ን ለመጠቀም ባዶ ይተዉት።",
+        "targetGrade": "የሚያልፉበት ክፍል",
+        "nextGrade": "ቀጣዩ ክፍል",
+        "rosterFailed": "የዚህ ክፍል ተማሪዎች ሊጫኑ አልቻሉም።",
+        "noStudents": "ይህ ክፍል ተማሪ የለውም።",
+        "studentsOf": "የ{name} ተማሪዎች",
+        "repeatsGrade": "ክፍሉን ይደግማል",
+        "place": {
+          "promote": "ወደ {name} ያልፋል",
+          "repeat": "በ{name} ክፍሉን ይደግማል",
+          "graduate": "ይመረቃል",
+          "unknown": "ገና በዕቅዱ ውስጥ የለም፦ ዕቅዱን ያዘምኑ"
+        },
+        "studentSkip": {
+          "NOT_ENROLLED": "ቀርቷል፦ ከእንግዲህ አልተመዘገበም",
+          "MULTIPLE_CLASSES": "ቀርቷል፦ በሁለት የመማሪያ ክፍሎች ውስጥ ነው",
+          "OTHER": "ቀርቷል"
+        },
+        "step3": "ያከናውኑ",
+        "step3Hint": "ክፍሎች ይፈጠራሉ፣ ተማሪዎች ይሸጋገራሉ፣ ተመራቂዎችም ይወጣሉ። አዲሱ ዓመት የአሁኑ አይደረግም፦ ሲጀምር በ“ዓመታት እና ወቅቶች” ውስጥ ያድርጉት።",
+        "staleBeforeCommit": "መጀመሪያ ዕቅዱን ያዘምኑ፦ የሚያዩት የሚሆነው አይደለም።",
+        "nothingToMove": "ማንም አይሸጋገርም፤ ስለዚህ የሚከናወን ነገር የለም።",
+        "commit": "ተማሪዎችን ወደ {year} አሸጋግር",
+        "commitFailed": "ሽግግሩ ሳይጠናቀቅ ቆሟል። የተሰራው ተጠብቋል፦ በ“የቀድሞ ሽግግሮች” ስር ይቀጥሉት።",
+        "problem": {
+          "planChanged": "ዕቅዱን ካዘጋጁ በኋላ ክፍሎች ወይም ተማሪዎች ተቀይረዋል። ዕቅዱን አዘምነው እንደገና ይፈትሹት።",
+          "superseded": "አዲስ ዕቅድ ይህን ተክቶታል። ዕቅዱን ያዘምኑ።",
+          "notFound": "ይህ ዕቅድ ከእንግዲህ የለም። ዕቅዱን ያዘምኑ።"
+        },
+        "confirmTitle": "ተማሪዎችን ከ{from} ወደ {to} ይሸጋገሩ?",
+        "confirmBody": "{promoted} ያልፋሉ፣ {heldBack} ክፍሉን ይደግማሉ፣ {graduating} ይመረቃሉ። ከድሮው ዓመት ምንም አይሰረዝም፣ ነገር ግን ሽግግሩ በአንድ ጠቅታ ሊቀለበስ አይችልም።",
+        "confirm": "ተማሪዎችን አሸጋግር",
+        "doneTitle": "አዲሱ የትምህርት ዓመት ዝግጁ ነው",
+        "doneBody": "{promoted} አልፈዋል፣ {heldBack} ክፍሉን ይደግማሉ፣ {graduated} ተመርቀዋል። {created} አዲስ ክፍሎች ተፈጥረዋል፣ {reused} ነባር ክፍሎች ጥቅም ላይ ውለዋል።",
+        "doneNext": "ቀጥሎ፦ ለአዲሶቹ ክፍሎች መምህራን ያክሉ፣ አዲስ የመግቢያ ኮዶችን ያትሙ፣ {year} ሲጀምር በ“ዓመታት እና ወቅቶች” ውስጥ የአሁኑ ዓመት ያድርጉት።",
+        "historyTitle": "የቀድሞ ሽግግሮች",
+        "historyCounts": "{promoted} አልፈዋል፣ {heldBack} ደግመዋል፣ {graduated} ተመርቀዋል",
+        "status": {
+          "PREVIEWED": "የታቀደ",
+          "COMMITTING": "ሳይጠናቀቅ ቆሟል",
+          "COMPLETED": "ተጠናቋል",
+          "CANCELLED": "ተተክቷል"
+        },
+        "resume": "ቀጥል",
+        "printCodes": "ለአዲሶቹ ክፍሎች የመግቢያ ኮዶችን አትም"
       }
     },
     "teachers": {
@@ -8755,6 +8850,18 @@
         "copied": "ተቀድቷል",
         "print": "ካርዱን አትም",
         "done": "ተጠናቋል"
+      },
+      "bulk": {
+        "title": "ለብዙ ክፍሎች የመግቢያ ኮዶችን አትም",
+        "intro": "ለመረጧቸው ክፍሎች እያንዳንዱ ተማሪ አዲስ ኮድ ይሰጣል፣ ሉሆቹም ለህትመት ዝግጁ ሆነው ይከፈታሉ።",
+        "warning": "አዲስ ኮዶችን መስጠት የእያንዳንዱን ተማሪ የቀድሞ ኮድ ይተካል። ኮዶቹ የሚታዩት አንድ ጊዜ ብቻ ነው።",
+        "loadFailed": "ክፍሎቹ ሊጫኑ አልቻሉም።",
+        "none": "የዚህ ዓመት ምንም ክፍል ገና ተማሪ የለውም።",
+        "classes": "ክፍሎች",
+        "classLabel": "{name} ({count, plural, one {# ተማሪ} other {# ተማሪዎች}})",
+        "tooMany": "በአንድ ጊዜ ቢበዛ {max} ክፍሎችን ይምረጡ።",
+        "submit": "{count, plural, one {ለ# ክፍል ኮዶችን ስጥ} other {ለ# ክፍሎች ኮዶችን ስጥ}}",
+        "failed": "ኮዶቹ ሊሰጡ አልቻሉም። እባክዎ እንደገና ይሞክሩ።"
       }
     },
     "classes": {
@@ -8979,7 +9086,14 @@
       "instructionText": "School መተግበሪያን ይክፈቱ፣ «በኮድ ግባ» ይምረጡ፣ ከዚያ ኮዱን ይተይቡ።",
       "validUntilShort": "እስከ",
       "qrCaption": "ይቃኙኝ",
-      "textCaption": "ወይም ይህን ኮድ ይተይቡ"
+      "textCaption": "ወይም ይህን ኮድ ይተይቡ",
+      "bulk": {
+        "lostBody": "ለደህንነት ሲባል የመግቢያ ኮዶች የሚታዩት አንድ ጊዜ ብቻ ሲሆን በጭራሽ አይቀመጡም። ሉሆቹን ለማተም ኮዶቹን እንደገና ይስጡ።",
+        "issueAgain": "ወደ ትምህርት ዓመቱ ተመለስ",
+        "back": "ወደ ትምህርት ዓመቱ ተመለስ",
+        "heading": "{classes, plural, one {ለ# ክፍል የመግቢያ ኮዶች} other {ለ# ክፍሎች የመግቢያ ኮዶች}}",
+        "page": "{class}፣ ገጽ {number}"
+      }
     },
     "settings": {
       "title": "የትምህርት ቤት ቅንብሮች",
