@@ -97,7 +97,6 @@ export function BulkCodesDialog({ yearId, onClose }: { yearId: string; onClose: 
   const tooMany = selected.length > BULK_MAX_CLASSES;
   return (
     <FormDialog
-      open
       icon={QrCodeIcon}
       title={t("title")}
       description={t("intro")}

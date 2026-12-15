@@ -64,7 +64,7 @@ describe("the year-end rollover tab", () => {
     expect(html).toContain(">From<");
     expect(html).toContain(">To<");
     // No "To" year yet: the button is there but disabled, and nothing is planned.
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>.*?Show the plan/s);
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>[\s\S]*?Show the plan/);
     expect(html).not.toContain("Check the plan");
   });
 

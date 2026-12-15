@@ -241,7 +241,7 @@ export function RolloverTab() {
 
       {confirming && preview ? (
         <ConfirmDialog
-          open
+          destructive={false}
           title={t("confirmTitle", { from: yearName(preview.data.fromYearId), to: yearName(preview.data.toYearId) })}
           description={t("confirmBody", {
             promoted: preview.data.plan.totals.promoted,
