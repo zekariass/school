@@ -1,6 +1,6 @@
 "use client";
 
-import { BackpackIcon, KeyRoundIcon, MessageSquareTextIcon, SmartphoneIcon } from "lucide-react";
+import { BackpackIcon, KeyRoundIcon, LockKeyholeIcon, MessageSquareTextIcon, SmartphoneIcon } from "lucide-react";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
@@ -11,6 +11,7 @@ import { usePhoneCountry } from "@/components/use-phone-country";
 import { Button } from "@/components/ui/button";
 import { AuthCardTitle } from "@/components/auth/auth-card-title";
 import { CodeSlots } from "@/components/auth/code-slots";
+import { PasswordInput } from "@/components/auth/password-input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,6 +29,7 @@ const DEFAULT_CODE_TTL_SECONDS = 300;
 
 type Step =
   | { name: "phone" }
+  | { name: "password" }
   | {
       name: "code";
       /** E.164 */
@@ -56,8 +58,10 @@ function useSecondsLeft(deadline: number | null): number {
 
 export function SignInForm() {
   const [step, setStep] = useState<Step>({ name: "phone" });
+  if (step.name === "password") return <PasswordStep onUseCode={() => setStep({ name: "phone" })} />;
   return step.name === "phone" ? (
     <PhoneStep
+      onUsePassword={() => setStep({ name: "password" })}
       onSent={(phone, expiresIn, country) => {
         const now = Date.now();
         setStep({
@@ -118,7 +122,13 @@ async function requestCode(phone: string, locale: string, fallback: string, coun
   };
 }
 
-function PhoneStep({ onSent }: { onSent: (phone: string, expiresIn: number, country: string | undefined) => void }) {
+function PhoneStep({
+  onSent,
+  onUsePassword,
+}: {
+  onSent: (phone: string, expiresIn: number, country: string | undefined) => void;
+  onUsePassword: () => void;
+}) {
   const t = useTranslations();
   const translate = t as unknown as Translate;
   const locale = useLocale();
@@ -232,7 +242,150 @@ function PhoneStep({ onSent }: { onSent: (phone: string, expiresIn: number, coun
                 {t("auth.studentCode.link")}
               </DocumentLink>
             </Button>
+            {/* Older students whose school set a username and password, and anyone who set a password of their own. */}
+            <Button type="button" variant="outline" className="h-auto min-h-11 py-2.5 sm:col-span-2" onClick={onUsePassword}>
+              <LockKeyholeIcon aria-hidden />
+              {t("auth.passwordSignIn.link")}
+            </Button>
           </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
+
+/**
+ * Sign-in with an e-mail address, phone number or username and a password (`POST /api/auth/password`). Every refusal is the
+ * API's one sentence (an unknown account, a wrong password, a locked account and a school that does not allow passwords look
+ * the same); a 429 waits for `Retry-After`. The password lives only in this component's state and is cleared after a refusal.
+ */
+function PasswordStep({ onUseCode }: { onUseCode: () => void }) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const search = useSearchParams();
+  const id = useId();
+  const phoneCountry = usePhoneCountry();
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [missing, setMissing] = useState<{ identifier: boolean; password: boolean }>({ identifier: false, password: false });
+  const [failure, setFailure] = useState<string | null>(null);
+  const [blockedUntil, setBlockedUntil] = useState<number | null>(null);
+  const [pending, setPending] = useState(false);
+  const blockedFor = useSecondsLeft(blockedUntil);
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const empty = { identifier: identifier.trim() === "", password: password === "" };
+    setMissing(empty);
+    if (empty.identifier || empty.password) return;
+    setFailure(null);
+    setPending(true);
+    try {
+      const response = await fetch("/api/auth/password", {
+        method: "POST",
+        headers: { "content-type": "application/json", "accept-language": locale },
+        // A phone number typed without its country code is read in the chosen (or the platform default) country (D42).
+        body: JSON.stringify({ identifier: identifier.trim(), password, country: phoneCountry.country?.code }),
+      });
+      if (!response.ok) {
+        const problem = await readProblem(response);
+        setFailure(problem?.detail ?? problem?.title ?? t("auth.signInFailed"));
+        if (response.status === 429) {
+          const wait = retryAfterSeconds(response.headers.get("retry-after"));
+          if (wait !== null) setBlockedUntil(Date.now() + wait * 1000);
+        }
+        setPassword("");
+        setPending(false);
+        passwordRef.current?.focus();
+        return;
+      }
+      // Signed in. A person whose school chose the password is asked for their own by the signed-in layout, on the page
+      // they land on.
+      const { data: me } = await getBrowserApi().GET("/api/v1/me");
+      const destination = me ? resolvePostSignInPath({ me, locale, next: search.get("next") }) : `/${locale}/no-access`;
+      window.location.assign(destination);
+    } catch {
+      setFailure(t("auth.signInFailed"));
+      setPending(false);
+    }
+  }
+
+  const identifierId = `${id}-identifier`;
+  const identifierError = `${id}-identifier-error`;
+  const passwordId = `${id}-password`;
+  const passwordError = `${id}-password-error`;
+
+  return (
+    <Card className="w-full max-w-md shadow-md">
+      <AuthCardTitle icon={LockKeyholeIcon} title={t("auth.passwordSignIn.title")} description={t("auth.passwordSignIn.subtitle")} />
+      <CardContent>
+        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor={identifierId}>{t("auth.passwordSignIn.identifier")}</Label>
+            <Input
+              id={identifierId}
+              name="username"
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              autoFocus
+              maxLength={254}
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              aria-invalid={missing.identifier ? true : undefined}
+              aria-describedby={missing.identifier ? identifierError : undefined}
+              disabled={pending}
+            />
+            {missing.identifier ? (
+              <p id={identifierError} role="alert" className="text-sm font-medium text-destructive">
+                {t("validation.required")}
+              </p>
+            ) : null}
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor={passwordId}>{t("auth.password")}</Label>
+            <PasswordInput
+              ref={passwordRef}
+              id={passwordId}
+              name="password"
+              autoComplete="current-password"
+              maxLength={128}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={missing.password ? true : undefined}
+              aria-describedby={missing.password ? passwordError : undefined}
+              disabled={pending}
+            />
+            {missing.password ? (
+              <p id={passwordError} role="alert" className="text-sm font-medium text-destructive">
+                {t("validation.required")}
+              </p>
+            ) : null}
+          </div>
+
+          <Button type="submit" size="lg" disabled={pending || blockedFor > 0}>
+            {pending
+              ? t("auth.signingIn")
+              : blockedFor > 0
+                ? t("auth.tryAgainIn", { seconds: blockedFor })
+                : t("auth.signIn")}
+          </Button>
+
+          <div aria-live="polite" className="empty:hidden">
+            {failure ? (
+              <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+                {failure}
+              </p>
+            ) : null}
+          </div>
+
+          <p className="text-sm text-muted-foreground">{t("auth.passwordSignIn.forgot")}</p>
+          <Button type="button" variant="ghost" className="self-start" disabled={pending} onClick={onUseCode}>
+            <SmartphoneIcon aria-hidden />
+            {t("auth.passwordSignIn.useCode")}
+          </Button>
         </form>
       </CardContent>
     </Card>
