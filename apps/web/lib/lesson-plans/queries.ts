@@ -1,6 +1,6 @@
 import { getBrowserApi } from "@/lib/api-client";
 import { ensureOk, unwrap } from "@/lib/api-error";
-import type { CreateRequest, Level, ReviewRequest, Status, UpdateRequest, WeekRequest } from "./types";
+import type { CreateRequest, Level, ReviewRequest, SchoolTemplateRequest, Status, UpdateRequest, WeekRequest } from "./types";
 
 /**
  * Lesson plans are staff-only text (titles, contents, review comments). They live in TanStack memory only, briefly (three
@@ -32,6 +32,11 @@ export const lpk = {
   revision: (schoolId: string, planId: string, revision: number) => ["lesson-plans", schoolId, "plan", planId, "revision", revision] as const,
   objectives: (schoolId: string, planId: string) => ["lesson-plans", schoolId, "plan", planId, "objectives"] as const,
   templates: (schoolId: string, level: Level) => ["lesson-plans", schoolId, "templates", level] as const,
+  /** Every format of the school (the prefix of `templates`: invalidating it refreshes both). */
+  templatesRoot: (schoolId: string) => ["lesson-plans", schoolId, "templates"] as const,
+  allTemplates: (schoolId: string) => ["lesson-plans", schoolId, "templates", "all"] as const,
+  reviewers: (schoolId: string) => ["lesson-plans", schoolId, "reviewers"] as const,
+  staff: (schoolId: string, q: string) => ["lesson-plans", schoolId, "staff", q] as const,
   resourceSearch: (schoolId: string, text: string) => ["lesson-plans", schoolId, "resource-search", text] as const,
   classes: (schoolId: string, mine: boolean) => ["lesson-plans", schoolId, "classes", mine] as const,
 };
@@ -68,6 +73,13 @@ export const fetchObjectives = async (schoolId: string, planId: string) =>
 export const fetchTemplates = async (schoolId: string, planLevel: Level) =>
   unwrap(await api().GET("/api/v1/schools/{schoolId}/lesson-plan-templates", { params: { path: { schoolId }, query: { planLevel } } }));
 
+/** Every active format the school may use, of every level (its own and the shared ones). */
+export const fetchAllTemplates = async (schoolId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/lesson-plan-templates", { params: { path: { schoolId } } }));
+
+export const fetchReviewers = async (schoolId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/lesson-plan-reviewers", { params: { path: { schoolId } } }));
+
 /** Published library resources the caller may read whose title matches (the library's own rules decide). */
 export const searchResources = async (schoolId: string, q: string) =>
   unwrap(await api().GET("/api/v1/schools/{schoolId}/library/resources", { params: { path: { schoolId }, query: { q, limit: RESOURCE_PAGE } } }));
@@ -100,3 +112,17 @@ export const replaceObjectives = async (schoolId: string, planId: string, object
 
 export const replaceResources = async (schoolId: string, planId: string, resourceIds: string[]) =>
   unwrap(await api().PUT("/api/v1/schools/{schoolId}/lesson-plans/{planId}/resources", { params: { path: { schoolId, planId } }, body: { resourceIds } }));
+
+// --- the school's formats and reviewers (school.lesson_plans.manage; both creates are @Idempotent) -------------
+
+export const createTemplate = async (schoolId: string, body: SchoolTemplateRequest, key: string) =>
+  unwrap(await api().POST("/api/v1/schools/{schoolId}/lesson-plan-templates", { params: { path: { schoolId } }, headers: { "Idempotency-Key": key }, body }));
+
+export const setTemplateActive = async (schoolId: string, templateId: string, active: boolean) =>
+  unwrap(await api().PUT("/api/v1/schools/{schoolId}/lesson-plan-templates/{templateId}/active", { params: { path: { schoolId, templateId } }, body: { active } }));
+
+export const appointReviewer = async (schoolId: string, body: { userId: string; subjectId?: string }, key: string) =>
+  unwrap(await api().POST("/api/v1/schools/{schoolId}/lesson-plan-reviewers", { params: { path: { schoolId } }, headers: { "Idempotency-Key": key }, body }));
+
+export const removeReviewer = async (schoolId: string, reviewerId: string) =>
+  ensureOk(await api().DELETE("/api/v1/schools/{schoolId}/lesson-plan-reviewers/{reviewerId}", { params: { path: { schoolId, reviewerId } } }));

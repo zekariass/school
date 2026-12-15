@@ -10,6 +10,7 @@ import { isPersistableFamilyQuery } from '@/lib/family/keys';
 import { isPersistableFeedQuery } from '@/lib/feed/keys';
 import { isPersistableFeesQuery } from '@/lib/fees/keys';
 import { isPersistableGradingQuery } from '@/lib/grading/keys';
+import { isPersistableLessonPlanQuery } from '@/lib/lesson-plans/keys';
 import { isPersistableLibraryQuery } from '@/lib/library/keys';
 import { shouldPersistQuery } from '@/lib/media/url-cache';
 import { isPersistableMessagingQuery } from '@/lib/messaging/keys';
@@ -27,7 +28,7 @@ import { isPersistableTutoringQuery } from '@/lib/tutoring/keys';
 
 /**
  * Whether a query with this key may be written to the persisted cache (SQLite). Signed media links, notification texts and
- * counts, student records, the guardian screens, points, attendance (staff attendance too: employees' records), the feed, the announcements, the messaging, the QR check-in (sessions and their live lists), the calendar, the portfolio, the digital library, the timetable, the assignments (work, feedback, hand-ins), grading (marks, grades, ranks), the quizzes (papers, answers, reviews), the exams (the list of exams; the paper itself is never a query), the report cards and transcripts (a child's issued documents and requests), the curriculum progress (a teacher's decision about a child's level, the evidence behind it), the fees (balances, invoices, payments, receipts), the tutor directory (what a parent searched for and read), the tutor inquiries (who a family asked, for which child's age and subject, and every word of the conversation), the tutor marketplace (a family's learners with first names, ages and grades, the saved tutors, a tutor's free times and a tutor's own services) and reporting all stay in memory only:
+ * counts, student records, the guardian screens, points, attendance (staff attendance too: employees' records), the feed, the announcements, the messaging, the QR check-in (sessions and their live lists), the calendar, the portfolio, the digital library, the lesson plans (a teacher's plans and a reviewer's comments), the timetable, the assignments (work, feedback, hand-ins), grading (marks, grades, ranks), the quizzes (papers, answers, reviews), the exams (the list of exams; the paper itself is never a query), the report cards and transcripts (a child's issued documents and requests), the curriculum progress (a teacher's decision about a child's level, the evidence behind it), the fees (balances, invoices, payments, receipts), the tutor directory (what a parent searched for and read), the tutor inquiries (who a family asked, for which child's age and subject, and every word of the conversation), the tutor marketplace (a family's learners with first names, ages and grades, the saved tutors, a tutor's free times and a tutor's own services) and reporting all stay in memory only:
  * they describe children's school life. What a teacher needs offline is stored by `lib/offline` in its own owner-scoped table.
  */
 export function isPersistableQuery(queryKey: readonly unknown[]): boolean {
@@ -47,6 +48,7 @@ export function isPersistableQuery(queryKey: readonly unknown[]): boolean {
     isPersistableCalendarQuery(queryKey) &&
     isPersistablePortfolioQuery(queryKey) &&
     isPersistableLibraryQuery(queryKey) &&
+    isPersistableLessonPlanQuery(queryKey) &&
     isPersistableAssignmentQuery(queryKey) &&
     isPersistableTimetableQuery(queryKey) &&
     isPersistableGradingQuery(queryKey) &&
