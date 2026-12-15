@@ -3744,7 +3744,7 @@
         "everyDay": "Available every day",
         "availableOn": "Available: {days}",
         "moreSubjects": "+{count}",
-        "experience": "{years} yrs experience"
+        "experience": "Years of experience: {years}"
       },
       "kind": {
         "ONLINE_VIDEO": "Online, with video",
@@ -4633,7 +4633,7 @@
         "none": "No weekly time is open for enrolment right now.",
         "nextClass": "First class: {date}",
         "full": "Full",
-        "placesLeft": "{count} places left",
+        "placesLeft": "Places left: {count}",
         "total": "Total for all classes ({count}): {amount}",
         "enrol": "Enrol",
         "enrolTime": "Enrol in the weekly time {time}",
@@ -4661,7 +4661,7 @@
         "change": "Change",
         "changeLabel": "Change the weekly time",
         "firstClass": "First class: {date}",
-        "sessions": "{count} classes",
+        "sessions": "Number of classes: {count}",
         "total": "Total: {amount}",
         "paidInFull": "You pay for every class of this time now, in one payment. There is no automatic charging later.",
         "holdFailed": "We couldn't hold a place. Please try again.",
@@ -5056,7 +5056,7 @@
           "change": "Change",
           "changeLabel": "Change the weekly time",
           "firstClass": "First class on {date}",
-          "sessions": "{count} classes",
+          "sessions": "Number of classes: {count}",
           "blocked": {
             "gone": "This weekly time is no longer open for requests.",
             "full": "This weekly time is full."
@@ -5158,9 +5158,9 @@
         "option": "{rating} out of 5"
       },
       "summary": {
-        "count": "{count} reviews",
-        "recentlyBooked": "{count} bookings in the last 90 days",
-        "label": "Rated {average} out of 5, {count} reviews"
+        "count": "Reviews: {count}",
+        "recentlyBooked": "Booked in the last 90 days: {count}",
+        "label": "Rated {average} out of 5, reviews: {count}"
       },
       "rate": {
         "titleLesson": "Rate this lesson",
@@ -5218,7 +5218,7 @@
         "notShownTitle": "Not shown yet",
         "notShown": "You and families will see your reviews and your rating once at least {min} different families have reviewed you. Until then nobody sees them, so no review can be traced to a family.",
         "notShownNoMin": "You and families will see your reviews and your rating once enough different families have reviewed you. Until then nobody sees them, so no review can be traced to a family.",
-        "count": "{count} reviews",
+        "count": "Reviews: {count}",
         "shown": "Families see your rating and these reviews on your profile.",
         "emptyTitle": "No reviews yet",
         "empty": "Families can review a lesson or class after it is completed.",
