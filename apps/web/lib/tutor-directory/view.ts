@@ -39,6 +39,15 @@ export function levelsOf(levels: readonly LevelOption[] | undefined, versionId: 
   return (levels ?? []).filter((level) => !versionId || level.versionId === versionId).sort((a, b) => (a.sequence ?? 0) - (b.sequence ?? 0));
 }
 
+/**
+ * The level to keep when the subject changes: the chosen level stays when the new subject's curriculum version (or "any
+ * subject", which offers every level) still offers it, else it is cleared. Choosing a subject never wipes a level that fits.
+ */
+export function levelAfterSubjectChange(levels: readonly LevelOption[] | undefined, levelId: string, versionId: string | undefined): string {
+  if (!levelId) return "";
+  return levelsOf(levels, versionId).some((level) => level.id === levelId) ? levelId : "";
+}
+
 /** The factors the API named, in its order, keeping only those this app has words for. */
 export function knownFactors(ordering: SearchOrdering | undefined): OrderingFactor[] {
   return (ordering?.factors ?? []).filter((factor): factor is OrderingFactor => ORDERING_FACTORS.includes(factor));

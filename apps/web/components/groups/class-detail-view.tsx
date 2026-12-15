@@ -144,7 +144,7 @@ export function ClassBody({ data }: { data: GroupClass }) {
           )}
         </section>
       </div>
-      <aside aria-label={t("timesTitle")} className="lg:sticky lg:top-4">
+      <aside aria-label={t("timesTitle")} className="lg:sticky lg:top-24">
         <TimesPanel data={data} times={times} price={price} currency={currency} />
       </aside>
     </div>

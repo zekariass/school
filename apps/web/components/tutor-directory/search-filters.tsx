@@ -17,6 +17,7 @@ import {
   activeFilterCount,
   dayName,
   filterProblems,
+  levelAfterSubjectChange,
   levelsOf,
   localName,
   toSearchParams,
@@ -94,7 +95,17 @@ export function SearchFilters({ currency, durations, onSearch }: { currency: str
         ) : null}
         {subjects.length > 0 ? (
           <FormField label={tf("subject")}>
-            {(props) => <ChoiceSelect {...props} value={draft.subjectId} noneLabel={tf("any")} options={subjects} onChange={(subjectId) => set({ subjectId, levelId: "" })} />}
+            {(props) => (
+              <ChoiceSelect
+                {...props}
+                value={draft.subjectId}
+                noneLabel={tf("any")}
+                options={subjects}
+                onChange={(subjectId) =>
+                  set({ subjectId, levelId: levelAfterSubjectChange(curriculum.data?.levels, draft.levelId, subjects.find((s) => s.value === subjectId)?.versionId) })
+                }
+              />
+            )}
           </FormField>
         ) : null}
 

@@ -9,6 +9,7 @@ import {
   directoryGate,
   filterProblems,
   knownFactors,
+  levelAfterSubjectChange,
   levelsOf,
   localName,
   showsDirectoryEntry,
@@ -145,6 +146,19 @@ describe("what the API sends is shown as it is", () => {
     ];
     expect(levelsOf(levels, "v1").map((l) => l.id)).toEqual(["a", "b"]);
     expect(levelsOf(levels, undefined)).toHaveLength(3);
+  });
+
+  it("keeps the chosen level when a subject is picked that still offers it", () => {
+    const levels = [
+      { id: "a", versionId: "v1", sequence: 1 },
+      { id: "b", versionId: "v1", sequence: 2 },
+      { id: "c", versionId: "v2", sequence: 1 },
+    ];
+    expect(levelAfterSubjectChange(levels, "a", "v1")).toBe("a");
+    expect(levelAfterSubjectChange(levels, "c", "v1")).toBe("");
+    expect(levelAfterSubjectChange(levels, "c", undefined)).toBe("c");
+    expect(levelAfterSubjectChange(levels, "", "v1")).toBe("");
+    expect(levelAfterSubjectChange(undefined, "a", "v1")).toBe("");
   });
 
   it("shows hours and minutes and names ISO days from Monday", () => {

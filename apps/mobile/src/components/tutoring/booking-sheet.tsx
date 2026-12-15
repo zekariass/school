@@ -184,7 +184,7 @@ export function BookingSheet({ profile, onClose }: { profile: DirectoryProfile; 
       <Text variant="caption" accessibilityRole="summary">
         {block ? t(BLOCK_LABEL[block]) : !chosenSlot ? t('mobile.tutoring.book.chooseTime') : ''}
       </Text>
-      <MessageTutorButton tutorId={profile.tutorId} accepting={profile.settings?.acceptingLearners} />
+      <MessageTutorButton tutorId={profile.tutorId} accepting={profile.settings?.acceptingLearners} onBeforeNavigate={onClose} />
     </Sheet>
   );
 }

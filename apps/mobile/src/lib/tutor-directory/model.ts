@@ -197,3 +197,12 @@ export function toSearchParams(draft: FilterDraft, areaId: string | undefined, c
   if (draft.acceptingOnly) params.acceptingOnly = true;
   return params;
 }
+
+/**
+ * The level to keep when the subject changes: the chosen level stays when the new subject's curriculum version (or "any
+ * subject", which offers every level) still offers it, else it is cleared. Choosing a subject never wipes a level that fits.
+ */
+export function levelAfterSubjectChange(levels: readonly { id?: string; versionId?: string }[] | undefined, levelId: string, versionId: string | undefined): string {
+  if (!levelId) return '';
+  return (levels ?? []).some((level) => level.id === levelId && (!versionId || level.versionId === versionId)) ? levelId : '';
+}

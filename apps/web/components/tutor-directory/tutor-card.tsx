@@ -39,6 +39,15 @@ export function TutorCard({ card }: { card: DirectoryCard }) {
   // Tutors who have not set up services yet still show what they stated about how they teach.
   const legacy = [card.teachesInPerson ? t("mode.IN_PERSON") : null, card.teachesOnline ? t("mode.ONLINE") : null].filter(Boolean);
 
+  // Only what the API sent: a missing "accepting" says nothing.
+  const availability = [
+    card.acceptingLearners === true ? t("accepting.yes") : card.acceptingLearners === false ? t("accepting.no") : null,
+    days.length > 0 ? (days.length === 7 ? t("card.availableEveryDay") : t("card.availableDays", { days: days.map((day) => dayName(day, locale)).join(", ") })) : null,
+    card.activeWeek ? t("activeWeek", { date: formatDate(card.activeWeek) }) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <Card data-testid="directory-card">
       <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-start">
@@ -82,14 +91,12 @@ export function TutorCard({ card }: { card: DirectoryCard }) {
               </p>
             ) : null}
             {languages.length > 0 ? <p className="text-sm text-muted-foreground">{languages.join(" · ")}</p> : null}
-            <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
-              <CalendarCheckIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-              <span>
-                {card.acceptingLearners ? t("accepting.yes") : t("accepting.no")}
-                {days.length > 0 ? ` · ${days.length === 7 ? t("card.availableEveryDay") : t("card.availableDays", { days: days.map((day) => dayName(day, locale)).join(", ") })}` : ""}
-                {card.activeWeek ? ` · ${t("activeWeek", { date: formatDate(card.activeWeek) })}` : ""}
-              </span>
-            </p>
+            {availability ? (
+              <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
+                <CalendarCheckIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span>{availability}</span>
+              </p>
+            ) : null}
           </div>
         </div>
 

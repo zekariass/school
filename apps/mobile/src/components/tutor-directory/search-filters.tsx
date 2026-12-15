@@ -15,6 +15,7 @@ import {
   activeFilterCount,
   dayName,
   filterProblems,
+  levelAfterSubjectChange,
   localName,
   toSearchParams,
   type Currency,
@@ -325,7 +326,16 @@ function CurriculumFields({ draft, set }: { draft: FilterDraft; set: (patch: Par
   return (
     <View style={{ gap: spacing[2] }}>
       {levels.length > 0 ? <ChoiceField label={t('tutorDirectory.filters.level')} value={draft.levelId} options={levels} onChange={(levelId) => set({ levelId })} /> : null}
-      {subjects.length > 0 ? <ChoiceField label={t('tutorDirectory.filters.subject')} value={draft.subjectId} options={subjects} onChange={(subjectId) => set({ subjectId, levelId: '' })} /> : null}
+      {subjects.length > 0 ? (
+        <ChoiceField
+          label={t('tutorDirectory.filters.subject')}
+          value={draft.subjectId}
+          options={subjects}
+          onChange={(subjectId) =>
+            set({ subjectId, levelId: levelAfterSubjectChange(curriculum.data?.levels, draft.levelId, subjects.find((s) => s.value === subjectId)?.versionId) })
+          }
+        />
+      ) : null}
     </View>
   );
 }
