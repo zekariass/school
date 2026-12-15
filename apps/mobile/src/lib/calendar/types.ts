@@ -14,7 +14,7 @@ export type CalendarRsvpView = S['CalendarRsvpView'];
 export type RsvpAnswer = 'YES' | 'NO' | 'MAYBE';
 
 /** The sources of the union (`GET /calendar?sources=`). */
-export const CALENDAR_SOURCES = ['EVENT', 'PERSONAL_EVENT', 'HOLIDAY', 'ACADEMIC_PERIOD'] as const;
+export const CALENDAR_SOURCES = ['EVENT', 'PERSONAL_EVENT', 'HOLIDAY', 'ACADEMIC_PERIOD', 'EXAM_SITTING'] as const;
 export type CalendarSource = (typeof CALENDAR_SOURCES)[number];
 
 export type EventScope = NonNullable<CalendarEventRequest['scope']>;

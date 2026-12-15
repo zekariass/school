@@ -882,6 +882,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(reportCardCases()); // t1 report cards (M41)
 		cases.addAll(assignmentGroupCases()); // t1 assignment groups and extensions (M17c)
 		cases.addAll(assignmentGradebookCases()); // t1 assignment gradebook link
+		cases.addAll(examFamilyCases()); // t1 exams: a guardian's view (M42 follow-up)
 		return cases;
 	}
 
@@ -8031,6 +8032,19 @@ class AuthorizationMatrixTest {
 					userOf(TEACHER_LEAD_A));
 			return api + f.schoolA() + "/assignments/" + a + "/gradebook";
 		}, null, 204, teachers, seeOnly));
+		return cases;
+	}
+
+	// ---- t1 exams: a guardian's view of a child's exams (M42 follow-up) --------------------------------------
+
+	List<Case> examFamilyCases() {
+		List<Case> cases = new ArrayList<>();
+		// only a guardian whose link is ACTIVE, not custody-restricted and allows academics (GUARDIAN_A1); the student reads their own exams at
+		// GET /exams, so even the child is "no such child" here; every other persona, another school's administrator included, is 404
+		cases.add(new Case("GET a child's exams (a guardian's view)", HttpMethod.GET, (f) -> {
+			mxExam(f, "OPEN", "NONE");
+			return SCHOOLS + f.schoolA() + "/exams/family?studentId=" + userOf(STUDENT_A1);
+		}, null, allow(200, GUARDIAN_A1), 404));
 		return cases;
 	}
 

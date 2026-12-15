@@ -135,10 +135,15 @@ class GroupHomePlacesTest extends GroupHomeTestSupport {
 		assertThat(columns).noneMatch((c) -> c.matches(".*(amount|price|currency|payment|commission|hold|fee|refund).*"));
 		UUID place = request(w, section);
 		accept(w, place);
-		assertThat(this.jdbc.queryForObject("select count(*) from payments where payable_type = 'GROUP_ENROLMENT'", Integer.class)).isZero();
-		assertThat(this.jdbc.queryForObject("select count(*) from tutor_wallet_entries where group_enrolment_id is not null", Integer.class)).isZero();
-		assertThat(this.jdbc.queryForObject("select count(*) from tutoring_refunds where group_enrolment_id is not null", Integer.class)).isZero();
-		assertThat(this.jdbc.queryForObject("select count(*) from classroom_rooms where owner_type = 'GROUP_SESSION'", Integer.class)).isZero();
+		// counted for this test's own people and time only: other test classes share the database and leave money and rooms of their own
+		assertThat(this.jdbc.queryForObject("select count(*) from payments where payable_type = 'GROUP_ENROLMENT' and payer_id = ?", Integer.class,
+				w.family().userId())).isZero();
+		assertThat(this.jdbc.queryForObject("select count(*) from tutor_wallet_entries where tutor_id = ? and (group_enrolment_id is not null or group_session_id is not null)",
+				Integer.class, w.tutor().userId())).isZero();
+		assertThat(groupRefundsOf(w)).isZero();
+		assertThat(this.jdbc.queryForObject("""
+				select count(*) from classroom_rooms
+				where owner_type = 'GROUP_SESSION' and owner_id in (select id from tutoring_group_sessions where section_id = ?)""", Integer.class, section)).isZero();
 		// nobody joins a home time: it has no room
 		UUID session = this.jdbc.queryForObject("select id from tutoring_group_sessions where section_id = ? and seq = 1", UUID.class, section);
 		call(HttpMethod.POST, "/api/v1/tutoring/group-sessions/" + session + "/join", w.tutor(), null, 404);
@@ -236,7 +241,7 @@ class GroupHomePlacesTest extends GroupHomeTestSupport {
 		assertThat(call(HttpMethod.GET, PLACES, w.family(), null, 200).get("items")).hasSize(1);
 		assertThat(call(HttpMethod.GET, PLACES + "?scope=PAST", b.family(), null, 200).get("items")).hasSize(2);
 		// nothing was refunded, because nothing was paid
-		assertThat(this.jdbc.queryForObject("select count(*) from tutoring_refunds where group_enrolment_id is not null", Integer.class)).isZero();
+		assertThat(groupRefundsOf(w)).isZero();
 	}
 
 	@Test
@@ -268,7 +273,7 @@ class GroupHomePlacesTest extends GroupHomeTestSupport {
 		assertThat(statuses.stream().filter((s) -> s == 200).count()).isEqualTo(2);
 		assertThat(statuses.stream().filter((s) -> s == 409).count()).isEqualTo(3);
 		assertThat(this.jdbc.queryForObject("select count(*) from tutoring_group_places where section_id = ? and status = 'ACCEPTED'", Integer.class, section)).isEqualTo(2);
-		assertThat(this.jdbc.queryForObject("select count(*) from tutoring_learner_blocks where source_type = 'GROUP_PLACE' and active", Integer.class)).isEqualTo(4);
+		assertThat(activePlaceBlocks(section)).isEqualTo(4);
 		assertThat(sectionStatus(section)).isEqualTo("FULL");
 		// the others stay requests (the tutor may decline them); nobody was oversold
 		assertThat(this.jdbc.queryForObject("select count(*) from tutoring_group_places where section_id = ? and status = 'REQUESTED'", Integer.class, section)).isEqualTo(3);
@@ -319,9 +324,10 @@ class GroupHomePlacesTest extends GroupHomeTestSupport {
 		call(HttpMethod.GET, PLACES + "/" + accepted + "/venue", w.family(), null, 404);
 		await().atMost(Duration.ofSeconds(15)).until(() -> notices(w.family().userId(), "TUTORING_GROUP_PLACE_ENDED") == 1 && notices(b.family().userId(),
 				"TUTORING_GROUP_PLACE_ENDED") == 1 && notices(w.tutor().userId(), "TUTORING_GROUP_PLACE_ENDED") == 2);
-		assertThat(this.jdbc.queryForObject("select count(*) from tutoring_refunds where group_enrolment_id is not null", Integer.class)).isZero();
+		assertThat(groupRefundsOf(w)).isZero();
 		// the tutor's time is free again (the sessions' blocks were released)
-		assertThat(this.jdbc.queryForObject("select count(*) from tutor_time_blocks where source_type = 'GROUP_SESSION' and active", Integer.class)).isZero();
+		assertThat(this.jdbc.queryForObject("select count(*) from tutor_time_blocks where tutor_id = ? and source_type = 'GROUP_SESSION' and active", Integer.class,
+				w.tutor().userId())).isZero();
 		// a family can no longer ask for the cancelled time
 		assertThat(code(call(HttpMethod.POST, PLACES, w.family(), map("learnerId", w.learnerId(), "sectionId", section), 409))).isEqualTo("tutoring.enrolment_closed");
 	}
@@ -369,8 +375,9 @@ class GroupHomePlacesTest extends GroupHomeTestSupport {
 		assertThat(venueEnvelope(section)).isNull();
 		assertThat(code(call(HttpMethod.GET, PLACES + "/" + place + "/venue", w.family(), null, 404))).isEqualTo("tutoring.group_venue_not_found");
 		assertThat(code(call(HttpMethod.GET, TEACHING + "/group-sections/" + section + "/venue", w.tutor(), null, 404))).isEqualTo("tutoring.group_venue_not_found");
-		assertThat(this.jdbc.queryForObject("select count(*) from tutor_wallet_entries where group_session_id is not null", Integer.class)).isZero();
-		assertThat(this.jdbc.queryForObject("select count(*) from tutoring_learner_blocks where source_type = 'GROUP_PLACE' and active", Integer.class)).isZero();
+		assertThat(this.jdbc.queryForObject("select count(*) from tutor_wallet_entries where tutor_id = ? and group_session_id is not null", Integer.class,
+				w.tutor().userId())).isZero();
+		assertThat(activePlaceBlocks(section)).isZero();
 	}
 
 	@Test
@@ -663,12 +670,32 @@ class GroupHomePlacesTest extends GroupHomeTestSupport {
 		// the adult is erased: the place is ended (the tutor's seat is free), the row is gone, the learner's blocks are free
 		hook.erase(new ErasureContext(Ids.newId(), w.family().userId(), w.family().userId(), Set.of()));
 		assertThat(this.jdbc.queryForObject("select count(*) from tutoring_group_places where id = ?", Integer.class, place)).isZero();
-		assertThat(this.jdbc.queryForObject("select count(*) from tutoring_learner_blocks where source_type = 'GROUP_PLACE' and active", Integer.class)).isZero();
+		// the place row is gone; a block it left behind would still name it as its source
+		assertThat(this.jdbc.queryForObject("select count(*) from tutoring_learner_blocks where source_type = 'GROUP_PLACE' and source_id = ? and active", Integer.class,
+				place)).isZero();
 		assertThat(call(HttpMethod.GET, TEACHING + "/group-sections/" + section, w.tutor(), null, 200).get("places")).isEmpty();
 		// a learner with a request or a seat cannot be deleted
 		World b = withAnotherFamily(w, "gov-b");
 		request(b, section);
 		assertThat(code(call(HttpMethod.DELETE, LEARNERS + "/" + b.learnerId(), b.family(), null, 409))).isEqualTo("tutoring.learner_has_bookings");
+	}
+
+	// --- counts scoped to the test's own rows (the database is shared with every other test class) ----------------
+
+	/** Refunds of a group enrolment or a group session of this world's tutor. */
+	private int groupRefundsOf(World w) {
+		return this.jdbc.queryForObject("""
+				select count(*) from tutoring_refunds r
+				where r.group_enrolment_id in (select id from tutoring_group_enrolments where tutor_id = ?)
+				   or r.group_session_id in (select gs.id from tutoring_group_sessions gs join tutoring_group_sections s on s.id = gs.section_id where s.tutor_id = ?)""",
+				Integer.class, w.tutor().userId(), w.tutor().userId());
+	}
+
+	/** Active learner blocks held by the places of this weekly time. */
+	private int activePlaceBlocks(UUID section) {
+		return this.jdbc.queryForObject("""
+				select count(*) from tutoring_learner_blocks
+				where source_type = 'GROUP_PLACE' and active and source_id in (select id from tutoring_group_places where section_id = ?)""", Integer.class, section);
 	}
 
 }

@@ -21,6 +21,8 @@ export const P = {
   analyticsRead: "platform.analytics.read",
   // M25 (T4): the review of tutor verification requests and listings, held at PLATFORM scope.
   tutorsReview: "platform.tutors.review",
+  // D51/D58 (T0): what a country asks of a tutor (mandatory, required before teaching children, the order), held at PLATFORM scope.
+  tutorRequirementsManage: "platform.tutor_requirements.manage",
   // M21a (T6): retention policies, legal holds and data-subject requests, held at PLATFORM scope.
   dataGovernanceManage: "platform.data_governance.manage",
   // M16b (T1): the curriculum editor (education systems, versions, content, the CSV import), held at PLATFORM scope.
@@ -48,6 +50,7 @@ export type SectionId =
   | "safeguarding"
   | "users"
   | "tutors"
+  | "tutorRequirements"
   | "dataGovernance"
   | "support"
   | "health"
@@ -89,6 +92,8 @@ export const SECTIONS: readonly Section[] = [
   { id: "users", group: "safety", href: "/platform/users", anyOf: [P.usersSearch] },
   // Verification requests and listings of tutors (platform administrators and platform moderators).
   { id: "tutors", group: "safety", href: "/platform/tutors", anyOf: [P.tutorsReview] },
+  // The verification requirements of each country (mandatory, required for minors, order): platform administrators only.
+  { id: "tutorRequirements", group: "safety", href: "/platform/tutor-requirements", anyOf: [P.tutorRequirementsManage] },
   // Retention policies, legal holds and data-subject requests (export and erasure): platform administrators.
   { id: "dataGovernance", group: "safety", href: "/platform/data-governance", anyOf: [P.dataGovernanceManage] },
   // The support view (agents and administrators) and, with `audit.read`, the oversight list of every support view.

@@ -4,7 +4,7 @@ import { messages } from '@school/i18n';
 
 import { ApiRequestError } from '@/lib/api-error';
 
-import { authMessageFor, endNoticeKey, retryAfterOf, studentCodeMessageFor, studentCodeRetryAfter } from './auth-problems';
+import { authMessageFor, endNoticeKey, passwordSignInMessageFor, retryAfterOf, studentCodeMessageFor, studentCodeRetryAfter } from './auth-problems';
 import { endReasonFor, isTerminalSessionCode } from './session-events';
 
 function problemError(status: number, code: string, retryAfterSeconds?: number) {
@@ -107,5 +107,20 @@ describe('studentCodeMessageFor', () => {
     expect(studentCodeMessageFor(problemError(503, 'unavailable'))).toEqual({ key: 'mobile.studentCode.errors.network' });
     expect(studentCodeMessageFor(problemError(403, 'auth.account_inactive'))).toEqual({ key: 'mobile.studentCode.errors.inactive' });
     expect(studentCodeMessageFor(new Error('boom'))).toEqual({ key: 'mobile.studentCode.errors.generic' });
+  });
+});
+
+describe('passwordSignInMessageFor', () => {
+  it('says no more than the API: one sentence for every refused sign-in', () => {
+    expect(passwordSignInMessageFor(problemError(400, 'auth.invalid_credentials'))).toEqual({ key: 'mobile.passwordSignIn.errors.invalid' });
+    expect(typeof resolve('mobile.passwordSignIn.errors.invalid')).toBe('string');
+  });
+
+  it('shares the rate limit, inactive account and network answers of the other sign-ins', () => {
+    expect(passwordSignInMessageFor(problemError(429, 'auth.rate_limited', 30))).toEqual({ key: 'mobile.verify.errors.rateLimited', values: { seconds: 30 } });
+    expect(passwordSignInMessageFor(problemError(403, 'auth.account_inactive'))).toEqual({ key: 'mobile.verify.errors.inactive' });
+    expect(passwordSignInMessageFor(new ApiRequestError(undefined))).toEqual({ key: 'mobile.verify.errors.network' });
+    expect(passwordSignInMessageFor(problemError(400, 'auth.invalid_code'))).toEqual({ key: 'mobile.verify.errors.generic' });
+    expect(passwordSignInMessageFor(new Error('boom'))).toEqual({ key: 'mobile.verify.errors.generic' });
   });
 });

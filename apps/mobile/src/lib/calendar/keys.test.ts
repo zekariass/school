@@ -39,6 +39,7 @@ describe('window keys', () => {
   it('writes the sources in a fixed order, so the same choice is one cache entry', () => {
     expect(sourcesParam(['PERSONAL_EVENT', 'EVENT'])).toBe('EVENT,PERSONAL_EVENT');
     expect(sourcesParam(['ACADEMIC_PERIOD', 'HOLIDAY', 'EVENT', 'PERSONAL_EVENT'])).toBe('EVENT,PERSONAL_EVENT,HOLIDAY,ACADEMIC_PERIOD');
+    expect(sourcesParam(['EXAM_SITTING', 'HOLIDAY', 'EVENT'])).toBe('EVENT,HOLIDAY,EXAM_SITTING');
     const a = itemsKey({ ...FILTER, sources: ['EVENT', 'HOLIDAY'] }, { first: 'a', last: 'b' });
     const b = itemsKey({ ...FILTER, sources: ['HOLIDAY', 'EVENT'] }, { first: 'a', last: 'b' });
     expect(a).toEqual(b);

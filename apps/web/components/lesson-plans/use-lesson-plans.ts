@@ -5,11 +5,13 @@ import { useMemo } from "react";
 import { useSchool } from "@/components/school/school-context";
 import { mergePages, nextCursorOf, type PageLike } from "@/lib/feed/pages";
 import {
+  fetchAllTemplates,
   fetchCapabilities,
   fetchObjectives,
   fetchParentChoices,
   fetchPlan,
   fetchPlans,
+  fetchReviewers,
   fetchRevision,
   fetchTemplates,
   LESSON_PLANS_GC_MS,
@@ -18,7 +20,7 @@ import {
   type ListFilters,
 } from "@/lib/lesson-plans/queries";
 import type { Level, PlanSummary } from "@/lib/lesson-plans/types";
-import { fetchClasses, fetchPeriods, fetchSubjects } from "@/lib/school/queries";
+import { fetchClasses, fetchPeriods, fetchStaff, fetchSubjects } from "@/lib/school/queries";
 import { searchTextOf } from "@/lib/library/filters";
 import { readAllPages } from "@/lib/timetable/lookups";
 
@@ -73,6 +75,27 @@ export function usePlanObjectives(planId: string) {
 export function useTemplates(level: Level) {
   const { school } = useSchool();
   return useQuery({ queryKey: lpk.templates(school.id, level), queryFn: () => fetchTemplates(school.id, level), ...base });
+}
+
+/** Every active format the school may use (the setup page; the formats are the API's, listed as they are). */
+export function useAllTemplates() {
+  const { school } = useSchool();
+  return useQuery({ queryKey: lpk.allTemplates(school.id), queryFn: () => fetchAllTemplates(school.id), ...base });
+}
+
+export function useReviewers() {
+  const { school } = useSchool();
+  return useQuery({ queryKey: lpk.reviewers(school.id), queryFn: () => fetchReviewers(school.id), ...base });
+}
+
+/** Active staff for the "appoint a reviewer" picker: one search, at most 50 (the API decides who may be appointed). */
+export function useStaffChoices(q: string) {
+  const { school } = useSchool();
+  return useQuery({
+    queryKey: lpk.staff(school.id, q),
+    queryFn: () => fetchStaff(school.id, { status: "ACTIVE", q }, undefined, 50),
+    ...base,
+  });
 }
 
 export function useParentChoices(level: Level | null, classId: string, subjectId: string) {

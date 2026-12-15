@@ -28187,6 +28187,67 @@
         "tags" : [ "exams" ]
       }
     },
+    "/api/v1/schools/{schoolId}/exams/family" : {
+      "get" : {
+        "operationId" : "listChildExams",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageFamilyExamCard"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The online exams of a child's classes for the child's guardian, newest first: title, time, state and whether the child sat the exam, never anything of its questions. studentId is required. 404 grading.student_not_found (not a guardian of the child, a restricted or revoked link, a link without academics, a student's own id); 400 grading.student_required; 403 grading.feature_disabled / exam.feature_disabled",
+        "tags" : [ "exams" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/exams/{sittingId}/answers" : {
       "put" : {
         "operationId" : "saveExamAnswers",
@@ -64354,6 +64415,22 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageFamilyExamCard" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FamilyExamCard"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageFeeAssignmentView" : {
         "type" : "object",
         "properties" : {
@@ -67157,6 +67234,73 @@
           }
         },
         "required" : [ "schoolId", "studentId" ]
+      },
+      "FamilyExamCard" : {
+        "type" : "object",
+        "description" : "An online exam of one of the child's classes: when it is, its length and whether the child sat it. Nothing of its questions. resultsPublished and reviewAvailable only say that the quiz engine's released views are open (read them there); timeZone is the class's, to show opensAt and closesAt in.",
+        "properties" : {
+          "attempt" : {
+            "type" : "string",
+            "description" : "Whether the child sat the exam: NOT_STARTED, STARTED (still writing) or HANDED_IN (including an attempt the clock ended)",
+            "enum" : [ "NOT_STARTED", "STARTED", "HANDED_IN" ]
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "closesAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Minutes a student has from their start (the school's standard time, never an individual allowance)"
+          },
+          "opensAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "quizId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "resultsPublished" : {
+            "type" : "boolean",
+            "description" : "The marks of this exam were published (read them in the child's results)"
+          },
+          "reviewAvailable" : {
+            "type" : "boolean",
+            "description" : "The school released the answers and the child handed in (read them in the quiz review)"
+          },
+          "serverTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "sittingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "SCHEDULED (not open yet), OPEN or CLOSED",
+            "enum" : [ "SCHEDULED", "OPEN", "CLOSED" ]
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "attempt", "classId", "closesAt", "durationMinutes", "opensAt", "quizId", "resultsPublished", "reviewAvailable", "serverTime", "sittingId", "state", "timeZone", "title" ]
       },
       "FeatureDefinitionResponse" : {
         "type" : "object",

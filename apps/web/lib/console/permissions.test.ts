@@ -48,6 +48,12 @@ describe("visibleSections", () => {
     expect(P.tutorsReview).toBe("platform.tutors.review");
   });
 
+  it("opens the tutor requirements with platform.tutor_requirements.manage only, not with the tutor review", () => {
+    expect(ids([P.tutorRequirementsManage])).toEqual(["tutorRequirements"]);
+    expect(ids([P.tutorsReview])).toEqual(["tutors"]);
+    expect(P.tutorRequirementsManage).toBe("platform.tutor_requirements.manage");
+  });
+
   it("opens data governance with platform.data_governance.manage only", () => {
     expect(ids([P.dataGovernanceManage])).toEqual(["dataGovernance"]);
     expect(ids([P.auditRead, P.settingsManage, P.usersLock])).not.toContain("dataGovernance");
@@ -75,7 +81,7 @@ describe("visibleSections", () => {
     expect(groups([P.usersSearch])).toEqual([["safety", ["users"]]]);
     expect(groups(Object.values(P))).toEqual([
       ["configuration", ["schools", "organizations", "featureFlags", "settings", "curriculum"]],
-      ["safety", ["moderation", "safeguarding", "users", "tutors", "dataGovernance"]],
+      ["safety", ["moderation", "safeguarding", "users", "tutors", "tutorRequirements", "dataGovernance"]],
       ["operations", ["audit", "support", "health", "sms", "releaseGates", "tutoringBookings", "tutoringGroupDisputes"]],
       ["billing", ["billing", "tutoringRefunds", "marketplace", "schoolPayouts"]],
     ]);
@@ -93,6 +99,7 @@ describe("visibleSections", () => {
       "safeguarding",
       "users",
       "tutors",
+      "tutorRequirements",
       "dataGovernance",
       "support",
       "health",

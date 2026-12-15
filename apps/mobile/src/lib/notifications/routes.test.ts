@@ -70,6 +70,19 @@ describe('routeForPath', () => {
     });
   });
 
+  describe('an online exam notice', () => {
+    const schoolId = '0198c2f0-1111-7000-8000-000000000002';
+    it("opens a student's exams, in the school the notification names", () => {
+      expect(routeForPath('/exams', '/(student)/home')).toBe('/exams/mine');
+      expect(routeForPath('/exams', '/(student)/home', { schoolId })).toBe(`/exams/mine?schoolId=${schoolId}`);
+      expect(routeForPath('/exams', '/(student)/home', { schoolId: '../x' })).toBe('/exams/mine');
+    });
+    it('leaves anybody else at home', () => {
+      expect(routeForPath('/exams', '/(guardian)/home', { schoolId })).toBe('/(guardian)/home');
+      expect(routeForPath('/exams', null)).toBeNull();
+    });
+  });
+
   describe('the published results', () => {
     const schoolId = '0192f8a0-1111-7000-8000-000000000001';
     it('opens the results screen for a signed-in role, with the school when the push names it', () => {

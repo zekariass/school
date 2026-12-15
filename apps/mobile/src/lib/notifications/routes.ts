@@ -1,5 +1,6 @@
 import { groupNotificationRoute } from '@/lib/groups/notifications';
 import { homeRequestRoute } from '@/lib/home/notifications';
+import { lessonPlanRoute } from '@/lib/lesson-plans/notifications';
 import { GROUPS_PATH, conversationIdFromPath } from '@/lib/messaging/notifications';
 import { isModerationPath } from '@/lib/moderation/notifications';
 import { reviewNotificationRoute } from '@/lib/reviews/notifications';
@@ -50,6 +51,8 @@ const FEE_CREDIT = new RegExp(`^/fees/credits/(${UUID})$`);
 const GRADES = '/grades';
 /** A quiz was opened to a class (QUIZ_GIVEN): the path names nobody; `data.schoolId` names the school. */
 const QUIZZES = '/quizzes';
+/** An online exam was scheduled, moved, cancelled, opened or closed (EXAM_*; to students only): the path names nobody; `data.schoolId` names the school. */
+const EXAMS = '/exams';
 /** A report card or transcript was issued (SCHOOL_DOCUMENT_ISSUED): the path names nobody; `data.schoolId` names the school. */
 const DOCUMENTS = '/documents';
 /** An announcement (ANNOUNCEMENT_PUBLISHED, ACK_REQUESTED, _UPDATED, _REMINDER, _WITHDRAWN, _PUBLISH_BLOCKED): `/announcements/{id}`. */
@@ -115,6 +118,11 @@ export function routeForPath(path: unknown, homeRoute: string | null, data?: unk
     if (!homeRoute?.startsWith('/(student)/')) return homeRoute;
     return `/quizzes/mine${queryOf([['schoolId', idFrom(data, 'schoolId')]])}`;
   }
+  if (trimmed === EXAMS) {
+    // Only students are told; anybody else (a shared phone, another role) lands on their home.
+    if (!homeRoute?.startsWith('/(student)/')) return homeRoute;
+    return `/exams/mine${queryOf([['schoolId', idFrom(data, 'schoolId')]])}`;
+  }
   if (trimmed === DOCUMENTS) {
     if (!homeRoute) return null;
     // Teachers and other roles have no family list: they stay where they are. A student's list is their own; a guardian's opens on
@@ -158,6 +166,9 @@ export function routeForPath(path: unknown, homeRoute: string | null, data?: unk
   }
   // The timetable (TIMETABLE_PUBLISHED, TIMETABLE_LESSON_CHANGED): `/timetable[?date=]` and `/timetable/classes/{id}?date=`.
   if (trimmed === '/timetable' || trimmed.startsWith('/timetable/')) return timetableRoute(path, trimmed, homeRoute, idFrom(data, 'schoolId'));
+  // A lesson plan was decided (LESSON_PLAN_REVIEWED): `/lesson-plans/{id}` with `data.schoolId`; teachers only.
+  const lessonPlan = lessonPlanRoute(trimmed, homeRoute, idFrom(data, 'schoolId'));
+  if (lessonPlan !== undefined) return lessonPlan;
   const target = KNOWN_ROUTES[trimmed];
   if (!target) return null;
   if (target === 'points') return homeRoute?.startsWith('/(student)/') ? '/(student)/points' : homeRoute;

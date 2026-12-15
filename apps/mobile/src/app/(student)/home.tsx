@@ -13,6 +13,7 @@ import { PushPromptCard } from '@/components/push-prompt-card';
 import { TabHeader } from '@/components/tab-header';
 import { MyWorkEntry } from '@/components/assignments/entries';
 import { LibraryEntry } from '@/components/library/entry';
+import { MyProgressEntry } from '@/components/curriculum/entries';
 import { MyResultsEntry } from '@/components/grading/entries';
 import { MyExamsEntry } from '@/components/exams/entries';
 import { MyQuizzesEntry } from '@/components/quizzes/entries';
@@ -70,6 +71,7 @@ function StudentHome() {
       <MyQuizzesEntry />
       <MyExamsEntry />
       <MyResultsEntry />
+      <MyProgressEntry />
       <MyLessonsEntry />
 
       {classes.isPending ? (

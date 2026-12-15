@@ -323,6 +323,25 @@ on conflict (code) do update
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
 
+-- t1 exams (M42 follow-up): to the students who sit the exam (not their guardians, as for QUIZ_GIVEN); the exam's title and a time in the
+-- class's zone only: never a question, an access code, a network, a mark or a name. Each is sent once per source (alreadyNotified).
+-- EXAM_OPENED is not deferred in quiet hours: the window is short.
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('EXAM_SCHEDULED',   'LEARNING', '{IN_APP,PUSH}', false, true, 'An online exam was scheduled for the student''s class (to its students; the exam''s title and the start time only)', true, false),
+  ('EXAM_RESCHEDULED', 'LEARNING', '{IN_APP,PUSH}', false, true, 'The time of an online exam changed (to the class''s students; the exam''s title and the new start time only)', true, false),
+  ('EXAM_CANCELLED',   'LEARNING', '{IN_APP,PUSH}', false, true, 'An online exam was cancelled before anybody started it (to the class''s students; the exam''s title and the time it had only)', true, false),
+  ('EXAM_OPENED',      'LEARNING', '{IN_APP,PUSH}', false, true, 'An online exam is open now (to the class''s students; the exam''s title and the start time only, never an access code)', false, false),
+  ('EXAM_CLOSED',      'LEARNING', '{IN_APP,PUSH}', false, true, 'An online exam has closed (to the class''s students; the exam''s title and the closing time only, never a mark)', true, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
 -- d46 school payouts: GENERIC texts to the school's finance people (holders of school.fees.manage at the school), the school's name only:
 -- never an amount, an account number, a bank, a transfer reference or a reason. Each once per recipient and source (alreadyNotified).
 insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,

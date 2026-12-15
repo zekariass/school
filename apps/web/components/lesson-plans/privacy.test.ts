@@ -21,6 +21,7 @@ function files(dir: string, out: string[] = []): string[] {
 const PAGES = [
   ["app", "[locale]", "(app)", "s", "[school]", "lesson-plans", "page.tsx"],
   ["app", "[locale]", "(app)", "s", "[school]", "lesson-plans", "[planId]", "page.tsx"],
+  ["app", "[locale]", "(app)", "s", "[school]", "lesson-plans", "setup", "page.tsx"],
 ].map((parts) => join(WEB, ...parts));
 
 const SCREENS = [...files(join(WEB, "components", "lesson-plans")), ...files(join(WEB, "lib", "lesson-plans")), ...PAGES];
@@ -59,7 +60,12 @@ describe("what the screens never do with plan text", () => {
     ["turn text into links", /linkify|PlainText|autolink/],
     ["cut typed text off", /maxLength=/],
   ])("does not %s", (_what, pattern) => {
-    for (const path of SCREENS) expect(read(path), name(path)).not.toMatch(pattern);
+    // The headings and names of a school's formats (`template-dialog.tsx`) are not plan text and the API refuses more than 200
+    // characters of them, so that one dialog may limit them while typing.
+    for (const path of SCREENS) {
+      if (pattern.source === "maxLength=" && path.endsWith("template-dialog.tsx")) continue;
+      expect(read(path), name(path)).not.toMatch(pattern);
+    }
   });
 
   it("toasts only fixed sentences from the catalog", () => {
@@ -80,6 +86,7 @@ describe("what the screens never do with plan text", () => {
     }
     for (const path of PAGES) expect(read(path), name(path)).toMatch(/export async function generateMetadata\(\)/);
     expect(read(PAGES[1]!)).toMatch(/isUuid\(planId\)/);
+    expect(paths).toContain("lessonPlanSetupPath = (slug: string): string => `${base(slug)}/setup`");
   });
 });
 
@@ -107,9 +114,9 @@ describe("what is read is kept briefly, under one root", () => {
     }
   });
 
-  it("sends an Idempotency-Key only on the two creates the API marks idempotent", () => {
+  it("sends an Idempotency-Key only on the creates the API marks idempotent (plans, formats, reviewer appointments)", () => {
     const queries = read(join(WEB, "lib", "lesson-plans", "queries.ts"));
     const withKey = [...queries.matchAll(/export const (\w+) = async[^]*?(?=\nexport |$)/g)].filter((m) => m[0].includes("Idempotency-Key")).map((m) => m[1]);
-    expect(withKey).toEqual(["createPlan", "planWeek"]);
+    expect(withKey).toEqual(["createPlan", "planWeek", "createTemplate", "appointReviewer"]);
   });
 });
