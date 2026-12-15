@@ -52,7 +52,9 @@ export function ProfileView({ profile }: { profile: DirectoryProfile }) {
           <Text variant="title">{profile.displayName}</Text>
           {profile.verified ? <VerifiedMark /> : null}
           {profile.yearsExperience !== undefined ? <Text variant="caption">{t('tutorDirectory.years', { years: profile.yearsExperience })}</Text> : null}
-          <Text variant="caption">{t(profile.settings?.acceptingLearners ? 'tutorDirectory.accepting.yes' : 'tutorDirectory.accepting.no')}</Text>
+          {/* Only what the API sent: a missing value says nothing (the booking bar may still offer a lesson). */}
+          {profile.settings?.acceptingLearners === true ? <Text variant="caption">{t('tutorDirectory.accepting.yes')}</Text> : null}
+          {profile.settings?.acceptingLearners === false ? <Text variant="caption">{t('tutorDirectory.accepting.no')}</Text> : null}
           <RatingSummary rating={profile.rating} recentlyBooked={profile.recentlyBooked} />
         </View>
       </View>

@@ -127,7 +127,10 @@ export function ProfileView({
             </>
           ) : null}
           {ageGroups.length > 0 ? <Row label={t("profile.ages")}>{ageGroups.map((group) => t(`age.${group}`)).join(", ")}</Row> : null}
-          <Row label={t("profile.accepting")}>{profile.settings?.acceptingLearners ? t("accepting.yes") : t("accepting.no")}</Row>
+          {/* Only what the API sent: a missing value says nothing. */}
+          {profile.settings?.acceptingLearners !== undefined ? (
+            <Row label={t("profile.accepting")}>{profile.settings.acceptingLearners ? t("accepting.yes") : t("accepting.no")}</Row>
+          ) : null}
         </dl>
       </Section>
 

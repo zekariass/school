@@ -61,6 +61,8 @@ export function ConfirmView({ link }: { link: BookingLink }) {
 
   const hold = useMutation({
     gcTime: 0,
+    // A hold is sensitive: offline it fails at once and is never queued or replayed later.
+    networkMode: 'always',
     mutationFn: async () => {
       const body = holdBody({ learnerId, tutorId: link.tutorId, serviceId: link.serviceId, startsAt: link.startsAt, durationMinutes: link.durationMinutes });
       const current = holdAttemptFor(attempt.current, body, randomUUID);
