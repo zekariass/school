@@ -19,6 +19,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import com.nemaz.school.grading.api.ExamAttemptController;
+import com.nemaz.school.grading.api.ExamFamilyController;
 import com.nemaz.school.grading.api.QuizAttemptController;
 import com.nemaz.school.grading.api.QuizController;
 import org.junit.jupiter.api.Test;
@@ -308,6 +309,53 @@ class QuizSecrecyArchitectureTest {
 			assertThat(KEY_COLUMNS.matcher(text).find()).as(file + " must not name the key, a verdict or a grade").isFalse();
 			assertThat(text).as(file).doesNotContain("KeyedQueries").doesNotContain("QuizAnswerKey").doesNotContain("QuizGrader.grade")
 				.doesNotContain("BankModels").doesNotContain("bank_questions");
+		}
+	}
+
+	/** The guardian's view of a child's exams (M42 follow-up): facts and two flags, built from {@link ExamFamilyModels} only. */
+	@Test
+	void theGuardianExamControllerReturnsOnlyFamilyRecordsWithNothingThatCouldCarryAKey() {
+		assertThat(endpoints(ExamFamilyController.class).stream().map(Method::getName).toList()).containsExactly("list");
+		List<String> problems = new ArrayList<>();
+		Set<Class<?>> seen = new LinkedHashSet<>();
+		for (Method m : endpoints(ExamFamilyController.class)) {
+			for (Class<?> c : returned(m)) {
+				if (!c.getName().startsWith("com.nemaz")) {
+					continue;
+				}
+				seen.add(c);
+				if (!inModels(c, ExamFamilyModels.class) && !c.getName().equals("com.nemaz.school.grading.application.ExamPaperModels$ExamState")
+						&& !c.getName().startsWith("com.nemaz.school.common")) {
+					problems.add(m.getName() + " returns " + c.getName() + ", which is not a family exam record");
+				}
+				for (String p : propertiesOf(c)) {
+					if (forbidden(p) || p.matches("(?i).*(accesscode|devicekey|signal|extratime|accommodation|score|points|network|question|answer).*")) {
+						problems.add(m.getName() + ": " + c.getSimpleName() + "." + p + " must not be part of a guardian's exam list");
+					}
+				}
+				if (c.isRecord()) {
+					for (RecordComponent rc : c.getRecordComponents()) {
+						if (opaque(rc.getGenericType())) {
+							problems.add(m.getName() + ": " + c.getSimpleName() + "." + rc.getName() + " is an opaque type");
+						}
+					}
+				}
+			}
+		}
+		assertThat(seen).contains(ExamFamilyModels.FamilyExamCard.class);
+		assertThat(problems).isEmpty();
+	}
+
+	@Test
+	void theGuardianExamPathNeverNamesTheKeyAVerdictAGradeOrAStaffClass() throws IOException {
+		assertThat(code("api/ExamFamilyController.java")).doesNotContain("KeyedQueries").doesNotContain("QuizModels").doesNotContain("ExamModels")
+			.doesNotContain("BankModels").doesNotContain("QuizGrader");
+		for (String file : List.of("application/ExamFamilyViews.java", "application/ExamFamilyModels.java")) {
+			String text = code(file);
+			assertThat(KEY_COLUMNS.matcher(text).find()).as(file + " must not name the key, a verdict or a grade").isFalse();
+			assertThat(text).as(file).doesNotContain("KeyedQueries").doesNotContain("QuizAnswerKey").doesNotContain("QuizGrader.grade")
+				.doesNotContain("BankModels").doesNotContain("bank_questions").doesNotContain("quiz_questions").doesNotContain("quiz_attempt_answers")
+				.doesNotContain("quiz_attempt_events").doesNotContain("exam_accommodations").doesNotContain("access_code_hash").doesNotContain("device");
 		}
 	}
 

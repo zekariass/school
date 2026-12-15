@@ -3412,6 +3412,7 @@ create table quiz_attempt_events (               -- integrity SIGNALS; never con
 - `exam_accommodations`: composite foreign key to the sitting, `extra_time_pct` 1 to 100, `reason_code` NOT NULL in LEARNING_SUPPORT, LANGUAGE_SUPPORT, ACCESS_NEED, OTHER.
 - `quiz_attempts` adds `exam_sitting_id`, `device_hash` and `last_save_seq` (`shuffle_seed` and `deadline_at` existed). `quiz_attempt_events` adds `school_id` and has **no `meta` column**.
 - Retention category `EXAM_INTEGRITY_RECORDS` (platform placeholder 365 days) for signals and accommodations; see `docs/as-built/M42.md`.
+- *M42 follow-up (`V71_01__exam_notices.sql`, provisional number):* `exam_sittings` adds `opened_notified_at` and `closed_notified_at` (timestamptz, null until the grading module's minute job has told the class's students that the exam opened or closed; two partial indexes on the not-yet-told SCHEDULED sittings). They change nothing of the sitting's version. See `docs/as-built/M42-followups.md`.
 
 ### 4.34 Attendance methods & staff attendance (P1 extension)
 

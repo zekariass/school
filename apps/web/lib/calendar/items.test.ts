@@ -136,6 +136,15 @@ describe("sources and filters", () => {
     expect(sourcesParam(new Set())).toBe("");
   });
 
+  it("asks for online exams with their own chip, after the others", () => {
+    expect(sourcesParam(new Set(["exams"]))).toBe("EXAM_SITTING");
+    expect(sourcesParam(new Set(["exams", "events", "personal"]))).toBe("EVENT,PERSONAL_EVENT,EXAM_SITTING");
+  });
+
+  it("opens an exam in the small read-only card, never in the event detail", () => {
+    expect(isEventItem({ source: "EXAM_SITTING", eventId: null })).toBe(false);
+  });
+
   it("opens the detail only for events", () => {
     expect(isEventItem({ source: "EVENT", eventId: "x" })).toBe(true);
     expect(isEventItem({ source: "PERSONAL_EVENT", eventId: "x" })).toBe(true);

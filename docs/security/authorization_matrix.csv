@@ -536,6 +536,7 @@ grading,GET,/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sittin
 grading,GET,/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/status,main,GET exam live status,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,,,,,401
 grading,GET,/api/v1/schools/{schoolId}/exams,main,GET my exams,404,404,404,404,404,404,404,404,401,404,404,404,200,200,200,404,404,404,404,404,404,404,,,,,,,,,,401
 grading,GET,/api/v1/schools/{schoolId}/exams/capabilities,main,GET exam capabilities,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,,,,,401
+grading,GET,/api/v1/schools/{schoolId}/exams/family,main,GET a child's exams (a guardian's view),404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,200,404,404,404,404,404,,,,,,,,,,401
 grading,PUT,/api/v1/schools/{schoolId}/exams/{sittingId}/answers,main,PUT save exam answers,404,404,404,404,404,404,404,404,401,404,404,404,200,404,404,404,404,404,404,404,404,404,,,,,,,,,,401
 grading,POST,/api/v1/schools/{schoolId}/exams/{sittingId}/paper,main,POST a page of an exam paper,404,404,404,404,404,404,404,404,401,404,404,404,200,404,404,404,404,404,404,404,404,404,,,,,,,,,,401
 grading,POST,/api/v1/schools/{schoolId}/exams/{sittingId}/signals,main,POST report exam signals,404,404,404,404,404,404,404,404,401,404,404,404,204,404,404,404,404,404,404,404,404,404,,,,,,,,,,401

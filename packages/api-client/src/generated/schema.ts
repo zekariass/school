@@ -7833,6 +7833,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/exams/family": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The online exams of a child's classes for the child's guardian, newest first: title, time, state and whether the child sat the exam, never anything of its questions. studentId is required. 404 grading.student_not_found (not a guardian of the child, a restricted or revoked link, a link without academics, a student's own id); 400 grading.student_required; 403 grading.feature_disabled / exam.feature_disabled */
+        get: operations["listChildExams"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/exams/{sittingId}/answers": {
         parameters: {
             query?: never;
@@ -18549,6 +18566,11 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageFamilyExamCard: {
+            items: components["schemas"]["FamilyExamCard"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageFeeAssignmentView: {
             items: components["schemas"]["FeeAssignmentView"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -19612,6 +19634,45 @@ export interface components {
             schoolId: string;
             /** Format: uuid */
             studentId: string;
+        };
+        /** @description An online exam of one of the child's classes: when it is, its length and whether the child sat it. Nothing of its questions. resultsPublished and reviewAvailable only say that the quiz engine's released views are open (read them there); timeZone is the class's, to show opensAt and closesAt in. */
+        FamilyExamCard: {
+            /**
+             * @description Whether the child sat the exam: NOT_STARTED, STARTED (still writing) or HANDED_IN (including an attempt the clock ended)
+             * @enum {string}
+             */
+            attempt: "NOT_STARTED" | "STARTED" | "HANDED_IN";
+            /** Format: uuid */
+            classId: string;
+            /** Format: date-time */
+            closesAt: string;
+            /**
+             * Format: int32
+             * @description Minutes a student has from their start (the school's standard time, never an individual allowance)
+             */
+            durationMinutes: number;
+            /** Format: date-time */
+            opensAt: string;
+            /** Format: uuid */
+            quizId: string;
+            /** @description The marks of this exam were published (read them in the child's results) */
+            resultsPublished: boolean;
+            /** @description The school released the answers and the child handed in (read them in the quiz review) */
+            reviewAvailable: boolean;
+            /** Format: date-time */
+            serverTime: string;
+            /** Format: uuid */
+            sittingId: string;
+            /**
+             * @description SCHEDULED (not open yet), OPEN or CLOSED
+             * @enum {string}
+             */
+            state: "SCHEDULED" | "OPEN" | "CLOSED";
+            /** Format: uuid */
+            subjectId?: string;
+            subjectName?: string;
+            timeZone: string;
+            title: string;
         };
         FeatureDefinitionResponse: {
             defaultEnabled: boolean;
@@ -49881,6 +49942,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExamCapabilities"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listChildExams: {
+        parameters: {
+            query?: {
+                studentId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageFamilyExamCard"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
