@@ -5560,7 +5560,8 @@
       "tutoringBookings": "Lesson bookings",
       "tutoringRefunds": "Lesson refunds",
       "marketplace": "Tutor marketplace",
-      "tutoringGroupDisputes": "Group class disputes"
+      "tutoringGroupDisputes": "Group class disputes",
+      "tutorRequirements": "Tutor requirements"
     },
     "overview": {
       "schools": "Create schools, set their plan and choose who administers them.",
@@ -5582,7 +5583,8 @@
       "tutoringBookings": "Individual online lessons: their state, money and disputes. Cancel a lesson, refund a completed one and decide a dispute.",
       "tutoringRefunds": "Refunds of online lessons: approve, then record the return made outside the system with its reference.",
       "marketplace": "Commission, price floor, listing runs, tutors' payouts, group classes, home requests and the finance report of the tutor marketplace.",
-      "tutoringGroupDisputes": "Problems families reported with held group class sessions. Read one, then keep the session paid to the tutor or refund it."
+      "tutoringGroupDisputes": "Problems families reported with held group class sessions. Read one, then keep the session paid to the tutor or refund it.",
+      "tutorRequirements": "What each country asks of a tutor before verification: which requirements are mandatory, which are needed before teaching children, and their order."
     },
     "filters": {
       "status": "Status",
@@ -7639,6 +7641,34 @@
           "exchangeRate": "Exchange rate",
           "rateMissing": "No exchange rate is set for {currency}: the classroom cost and the contribution are not shown."
         }
+      }
+    },
+    "tutorRequirements": {
+      "title": "Tutor requirements",
+      "subtitle": "What a country asks of a tutor before they can be verified, and in which order tutors see it.",
+      "country": "Country",
+      "listLabel": "Requirements in the order tutors see them",
+      "summary": "{total} requirements: {mandatory} mandatory, {minors} needed before teaching children.",
+      "mandatory": "Mandatory",
+      "mandatoryFor": "Mandatory: {name}",
+      "minors": "Needed before teaching children",
+      "minorsFor": "Needed before teaching children: {name}",
+      "minorsHint": "A tutor who teaches children, online or at home, needs this accepted first.",
+      "minorsNoDocument": "This requirement asks for no document, so it cannot be needed before teaching children.",
+      "documentNeeded": "Document needed",
+      "noDocument": "No document",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down",
+      "saved": "Saved.",
+      "saveFailed": "We couldn't save this change. Please try again.",
+      "loadFailed": "We couldn't load the requirements. Please try again.",
+      "empty": "This country has no verification requirements. They come with the country's reference data and cannot be added here.",
+      "effect": {
+        "title": "What a change does",
+        "verified": "Tutors who are already verified stay verified and listed. Nobody is revoked or notified.",
+        "next": "A change applies to the next submission and the next verification, including a request that is already waiting. A reviewer may then ask the tutor for the missing document.",
+        "minors": "A requirement needed before teaching children is checked when a tutor offers lessons to children, online or at home.",
+        "lastMandatory": "A country always keeps at least one mandatory requirement that asks for a document."
       }
     }
   },
