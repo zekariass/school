@@ -5,7 +5,6 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -215,7 +214,6 @@ public class ExamSittingService {
 			.param("id", held.sitting().id())
 			.update();
 		record(user, "exam.sitting.update", schoolId, held.sitting().id(), quizId);
-		// compared at the database's precision (microseconds): a request with nanoseconds is the same time as the stored one
 		if (!sameMoment(held.sitting().opensAt(), r.opensAt()) || !sameMoment(held.sitting().closesAt(), r.closesAt())) {
 			this.events.publishEvent(new ExamSittingChanged(Ids.newId(), schoolId, classId, held.sitting().id(), quizId, ExamSittingChanged.Kind.RESCHEDULED));
 		}
@@ -575,8 +573,9 @@ public class ExamSittingService {
 		this.audit.record(AuditEntry.of(action, AuditOutcome.SUCCESS).target("exam_sitting", sittingId).school(schoolId).metadata("quizId", quizId.toString()));
 	}
 
+	/** The same moment at the database's precision: Postgres rounds to the nearest microsecond, so closer than one is the same time. */
 	private static boolean sameMoment(Instant stored, Instant requested) {
-		return stored.truncatedTo(ChronoUnit.MICROS).equals(requested.truncatedTo(ChronoUnit.MICROS));
+		return Duration.between(stored, requested).abs().compareTo(Duration.ofNanos(1_000)) < 0;
 	}
 
 }
