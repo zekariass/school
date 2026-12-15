@@ -8,6 +8,7 @@ import { ClassAnnouncementButton } from '@/components/announcements/school-entry
 import { ClassQrButtons } from '@/components/attendance-qr/entries';
 import { ActionTiles } from '@/components/action-tiles';
 import { ClassBanner } from '@/components/class-banner';
+import { useClassProgressTile } from '@/components/curriculum/entries';
 import { ClassPortfolioButtons } from '@/components/portfolio/class-actions';
 import { ProblemBanner } from '@/components/problem-banner';
 import { RosterGrid } from '@/components/roster-grid';
@@ -36,6 +37,7 @@ export default function ClassDetail() {
   const timetable = useTimetableCapabilities(schoolId);
   const assignmentsOn = useAssignmentsAvailable(schoolId && classId ? { schoolId, classId } : null);
   const marksOn = useCanGradeClass(schoolId && classId ? { schoolId, classId } : null);
+  const progressOn = useClassProgressTile(cls);
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
   const attentionCount = useAttentionOperations().filter((op) => isRollOp(op) && op.classId === classId).length;
@@ -152,6 +154,18 @@ export default function ClassDetail() {
                           icon: { ios: 'graduationcap', android: 'school' } as const,
                           tone: 'success' as const,
                           onPress: () => router.push({ pathname: '/grading/class/[classId]', params: { classId: cls.id, schoolId: cls.schoolId } }),
+                        },
+                      ]
+                    : []),
+                  // The class's learning progress: only when the school's curriculum capabilities say it is on for this teacher.
+                  ...(progressOn
+                    ? [
+                        {
+                          key: 'progress',
+                          label: t('mobile.curriculum.class.open'),
+                          icon: { ios: 'chart.bar.fill', android: 'bar_chart' } as const,
+                          tone: 'info' as const,
+                          onPress: () => router.push({ pathname: '/progress/class/[classId]', params: { classId: cls.id } }),
                         },
                       ]
                     : []),
