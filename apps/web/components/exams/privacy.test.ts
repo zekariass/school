@@ -143,3 +143,46 @@ describe("what the teacher's side keeps", () => {
     expect(queries.slice(queries.indexOf("export const newAccessCode"), queries.indexOf("export const removeAccessCode"))).not.toContain("Idempotency-Key");
   });
 });
+
+const FAMILY = [
+  ...files(join(WEB, "components", "exams", "family")),
+  ...files(join(WEB, "lib", "exams", "family")),
+  ...files(join(WEB, "app", "[locale]", "(app)", "family", "exams")),
+];
+
+describe("a guardian's exam list (M42 follow-up)", () => {
+  it("is found", () => {
+    expect(FAMILY.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it.each([
+    ["keep anything in browser storage", /localStorage|sessionStorage|indexedDB|document\.cookie/],
+    ["read the query string or the history", /useSearchParams|window\.history|location\.(search|hash)|searchParams/],
+    ["change the page title", /document\.title/],
+    ["log", /console\.(log|info|warn|error|debug)|\bdebugger\b/],
+    ["toast", /toast\./],
+    ["write something", /useMutation|setQueryData|Idempotency-Key|\.(POST|PUT|PATCH|DELETE)\(/],
+    ["use an unsafe HTML sink", /dangerouslySetInnerHTML|innerHTML|<script|next\/script/],
+  ])("does not %s", (_what, pattern) => {
+    for (const path of FAMILY) expect(read(path), name(path)).not.toMatch(pattern);
+  });
+
+  it("imports nothing of the teacher's or the student's side, and names nothing that says what is right", () => {
+    for (const path of FAMILY) {
+      expect(read(path), name(path)).not.toMatch(/exams\/staff|exams\/student|quizzes\/staff|components\/grading\//);
+      expect(read(path), name(path)).not.toMatch(/correctAnswer|explanation|acceptedAnswers|isCorrect|pointsAwarded|\bscore\b|maxScore|accessCode|deviceKey/);
+    }
+  });
+
+  it("asks one call, keeps the answer in memory for a few minutes, and puts only ids in a path", () => {
+    const queries = read(join(WEB, "lib", "exams", "family", "queries.ts"));
+    expect([...queries.matchAll(/"(\/api\/v1[^"]*)"/g)].map((m) => m[1])).toEqual(["/api/v1/schools/{schoolId}/exams/family"]);
+    for (const path of FAMILY) {
+      for (const callee of ["useQuery", "useInfiniteQuery", "useQueries"]) {
+        for (const call of calls(read(path), callee).filter((c) => c.includes("fetchFamilyExams"))) expect(call, name(path)).toMatch(/gcTime/);
+      }
+    }
+    for (const match of read(join(WEB, "lib", "exams", "family", "model.ts")).matchAll(/\$\{([^}]*)\}/g)) expect(match[1]).toMatch(/^[A-Za-z]*Id$/);
+    for (const path of FAMILY.filter((p) => p.includes("[studentId]"))) expect(read(path), name(path)).toContain("isUuid(studentId)");
+  });
+});

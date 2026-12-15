@@ -150,6 +150,8 @@ function RootNavigator() {
           <Stack.Screen name="progress" />
           {/* Online exams (M42): a student's exam list and one exam (the paper, one page at a time). */}
           <Stack.Screen name="exams" />
+          {/* A guardian's view of a child's online exams (M42 follow-up): when they are, whether the child sat them, where the published results are. */}
+          <Stack.Screen name="family-exams" />
           {/* The communications centre (M10): the announcements inbox, one announcement, the composer, my announcements, the report. */}
           <Stack.Screen name="announcements" />
           {/* Messaging (M9): one conversation, its people, starting a conversation or a group, scheduled messages, blocked people. */}

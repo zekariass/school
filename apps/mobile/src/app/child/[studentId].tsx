@@ -14,6 +14,7 @@ import { useChildHasAssignments } from '@/components/assignments/entries';
 import { useChildHasProgress } from '@/components/curriculum/entries';
 import { useChildHasFees } from '@/components/fees/entries';
 import { useChildHasResults } from '@/components/grading/entries';
+import { useChildExamTile } from '@/components/family-exams/entries';
 import { useChildQuizTile } from '@/components/quizzes/entries';
 import { useChildHasDocuments } from '@/components/reportcards/entries';
 import { useChildHasTimetable } from '@/components/timetable/entries';
@@ -44,6 +45,7 @@ export default function ChildPoints() {
   const hasDocuments = useChildHasDocuments(child);
   const hasProgress = useChildHasProgress(child);
   const quizTile = useChildQuizTile(child);
+  const examTile = useChildExamTile(child);
 
   async function refresh() {
     setRefreshing(true);
@@ -153,6 +155,8 @@ export default function ChildPoints() {
               ]
             : []),
           ...(quizTile ? [quizTile] : []),
+          // The child's online exams: only when the link allows academics and a school of the child has an exam to show.
+          ...(examTile ? [examTile] : []),
           // The child's report cards and transcripts: only when the link allows academics and a school of the child answered the list.
           ...(hasDocuments
             ? [

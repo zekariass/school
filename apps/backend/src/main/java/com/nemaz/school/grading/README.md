@@ -190,3 +190,20 @@ Rule sources: `docs/Database_Design.md` §4.33 ("As built (M42)"), `docs/Spec_Re
     rows, one student at a time. Its standing answers the student's own competition rank by the rules of rule 18 **whatever the
     school's rank visibility is** (owner decision D50 prints it on the transcript); a caller without such a decision asks
     `familiesSeeRank` first. It is not an access check and must never feed a list.
+
+30. **Exam notices and the exam calendar (M42 follow-up).** `ExamNotifications` tells the class's ACTIVE students (never guardians, as `QUIZ_GIVEN`) that
+    an exam was scheduled, moved or cancelled (from `ExamSittingChanged`, ids only, published by `ExamSittingService` in its transaction; a move
+    that changes neither the opening nor the closing publishes nothing) and, from the ShedLock job `grading.exam-notices` (`announce()`, returns
+    `Integer`), that it opened and that it closed (the end is the closing time or an earlier early close). Text is the exam's title and a time in
+    the class's zone, nothing else. Idempotent per person and source (`alreadyNotified`); the job writes `opened_notified_at` and
+    `closed_notified_at` on the sitting and ignores moments older than six hours; both stop while `grading` or `exams` is off. Types
+    `EXAM_SCHEDULED|RESCHEDULED|CANCELLED|OPENED|CLOSED`. `ExamCalendarSource` (key `EXAM_SITTING`, kind `EXAM`) is one timed item per scheduled
+    sitting, filtered in SQL: students and the guardians of those students (link allowing academics; with a child filter that child only),
+    the quiz's creator, the class's LEAD and `school.exams.manage` holders, and, **once the exam is open**, the class's CO_TEACHERs and the
+    SUBJECT_TEACHER of its subject. Title and class name only.
+31. **A guardian's list** (`ExamFamilyViews`, `GET /schools/{id}/exams/family?studentId=`): only through `GradingAccess.familyStudent` (the student's own
+    id is 404; this is the guardian's list, the student has `GET /exams`), then the `exams` feature. `ExamFamilyModels` carries facts (title, time,
+    state, whether the child sat it, the school's standard minutes) and two flags (`resultsPublished`, `reviewAvailable`) that only say the quiz
+    engine's own released views are open; never a question, solution, code, device, signal, allowance or mark. An upcoming or open exam is listed
+    only while the child is ACTIVE in the class, a past one also after they left. New fields need `QuizSecrecyArchitectureTest` and the family
+    cases of `ExamSecrecyTest` to still pass.

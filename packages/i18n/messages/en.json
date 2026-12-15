@@ -2233,7 +2233,8 @@
         "events": "Events",
         "holidays": "Holidays",
         "academic": "School dates",
-        "personal": "My events"
+        "personal": "My events",
+        "exams": "Exams"
       },
       "child": {
         "label": "Child",
@@ -3300,6 +3301,41 @@
         "unavailable": "This phone cannot share files.",
         "failed": "Could not get the PDF of this receipt.",
         "shareTitle": "Receipt"
+      }
+    },
+    "familyExams": {
+      "title": "Exams",
+      "open": "{name}'s exams",
+      "empty": "There are no exams for your child right now.",
+      "off": "Online exams are not available for this school.",
+      "loadFailed": "The exams could not be loaded.",
+      "tryAgain": "Please try again.",
+      "more": "Show more",
+      "upcoming": "Coming up and open now",
+      "past": "Over",
+      "opens": "Opens {time}",
+      "closes": "Closes {time}",
+      "duration": "Time allowed: {minutes} minutes",
+      "seeAnswers": "See the answers",
+      "results": "See the results",
+      "offline": {
+        "title": "You are offline",
+        "body": "The exams need a connection. Nothing of them is kept on this phone."
+      },
+      "gone": {
+        "title": "Not available",
+        "body": "You can no longer see this child's exams."
+      },
+      "state": {
+        "scheduled": "Not open yet",
+        "open": "Open",
+        "closed": "Closed"
+      },
+      "attempt": {
+        "notStarted": "Not started",
+        "started": "Started",
+        "handedIn": "Handed in",
+        "missed": "Not taken"
       }
     },
     "exams": {
@@ -18254,7 +18290,8 @@
         "events": "Events",
         "holidays": "Holidays",
         "academic": "Academic dates",
-        "personal": "Personal"
+        "personal": "Personal",
+        "exams": "Exams"
       },
       "schoolFilter": "School",
       "allSchools": "All schools",
@@ -18276,6 +18313,7 @@
         "PERSONAL_EVENT": "Personal",
         "HOLIDAY": "Holiday",
         "ACADEMIC_PERIOD": "Academic date",
+        "EXAM_SITTING": "Online exam",
         "OTHER": "Calendar item"
       },
       "kinds": {
@@ -18762,6 +18800,25 @@
       "off": "Online exams are not available for this school.",
       "loadFailed": "Your exams could not be loaded.",
       "gone": "This exam is not available to you.",
+      "guardian": {
+        "title": "Exams",
+        "subtitle": "Your child's online exams: when they are, whether your child sat them, and where published results are.",
+        "filter": "Child",
+        "noChildren": "You can see no children's exams here.",
+        "noSchools": "None of this child's schools has exams to show.",
+        "empty": "There are no exams for your child right now.",
+        "off": "Online exams are not available for this school.",
+        "loadFailed": "The exams could not be loaded.",
+        "upcoming": "Coming up and open now",
+        "past": "Over",
+        "results": "See the results",
+        "attempt": {
+          "NOT_STARTED": "Not started",
+          "STARTED": "Started",
+          "HANDED_IN": "Handed in",
+          "MISSED": "Not taken"
+        }
+      },
       "refresh": "Refresh",
       "back": "All exams",
       "state": {
