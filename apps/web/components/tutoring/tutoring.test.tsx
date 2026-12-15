@@ -145,7 +145,7 @@ describe("a tutor card", () => {
   });
 
   it("shows years of experience, subjects and the buttons: Choose tutor, a heart, and no rating", () => {
-    expect(html).toContain("6-year experience");
+    expect(html).toContain("Years of experience: 6");
     // Grades per subject and the days the tutor has windows on come from the card itself.
     expect(html).toContain("Maths, Grade 7 to Grade 9 · Physics, Grade 9");
     expect(html).toContain("Available on Monday, Wednesday, Friday");
