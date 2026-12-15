@@ -138,6 +138,8 @@ PR numbers refer to `github.com/zekariass/school/pull/<n>`. The order in which t
 
 ## B1. Status of every milestone
 
+_Rows of Phases 2, 2b and 3, M3 and M25 were checked against `docs/as-built/` on 15 December 2026 (the as-built notes win where this table and a note disagree). Not yet re-checked: Phase 1 rows M7e, M14, M15._
+
 | Milestone | Status | Delivered by | What is left |
 |---|---|---|---|
 | **Phase 0 — Foundation** | | | |
@@ -152,7 +154,7 @@ PR numbers refer to `github.com/zekariass/school/pull/<n>`. The order in which t
 | M1 Platform core | ✅ Done 🔧 | #13, #14, #15 | Part C: U-08, U-09, U-10 |
 | M1.5 Staging environment | 🟡 Partly done | #29 | Deployment needs the owner's hosting account, domain and credentials (`docs/ops/Hosting_Options.md`) |
 | M2 Media, notifications & real-time | ✅ Done 🔧 | #16, #17, #38 | Part C: U-11 (malware scanning: code done, deployment pending), U-12 |
-| M3 School setup, people & classes | ✅ Done 🔧 | #19, #20 | Part C: U-13 (year-end rollover, **before the first school year ends**) |
+| M3 School setup, people & classes | ✅ Done 🔧 | #19, #20 | Part C: U-13 year-end rollover: backend done (as-built U-13), **the rollover wizard, the bulk code sheet and the change-password screen are not built** and must exist **before the first school year ends** |
 | M4 Roster import | ✅ Done 🔧 | #21, #24 | Part C: U-14 |
 | M5 Families, guardians & consent | ✅ Done 🔧 | #22, #23, #25 | Part C: U-15, U-16 |
 | M6 Points, badges & toolkit | ✅ Done 🔧 | #26, #27, #28, #30 | Part C: U-17, U-30 |
@@ -170,25 +172,25 @@ PR numbers refer to `github.com/zekariass/school/pull/<n>`. The order in which t
 | **Phase 2 — School learning** | | | |
 | M16 Curriculum foundation | ✅ Backend and web done (shipped off) | As-built: M16a, M16b, M16b-web | Mobile screens; the Ethiopian curriculum source and licence |
 | M17 Assignments & submissions | ✅ Backend, web and mobile done (shipped off) | As-built: M17a, M17a-web, M17a-mobile | Follow-ups in the as-built notes |
-| M18 Assessment, grading & quizzes | 🟡 Backend (M18a, M18b) and gradebook web done (shipped off) | As-built: M18a, M18a-web, M18b | Quiz screens (web, mobile), gradebook mobile |
-| M19 Digital library | 🟡 Backend and web done (shipped off) | As-built: M19, M19-web | Mobile screens |
-| M20 Portfolios (full) | 🟡 Backend done (shipped off) | #164, as-built: M20 | Web and mobile screens; share to the class story (U-26) |
+| M18 Assessment, grading & quizzes | ✅ Backend, web and phone done (shipped off) | As-built: M18a, M18a-web, M18b, M18b-web, M18-mobile | Teacher-side quiz authoring and the gradebook stay on the web (scope of M18-mobile); browser and device passes |
+| M19 Digital library | ✅ Backend, web and phone done (shipped off) | As-built: M19, M19-web, M20-M19-mobile | Browser and device passes |
+| M20 Portfolios (full) | ✅ Backend, web and phone done (shipped off) | #164, as-built: M20, M20-web, M20-M19-mobile | Share to the class story (U-26); browser and device passes |
 | M21 Data governance | 🟡 M21a framework and web done | As-built: M21a, M21a-web | M21b: hooks of later modules |
 | **Phase 2b — School operations** | | | |
 | M35 Student numbers, ID cards & transferred status | ✅ Backend and web done (shipped off) | As-built: M35, M35-web | — |
 | M37 Timetable & annual academic plan | ✅ Backend, web and mobile done (shipped off) | As-built: M37a, M37b, M37a-web, M37a-mobile | Follow-ups in the as-built notes |
-| M39 Lesson planning | 🟡 Backend in progress | — | A generic sample format for now (D52) |
-| M40 Assessment plans, marklists, results & ranking | 🟡 Backend done, web in progress (shipped off) | #163, as-built: M40 | Web (in progress), mobile |
-| M41 Report cards & transcripts | ⬜ To do | — | Needs the PDF engine decision; transcript structure in docs/formats; rank is printed (D50) |
-| M42 Question banks & secure exams | 🟡 Backend in progress | — | Needs M18 (done) |
+| M39 Lesson planning | 🟡 Backend and web done (shipped off) | As-built: M39, M39-web | The phone view; screens for school templates and reviewer appointments; print/PDF (with U-34); the official Ministry format as data (D52 ships a generic sample) |
+| M40 Assessment plans, marklists, results & ranking | ✅ Backend and web done; families read results on the phone (shipped off) | #163, as-built: M40, M40-web, M18-mobile | Teacher marklists stay on the web; browser pass |
+| M41 Report cards & transcripts | ✅ Backend, web (with the verification page) and phone done (shipped off) | As-built: M41, M41-followups, M41-web, M41-mobile | Zone and woreda data import; school addresses must be filled in for document headers; Amharic review |
+| M42 Question banks & secure exams | ✅ Backend, web and phone (student exam) done (shipped off) | As-built: M42, M42-web, M42-mobile | Exam notifications and calendar entries; platform question banks in the console; a guardian view |
 | **Phase 3 — Payments & school fees** | | | |
 | M22 Payment core | ✅ Backend done with Chapa and ArifPay adapters (shipped off) | #134, #165, as-built: M22a, M22b | Sandbox confirmation (ArifPay currency field), settlement terms (D46) |
-| M31a Fee structures, schedules & invoicing | ✅ Backend and web done (shipped off) | As-built: M31a, M31a-web | Mobile screens |
-| M31b Pay in the app, cash & receipts | 🟡 Backend done (shipped off) | #166, as-built: M31b | Screens, receipt PDF and QR verification, applying and returning credit (D47), school payouts (D46) |
+| M31a Fee structures, schedules & invoicing | ✅ Backend, web and phone done (shipped off) | As-built: M31a, M31a-web, M31b-mobile | — |
+| M31b Pay in the app, cash & receipts | 🟡 Backend, web and phone done: cashier desk, receipts with PDF and QR verification, credit use and return (D47), cash sessions (shipped off) | #166, as-built: M31b, M31b-web, M31b-mobile, M31b-receipts, M31b-credit, M31b-credit-ui, M31b-cash-sessions | **Paying schools out (D46) is not built**: needed before real money moves |
 | M31c Verify external payments (Veritas) | ⬜ To do | — | Veritas terms and plan first |
-| M31d Fee reports | ⬜ To do | — | — |
+| M31d Fee reports | ✅ Backend and web done (shipped off) | As-built: M31d | The claims log (with M31c); asynchronous reports above the row cap (U-34) |
 | **Phase 4 — Tutor directory** | | | |
-| M25 Tutor onboarding & verification | ✅ Backend and web done (shipped off) | As-built: M25, M25-web | Editable verification requirements (D51, in progress) |
+| M25 Tutor onboarding & verification | ✅ Backend and web done (shipped off) | As-built: M25, M25-web, T0-tutor-requirements | Editable verification requirements (D51): backend done, **the console screen is not built** |
 | M26 Directory profile & search | ✅ Backend, web and phone done (shipped off) | As-built: M26 | — |
 | M27 Inquiries, listing subscription & safety | ✅ Done (shipped off) | #232–#234, #236, #237, #239 | Terms and notice texts (counsel), Amharic review |
 | **Phase 4b — Tutor marketplace (D55–D66, `Tutor_Marketplace.md`; all built, shipped off)** | | | |
