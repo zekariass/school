@@ -11,6 +11,7 @@ import { ActionTiles } from '@/components/action-tiles';
 import { ScreenBand } from '@/components/band';
 import { ProblemBanner } from '@/components/problem-banner';
 import { useChildHasAssignments } from '@/components/assignments/entries';
+import { useChildHasProgress } from '@/components/curriculum/entries';
 import { useChildHasFees } from '@/components/fees/entries';
 import { useChildHasResults } from '@/components/grading/entries';
 import { useChildExamTile } from '@/components/family-exams/entries';
@@ -42,6 +43,7 @@ export default function ChildPoints() {
   const hasResults = useChildHasResults(child);
   const hasFees = useChildHasFees(child);
   const hasDocuments = useChildHasDocuments(child);
+  const hasProgress = useChildHasProgress(child);
   const quizTile = useChildQuizTile(child);
   const examTile = useChildExamTile(child);
 
@@ -164,6 +166,18 @@ export default function ChildPoints() {
                   icon: { ios: 'doc.text', android: 'description' } as const,
                   tone: 'primary' as const,
                   onPress: () => router.push({ pathname: '/documents', params: { studentId: child.studentId } }),
+                },
+              ]
+            : []),
+          // The child's learning progress: only when the link allows academics and a school of the child answered a read of the levels.
+          ...(hasProgress
+            ? [
+                {
+                  key: 'progress',
+                  label: t('mobile.curriculum.child.open', { name: firstName }),
+                  icon: { ios: 'chart.bar.fill', android: 'bar_chart' } as const,
+                  tone: 'success' as const,
+                  onPress: () => router.push({ pathname: '/progress', params: { studentId: child.studentId } }),
                 },
               ]
             : []),
