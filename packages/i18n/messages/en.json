@@ -3469,6 +3469,92 @@
         "body": "You can no longer see these documents."
       }
     },
+    "curriculum": {
+      "title": "Learning progress",
+      "subtitle": "The level a teacher recorded on each objective, and the work behind it.",
+      "help": "Only a teacher decides a level. Results, quizzes and portfolio work are evidence: they are listed apart and never set a level by themselves.",
+      "off": "Learning progress is not turned on for this school.",
+      "loadFailed": "The progress could not be loaded.",
+      "tryAgain": "Check your connection and try again.",
+      "more": "Show more",
+      "levelsEmpty": "No level has been recorded yet.",
+      "evidenceEmpty": "There is no evidence yet.",
+      "evidenceHelp": "Results, quiz attempts and portfolio items that touched an objective. They do not set a level by themselves.",
+      "summaryNote": "Counts of the levels listed below.",
+      "decidedOn": "Recorded {when}",
+      "teacherNote": "Teacher's note",
+      "score": "Score {percent}%",
+      "gone": {
+        "title": "Nothing to show",
+        "body": "There is nothing to show here."
+      },
+      "offline": {
+        "title": "You need a connection",
+        "body": "Learning progress is about a child, so it is never kept on the phone. Connect and try again."
+      },
+      "tabs": {
+        "label": "Progress sections",
+        "levels": "Levels",
+        "evidence": "Evidence"
+      },
+      "entry": {
+        "title": "My progress",
+        "body": "See the level your teachers recorded on each objective."
+      },
+      "school": {
+        "pick": "School"
+      },
+      "child": {
+        "open": "{name}'s learning progress",
+        "pick": "Child",
+        "none": "There is no child whose progress you can see.",
+        "noSchools": "This child is not in a school yet.",
+        "loadFailed": "The children could not be loaded."
+      },
+      "class": {
+        "open": "Learning progress",
+        "subtitle": "Choose a student to read their levels and evidence.",
+        "help": "Choose a student to see their levels and evidence and, if you teach the subject, to record a level.",
+        "empty": "This class has no students yet.",
+        "another": "Choose another student"
+      },
+      "record": {
+        "open": "Record a level",
+        "title": "Record a level for {name}",
+        "thisStudent": "this student",
+        "help": "Choose the objective and where the student stands now. This is your decision as the teacher: evidence never sets a level by itself.",
+        "objective": "Objective",
+        "change": "Choose another objective",
+        "search": "Search objectives",
+        "searchHint": "Type at least {min} characters of the code or the words.",
+        "searchShort": "Type at least {min} characters.",
+        "searchEmpty": "No objective matches.",
+        "searchFailedTitle": "The objectives could not be searched",
+        "objectiveRequired": "Choose an objective.",
+        "level": "Level",
+        "levelRequired": "Choose a level.",
+        "note": "Why this level (optional)",
+        "noteHint": "Only teachers see this note. {count} of {max} characters.",
+        "noteTooLong": "The note is too long.",
+        "submit": "Record level",
+        "saved": "Level recorded.",
+        "denied": "You cannot record this level.",
+        "failedTitle": "The level could not be recorded",
+        "failedBody": "Check your connection and try again."
+      },
+      "level": {
+        "NOT_STARTED": "Not started",
+        "EMERGING": "Emerging",
+        "DEVELOPING": "Developing",
+        "PROFICIENT": "Proficient",
+        "MASTERED": "Mastered"
+      },
+      "evidenceSource": {
+        "ASSESSMENT_RESULT": "Result",
+        "QUIZ_ATTEMPT": "Quiz",
+        "PORTFOLIO_ITEM": "Portfolio"
+      }
+    },
     "library": {
       "title": "Library",
       "resourceTitle": "Resource",
