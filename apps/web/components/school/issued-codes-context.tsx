@@ -9,6 +9,10 @@ interface IssuedCodes {
   sheet: CodeSheet | null;
   put: (sheet: CodeSheet) => void;
   clear: () => void;
+  /** The sheets of several classes issued at once (after a year-end rollover), held the same way. */
+  sheets: CodeSheet[];
+  putMany: (sheets: CodeSheet[]) => void;
+  clearMany: () => void;
   /** The last sheet of printed parent codes (M5b), held the same way. */
   parentSheet: ParentCodeSheet | null;
   putParent: (sheet: ParentCodeSheet) => void;
@@ -30,6 +34,9 @@ export function IssuedCodesProvider({ children }: { children: React.ReactNode })
   const [sheet, setSheet] = useState<CodeSheet | null>(null);
   const put = useCallback((next: CodeSheet) => setSheet(next), []);
   const clear = useCallback(() => setSheet(null), []);
+  const [sheets, setSheets] = useState<CodeSheet[]>([]);
+  const putMany = useCallback((next: CodeSheet[]) => setSheets(next), []);
+  const clearMany = useCallback(() => setSheets([]), []);
   const [parentSheet, setParentSheet] = useState<ParentCodeSheet | null>(null);
   const putParent = useCallback((next: ParentCodeSheet) => setParentSheet(next), []);
   const clearParent = useCallback(() => setParentSheet(null), []);
@@ -37,6 +44,7 @@ export function IssuedCodesProvider({ children }: { children: React.ReactNode })
   useEffect(() => {
     const drop = () => {
       setSheet(null);
+      setSheets([]);
       setParentSheet(null);
     };
     window.addEventListener("pagehide", drop);
@@ -44,8 +52,8 @@ export function IssuedCodesProvider({ children }: { children: React.ReactNode })
   }, []);
 
   const value = useMemo(
-    () => ({ sheet, put, clear, parentSheet, putParent, clearParent }),
-    [sheet, put, clear, parentSheet, putParent, clearParent],
+    () => ({ sheet, put, clear, sheets, putMany, clearMany, parentSheet, putParent, clearParent }),
+    [sheet, put, clear, sheets, putMany, clearMany, parentSheet, putParent, clearParent],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

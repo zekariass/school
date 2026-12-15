@@ -8402,7 +8402,8 @@
       "tabs": {
         "years": "Years & periods",
         "grades": "Grade levels",
-        "subjects": "Subjects"
+        "subjects": "Subjects",
+        "rollover": "Next school year"
       },
       "years": {
         "intro": "Exactly one year is the current year. New classes start in it.",
@@ -8510,6 +8511,100 @@
           "color": "Color",
           "active": "Active"
         }
+      },
+      "rollover": {
+        "loadFailed": "The school years could not be loaded.",
+        "needTwoYears": "Add the new school year in “Years & periods” first: moving to the next year needs the old year and the new one.",
+        "currentYear": "{name} (current)",
+        "intro": "At the end of a school year, move the students of every homeroom class to the next grade in the new year. Students who repeat stay in their grade and the last grade graduates. Nothing of the old year is deleted.",
+        "step1": "Choose the years",
+        "step1Hint": "Students move from the old year's homeroom classes into classes of the new year.",
+        "fromYear": "From",
+        "toYear": "To",
+        "chooseYear": "Choose a year",
+        "copyLeadTeacher": "Give each new class the old class's lead teacher",
+        "copyLeadTeacherHint": "Otherwise the new classes start without teachers. Co-teachers and subject teachers are never copied.",
+        "preview": "Show the plan",
+        "previewAgain": "Update the plan",
+        "previewing": "Working out the plan…",
+        "previewFailed": "The plan could not be made. Please try again.",
+        "step2": "Check the plan",
+        "step2Hint": "Open a class to see where each student goes, mark who repeats the grade, rename the new class or leave a class out.",
+        "totals": {
+          "promoted": "Move up",
+          "heldBack": "Repeat the grade",
+          "graduating": "Graduate",
+          "classesToCreate": "New classes",
+          "classesToReuse": "Existing classes used",
+          "skipped": "Students left out"
+        },
+        "stale": "You changed something. Update the plan to see the result before you carry it out.",
+        "conflictsTitle": "Needs a look",
+        "conflict": {
+          "CLASS_NO_GRADE_LEVEL": "{count, plural, one {# class has} other {# classes have}} no grade level, so its students stay where they are.",
+          "MULTIPLE_CLASSES": "{count, plural, one {# student is} other {# students are}} in two homeroom classes and will not be moved.",
+          "HELD_BACK_NOT_FOUND": "{count, plural, one {# student} other {# students}} marked to repeat the grade {count, plural, one {is} other {are}} not in a class of the old year.",
+          "OVERRIDE_UNKNOWN_CLASS": "{count, plural, one {# change names} other {# changes name}} a class that is not part of this plan.",
+          "OTHER": "{count, plural, one {# other problem} other {# other problems}}."
+        },
+        "classSkip": {
+          "CLASS_ARCHIVED": "Archived: left out",
+          "SKIPPED_BY_REQUEST": "Left out by you",
+          "NO_GRADE_LEVEL": "No grade level: left out",
+          "OTHER": "Left out"
+        },
+        "classEmpty": "No student to move",
+        "classTo": "Moves up to {name} ({grade})",
+        "classGraduates": "Last grade: the students graduate",
+        "studentsMoving": "{count, plural, one {# student} other {# students}}",
+        "skipClass": "Leave this class out",
+        "skipClassHint": "Its students stay in the old year's class.",
+        "newName": "Name of the new class",
+        "newNameHint": "Leave empty to use {name}.",
+        "targetGrade": "Move up to",
+        "nextGrade": "The next grade",
+        "rosterFailed": "The students of this class could not be loaded.",
+        "noStudents": "This class has no students.",
+        "studentsOf": "Students of {name}",
+        "repeatsGrade": "Repeats the grade",
+        "place": {
+          "promote": "Moves up to {name}",
+          "repeat": "Repeats the grade in {name}",
+          "graduate": "Graduates",
+          "unknown": "Not in the plan yet: update the plan"
+        },
+        "studentSkip": {
+          "NOT_ENROLLED": "Left out: no longer enrolled",
+          "MULTIPLE_CLASSES": "Left out: in two homeroom classes",
+          "OTHER": "Left out"
+        },
+        "step3": "Carry it out",
+        "step3Hint": "Classes are created, students move and graduates leave. The new year is not made current: do that in “Years & periods” when it starts.",
+        "staleBeforeCommit": "Update the plan first: what you see is not what would happen.",
+        "nothingToMove": "Nobody would move, so there is nothing to carry out.",
+        "commit": "Move students to {year}",
+        "commitFailed": "The move stopped before it finished. What was done is kept: continue it under “Earlier moves”.",
+        "problem": {
+          "planChanged": "Classes or students changed since you made the plan. Update the plan and check it again.",
+          "superseded": "A newer plan replaced this one. Update the plan.",
+          "notFound": "This plan no longer exists. Update the plan."
+        },
+        "confirmTitle": "Move students from {from} to {to}?",
+        "confirmBody": "{promoted} move up, {heldBack} repeat the grade and {graduating} graduate. Nothing of the old year is deleted, but the move cannot be undone with one click.",
+        "confirm": "Move students",
+        "doneTitle": "The new school year is ready",
+        "doneBody": "{promoted} moved up, {heldBack} repeat the grade and {graduated} graduated. {created} new classes were created and {reused} existing classes were used.",
+        "doneNext": "Next: add teachers to the new classes, print new sign-in codes, and make {year} the current year in “Years & periods” when it starts.",
+        "historyTitle": "Earlier moves",
+        "historyCounts": "{promoted} moved up, {heldBack} repeated, {graduated} graduated",
+        "status": {
+          "PREVIEWED": "Planned",
+          "COMMITTING": "Stopped before it finished",
+          "COMPLETED": "Done",
+          "CANCELLED": "Replaced"
+        },
+        "resume": "Continue",
+        "printCodes": "Print sign-in codes for the new classes"
       }
     },
     "teachers": {
@@ -8731,6 +8826,18 @@
         "copied": "Copied",
         "print": "Print card",
         "done": "Done"
+      },
+      "bulk": {
+        "title": "Print sign-in codes for several classes",
+        "intro": "New codes are issued for every student of the classes you choose, and the sheets open ready to print.",
+        "warning": "Issuing new codes replaces each student's earlier code. The codes are shown only once.",
+        "loadFailed": "The classes could not be loaded.",
+        "none": "No class of this year has students yet.",
+        "classes": "Classes",
+        "classLabel": "{name} ({count, plural, one {# student} other {# students}})",
+        "tooMany": "Choose at most {max} classes at a time.",
+        "submit": "{count, plural, one {Issue codes for # class} other {Issue codes for # classes}}",
+        "failed": "The codes could not be issued. Please try again."
       }
     },
     "classes": {
@@ -8955,7 +9062,14 @@
       "instructionText": "Open the School app, choose “Sign in with a code”, then type the code.",
       "validUntilShort": "Valid until",
       "qrCaption": "Scan me",
-      "textCaption": "Or type this code"
+      "textCaption": "Or type this code",
+      "bulk": {
+        "lostBody": "For safety, sign-in codes are shown only once and never saved. Issue the codes again to print the sheets.",
+        "issueAgain": "Back to the school year",
+        "back": "Back to the school year",
+        "heading": "{classes, plural, one {Sign-in codes for # class} other {Sign-in codes for # classes}}",
+        "page": "{class}, page {number}"
+      }
     },
     "settings": {
       "title": "School settings",
