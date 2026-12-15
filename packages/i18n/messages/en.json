@@ -19105,7 +19105,7 @@
     "back": "Back to search",
     "verified": "Verified",
     "photoAlt": "Photo of {name}",
-    "years": "{years}-year experience",
+    "years": "Years of experience: {years}",
     "mainPlace": "Main place",
     "entry": {
       "title": "Find a tutor",
@@ -19757,7 +19757,7 @@
       "learnersFailed": "We couldn't load your children. Please try again.",
       "noLearners": "You haven't added a child yet. Add the child this lesson is for to continue.",
       "you": "you",
-      "minorNote": "{name} is under 18, so you book the lesson and join it with them. We re-check the tutor's child-safety checks when the time is held.",
+      "minorNote": "{name} is under 18. You book the lesson and join it with {name}; the tutor must have passed the checks to teach children, and we check this again when the time is held.",
       "holdFailed": "We couldn't hold this time. Please try again.",
       "slotTakenAction": "Choose another time",
       "holding": "Holding the time…",
@@ -20590,7 +20590,7 @@
         "adultInChildrenClass": "{name} is an adult, and this class is for children.",
         "childInAdultClass": "{name} is under 18, and this class is for adults."
       },
-      "minorNote": "{name} is under 18, so you enrol and join the class with them. We re-check the tutor's child-safety checks when the place is held.",
+      "minorNote": "{name} is under 18. You enrol and join the class with {name}; the tutor must have passed the checks to teach children, and we check this again when the place is held.",
       "schedule": "Your weekly time",
       "change": "Change",
       "firstClass": "First class on {date}",
