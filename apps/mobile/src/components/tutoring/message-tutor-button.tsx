@@ -7,6 +7,15 @@ import { useInquiryCapabilities } from '@/lib/tutor-inquiries/queries';
 import { Button } from '../ui';
 
 /**
+ * Whether "Message tutor" is offered: the API's inquiry capabilities say this person may contact tutors, and the listing does not say
+ * the tutor is closed to new learners. The one rule behind the button, so a bar can lay itself out around it.
+ */
+export function useMayMessage(tutorId: string | undefined, accepting: boolean | undefined): boolean {
+  const capabilities = useInquiryCapabilities();
+  return Boolean(tutorId) && !capabilities.isError && mayStart(capabilities.data) && accepting !== false;
+}
+
+/**
  * "Message tutor": opens the existing first-message form of the tutor inquiries (`/tutor-inquiries/new/{tutorId}`, the id only in the
  * route). Offered only when the API's inquiry capabilities say this person may contact tutors, and not when the listing says the tutor
  * is not taking new learners; the API checks every inquiry again and its refusal is shown there in its own words.
@@ -26,8 +35,8 @@ export function MessageTutorButton({
   onBeforeNavigate?: () => void;
 }) {
   const t = useTranslations();
-  const capabilities = useInquiryCapabilities();
-  if (!tutorId || capabilities.isError || !mayStart(capabilities.data) || accepting === false) return null;
+  const may = useMayMessage(tutorId, accepting);
+  if (!tutorId || !may) return null;
   return (
     <Button
       variant={variant}

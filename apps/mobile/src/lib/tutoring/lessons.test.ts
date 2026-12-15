@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { availableDaysSummary, bookingBlock, cardKinds, cardSubjects, defaultService, groupByLevel, individualServices, lowestPrice, pricesByLength, serviceKind, splitQualifications, tutorShareUrl } from './lessons';
+import { availableDaysSummary, bookingBlock, cardKinds, cardSubjects, defaultService, firstWithMore, isLongText, groupByLevel, individualServices, lowestPrice, pricesByLength, serviceKind, splitQualifications, tutorShareUrl } from './lessons';
 
 const ID = '0b0a3b34-6f7a-4f5e-9a1f-5a1d9a3f2c11';
 
@@ -131,5 +131,25 @@ describe('the card\'s grades and days', () => {
     expect(availableDaysSummary([6, 3, 3, 0, 9])).toEqual({ all: false, days: [3, 6] });
     expect(availableDaysSummary([1, 2, 3, 4, 5, 6, 7])).toEqual({ all: true, days: [1, 2, 3, 4, 5, 6, 7] });
     expect(availableDaysSummary(undefined)).toEqual({ all: false, days: [] });
+  });
+});
+
+describe('a compact list', () => {
+  it('keeps the first items and counts the rest', () => {
+    expect(firstWithMore(['a', 'b', 'c', 'd'], 2)).toEqual({ shown: ['a', 'b'], more: 2 });
+    expect(firstWithMore(['a', 'b'], 2)).toEqual({ shown: ['a', 'b'], more: 0 });
+    expect(firstWithMore([], 2)).toEqual({ shown: [], more: 0 });
+    expect(firstWithMore(['a'], 0)).toEqual({ shown: [], more: 1 });
+  });
+});
+
+describe('folding a long text', () => {
+  it('folds only a long text or one with many line breaks', () => {
+    expect(isLongText(undefined)).toBe(false);
+    expect(isLongText('Short bio.')).toBe(false);
+    expect(isLongText('x'.repeat(240))).toBe(false);
+    expect(isLongText('x'.repeat(241))).toBe(true);
+    expect(isLongText('a\nb\nc\nd')).toBe(false);
+    expect(isLongText('a\nb\nc\nd\ne')).toBe(true);
   });
 });

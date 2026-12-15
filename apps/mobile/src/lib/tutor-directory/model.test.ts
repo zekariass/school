@@ -70,7 +70,9 @@ describe('the search', () => {
 
   it('counts the filters set, the search words not among them', () => {
     expect(activeFilterCount(EMPTY_FILTERS, false)).toBe(0);
-    expect(activeFilterCount({ ...EMPTY_FILTERS, q: 'maths', subjectId: 's', acceptingOnly: true }, true)).toBe(3);
+    expect(activeFilterCount({ ...EMPTY_FILTERS, q: 'maths', subjectId: 's', acceptingOnly: true, deliveryMode: 'HOME' }, true)).toBe(4);
+    // a price range and a time window count once; an area counts for home lessons only
+    expect(activeFilterCount({ ...EMPTY_FILTERS, minPrice: '1', maxPrice: '2', timeFrom: '08:00', timeTo: '09:00' }, true)).toBe(2);
   });
 
   it('offers the half hours of a day', () => {
