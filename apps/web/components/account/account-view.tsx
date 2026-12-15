@@ -100,6 +100,18 @@ export function AccountView({ initial }: { initial: Me }) {
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("password.title")}</CardTitle>
+          <CardDescription>{me.hasPassword ? t("password.cardChange") : t("password.cardSet")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button asChild variant="outline">
+            <Link href="/account/password">{me.hasPassword ? t("password.changeTitle") : t("password.setTitle")}</Link>
+          </Button>
+        </CardContent>
+      </Card>
+
       <DataSaverCard />
 
       <Card>

@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
+import { PasswordRequired } from '@/components/account/password-required';
 import { HeaderBack } from '@/components/header-back';
 import { NotificationsRuntime } from '@/components/notifications-runtime';
 import { RestoreOfflineScreen } from '@/components/restore-offline-screen';
@@ -51,7 +52,7 @@ export default function RootLayout() {
 function RootNavigator() {
   const t = useTranslations();
   const { colors, scheme, text } = useAppTheme();
-  const { status, activeRole } = useSession();
+  const { status, activeRole, profile } = useSession();
   const previousStatus = useRef(status);
 
   useEffect(() => {
@@ -168,6 +169,8 @@ function RootNavigator() {
           <Stack.Screen name="notifications" options={{ ...header, title: t('mobile.notifications.title') }} />
           {/* Guardians decide on consent requests. */}
           <Stack.Screen name="consent" options={{ ...header, title: t('consent.title') }} />
+          {/* Settings → Password: set or change the account's password. */}
+          <Stack.Screen name="change-password" options={{ ...header, title: t('account.password.title') }} />
         </Stack.Protected>
         {/* An invitation link (`school://invite/{token}`) and "Have a parent code?": open to anyone, signed in or not. */}
         <Stack.Screen name="invite/[token]" options={{ ...header, title: t('invite.pageTitle') }} />
@@ -179,6 +182,8 @@ function RootNavigator() {
           <Stack.Screen name="dev" options={{ ...header, title: t('mobile.dev.title') }} />
         </Stack.Protected>
       </Stack>
+      {/* An administrator chose this person's password (U-13): their own comes first, over every screen. */}
+      <PasswordRequired visible={signedIn && profile?.mustChangePassword === true} />
     </ThemeProvider>
   );
 }

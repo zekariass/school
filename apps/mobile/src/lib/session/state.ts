@@ -8,6 +8,8 @@ import { normalizeRoles, resolveActiveRole, type Role, type SessionStatus } from
 export interface SessionProfile {
   displayName: string;
   accessKind: AccessKind;
+  /** From `GET /me`: an administrator chose the password (U-13); the app asks for the person's own before anything else. */
+  mustChangePassword?: boolean;
 }
 
 export interface SessionState {
@@ -58,6 +60,8 @@ export type SessionAction =
   | { type: 'signedOut'; reason?: SessionEndReason; signInMethod?: SignInMethod | null }
   | { type: 'unreachable' }
   | { type: 'dismissEndReason' }
+  /** The person chose their own password (`PUT /me/password` succeeded). */
+  | { type: 'passwordChanged' }
   | { type: 'startPreview'; role: Role; roles: readonly Role[] };
 
 export function sessionReducer(state: SessionState, action: SessionAction): SessionState {
@@ -97,6 +101,8 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
       return { ...INITIAL_SESSION, status: 'unreachable', signInMethod: state.signInMethod };
     case 'dismissEndReason':
       return state.endReason ? { ...state, endReason: null } : state;
+    case 'passwordChanged':
+      return state.profile?.mustChangePassword ? { ...state, profile: { ...state.profile, mustChangePassword: false } } : state;
     case 'startPreview': {
       const roles = normalizeRoles(action.roles);
       if (!roles.includes(action.role)) return state;

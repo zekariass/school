@@ -141,6 +141,16 @@ export default function SignInScreen() {
             onPress={() => router.push('/parent-code')}
           />
         </View>
+        {/* Older students whose school set a username and password, and anyone who set a password of their own. */}
+        <View style={{ flexDirection: 'row' }}>
+          <OptionTile
+            icon={{ ios: 'lock.fill', android: 'lock', web: 'lock' }}
+            title={t('mobile.signIn.passwordTile')}
+            hint={t('mobile.signIn.passwordTileHint')}
+            accessibilityLabel={t('auth.passwordSignIn.link')}
+            onPress={() => router.push('/(auth)/password-sign-in')}
+          />
+        </View>
       </View>
 
       <SignInSafetyLine />
