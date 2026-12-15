@@ -4510,6 +4510,55 @@ analytics_marketplace_daily (          -- D44 rules: a country-local day, a coun
 - **Authorization:** a tutor their own accounts and requests (anything else 404); `platform.tutoring.finance` the methods, accounts,
   payouts and reports; `platform.tutoring.manage` the listing runs' acts and the home requests' list; platform scope only.
 
+### 4.44 School payouts: settlement ledger, payout accounts and payouts (P3, D46)
+
+**As built (D46, migration `…__school_payouts.sql`).** Module `settlements` (rules: its README). The platform's merchant account collects
+what families pay in the app for a school; platform finance pays each school out by a bank transfer made outside the system and recorded
+here (the pattern of §4.43). Ships off (`settlements.enabled`); nothing moves money automatically. No country, currency or bank is a literal.
+
+```sql
+school_payout_accounts (                -- one live bank account per school; checked by platform finance
+  id uuid pk, school_id fk, bank_name (2..80), holder_name null (2..100; erased when replaced),
+  account_envelope null,               -- AES-GCM v1.<keyId>.<nonce>.<ct> bound to school-payout-account:<id>:number; erased when replaced
+  account_last4 (^[A-Z0-9]{1,4}$), status UNVERIFIED|VERIFIED|REJECTED, reject_reason_code, created_by fk users (not null),
+  verified_by/at, rejected_by/at, replaced_at, std, unique (id, school_id),
+  CHECKs: VERIFIED <=> verified_*; REJECTED <=> rejected_* and reason; verifier and rejecter differ from created_by;
+          live (replaced_at null) <=> envelope and holder present)
+  unique (school_id) where replaced_at is null
+
+school_payouts (                       -- a recorded transfer: CREATED -> UNDER_REVIEW -> APPROVED -> PAID -> FAILED; REJECTED
+  id uuid pk, school_id fk, account_id + school_id fk (composite), account_registered_by fk users (copied),
+  country_code fk, currency_code fk, amount_minor (1..10^12), cutoff_at (<= created_at), line_count (>= 1), second_approval_required,
+  status, created_by/at, approved_by/at, second_approved_by/at, paid_by/at, transfer_reference (^[A-Za-z0-9 ._/#:-]{1,100}$),
+  rejected_by/at + reason, failed_by/at + reason, updated_at, version, unique (id, school_id),
+  CHECKs: second approver <> first; account_registered_by is none of the actors; APPROVED/PAID/FAILED need the approval(s);
+          PAID/FAILED <=> paid_*; REJECTED <=> rejected_*; FAILED <=> failed_*)
+  unique (school_id) where status in (CREATED, UNDER_REVIEW, APPROVED)          -- one open payout per school
+  triggers: the transition table above; school_id, account, registrar, currency, amount, cut-off, line count, flag and creator never change
+
+school_settlement_entries (            -- APPEND-ONLY (trigger; retention hatch; no TRUNCATE)
+  id uuid pk, school_id fk, entry_type PAYMENT|PROCESSING_COST|REVERSAL|PROCESSING_COST_REVERSAL|PAYOUT|PAYOUT_RETURNED,
+  amount_minor signed (<> 0, |x| <= 10^12; sign fixed per type by CHECK), currency_code fk,
+  payment_id + school_id fk payments (id, school_id)  -- the four payment-side types
+  payout_id + school_id fk school_payouts              -- PAYOUT, PAYOUT_RETURNED
+  cost_bps (PROCESSING_COST only), occurred_at, available_at, created_at, unique (id, school_id))
+  unique (payment_id, entry_type) where payment_id is not null; unique (payout_id, entry_type) where payout_id is not null
+
+school_payout_lines (                  -- the statement of a payout
+  payout_id + school_id fk school_payouts, entry_id + school_id fk school_settlement_entries, released_at null,
+  pk (payout_id, entry_id))
+  unique (entry_id) where released_at is null                                  -- an entry is covered by one live payout at most
+  trigger: only a one-time release; DELETE only through the retention hatch; no TRUNCATE
+```
+
+- **Balances** are computed: pending = entries with `available_at` in the future, available = the rest (a payout in progress included),
+  payable now = available payment-side entries no live line covers, paid out = −(PAYOUT + PAYOUT_RETURNED). Per currency, never summed across.
+- **Reads of other modules' tables** (read-only SQL): `payments` (a credit re-reads its payment), `receipts.receipt_no` (the statement shows
+  the school's own receipt number), `schools.name`, `role_assignments`/`role_permissions` (the finance people to notify).
+- **Retention:** accounting records of the school (`LEGAL_RECORD`); the governance hook exports what a person registered and acted on and
+  erases nothing. No retention job yet (the hatch is wired into both append-only tables).
+- **Authorization:** `school.fees.manage` at the school for the school's side; `platform.school_payouts.manage` at platform scope for the rest.
+
 ---
 
 ## 5. Authorization paths (server-side, §82, §99–§103)
