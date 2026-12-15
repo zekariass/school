@@ -1,12 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { FilterIcon, SearchIcon } from "lucide-react";
+import { FilterIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { FormField } from "@/components/console/form-field";
 import { ChoiceSelect } from "@/components/tutor-directory/choice-select";
 import { ChoiceChips } from "@/components/tutoring/choice-chips";
+import { FilterFooter } from "@/components/tutoring/filter-footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { activeGroupFilters, EMPTY_GROUP_FILTERS, groupFilterProblems, toGroupParams, type GroupFilterDraft } from "@/lib/groups/rules";
@@ -44,7 +45,8 @@ export function GroupFilters({
   const curriculum = useQuery({ queryKey: dk.curriculum, queryFn: fetchCurriculum, gcTime: DIRECTORY_GC_MS, staleTime: REFERENCE_STALE_MS, retry: false });
   const problems = groupFilterProblems(draft, currency);
   const set = (patch: Partial<GroupFilterDraft>) => onDraft({ ...draft, ...patch });
-  const active = activeGroupFilters(draft);
+  // Words count as one, like the directory's filters; the toggle and the Search button show the same number.
+  const active = activeGroupFilters(draft) + (draft.q.trim() ? 1 : 0);
 
   const subjects = (curriculum.data?.subjects ?? []).flatMap((s) => (s.id ? [{ value: s.id, label: localName(s.name, locale) || s.code || s.id, versionId: s.versionId }] : []));
   const version = subjects.find((s) => s.value === draft.subjectId)?.versionId;
@@ -153,23 +155,13 @@ export function GroupFilters({
           {t("seatsAvailable")}
         </label>
 
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" className="min-h-11 flex-1">
-            <SearchIcon className="size-4" aria-hidden />
-            {tf("search")}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11"
-            onClick={() => {
-              onDraft(EMPTY_GROUP_FILTERS);
-              onSearch({}, EMPTY_GROUP_FILTERS);
-            }}
-          >
-            {tf("reset")}
-          </Button>
-        </div>
+        <FilterFooter
+          active={active}
+          onReset={() => {
+            onDraft(EMPTY_GROUP_FILTERS);
+            onSearch({}, EMPTY_GROUP_FILTERS);
+          }}
+        />
       </form>
     </div>
   );

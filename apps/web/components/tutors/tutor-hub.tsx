@@ -101,7 +101,8 @@ function ProfileArea({ userId, initialTab }: { userId: string; initialTab: strin
         </p>
       ) : null}
       <Tabs defaultValue={TABS.find((tab) => tab === initialTab) ?? "profile"}>
-        <TabsList aria-label={t("tabs.label")} className="w-full flex-wrap justify-start gap-1 group-data-[orientation=horizontal]/tabs:h-auto">
+        {/* One row that scrolls sideways on a phone (up to eleven tabs would otherwise wrap into four rows); it wraps again from `md`. */}
+        <TabsList aria-label={t("tabs.label")} className="w-full flex-nowrap justify-start gap-1 overflow-x-auto group-data-[orientation=horizontal]/tabs:h-auto md:flex-wrap md:overflow-visible">
           {tabs.map((tab) => (
             <TabsTrigger key={tab} value={tab} className="h-11 flex-none px-4">
               {t(`tabs.${tab}`)}

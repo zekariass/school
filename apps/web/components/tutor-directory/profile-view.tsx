@@ -9,8 +9,10 @@ import { MediaImage } from "@/components/media/media-image";
 import { RatingSummary } from "@/components/reviews/public-reviews";
 import { ServiceKindLabel, useMoneyText } from "@/components/tutoring/service-kind";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { DIRECTORY_GC_MS, REFERENCE_STALE_MS, dk, fetchCurriculum } from "@/lib/tutor-directory/queries";
+import { bioNeedsFold, showsPlaces } from "@/lib/tutor-directory/profile-rules";
 import type { DirectoryProfile, DirectorySubject, LocationView } from "@/lib/tutor-directory/types";
 import { clockTime, dayName, localName } from "@/lib/tutor-directory/view";
 import { groupByLevel, individualServices, pricesByLength, serviceKind } from "@/lib/tutoring/services";
@@ -28,12 +30,21 @@ export function ProfileView({
   profile,
   heading: Heading = "h1",
   showVerified = true,
+  showAvailability = true,
+  onOpenReviews,
   actions,
 }: {
   profile: DirectoryProfile;
   heading?: "h1" | "h3";
   /** False in the tutor's preview while the API says they are not verified. */
   showVerified?: boolean;
+  /**
+   * False on the public profile while a booking panel is on the page: the usual weekly times are in the tutor's zone, the panel's
+   * slots in the viewer's, and two time lists in two zones only confuse. The tutor's own preview keeps them.
+   */
+  showAvailability?: boolean;
+  /** The public profile gives this when its reviews follow: the rating in the header becomes a button that leads to them. */
+  onOpenReviews?: () => void;
   actions?: React.ReactNode;
 }) {
   const t = useTranslations("tutorDirectory");
@@ -59,14 +70,14 @@ export function ProfileView({
           {profile.headline ? <p className="text-lg break-words">{profile.headline}</p> : null}
           {profile.yearsExperience !== undefined ? <p className="text-sm text-muted-foreground">{t("years", { years: profile.yearsExperience })}</p> : null}
           {/* M50: the API sends a rating and a recently-booked count only while reviews are on and the minimums are met; then nothing is drawn. */}
-          <RatingSummary rating={profile.rating} recentlyBooked={profile.recentlyBooked} />
+          <RatingSummary rating={profile.rating} recentlyBooked={profile.recentlyBooked} {...(profile.rating && onOpenReviews ? { onOpenReviews } : {})} />
         </div>
         {actions ? <div className="flex flex-wrap items-start gap-2">{actions}</div> : null}
       </div>
 
       {profile.bio ? (
         <Section as={level} title={t("profile.about")}>
-          <p className="whitespace-pre-wrap break-words">{profile.bio}</p>
+          <Bio text={profile.bio} />
         </Section>
       ) : null}
 
@@ -134,44 +145,48 @@ export function ProfileView({
         </dl>
       </Section>
 
-      <Section as={level} title={t("profile.places")}>
-        {locations.length === 0 ? (
-          <Muted>{t("profile.noPlaces")}</Muted>
-        ) : (
-          <ul className="flex flex-col gap-1">
-            {locations.map((location) => (
-              <li key={location.id} className="flex items-start gap-1.5">
-                <MapPinIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                <span>
-                  <PlaceLine location={location} />
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
-
-      <Section as={level} title={t("profile.availability")}>
-        {availability.length === 0 ? (
-          <Muted>{t("profile.noAvailability")}</Muted>
-        ) : (
-          <>
+      {showsPlaces({ locations, teachesInPerson: profile.settings?.teachesInPerson, services: profile.services }) ? (
+        <Section as={level} title={t("profile.places")}>
+          {locations.length === 0 ? (
+            <Muted>{t("profile.noPlaces")}</Muted>
+          ) : (
             <ul className="flex flex-col gap-1">
-              {availability.map((slot) => (
-                <li key={slot.id} className="flex flex-wrap gap-x-3">
-                  <span className="min-w-28 font-medium">{dayName(slot.dayOfWeek ?? 1, locale)}</span>
+              {locations.map((location) => (
+                <li key={location.id} className="flex items-start gap-1.5">
+                  <MapPinIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                   <span>
-                    {clockTime(slot.startTime)} – {clockTime(slot.endTime)}
-                    {zones.length > 1 ? <span className="text-muted-foreground"> ({slot.timeZone})</span> : null}
+                    <PlaceLine location={location} />
                   </span>
                 </li>
               ))}
             </ul>
-            {zones.length === 1 ? <p className="text-sm text-muted-foreground">{t("profile.zone", { zone: zones[0]! })}</p> : null}
-            <p className="text-sm text-muted-foreground">{t("profile.availabilityNote")}</p>
-          </>
-        )}
-      </Section>
+          )}
+        </Section>
+      ) : null}
+
+      {showAvailability ? (
+        <Section as={level} title={t("profile.availability")}>
+          {availability.length === 0 ? (
+            <Muted>{t("profile.noAvailability")}</Muted>
+          ) : (
+            <>
+              <ul className="flex flex-col gap-1">
+                {availability.map((slot) => (
+                  <li key={slot.id} className="flex flex-wrap gap-x-3">
+                    <span className="min-w-28 font-medium">{dayName(slot.dayOfWeek ?? 1, locale)}</span>
+                    <span>
+                      {clockTime(slot.startTime)} – {clockTime(slot.endTime)}
+                      {zones.length > 1 ? <span className="text-muted-foreground"> ({slot.timeZone})</span> : null}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {zones.length === 1 ? <p className="text-sm text-muted-foreground">{t("profile.zone", { zone: zones[0]! })}</p> : null}
+              <p className="text-sm text-muted-foreground">{t("profile.availabilityNote")}</p>
+            </>
+          )}
+        </Section>
+      ) : null}
     </div>
   );
 }
@@ -340,6 +355,26 @@ function PlaceLine({ location }: { location: LocationView }) {
     <>
       {names.join(", ")}
       {location.primary ? <span className="text-muted-foreground"> · {t("mainPlace")}</span> : null}
+    </>
+  );
+}
+
+/** The tutor's own words, folded to a few lines behind "Read more" when long. Plain text: React escapes it. */
+function Bio({ text }: { text: string }) {
+  const t = useTranslations("tutorDirectory.profile");
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const fold = bioNeedsFold(text);
+  return (
+    <>
+      <p id={id} className={cn("break-words whitespace-pre-wrap", fold && !open && "line-clamp-6")} data-testid="profile-bio">
+        {text}
+      </p>
+      {fold ? (
+        <Button type="button" variant="link" className="min-h-11 w-fit px-0" aria-expanded={open} aria-controls={id} onClick={() => setOpen((value) => !value)} data-testid="profile-bio-toggle">
+          {open ? t("showLess") : t("readMore")}
+        </Button>
+      ) : null}
     </>
   );
 }

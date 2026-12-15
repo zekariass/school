@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { SearchIcon, UsersIcon, XIcon } from "lucide-react";
+import { SearchIcon, UsersIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { findCountry } from "@school/validation/country";
@@ -13,17 +13,19 @@ import { useAgesText } from "@/components/groups/parts";
 import { useProblemText } from "@/components/tutors/shared";
 import { Button } from "@/components/ui/button";
 import { hasProblemCode } from "@/lib/console/errors";
-import { EMPTY_GROUP_FILTERS, activeGroupFilters, soonestFirst, toGroupParams, type GroupFilterDraft } from "@/lib/groups/rules";
+import { EMPTY_GROUP_FILTERS, isFullTime, soonestFirst, toGroupParams, type GroupFilterDraft } from "@/lib/groups/rules";
 import { GROUP_COUNTED_READ, gk, searchGroupClasses, type GroupSearchParams } from "@/lib/groups/queries";
-import type { AgeGroup, GroupClassCard } from "@/lib/groups/types";
+import type { GroupClassCard } from "@/lib/groups/types";
 import { metaQuery } from "@/lib/meta-query";
 import { DIRECTORY_GC_MS, REFERENCE_STALE_MS, dk, fetchCurriculum } from "@/lib/tutor-directory/queries";
 import type { DirectoryCapabilities } from "@/lib/tutor-directory/types";
 import { localName } from "@/lib/tutor-directory/view";
 import type { GroupClassCardModel } from "@/lib/tutoring/group-classes";
 import { cn } from "@/lib/utils";
+import { ActiveFilterChips, type FilterChip } from "./active-filter-chips";
 import { GroupClassCard as Card } from "./group-class-card";
 import { TutoringArea } from "./tutoring-area";
+import { useResultsAnnouncement } from "./use-results-announcement";
 
 /** The most cards one search page shows (the API's own maximum is 20). */
 const PAGE = 20;
@@ -65,7 +67,10 @@ function GroupClasses({ capabilities }: { capabilities: DirectoryCapabilities })
   const subjects = (curriculum.data?.subjects ?? []).flatMap((s) => (s.id ? [{ id: s.id, name: localName(s.name, locale) || s.code || s.id }] : [])).slice(0, CHIP_LIMIT);
   const subjectName = subjects.find((s) => s.id === draft.subjectId)?.name;
 
-  const search = (next: GroupSearchParams, nextDraft: GroupFilterDraft) => {
+  const { headingRef, settled, ask } = useResultsAnnouncement(results.isFetching && !results.isFetchingNextPage);
+
+  const search = (next: GroupSearchParams, nextDraft: GroupFilterDraft, focus = false) => {
+    ask({ focus });
     setDraft(nextDraft);
     // The same search again asks again only when the last try failed: searches are counted.
     if (JSON.stringify(next) === JSON.stringify(params)) {
@@ -74,8 +79,17 @@ function GroupClasses({ capabilities }: { capabilities: DirectoryCapabilities })
   };
   const apply = (patch: Partial<GroupFilterDraft>) => {
     const next = { ...draft, ...patch };
-    search(toGroupParams(next, currency), next);
+    // A chip or a subject shortcut is a button of its own: focus goes to the results, as the chip may be gone.
+    search(toGroupParams(next, currency), next, true);
   };
+
+  const ta = useTranslations("tutorDirectory.age");
+  const chips: FilterChip[] = [
+    ...(draft.subjectId && subjectName ? [{ key: "subject", label: subjectName, onRemove: () => apply({ subjectId: "", levelId: "" }) }] : []),
+    ...(draft.tutorId ? [{ key: "tutor", label: t("tutorChip", { name: draft.tutorName }), onRemove: () => apply({ tutorId: "", tutorName: "" }) }] : []),
+    ...(draft.ageGroup ? [{ key: "age", label: ta(draft.ageGroup), onRemove: () => apply({ ageGroup: "" }) }] : []),
+    ...(draft.seatsAvailable ? [{ key: "seats", label: t("filters.seatsAvailable"), onRemove: () => apply({ seatsAvailable: false }) }] : []),
+  ];
 
   return (
     <div className="flex flex-col gap-6" data-testid="group-classes">
@@ -93,15 +107,13 @@ function GroupClasses({ capabilities }: { capabilities: DirectoryCapabilities })
               </Chip>
             ))}
           </div>
-          {activeGroupFilters(draft) > 0 && filtered ? (
-            <ul className="flex flex-wrap gap-2" aria-label={t("activeFilters")} data-testid="group-active-filters">
-              {draft.subjectId && subjectName ? <Removable label={subjectName} onRemove={() => apply({ subjectId: "", levelId: "" })} /> : null}
-              {draft.tutorId ? <Removable label={t("tutorChip", { name: draft.tutorName })} onRemove={() => apply({ tutorId: "", tutorName: "" })} /> : null}
-              {draft.ageGroup ? <AgeChip group={draft.ageGroup} onRemove={() => apply({ ageGroup: "" })} /> : null}
-              {draft.seatsAvailable ? <Removable label={t("filters.seatsAvailable")} onRemove={() => apply({ seatsAvailable: false })} /> : null}
-            </ul>
-          ) : null}
-          <h2 className="text-lg font-semibold">{t("resultsHeading")}</h2>
+          {filtered ? <ActiveFilterChips chips={chips} testId="group-active-filters" /> : null}
+          <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
+            {t("resultsHeading")}
+          </h2>
+          <p role="status" className="sr-only" data-testid="group-results-status">
+            {settled && cards.length > 0 ? t("resultsShown", { count: cards.length }) : ""}
+          </p>
           {results.isPending && !results.isError ? <LoadingRows rows={3} /> : null}
           {off ? <EmptyNotice icon={UsersIcon}>{t("disabled")}</EmptyNotice> : null}
           {results.isError && !off ? <ErrorNotice message={problemText(results.error, t("searchFailed"))} onRetry={() => void results.refetch()} /> : null}
@@ -151,23 +163,6 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   );
 }
 
-function Removable({ label, onRemove }: { label: string; onRemove: () => void }) {
-  const t = useTranslations("tutoring.groups");
-  return (
-    <li className="inline-flex min-h-11 items-center gap-1 rounded-full border bg-card ps-4 pe-1 text-sm">
-      {label}
-      <button type="button" className="grid size-9 place-items-center rounded-full hover:bg-muted" aria-label={t("removeFilter", { name: label })} onClick={onRemove}>
-        <XIcon className="size-4" aria-hidden />
-      </button>
-    </li>
-  );
-}
-
-function AgeChip({ group, onRemove }: { group: AgeGroup; onRemove: () => void }) {
-  const ta = useTranslations("tutorDirectory.age");
-  return <Removable label={ta(group)} onRemove={onRemove} />;
-}
-
 /**
  * The API's cards as the card component reads them: the price of the soonest time (copied onto it), who the class is for, and the
  * next weekly times as "Tue 16:00" in the viewer's zone (never the class's, never the browser's once the place is known).
@@ -197,7 +192,7 @@ export function useCardModels(cards: readonly GroupClassCard[]): GroupClassCardM
         nextTimes: times
           .filter((time) => time.firstSessionAt)
           .slice(0, 3)
-          .map((time) => `${weekday.format(new Date(time.firstSessionAt ?? ""))} ${when.clock(time.firstSessionAt ?? "")}`),
+          .map((time) => ({ label: `${weekday.format(new Date(time.firstSessionAt ?? ""))} ${when.clock(time.firstSessionAt ?? "")}`, sectionId: time.id, full: isFullTime(time) })),
       } satisfies GroupClassCardModel,
     ];
   });

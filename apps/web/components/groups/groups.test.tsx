@@ -194,6 +194,23 @@ describe("the group classes tab", () => {
     expect(html).not.toContain(en.tutorDirectory.filters.deliveryOption.HOME);
   });
 
+  it("leads each weekly time chip to enrolling in that time (ids only), and shows a full time as plain text", () => {
+    const html = render(<GroupClassesView />, seed([card({ weeklyTimes: [time(SECTION), time(SECTION2, { firstSessionAt: "2026-12-16T13:00:00.000Z", seatsLeft: 0 })] as never })]));
+    expect(html).toContain(`href="/tutoring/group-classes/${CLASS}/enrol?section=${SECTION}"`);
+    expect(html).not.toContain(`section=${SECTION2}`);
+    expect(html.match(/data-testid="time-chip-link"/g)).toHaveLength(1);
+    expect(html.match(/data-testid="time-chip-text"/g)).toHaveLength(1);
+  });
+
+  it("has a status line for the results and a heading that focus can land on, and no removable chip before a search", () => {
+    const html = render(<GroupClassesView />, seed([card()]));
+    expect(html).toMatch(/<h2[^>]*tabindex="-1"[^>]*>/);
+    expect(html).toContain('data-testid="group-results-status"');
+    expect(html).not.toContain('data-testid="group-active-filters"');
+    // The footer of the filters keeps Search and Clear in reach.
+    expect(html).toContain('data-testid="filter-footer"');
+  });
+
   it("offers 'only this tutor's classes' on a card and shows no rating", () => {
     const html = render(<GroupClassesView />, seed([card()]));
     expect(html).toContain('data-testid="only-this-tutor"');
@@ -295,6 +312,20 @@ describe("the class page", () => {
     });
     expect(gone).toContain('data-testid="nothing-here"');
     expect(gone).not.toContain('data-testid="class-title"');
+  });
+
+  it("has a bar below lg that leads to the weekly times with the price of a class, and none without a time", () => {
+    const html = render(<ClassBody data={klass()} />);
+    expect(html).toContain('data-testid="panel-action-bar"');
+    expect(html).toMatch(/data-testid="panel-action-bar"/);
+    const bar = html.slice(html.indexOf('data-testid="panel-action-bar"') - 400);
+    expect(bar).toContain("lg:hidden");
+    expect(bar).toContain("print:hidden");
+    expect(bar).toContain(en.groupClasses.detail.timesTitle);
+    expect(bar).toContain("1,250.00");
+    // The panel the bar leads to is focusable and has the id.
+    expect(html).toMatch(/<aside id="action-panel" tabindex="-1"/);
+    expect(render(<ClassBody data={klass({ weeklyTimes: [] })} />)).not.toContain('data-testid="panel-action-bar"');
   });
 
   it("is a plain body without the gate (used by the page)", () => {

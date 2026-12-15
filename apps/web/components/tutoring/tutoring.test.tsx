@@ -14,6 +14,7 @@ import { tk } from "@/lib/tutors/queries";
 import { TutorCard } from "../tutor-directory/tutor-card";
 import { DirectoryTutor } from "../tutor-directory/directory-tutor";
 import { SearchFilters } from "../tutor-directory/search-filters";
+import { useDirectoryFilters } from "../tutor-directory/use-filters";
 import { BookingPanel } from "./booking-panel";
 import { GroupClassCard } from "./group-class-card";
 import { LearnerDialog } from "./learner-dialog";
@@ -144,7 +145,7 @@ describe("a tutor card", () => {
   });
 
   it("shows years of experience, subjects and the buttons: Choose tutor, a heart, and no rating", () => {
-    expect(html).toContain("Years of experience: 6");
+    expect(html).toContain("6-year experience");
     // Grades per subject and the days the tutor has windows on come from the card itself.
     expect(html).toContain("Maths, Grade 7 to Grade 9 · Physics, Grade 9");
     expect(html).toContain("Available on Monday, Wednesday, Friday");
@@ -187,8 +188,14 @@ describe("the heart", () => {
   });
 });
 
+/** The filters column as the page holds it: its state comes from the page's own hook. */
+function Filters({ currency, durations }: { currency: string | undefined; durations: readonly number[] | undefined }) {
+  const filters = useDirectoryFilters();
+  return <SearchFilters currency={currency} durations={durations} filters={filters} onSearch={() => undefined} />;
+}
+
 describe("the filters column", () => {
-  const html = render(<SearchFilters currency="KES" durations={[30, 45, 60, 90]} onSearch={() => undefined} />, (client) =>
+  const html = render(<Filters currency="KES" durations={[30, 45, 60, 90]} />, (client) =>
     client.setQueryData(dk.curriculum, {
       subjects: [{ id: "cs", versionId: "v1", name: { en: "Mathematics" } }],
       levels: [{ id: "g7", versionId: "v1", sequence: 7, name: { en: "Grade 7" } }],
@@ -212,14 +219,14 @@ describe("the filters column", () => {
   });
 
   it("offers no price fields while the currency is unknown", () => {
-    expect(render(<SearchFilters currency={undefined} durations={[30]} onSearch={() => undefined} />)).not.toContain(en.tutorDirectory.filters.minPrice);
+    expect(render(<Filters currency={undefined} durations={[30]} />)).not.toContain(en.tutorDirectory.filters.minPrice);
   });
 
   it("offers the lesson lengths the API names, and none while it names none", () => {
     expect(html).toContain("45 min");
-    const none = render(<SearchFilters currency="KES" durations={[]} onSearch={() => undefined} />);
+    const none = render(<Filters currency="KES" durations={[]} />);
     expect(none).not.toContain(esc(en.tutorDirectory.filters.length));
-    expect(render(<SearchFilters currency="KES" durations={[20, 75]} onSearch={() => undefined} />)).toContain("75 min");
+    expect(render(<Filters currency="KES" durations={[20, 75]} />)).toContain("75 min");
   });
 
   it("uses pressed buttons, not radio inputs, for the short choices", () => {
@@ -497,7 +504,7 @@ describe("group classes", () => {
       sessionMinutes: 25,
       levels: "Grade 3 to Grade 6",
       tutor: { name: "Amina W.", verified: true },
-      nextTimes: ["Tue 16:00", "Tue 17:00"],
+      nextTimes: [{ label: "Tue 16:00", sectionId: "s1" }, { label: "Tue 17:00" }],
     };
     const html = render(<GroupClassCard model={model} />);
     expect(html).toContain('data-variant="THUMB"');

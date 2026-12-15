@@ -1,18 +1,18 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { FilterIcon, SearchIcon } from "lucide-react";
+import { FilterIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { languageLabel } from "@school/i18n/locales";
 import { FormField } from "@/components/console/form-field";
 import { ChoiceChips } from "@/components/tutoring/choice-chips";
+import { FilterFooter } from "@/components/tutoring/filter-footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DIRECTORY_GC_MS, REFERENCE_STALE_MS, dk, fetchCurriculum } from "@/lib/tutor-directory/queries";
 import { AGE_GROUPS, DAYS } from "@/lib/tutor-directory/types";
 import {
-  EMPTY_FILTERS,
   TIME_MARKS,
   activeFilterCount,
   dayName,
@@ -27,8 +27,9 @@ import {
 import { DELIVERY_CHOICES, MEDIA_FORMATS, TEACHING_TYPES } from "@/lib/tutoring/types";
 import { TUTOR_GC_MS, fetchLanguages, tk } from "@/lib/tutors/queries";
 import { cn } from "@/lib/utils";
-import { AreaPicker, type AreaStep } from "./area-picker";
+import { AreaPicker } from "./area-picker";
 import { ChoiceSelect } from "./choice-select";
+import type { DirectoryFilters } from "./use-filters";
 
 /**
  * The filters column of "Find a tutor". What is typed or chosen lives in this component's state only: never in the page's
@@ -38,22 +39,31 @@ import { ChoiceSelect } from "./choice-select";
  * lesson lengths the platform allows (capabilities.lessonDurations); without any the length filter is not offered. On a phone the
  * column folds behind a "Filters" button.
  */
-export function SearchFilters({ currency, durations, onSearch }: { currency: string | undefined; durations: readonly number[] | undefined; onSearch: (params: SearchParams) => void }) {
+export function SearchFilters({
+  currency,
+  durations,
+  filters,
+  onSearch,
+}: {
+  currency: string | undefined;
+  durations: readonly number[] | undefined;
+  /** What is chosen, held by the page (`useDirectoryFilters`). */
+  filters: DirectoryFilters;
+  onSearch: (params: SearchParams) => void;
+}) {
   const t = useTranslations("tutorDirectory");
   const tf = useTranslations("tutorDirectory.filters");
   const locale = useLocale();
   const panelId = useId();
-  const [draft, setDraft] = useState<FilterDraft>(EMPTY_FILTERS);
-  const [areaPath, setAreaPath] = useState<AreaStep[]>([]);
+  const { draft, setDraft, areaPath, setAreaPath, round } = filters;
   const [more, setMore] = useState(false);
   const [folded, setFolded] = useState(true);
-  // Remounts the area selects on reset.
-  const [round, setRound] = useState(0);
   const curriculum = useQuery({ queryKey: dk.curriculum, queryFn: fetchCurriculum, gcTime: DIRECTORY_GC_MS, staleTime: REFERENCE_STALE_MS, retry: false });
   const languages = useQuery({ queryKey: tk.languages, queryFn: fetchLanguages, gcTime: TUTOR_GC_MS, staleTime: REFERENCE_STALE_MS });
   const problems = filterProblems(draft, currency);
-  const set = (patch: Partial<FilterDraft>) => setDraft((current) => ({ ...current, ...patch }));
-  const active = activeFilterCount(draft);
+  const set = (patch: Partial<FilterDraft>) => setDraft({ ...draft, ...patch });
+  // Words count as one (the chips show them too); the toggle and the Search button show the same number.
+  const active = activeFilterCount(draft) + (draft.q.trim() ? 1 : 0);
 
   const subjects = (curriculum.data?.subjects ?? []).flatMap((s) => (s.id ? [{ value: s.id, label: localName(s.name, locale) || s.code || s.id, versionId: s.versionId }] : []));
   const version = subjects.find((s) => s.value === draft.subjectId)?.versionId;
@@ -228,25 +238,13 @@ export function SearchFilters({ currency, durations, onSearch }: { currency: str
           </div>
         ) : null}
 
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" className="min-h-11 flex-1">
-            <SearchIcon className="size-4" aria-hidden />
-            {tf("search")}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11"
-            onClick={() => {
-              setDraft(EMPTY_FILTERS);
-              setAreaPath([]);
-              setRound((n) => n + 1);
-              onSearch({});
-            }}
-          >
-            {tf("reset")}
-          </Button>
-        </div>
+        <FilterFooter
+          active={active}
+          onReset={() => {
+            filters.clear();
+            onSearch({});
+          }}
+        />
       </form>
     </div>
   );

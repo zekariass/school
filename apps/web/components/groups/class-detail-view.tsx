@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeftIcon, CalendarClockIcon, ChevronRightIcon, EyeOffIcon, ImageIcon, RepeatIcon, UsersIcon, VideoOffIcon } from "lucide-react";
+import { ArrowLeftIcon, CalendarClockIcon, ChevronRightIcon, EyeOffIcon, GraduationCapIcon, ImageIcon, RepeatIcon, UsersIcon, VideoOffIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ErrorNotice, LoadingRows } from "@/components/console/states";
@@ -9,10 +9,12 @@ import { MediaImage } from "@/components/media/media-image";
 import { NothingHere } from "@/components/moderation/nothing-here";
 import { MessageTutorButton } from "@/components/tutor-inquiries/contact-tutor";
 import { TutorPhoto, VerifiedBadge } from "@/components/tutor-directory/profile-view";
+import { ACTION_BAR_PAGE_PADDING, ACTION_PANEL_ID, PanelActionBar } from "@/components/tutoring/panel-action-bar";
 import { TutoringArea } from "@/components/tutoring/tutoring-area";
 import { useProblemText } from "@/components/tutors/shared";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 import { useAmount, useWhen } from "@/components/lessons/hooks";
 import { ApiRequestError } from "@/lib/api-error";
 import { hasProblemCode } from "@/lib/console/errors";
@@ -63,8 +65,10 @@ export function ClassBody({ data }: { data: GroupClass }) {
   const currency = times[0]?.currencyCode ?? data.currencyCode;
   // M47d: a class at a place has an area and no price through the platform (an informative amount, or "arranged with the tutor")
   const home = data.deliveryMode === "HOME";
+  // The bar below `lg` leads to the weekly times, which sit after every section of the page; only a class with a time has one.
+  const showBar = times.length > 0;
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
+    <div className={cn("grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]", showBar && ACTION_BAR_PAGE_PADDING)}>
       <div className="flex min-w-0 flex-col gap-6">
         <header className="flex flex-col gap-2">
           <h1 className="text-3xl leading-tight font-bold break-words" data-testid="class-title">
@@ -107,7 +111,7 @@ export function ClassBody({ data }: { data: GroupClass }) {
           </h2>
           <ul className="grid gap-4 sm:grid-cols-3">
             <Fact icon={RepeatIcon} title={t("weekly", { minutes: data.sessionMinutes ?? 0 })} hint={t("weeklyHint")} />
-            <Fact icon={UsersIcon} title={ages(data.ageGroups)} hint={t("agesHint")} />
+            <Fact icon={GraduationCapIcon} title={ages(data.ageGroups)} hint={t("agesHint")} />
             <Fact icon={UsersIcon} title={t("small")} hint={t("upTo", { count: data.maxLearners ?? 0 })} />
           </ul>
           <p className="text-sm text-muted-foreground" data-testid="class-sessions-info">
@@ -144,9 +148,10 @@ export function ClassBody({ data }: { data: GroupClass }) {
           )}
         </section>
       </div>
-      <aside aria-label={t("timesTitle")} className="lg:sticky lg:top-24">
+      <aside id={ACTION_PANEL_ID} tabIndex={-1} aria-label={t("timesTitle")} className="scroll-mt-24 outline-none lg:sticky lg:top-24">
         <TimesPanel data={data} times={times} price={price} currency={currency} />
       </aside>
+      {showBar ? <PanelActionBar label={t("timesTitle")} detail={!home && price !== undefined ? t("pricePerSession", { amount: amount(price, currency) }) : null} /> : null}
     </div>
   );
 }
