@@ -14,7 +14,7 @@ import { useTutorProfile } from '@/lib/tutor-directory/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 /**
- * One tutor's public profile, with the booking bar fixed at the bottom. The route holds the tutor id only. The bar sits below the
+ * One tutor's public profile, with the bar of actions (book, request a home lesson, message) fixed at the bottom. The route holds the tutor id only. The bar sits below the
  * scroll, so it stays in view while the profile is read.
  */
 export default function TutorProfile() {
@@ -39,8 +39,8 @@ function Profile({ tutorId, contentGap }: { tutorId: string; contentGap: number 
       return (
         <>
           <ProfileView profile={query.data} />
-          <HomeRequestCard tutorId={tutorId} services={query.data.services} />
-          <ContactSection tutorId={tutorId} acceptingLearners={query.data.settings?.acceptingLearners} />
+          <HomeRequestCard services={query.data.services} />
+          <ContactSection tutorId={tutorId} />
         </>
       );
     }

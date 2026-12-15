@@ -82,10 +82,18 @@ export function GroupFilters({
         ) : null}
       </View>
       {open ? (
-        <Sheet visible title={t('mobile.groups.filters.title')} onClose={() => setOpen(false)}>
+        <Sheet
+          visible
+          avoidKeyboard
+          title={t('mobile.groups.filters.title')}
+          onClose={() => setOpen(false)}
+          footer={
+            <>
+              <Button label={t('mobile.groups.filters.apply')} onPress={search} />
+              <Button variant="ghost" label={t('mobile.groups.list.reset')} onPress={reset} />
+            </>
+          }>
           <Fields draft={draft} set={set} currency={currency} problems={tried ? problems : {}} />
-          <Button label={t('mobile.groups.filters.apply')} onPress={search} />
-          <Button variant="ghost" label={t('mobile.groups.list.reset')} onPress={reset} />
         </Sheet>
       ) : null}
     </Card>

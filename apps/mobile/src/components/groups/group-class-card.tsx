@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { isHomeClass } from '@/lib/groups/places';
-import { CARD_TIMES, shownPrice, soonestFirst } from '@/lib/groups/rules';
+import { CARD_TIMES, enrolParams, isFullTime, shownPrice, soonestFirst } from '@/lib/groups/rules';
 import type { GroupClassCard as Card_ } from '@/lib/groups/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
@@ -16,8 +16,9 @@ import { ClassImage, TutorLine, useAgesText, useGroupTimes } from './parts';
 /**
  * One group class of the search: the approved picture (a small rendition), the title, the price of a class, its length, who it is for,
  * the tutor (VERIFIED only when the API says so) and the next weekly times in the person's zone. Only what the API sent: no rating,
- * no total. The title, the times and the button open the class (the route holds the class id only); "Only this tutor's classes"
- * narrows the search to the tutor.
+ * no total. The title and the button open the class; a weekly time goes straight to enrolling in that time (or asking for a place,
+ * for a class at a home): the route holds the class id and the time's id and nothing else, and a full time cannot be chosen.
+ * "Only this tutor's classes" is a small link that narrows the search to the tutor.
  */
 export function GroupClassCard({ card, onOnlyTutor }: { card: Card_; onOnlyTutor?: (tutor: { id: string; name: string }) => void }) {
   const t = useTranslations();
@@ -33,6 +34,9 @@ export function GroupClassCard({ card, onOnlyTutor }: { card: Card_; onOnlyTutor
   const price = !home && priceMinor !== undefined && card.currencyCode ? t('mobile.groups.card.perClass', { amount: money(priceMinor, card.currencyCode) }) : '';
   const open = () => {
     if (card.id) router.push({ pathname: '/tutor-directory/group-class/[classId]', params: { classId: card.id } });
+  };
+  const enrol = (timeId: string | undefined) => {
+    if (card.id && timeId) router.push({ pathname: '/tutor-directory/group-class/[classId]/enrol', params: enrolParams(card.id, timeId) });
   };
   const tutorId = card.tutor?.id;
 
@@ -51,23 +55,39 @@ export function GroupClassCard({ card, onOnlyTutor }: { card: Card_; onOnlyTutor
         </>
       ) : null}
       <TutorLine tutor={card.tutor} />
-      {onOnlyTutor && tutorId ? <Button variant="ghost" fullWidth={false} label={t('mobile.groups.card.onlyTutor')} onPress={() => onOnlyTutor({ id: tutorId, name: card.tutor?.displayName ?? '' })} /> : null}
+      {onOnlyTutor && tutorId ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('mobile.groups.card.onlyTutor')}
+          onPress={() => onOnlyTutor({ id: tutorId, name: card.tutor?.displayName ?? '' })}
+          hitSlop={6}
+          style={{ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }}>
+          <Text variant="label" tone="primary">
+            {t('mobile.groups.card.onlyTutor')}
+          </Text>
+        </Pressable>
+      ) : null}
       {weekly.length > 0 ? (
         <View style={{ gap: spacing[2] }}>
-          <Text variant="label">{t('mobile.groups.card.pickTime')}</Text>
+          <Text variant="label">{t(home ? 'mobile.groups.card.pickTimeHome' : 'mobile.groups.card.pickTime')}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
-            {weekly.map((time) => (
-              <Pressable
-                key={time.id ?? time.firstSessionAt}
-                accessibilityRole="button"
-                accessibilityLabel={t('mobile.groups.card.timeLabel', { time: times.short(time) })}
-                onPress={open}
-                style={{ minHeight: minTouchTarget, justifyContent: 'center', paddingHorizontal: spacing[3], borderRadius: radii.full, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
-                <Text dense variant="label">
-                  {times.short(time)}
-                </Text>
-              </Pressable>
-            ))}
+            {weekly.map((time) => {
+              const full = isFullTime(time);
+              return (
+                <Pressable
+                  key={time.id ?? time.firstSessionAt}
+                  accessibilityRole="button"
+                  accessibilityLabel={full ? `${times.short(time)}, ${t('mobile.groups.times.full')}` : t(home ? 'mobile.groups.home.times.requestTime' : 'mobile.groups.times.enrolTime', { time: times.short(time) })}
+                  accessibilityState={{ disabled: full }}
+                  disabled={full || !time.id}
+                  onPress={() => enrol(time.id)}
+                  style={{ minHeight: minTouchTarget, justifyContent: 'center', paddingHorizontal: spacing[3], borderRadius: radii.full, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, opacity: full ? 0.5 : 1 }}>
+                  <Text dense variant="label">
+                    {times.short(time)}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
           <Text variant="caption">{times.yourZone(weekly[0]?.firstSessionAt)}</Text>
         </View>

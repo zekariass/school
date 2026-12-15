@@ -7,7 +7,7 @@
 import { addDays, type IsoDate } from '@/lib/calendar/civil';
 import type { CalendarPreference } from '@/lib/calendar/format-instant';
 import { dayInCalendar } from '@/lib/calendar/grid';
-import { clockIn, dateIn, dayStart, offsetMinutes, usableZone } from '@/lib/calendar/zone';
+import { clockIn, dateIn, dayStart, offsetMinutes, usableZone, zonedParts } from '@/lib/calendar/zone';
 
 import type { BookableSlot } from './types';
 
@@ -59,6 +59,25 @@ export function groupByDay(slots: readonly BookableSlot[] | undefined, zone: str
   }
   for (const list of days.values()) list.sort((a, b) => Date.parse(a.startsAt ?? '') - Date.parse(b.startsAt ?? ''));
   return days;
+}
+
+export type PartOfDay = 'MORNING' | 'AFTERNOON' | 'EVENING';
+
+/** The parts of a day, in order, as the booking sheet lists them. */
+export const PARTS_OF_DAY: readonly PartOfDay[] = ['MORNING', 'AFTERNOON', 'EVENING'];
+
+/** Before 12:00 is morning, from 12:00 to 16:59 afternoon, from 17:00 evening: on the viewer's clock, for display only. */
+export function partOfDay(startsAt: string, zone: string): PartOfDay {
+  const minutes = zonedParts(Date.parse(startsAt), zone).minutes;
+  return minutes < 12 * 60 ? 'MORNING' : minutes < 17 * 60 ? 'AFTERNOON' : 'EVENING';
+}
+
+/** A day's times (earliest first, as `groupByDay` gives them) under Morning / Afternoon / Evening; a part with no time is left out. */
+export function groupByPartOfDay<T extends { startsAt?: string | undefined }>(slots: readonly T[], zone: string): { part: PartOfDay; slots: T[] }[] {
+  return PARTS_OF_DAY.flatMap((part) => {
+    const inPart = slots.filter((slot) => slot.startsAt && partOfDay(slot.startsAt, zone) === part);
+    return inPart.length > 0 ? [{ part, slots: inPart }] : [];
+  });
 }
 
 /** The first day of a strip that has a slot, or null. */

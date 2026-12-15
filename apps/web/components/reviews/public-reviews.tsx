@@ -20,7 +20,18 @@ import { StarRow } from "./stars";
  * are met (and while reviews are off), and then nothing is drawn: there is no "0 reviews", no empty stars and no explanation. The
  * numbers are exactly what the API said.
  */
-export function RatingSummary({ rating, recentlyBooked, className }: { rating: DirectoryRating | undefined; recentlyBooked: number | undefined; className?: string }) {
+export function RatingSummary({
+  rating,
+  recentlyBooked,
+  className,
+  onOpenReviews,
+}: {
+  rating: DirectoryRating | undefined;
+  recentlyBooked: number | undefined;
+  className?: string;
+  /** Given on the profile (where the reviews follow): the rating becomes a button that leads to them. Nothing goes into the address. */
+  onOpenReviews?: () => void;
+}) {
   const t = useTranslations("reviews.summary");
   const locale = useLocale();
   if (!rating && recentlyBooked === undefined) return null;
@@ -28,9 +39,25 @@ export function RatingSummary({ rating, recentlyBooked, className }: { rating: D
     <div className={className ?? "flex flex-wrap items-center gap-x-4 gap-y-1"} data-testid="rating-summary">
       {rating ? (
         <p className="flex items-center gap-2" data-testid="rating">
-          <StarRow value={rating.average} />
-          <span className="font-semibold tabular-nums">{averageText(rating.average, locale)}</span>
-          <span className="text-sm text-muted-foreground">{t("count", { count: rating.count ?? 0 })}</span>
+          {onOpenReviews ? (
+            <button
+              type="button"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+              onClick={onOpenReviews}
+              data-testid="rating-open-reviews"
+            >
+              <StarRow value={rating.average} />
+              <span className="font-semibold tabular-nums">{averageText(rating.average, locale)}</span>
+              <span className="text-sm text-muted-foreground underline underline-offset-4">{t("count", { count: rating.count ?? 0 })}</span>
+              <span className="sr-only">{t("readReviews")}</span>
+            </button>
+          ) : (
+            <>
+              <StarRow value={rating.average} />
+              <span className="font-semibold tabular-nums">{averageText(rating.average, locale)}</span>
+              <span className="text-sm text-muted-foreground">{t("count", { count: rating.count ?? 0 })}</span>
+            </>
+          )}
         </p>
       ) : null}
       {recentlyBooked !== undefined ? (
@@ -42,6 +69,9 @@ export function RatingSummary({ rating, recentlyBooked, className }: { rating: D
     </div>
   );
 }
+
+/** The id of the reviews section of a profile: the rating in the header leads here (scroll and focus, no hash in the address). */
+export const PROFILE_REVIEWS_ID = "profile-reviews";
 
 /**
  * The reviews of a tutor on the public profile, newest first, a page at a time. The section exists only while the profile carries a
@@ -65,7 +95,7 @@ export function ProfileReviews({ tutorId, rating }: { tutorId: string; rating: D
   if (!rating) return null;
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
   return (
-    <Card data-testid="profile-reviews">
+    <Card id={PROFILE_REVIEWS_ID} tabIndex={-1} className="scroll-mt-24 outline-none" data-testid="profile-reviews">
       <CardHeader>
         <h2 className="leading-tight font-semibold">{t("title")}</h2>
       </CardHeader>

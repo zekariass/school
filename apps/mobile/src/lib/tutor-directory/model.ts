@@ -4,6 +4,7 @@
  */
 import { ApiRequestError } from '@/lib/api-error';
 
+import { activeFilterKeys } from './filter-chips';
 import type { AgeGroup, DeliveryChoice, DirectoryCapabilities, MediaFormat, OrderingFactor, SearchOrdering, TeachingType } from './types';
 
 export type DirectoryGate = 'loading' | 'hidden' | 'not-verified' | 'open' | 'error';
@@ -159,10 +160,9 @@ export function filterProblems(draft: FilterDraft, currency: Currency | undefine
   return problems;
 }
 
-/** How many filters other than the search words are set (the badge of the filter button). */
+/** How many filters other than the search words are set (the badge of the filter button): a price range or a time window counts once. */
 export function activeFilterCount(draft: FilterDraft, areaChosen: boolean): number {
-  const set = Object.entries(draft).filter(([key, value]) => key !== 'q' && value !== '' && value !== false).length;
-  return set + (areaChosen ? 1 : 0);
+  return activeFilterKeys(draft, areaChosen).length;
 }
 
 /**

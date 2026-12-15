@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { joinStateOf, lessonDayLabel, learnerFilterOptions, learnerNameOf, referenceOf } from '@/lib/lessons/rules';
@@ -13,7 +13,7 @@ import { useLearners } from '@/lib/tutoring/queries';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { LessonsSwitch } from '../home/lessons-switch';
+import { useLessonKinds } from '../home/lessons-switch';
 import { Failure, NeedsConnection } from '../tutor-directory/states';
 import { ChipSelect } from '../tutoring/chips';
 import { Button, EmptyState, SegmentedControl, Tag, Text } from '../ui';
@@ -35,7 +35,8 @@ const DAY_LABEL = { today: 'mobile.lessons.list.today', tomorrow: 'mobile.lesson
  */
 export function MyLessonsView() {
   const t = useTranslations();
-  const { spacing } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
+  const kinds = useLessonKinds('online');
   const [scope, setScope] = useState<Scope>('UPCOMING');
   const [learnerId, setLearnerId] = useState<string | undefined>(undefined);
   const learners = useLearners();
@@ -43,7 +44,6 @@ export function MyLessonsView() {
 
   return (
     <View style={{ gap: spacing[4] }}>
-      <LessonsSwitch active="online" />
       <SegmentedControl
         accessibilityLabel={t('mobile.lessons.list.scope')}
         options={[
@@ -53,13 +53,21 @@ export function MyLessonsView() {
         value={scope}
         onChange={setScope}
       />
-      {options.length > 1 ? (
-        <ChipSelect
-          accessibilityLabel={t('mobile.lessons.list.child')}
-          options={[{ value: ALL, label: t('mobile.lessons.list.allChildren') }, ...options.map((option) => ({ value: option.id, label: option.name }))]}
-          selected={[learnerId ?? ALL]}
-          onChange={([next]) => setLearnerId(next && next !== ALL ? next : undefined)}
-        />
+      {kinds || options.length > 1 ? (
+        // One row instead of two stacked ones: which kind of lesson (a switch of screens, only once there is something else) and,
+        // after a divider, whose lessons (only with more than one learner).
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingVertical: 2 }}>
+          {kinds ? <ChipSelect accessibilityLabel={kinds.label} options={kinds.options} selected={['online']} onChange={([next]) => next && kinds.onChange(next)} /> : null}
+          {kinds && options.length > 1 ? <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 1, alignSelf: 'stretch', backgroundColor: colors.border }} /> : null}
+          {options.length > 1 ? (
+            <ChipSelect
+              accessibilityLabel={t('mobile.lessons.list.child')}
+              options={[{ value: ALL, label: t('mobile.lessons.list.allChildren') }, ...options.map((option) => ({ value: option.id, label: option.name }))]}
+              selected={[learnerId ?? ALL]}
+              onChange={([next]) => setLearnerId(next && next !== ALL ? next : undefined)}
+            />
+          ) : null}
+        </ScrollView>
       ) : null}
       <Lessons scope={scope} learnerId={learnerId} />
     </View>

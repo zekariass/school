@@ -3,7 +3,6 @@
 import { CalendarCheckIcon, GraduationCapIcon, MapPinIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { languageLabel } from "@school/i18n/locales";
-import { useFormatDate } from "@/components/calendar-preference";
 import { RatingSummary } from "@/components/reviews/public-reviews";
 import { MessageTutorButton } from "@/components/tutor-inquiries/contact-tutor";
 import { SaveTutorButton } from "@/components/tutoring/save-button";
@@ -22,12 +21,12 @@ import { useRateText } from "./rate-text";
  * only. The VERIFIED badge shows only when the API says so, and the starting price is the
  * lowest of the tutor's active services with the lesson length it is for. A rating and a "recently booked" count appear only when
  * the API sends them (reviews on and the platform's minimums met): never a zero, and the order of the results never reads them.
- * "Message tutor" is the inquiry flow and appears only for somebody the API lets write.
+ * "Message tutor" is the inquiry flow and appears only for somebody the API lets write. The listing's last change (`activeWeek`)
+ * is not shown: it only matters to the order, and the API does the ordering.
  */
-export function TutorCard({ card }: { card: DirectoryCard }) {
+export function TutorCard({ card, headingLevel: Heading = "h2" }: { card: DirectoryCard; /** The tutor's name is a heading one level under the list's own heading ("h3" under the results' "h2"). */ headingLevel?: "h2" | "h3" }) {
   const t = useTranslations("tutorDirectory");
   const locale = useLocale();
-  const formatDate = useFormatDate();
   const startingText = useStartingPriceText()(card.startingPrice);
   const rate = useRateText()(card.rate);
   const areas = (card.areas ?? []).map((area) => localName(area.name, locale)).filter(Boolean);
@@ -43,7 +42,6 @@ export function TutorCard({ card }: { card: DirectoryCard }) {
   const availability = [
     card.acceptingLearners === true ? t("accepting.yes") : card.acceptingLearners === false ? t("accepting.no") : null,
     days.length > 0 ? (days.length === 7 ? t("card.availableEveryDay") : t("card.availableDays", { days: days.map((day) => dayName(day, locale)).join(", ") })) : null,
-    card.activeWeek ? t("activeWeek", { date: formatDate(card.activeWeek) }) : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -54,11 +52,11 @@ export function TutorCard({ card }: { card: DirectoryCard }) {
         <div className="flex items-start gap-4 sm:flex-1">
           <TutorPhoto mediaId={card.photoMediaId} name={name} size="card" />
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <h2 className="text-lg font-bold break-words">
+            <Heading className="text-lg font-bold break-words">
               <Link href={`/tutor-directory/${card.tutorId}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
                 {name}
               </Link>
-            </h2>
+            </Heading>
             {card.verified ? <VerifiedBadge /> : null}
             {card.headline ? <p className="break-words">{card.headline}</p> : null}
             <RatingSummary rating={card.rating} recentlyBooked={card.recentlyBooked} />

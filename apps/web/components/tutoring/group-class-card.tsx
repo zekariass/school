@@ -6,15 +6,16 @@ import { MediaImage } from "@/components/media/media-image";
 import { TutorPhoto, VerifiedBadge } from "@/components/tutor-directory/profile-view";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
-import { groupClassHref } from "@/lib/groups/rules";
+import { enrolHref, groupClassHref } from "@/lib/groups/rules";
 import type { GroupClassCardModel } from "@/lib/tutoring/group-classes";
 import { useMoneyText } from "./service-kind";
 
 /**
  * One group class in the grid: image, title, price per session, length, who it is for, the tutor and the next weekly times. It
  * takes a view model (`GroupClassCardModel`). The picture is a THUMB rendition in the list (the approved image only: the API sends
- * no other); the VERIFIED badge shows only when the tutor is verified; there are no ratings. The title and the
- * times lead to the class (its address holds the class id only). `onlyTutor` offers "only this tutor's classes" (the search's tutor filter).
+ * no other); the VERIFIED badge shows only when the tutor is verified; there are no ratings. The title leads to the class and a
+ * weekly time with places left leads to enrolling in that time (the address holds the class id and the weekly time's id only); a
+ * full time, or one sent without an id, is text. `onlyTutor` offers "only this tutor's classes" (the search's tutor filter).
  */
 export function GroupClassCard({ model, onlyTutor }: { model: GroupClassCardModel; onlyTutor?: (tutor: { id: string; name: string }) => void }) {
   const t = useTranslations("tutoring.groups.card");
@@ -86,11 +87,17 @@ export function GroupClassCard({ model, onlyTutor }: { model: GroupClassCardMode
               {t("pickATime")}
             </p>
             <ul className="flex flex-wrap gap-2">
-              {model.nextTimes.map((time) => (
-                <li key={time}>
-                  <Link href={href} className="inline-flex min-h-11 items-center rounded-full border px-3 py-1 text-sm hover:bg-muted">
-                    {time}
-                  </Link>
+              {model.nextTimes.map((time, index) => (
+                <li key={`${time.label}-${time.sectionId ?? index}`}>
+                  {time.sectionId && !time.full ? (
+                    <Link href={enrolHref(model.id, time.sectionId)} className="inline-flex min-h-11 items-center rounded-full border px-3 py-1 text-sm hover:bg-muted" data-testid="time-chip-link">
+                      {time.label}
+                    </Link>
+                  ) : (
+                    <span className="inline-flex min-h-11 items-center rounded-full border border-dashed px-3 py-1 text-sm text-muted-foreground" data-testid="time-chip-text">
+                      {time.label}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

@@ -145,6 +145,15 @@ describe("a class at a place: what a family reads", () => {
     expect(html).toContain(`href="/tutoring/group-classes/${CLASS}/enrol?section=${SECTION}"`);
   });
 
+  it("has the bar below lg for a class at a place, with no price in it", () => {
+    const html = render(<ClassBody data={homeClass({ pricePerSessionMinor: 125000, weeklyTimes: [time({ pricePerSessionMinor: 125000 })] as never })} />);
+    const start = html.indexOf('data-testid="panel-action-bar"');
+    expect(start).toBeGreaterThan(0);
+    const bar = html.slice(html.lastIndexOf("<div", start), html.indexOf("</div>", start));
+    expect(bar).toContain(esc(en.groupClasses.detail.timesTitle));
+    expect(bar).not.toContain("1,250.00");
+  });
+
   it("shows an informative price as 'paid directly to the tutor'", () => {
     const html = render(<ClassBody data={homeClass({ pricePerSessionMinor: 125000, weeklyTimes: [time({ pricePerSessionMinor: 125000 })] as never })} />);
     expect(html).toContain("About KES 1,250.00 per class, paid directly to the tutor.");

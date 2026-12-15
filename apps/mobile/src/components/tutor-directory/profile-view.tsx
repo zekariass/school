@@ -12,7 +12,7 @@ import { AGE_LABEL, PROFICIENCY_LABEL } from '@/lib/tutor-directory/labels';
 import { clockTime, dayName, localName } from '@/lib/tutor-directory/model';
 import { useCurriculum } from '@/lib/tutor-directory/queries';
 import type { DirectoryProfile, LocationView, ProfileService, Qualification } from '@/lib/tutor-directory/types';
-import { groupByLevel, individualServices, pricesByLength, serviceKind, splitQualifications, tutorShareUrl } from '@/lib/tutoring/lessons';
+import { groupByLevel, individualServices, isLongText, pricesByLength, serviceKind, splitQualifications, tutorShareUrl } from '@/lib/tutoring/lessons';
 import { QUALIFICATION_LABEL } from '@/lib/tutoring/labels';
 import { useSaved } from '@/lib/tutoring/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -26,6 +26,8 @@ import { TutorPhoto, VerifiedMark } from './parts';
 
 /** The site's own address, set where the web is served (`EXPO_PUBLIC_WEB_URL`); without it the Share button is not offered. */
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL;
+/** Lines of the bio shown before "Read more". */
+const BIO_LINES = 5;
 
 /**
  * One public profile as the API sent it: header with Save and Share, About, the lessons offered (one block per service with its
@@ -63,7 +65,7 @@ export function ProfileView({ profile }: { profile: DirectoryProfile }) {
 
       {profile.bio ? (
         <Section title={t('tutorDirectory.profile.about')}>
-          <Text>{profile.bio}</Text>
+          <Bio text={profile.bio} />
         </Section>
       ) : null}
 
@@ -160,6 +162,32 @@ function HeaderActions({ tutorId, name, saved: initial }: { tutorId: string | un
       </Text>
     ) : null}
     </>
+  );
+}
+
+/** The bio folded to a few lines with "Read more" when it is long (display only: the full text is what a screen reader reads). */
+function Bio({ text }: { text: string }) {
+  const t = useTranslations();
+  const { spacing, minTouchTarget } = useAppTheme();
+  const [open, setOpen] = useState(false);
+  const long = isLongText(text);
+  return (
+    <View style={{ gap: spacing[1] }}>
+      <Text numberOfLines={long && !open ? BIO_LINES : undefined}>{text}</Text>
+      {long ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t(open ? 'mobile.tutoring.profile.readLess' : 'mobile.tutoring.profile.readMore')}
+          accessibilityState={{ expanded: open }}
+          onPress={() => setOpen((value) => !value)}
+          hitSlop={6}
+          style={{ alignSelf: 'flex-start', minHeight: minTouchTarget, justifyContent: 'center' }}>
+          <Text variant="label" tone="primary">
+            {t(open ? 'mobile.tutoring.profile.readLess' : 'mobile.tutoring.profile.readMore')}
+          </Text>
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
 
