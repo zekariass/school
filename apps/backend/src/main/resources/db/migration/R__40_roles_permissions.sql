@@ -161,6 +161,13 @@ on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
 
+-- d46 school payouts: own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('platform.school_payouts.manage', 'settlements', 'Pay schools out of the money families paid in the app: read every school''s settlement balance and payouts, verify or reject a school''s bank account (and read its number while unverified, audited), create, approve, reject and record payouts, export the balances, change the payout settings')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
 insert into roles (code, name_i18n, scope_level, is_system, description) values
   ('PLATFORM_ADMIN',     '{"en": "Platform administrator", "am": "የመድረክ አስተዳዳሪ"}',            'PLATFORM',     true, 'Operates the whole platform'),
   ('COUNTRY_ADMIN',      '{"en": "Country administrator", "am": "የአገር አስተዳዳሪ"}',               'COUNTRY',      true, 'Operates organizations and schools of one country'),
@@ -483,6 +490,10 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('ORGANIZATION_ADMIN', 'school.reportcards.sign'),
   ('SCHOOL_ADMIN', 'school.reportcards.issue'),
   ('SCHOOL_ADMIN', 'school.reportcards.sign');
+
+-- d46 school payouts: platform administrators only (money of the platform's merchant account)
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'platform.school_payouts.manage');
 
 insert into role_permissions (role_code, permission_code)
 select role_code, permission_code from declared_role_permissions

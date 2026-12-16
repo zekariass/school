@@ -35,6 +35,8 @@ export const P = {
   // M46 (Tutor_Marketplace 11): operations read and cancel lessons and decide disputes; finance approves and records refunds. Both at PLATFORM scope.
   tutoringManage: "platform.tutoring.manage",
   tutoringFinance: "platform.tutoring.finance",
+  // D46: paying schools out of the money families paid in the app (balances, accounts, payouts), held at PLATFORM scope.
+  schoolPayoutsManage: "platform.school_payouts.manage",
 } as const;
 
 export type SectionId =
@@ -58,7 +60,8 @@ export type SectionId =
   | "tutoringBookings"
   | "tutoringGroupDisputes"
   | "tutoringRefunds"
-  | "marketplace";
+  | "marketplace"
+  | "schoolPayouts";
 
 /** The navigation groups, in the order they are shown. A group without a visible section is not shown. */
 export const NAV_GROUPS = ["configuration", "safety", "operations", "billing"] as const;
@@ -113,6 +116,8 @@ export const SECTIONS: readonly Section[] = [
   // M49: the tutor marketplace's settings, listing runs, payouts, group classes and home requests, and the finance report
   // (operations and finance; each page asks for its own permission and the API checks every call again).
   { id: "marketplace", group: "billing", href: "/platform/marketplace", anyOf: [P.tutoringManage, P.tutoringFinance] },
+  // D46: what the platform owes each school, the schools' payout accounts to check and the payout queue (platform finance).
+  { id: "schoolPayouts", group: "billing", href: "/platform/school-payouts", anyOf: [P.schoolPayoutsManage] },
 ];
 
 /** The sections a user with these permissions (held at any scope) sees. The API still checks every call. */
