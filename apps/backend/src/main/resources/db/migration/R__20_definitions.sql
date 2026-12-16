@@ -259,6 +259,10 @@ from (values
   ('timetable.notify_guardians', 'timetable',
    '{"type": "boolean"}', 'true',
    'Tell the guardians of a class (once per change) when one of its lessons is cancelled, given to a substitute or moved to another room for a date; the text only says that a lesson changed, never why'),
+  -- t2 timetable generator (M38): ships off
+  ('timetable.generator.enabled', 'timetable',
+   '{"type": "boolean"}', 'false',
+   'Offer the timetable generator: from the school''s weekly period requirements, bell schedule, rooms and teachers'' unavailable periods it fills a DRAFT timetable (keeping the lessons the school locked) and lists what it could not place and why. The draft is reviewed and published like a hand-made one'),
   ('classes.teachers_can_create', 'classes',
    '{"type": "boolean"}', 'true',
    'Teachers of the school may create their own classes (they become the lead teacher)'),
