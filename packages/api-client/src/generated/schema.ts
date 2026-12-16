@@ -1843,6 +1843,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/billing/school-discounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every school discount that is in force or starts later, newest first (keyset). platform.billing.manage */
+        get: operations["listCurrentSchoolDiscounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/billing/schools/{schoolId}/discounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A school's discounts, the history included, newest first. 404 school.not_found. platform.billing.manage */
+        get: operations["listSchoolDiscounts"];
+        put?: never;
+        /** Gives a school a percentage off its plan from a day (default today in the school's zone) until a day or until revoked. It applies to invoices issued while it is in force, never to one already issued. 400 school_billing.discount_in_past|discount_window_invalid, 404 school.not_found, 409 school_billing.discount_overlaps. Audited (the note is not). platform.billing.manage */
+        post: operations["createSchoolDiscount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/billing/schools/{schoolId}/discounts/{discountId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revokes a school discount: from now on no new invoice gets it (invoices issued with it keep it). 404 school_billing.discount_not_found, 409 school_billing.discount_revoked. Audited. platform.billing.manage */
+        post: operations["revokeSchoolDiscount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/curriculum/levels/{levelId}": {
         parameters: {
             query?: never;
@@ -5558,6 +5610,92 @@ export interface paths {
         head?: never;
         /** Rename, change the rule's parameters or (de)activate a badge (school.points.manage); badges already granted stay */
         patch: operations["updateBadge"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's plan with the platform (state, plan, dates), its ACTIVE students counted now, the trial, its own discount, the open invoice and whether it can ask for one (blocked: MANAGED_BY_PLATFORM, PAID_AHEAD, NO_PRICE). school.plan.manage; 403 school_billing.disabled */
+        get: operations["getSchoolBilling"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/billing/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's plan invoices, newest first (keyset). school.plan.manage */
+        get: operations["listSchoolPlanInvoices"];
+        put?: never;
+        /** The invoice for the next year of the plan at today's price for the school's size (201), or the one already open for that plan at the price it was issued at (200); an open invoice of another plan is replaced. Pay it with POST /payments {payableType: PLATFORM_INVOICE, payableId}. A year ahead at most. 409 school_billing.managed_by_platform|paid_ahead|plan_change_unsupported|plan_too_small|nothing_to_pay, billing.payment_in_progress, 422 school_billing.no_price, 429 school_billing.rate_limited. school.plan.manage */
+        post: operations["createSchoolPlanInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/billing/invoices/{invoiceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One plan invoice of the school (once PAID it is the receipt: number, period, students counted, amounts, paid date, provider). 404 billing.invoice_not_found. school.plan.manage */
+        get: operations["getSchoolPlanInvoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/billing/quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What one year of each plan with a price in the school's country costs this school today: its ACTIVE students, the list amount, the volume discount of its size, its own discount and what would be charged, with the lines. school.plan.manage */
+        get: operations["getSchoolPlanQuotes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/billing/trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Starts the free trial of a plan (once per school, only for a school that never had a plan; school_billing.trial_days). 409 school_billing.trial_unavailable|trial_used|plan_too_small, 422 school_billing.no_price, 429 school_billing.rate_limited. Audited. school.plan.manage */
+        post: operations["startSchoolPlanTrial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/schools/{schoolId}/classes": {
@@ -17958,10 +18096,10 @@ export interface components {
             /** Format: date */
             startsOn: string;
         };
-        /** @description A new price version for a plan in a country. effectiveFrom defaults to now and may not be in the past or more than two years ahead; a STANDARD price must start after the plan's latest standard price of that country and takes effect for quotes from then on (invoices already issued keep their price). A PROMOTION needs effectiveUntil, the same currency as the standard price, an amount not above it and no overlap with another promotion */
+        /** @description A new price version for a plan in a country. effectiveFrom defaults to now and may not be in the past or more than two years ahead; a STANDARD price must start after the plan's latest standard price of that country and takes effect for quotes from then on (invoices already issued keep their price). A PROMOTION needs effectiveUntil, the same currency as the standard price, an amount not above it and no overlap with another promotion (never for a school plan). pricingMode (default FLAT): a school plan may be priced by size, BAND (amountMinor 0 or left out, the amounts are the tiers') or PER_STUDENT (amountMinor per student, the tiers carry the volume discounts); tiers start at 0, follow each other without a gap and the last has no maxStudents */
         CreatePlanPriceRequest: {
             /** Format: int64 */
-            amountMinor: number;
+            amountMinor?: number;
             countryCode: string;
             currencyCode: string;
             /** Format: date-time */
@@ -17970,6 +18108,12 @@ export interface components {
             effectiveUntil?: string;
             /** @enum {string} */
             kind: "STANDARD" | "PROMOTION";
+            /**
+             * @description FLAT: amountMinor whatever the size. BAND (school plans): the size band the school's ACTIVE student count falls in gives the amount, less the band's discount. PER_STUDENT (school plans): amountMinor per student, each tier's discount applies to the students in it (graduated)
+             * @enum {string}
+             */
+            pricingMode?: "FLAT" | "BAND" | "PER_STUDENT";
+            tiers?: components["schemas"]["PlanPriceTier"][];
         };
         CreatePolicyRequest: {
             /** @enum {string} */
@@ -17996,6 +18140,18 @@ export interface components {
             scope: components["schemas"]["RoleScope"];
             /** Format: uuid */
             userId: string;
+        };
+        /** @description A percentage off (basis points, 1 to 10000) with a reason code and an optional note (at most 500 characters; kept in the discount only, never in audit rows or notifications), from startsOn (default today in the school's zone, never in the past) until endsOn (inclusive, optional). It may not overlap another discount of the school that is not revoked */
+        CreateSchoolDiscountRequest: {
+            /** Format: date */
+            endsOn?: string;
+            note?: string;
+            /** Format: int32 */
+            percentBasisPoints: number;
+            /** @enum {string} */
+            reasonCode: "PILOT" | "PARTNERSHIP" | "NON_PROFIT" | "HARDSHIP" | "LOYALTY" | "OTHER";
+            /** Format: date */
+            startsOn?: string;
         };
         CreateSchoolRequest: {
             brandColor?: string;
@@ -18798,6 +18954,11 @@ export interface components {
         };
         CursorPageSchoolDataRequest: {
             items: components["schemas"]["SchoolDataRequest"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageSchoolDiscount: {
+            items: components["schemas"]["SchoolDiscount"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -23406,6 +23567,11 @@ export interface components {
             /** @enum {string} */
             kind: "STANDARD" | "PROMOTION";
             planCode: string;
+            /**
+             * @description FLAT: amountMinor whatever the size. BAND (school plans): the size band the school's ACTIVE student count falls in gives the amount, less the band's discount. PER_STUDENT (school plans): amountMinor per student, each tier's discount applies to the students in it (graduated)
+             * @enum {string}
+             */
+            pricingMode: "FLAT" | "BAND" | "PER_STUDENT";
             /** Format: date-time */
             retiredAt?: string;
             /**
@@ -23413,10 +23579,22 @@ export interface components {
              * @enum {string}
              */
             state: "SCHEDULED" | "CURRENT" | "SUPERSEDED" | "EXPIRED" | "RETIRED";
+            tiers: components["schemas"]["PlanPriceTier"][];
         };
         PlanPriceList: {
             planCode: string;
             prices: components["schemas"]["PlanPrice"][];
+        };
+        /** @description Students [minStudents, maxStudents] (maxStudents null = no upper bound). BAND: amountMinor is the band's yearly price; PER_STUDENT: no amount. discountBasisPoints is the percent off in basis points (1000 = 10 percent) for the band, or for the students in the tier */
+        PlanPriceTier: {
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: int32 */
+            discountBasisPoints: number;
+            /** Format: int32 */
+            maxStudents?: number;
+            /** Format: int32 */
+            minStudents: number;
         };
         PlanSummary: {
             active?: boolean;
@@ -23561,11 +23739,20 @@ export interface components {
             /** Format: date */
             periodStart: string;
             planCode: string;
+            pricingMode?: string;
             promotional?: boolean;
             providerCode?: string;
+            /** Format: int32 */
+            schoolDiscountBasisPoints?: number;
+            /** Format: int64 */
+            schoolDiscountMinor?: number;
+            /** Format: int64 */
+            sizeDiscountMinor?: number;
             /** Format: int64 */
             standardAmountMinor?: number;
             status: string;
+            /** Format: int32 */
+            studentCount?: number;
             /** Format: uuid */
             subscriberId?: string;
             subscriberType: string;
@@ -25641,6 +25828,52 @@ export interface components {
             /** @description The school's own number, printed when `phone` is absent */
             schoolPhone?: string;
         };
+        /** @description The school's own discount in force today (a percentage set by the platform) */
+        SchoolBillingDiscount: {
+            /** Format: date */
+            endsOn?: string;
+            /** Format: int32 */
+            percentBasisPoints?: number;
+            reasonCode: string;
+            /** Format: date */
+            startsOn: string;
+        };
+        /** @description The school's plan with the platform, what it is counted as, and what it can do now */
+        SchoolBillingView: {
+            /**
+             * @description MANAGED_BY_PLATFORM: a plan assigned by hand is in force. PAID_AHEAD: the next year is already paid. NO_PRICE: no plan has a price in the school's country
+             * @enum {string}
+             */
+            blocked?: "MANAGED_BY_PLATFORM" | "PAID_AHEAD" | "NO_PRICE";
+            canIssueInvoice?: boolean;
+            discount?: components["schemas"]["SchoolBillingDiscount"];
+            /** Format: int32 */
+            graceDays?: number;
+            /** Format: date-time */
+            graceEndsAt?: string;
+            /** Format: int32 */
+            invoiceValidDays?: number;
+            openInvoice?: components["schemas"]["PlatformInvoice"];
+            /** Format: date-time */
+            periodEnd?: string;
+            /** Format: date-time */
+            periodStart?: string;
+            planCode?: string;
+            planName?: string;
+            /**
+             * @description NONE: no plan was ever bought or tried (the free plan). MANUAL: a platform administrator assigned the plan by hand (billing does not apply while it lasts). TRIALING: the free trial. ACTIVE: a paid year. GRACE: the paid year ended without a payment, the plan is kept until graceEndsAt. EXPIRED: the plan ended; the school is on the free plan again (no data was deleted)
+             * @enum {string}
+             */
+            state: "NONE" | "MANUAL" | "TRIALING" | "ACTIVE" | "GRACE" | "EXPIRED";
+            /** Format: int32 */
+            studentCount?: number;
+            timeZone: string;
+            trialAvailable?: boolean;
+            /** Format: int32 */
+            trialDays?: number;
+            /** Format: date-time */
+            trialEndsAt?: string;
+        };
         SchoolConfigurationResponse: {
             features: components["schemas"]["FeatureStateResponse"][];
             planCode: string;
@@ -25693,6 +25926,32 @@ export interface components {
             subjectUserId: string;
             /** @enum {string} */
             type: "EXPORT" | "ERASURE";
+        };
+        /** @description A percentage off a school's plan set by a platform billing person; applies to invoices issued while it is in force */
+        SchoolDiscount: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date */
+            endsOn?: string;
+            /** Format: uuid */
+            id: string;
+            note?: string;
+            /** Format: int32 */
+            percentBasisPoints?: number;
+            /** @enum {string} */
+            reasonCode: "PILOT" | "PARTNERSHIP" | "NON_PROFIT" | "HARDSHIP" | "LOYALTY" | "OTHER";
+            /** Format: date-time */
+            revokedAt?: string;
+            /** Format: uuid */
+            schoolId: string;
+            schoolName?: string;
+            /** Format: date */
+            startsOn: string;
+            /**
+             * @description SCHEDULED: starts later. ACTIVE: in force today. ENDED: past its last day. REVOKED
+             * @enum {string}
+             */
+            state: "SCHEDULED" | "ACTIVE" | "ENDED" | "REVOKED";
         };
         SchoolDocument: {
             /** Format: uuid */
@@ -25782,10 +26041,61 @@ export interface components {
             /** @enum {string} */
             type: "TEACHER" | "STUDENT" | "STAFF" | "GUARDIAN";
         };
+        /** @description The plan of the trial or of the invoice (a school plan with a price in the school's country) */
+        SchoolPlanChoice: {
+            planCode: string;
+        };
+        /** @description What one year of a plan costs this school today: list amount, the volume discount of its size, the school's own discount and what would be charged (amountMinor = listAmountMinor - sizeDiscountMinor - schoolDiscountMinor). fits is false when the school has more students than the plan allows (maxStudents) */
+        SchoolPlanQuote: {
+            /** Format: int64 */
+            amountMinor?: number;
+            billingPeriod: string;
+            currencyCode: string;
+            current?: boolean;
+            fits?: boolean;
+            lines: components["schemas"]["SchoolPriceLine"][];
+            /** Format: int64 */
+            listAmountMinor?: number;
+            /** Format: int64 */
+            maxStudents?: number;
+            planCode: string;
+            planName: string;
+            pricingMode: string;
+            /** Format: int32 */
+            schoolDiscountBasisPoints?: number;
+            /** Format: int64 */
+            schoolDiscountMinor?: number;
+            /** Format: int64 */
+            sizeDiscountMinor?: number;
+            /** Format: int32 */
+            studentCount?: number;
+        };
+        SchoolPlanQuotes: {
+            plans: components["schemas"]["SchoolPlanQuote"][];
+            /** Format: int32 */
+            studentCount?: number;
+        };
         SchoolPolicy: {
             document: components["schemas"]["Document"];
             /** @description Drafts and published versions, newest first */
             versions: components["schemas"]["Version"][];
+        };
+        /** @description One line of a price: students [minStudents, maxStudents] (maxStudents null = no upper bound), how many students it priced, the unit amount (one student, or the band, or the flat price), the discount in basis points and the amounts */
+        SchoolPriceLine: {
+            /** Format: int32 */
+            discountBasisPoints?: number;
+            /** Format: int64 */
+            discountMinor?: number;
+            /** Format: int32 */
+            maxStudents?: number;
+            /** Format: int32 */
+            minStudents?: number;
+            /** Format: int32 */
+            students?: number;
+            /** Format: int64 */
+            subtotalMinor?: number;
+            /** Format: int64 */
+            unitAmountMinor?: number;
         };
         SchoolResponse: {
             brandColor?: string;
@@ -35394,6 +35704,136 @@ export interface operations {
             };
         };
     };
+    listCurrentSchoolDiscounts: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageSchoolDiscount"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listSchoolDiscounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolDiscount"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createSchoolDiscount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSchoolDiscountRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolDiscount"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    revokeSchoolDiscount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                discountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolDiscount"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     deleteCurriculumLevel: {
         parameters: {
             query?: never;
@@ -44357,6 +44797,204 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BadgeView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getSchoolBilling: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolBillingView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listSchoolPlanInvoices: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPagePlatformInvoice"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createSchoolPlanInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolPlanChoice"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformInvoice"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getSchoolPlanInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformInvoice"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getSchoolPlanQuotes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolPlanQuotes"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    startSchoolPlanTrial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolPlanChoice"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolBillingView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
