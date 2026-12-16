@@ -83,7 +83,11 @@ class RateLimitCallersTest {
 			"tutoring-payout-write", "tutoring-payout-read", "tutoring-payout-number-read", "tutoring-report", "tutoring-report-export",
 			// d46 school payouts: a school's account registration, finance's read of a full account number, every payout decision and the
 			// statement and balance exports (money)
-			"settlement-account-write", "settlement-number-read", "settlement-payout-write", "settlement-export");
+			"settlement-account-write", "settlement-number-read", "settlement-payout-write", "settlement-export",
+			// m29 payment reconciliation: the reconciliation's status queries to a provider (a run stops rather than ask without limits),
+			// finance's run requests, reversals, discrepancy decisions and lookups by reference (money and references)
+			"payment-reconcile-provider", "payment-reconcile-request", "payment-reversal-write", "payment-discrepancy-write",
+			"payment-reconcile-lookup");
 
 	private static final Pattern CALL = Pattern.compile("\\.(consume|check|consumeStrict)\\(");
 

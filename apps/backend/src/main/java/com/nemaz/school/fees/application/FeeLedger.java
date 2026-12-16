@@ -256,30 +256,57 @@ class FeeLedger {
 	 * invoices settled again from their totals. Answers the invoices it touched.
 	 */
 	Set<UUID> reverseManual(UUID manualPaymentId, UUID actorId) {
+		return reverseSource(Source.MANUAL, manualPaymentId, actorId);
+	}
+
+	/**
+	 * Reverses everything an in-app payment did (M29: platform finance marked it REVERSED, a refund made outside the system or a chargeback),
+	 * exactly as a manual payment's void: a negative row for each of its allocations and for its credit (each once), the invoices settled
+	 * again from their totals (reopened), refused with 409 {@code fee.credit_in_use} while the payment's credit was used or returned since.
+	 * Answers the invoices it touched; a second call writes nothing.
+	 */
+	Set<UUID> reverseOnline(UUID paymentId, UUID actorId) {
+		return reverseSource(Source.ONLINE, paymentId, actorId);
+	}
+
+	/** Which column names the money being reversed (a fixed list: never text from outside). */
+	private enum Source {
+
+		MANUAL("manual_payment_id"), ONLINE("payment_id");
+
+		final String column;
+
+		Source(String column) {
+			this.column = column;
+		}
+
+	}
+
+	private Set<UUID> reverseSource(Source source, UUID sourceId, UUID actorId) {
 		record Row(UUID id, UUID schoolId, UUID invoiceId, UUID installmentId, long amount) {
 		}
 		List<Row> rows = this.jdbc.sql("""
 				select a.id, a.school_id, a.invoice_id, a.installment_id, a.amount_minor from payment_allocations a
-				where a.manual_payment_id = :m and a.amount_minor > 0
+				where a.%s = :m and a.amount_minor > 0
 				  and not exists (select 1 from payment_allocations r where r.reverses_id = a.id)
-				order by a.id""")
-			.param("m", manualPaymentId)
+				order by a.id""".formatted(source.column))
+			.param("m", sourceId)
 			.query((rs, i) -> new Row(Rows.uuid(rs, "id"), Rows.uuid(rs, "school_id"), Rows.uuid(rs, "invoice_id"),
 					Rows.uuid(rs, "installment_id"), rs.getLong("amount_minor")))
 			.list();
 		Set<UUID> invoices = new TreeSet<>();
 		rows.forEach((r) -> invoices.add(r.invoiceId()));
 		lockInvoices(invoices);
-		requireCreditUnspent(manualPaymentId);
+		requireCreditUnspent(source, sourceId);
 		Instant now = this.clock.instant();
 		for (Row r : rows) {
 			this.jdbc.sql("""
-					insert into payment_allocations (id, school_id, manual_payment_id, invoice_id, installment_id, amount_minor,
+					insert into payment_allocations (id, school_id, %s, invoice_id, installment_id, amount_minor,
 					                                 reverses_id, allocated_at, allocated_by)
-					values (:id, :s, :m, :inv, :inst, :amount, :rev, :at, :by)""")
+					values (:id, :s, :m, :inv, :inst, :amount, :rev, :at, :by)""".formatted(source.column))
 				.param("id", Ids.newId())
 				.param("s", r.schoolId())
-				.param("m", manualPaymentId)
+				.param("m", sourceId)
 				.param("inv", r.invoiceId())
 				.param("inst", r.installmentId())
 				.param("amount", -r.amount())
@@ -289,14 +316,14 @@ class FeeLedger {
 				.update();
 		}
 		this.jdbc.sql("""
-				insert into student_fee_credits (id, school_id, student_id, currency_code, amount_minor, kind, manual_payment_id, reverses_id,
+				insert into student_fee_credits (id, school_id, student_id, currency_code, amount_minor, kind, %1$s, reverses_id,
 				                                 created_at, created_by)
-				select :id, c.school_id, c.student_id, c.currency_code, -c.amount_minor, 'REVERSAL', c.manual_payment_id, c.id, :at, :by
+				select :id, c.school_id, c.student_id, c.currency_code, -c.amount_minor, 'REVERSAL', c.%1$s, c.id, :at, :by
 				from student_fee_credits c
-				where c.manual_payment_id = :m and c.kind = 'OVERPAYMENT'
-				  and not exists (select 1 from student_fee_credits r where r.reverses_id = c.id)""")
+				where c.%1$s = :m and c.kind = 'OVERPAYMENT'
+				  and not exists (select 1 from student_fee_credits r where r.reverses_id = c.id)""".formatted(source.column))
 			.param("id", Ids.newId())
-			.param("m", manualPaymentId)
+			.param("m", sourceId)
 			.param("at", java.sql.Timestamp.from(now))
 			.param("by", actorId)
 			.update();
@@ -305,19 +332,19 @@ class FeeLedger {
 	}
 
 	/**
-	 * A manual payment's credit can be taken back only while the student's credit still holds it: when part of the credit was
-	 * applied to another invoice or returned to the family since, the void is refused (409 {@code fee.credit_in_use}) until that
+	 * A payment's credit can be taken back only while the student's credit still holds it: when part of the credit was applied to
+	 * another invoice or returned to the family since, the void (or the reversal) is refused (409 {@code fee.credit_in_use}) until that
 	 * use or return is voided first. Takes the credit account's lock (after the invoices' locks), so a parallel use cannot slip in
 	 * between the check and the reversal; the database guard refuses a balance below zero as well.
 	 */
-	private void requireCreditUnspent(UUID manualPaymentId) {
+	private void requireCreditUnspent(Source source, UUID sourceId) {
 		record Credit(UUID schoolId, UUID studentId, String currency, long amount) {
 		}
 		Credit credit = this.jdbc.sql("""
 				select c.school_id, c.student_id, c.currency_code, c.amount_minor from student_fee_credits c
-				where c.manual_payment_id = :m and c.kind = 'OVERPAYMENT'
-				  and not exists (select 1 from student_fee_credits r where r.reverses_id = c.id)""")
-			.param("m", manualPaymentId)
+				where c.%s = :m and c.kind = 'OVERPAYMENT'
+				  and not exists (select 1 from student_fee_credits r where r.reverses_id = c.id)""".formatted(source.column))
+			.param("m", sourceId)
 			.query((rs, i) -> new Credit(Rows.uuid(rs, "school_id"), Rows.uuid(rs, "student_id"), rs.getString("currency_code").trim(),
 					rs.getLong("amount_minor")))
 			.optional()
@@ -329,6 +356,34 @@ class FeeLedger {
 		if (creditBalance(credit.schoolId(), credit.studentId(), credit.currency()) < credit.amount()) {
 			throw ApiException.conflict("fee.credit_in_use");
 		}
+	}
+
+	/**
+	 * Whether the credit an in-app payment left on the student's account (not reversed yet) is still held by the account: false when part
+	 * of it was used or returned since (reads only; the reversal checks again under the locks).
+	 */
+	boolean onlineCreditUnspent(UUID paymentId) {
+		return this.jdbc.sql("""
+				select coalesce(bool_and((select coalesce(sum(b.amount_minor), 0) from student_fee_credits b
+				                           where b.school_id = c.school_id and b.student_id = c.student_id and b.currency_code = c.currency_code)
+				                         >= c.amount_minor), true)
+				from student_fee_credits c
+				where c.payment_id = :p and c.kind = 'OVERPAYMENT'
+				  and not exists (select 1 from student_fee_credits r where r.reverses_id = c.id)""")
+			.param("p", paymentId)
+			.query(Boolean.class)
+			.single();
+	}
+
+	/** The credit an in-app payment left on the student's account and that is not reversed yet (0 when none). Reads only. */
+	long unreversedCreditOf(UUID paymentId) {
+		return this.jdbc.sql("""
+				select coalesce(sum(c.amount_minor), 0) from student_fee_credits c
+				where c.payment_id = :p and c.kind = 'OVERPAYMENT'
+				  and not exists (select 1 from student_fee_credits r where r.reverses_id = c.id)""")
+			.param("p", paymentId)
+			.query(Long.class)
+			.single();
 	}
 
 	/**

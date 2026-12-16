@@ -122,7 +122,7 @@ class SchoolPayoutConcurrencyTest extends SettlementTestSupport {
 		UUID payment = available(s, 10_000);
 		UUID financeUser = finance("settle-race-approver").userId();
 		UUID payout = this.payouts.create(as(financeUser), new PayoutCreateRequest(s.schoolId(), null)).id();
-		this.jdbc.update("update payments set status = 'REVERSED' where id = ?", payment);
+		markReversed(payment);
 		ExecutorService pool = Executors.newFixedThreadPool(2);
 		try {
 			CountDownLatch reversed = new CountDownLatch(1);

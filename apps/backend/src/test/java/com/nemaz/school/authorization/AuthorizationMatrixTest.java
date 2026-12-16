@@ -473,6 +473,8 @@ class AuthorizationMatrixTest {
 		cases.addAll(feeReportCases());
 		// d46 school payouts
 		cases.addAll(schoolPayoutCases());
+		// m29 payment reconciliation
+		cases.addAll(paymentReconciliationCases());
 		return cases;
 	}
 
@@ -8220,6 +8222,75 @@ class AuthorizationMatrixTest {
 				(f) -> Map.of("transferReference", "MATRIX-1"), allow(200, PLATFORM_ADMIN)));
 		cases.add(new Case("POST mark a school payout failed", HttpMethod.POST, (f) -> platform + "/payouts/" + d46PlatformPayout("PAID") + "/failed",
 				(f) -> Map.of("reasonCode", "RETURNED_BY_BANK"), allow(200, PLATFORM_ADMIN)));
+		return cases;
+	}
+
+	// --- m29 payment reconciliation ----------------------------------------------------------------------------------------------
+
+	/** The reconciliation switched on, with no run waiting or running (a run requested by an earlier case is closed). */
+	private void m29On() {
+		this.settingsService.set("payments.reconciliation.enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true),
+				userOf(PLATFORM_ADMIN));
+		this.jdbc.update("update payment_reconciliation_runs set status = 'FAILED', failure_code = 'TEST', started_at = coalesce(started_at, now()), "
+				+ "finished_at = now() where status in ('REQUESTED', 'RUNNING')");
+	}
+
+	/** A verified successful payment of the test payable (its owner is the test's reversal bean, which allows it), in school A's currency. */
+	private UUID m29Payment(Fixture f) {
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into payments (id, payable_type, payable_id, country_code, payer_id, provider_code, amount_minor, currency_code, status,
+				                      verification_status, merchant_reference, idempotency_key, initiated_at, expires_at, completed_at)
+				values (?, 'TEST_CHARGE', ?, (select country_code from schools where id = ?), ?, 'SIMULATED', 2500, ?, 'SUCCEEDED', 'VERIFIED', ?, ?,
+				        now() - interval '1 hour', now(), now() - interval '50 minutes')""",
+				id, Ids.newId(), f.schoolA(), userOf(PLAIN_USER), d46Currency(f.schoolA()), "m29_" + id.toString().replace("-", ""), "m29-" + id);
+		return id;
+	}
+
+	/** An OPEN discrepancy of a fresh payment. */
+	private UUID m29Discrepancy(Fixture f) {
+		UUID payment = m29Payment(f);
+		return this.jdbc.queryForObject("""
+				insert into payment_discrepancies (payment_id, provider_code, kind, source, our_status, our_verification, our_amount_minor, our_currency_code,
+				                                   provider_status, detected_at, last_seen_at)
+				select id, provider_code, 'UNKNOWN_AT_PROVIDER', 'STATUS_QUERY', status, verification_status, amount_minor, currency_code, 'NOT_FOUND', now(), now()
+				  from payments where id = ? returning id""", UUID.class, payment);
+	}
+
+	private String m29Reference;
+
+	private String m29LookupReference(Fixture f) {
+		if (this.m29Reference == null) {
+			this.m29Reference = this.jdbc.queryForObject("select merchant_reference from payments where id = ?", String.class, m29Payment(f));
+		}
+		return this.m29Reference;
+	}
+
+	List<Case> paymentReconciliationCases() {
+		List<Case> cases = new ArrayList<>();
+		// platform finance only: platform.payments.reconcile at platform scope (platform administrators); everybody else 403
+		String api = PLATFORM + "/payments";
+		cases.add(new Case("GET the payment reconciliation overview", HttpMethod.GET, (f) -> api + "/reconciliation", null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET payment reconciliation runs", HttpMethod.GET, (f) -> api + "/reconciliation/runs", null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST request a payment reconciliation run", HttpMethod.POST, (f) -> {
+			m29On();
+			return api + "/reconciliation/runs";
+		}, null, allow(201, PLATFORM_ADMIN)));
+		cases.add(new Case("GET payment discrepancies", HttpMethod.GET, (f) -> api + "/discrepancies?status=OPEN", null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET a payment discrepancy", HttpMethod.GET, (f) -> api + "/discrepancies/" + m29Discrepancy(f), null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST resolve a payment discrepancy", HttpMethod.POST, (f) -> api + "/discrepancies/" + m29Discrepancy(f) + "/resolve",
+				(f) -> Map.of("resolutionCode", "PROVIDER_CORRECTED"), allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST ignore a payment discrepancy", HttpMethod.POST, (f) -> api + "/discrepancies/" + m29Discrepancy(f) + "/ignore",
+				(f) -> Map.of("reasonCode", "OTHER"), allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST look a payment up by reference", HttpMethod.POST, (f) -> api + "/lookup",
+				(f) -> Map.of("reference", m29LookupReference(f)), allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET the reversal preview of a payment", HttpMethod.GET, (f) -> api + "/" + m29Payment(f) + "/reversal", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST reverse a payment", HttpMethod.POST, (f) -> {
+			m29On();
+			return api + "/" + m29Payment(f) + "/reversal";
+		}, (f) -> Map.of("reasonCode", "REFUND_OUTSIDE", "providerReference", "MATRIX-RF-1"), allow(201, PLATFORM_ADMIN)));
 		return cases;
 	}
 

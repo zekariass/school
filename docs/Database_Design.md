@@ -2630,6 +2630,38 @@ create table payment_webhook_events (            -- idempotent webhook intake
 - **`payment_providers`** gains `CHAPA` and `ARIFPAY` (`AGGREGATOR`). **`country_payment_providers`** stays empty: an operator enables a provider for a country (Runbook §16); the enabled row with the lowest `sort_order` is the country's default, so a country switches providers by data. Its `config` stays unused (non-secret); the currencies a provider collects are the merchant account's, in the adapter's configuration.
 - **New `payment_provider_methods`** (`provider_code` → `payment_providers`, `method_code` → `payment_methods`, `is_enabled` default **false**, `sort_order`; primary key the pair; index on `method_code`): which methods of a country a provider collects, like `verification_provider_methods` for the verification service. Created empty, and no `payment_methods` row is seeded here (the hosted checkouts show the merchant account's methods themselves; M31c seeds the shared method codes).
 
+**As built (M29, migration `reconciliation`, 16 December 2026).** Reconciliation of payments with the providers, without the providers'
+settlement report files (owner decision of 16 December 2026); `docs/as-built/M29.md`. Ships off (setting `payments.reconciliation.enabled`).
+- **`payments`** gains `reconciled_at`, `next_reconcile_at`, `reconcile_failures` (int ≥ 0, default 0): when the reconciliation last asked the
+  provider, when it asks next (`recheck-after`, or a doubling back-off after a provider error) and the errors in a row; indexes on
+  `next_reconcile_at` and `completed_at`. A **deferred constraint trigger** `tr_payments_reversal_recorded` refuses, at commit, a payment that
+  becomes REVERSED without its `payment_reversals` row.
+- **`payment_transactions`**: `triggered_by` adds `RECONCILE` (a status the reconciliation applied through the verified path), `provider_status`
+  adds `REVERSED` (finance's REVERSAL row, `triggered_by` FINANCE, `provider_transaction_ref` = the refund's or chargeback's reference). The
+  checks are renamed `ck_payment_transactions_triggered_by` and `ck_payment_transactions_provider_status`.
+- **New `payment_reversals`** (append-only: trigger refuses UPDATE and DELETE except through the retention hatch, and TRUNCATE): one row per
+  payment (`payment_id` unique), `school_id` (null for a platform charge), `payable_type`, `reason_code` (`REFUND_OUTSIDE`, `CHARGEBACK`,
+  `PROVIDER_REVERSED`, `OTHER`), `provider_reference` (`^[A-Za-z0-9 ._/#:-]{1,100}$`), `amount_minor` and `currency_code` (always the whole
+  payment), `discrepancy_id`, `reversed_by` (not null), `reversed_at`.
+- **New `payment_reconciliation_runs`**: `run_trigger` (`SCHEDULED`, `MANUAL`; `requested_by` set exactly for MANUAL), `window_from` <
+  `window_to`, `status` (`REQUESTED`, `RUNNING`, `COMPLETED`, `FAILED`), `failure_code`, counts (`checked`, `applied`, `discrepancies`,
+  `provider_errors`, `deferred`), `requested_at`, `started_at`, `finished_at`. A partial unique index on `(true) where status in ('REQUESTED',
+  'RUNNING')` allows one open run.
+- **New `payment_discrepancies`**: `payment_id`, `provider_code`, `school_id`, `kind` (`MISSED_SUCCESS`, `AMOUNT_MISMATCH`, `CURRENCY_MISMATCH`,
+  `REFERENCE_MISMATCH`, `STATUS_MISMATCH`, `UNKNOWN_AT_PROVIDER`), `source` (`STATUS_QUERY`, or `SETTLEMENT_REPORT` with `settlement_line_id`),
+  what we had (`our_status`, `our_verification`, `our_amount_minor`, `our_currency_code`) and what the provider said (`provider_status`,
+  `provider_amount_minor`, `provider_currency_code`, null when not reported), `run_id`, `detected_at`, `last_seen_at`, `seen_count`, `status`
+  (`OPEN`, `RESOLVED`, `IGNORED`), `resolution_code`, `resolution_reference`, `resolved_by` (null only for the system's `AUTO_APPLIED` of a
+  `MISSED_SUCCESS`), `resolved_at`. One OPEN row per payment and kind (partial unique index). A guard trigger keeps what was found immutable,
+  lets an OPEN row count sightings and be decided once, and refuses DELETE except through the retention hatch (TRUNCATE refused).
+- **New `payment_settlement_reports`** and **`payment_settlement_lines`** (the import point for the providers' files; **nothing writes them
+  yet**, no parser exists): a report per provider and file (`file_sha256` unique per provider, period, `line_count`, `imported_by`); a line
+  (`line_no`, `line_type` `PAYMENT|REFUND|CHARGEBACK|FEE|ADJUSTMENT|OTHER`, our `merchant_reference`, the provider's references, signed
+  `amount_minor`, `fee_minor`, `currency_code`, `settled_at`, the matched `payment_id`, `match_status` `UNMATCHED|MATCHED|DISCREPANCY`). Both are
+  append-only; a line's match is set once.
+- No `school_id` composite foreign keys on the new tables: they are the platform's finance records, read only by platform finance (school
+  pages never read them); `school_id` is a filter copied from the payment.
+
 ### 4.27 Tutor directory (P4)
 
 *Replaces the tutor marketplace, 26 November 2026 (D32, D35, D36).* Tutors **list** themselves: subjects, levels, languages, area and a weekly availability pattern. Families **find** a tutor and **message** them through the platform. There are no services, bookings, sessions, payments for lessons, reviews, commissions, payouts, matching or video; lessons are arranged between the tutor and the family, outside the platform. A tutor **pays a listing subscription** (`TUTOR` subscriptions, §4.20) to stay listed. `tutor_profiles` is defined in §4.4.
