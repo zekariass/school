@@ -803,7 +803,17 @@ payments,POST,/api/v1/payments,main,POST pay a school fee invoice of my child,40
 payments,POST,/api/v1/payments,main,POST start a payment,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,201,404,404,404,404,404,,,,,,,,,,401
 payments,GET,/api/v1/payments/{paymentId},main,GET a payment (payer only),404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,200,404,404,404,404,404,,,,,,,,,,401
 payments,POST,/api/v1/payments/{paymentId}/confirm,main,POST confirm a payment (payer only),404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,200,404,404,404,404,404,,,,,,,,,,401
+payments,GET,/api/v1/platform/payments/discrepancies,main,GET payment discrepancies,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
+payments,GET,/api/v1/platform/payments/discrepancies/{discrepancyId},main,GET a payment discrepancy,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
+payments,POST,/api/v1/platform/payments/discrepancies/{discrepancyId}/ignore,main,POST ignore a payment discrepancy,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
+payments,POST,/api/v1/platform/payments/discrepancies/{discrepancyId}/resolve,main,POST resolve a payment discrepancy,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
+payments,POST,/api/v1/platform/payments/lookup,main,POST look a payment up by reference,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
+payments,GET,/api/v1/platform/payments/reconciliation,main,GET the payment reconciliation overview,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
 payments,GET,/api/v1/platform/payments/reconciliation.csv,main,GET payment reconciliation report,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
+payments,GET,/api/v1/platform/payments/reconciliation/runs,main,GET payment reconciliation runs,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
+payments,POST,/api/v1/platform/payments/reconciliation/runs,main,POST request a payment reconciliation run,201,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
+payments,GET,/api/v1/platform/payments/{paymentId}/reversal,main,GET the reversal preview of a payment,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
+payments,POST,/api/v1/platform/payments/{paymentId}/reversal,main,POST reverse a payment,201,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
 people,POST,/api/v1/schools/{schoolId}/classes/{classId}/login-codes,main,POST class login codes,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
 people,DELETE,/api/v1/schools/{schoolId}/classes/{classId}/login-codes/{codeId},main,DELETE class login code,204,204,404,204,204,404,404,404,401,204,204,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
 people,POST,/api/v1/schools/{schoolId}/login-codes/bulk,main,POST login codes for several classes,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
