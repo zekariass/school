@@ -864,7 +864,8 @@
         "DAY": "Whole day",
         "AM": "Morning",
         "PM": "Afternoon",
-        "period": "Period {number}"
+        "period": "Period {number}",
+        "withLesson": "{slot}, {detail}"
       },
       "period": {
         "subject": "Subject",
@@ -1016,6 +1017,14 @@
         "historyErrorTitle": "We couldn't load the attendance",
         "historyErrorBody": "Check your connection and try again.",
         "noAccess": "The school has not given you access to this child's attendance."
+      },
+      "today": {
+        "title": "Today's lessons",
+        "body": "Tap a lesson to take its roll.",
+        "take": "Take attendance",
+        "taken": "Roll taken",
+        "covering": "You are covering",
+        "lessonLabel": "{slot}, {lesson}, {times}. {state}"
       }
     },
     "attendanceQr": {
@@ -10595,7 +10604,8 @@
         "P5": "Period 5",
         "P6": "Period 6",
         "P7": "Period 7",
-        "P8": "Period 8"
+        "P8": "Period 8",
+        "withLesson": "{slot} · {subject} · {times}"
       },
       "date": {
         "label": "Date",
@@ -10786,7 +10796,8 @@
         "groupOption": "{name} ({count})",
         "subjectFilter": "Subject",
         "anySubject": "Any subject",
-        "reloadHint": "Refresh the roll and try again."
+        "reloadHint": "Refresh the roll and try again.",
+        "fromTimetable": "Subject of this lesson in the timetable, {times}. It is fixed for the roll."
       },
       "periodReport": {
         "class": "Class",

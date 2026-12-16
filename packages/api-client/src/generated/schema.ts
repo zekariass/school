@@ -5644,6 +5644,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/attendance/my-lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The lessons the caller teaches on a school-local date (default today) from the school's published timetable, each with the slot (P1..P8) of its period roll, its subject and times, whether the roll was taken (and how many students are marked) and whether the caller may take it (canTake: the usual rule, so a substitute who is not a teacher of the class sees the lesson but cannot take it). A cancelled lesson is not listed; a substituted one is listed for the substitute and no longer for its usual teachers. Empty without a published timetable (or with the timetable off) or when the caller teaches nothing. Any member of the school who can see it (404 for everybody else); the answer is about the caller only. 409 attendance.date_in_future for a date after tomorrow's start tolerance, 400 attendance.date_too_old for one older than 400 days */
+        get: operations["getMyAttendanceLessons"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/attendance/period-report": {
         parameters: {
             query?: never;
@@ -16938,6 +16955,24 @@ export interface components {
             /** Format: uuid */
             studentId: string;
         };
+        /** @description One lesson of the class's published timetable as a period roll: slot is P1..P8 (the period number); the subject of the lesson is the subject of a roll created for it (still fixed once the roll exists). Cancelled lessons are not listed; a substituted or moved one is, with its state */
+        AttendancePeriod: {
+            /** Format: date-time */
+            endsAt: string;
+            /** @description The caller teaches this lesson on this date (as its teacher or as the substitute) */
+            mine?: boolean;
+            /** Format: int32 */
+            periodNo?: number;
+            slot: string;
+            /** Format: date-time */
+            startsAt: string;
+            state: string;
+            /** Format: uuid */
+            subjectId: string;
+            subjectName?: string;
+            /** @description A roll already exists for this period */
+            taken?: boolean;
+        };
         /** @description What happened to one submitted mark: APPLIED (written, record has the new version), UNCHANGED (the record already held exactly this) or CONFLICT (the record changed since you read it: nothing was overwritten, record is what is stored now and submitted is what you sent) */
         AttendanceRecordOutcome: {
             outcome: string;
@@ -17056,6 +17091,8 @@ export interface components {
             /** Format: date-time */
             locksAt: string;
             mayEditLocked?: boolean;
+            /** @description The periods of the class's published timetable on this date (empty without one): slots already lists their slot codes, this adds the lesson behind each. A class that is not in a published timetable that day gets an empty list and the school's own slots */
+            periods: components["schemas"]["AttendancePeriod"][];
             /** Format: uuid */
             sessionId?: string;
             /**
@@ -17066,7 +17103,10 @@ export interface components {
             slot: string;
             slots: string[];
             students: components["schemas"]["AttendanceRollStudent"][];
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description The roll's subject; before a roll exists, the subject of the period's lesson when the timetable names one
+             */
             subjectId?: string;
             subjectName?: string;
             /** Format: date-time */
@@ -23557,6 +23597,40 @@ export interface components {
             decision: "GRANTED" | "DENIED" | "WITHDRAWN";
             /** Format: uuid */
             policyVersionId: string;
+        };
+        /** @description One lesson the caller teaches on the date, as the period roll it leads to */
+        MyLesson: {
+            /** @description The caller may take this class's roll (the usual rule: its teachers, class managers, attendance managers) */
+            canTake?: boolean;
+            /** Format: uuid */
+            classId: string;
+            className: string;
+            /** Format: date-time */
+            endsAt: string;
+            /**
+             * Format: int32
+             * @description Students marked on that roll (0 while there is none)
+             */
+            marked?: number;
+            /** Format: int32 */
+            periodNo?: number;
+            slot: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** @description SCHEDULED, SUBSTITUTED (the caller covers it) or ROOM_CHANGED */
+            state: string;
+            /** Format: uuid */
+            subjectId: string;
+            subjectName?: string;
+            /** @description A roll already exists for this class, date and slot */
+            taken?: boolean;
+        };
+        /** @description The lessons the caller teaches on a school-local date, in period order, for taking attendance. Empty when the school has no published timetable that day, the timetable is off or the caller teaches nothing. Periods beyond the eighth have no roll slot and are not listed; cancelled lessons are not listed */
+        MyLessons: {
+            /** Format: date */
+            date: string;
+            lessons: components["schemas"]["MyLesson"][];
+            timeZone: string;
         };
         MySchoolDocument: {
             className?: string;
@@ -45125,6 +45199,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CheckinMethods"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getMyAttendanceLessons: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyLessons"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
