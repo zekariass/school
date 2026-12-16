@@ -11,8 +11,9 @@ import org.springframework.stereotype.Component;
 
 /**
  * The {@code settlements.*} settings, read live (never cached here). A school's values are its <b>country's</b> (a school has no say in how
- * the platform pays it): {@code settlements.enabled}, {@code settlements.hold_days} and {@code settlements.payout_second_approval_minor} at
- * country scope (falling back to the platform's), {@code settlements.processing_cost_bps} at platform scope only.
+ * the platform pays it): {@code settlements.enabled} and {@code settlements.hold_days} at country scope (falling back to the platform's),
+ * {@code settlements.processing_cost_bps} at platform scope only. There is no approval threshold: every payout needs two people (owner
+ * decision, 16 December 2026).
  */
 @Component
 class SettlementSettings {
@@ -22,8 +23,6 @@ class SettlementSettings {
 	static final String HOLD_DAYS = "settlements.hold_days";
 
 	static final String COST_BPS = "settlements.processing_cost_bps";
-
-	static final String SECOND_APPROVAL = "settlements.payout_second_approval_minor";
 
 	private final SettingsService settings;
 
@@ -60,10 +59,6 @@ class SettlementSettings {
 
 	int costBps() {
 		return this.settings.getInt(COST_BPS, SettingScope.platform()).orElse(0);
-	}
-
-	long secondApprovalMinor(String countryCode) {
-		return this.settings.getObject(SECOND_APPROVAL, SettingScope.country(countryCode), Long.class).orElse(0L);
 	}
 
 }

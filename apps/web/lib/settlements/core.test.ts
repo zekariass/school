@@ -3,6 +3,7 @@ import {
   accountProblems,
   canRevealNumber,
   normalizedAccountNumber,
+  mayGiveSecondApproval,
   payoutActions,
   rejectReasonsFor,
   totalsByCurrency,
@@ -10,21 +11,34 @@ import {
 } from "./core";
 
 describe("payoutActions", () => {
-  it("offers approval of a new payout and reject", () => {
-    expect(payoutActions({ status: "CREATED", secondApprovalRequired: false })).toEqual(["approve", "reject"]);
+  it("offers the first approval of a new payout (also to its creator) and reject", () => {
+    expect(payoutActions({ status: "CREATED", createdBy: "u1" }, "u1")).toEqual(["approve", "reject"]);
+    expect(payoutActions({ status: "CREATED" })).toEqual(["approve", "reject"]);
   });
 
-  it("does not offer the second approval to the first approver", () => {
-    const payout = { status: "UNDER_REVIEW" as const, secondApprovalRequired: true, approvedBy: "u1" };
+  it("offers the second approval only to somebody who is neither the creator nor the first approver", () => {
+    const payout = { status: "UNDER_REVIEW" as const, createdBy: "u1", approvedBy: "u2" };
     expect(payoutActions(payout, "u1")).toEqual(["reject"]);
-    expect(payoutActions(payout, "u2")).toEqual(["secondApprove", "reject"]);
+    expect(payoutActions(payout, "u2")).toEqual(["reject"]);
+    expect(payoutActions(payout, "u3")).toEqual(["secondApprove", "reject"]);
+    // the creator gave the first approval: anybody else gives the second
+    const own = { status: "UNDER_REVIEW" as const, createdBy: "u1", approvedBy: "u1" };
+    expect(payoutActions(own, "u1")).toEqual(["reject"]);
+    expect(payoutActions(own, "u2")).toEqual(["secondApprove", "reject"]);
+  });
+
+  it("never skips the second approval", () => {
+    expect(payoutActions({ status: "CREATED" }, "u1")).not.toContain("paid");
+    expect(mayGiveSecondApproval({ status: "CREATED", createdBy: "u1" }, "u2")).toBe(false);
+    expect(mayGiveSecondApproval({ status: "UNDER_REVIEW", approvedBy: "u1", secondApprovedBy: "u3" }, "u2")).toBe(false);
+    expect(mayGiveSecondApproval({ status: "UNDER_REVIEW", approvedBy: "u1" })).toBe(true);
   });
 
   it("records the transfer of an approved payout, a return of a paid one, and nothing for a closed one", () => {
-    expect(payoutActions({ status: "APPROVED", secondApprovalRequired: false })).toEqual(["paid", "reject"]);
-    expect(payoutActions({ status: "PAID", secondApprovalRequired: false })).toEqual(["failed"]);
-    expect(payoutActions({ status: "REJECTED", secondApprovalRequired: false })).toEqual([]);
-    expect(payoutActions({ status: "FAILED", secondApprovalRequired: false })).toEqual([]);
+    expect(payoutActions({ status: "APPROVED" })).toEqual(["paid", "reject"]);
+    expect(payoutActions({ status: "PAID" })).toEqual(["failed"]);
+    expect(payoutActions({ status: "REJECTED" })).toEqual([]);
+    expect(payoutActions({ status: "FAILED" })).toEqual([]);
   });
 });
 

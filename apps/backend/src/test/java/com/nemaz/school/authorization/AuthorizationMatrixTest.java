@@ -8103,21 +8103,28 @@ class AuthorizationMatrixTest {
 		return school;
 	}
 
-	/** A payout of {@code school} in the given state (SECOND: a first approval was given and a second is needed), covering one credit. */
+	/**
+	 * A payout of {@code school} in the given state (SECOND: the first approval was given and the second is awaited; APPROVED and PAID carry
+	 * both, by two people other than the creator), covering one credit.
+	 */
 	private UUID d46Payout(UUID school, UUID account, String state) {
 		UUID entry = d46Credit(school, 10_000);
 		UUID registrar = this.jdbc.queryForObject("select created_by from school_payout_accounts where id = ?", UUID.class, account);
 		UUID creator = this.personas.createUser("d46-creator", "ACTIVE");
 		UUID approver = this.personas.createUser("d46-approver", "ACTIVE");
+		UUID secondApprover = this.personas.createUser("d46-second-approver", "ACTIVE");
 		boolean second = "SECOND".equals(state);
-		boolean approved = second || "APPROVED".equals(state) || "PAID".equals(state);
-		String status = second ? "UNDER_REVIEW" : approved ? "APPROVED" : "CREATED";
+		boolean bothApprovals = "APPROVED".equals(state) || "PAID".equals(state);
+		boolean approved = second || bothApprovals;
+		String status = second ? "UNDER_REVIEW" : bothApprovals ? "APPROVED" : "CREATED";
 		UUID id = Ids.newId();
 		this.jdbc.update("""
 				insert into school_payouts (id, school_id, account_id, account_registered_by, country_code, currency_code, amount_minor, cutoff_at, line_count,
-				                            second_approval_required, status, created_by, created_at, approved_by, approved_at)
-				values (?, ?, ?, ?, (select country_code from schools where id = ?), ?, 10000, now(), 1, ?, ?, ?, now(), ?, case when ? then now() end)""",
-				id, school, account, registrar, school, d46Currency(school), second, status, creator, approved ? approver : null, approved);
+				                            status, created_by, created_at, approved_by, approved_at, second_approved_by, second_approved_at)
+				values (?, ?, ?, ?, (select country_code from schools where id = ?), ?, 10000, now(), 1, ?, ?, now(), ?, case when ? then now() end, ?,
+				        case when ? then now() end)""",
+				id, school, account, registrar, school, d46Currency(school), status, creator, approved ? approver : null, approved,
+				bothApprovals ? secondApprover : null, bothApprovals);
 		this.jdbc.update("insert into school_payout_lines (payout_id, entry_id, school_id) values (?, ?, ?)", id, entry, school);
 		if ("PAID".equals(state)) {
 			this.jdbc.update("update school_payouts set status = 'PAID', paid_by = ?, paid_at = now(), transfer_reference = 'MATRIX-T' where id = ?", approver, id);

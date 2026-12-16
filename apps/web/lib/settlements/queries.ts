@@ -36,7 +36,6 @@ export type Payout = Always<
   | "amountMinor"
   | "cutoffAt"
   | "lineCount"
-  | "secondApprovalRequired"
   | "status"
   | "createdAt"
 >;

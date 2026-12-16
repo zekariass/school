@@ -2,7 +2,7 @@
 
 The platform's merchant account (the payment core, `payments`, M22) collects what families pay in the app for a school (fees, M31b). This
 module keeps what the platform owes each school and records how platform finance pays it out. Pattern: the tutor payouts of M49 (D60):
-**a payout is a record of a bank transfer made outside the system**, approved first, by a second person above a configurable amount. No
+**a payout is a record of a bank transfer made outside the system**, approved by two different people whatever the amount. No
 provider payout or split-settlement API is called. As-built: `docs/as-built/D46.md`; schema: `docs/Database_Design.md` §4.44; finance steps:
 Runbook 20.3; threats: Threat_Model T-530 to T-536.
 
@@ -35,8 +35,11 @@ number of a payment with read-only SQL (as the fee settlement and the analytics 
    covers the school's uncovered payment-side entries available at its cut-off (default now, never in the future) in the currency of the
    school's country, written in **one statement** (CTE) so the amount, the line count and the lines cannot disagree. Nothing to cover, or a sum
    of 0 or less, is 409 `settlement.nothing_to_pay`. Creating, approving and the second approval check that the amount is at most the school's
-   available balance now (409 `settlement.payout_exceeds_balance`). Above `settlements.payout_second_approval_minor` (copied when created) a
-   second, different person approves (409 `settlement.payout_second_person`; CHECK). PAID needs a bank reference and writes `PAYOUT`; FAILED
+   available balance now (409 `settlement.payout_exceeds_balance`). **Every payout needs two approvals, whatever the amount** (owner decision,
+   16 December 2026; there is no threshold setting): the first (CREATED → UNDER_REVIEW) by any finance person, the creator too; the second
+   (UNDER_REVIEW → APPROVED) by somebody who is **neither the creator nor the first approver** (409 `settlement.payout_second_person`), so at
+   least two people always decide. The trigger has no CREATED → APPROVED, and CHECKs require both approvals for APPROVED/PAID/FAILED and the
+   second approver to differ from the first approver and the creator. PAID needs a bank reference and writes `PAYOUT`; FAILED
    writes `PAYOUT_RETURNED` and releases the lines; REJECTED releases the lines; an APPROVED payout is rejected only with `NOT_TRANSFERRED`.
    FAILED with `WRONG_ACCOUNT` or `ACCOUNT_CLOSED` sends the account back to UNVERIFIED. States are a trigger; the amount, account and cut-off of
    a payout never change (trigger).
@@ -67,14 +70,14 @@ number of a payment with read-only SQL (as the fee settlement and the analytics 
 ## Settings, permission, notifications, limits
 
 Settings (`R__20`, need `platform.school_payouts.manage` at platform scope through any endpoint: `SettlementSettingsGuard`):
-`settlements.enabled` (false), `settlements.hold_days` (7, 0..90), `settlements.processing_cost_bps` (0, 0..2000, PLATFORM only),
-`settlements.payout_second_approval_minor` (5 000 000). Permission `platform.school_payouts.manage` (PLATFORM_ADMIN). Notification types
+`settlements.enabled` (false), `settlements.hold_days` (7, 0..90), `settlements.processing_cost_bps` (0, 0..2000, PLATFORM only). There is
+no approval threshold: two people approve every payout. Permission `platform.school_payouts.manage` (PLATFORM_ADMIN). Notification types
 `SCHOOL_PAYOUT_PAID|FAILED`, `SCHOOL_PAYOUT_ACCOUNT_VERIFIED|REJECTED|CHANGED` to the holders of `school.fees.manage` granted at the school.
 Rate limits (fail closed): `settlement-account-write` (10/h), `settlement-number-read` (60/h), `settlement-payout-write` (300/h),
 `settlement-export` (20/h).
 
 ## Tests
 
-`SchoolPayoutsTest`, `SchoolPayoutConcurrencyTest` (four racing creations; an approval racing a reversal), `SettlementNoLeakTest`,
+`SchoolPayoutsTest`, `SchoolPayoutConcurrencyTest` (four racing creations; three racing second approvals; an approval racing a reversal), `SettlementNoLeakTest`,
 `AppendOnlyTablesTest#schoolSettlementEntriesAndPayoutLinesRefuseEditsAndOnlyTheRetentionHatchDeletes`, `AuthorizationMatrixTest.schoolPayoutCases`,
 `RateLimitCallersTest`. Web: `apps/web/lib/settlements/core.test.ts`, `apps/web/components/settlements/privacy.test.ts`.

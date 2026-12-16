@@ -4529,13 +4529,16 @@ school_payout_accounts (                -- one live bank account per school; che
 
 school_payouts (                       -- a recorded transfer: CREATED -> UNDER_REVIEW -> APPROVED -> PAID -> FAILED; REJECTED
   id uuid pk, school_id fk, account_id + school_id fk (composite), account_registered_by fk users (copied),
-  country_code fk, currency_code fk, amount_minor (1..10^12), cutoff_at (<= created_at), line_count (>= 1), second_approval_required,
+  country_code fk, currency_code fk, amount_minor (1..10^12), cutoff_at (<= created_at), line_count (>= 1),
   status, created_by/at, approved_by/at, second_approved_by/at, paid_by/at, transfer_reference (^[A-Za-z0-9 ._/#:-]{1,100}$),
   rejected_by/at + reason, failed_by/at + reason, updated_at, version, unique (id, school_id),
-  CHECKs: second approver <> first; account_registered_by is none of the actors; APPROVED/PAID/FAILED need the approval(s);
+  CHECKs: two approvals always (owner decision, 16 Dec 2026; no amount threshold): CREATED has none, UNDER_REVIEW the first,
+          APPROVED/PAID/FAILED both; second approver <> first approver and <> created_by (the creator may give the first);
+          each *_by with its *_at; account_registered_by is none of the actors;
           PAID/FAILED <=> paid_*; REJECTED <=> rejected_*; FAILED <=> failed_*)
   unique (school_id) where status in (CREATED, UNDER_REVIEW, APPROVED)          -- one open payout per school
-  triggers: the transition table above; school_id, account, registrar, currency, amount, cut-off, line count, flag and creator never change
+  triggers: transitions CREATED -> UNDER_REVIEW|REJECTED, UNDER_REVIEW -> APPROVED|REJECTED, APPROVED -> PAID|REJECTED, PAID -> FAILED
+            (no CREATED -> APPROVED); school_id, account, registrar, currency, amount, cut-off, line count and creator never change
 
 school_settlement_entries (            -- APPEND-ONLY (trigger; retention hatch; no TRUNCATE)
   id uuid pk, school_id fk, entry_type PAYMENT|PROCESSING_COST|REVERSAL|PROCESSING_COST_REVERSAL|PAYOUT|PAYOUT_RETURNED,

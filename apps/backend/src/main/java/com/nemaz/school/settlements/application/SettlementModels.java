@@ -48,7 +48,8 @@ public final class SettlementModels {
 	}
 
 	@Schema(name = "SchoolPayoutStatus", description = """
-			CREATED (platform finance prepared it), UNDER_REVIEW (a first approval was given; a second person must approve), APPROVED, PAID \\
+			CREATED (platform finance prepared it), UNDER_REVIEW (the first approval was given; somebody who is neither the creator nor the \\
+			first approver must give the second), APPROVED (both approvals: every payout needs two), PAID \\
 			(the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \\
 			owed again), FAILED (the transfer came back after PAID: the amount is owed again)""")
 	public enum PayoutStatus {
@@ -158,7 +159,7 @@ public final class SettlementModels {
 			A payout to a school: ids, money, states and when. Platform finance also sees who acted (ids) and, while it is open, availableMinor \\
 			(the school's available balance now, which the approvals check the amount against); the school sees neither""")
 	public record PayoutView(UUID id, UUID schoolId, String schoolName, UUID accountId, String accountMasked, String bankName, String countryCode,
-			String currencyCode, long amountMinor, Instant cutoffAt, int lineCount, boolean secondApprovalRequired, PayoutStatus status,
+			String currencyCode, long amountMinor, Instant cutoffAt, int lineCount, PayoutStatus status,
 			Instant createdAt, UUID createdBy, UUID approvedBy, Instant approvedAt, UUID secondApprovedBy, Instant secondApprovedAt, UUID paidBy,
 			Instant paidAt, String transferReference, UUID rejectedBy, Instant rejectedAt, String rejectReasonCode, UUID failedBy, Instant failedAt,
 			String failReasonCode, Long availableMinor) {

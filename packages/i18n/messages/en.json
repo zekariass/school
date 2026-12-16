@@ -7840,7 +7840,7 @@
     "schoolPayouts": {
       "title": "School payouts",
       "subtitle": "Pay schools the money families paid in the app.",
-      "recordedNote": "A payout is a record of a bank transfer made outside the system: prepare it, approve it (two people above the set amount), make the transfer, then record it with the bank's reference.",
+      "recordedNote": "A payout is a record of a bank transfer made outside the system: prepare it, have it approved by two different people, make the transfer, then record it with the bank's reference.",
       "tabsLabel": "School payout sections",
       "actFailed": "That did not work.",
       "tabs": {
@@ -7869,7 +7869,7 @@
         "loadFailed": "We couldn't load the payouts.",
         "empty": "No payouts here.",
         "lines": "{count, plural, one {# line} other {# lines}}",
-        "twoPeople": "Needs two people",
+        "waitingForAnother": "Another person must give the second approval",
         "availableNow": "Owed to the school now:",
         "actions": {
           "approve": "Approve",

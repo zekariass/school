@@ -2820,7 +2820,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Approve (the first approval when two are needed: it moves to UNDER_REVIEW). 409 settlement.payout_invalid_state, settlement.payout_own, \
+         * The first of the two approvals every payout needs (CREATED to UNDER_REVIEW; the creator may give it). 409 \
+         *     settlement.payout_invalid_state, settlement.payout_own, \
          *     settlement.payout_exceeds_balance, settlement.account_unverified; 403 settlement.disabled
          */
         post: operations["approveSchoolPayout"];
@@ -2917,7 +2918,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * The second approval of a payout above settlements.payout_second_approval_minor, by a finance person other than the first approver (409 \
+         * The second approval (UNDER_REVIEW to APPROVED), by a finance person who is neither the creator nor the first approver (409 \
          *     settlement.payout_second_person)
          */
         post: operations["secondApproveSchoolPayout"];
@@ -26257,13 +26258,13 @@ export interface components {
             /** Format: uuid */
             schoolId?: string;
             schoolName?: string;
-            secondApprovalRequired?: boolean;
             /** Format: date-time */
             secondApprovedAt?: string;
             /** Format: uuid */
             secondApprovedBy?: string;
             /**
-             * @description CREATED (platform finance prepared it), UNDER_REVIEW (a first approval was given; a second person must approve), APPROVED, PAID \
+             * @description CREATED (platform finance prepared it), UNDER_REVIEW (the first approval was given; somebody who is neither the creator nor the \
+             *     first approver must give the second), APPROVED (both approvals: every payout needs two), PAID \
              *     (the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \
              *     owed again), FAILED (the transfer came back after PAID: the amount is owed again)
              * @enum {string}
@@ -26452,7 +26453,8 @@ export interface components {
             /** Format: uuid */
             openPayoutId?: string;
             /**
-             * @description CREATED (platform finance prepared it), UNDER_REVIEW (a first approval was given; a second person must approve), APPROVED, PAID \
+             * @description CREATED (platform finance prepared it), UNDER_REVIEW (the first approval was given; somebody who is neither the creator nor the \
+             *     first approver must give the second), APPROVED (both approvals: every payout needs two), PAID \
              *     (the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \
              *     owed again), FAILED (the transfer came back after PAID: the amount is owed again)
              * @enum {string}
@@ -26515,7 +26517,8 @@ export interface components {
             /** Format: uuid */
             openPayoutId?: string;
             /**
-             * @description CREATED (platform finance prepared it), UNDER_REVIEW (a first approval was given; a second person must approve), APPROVED, PAID \
+             * @description CREATED (platform finance prepared it), UNDER_REVIEW (the first approval was given; somebody who is neither the creator nor the \
+             *     first approver must give the second), APPROVED (both approvals: every payout needs two), PAID \
              *     (the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \
              *     owed again), FAILED (the transfer came back after PAID: the amount is owed again)
              * @enum {string}

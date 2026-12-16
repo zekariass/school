@@ -166,7 +166,8 @@ public class PlatformSchoolPayoutController {
 	@PostMapping("/payouts/{payoutId}/approve")
 	@PreAuthorize(FINANCE)
 	@Operation(operationId = "approveSchoolPayout", summary = """
-			Approve (the first approval when two are needed: it moves to UNDER_REVIEW). 409 settlement.payout_invalid_state, settlement.payout_own, \\
+			The first of the two approvals every payout needs (CREATED to UNDER_REVIEW; the creator may give it). 409 \\
+			settlement.payout_invalid_state, settlement.payout_own, \\
 			settlement.payout_exceeds_balance, settlement.account_unverified; 403 settlement.disabled""")
 	public PayoutView approve(@PathVariable UUID payoutId) {
 		return this.payouts.approve(CurrentUser.require(), payoutId);
@@ -175,7 +176,7 @@ public class PlatformSchoolPayoutController {
 	@PostMapping("/payouts/{payoutId}/second-approve")
 	@PreAuthorize(FINANCE)
 	@Operation(operationId = "secondApproveSchoolPayout", summary = """
-			The second approval of a payout above settlements.payout_second_approval_minor, by a finance person other than the first approver (409 \\
+			The second approval (UNDER_REVIEW to APPROVED), by a finance person who is neither the creator nor the first approver (409 \\
 			settlement.payout_second_person)""")
 	public PayoutView secondApprove(@PathVariable UUID payoutId) {
 		return this.payouts.secondApprove(CurrentUser.require(), payoutId);

@@ -34,8 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Payouts to schools (D46, the pattern of D60): <b>recorded transfers</b>. Platform finance ({@code platform.school_payouts.manage}) prepares
- * a payout of a school's available balance up to a cut-off, approves it (a second, different finance person above
- * {@code settlements.payout_second_approval_minor}), makes the bank transfer outside the system and records it as PAID with its reference;
+ * a payout of a school's available balance up to a cut-off, has it approved twice by two different people (always, whatever the amount:
+ * owner decision, 16 December 2026), makes the bank transfer outside the system and records it as PAID with its reference;
  * REJECTED releases what it covered; FAILED after PAID (the money came back) credits it again. No provider payout API is called.
  * <ul>
  * <li><b>The statement.</b> A payout covers the school's ledger entries of the payment side (credits, processing costs and reversals) that are
@@ -50,9 +50,10 @@ import org.springframework.transaction.annotation.Transactional;
  * is rejected only with {@code NOT_TRANSFERRED}. The ledger is written only when money moved: {@code PAYOUT} at PAID, {@code PAYOUT_RETURNED}
  * at FAILED, once per payout each. FAILED with WRONG_ACCOUNT or ACCOUNT_CLOSED sends the account back to UNVERIFIED.</li>
  * <li><b>People.</b> Nobody who registered the school's account creates or acts on a payout to it (409 {@code settlement.payout_own}; a CHECK
- * too); the second approver differs from the first (409 {@code settlement.payout_second_person}; a CHECK too).</li>
- * <li><b>States</b> (the trigger refuses any other move): CREATED → UNDER_REVIEW | APPROVED | REJECTED; UNDER_REVIEW → APPROVED | REJECTED;
- * APPROVED → PAID | REJECTED; PAID → FAILED. A first approval of a payout that needs two leaves it UNDER_REVIEW.</li>
+ * too). Every payout needs two approvals: the first by any finance person (the creator too), the second by somebody who is neither the
+ * creator nor the first approver (409 {@code settlement.payout_second_person}; a CHECK too), so at least two people always decide.</li>
+ * <li><b>States</b> (the trigger refuses any other move): CREATED → UNDER_REVIEW (first approval) | REJECTED; UNDER_REVIEW → APPROVED (second
+ * approval) | REJECTED; APPROVED → PAID | REJECTED; PAID → FAILED. There is no CREATED → APPROVED.</li>
  * <li>Payouts are only in the currency of the school's country. Audit rows carry ids and codes (never an amount, a number or a reference);
  * notices are generic.</li>
  * </ul>
@@ -99,8 +100,8 @@ public class SchoolPayouts {
 	// --- rows ----------------------------------------------------------------------------------------
 
 	record Row(UUID id, UUID schoolId, String schoolName, UUID accountId, String last4, String bankName, String accountStatus, boolean accountReplaced,
-			UUID accountRegisteredBy, String country, String currency, long amount, Instant cutoffAt, int lineCount, boolean secondRequired,
-			PayoutStatus status, Instant createdAt, UUID createdBy, UUID approvedBy, Instant approvedAt, UUID secondApprovedBy, Instant secondApprovedAt,
+			UUID accountRegisteredBy, String country, String currency, long amount, Instant cutoffAt, int lineCount, PayoutStatus status,
+			Instant createdAt, UUID createdBy, UUID approvedBy, Instant approvedAt, UUID secondApprovedBy, Instant secondApprovedAt,
 			UUID paidBy, Instant paidAt, String reference, UUID rejectedBy, Instant rejectedAt, String rejectReason, UUID failedBy, Instant failedAt,
 			String failReason) {
 	}
@@ -108,7 +109,7 @@ public class SchoolPayouts {
 	private static final String COLUMNS = """
 			p.id, p.school_id, s.name as school_name, p.account_id, a.account_last4, a.bank_name, a.status as account_status,
 			(a.replaced_at is not null) as account_replaced, p.account_registered_by, p.country_code, p.currency_code, p.amount_minor, p.cutoff_at,
-			p.line_count, p.second_approval_required, p.status, p.created_at, p.created_by, p.approved_by, p.approved_at, p.second_approved_by,
+			p.line_count, p.status, p.created_at, p.created_by, p.approved_by, p.approved_at, p.second_approved_by,
 			p.second_approved_at, p.paid_by, p.paid_at, p.transfer_reference, p.rejected_by, p.rejected_at, p.reject_reason_code, p.failed_by,
 			p.failed_at, p.fail_reason_code
 			  from school_payouts p join schools s on s.id = p.school_id join school_payout_accounts a on a.id = p.account_id""";
@@ -117,7 +118,7 @@ public class SchoolPayouts {
 		return new Row(Rows.uuid(rs, "id"), Rows.uuid(rs, "school_id"), rs.getString("school_name"), Rows.uuid(rs, "account_id"),
 				rs.getString("account_last4"), rs.getString("bank_name"), rs.getString("account_status"), rs.getBoolean("account_replaced"),
 				Rows.uuid(rs, "account_registered_by"), rs.getString("country_code").trim(), rs.getString("currency_code").trim(), rs.getLong("amount_minor"),
-				Rows.instant(rs, "cutoff_at"), rs.getInt("line_count"), rs.getBoolean("second_approval_required"), PayoutStatus.valueOf(rs.getString("status")),
+				Rows.instant(rs, "cutoff_at"), rs.getInt("line_count"), PayoutStatus.valueOf(rs.getString("status")),
 				Rows.instant(rs, "created_at"), Rows.uuid(rs, "created_by"), Rows.uuid(rs, "approved_by"), Rows.instant(rs, "approved_at"),
 				Rows.uuid(rs, "second_approved_by"), Rows.instant(rs, "second_approved_at"), Rows.uuid(rs, "paid_by"), Rows.instant(rs, "paid_at"),
 				rs.getString("transfer_reference"), Rows.uuid(rs, "rejected_by"), Rows.instant(rs, "rejected_at"), rs.getString("reject_reason_code"),
@@ -127,7 +128,7 @@ public class SchoolPayouts {
 	/** Platform finance's view: who acted (ids) and, while open, the school's available balance now. */
 	private static PayoutView financeView(Row r, Long available) {
 		return new PayoutView(r.id(), r.schoolId(), r.schoolName(), r.accountId(), SchoolPayoutAccounts.masked(r.last4()), r.bankName(), r.country(),
-				r.currency(), r.amount(), r.cutoffAt(), r.lineCount(), r.secondRequired(), r.status(), r.createdAt(), r.createdBy(), r.approvedBy(),
+				r.currency(), r.amount(), r.cutoffAt(), r.lineCount(), r.status(), r.createdAt(), r.createdBy(), r.approvedBy(),
 				r.approvedAt(), r.secondApprovedBy(), r.secondApprovedAt(), r.paidBy(), r.paidAt(), r.reference(), r.rejectedBy(), r.rejectedAt(),
 				r.rejectReason(), r.failedBy(), r.failedAt(), r.failReason(), available);
 	}
@@ -135,7 +136,7 @@ public class SchoolPayouts {
 	/** The school's view: the money, the states and when; never who in platform finance acted, never the balance check. */
 	static PayoutView schoolView(Row r) {
 		return new PayoutView(r.id(), r.schoolId(), r.schoolName(), r.accountId(), SchoolPayoutAccounts.masked(r.last4()), r.bankName(), r.country(),
-				r.currency(), r.amount(), r.cutoffAt(), r.lineCount(), r.secondRequired() && r.approvedAt() != null, r.status(), r.createdAt(), null, null,
+				r.currency(), r.amount(), r.cutoffAt(), r.lineCount(), r.status(), r.createdAt(), null, null,
 				r.approvedAt(), null, r.secondApprovedAt(), null, r.paidAt(), r.reference(), null, r.rejectedAt(), r.rejectReason(), null, r.failedAt(),
 				r.failReason(), null);
 	}
@@ -234,8 +235,8 @@ public class SchoolPayouts {
 					     and not exists (select 1 from school_payout_lines l where l.entry_id = e.id and l.released_at is null)),
 					payout as (
 					  insert into school_payouts (id, school_id, account_id, account_registered_by, country_code, currency_code, amount_minor, cutoff_at,
-					                              line_count, second_approval_required, created_by, created_at)
-					  select :id, :s, :a, :reg, :country, :c, sum(amount_minor), :cutoff, count(*), sum(amount_minor) > :threshold, :by, :now from picked
+					                              line_count, created_by, created_at)
+					  select :id, :s, :a, :reg, :country, :c, sum(amount_minor), :cutoff, count(*), :by, :now from picked
 					  having count(*) > 0 and sum(amount_minor) > 0
 					  returning id),
 					lines as (
@@ -251,7 +252,6 @@ public class SchoolPayouts {
 				.param("c", currency)
 				.param("side", SettlementLedger.PAYMENT_SIDE)
 				.param("cutoff", SettlementLedger.ts(cutoff))
-				.param("threshold", this.settings.secondApprovalMinor(school.countryCode()))
 				.param("by", user.userId())
 				.param("now", SettlementLedger.ts(now))
 				.query((rs, i) -> new Written(rs.getInt("payouts"), rs.getInt("lines")))
@@ -284,7 +284,10 @@ public class SchoolPayouts {
 		}
 	}
 
-	/** The first approval. When the payout needs two, it moves to UNDER_REVIEW until a different person gives the second. */
+	/**
+	 * The first of the two approvals every payout needs: CREATED to UNDER_REVIEW. Any finance person may give it, the creator too; the second
+	 * then comes from somebody else ({@link #secondApprove}).
+	 */
 	public PayoutView approve(CurrentUser user, UUID id) {
 		writeLimit(user);
 		Row r = lock(id);
@@ -294,22 +297,24 @@ public class SchoolPayouts {
 		}
 		this.settings.requireEnabled(r.schoolId());
 		requireFits(r);
-		String next = r.secondRequired() ? "UNDER_REVIEW" : "APPROVED";
-		move(r, "status = :st, approved_by = :by, approved_at = :now",
-				(s) -> s.param("st", next).param("by", user.userId()).param("now", SettlementLedger.ts(this.clock.instant())));
+		move(r, "status = 'UNDER_REVIEW', approved_by = :by, approved_at = :now",
+				(s) -> s.param("by", user.userId()).param("now", SettlementLedger.ts(this.clock.instant())));
 		audited("approve", r, null);
 		return get(id);
 	}
 
-	/** The second approval of a payout above the threshold, by a finance person other than the first approver. */
+	/**
+	 * The second approval (UNDER_REVIEW to APPROVED), by a finance person who is neither the first approver nor the creator: at least two
+	 * people decide every payout.
+	 */
 	public PayoutView secondApprove(CurrentUser user, UUID id) {
 		writeLimit(user);
 		Row r = lock(id);
 		requireNotOwn(user, r.accountRegisteredBy());
-		if (!r.secondRequired() || r.status() != PayoutStatus.UNDER_REVIEW || r.approvedBy() == null) {
+		if (r.status() != PayoutStatus.UNDER_REVIEW || r.approvedBy() == null) {
 			throw ApiException.conflict("settlement.payout_invalid_state");
 		}
-		if (Objects.equals(user.userId(), r.approvedBy())) {
+		if (Objects.equals(user.userId(), r.approvedBy()) || Objects.equals(user.userId(), r.createdBy())) {
 			throw ApiException.conflict("settlement.payout_second_person");
 		}
 		this.settings.requireEnabled(r.schoolId());

@@ -1,7 +1,7 @@
 -- D46 school payouts: the platform's merchant account collects the money families pay in the app for a school (fees, M31b), and each
 -- school is paid out by platform finance (docs/Spec_Review.md D46; the pattern of the tutor payouts, D60). Ships off (setting
 -- settlements.enabled, default false): nothing here moves money. A payout is a RECORD of a bank transfer platform finance made outside the
--- system, approved first, by a second finance person above a configurable amount.
+-- system, approved by two different finance people whatever the amount (owner decision, 16 December 2026).
 --
 -- school_settlement_entries   the settlement ledger of each school (APPEND-ONLY, trigger): a credit for every verified in-app payment of a
 --                             school payable, the platform's processing cost on it (a setting, default 0), the reversal of both when the
@@ -10,8 +10,10 @@
 --                             currency; a credit is available only after the hold period (available_at).
 -- school_payout_accounts      the bank account a school is paid to: the number SEALED (AES-GCM, the settlements keys), last four in the clear;
 --                             one live account per school; verified by platform finance (never by who registered it).
--- school_payouts              CREATED -> UNDER_REVIEW -> APPROVED -> PAID; REJECTED; FAILED after PAID (the money came back). One open payout
---                             per school. The ledger is written only at PAID (PAYOUT) and FAILED (PAYOUT_RETURNED).
+-- school_payouts              CREATED -> UNDER_REVIEW (first approval) -> APPROVED (second approval) -> PAID; REJECTED; FAILED after PAID (the
+--                             money came back). Every payout needs two approvals; the second approver is neither the creator nor the first
+--                             approver (a CHECK), so at least two people always decide. One open payout per school. The ledger is
+--                             written only at PAID (PAYOUT) and FAILED (PAYOUT_RETURNED).
 -- school_payout_lines         the statement of a payout: the ledger entries it covers (an entry is covered by one live payout at most; a
 --                             rejected or failed payout releases its lines, which the next payout covers again).
 -- Nothing here stores a child's name, a payer, an amount in an audit row or an account number in the clear.
@@ -66,8 +68,6 @@ create table school_payouts (
   -- the payout covers the school's uncovered ledger entries available at or before this instant
   cutoff_at                 timestamptz not null,
   line_count                int not null check (line_count >= 1),
-  -- whether a second finance person must approve (the amount was above settlements.payout_second_approval_minor when created)
-  second_approval_required  boolean not null,
   status                    text not null default 'CREATED'
                               check (status in ('CREATED', 'UNDER_REVIEW', 'APPROVED', 'PAID', 'REJECTED', 'FAILED')),
   created_by                uuid not null references users (id),
@@ -90,14 +90,21 @@ create table school_payouts (
   unique (id, school_id),
   foreign key (account_id, school_id) references school_payout_accounts (id, school_id),
   constraint ck_school_payouts_cutoff check (cutoff_at <= created_at),
-  -- the second person differs from the first
-  constraint ck_school_payouts_second_person check (second_approved_by is null or (approved_by is not null and second_approved_by <> approved_by)),
+  -- an approval is a person and an instant together
+  constraint ck_school_payouts_approval_pairs check ((approved_by is null) = (approved_at is null)
+      and (second_approved_by is null) = (second_approved_at is null)),
+  -- two people, always: the second approver follows a first approval and is neither the first approver nor the creator (who may give the first)
+  constraint ck_school_payouts_second_person check (second_approved_by is null
+      or (approved_by is not null and second_approved_by <> approved_by and second_approved_by <> created_by)),
   -- nobody who registered the school's account creates, approves, pays, rejects or fails a payout to it
   constraint ck_school_payouts_not_own check (account_registered_by not in (
       created_by, coalesce(approved_by, created_by), coalesce(second_approved_by, created_by), coalesce(paid_by, created_by),
       coalesce(rejected_by, created_by), coalesce(failed_by, created_by))),
-  constraint ck_school_payouts_approved check (status not in ('APPROVED', 'PAID', 'FAILED') or (approved_by is not null and approved_at is not null)),
-  constraint ck_school_payouts_second check (status not in ('APPROVED', 'PAID', 'FAILED') or not second_approval_required or second_approved_by is not null),
+  -- CREATED has no approval, UNDER_REVIEW exactly the first, APPROVED (and PAID, FAILED) both
+  constraint ck_school_payouts_approved check (status <> 'CREATED' or approved_by is null),
+  constraint ck_school_payouts_first check (status not in ('UNDER_REVIEW', 'APPROVED', 'PAID', 'FAILED') or approved_by is not null),
+  constraint ck_school_payouts_second check (status not in ('CREATED', 'UNDER_REVIEW') or second_approved_by is null),
+  constraint ck_school_payouts_both check (status not in ('APPROVED', 'PAID', 'FAILED') or second_approved_by is not null),
   constraint ck_school_payouts_paid check ((status in ('PAID', 'FAILED')) = (paid_by is not null and paid_at is not null and transfer_reference is not null)),
   constraint ck_school_payouts_rejected check ((status = 'REJECTED') = (rejected_by is not null and rejected_at is not null and reject_reason_code is not null)),
   constraint ck_school_payouts_failed check ((status = 'FAILED') = (failed_by is not null and failed_at is not null and fail_reason_code is not null))
@@ -114,7 +121,8 @@ begin
     return new;
   end if;
   if (old.status, new.status) in (
-      ('CREATED', 'UNDER_REVIEW'), ('CREATED', 'APPROVED'), ('CREATED', 'REJECTED'),
+      -- no CREATED -> APPROVED: every payout passes UNDER_REVIEW (two approvals)
+      ('CREATED', 'UNDER_REVIEW'), ('CREATED', 'REJECTED'),
       ('UNDER_REVIEW', 'APPROVED'), ('UNDER_REVIEW', 'REJECTED'),
       ('APPROVED', 'PAID'), ('APPROVED', 'REJECTED'),
       ('PAID', 'FAILED')) then
@@ -131,8 +139,7 @@ create function school_payouts_fixed() returns trigger language plpgsql as $$
 begin
   if new.school_id <> old.school_id or new.account_id <> old.account_id or new.account_registered_by <> old.account_registered_by
      or new.currency_code <> old.currency_code or new.amount_minor <> old.amount_minor or new.cutoff_at <> old.cutoff_at
-     or new.line_count <> old.line_count or new.second_approval_required <> old.second_approval_required
-     or new.created_by <> old.created_by or new.created_at <> old.created_at then
+     or new.line_count <> old.line_count or new.created_by <> old.created_by or new.created_at <> old.created_at then
     raise exception 'school_payouts: the amount, the account and the cut-off of a payout cannot be changed' using errcode = 'check_violation';
   end if;
   return new;

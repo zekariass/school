@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * No double spending (D46): one open payout per school (the database's partial unique index decides a race) and every decision takes the
  * school's settlement lock, which a reversal takes too. Four payouts racing for the same money: exactly one is created. A reversal racing the
- * approval: the approval waits for the reversal's transaction and sees the money gone.
+ * approval: the approval waits for the reversal's transaction and sees the money gone. Two second approvals racing: exactly one is recorded.
  */
 @IntegrationTest
 class SchoolPayoutConcurrencyTest extends SettlementTestSupport {
@@ -75,6 +75,40 @@ class SchoolPayoutConcurrencyTest extends SettlementTestSupport {
 			assertThat(outcomes).filteredOn((o) -> !"OK".equals(o)).allMatch("settlement.payout_open_exists"::equals);
 			assertThat(count("select count(*) from school_payouts where school_id = ?", s.schoolId())).isEqualTo(1);
 			assertThat(count("select count(*) from school_payout_lines where school_id = ?", s.schoolId())).isEqualTo(1);
+		}
+		finally {
+			pool.shutdownNow();
+		}
+	}
+
+	@Test
+	void twoSecondApprovalsRacingExactlyOneIsRecorded() throws Exception {
+		Sx s = school("Settle race second school");
+		verifiedAccount(s);
+		available(s, 10_000);
+		UUID creator = finance("settle-race2-creator").userId();
+		UUID payout = this.payouts.create(as(creator), new PayoutCreateRequest(s.schoolId(), null)).id();
+		this.payouts.approve(as(creator), payout);
+		ExecutorService pool = Executors.newFixedThreadPool(3);
+		try {
+			CountDownLatch go = new CountDownLatch(1);
+			List<Future<String>> results = new ArrayList<>();
+			for (int i = 0; i < 3; i++) {
+				UUID financeUser = finance("settle-race2-f" + i).userId();
+				results.add(pool.submit(() -> {
+					go.await();
+					return attempt(() -> this.payouts.secondApprove(as(financeUser), payout));
+				}));
+			}
+			go.countDown();
+			List<String> outcomes = new ArrayList<>();
+			for (Future<String> f : results) {
+				outcomes.add(f.get(30, TimeUnit.SECONDS));
+			}
+			assertThat(outcomes).filteredOn("OK"::equals).hasSize(1);
+			assertThat(outcomes).filteredOn((o) -> !"OK".equals(o)).allMatch("settlement.payout_invalid_state"::equals);
+			assertThat(this.jdbc.queryForObject("select status from school_payouts where id = ?", String.class, payout)).isEqualTo("APPROVED");
+			assertThat(count("select count(*) from audit_logs where action = 'settlements.payout.second_approve' and target_id = ?", payout)).isEqualTo(1);
 		}
 		finally {
 			pool.shutdownNow();

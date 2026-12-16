@@ -20,7 +20,7 @@ const REASONS_BEFORE_APPROVAL: readonly PayoutRejectReason[] = ["ACCOUNT_PROBLEM
 /** What the rules need of a payout (the API's `SchoolPayout`). */
 export interface PayoutFacts {
   status: PayoutStatus;
-  secondApprovalRequired: boolean;
+  createdBy?: string | null;
   approvedBy?: string | null;
   secondApprovedBy?: string | null;
 }
@@ -28,18 +28,17 @@ export interface PayoutFacts {
 export type PayoutAction = "approve" | "secondApprove" | "reject" | "paid" | "failed";
 
 /**
- * The steps platform finance is offered on a payout, in the order of the buttons. `viewerId` is the signed-in account (from `/me`): the
- * first approver is not offered the second approval. Who registered the school's account is not known here (the API answers 409
- * `settlement.payout_own`).
+ * The steps platform finance is offered on a payout, in the order of the buttons. Every payout needs two approvals (owner decision, 16 December
+ * 2026): `approve` moves a new payout to UNDER_REVIEW (the creator may give it) and `secondApprove` to APPROVED. `viewerId` is the signed-in
+ * account (from `/me`): neither the creator nor the first approver is offered the second approval. Who registered the school's account is not
+ * known here (the API answers 409 `settlement.payout_own`).
  */
 export function payoutActions(payout: PayoutFacts, viewerId?: string): PayoutAction[] {
   switch (payout.status) {
     case "CREATED":
       return ["approve", "reject"];
-    case "UNDER_REVIEW": {
-      const firstApprover = !!viewerId && payout.approvedBy === viewerId;
-      return payout.secondApprovalRequired && !payout.secondApprovedBy && !firstApprover ? ["secondApprove", "reject"] : ["reject"];
-    }
+    case "UNDER_REVIEW":
+      return mayGiveSecondApproval(payout, viewerId) ? ["secondApprove", "reject"] : ["reject"];
     case "APPROVED":
       return ["paid", "reject"];
     case "PAID":
@@ -47,6 +46,16 @@ export function payoutActions(payout: PayoutFacts, viewerId?: string): PayoutAct
     default:
       return [];
   }
+}
+
+/**
+ * Whether the viewer may give the second approval: the payout waits for it and the viewer is neither its creator nor its first approver (the
+ * API answers 409 `settlement.payout_second_person` otherwise). Without a known viewer the button is offered and the API decides.
+ */
+export function mayGiveSecondApproval(payout: PayoutFacts, viewerId?: string): boolean {
+  if (payout.status !== "UNDER_REVIEW" || payout.secondApprovedBy) return false;
+  if (!viewerId) return true;
+  return payout.approvedBy !== viewerId && payout.createdBy !== viewerId;
 }
 
 /** An APPROVED payout may have been transferred already, so it is rejected only as NOT_TRANSFERRED; before that every other reason. */

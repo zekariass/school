@@ -24,7 +24,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 /**
  * D46 school payouts: the settlement ledger credits verified in-app payments of a school once (with the processing cost), holds them for the
  * hold period, reverses them; a school's account is sealed, masked and checked by somebody else; a payout covers exactly the available
- * uncovered entries, needs a second different approver above the threshold, writes the ledger only at PAID and FAILED, and the school sees
+ * uncovered entries, always needs two approvals by two different people, writes the ledger only at PAID and FAILED, and the school sees
  * its balance, payouts and statements but never who in platform finance acted.
  */
 @IntegrationTest
@@ -104,6 +104,7 @@ class SchoolPayoutsTest extends SettlementTestSupport {
 		Persona f1 = finance("settle-rev-f1");
 		UUID payout = uuid(createPayout(s, f1, 201), "id");
 		call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/approve", f1, null, 200);
+		call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/second-approve", finance("settle-rev-f2"), null, 200);
 		call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/paid", f1, Map.of("transferReference", "BANK-REF-1"), 200);
 		reversePayment(paidOut);
 		assertThat(overview(s).get("availableMinor").asLong()).isEqualTo(-19_800);
@@ -162,8 +163,7 @@ class SchoolPayoutsTest extends SettlementTestSupport {
 	// --- payouts -------------------------------------------------------------------------------------
 
 	@Test
-	void aPayoutCoversTheAvailableEntriesNeedsTwoPeopleAboveTheThresholdAndWritesTheLedgerOnlyWhenMoneyMoved() throws Exception {
-		set("settlements.payout_second_approval_minor", 10_000);
+	void aPayoutCoversTheAvailableEntriesNeedsTwoPeopleWhateverTheAmountAndWritesTheLedgerOnlyWhenMoneyMoved() throws Exception {
 		Sx s = school("Settle payout school");
 		verifiedAccount(s);
 		UUID a = available(s, 8_000);
@@ -171,23 +171,35 @@ class SchoolPayoutsTest extends SettlementTestSupport {
 		credited(s, 3_000, this.clock.instant());
 		Persona f1 = finance("settle-pay-f1");
 		Persona f2 = finance("settle-pay-f2");
+		Persona f3 = finance("settle-pay-f3");
 		JsonNode created = createPayout(s, f1, 201);
 		UUID payout = uuid(created, "id");
 		assertThat(created.get("amountMinor").asLong()).isEqualTo(15_000);
 		assertThat(created.get("lineCount").asInt()).isEqualTo(2);
-		assertThat(created.get("secondApprovalRequired").asBoolean()).isTrue();
 		assertThat(created.get("status").asString()).isEqualTo("CREATED");
 		// one open payout per school
 		assertThat(errorCode(createPayout(s, f2, 409))).contains("settlement.payout_open_exists");
 		// the statement names the payments
 		JsonNode lines = get(s.api() + "/" + payout + "/lines", s.manager()).get("items");
 		assertThat(lines.findValuesAsString("paymentId")).containsExactlyInAnyOrder(a.toString(), b.toString());
-		// first approval, then a different person
-		JsonNode first = call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/approve", f1, null, 200);
+		// two approvals whatever the amount: no second approval before the first, and the first never makes it APPROVED
+		assertThat(errorCode(call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/second-approve", f2, null, 409)))
+			.contains("settlement.payout_invalid_state");
+		JsonNode first = call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/approve", f2, null, 200);
 		assertThat(first.get("status").asString()).isEqualTo("UNDER_REVIEW");
+		assertThat(errorCode(call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/approve", f3, null, 409)))
+			.contains("settlement.payout_invalid_state");
+		assertThat(errorCode(call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/paid", f2, Map.of("transferReference", "EARLY-1"), 409)))
+			.contains("settlement.payout_invalid_state");
+		// the second approver is neither the first approver nor the creator
+		assertThat(errorCode(call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/second-approve", f2, null, 409)))
+			.contains("settlement.payout_second_person");
 		assertThat(errorCode(call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/second-approve", f1, null, 409)))
 			.contains("settlement.payout_second_person");
-		call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/second-approve", f2, null, 200);
+		JsonNode second = call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/second-approve", f3, null, 200);
+		assertThat(second.get("status").asString()).isEqualTo("APPROVED");
+		assertThat(second.get("approvedBy").asString()).isEqualTo(f2.userId().toString());
+		assertThat(second.get("secondApprovedBy").asString()).isEqualTo(f3.userId().toString());
 		assertThat(count("select count(*) from school_settlement_entries where payout_id = ?", payout)).isZero();
 		call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/paid", f2, Map.of("transferReference", "x\u0000"), 400);
 		JsonNode paid = call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/paid", f2, Map.of("transferReference", "CBE-2026-000123"), 200);
@@ -235,7 +247,9 @@ class SchoolPayoutsTest extends SettlementTestSupport {
 		JsonNode next = createPayout(s, f1, 201);
 		assertThat(next.get("amountMinor").asLong()).isEqualTo(2_000);
 		UUID second = uuid(next, "id");
+		// the creator may give the first approval; then somebody else gives the second (two people)
 		call(HttpMethod.POST, PLATFORM + "/payouts/" + second + "/approve", f1, null, 200);
+		call(HttpMethod.POST, PLATFORM + "/payouts/" + second + "/second-approve", finance("settle-rej-f2"), null, 200);
 		assertThat(errorCode(call(HttpMethod.POST, PLATFORM + "/payouts/" + second + "/reject", f1, Map.of("reasonCode", "OTHER"), 400)))
 			.contains("settlement.payout_reject_reason_invalid");
 		call(HttpMethod.POST, PLATFORM + "/payouts/" + second + "/reject", f1, Map.of("reasonCode", "NOT_TRANSFERRED"), 200);
@@ -254,6 +268,9 @@ class SchoolPayoutsTest extends SettlementTestSupport {
 		assertThat(errorCode(createPayout(s, both, 409))).contains("settlement.payout_own");
 		UUID payout = uuid(createPayout(s, finance("settle-own-f1"), 201), "id");
 		assertThat(errorCode(call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/approve", both, null, 409))).contains("settlement.payout_own");
+		call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/approve", finance("settle-own-f2"), null, 200);
+		assertThat(errorCode(call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/second-approve", both, null, 409)))
+			.contains("settlement.payout_own");
 	}
 
 	@Test

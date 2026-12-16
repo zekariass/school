@@ -54,6 +54,7 @@ class SettlementNoLeakTest extends SettlementTestSupport {
 			.getContentAsString()
 			.transform(this.json::readTree), "id");
 		call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/approve", f1, null, 200);
+		call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/second-approve", finance("settle-leak-f2"), null, 200);
 		call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/paid", f1, Map.of("transferReference", REFERENCE), 200);
 		call(HttpMethod.POST, PLATFORM + "/payouts/" + payout + "/failed", f1, Map.of("reasonCode", "RETURNED_BY_BANK"), 200);
 		assertThat(perform(HttpMethod.GET, s.api() + "/" + payout + "/statement.csv", s.manager(), null).andReturn().getResponse().getStatus()).isEqualTo(200);

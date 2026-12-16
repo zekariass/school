@@ -221,7 +221,7 @@ function PayoutRow({ payout }: { payout: Payout }) {
   const approve = useAct(approvePayout, t("done.approve"));
   const second = useAct(secondApprovePayout, t("done.secondApprove"));
   const actions = payoutActions(
-    { status: payout.status as PayoutStatus, secondApprovalRequired: payout.secondApprovalRequired, approvedBy: payout.approvedBy, secondApprovedBy: payout.secondApprovedBy },
+    { status: payout.status as PayoutStatus, createdBy: payout.createdBy, approvedBy: payout.approvedBy, secondApprovedBy: payout.secondApprovedBy },
     userId,
   );
   const busy = approve.isPending || second.isPending;
@@ -241,7 +241,7 @@ function PayoutRow({ payout }: { payout: Payout }) {
           <PayoutStatusBadge status={payout.status as PayoutStatus} />
         </div>
       </div>
-      {payout.secondApprovalRequired ? <ToneBadge tone="warn">{t("twoPeople")}</ToneBadge> : null}
+      {payout.status === "UNDER_REVIEW" && !actions.includes("secondApprove") ? <ToneBadge tone="warn">{t("waitingForAnother")}</ToneBadge> : null}
       {payout.availableMinor != null ? (
         <p className="text-sm text-muted-foreground">
           {t("availableNow")} <Money minor={payout.availableMinor} currency={payout.currencyCode} />

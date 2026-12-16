@@ -645,6 +645,8 @@ class AppendOnlyTablesTest {
 		UUID payer = newUser();
 		UUID registrar = newUser();
 		UUID finance = newUser();
+		UUID finance2 = newUser();
+		UUID finance3 = newUser();
 		UUID payment = Ids.newId();
 		UUID account = Ids.newId();
 		UUID payout = Ids.newId();
@@ -666,8 +668,8 @@ class AppendOnlyTablesTest {
 				registrar, finance);
 		this.jdbc.update("""
 				insert into school_payouts (id, school_id, account_id, account_registered_by, country_code, currency_code, amount_minor, cutoff_at, line_count,
-				                            second_approval_required, created_by, created_at)
-				values (?, ?, ?, ?, (select country_code from schools where id = ?), ?, 1000, now(), 1, false, ?, now())""", payout, school, account, registrar,
+				                            created_by, created_at)
+				values (?, ?, ?, ?, (select country_code from schools where id = ?), ?, 1000, now(), 1, ?, now())""", payout, school, account, registrar,
 				school, currency, finance);
 		this.jdbc.update("insert into school_payout_lines (payout_id, entry_id, school_id) values (?, ?, ?)", payout, entry, school);
 		try {
@@ -691,9 +693,24 @@ class AppendOnlyTablesTest {
 				.hasMessageContaining("cannot be changed");
 			assertThatThrownBy(() -> this.jdbc.update("update school_payouts set status = 'PAID', paid_by = ?, paid_at = now(), transfer_reference = 'X' where id = ?",
 					finance, payout)).hasMessageContaining("CREATED to PAID is not allowed");
+			// every payout needs two approvals: never straight from CREATED to APPROVED
+			assertThatThrownBy(() -> this.jdbc.update(
+					"update school_payouts set status = 'APPROVED', approved_by = ?, approved_at = now(), second_approved_by = ?, second_approved_at = now() where id = ?",
+					finance, finance2, payout)).hasMessageContaining("CREATED to APPROVED is not allowed");
 			// nobody who registered the account acts on a payout to it
-			assertThatThrownBy(() -> this.jdbc.update("update school_payouts set status = 'APPROVED', approved_by = ?, approved_at = now() where id = ?",
+			assertThatThrownBy(() -> this.jdbc.update("update school_payouts set status = 'UNDER_REVIEW', approved_by = ?, approved_at = now() where id = ?",
 					registrar, payout)).hasMessageContaining("ck_school_payouts_not_own");
+			// APPROVED needs the second approval, by somebody who is neither the creator (finance) nor the first approver (finance2)
+			this.jdbc.update("update school_payouts set status = 'UNDER_REVIEW', approved_by = ?, approved_at = now() where id = ?", finance2, payout);
+			assertThatThrownBy(() -> this.jdbc.update("update school_payouts set status = 'APPROVED' where id = ?", payout))
+				.hasMessageContaining("ck_school_payouts_both");
+			for (UUID same : List.of(finance, finance2)) {
+				assertThatThrownBy(() -> this.jdbc.update(
+						"update school_payouts set status = 'APPROVED', second_approved_by = ?, second_approved_at = now() where id = ?", same, payout))
+					.hasMessageContaining("ck_school_payouts_second_person");
+			}
+			this.jdbc.update("update school_payouts set status = 'APPROVED', second_approved_by = ?, second_approved_at = now() where id = ?", finance3,
+					payout);
 			assertThat(purge("delete from school_payout_lines where payout_id = ?", payout)).isEqualTo(1);
 			assertThat(purge("delete from school_settlement_entries where id = ?", entry)).isEqualTo(1);
 		}

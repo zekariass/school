@@ -817,8 +817,10 @@ platform administrators). Rules: `apps/backend/src/main/java/com/nemaz/school/se
    (`settlements.hold_days`, default 7) not yet paid out, minus the platform's processing cost (`settlements.processing_cost_bps`, default 0)
    and any reversals. One open payout per school. 409 `settlement.nothing_to_pay` means reversals took more than was collected since: wait for
    new collections.
-4. **Approve, transfer, record** (tab Payouts). **Approve**; above `settlements.payout_second_approval_minor` (per country) a **different**
-   person gives the **second approval**; make the bank transfer; **Record the transfer** with the bank's reference (only after the money left):
+4. **Approve, transfer, record** (tab Payouts). **Every payout needs two approvals by two people, whatever the amount** (owner decision,
+   16 December 2026): **Approve** (anyone in platform finance, also who prepared it), then the **second approval** by somebody who neither
+   prepared nor first approved it (409 `settlement.payout_second_person`; so a team of two works when the one who prepares it also gives the
+   first approval, and needs a third person when somebody else gave it); make the bank transfer; **Record the transfer** with the bank's reference (only after the money left):
    this writes the `PAYOUT` entry and tells the school's finance people (school name only). 409 `settlement.payout_exceeds_balance` at an
    approval means money was reversed since the payout was prepared: **Reject** it (`BALANCE_CHANGED`) and prepare a new one. An APPROVED payout
    can be rejected **only** as `NOT_TRANSFERRED`, and only when you are sure no money left. Nobody who registered the school's account acts on

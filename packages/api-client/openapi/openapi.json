@@ -8927,7 +8927,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "CREATED (platform finance prepared it), UNDER_REVIEW (a first approval was given; a second person must approve), APPROVED, PAID \\\n(the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \\\nowed again), FAILED (the transfer came back after PAID: the amount is owed again)",
+            "description" : "CREATED (platform finance prepared it), UNDER_REVIEW (the first approval was given; somebody who is neither the creator nor the \\\nfirst approver must give the second), APPROVED (both approvals: every payout needs two), PAID \\\n(the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \\\nowed again), FAILED (the transfer came back after PAID: the amount is owed again)",
             "enum" : [ "CREATED", "UNDER_REVIEW", "APPROVED", "PAID", "REJECTED", "FAILED" ]
           }
         }, {
@@ -9089,7 +9089,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Approve (the first approval when two are needed: it moves to UNDER_REVIEW). 409 settlement.payout_invalid_state, settlement.payout_own, \\\nsettlement.payout_exceeds_balance, settlement.account_unverified; 403 settlement.disabled",
+        "summary" : "The first of the two approvals every payout needs (CREATED to UNDER_REVIEW; the creator may give it). 409 \\\nsettlement.payout_invalid_state, settlement.payout_own, \\\nsettlement.payout_exceeds_balance, settlement.account_unverified; 403 settlement.disabled",
         "tags" : [ "school-payouts" ]
       }
     },
@@ -9324,7 +9324,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "The second approval of a payout above settlements.payout_second_approval_minor, by a finance person other than the first approver (409 \\\nsettlement.payout_second_person)",
+        "summary" : "The second approval (UNDER_REVIEW to APPROVED), by a finance person who is neither the creator nor the first approver (409 \\\nsettlement.payout_second_person)",
         "tags" : [ "school-payouts" ]
       }
     },
@@ -82016,9 +82016,6 @@
           "schoolName" : {
             "type" : "string"
           },
-          "secondApprovalRequired" : {
-            "type" : "boolean"
-          },
           "secondApprovedAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -82029,7 +82026,7 @@
           },
           "status" : {
             "type" : "string",
-            "description" : "CREATED (platform finance prepared it), UNDER_REVIEW (a first approval was given; a second person must approve), APPROVED, PAID \\\n(the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \\\nowed again), FAILED (the transfer came back after PAID: the amount is owed again)",
+            "description" : "CREATED (platform finance prepared it), UNDER_REVIEW (the first approval was given; somebody who is neither the creator nor the \\\nfirst approver must give the second), APPROVED (both approvals: every payout needs two), PAID \\\n(the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \\\nowed again), FAILED (the transfer came back after PAID: the amount is owed again)",
             "enum" : [ "CREATED", "UNDER_REVIEW", "APPROVED", "PAID", "REJECTED", "FAILED" ]
           },
           "transferReference" : {
@@ -82393,7 +82390,7 @@
           },
           "openPayoutStatus" : {
             "type" : "string",
-            "description" : "CREATED (platform finance prepared it), UNDER_REVIEW (a first approval was given; a second person must approve), APPROVED, PAID \\\n(the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \\\nowed again), FAILED (the transfer came back after PAID: the amount is owed again)",
+            "description" : "CREATED (platform finance prepared it), UNDER_REVIEW (the first approval was given; somebody who is neither the creator nor the \\\nfirst approver must give the second), APPROVED (both approvals: every payout needs two), PAID \\\n(the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \\\nowed again), FAILED (the transfer came back after PAID: the amount is owed again)",
             "enum" : [ "CREATED", "UNDER_REVIEW", "APPROVED", "PAID", "REJECTED", "FAILED" ]
           },
           "payableNowMinor" : {
@@ -82489,7 +82486,7 @@
           },
           "openPayoutStatus" : {
             "type" : "string",
-            "description" : "CREATED (platform finance prepared it), UNDER_REVIEW (a first approval was given; a second person must approve), APPROVED, PAID \\\n(the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \\\nowed again), FAILED (the transfer came back after PAID: the amount is owed again)",
+            "description" : "CREATED (platform finance prepared it), UNDER_REVIEW (the first approval was given; somebody who is neither the creator nor the \\\nfirst approver must give the second), APPROVED (both approvals: every payout needs two), PAID \\\n(the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \\\nowed again), FAILED (the transfer came back after PAID: the amount is owed again)",
             "enum" : [ "CREATED", "UNDER_REVIEW", "APPROVED", "PAID", "REJECTED", "FAILED" ]
           },
           "paidOutMinor" : {

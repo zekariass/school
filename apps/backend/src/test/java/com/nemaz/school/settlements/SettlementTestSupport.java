@@ -50,8 +50,7 @@ abstract class SettlementTestSupport extends SchoolApiTestSupport {
 
 	@AfterEach
 	void switchOff() {
-		for (String key : List.of("settlements.enabled", "settlements.hold_days", "settlements.processing_cost_bps",
-				"settlements.payout_second_approval_minor")) {
+		for (String key : List.of("settlements.enabled", "settlements.hold_days", "settlements.processing_cost_bps")) {
 			try {
 				this.settings.clear(key, SettingScope.platform(), this.personas.platformAdmin().userId());
 			}
