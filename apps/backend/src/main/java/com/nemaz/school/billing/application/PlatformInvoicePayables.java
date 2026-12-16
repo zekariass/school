@@ -55,9 +55,10 @@ class PlatformInvoicePayables implements PayableSource {
 			return Optional.empty();
 		}
 		Target t = this.jdbc.sql("""
-				select subscriber_type, tutor_id, status, country_code, amount_minor, currency_code, due_date from platform_invoices where id = :id""")
+				select i.subscriber_type, (case i.subscriber_type when 'TUTOR' then i.tutor_id else i.school_id end) as subscriber, i.status, i.country_code, i.amount_minor, i.currency_code, i.due_date
+				  from platform_invoices i where i.id = :id""")
 			.param("id", payableId)
-			.query((rs, i) -> new Target(rs.getString("subscriber_type"), Rows.uuid(rs, "tutor_id"), rs.getString("status"),
+			.query((rs, i) -> new Target(rs.getString("subscriber_type"), Rows.uuid(rs, "subscriber"), rs.getString("status"),
 					rs.getString("country_code").trim(), rs.getLong("amount_minor"), rs.getString("currency_code").trim(), Rows.date(rs, "due_date")))
 			.optional()
 			.orElse(null);

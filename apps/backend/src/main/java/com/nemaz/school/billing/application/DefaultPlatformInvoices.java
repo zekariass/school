@@ -40,7 +40,20 @@ class DefaultPlatformInvoices implements PlatformInvoices {
 	static final String COLUMNS = """
 			i.id, i.invoice_no, i.subscriber_type, i.tutor_id, i.school_id, p.code as plan_code, i.billing_period, i.country_code, i.status,
 			i.period_start, i.period_end, i.currency_code, i.amount_minor, i.standard_amount_minor, i.promotional, i.issued_at, i.due_date, i.paid_at,
-			i.paid_payment_id, pay.provider_code, i.subscription_id, i.void_reason_code, i.voided_at""";
+			i.paid_payment_id, pay.provider_code, i.subscription_id, i.void_reason_code, i.voided_at, i.student_count, i.pricing_mode,
+			i.size_discount_minor, i.school_discount_minor, i.school_discount_bp""";
+
+	/** The subscriber's own column of an invoice row {@code i}: the tutor's id or the school's. */
+	static final String SUBSCRIBER = "(case i.subscriber_type when 'TUTOR' then i.tutor_id else i.school_id end)";
+
+	/** The column that holds the subscriber of a type; anything else is a programming error. */
+	static String subscriberColumn(String subscriberType) {
+		return switch (subscriberType) {
+			case "TUTOR" -> "tutor_id";
+			case "SCHOOL" -> "school_id";
+			default -> throw new IllegalArgumentException("Unknown subscriber type " + subscriberType);
+		};
+	}
 
 	static final String FROM = " from platform_invoices i join subscription_plans p on p.id = i.plan_id"
 			+ " left join payments pay on pay.id = i.paid_payment_id";
@@ -76,14 +89,32 @@ class DefaultPlatformInvoices implements PlatformInvoices {
 				Rows.date(rs, "period_end"), rs.getString("currency_code").trim(), rs.getLong("amount_minor"), rs.getLong("standard_amount_minor"),
 				rs.getBoolean("promotional"), Rows.instant(rs, "issued_at"), Rows.date(rs, "due_date"), Rows.instant(rs, "paid_at"),
 				Rows.uuid(rs, "paid_payment_id"), rs.getString("provider_code"), Rows.uuid(rs, "subscription_id"), rs.getString("void_reason_code"),
-				Rows.instant(rs, "voided_at"));
+				Rows.instant(rs, "voided_at"), rs.getObject("student_count", Integer.class), rs.getString("pricing_mode"), rs.getLong("size_discount_minor"),
+				rs.getLong("school_discount_minor"), rs.getObject("school_discount_bp", Integer.class));
 	}
 
 	@Override
 	public PlatformInvoice issue(String subscriberType, UUID subscriberId, PriceQuote quote, LocalDate periodStart, LocalDate periodEnd, LocalDate dueDate) {
 		if (!"TUTOR".equals(subscriberType)) {
-			throw new IllegalArgumentException("Only tutor invoices are issued here (school plans come with M31)");
+			throw new IllegalArgumentException("A school's invoice carries its size: use the issue with a Sizing");
 		}
+		return insert(subscriberType, subscriberId, quote, periodStart, periodEnd, dueDate, null);
+	}
+
+	@Override
+	public PlatformInvoice issue(String subscriberType, UUID subscriberId, PriceQuote quote, LocalDate periodStart, LocalDate periodEnd, LocalDate dueDate,
+			Sizing sizing) {
+		if (!"SCHOOL".equals(subscriberType) || sizing == null) {
+			throw new IllegalArgumentException("Only a school's invoice is issued with a Sizing");
+		}
+		if (quote.amountMinor() != quote.standardAmountMinor() - sizing.sizeDiscountMinor() - sizing.schoolDiscountMinor()) {
+			throw new IllegalArgumentException("The amount of a school's invoice is its list amount less both discounts");
+		}
+		return insert(subscriberType, subscriberId, quote, periodStart, periodEnd, dueDate, sizing);
+	}
+
+	private PlatformInvoice insert(String subscriberType, UUID subscriberId, PriceQuote quote, LocalDate periodStart, LocalDate periodEnd, LocalDate dueDate,
+			Sizing sizing) {
 		if (quote.amountMinor() <= 0) {
 			throw new IllegalArgumentException("An invoice to pay needs an amount above zero");
 		}
@@ -92,14 +123,23 @@ class DefaultPlatformInvoices implements PlatformInvoices {
 		String number = nextNumber(LocalDate.ofInstant(now, ZoneOffset.UTC).getYear());
 		try {
 			this.jdbc.sql("""
-					insert into platform_invoices (id, invoice_no, subscriber_type, tutor_id, plan_id, price_id, country_code, billing_period, description,
-					                               period_start, period_end, currency_code, amount_minor, standard_amount_minor, promotional, status,
-					                               issued_at, due_date)
-					values (:id, :no, 'TUTOR', :tutor, :plan, :price, :country, :period, :description, :start, :end, :currency, :amount, :standard, :promo,
-					        'ISSUED', :now, :due)""")
+					insert into platform_invoices (id, invoice_no, subscriber_type, tutor_id, school_id, plan_id, price_id, country_code, billing_period,
+					                               description, period_start, period_end, currency_code, amount_minor, standard_amount_minor, promotional,
+					                               status, issued_at, due_date, student_count, pricing_mode, size_discount_minor, school_discount_minor,
+					                               school_discount_bp, school_discount_id)
+					values (:id, :no, :type, :tutor, :school, :plan, :price, :country, :period, :description, :start, :end, :currency, :amount, :standard,
+					        :promo, 'ISSUED', :now, :due, :students, :mode, :sizeDiscount, :schoolDiscount, :schoolBp, :schoolDiscountId)""")
 				.param("id", id)
 				.param("no", number)
-				.param("tutor", subscriberId)
+				.param("type", subscriberType)
+				.param("tutor", "TUTOR".equals(subscriberType) ? subscriberId : null)
+				.param("school", "SCHOOL".equals(subscriberType) ? subscriberId : null)
+				.param("students", (sizing != null) ? sizing.studentCount() : null)
+				.param("mode", (sizing != null) ? sizing.pricingMode() : null)
+				.param("sizeDiscount", (sizing != null) ? sizing.sizeDiscountMinor() : 0L)
+				.param("schoolDiscount", (sizing != null) ? sizing.schoolDiscountMinor() : 0L)
+				.param("schoolBp", (sizing != null) ? sizing.schoolDiscountBasisPoints() : null)
+				.param("schoolDiscountId", (sizing != null) ? sizing.schoolDiscountId() : null)
 				.param("plan", quote.planId())
 				.param("price", quote.priceId())
 				.param("country", quote.countryCode())
@@ -127,7 +167,10 @@ class DefaultPlatformInvoices implements PlatformInvoices {
 			.metadata("country", quote.countryCode())
 			.metadata("currency", quote.currencyCode())
 			.metadata("amountMinor", quote.amountMinor())
-			.metadata("promotional", quote.promotional()));
+			.metadata("promotional", quote.promotional())
+			.metadata("studentCount", (sizing != null) ? sizing.studentCount() : null)
+			.metadata("pricingMode", (sizing != null) ? sizing.pricingMode() : null)
+			.metadata("schoolDiscountId", (sizing != null && sizing.schoolDiscountId() != null) ? sizing.schoolDiscountId().toString() : null));
 		return get(id);
 	}
 
@@ -146,7 +189,8 @@ class DefaultPlatformInvoices implements PlatformInvoices {
 	@Override
 	@Transactional(readOnly = true)
 	public Optional<PlatformInvoice> open(String subscriberType, UUID subscriberId) {
-		return this.jdbc.sql("select " + COLUMNS + FROM + " where i.subscriber_type = :type and i.tutor_id = :subscriber and i.status in ('ISSUED', 'OVERDUE')")
+		return this.jdbc.sql("select " + COLUMNS + FROM + " where i.subscriber_type = :type and i." + subscriberColumn(subscriberType)
+				+ " = :subscriber and i.status in ('ISSUED', 'OVERDUE')")
 			.param("type", subscriberType)
 			.param("subscriber", subscriberId)
 			.query(DefaultPlatformInvoices::row)
@@ -165,9 +209,9 @@ class DefaultPlatformInvoices implements PlatformInvoices {
 	@Override
 	public int voidOpen(String subscriberType, UUID subscriberId, String reasonCode) {
 		Instant now = this.clock.instant();
-		List<UUID> voided = this.jdbc.sql("""
-				update platform_invoices set status = 'VOID', void_reason_code = :reason, voided_at = :now, updated_at = :now, version = version + 1
-				 where subscriber_type = :type and tutor_id = :subscriber and status in ('ISSUED', 'OVERDUE') returning id""")
+		List<UUID> voided = this.jdbc.sql("update platform_invoices set status = 'VOID', void_reason_code = :reason, voided_at = :now, updated_at = :now,"
+				+ " version = version + 1 where subscriber_type = :type and " + subscriberColumn(subscriberType)
+				+ " = :subscriber and status in ('ISSUED', 'OVERDUE') returning id")
 			.param("reason", reasonCode)
 			.param("now", Timestamp.from(now))
 			.param("type", subscriberType)
@@ -183,7 +227,7 @@ class DefaultPlatformInvoices implements PlatformInvoices {
 	@Override
 	@Transactional(readOnly = true)
 	public Optional<PlatformInvoice> find(UUID invoiceId, String subscriberType, UUID subscriberId) {
-		return this.jdbc.sql("select " + COLUMNS + FROM + " where i.id = :id and i.subscriber_type = :type and i.tutor_id = :subscriber")
+		return this.jdbc.sql("select " + COLUMNS + FROM + " where i.id = :id and i.subscriber_type = :type and i." + subscriberColumn(subscriberType) + " = :subscriber")
 			.param("id", invoiceId)
 			.param("type", subscriberType)
 			.param("subscriber", subscriberId)
@@ -196,7 +240,7 @@ class DefaultPlatformInvoices implements PlatformInvoices {
 	public CursorPage<PlatformInvoice> list(String subscriberType, UUID subscriberId, String cursor, Integer limit) {
 		int size = Cursors.clampLimit(limit);
 		List<String> after = (cursor != null) ? Cursors.decode(cursor, 2) : null;
-		var sql = this.jdbc.sql("select " + COLUMNS + FROM + " where i.subscriber_type = :type and i.tutor_id = :subscriber"
+		var sql = this.jdbc.sql("select " + COLUMNS + FROM + " where i.subscriber_type = :type and i." + subscriberColumn(subscriberType) + " = :subscriber"
 				+ ((after != null) ? " and (i.issued_at, i.id) < (cast(:at as timestamptz), cast(:id as uuid))" : "")
 				+ " order by i.issued_at desc, i.id desc limit :limit")
 			.param("type", subscriberType)

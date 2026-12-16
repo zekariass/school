@@ -15,4 +15,12 @@ public interface PlanPricing {
 	 */
 	Optional<PriceQuote> quote(String planCode, String countryCode, Instant at);
 
+	/**
+	 * The price of one period of a SCHOOL plan for a school of {@code students} students (M31), with the school's own discount
+	 * ({@code schoolDiscountBp}, 0 for none) taken off. The standard version in force is read like {@link #quote}; promotions do not apply
+	 * to school plans. Empty when the plan is not a school plan, cannot be bought (inactive, no period, no price, retired, a FLAT price of
+	 * 0, a tiered version without tiers): the school cannot buy it in that country.
+	 */
+	Optional<SchoolPriceQuote> quoteForSchool(String planCode, String countryCode, Instant at, int students, int schoolDiscountBp);
+
 }

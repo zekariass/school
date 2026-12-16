@@ -26,6 +26,18 @@ public interface PlatformInvoices {
 	 */
 	PlatformInvoice issue(String subscriberType, UUID subscriberId, PriceQuote quote, LocalDate periodStart, LocalDate periodEnd, LocalDate dueDate);
 
+	/**
+	 * What a school's invoice also says (M31): the size it was priced for and the breakdown. {@code quote.amountMinor()} is what is
+	 * charged and {@code quote.standardAmountMinor()} the list amount, so {@code amount = list − sizeDiscount − schoolDiscount}.
+	 */
+	record Sizing(int studentCount, String pricingMode, long sizeDiscountMinor, long schoolDiscountMinor, UUID schoolDiscountId,
+			Integer schoolDiscountBasisPoints) {
+	}
+
+	/** Issues a school's invoice ({@code SCHOOL}) with its size and breakdown; otherwise as {@link #issue(String, UUID, PriceQuote, LocalDate, LocalDate, LocalDate)}. */
+	PlatformInvoice issue(String subscriberType, UUID subscriberId, PriceQuote quote, LocalDate periodStart, LocalDate periodEnd, LocalDate dueDate,
+			Sizing sizing);
+
 	/** The subscriber's open (ISSUED or OVERDUE) invoice, if any. */
 	Optional<PlatformInvoice> open(String subscriberType, UUID subscriberId);
 
