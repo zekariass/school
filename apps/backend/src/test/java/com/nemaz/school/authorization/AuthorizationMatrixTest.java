@@ -881,6 +881,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(assignmentGroupCases()); // t1 assignment groups and extensions (M17c)
 		cases.addAll(assignmentGradebookCases()); // t1 assignment gradebook link
 		cases.addAll(examFamilyCases()); // t1 exams: a guardian's view (M42 follow-up)
+		cases.addAll(timetableGeneratorCases()); // t2 timetable generator (M38)
 		return cases;
 	}
 
@@ -8043,6 +8044,66 @@ class AuthorizationMatrixTest {
 			mxExam(f, "OPEN", "NONE");
 			return SCHOOLS + f.schoolA() + "/exams/family?studentId=" + userOf(STUDENT_A1);
 		}, null, allow(200, GUARDIAN_A1), 404));
+		return cases;
+	}
+
+	// ---- t2 timetable generator (M38) -------------------------------------------------------------------------
+
+	/** The generator is a setting of the school on top of the timetable (removed after the run with the other settings). */
+	private void ensureGenerator(Fixture f) {
+		ensureTimetable(f);
+		this.settingsService.set("timetable.generator.enabled", com.nemaz.school.tenancy.SettingScope.school(f.schoolA()), this.json.valueToTree(true),
+				this.personas.platformAdmin().userId());
+	}
+
+	/** A generation job row of school A on a fresh draft: the cases only read or cancel it, no worker owns it. */
+	private UUID ttJob(Fixture f, String status) {
+		TtFixture t = tt(f, "DRAFT", false);
+		UUID id = Ids.newId();
+		this.jdbc.update("delete from timetable_generation_jobs where school_id = ?", f.schoolA());
+		this.jdbc.update("""
+				insert into timetable_generation_jobs (id, school_id, timetable_version_id, status, options, requested_by)
+				values (?, ?, ?, ?, cast('{"existing":"KEEP_LOCKED","timeLimitSeconds":5,"seed":1,"weekdays":[1,2,3,4,5]}' as jsonb), ?)""", id,
+				f.schoolA(), t.version(), status, userOf(SCHOOL_ADMIN_A));
+		return id;
+	}
+
+	List<Case> timetableGeneratorCases() {
+		List<Case> cases = new ArrayList<>();
+		String base = "/timetable";
+		Name[] notManagers = concat(SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		cases.add(school("PUT lock a timetable lesson", HttpMethod.PUT, (f) -> {
+			ensureGenerator(f);
+			TtFixture t = tt(f, "DRAFT", true);
+			return SCHOOLS + f.schoolA() + base + "/versions/" + t.version() + "/entries/" + t.entry() + "/locked";
+		}, (f) -> Map.of("locked", true), 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET timetable teacher availability", HttpMethod.GET, (f) -> {
+			ensureGenerator(f);
+			return SCHOOLS + f.schoolA() + base + "/teacher-availability";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("PUT timetable teacher availability", HttpMethod.PUT, (f) -> {
+			ensureGenerator(f);
+			return SCHOOLS + f.schoolA() + base + "/teacher-availability/" + userOf(TEACHER_LEAD_A);
+		}, (f) -> Map.of("unavailable", List.of(Map.of("weekday", 1, "periodNo", 1))), 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST generate a timetable (the setting is on)", HttpMethod.POST, (f) -> {
+			ensureGenerator(f);
+			this.jdbc.update("delete from timetable_generation_jobs where school_id = ?", f.schoolA());
+			return SCHOOLS + f.schoolA() + base + "/versions/" + tt(f, "DRAFT", false).version() + "/generate";
+		}, (f) -> Map.of("timeLimitSeconds", 5), 202, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET the generation runs of a version", HttpMethod.GET, (f) -> {
+			ensureGenerator(f);
+			UUID job = ttJob(f, "COMPLETED");
+			return SCHOOLS + f.schoolA() + base + "/versions/" + this.jdbc.queryForObject("select timetable_version_id from timetable_generation_jobs where id = ?",
+					UUID.class, job) + "/generation-jobs";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET a generation run", HttpMethod.GET, (f) -> {
+			ensureGenerator(f);
+			return SCHOOLS + f.schoolA() + base + "/generation-jobs/" + ttJob(f, "FAILED");
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST cancel a generation run", HttpMethod.POST, (f) -> {
+			ensureGenerator(f);
+			return SCHOOLS + f.schoolA() + base + "/generation-jobs/" + ttJob(f, "QUEUED") + "/cancel";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
 		return cases;
 	}
 

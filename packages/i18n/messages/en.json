@@ -13213,7 +13213,8 @@
         "bell": "Bell schedules",
         "rooms": "Rooms",
         "requirements": "Periods per week",
-        "loadFailed": "We couldn't load the classes and subjects. Please try again."
+        "loadFailed": "We couldn't load the classes and subjects. Please try again.",
+        "availability": "Teacher availability"
       },
       "bell": {
         "intro": "A bell schedule says when each period of the school day starts and ends. A timetable uses one schedule.",
@@ -13389,8 +13390,10 @@
         "noPeriods": "The bell schedule of this timetable has no periods.",
         "tabs": {
           "grid": "Grid",
-          "coverage": "Coverage"
-        }
+          "coverage": "Coverage",
+          "generation": "Generation"
+        },
+        "generate": "Generate"
       },
       "grid": {
         "view": "Show by",
@@ -13426,7 +13429,13 @@
         "open": "Change the lesson {subject} {detail}",
         "moved": "Lesson moved.",
         "moveFailed": "We couldn't move the lesson.",
-        "moveClash": "The lesson wasn't moved, because it would clash:"
+        "moveClash": "The lesson wasn't moved, because it would clash:",
+        "lock": "Lock the {subject} lesson in place",
+        "unlock": "Unlock the {subject} lesson",
+        "locked": "Lesson locked: the generator keeps it here.",
+        "unlocked": "Lesson unlocked.",
+        "lockFailed": "We couldn't change the lock. Please try again.",
+        "lockedMark": "Locked lesson"
       },
       "entry": {
         "placeTitle": "Add a lesson",
@@ -13564,6 +13573,113 @@
         "school": "School",
         "off": "Your school has not switched on the timetable yet.",
         "loadFailed": "We couldn't load your timetable. Please try again."
+      },
+      "generator": {
+        "dialog": {
+          "title": "Generate the timetable",
+          "hint": "The generator fills this draft from the periods per week, the bell schedule, the rooms and the periods teachers cannot teach. It runs in the background; you can keep working.",
+          "existing": "Lessons already in this draft",
+          "existingChoices": {
+            "KEEP_LOCKED": "Keep locked lessons, generate the rest",
+            "KEEP_ALL": "Keep every lesson, add only what is missing",
+            "KEEP_NONE": "Start from nothing"
+          },
+          "existingHints": {
+            "KEEP_LOCKED": "Locked lessons stay where they are. Every other lesson is removed and generated again.",
+            "KEEP_ALL": "Nothing is moved or removed. Lessons the requirements still ask for are added where they fit.",
+            "KEEP_NONE": "Every lesson of this draft is removed first, locked ones too."
+          },
+          "timeLimit": "Longest search (seconds)",
+          "timeLimitHint": "From {min} to {max}. The search stops earlier when it cannot improve the timetable any more.",
+          "sixDays": "Saturday is a working day",
+          "start": "Start generating",
+          "started": "Generating. The result appears on the Generation tab.",
+          "startFailed": "We couldn't start the generator. Please try again."
+        },
+        "validation": {
+          "required": "Enter the number of seconds.",
+          "timeLimit": "Enter a whole number of seconds from 1 to 120."
+        },
+        "panel": {
+          "intro": "The latest run on this draft. Check the result, adjust the requirements or the teachers' availability if lessons were left out, and run it again; then publish the draft like any other.",
+          "empty": "The generator has not been run on this draft yet.",
+          "emptyNotDraft": "The generator only works on a draft. Copy this timetable to start a new one.",
+          "generate": "Generate the timetable",
+          "again": "Generate again",
+          "cancel": "Cancel",
+          "cancelling": "Stopping…",
+          "cancelRequested": "Cancel requested. Nothing will be written to the draft.",
+          "cancelFailed": "We couldn't cancel the generation.",
+          "loadFailed": "We couldn't load the generation. Please try again.",
+          "progress": "Generation progress",
+          "percent": "{value}% done",
+          "status": {
+            "QUEUED": "Waiting to start",
+            "RUNNING": "Generating",
+            "COMPLETED": "Finished",
+            "FAILED": "Failed",
+            "CANCELLED": "Cancelled"
+          },
+          "phase": {
+            "load": "Reading the school's data",
+            "construct": "Placing lessons",
+            "improve": "Improving the timetable",
+            "save": "Saving the lessons"
+          },
+          "failures": {
+            "no_lesson_periods": "The bell schedule of this timetable has no lesson periods.",
+            "no_requirements": "There are no periods-per-week requirements for the classes of this timetable. Set them under Setup first.",
+            "draft_changed": "The draft was changed while the generator was working, so nothing was written. Run it again.",
+            "version_not_draft": "This timetable is no longer a draft, so nothing was written.",
+            "interrupted": "The generation was interrupted before it finished. The draft was not changed. Run it again.",
+            "internal": "The generation failed. The draft was not changed. Please try again."
+          }
+        },
+        "result": {
+          "placed": "Lessons placed",
+          "unplaced": "Lessons left out",
+          "kept": "Lessons kept",
+          "score": "Penalty {penalty} (lower is better; 0 means no gaps, an even spread and balanced days). The improvement pass removed {improved}% of the first penalty.",
+          "complete": "Every lesson the requirements ask for was placed.",
+          "splitDoubles": "{count, plural, one {# double period was placed as two single lessons.} other {# double periods were placed as two single lessons.}}",
+          "withoutTeacher": "{count, plural, one {# lesson has no teacher in its requirement} other {# lessons have no teacher in their requirement}}, so no teacher was reserved for them.",
+          "skipped": "{count, plural, one {# requirement was ignored (its class is not active in this year or the subject was removed).} other {# requirements were ignored (their class is not active in this year or the subject was removed).}}",
+          "timeLimitReached": "The search stopped at the time limit. A longer limit may find a better timetable.",
+          "unplacedTitle": "Lessons that could not be placed",
+          "unplacedHint": "Fix the cause (the teacher, the room, the limit) and generate again, or place these lessons by hand in the grid.",
+          "row": "{class} · {subject}: {count, plural, one {# lesson} other {# lessons}}",
+          "unknown": "Unknown",
+          "noTeacher": "No teacher"
+        },
+        "reasons": {
+          "TEACHER_OVERLOADED": "{teacher} has {a} lessons a week but is available for only {b} periods.",
+          "CLASS_OVERLOADED": "{class} has {a} lessons a week but only {b} lesson periods.",
+          "NO_ROOM": "No room of the needed type fits this class, or those rooms are full all week ({a} lessons want {b} room periods).",
+          "MAX_PER_DAY": "{subject} needs {a} lessons a week, but its daily limit allows only {b}.",
+          "NO_COMMON_SLOT": "The class is free in {a} periods and {teacher} in {b}, but never at the same time.",
+          "ROOM_BUSY": "The class and {teacher} are free together in {a} periods, but every suitable room is taken then.",
+          "NOT_FOUND": "No arrangement was found in the time allowed. The class and {teacher} are free together in {a} periods; try a longer limit or place it by hand."
+        },
+        "availability": {
+          "intro": "Mark the periods a teacher cannot teach. The generator never places their lessons there. Hand-made lessons are not checked against this.",
+          "teacher": "Teacher",
+          "noTeachers": "There are no teachers yet.",
+          "noPeriods": "The default bell schedule has no lesson periods.",
+          "loadFailed": "We couldn't load the availability. Please try again.",
+          "caption": "Periods the teacher cannot teach",
+          "period": "Period",
+          "periodNo": "Period {n}",
+          "wholeDay": "Whole day",
+          "free": "Free",
+          "off": "Not available",
+          "toggleDay": "{day}: the whole day",
+          "togglePeriod": "{day}, {period}",
+          "save": "Save",
+          "saved": "Availability saved.",
+          "saveFailed": "We couldn't save the availability. Please try again.",
+          "clear": "Clear all",
+          "count": "{count, plural, =0 {Available all week} one {# mark} other {# marks}}"
+        }
       }
     },
     "fees": {

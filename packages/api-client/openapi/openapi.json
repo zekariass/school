@@ -48576,6 +48576,98 @@
         "tags" : [ "timetable" ]
       }
     },
+    "/api/v1/schools/{schoolId}/timetable/generation-jobs/{jobId}" : {
+      "get" : {
+        "operationId" : "getTimetableGenerationJob",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableGenerationJob"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A generation run: status, progress, and when finished the summary (placed and unplaced lessons with reasons, the score). 404 timetable.generation_job_not_found",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/generation-jobs/{jobId}/cancel" : {
+      "post" : {
+        "operationId" : "cancelTimetableGeneration",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableGenerationJob"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Cancel a queued or running generation: nothing is written to the draft. 409 timetable.generation_not_cancellable once it has ended",
+        "tags" : [ "timetable" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/timetable/my" : {
       "get" : {
         "operationId" : "getMyTimetable",
@@ -49124,6 +49216,111 @@
           }
         },
         "summary" : "The lessons held in one room between two dates (default: the next 7 days; at most 42), room changes included: timetable managers",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/teacher-availability" : {
+      "get" : {
+        "operationId" : "listTimetableTeacherAvailability",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "teacherId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TimetableTeacherAvailability"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The periods teachers cannot teach (teachers without any are not listed; with teacherId the teacher is always returned). 404 timetable.teacher_not_found",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/teacher-availability/{teacherId}" : {
+      "put" : {
+        "operationId" : "setTimetableTeacherAvailability",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "teacherId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableAvailabilityRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableTeacherAvailability"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Replace the periods a teacher cannot teach (weekday 1 = Monday plus a bell period number, or the whole day). The generator never places the teacher there. 400 timetable.teacher_invalid",
         "tags" : [ "timetable" ]
       }
     },
@@ -49890,6 +50087,174 @@
           }
         },
         "summary" : "Replace a lesson of a DRAFT version: move it to another weekday or period, change its subject, room or teachers (same rules and clashes as placing one)",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/entries/{entryId}/locked" : {
+      "put" : {
+        "operationId" : "lockTimetableEntry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "entryId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableLockRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableEntry"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Lock or unlock a lesson of a DRAFT version: the generator keeps a locked lesson where it is. 409 timetable.version_not_draft; 404 timetable.entry_not_found",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/generate" : {
+      "post" : {
+        "operationId" : "generateTimetable",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableGenerateRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableGenerationJob"
+                }
+              }
+            },
+            "description" : "Accepted"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Start the generator on a DRAFT version: it fills the draft from the school's weekly requirements, bell schedule, rooms and teachers' unavailable periods in the background (poll the job). Locked lessons are kept (see existing). One run per school at a time. 403 timetable.generator_disabled; 409 timetable.version_not_draft / generator_running; 400 timetable.generator_options_invalid; 429 timetable.generator_rate_limited",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/generation-jobs" : {
+      "get" : {
+        "operationId" : "listTimetableGenerationJobs",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TimetableGenerationJob"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The latest generation runs on a version, newest first",
         "tags" : [ "timetable" ]
       }
     },
@@ -83908,6 +84273,21 @@
         },
         "required" : [ "awarderRole", "categoryId", "categoryName", "context", "createdAt", "id", "polarity", "type" ]
       },
+      "TimetableAvailabilityRequest" : {
+        "type" : "object",
+        "description" : "Replaces the periods the teacher cannot teach (an empty list clears them)",
+        "properties" : {
+          "unavailable" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TimetableUnavailableSlotRequest"
+            },
+            "maxItems" : 140,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "unavailable" ]
+      },
       "TimetableBellPeriod" : {
         "type" : "object",
         "properties" : {
@@ -84099,11 +84479,15 @@
             "type" : "boolean",
             "description" : "The school has the timetable switched on"
           },
+          "generatorEnabled" : {
+            "type" : "boolean",
+            "description" : "The generator is offered: the timetable is on, the caller manages it and the school's setting timetable.generator.enabled is on"
+          },
           "timeZone" : {
             "type" : "string"
           }
         },
-        "required" : [ "canManage", "enabled", "timeZone" ]
+        "required" : [ "canManage", "enabled", "generatorEnabled", "timeZone" ]
       },
       "TimetableClash" : {
         "type" : "object",
@@ -84217,6 +84601,10 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "locked" : {
+            "type" : "boolean",
+            "description" : "A locked lesson: the generator keeps it where it is (M38). Copying a version keeps the lock"
+          },
           "periodId" : {
             "type" : "string",
             "format" : "uuid"
@@ -84244,7 +84632,7 @@
             "format" : "int32"
           }
         },
-        "required" : [ "classId", "id", "periodId", "subjectId", "teachers", "versionId", "weekday" ]
+        "required" : [ "classId", "id", "locked", "periodId", "subjectId", "teachers", "versionId", "weekday" ]
       },
       "TimetableEntryCheck" : {
         "type" : "object",
@@ -84370,6 +84758,206 @@
         },
         "required" : [ "teacherId" ]
       },
+      "TimetableGenerateRequest" : {
+        "type" : "object",
+        "description" : "Starts the generator on a DRAFT version. existing says what happens to the lessons already there (default KEEP_LOCKED). timeLimitSeconds is the longest the search may run (default and maximum are the server's); seed makes a run repeatable (default: derived from the version, so the same draft and the same data give the same result). weekdays are the working days to fill, 1 = Monday (default 1 to 5).",
+        "properties" : {
+          "existing" : {
+            "type" : "string",
+            "enum" : [ "KEEP_LOCKED", "KEEP_ALL", "KEEP_NONE" ]
+          },
+          "seed" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "timeLimitSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 600,
+            "minimum" : 1
+          },
+          "weekdays" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32",
+              "maximum" : 7,
+              "minimum" : 1
+            },
+            "maxItems" : 7,
+            "minItems" : 1
+          }
+        }
+      },
+      "TimetableGenerationJob" : {
+        "type" : "object",
+        "properties" : {
+          "cancelRequested" : {
+            "type" : "boolean"
+          },
+          "existing" : {
+            "type" : "string",
+            "enum" : [ "KEEP_LOCKED", "KEEP_ALL", "KEEP_NONE" ]
+          },
+          "failureCode" : {
+            "type" : "string",
+            "description" : "A code when FAILED: no_lesson_periods, no_requirements, draft_changed, version_not_draft, interrupted, internal"
+          },
+          "finishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "phase" : {
+            "type" : "string",
+            "description" : "load, construct, improve or save while running"
+          },
+          "progress" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "0 to 100"
+          },
+          "queuedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "requestedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "seed" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "QUEUED", "RUNNING", "COMPLETED", "FAILED", "CANCELLED" ]
+          },
+          "summary" : {
+            "$ref" : "#/components/schemas/TimetableGenerationSummary",
+            "description" : "Present when COMPLETED"
+          },
+          "timeLimitSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "versionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "weekdays" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        },
+        "required" : [ "cancelRequested", "existing", "id", "progress", "queuedAt", "seed", "status", "timeLimitSeconds", "versionId", "weekdays" ]
+      },
+      "TimetableGenerationPenalty" : {
+        "type" : "object",
+        "description" : "The soft-constraint score: every part is the excess over the best possible, so 0 is perfect",
+        "properties" : {
+          "classGaps" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Free periods inside a class's day"
+          },
+          "spread" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Lessons of a subject beyond an even spread over the days"
+          },
+          "teacherBalance" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Teachers' days that are uneven"
+          },
+          "teacherGaps" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Free periods inside a teacher's day"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "classGaps", "spread", "teacherBalance", "teacherGaps", "total" ]
+      },
+      "TimetableGenerationSummary" : {
+        "type" : "object",
+        "properties" : {
+          "elapsedMillis" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "initialPenalty" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The total penalty before the improvement pass"
+          },
+          "keptLessons" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Lessons kept as they were (locked, or all of them)"
+          },
+          "lessonsWithoutTeacher" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Lessons whose requirement names no usable teacher (no teacher was reserved for them)"
+          },
+          "penalty" : {
+            "$ref" : "#/components/schemas/TimetableGenerationPenalty"
+          },
+          "placedLessons" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "requiredLessons" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Lessons the requirements ask for in the classes taken into account"
+          },
+          "seed" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "skippedRequirements" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Requirements ignored: a class that is not active in the version's year or campus, or a subject the class no longer has"
+          },
+          "splitDoubles" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Double periods that had to become two single lessons"
+          },
+          "timeLimitReached" : {
+            "type" : "boolean",
+            "description" : "The time limit ended the search"
+          },
+          "unplaced" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TimetableUnplacedLessons"
+            }
+          },
+          "unplacedLessons" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "elapsedMillis", "initialPenalty", "keptLessons", "lessonsWithoutTeacher", "penalty", "placedLessons", "requiredLessons", "seed", "skippedRequirements", "splitDoubles", "timeLimitReached", "unplaced", "unplacedLessons" ]
+      },
       "TimetableLesson" : {
         "type" : "object",
         "description" : "One lesson on one date, after the date's override (if any). Times are in the school's (or campus's) zone",
@@ -84470,6 +85058,15 @@
           }
         },
         "required" : [ "classId", "date", "endAt", "endsAt", "entryId", "id", "periodId", "periodLabels", "periodNo", "startAt", "startsAt", "status", "subjectId", "teachers", "timeZone", "versionId", "weekday" ]
+      },
+      "TimetableLockRequest" : {
+        "type" : "object",
+        "properties" : {
+          "locked" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "locked" ]
       },
       "TimetableOverride" : {
         "type" : "object",
@@ -84714,6 +85311,104 @@
             "enum" : [ "CLASSROOM", "LAB", "LIBRARY", "HALL", "SPORTS", "OTHER" ]
           }
         }
+      },
+      "TimetableTeacherAvailability" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "teacherId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unavailable" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TimetableUnavailableSlot"
+            }
+          }
+        },
+        "required" : [ "teacherId", "unavailable" ]
+      },
+      "TimetableUnavailableSlot" : {
+        "type" : "object",
+        "properties" : {
+          "periodNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "weekday" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "weekday" ]
+      },
+      "TimetableUnavailableSlotRequest" : {
+        "type" : "object",
+        "description" : "A weekday (1 = Monday) and a bell period number; no period number means the whole day",
+        "properties" : {
+          "periodNo" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 1
+          },
+          "weekday" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "weekday" ]
+      },
+      "TimetableUnplacedLessons" : {
+        "type" : "object",
+        "description" : "Lessons of one class and subject (and teacher) that could not be placed, with the reason",
+        "properties" : {
+          "a" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "First number of the reason (see UnplacedReason)"
+          },
+          "b" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Second number of the reason"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "className" : {
+            "type" : "string"
+          },
+          "lessons" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reason" : {
+            "type" : "string",
+            "enum" : [ "CLASS_OVERLOADED", "TEACHER_OVERLOADED", "NO_ROOM", "MAX_PER_DAY", "NO_COMMON_SLOT", "ROOM_BUSY", "NOT_FOUND" ]
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "teacherId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "teacherName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "a", "b", "classId", "lessons", "reason", "subjectId" ]
       },
       "TimetableVersion" : {
         "type" : "object",

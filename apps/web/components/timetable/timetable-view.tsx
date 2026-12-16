@@ -72,7 +72,7 @@ function Screens({ caps, initialDate }: { caps: Capabilities; initialDate: strin
             <VersionsView />
           </TabsContent>
           <TabsContent value="setup" className="pt-4">
-            <SetupView lookups={lookups} pending={pending} failed={failed} onRetry={refetch} />
+            <SetupView lookups={lookups} pending={pending} failed={failed} onRetry={refetch} generatorEnabled={caps.generatorEnabled} />
           </TabsContent>
         </>
       ) : null}

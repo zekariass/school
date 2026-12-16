@@ -476,6 +476,18 @@ Teacher-made groups of a class's students share one hand-in, and a teacher moves
 | T-328 | I | **A student or guardian reads marks before the school releases them.** A2; X2 | Group marks are returned to reviewers only and to the gradebook port (`assignments.AssignmentMarks`); no family view carries them (`BT/assignments/GroupMarkTest.java`) | Low | The gradebook link applies its own publication rule |
 | T-329 | I, D | **Erasure or retention misses group data, or destroys a teammate's work.** A6; X6 | The module's hook exports the person's own membership, contributions, result and dates only and erases their rows; shared work stays while another member remains; retention skips a group with a held member (`BT/assignments/GroupGovernanceTest.java`) | Med | The erased child's words inside shared text cannot be separated |
 
+### 4.19 Timetable generator (M38)
+
+An optional generator fills a DRAFT timetable from the school's requirements, bell schedule, rooms and teachers' unavailable periods. New endpoints under `/api/v1/schools/{id}/timetable` (`/versions/{id}/generate`, `/generation-jobs`, `/teacher-availability`, `/versions/{id}/entries/{id}/locked`), `school.timetable.manage` only. Ships off (feature `timetable` and the setting `timetable.generator.enabled`). No third party, no credential and no child's data: the tables hold ids and counts (a teacher's unavailable period carries no reason). Rules: `BE/timetable/README.md`.
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual | Action |
+|---|---|---|---|---|---|
+| T-800 | D | **A manager (or a stolen manager session) starts runs that eat the server's CPU.** A4; X3 | One live job per school (a partial unique index); a search time limit with a server maximum (`school.timetable.generator.max-time-limit`, default 120 s); a per-user start limit that fails closed (`timetable-generate`, 20 an hour); the search is one thread (`BT/timetable/TimetableGeneratorTest.java`, `onlyOneRunPerSchoolAndRunsCanBeCancelled`) | Low | none |
+| T-801 | T | **A run damages a published timetable, or leaves a half-written draft.** A3, A4; X2 | It only ever writes a DRAFT, in one transaction after locking the version and re-checking that it is still a DRAFT and unchanged; the immutability triggers and the clash indexes stay the last word; a failed, cancelled or interrupted run writes nothing (`TimetableGeneratorTest`: published untouched, the sweep, `draft_changed`) | Low | none |
+| T-802 | E, I | **Another school's administrator, or a member without the permission, starts, reads or cancels a run, or reads a teacher's availability.** A4, A5; X4 | `school.timetable.manage` on every endpoint (404 for a stranger, 403 for a member), jobs and unavailability carry `school_id` and composite keys, and `AuthorizationMatrixTest` covers each endpoint | Low | none |
+| T-803 | R | **A change of a timetable by the generator cannot be traced.** A4; X5 | Audit `timetable.generation.start/complete/cancel/fail`, `timetable.entry.lock/unlock`, `timetable.availability.set` with ids, codes and counts; the job rows keep who asked, the options and the result | Low | none |
+| T-804 | I | **Names or ids of staff leak through the job result into logs, events or notifications.** A6; X6 | The stored summary holds ids only and the names are looked up when a manager reads a job; nothing is published about a run except its id; no notification is sent | Low | none |
+
 ## 5. Children's data
 
 ### 5.1 What data of minors exists, where, who can read it, how long it is kept

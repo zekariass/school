@@ -3026,7 +3026,7 @@ create table academic_plan_items (
 - Named constraints (the services map them to error codes): `ux_timetable_entry_class_slot`, `ux_timetable_entry_room_slot`, `ux_timetable_entry_teacher_slot`, `ux_timetable_version_no`, `ux_timetable_override_entry_date`, `ux_bell_period_no`. Added indexes: `ux_bell_schedule_default` (one default schedule per school and campus), `ux_rooms_name` (an active room's name is unique, case-insensitive), `ux_timetable_one_published` (one PUBLISHED version per school, academic year and campus).
 - **Immutability is enforced by triggers**, not only by the service: `tr_timetable_entries_guard` and `tr_timetable_entry_teachers_guard` refuse insert, update and delete once the version is not a DRAFT (`timetable.published_immutable`); `tr_timetable_versions_guard` allows a non-DRAFT version only the status moves PUBLISHED to SUPERSEDED or ARCHIVED and SUPERSEDED to ARCHIVED, and a change of `effective_to`, and refuses its deletion; `tr_bell_periods_guard` freezes the periods of a bell schedule that a non-DRAFT version uses (`timetable.bell_schedule_in_use`).
 - `effective_to` is filled at publishing: the end of the academic year for the new version, the day before the new version's `effective_from` for the one it supersedes. A version applies on a date when its status is PUBLISHED or SUPERSEDED and `effective_from <= date <= effective_to`. A weekday is ISO (1 = Monday).
-- `is_pinned` is kept for a later generator and not used. `timetable_overrides` has no foreign key to a version: an override belongs to a lesson (`entry_id`) and is only read while the lesson's version applies on its date.
+- `is_pinned` was kept for a later generator (used since M38 as "locked"). `timetable_overrides` has no foreign key to a version: an override belongs to a lesson (`entry_id`) and is only read while the lesson's version applies on its date.
 - The module keeps `school.timetable.manage` (administrators), the feature flag `timetable` (default off, entitled from SCHOOL_BASIC), the setting `timetable.notify_guardians` and the notification types `TIMETABLE_PUBLISHED` and `TIMETABLE_LESSON_CHANGED`; see `docs/as-built/M37a.md`.
 
 **As built (M37b, backend, migration `…__academic_plan.sql`).** Built: `academic_plans` and `academic_plan_items`, and one column on `events`. Differences from the DDL above:
@@ -3036,6 +3036,38 @@ create table academic_plan_items (
 - Rules the service keeps (`PlanService`): dates are inclusive Gregorian dates in the zone of the plan's campus (else the school), inside the plan's academic year, at most 366 days; `TERM_START`, `TERM_END` and `DEADLINE` are one day; `academic_period_id` must be a period of the plan's year; `grade_level_id` only in a school-wide plan (a grade-level item is a GRADE_LEVEL event, which cannot also carry a campus); at most 500 items. Event type: `EXAM_WINDOW` is `EXAM`, `HOLIDAY` and `DEADLINE` are `OTHER`, the rest `SCHOOL_EVENT`; scope SCHOOL, CAMPUS (the plan's campus) or GRADE_LEVEL. Status moves: DRAFT to PUBLISHED (publish), PUBLISHED to DRAFT (unpublish: the events are removed), DRAFT or PUBLISHED to ARCHIVED (frozen; its events stay as the record of the year).
 - Personal data: none beyond the ids of the people who acted (`created_by`, `published_by`); titles and descriptions are the school's own dates.
 - See `docs/as-built/M37b.md`.
+
+**As built (M38, timetable generator, migration `…__timetable_generator.sql`).** The owner asked for the generator that D40 deferred (16 December 2026, "if it is easy to implement and run"). It writes ordinary DRAFT lessons, so the unique indexes, the immutability triggers and `is_pinned` are those of M37a; two tables are new and nothing existing changes:
+
+```sql
+create table teacher_unavailability (            -- the periods a teacher cannot teach
+  id uuid primary key default uuidv7(),
+  school_id uuid not null references schools,
+  teacher_id uuid not null references users,
+  weekday smallint not null check (weekday between 1 and 7),   -- ISO, 1 = Monday
+  period_no smallint check (period_no between 1 and 20),       -- a bell period number; null = the whole day
+  created_by uuid references users
+  -- + std
+);                                                -- unique (school_id, teacher_id, weekday, coalesce(period_no, 0))
+
+create table timetable_generation_jobs (          -- one row per run of the generator on a DRAFT version
+  id uuid primary key default uuidv7(),
+  school_id uuid not null references schools,
+  timetable_version_id uuid not null,             -- composite foreign key to timetable_versions, on delete cascade
+  status text not null default 'QUEUED',          -- QUEUED|RUNNING|COMPLETED|FAILED|CANCELLED
+  options jsonb not null,                         -- existing (KEEP_LOCKED|KEEP_ALL|KEEP_NONE), timeLimitSeconds, seed, weekdays
+  phase text, progress smallint not null default 0, cancel_requested boolean not null default false,
+  lease_until timestamptz,                        -- a RUNNING job whose lease passed lost its worker
+  summary jsonb,                                  -- counts, the penalty and the unplaced lessons with reason codes (ids, no names)
+  failure_code text,                              -- no_lesson_periods|no_requirements|draft_changed|version_not_draft|interrupted|internal
+  requested_by uuid not null references users,
+  queued_at timestamptz not null default now(), started_at timestamptz, finished_at timestamptz
+  -- + std
+);                                                -- unique (school_id) where status in ('QUEUED','RUNNING'): one live run per school
+```
+
+- "Locked" is the existing `timetable_entries.is_pinned` (API name `locked`); a copy of a version keeps it. Rooms, requirements (`max_per_day`, `needs_double`, `room_type`, the teacher) and the bell schedule are read as they are; only LESSON periods are slots, and two periods form a double only when their numbers are consecutive.
+- The job and unavailability tables hold ids and counts only: no names, no notes, no child data (a teacher's unavailable period carries no reason). A run never writes while it works: the lessons are replaced in one transaction at the end, after the version is locked and re-checked as a DRAFT and unchanged (`draft_changed` otherwise), so a failed, cancelled or interrupted run leaves the draft as it was. The setting `timetable.generator.enabled` (default off) and the feature `timetable` switch it on. See `docs/as-built/M38.md`.
 
 ### 4.31 Lesson planning (P2)
 

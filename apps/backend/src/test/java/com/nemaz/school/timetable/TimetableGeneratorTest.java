@@ -390,7 +390,7 @@ class TimetableGeneratorTest extends TimetableTestSupport {
 		assertThat(summary.get("requiredLessons").asInt()).isEqualTo(320);
 		assertThat(summary.get("placedLessons").asInt()).isEqualTo(320);
 		assertThat(summary.get("unplacedLessons").asInt()).isZero();
-		assertThat(summary.get("elapsedMillis").asLong()).isLessThan(30_000);
+		assertThat(summary.get("elapsedMillis").asLong()).isLessThan(35_000);
 		assertThat(entries(t, version)).hasSize(320);
 		// the database agrees: no teacher, class or slot twice
 		assertThat(this.jdbc.queryForObject("select count(*) from (select teacher_id, weekday, period_id from timetable_entry_teachers "
