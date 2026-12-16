@@ -10299,6 +10299,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/lesson-plans/{planId}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The plan as a PDF in its template's layout (made now, stored nowhere), for exactly those who may read the plan. language is optional (else the request's; the section headings fall back to English). A sample format says so on every page. Never cached. 404 lesson_plan.not_found; 422 lesson_plan.unprintable_text (fields); 429 lesson_plan.print_rate_limited */
+        get: operations["printLessonPlan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/lesson-plans/{planId}/resources": {
         parameters: {
             query?: never;
@@ -56647,6 +56664,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CurriculumObjectiveTag"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    printLessonPlan: {
+        parameters: {
+            query?: {
+                language?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
             /** @description Error (RFC 9457 problem details) */

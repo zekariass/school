@@ -13,12 +13,17 @@ import {
   LESSON_PLANS_STALE_MS,
   capabilitiesKey,
   listKey,
+  myClassesKey,
   nextLessonPlanPage,
+  parentsKey,
+  periodsKey,
   planKey,
+  subjectsKey,
+  templatesKey,
 } from './keys';
 import { offersLessonPlans } from './model';
-import { fetchCapabilities, fetchPlan, fetchPlans } from './requests';
-import type { LessonPlan, LessonPlanCapabilities, LessonPlanPage, LessonPlanSummary, PlansScope } from './types';
+import { fetchCapabilities, fetchMyClasses, fetchParentChoices, fetchPeriods, fetchPlan, fetchPlans, fetchSubjects, fetchTemplates } from './requests';
+import type { LessonPlan, LessonPlanCapabilities, LessonPlanLevel, LessonPlanPage, LessonPlanSummary, PlansScope } from './types';
 
 /**
  * Everything here is memory-only: the keys sit under `lesson-plans`, which `isPersistableLessonPlanQuery` keeps out of the
@@ -121,5 +126,56 @@ export function usePlanAnywhere(planId: string | undefined, hint?: string | null
  */
 export function replacePlan(queryClient: QueryClient, schoolId: string, plan: LessonPlan): Promise<void> {
   queryClient.setQueryData(planKey(schoolId, plan.plan.id), plan);
+  return queryClient.invalidateQueries({ queryKey: [LESSON_PLANS_ROOT, 'list', schoolId] });
+}
+
+// --- what a new plan's form chooses from (memory only, like everything here) -----------------------------------------
+
+const CHOICES_STALE_MS = 60_000;
+
+/** The active classes the person teaches at the school. */
+export function useMyPlanClasses(schoolId: string | undefined) {
+  const enabled = useEnabled();
+  return useQuery({ queryKey: myClassesKey(schoolId ?? ''), enabled: enabled && !!schoolId, queryFn: () => fetchMyClasses(schoolId!), staleTime: CHOICES_STALE_MS, ...MEMORY });
+}
+
+export function usePlanSubjects(schoolId: string | undefined) {
+  const enabled = useEnabled();
+  return useQuery({ queryKey: subjectsKey(schoolId ?? ''), enabled: enabled && !!schoolId, queryFn: () => fetchSubjects(schoolId!), staleTime: CHOICES_STALE_MS, ...MEMORY });
+}
+
+/** The academic periods of a class's year (a term plan hangs on one). */
+export function usePlanPeriods(schoolId: string | undefined, yearId: string | undefined) {
+  const enabled = useEnabled();
+  return useQuery({
+    queryKey: periodsKey(schoolId ?? '', yearId ?? ''),
+    enabled: enabled && !!schoolId && !!yearId,
+    queryFn: () => fetchPeriods(schoolId!, yearId!),
+    staleTime: CHOICES_STALE_MS,
+    ...MEMORY,
+  });
+}
+
+/** The formats the school offers for a level. */
+export function usePlanTemplates(schoolId: string | undefined, level: LessonPlanLevel) {
+  const enabled = useEnabled();
+  return useQuery({ queryKey: templatesKey(schoolId ?? '', level), enabled: enabled && !!schoolId, queryFn: () => fetchTemplates(schoolId!, level), staleTime: CHOICES_STALE_MS, ...MEMORY });
+}
+
+/** The person's own plans one level up, for the class and subject chosen (asked once both are). */
+export function useParentPlans(schoolId: string | undefined, level: LessonPlanLevel | null, classId: string, subjectId: string) {
+  const enabled = useEnabled();
+  return useQuery({
+    queryKey: parentsKey(schoolId ?? '', level ?? 'ANNUAL', classId, subjectId),
+    enabled: enabled && !!schoolId && level !== null && !!classId && !!subjectId,
+    queryFn: () => fetchParentChoices(schoolId!, level!, classId, subjectId),
+    staleTime: CHOICES_STALE_MS,
+    ...MEMORY,
+  });
+}
+
+/** A plan was deleted: its own entry goes and the lists start again from the server. */
+export function forgetPlan(queryClient: QueryClient, schoolId: string, planId: string): Promise<void> {
+  queryClient.removeQueries({ queryKey: planKey(schoolId, planId) });
   return queryClient.invalidateQueries({ queryKey: [LESSON_PLANS_ROOT, 'list', schoolId] });
 }

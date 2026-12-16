@@ -2,6 +2,7 @@
  * Catalog keys by enum value. Written out (not built with a template string) so the type checker verifies the shape and a test
  * checks that every key exists in `mobile.lessonPlans.*` in en and am.
  */
+import type { NewPlanProblem } from './create';
 import type { LessonPlanDecision, LessonPlanLevel, LessonPlanStatus, PlansScope } from './types';
 
 export const STATUS_LABEL = {
@@ -35,3 +36,13 @@ export const EMPTY_LABEL = {
   TO_REVIEW: 'mobile.lessonPlans.empty.review',
   ALL: 'mobile.lessonPlans.empty.all',
 } as const satisfies Record<PlansScope, string>;
+
+export const NEW_PLAN_PROBLEM_LABEL = {
+  classRequired: 'mobile.lessonPlans.newPlan.problems.classRequired',
+  subjectRequired: 'mobile.lessonPlans.newPlan.problems.subjectRequired',
+  titleRequired: 'mobile.lessonPlans.newPlan.problems.titleRequired',
+  titleTooLong: 'mobile.lessonPlans.newPlan.problems.titleTooLong',
+  periodRequired: 'mobile.lessonPlans.newPlan.problems.periodRequired',
+  weekRequired: 'mobile.lessonPlans.newPlan.problems.weekRequired',
+  dateRequired: 'mobile.lessonPlans.newPlan.problems.dateRequired',
+} as const satisfies Record<NewPlanProblem, string>;

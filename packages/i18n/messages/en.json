@@ -3695,7 +3695,7 @@
       },
       "empty": {
         "title": "No plans here",
-        "mine": "You have no plans yet. Make them on the web: a plan for the week, or this week’s daily plans from your timetable.",
+        "mine": "You have no plans yet. Tap “New plan” to make one, or make the whole week’s daily plans from your timetable on the web.",
         "review": "Nothing is waiting for your review.",
         "all": "There are no plans you can read yet."
       },
@@ -3778,6 +3778,64 @@
       },
       "history": {
         "title": "Decisions"
+      },
+      "newPlan": {
+        "action": "New plan",
+        "title": "New plan",
+        "help": "Choose the class, the subject and the day or week. You write the sections on the next screen.",
+        "level": "Kind of plan",
+        "class": "Class",
+        "subject": "Subject",
+        "planTitle": "Title",
+        "term": "Term",
+        "week": "Week",
+        "weekRange": "{from} to {to}",
+        "date": "Day",
+        "parent": "Part of this {level} plan (optional)",
+        "noParent": "None",
+        "template": "Format",
+        "templateLoading": "Loading formats…",
+        "noTemplate": "There is no format for this kind of plan yet. Ask your school administrator.",
+        "sampleOption": "{name} (sample)",
+        "noClasses": "You teach no class where you can write plans.",
+        "noSubjects": "This class has no subject to plan.",
+        "create": "Create plan",
+        "failed": "We couldn’t create the plan.",
+        "backDay": "Previous day",
+        "forwardDay": "Next day",
+        "backWeek": "Previous week",
+        "forwardWeek": "Next week",
+        "problems": {
+          "classRequired": "Choose a class.",
+          "subjectRequired": "Choose a subject.",
+          "titleRequired": "Give the plan a title.",
+          "titleTooLong": "A title may have at most {max} characters.",
+          "periodRequired": "Choose a term.",
+          "weekRequired": "Choose a week.",
+          "dateRequired": "Choose a day."
+        },
+        "discardBody": "What you wrote for this plan has not been saved.",
+        "noTerms": "This class has no term to plan."
+      },
+      "archive": {
+        "action": "Archive",
+        "title": "Archive this plan?",
+        "body": "An archived plan can no longer be changed. This cannot be undone.",
+        "confirm": "Archive",
+        "failed": "We couldn’t archive the plan."
+      },
+      "delete": {
+        "action": "Delete",
+        "title": "Delete this plan?",
+        "body": "This plan was never submitted. It is removed for good.",
+        "confirm": "Delete",
+        "failed": "We couldn’t delete the plan."
+      },
+      "print": {
+        "action": "Print or save as PDF",
+        "shareTitle": "Lesson plan",
+        "unavailable": "This phone cannot share files.",
+        "failed": "We couldn’t make the PDF of this plan."
       }
     },
     "tutorDirectory": {
@@ -17427,7 +17485,10 @@
         "archiveTitle": "Archive this plan?",
         "archiveBody": "An archived plan can no longer be changed. This cannot be undone.",
         "deleteTitle": "Delete this plan?",
-        "deleteBody": "This plan was never submitted. It is removed for good."
+        "deleteBody": "This plan was never submitted. It is removed for good.",
+        "print": "Print / PDF",
+        "preparingPdf": "Preparing the PDF…",
+        "pdfFailed": "We couldn’t make the PDF of this plan."
       },
       "review": {
         "title": "Review",

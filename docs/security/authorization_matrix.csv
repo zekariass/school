@@ -663,6 +663,7 @@ lessonplans,PATCH,/api/v1/schools/{schoolId}/lesson-plans/{planId},main,PATCH le
 lessonplans,POST,/api/v1/schools/{schoolId}/lesson-plans/{planId}/archive,main,POST archive lesson plan,403,403,404,403,403,404,404,404,401,200,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,,,401
 lessonplans,GET,/api/v1/schools/{schoolId}/lesson-plans/{planId}/objectives,main,GET lesson plan objectives,200,200,404,200,200,404,404,404,401,200,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,,,401
 lessonplans,PUT,/api/v1/schools/{schoolId}/lesson-plans/{planId}/objectives,main,PUT lesson plan objectives,403,403,404,403,403,404,404,404,401,200,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,,,401
+lessonplans,GET,/api/v1/schools/{schoolId}/lesson-plans/{planId}/pdf,main,GET lesson plan PDF,200,200,404,200,200,404,404,404,401,200,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,,,401
 lessonplans,PUT,/api/v1/schools/{schoolId}/lesson-plans/{planId}/resources,main,PUT lesson plan resources,403,403,404,403,403,404,404,404,401,200,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,,,401
 lessonplans,POST,/api/v1/schools/{schoolId}/lesson-plans/{planId}/review,main,POST review lesson plan,200,200,404,200,200,404,404,404,401,403,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,,,401
 lessonplans,GET,/api/v1/schools/{schoolId}/lesson-plans/{planId}/revisions/{revision},main,GET lesson plan revision,200,200,404,200,200,404,404,404,401,200,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,,,401

@@ -156,6 +156,12 @@ describe("a plan", () => {
     expect(html).toContain(T.sample.notice);
   });
 
+  it("offers Print / PDF to every reader, whatever the plan's actions say", () => {
+    const html = detail(plan());
+    expect(html).toContain('data-testid="lesson-plan-print"');
+    expect(html).toContain(T.detail.print);
+  });
+
   it("does not call a format a sample when the API does not", () => {
     const value = plan();
     value.template.sample = false;

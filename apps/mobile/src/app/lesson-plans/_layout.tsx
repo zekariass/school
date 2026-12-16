@@ -14,7 +14,8 @@ export default function LessonPlansStack() {
   return (
     <Stack screenOptions={{ ...header, title: '', headerLeft: () => <HeaderBack /> }}>
       <Stack.Screen name="index" options={{ title: t('mobile.lessonPlans.title') }} />
-      <Stack.Screen name="[planId]" options={{ title: t('mobile.lessonPlans.plan.title') }} />
+      <Stack.Screen name="new" options={{ title: t('mobile.lessonPlans.newPlan.title') }} />
+      <Stack.Screen name="[planId]"options={{ title: t('mobile.lessonPlans.plan.title') }} />
     </Stack>
   );
 }
