@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 /**
  * t6 governance (M21a): the schools where a person is or was staff or a student, in any status (a former student's records are
  * still the school's). Each of them approves an erasure of the person, and a legal hold on any of them holds it. The people
- * module's own export and erase hook is M21b (it is on the pending list).
+ * module's own export and erase hook is {@link PeopleDataSubject} (M21b).
  */
 @Component
 class PeopleSchoolRecords implements SchoolRecordHolders {

@@ -80,3 +80,10 @@ else reads the plan through the calendar).
 
 Rolls from timetable entries in `attendance` (`attendance_sessions.timetable_entry_id`), a home room
 for a class, teacher and room constraints, a generator (D40), web and phone screens, and retention or erasure hooks (M21).
+
+## Data governance (M21b)
+
+`application/TimetableDataSubject` is the module's `PersonalDataHook`. A timetable holds no child's data (a lesson belongs to a class).
+Export (staff): the lessons they teach, the period targets given to them, the one-day changes that name them and the versions and plans
+they published. Erasure changes nothing and answers `LEGAL_RECORD`: removing a teacher from a published lesson is the school's
+decision, not an erasure's; the rows name an id whose account is anonymized and whose staff record is stripped.

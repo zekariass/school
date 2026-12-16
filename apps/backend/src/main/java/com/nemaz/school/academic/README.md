@@ -78,3 +78,11 @@ several named classes is on the first), earlier live codes are revoked, the plai
 change-password screen yet), a signed-in request of such an account answers 403 `auth.password_change_required` except `GET /me`,
 `PUT /me/password` and `POST /auth/logout-all` (`identity.application.MustChangePasswordInterceptor`, reading the cached
 `UserSnapshotCache`, evicted when the password changes).
+
+## Data governance (M21b)
+
+`application/AcademicDataSubject` is the module's `PersonalDataHook`. Export: the classes a person is or was in as a student or
+teacher, the saved groups they belong to (ids only: the group's name is the teacher's label), the classes and groups they created.
+Erasure: a student's group memberships are deleted and their open class memberships end as `LEFT_SCHOOL`; a teacher's open
+assignments end; the history rows stay (ids and dates only) and a held school keeps everything. It runs at order 900, after the hooks
+that still need the rosters. The login-code rows of students belong to `people` (`PeopleDataSubject`).

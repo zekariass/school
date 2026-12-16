@@ -338,3 +338,12 @@ Error codes: `fee.cash_session_open`, `fee.cash_session_not_found`, `fee.cash_se
 
 `FeeCashSessionTest`, `AppendOnlyTablesTest#cashSessionsRefuseEditsAndDeletesButTheRetentionHatchDeletes`, the
 `feeCashSessionCases` of `AuthorizationMatrixTest`.
+
+## Data governance (M21b)
+
+`application/FeesDataSubject` is the module's `PersonalDataHook`. Export: a student's fee assignment and discounts, invoices with lines
+and instalments, manual payments, receipts and credit movements; a guardian's invoices billed to them (never the child's id) and the
+receipts of their online payments. Erasure **keeps the ledger** (invoices, manual payments, allocations, receipts, credit movements,
+credit applications and returns, cash sessions: `LEGAL_RECORD`, they name nobody once the accounts are anonymized) and removes what
+is not the ledger: the student's discounts (the reason code is family data), their billing exceptions, their open fee assignment
+(ended) and a guardian's `bill_to_guardian_id` on invoices.
