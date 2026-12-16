@@ -5726,7 +5726,8 @@
       "marketplace": "የአስተማሪዎች ገበያ",
       "tutoringGroupDisputes": "የቡድን ክፍል ቅሬታዎች",
       "tutorRequirements": "የአስተማሪ መስፈርቶች",
-      "schoolPayouts": "የትምህርት ቤት ክፍያዎች"
+      "schoolPayouts": "የትምህርት ቤት ክፍያዎች",
+      "reconciliation": "ማስታረቅ"
     },
     "overview": {
       "schools": "ትምህርት ቤቶችን ይፍጠሩ፣ እቅዳቸውን ይወስኑ እና የሚያስተዳድሯቸውን ይምረጡ።",
@@ -5750,7 +5751,8 @@
       "marketplace": "የአስተማሪዎች ገበያ ኮሚሽን፣ ዝቅተኛ ዋጋ፣ የዝርዝር ጊዜያት፣ የአስተማሪዎች ገንዘብ ማውጣት፣ የቡድን ክፍሎች፣ የቤት ጥያቄዎችና የፋይናንስ ሪፖርት።",
       "tutoringGroupDisputes": "ቤተሰቦች በተካሄዱ የቡድን ክፍለ ጊዜዎች ላይ ያቀረቧቸው ችግሮች። አንዱን ያንብቡ፣ ከዚያ ለመምህሩ እንደተከፈለ ይተዉት ወይም ገንዘቡን ይመልሱ።",
       "tutorRequirements": "እያንዳንዱ አገር ከማረጋገጫ በፊት ከአስተማሪ የሚጠይቀው፦ የትኞቹ መስፈርቶች አስገዳጅ እንደሆኑ፣ ልጆችን ከማስተማር በፊት የሚያስፈልጉት እና ቅደም ተከተላቸው።",
-      "schoolPayouts": "መድረኩ ለእያንዳንዱ ትምህርት ቤት ያለበት፣ የሚረጋገጡ የትምህርት ቤቶች የባንክ ሂሳቦች እና የሚፈጸሙና የሚመዘገቡ ክፍያዎች።"
+      "schoolPayouts": "መድረኩ ለእያንዳንዱ ትምህርት ቤት ያለበት፣ የሚረጋገጡ የትምህርት ቤቶች የባንክ ሂሳቦች እና የሚፈጸሙና የሚመዘገቡ ክፍያዎች።",
+      "reconciliation": "ክፍያዎቻችንና አቅራቢዎቹ የማይስማሙበት፣ የማስታረቅ ሂደቶች እና ክፍያን እንደተመለሰ መመዝገብ።"
     },
     "filters": {
       "status": "ሁኔታ",
@@ -7918,6 +7920,190 @@
           "verify": "ሂሳቡ ተረጋግጧል።",
           "reject": "ሂሳቡ አልተቀበለም።"
         }
+      }
+    },
+    "reconciliation": {
+      "title": "ማስታረቅ",
+      "subtitle": "ክፍያዎቻችንን እያንዳንዱ አቅራቢ ከሚለው ጋር ያወዳድሩ፤ የተመለሰ ገንዘብ ይመዝግቡ።",
+      "offNote": "ማስታረቁ ጠፍቷል፦ ዝርዝሮቹ ሊነበቡ ይችላሉ፤ ነገር ግን የመድረክ አስተዳዳሪ payments.reconciliation.enabled እስኪያበራ ድረስ ምንም ሂደት አይጀመርም፤ ምንም ክፍያ እንደተመለሰ አይመዘገብም።",
+      "tabsLabel": "የማስታረቅ ክፍሎች",
+      "actFailed": "ያ አልተሳካም።",
+      "tabs": {
+        "discrepancies": "ልዩነቶች",
+        "runs": "ሂደቶች",
+        "lookup": "ክፍያ ይፈልጉ"
+      },
+      "overview": {
+        "open": "ክፍት ልዩነቶች",
+        "window": "የተወዳደሩ ቀናት",
+        "lastRun": "የመጨረሻ ሂደት",
+        "never": "ገና ሂደት የለም",
+        "openRun": "አንድ ሂደት በመጠባበቅ ወይም በመካሄድ ላይ ነው"
+      },
+      "discrepancies": {
+        "status": "ሁኔታ",
+        "kind": "ዓይነት",
+        "all": "ሁሉም",
+        "loadFailed": "ልዩነቶቹን መጫን አልቻልንም።",
+        "empty": "የሚታይ ነገር የለም፦ ክፍያዎቻችንና አቅራቢዎቹ ይስማማሉ።",
+        "ours": "እኛ ያለን",
+        "theirs": "አቅራቢው የሚለው",
+        "noAnswer": "ምንም አልተገለጸም",
+        "detected": "የተገኘበት",
+        "seenCount": "የታየበት ብዛት",
+        "open": "ክፈት",
+        "close": "ዝጋ",
+        "history": "የዚህ ክፍያ ሁሉም ልዩነቶች",
+        "resolve": "ፍታ",
+        "ignore": "ተው",
+        "reverse": "ክፍያውን እንደተመለሰ ምልክት አድርግ",
+        "decidedBy": "የተወሰነ",
+        "system": "በሥርዓቱ"
+      },
+      "kind": {
+        "MISSED_SUCCESS": "ያመለጠን ስኬት (ተተግብሯል)",
+        "AMOUNT_MISMATCH": "ሌላ መጠን",
+        "CURRENCY_MISMATCH": "ሌላ ምንዛሪ",
+        "REFERENCE_MISMATCH": "ሌላ ክፍያ",
+        "STATUS_MISMATCH": "ሌላ ሁኔታ",
+        "UNKNOWN_AT_PROVIDER": "አቅራቢው አያውቀውም"
+      },
+      "status": {
+        "OPEN": "ክፍት",
+        "RESOLVED": "ተፈትቷል",
+        "IGNORED": "ተትቷል"
+      },
+      "resolution": {
+        "PROVIDER_CORRECTED": "አቅራቢው መዝገቡን አስተካክሏል",
+        "RETURNED_TO_PAYER": "ገንዘቡ ለከፋዩ ተመልሷል",
+        "RECORDED_ELSEWHERE": "በሌላ መዝገብ ተስተካክሏል",
+        "OTHER": "ሌላ",
+        "AUTO_APPLIED": "በራሱ ተተግብሯል",
+        "REVERSAL_RECORDED": "ክፍያው እንደተመለሰ ተመዝግቧል"
+      },
+      "ignoreReason": {
+        "TEST_TRANSACTION": "የሙከራ ግብይት",
+        "KNOWN_PROVIDER_ISSUE": "የታወቀ የአቅራቢ ችግር",
+        "DUPLICATE": "ድግግሞሽ",
+        "OTHER": "ሌላ"
+      },
+      "resolveTitle": "ልዩነቱን ይፍቱ",
+      "resolveNote": "ምን እንደፈታው ይምረጡ። ለከፋዩ የተመለሰ ገንዘብ ለግምገማ የተያዘን ክፍያ ይዘጋል፤ እንደገና ሊከፈል ይችላል፤ የተመላሹን ማጣቀሻ ይፈልጋል።",
+      "ignoreTitle": "ልዩነቱን ይተዉ",
+      "ignoreNote": "ምንም እርምጃ የማያስፈልገውን ብቻ ይተዉ። ምክንያቱ ከስምዎ ጋር ይቀመጣል።",
+      "reasonLabel": "ምክንያት",
+      "referenceLabel": "ማጣቀሻ",
+      "referenceProblems": {
+        "required": "ማጣቀሻውን ያስገቡ።",
+        "invalid": "ፊደሎችን፣ ቁጥሮችን፣ ክፍተቶችንና . _ / # : - ብቻ ይጠቀሙ፤ ቢበዛ 100 ቁምፊዎች።"
+      },
+      "done": {
+        "resolve": "ልዩነቱ ተፈትቷል።",
+        "ignore": "ልዩነቱ ተትቷል።",
+        "reverse": "ክፍያው እንደተመለሰ ተመዝግቧል።",
+        "run": "ሂደት ተጠይቋል። በአንድ ደቂቃ ውስጥ ይጀምራል።"
+      },
+      "runs": {
+        "runNow": "አሁን አስኪድ",
+        "loadFailed": "ሂደቶቹን መጫን አልቻልንም።",
+        "empty": "ገና ሂደት የለም።",
+        "trigger": {
+          "SCHEDULED": "የምሽት",
+          "MANUAL": "በፋይናንስ የተጠየቀ"
+        },
+        "status": {
+          "REQUESTED": "በመጠባበቅ ላይ",
+          "RUNNING": "በመካሄድ ላይ",
+          "COMPLETED": "ተጠናቋል",
+          "FAILED": "አልተሳካም"
+        },
+        "checked": "የተፈተሹ",
+        "applied": "የተተገበሩ",
+        "found": "የተገኙ",
+        "errors": "የአቅራቢ ስህተቶች",
+        "deferred": "ለኋላ የቀሩ",
+        "requested": "የተጠየቀበት",
+        "failure": "ምክንያት"
+      },
+      "lookup": {
+        "label": "የነጋዴ ወይም የአቅራቢ ማጣቀሻ",
+        "hint": "ከአቅራቢው ዳሽቦርድ ወይም ከመመለሻ ማስታወቂያ ትክክለኛው ማጣቀሻ። ይህን ገጽ ሲለቁ አይቀመጥም።",
+        "submit": "ፈልግ",
+        "failed": "ያንን ክፍያ ማግኘት አልቻልንም።"
+      },
+      "payment": {
+        "title": "ክፍያ",
+        "status": "ሁኔታ",
+        "verification": "ማረጋገጫ",
+        "amount": "መጠን",
+        "provider": "አቅራቢ",
+        "merchantReference": "የነጋዴ ማጣቀሻ",
+        "providerReference": "የአቅራቢ ማጣቀሻ",
+        "payable": "ለ",
+        "school": "ትምህርት ቤት",
+        "initiated": "የተጀመረበት",
+        "completed": "የተረጋገጠበት",
+        "lastChecked": "የመጨረሻ ንጽጽር",
+        "reversed": "እንደተመለሰ ተመዝግቧል"
+      },
+      "paymentStatus": {
+        "INITIATED": "ተጀምሯል",
+        "PENDING": "በመጠባበቅ ላይ",
+        "SUCCEEDED": "ተሳክቷል",
+        "FAILED": "አልተሳካም",
+        "CANCELLED": "ተሰርዟል",
+        "REVERSED": "ተመልሷል",
+        "NOT_FOUND": "አልተገኘም"
+      },
+      "verification": {
+        "PENDING": "አልተረጋገጠም",
+        "VERIFIED": "ተረጋግጧል",
+        "MISMATCH": "ለግምገማ ተይዟል"
+      },
+      "payable": {
+        "SCHOOL_INVOICE": "የትምህርት ቤት ክፍያ መጠየቂያ",
+        "SCHOOL_INVOICE_INSTALLMENT": "የትምህርት ቤት ክፍያ ክፍል",
+        "PLATFORM_INVOICE": "የመድረክ መጠየቂያ",
+        "TUTORING_BOOKING": "የማስጠናት ትምህርት",
+        "GROUP_ENROLMENT": "የቡድን ክፍል",
+        "other": "ሌላ ክፍያ"
+      },
+      "reversal": {
+        "title": "ክፍያውን እንደተመለሰ ምልክት ያድርጉ",
+        "note": "ገንዘቡ ከሥርዓቱ ውጭ ለከፋዩ እንደተመለሰ ወይም በመመለሻ (chargeback) እንደተወሰደ ይመዝግቡ። ሁልጊዜ ሙሉው ክፍያ ነው፤ የመጨረሻም ነው።",
+        "effectsTitle": "የሚሆነው",
+        "noEffects": "ሌላ ምንም አይቀየርም፦ ክፍያው እንደተመለሰ ብቻ ይመዘገባል።",
+        "refusedTitle": "ይህ ክፍያ አሁን እንደተመለሰ ሊመዘገብ አይችልም",
+        "loading": "ይህ ምን እንደሚያደርግ በማረጋገጥ ላይ…",
+        "loadFailed": "ይህ ምን እንደሚያደርግ ማረጋገጥ አልቻልንም።",
+        "reason": "ምክንያት",
+        "reasonOptions": {
+          "REFUND_OUTSIDE": "ከሥርዓቱ ውጭ የተደረገ ተመላሽ",
+          "CHARGEBACK": "መመለሻ (chargeback)",
+          "PROVIDER_REVERSED": "በአቅራቢው ተመልሷል",
+          "OTHER": "ሌላ"
+        },
+        "reference": "የተመላሹ ወይም የመመለሻው ማጣቀሻ",
+        "confirm": "እንደተመለሰ ምልክት አድርግ",
+        "final": "ገንዘቡ እንደወጣ (ወይም እንደተወሰደ) እና ይህ ሊቀለበስ እንደማይችል አረጋግጫለሁ።"
+      },
+      "owner": {
+        "fees": "የትምህርት ቤት ክፍያዎች",
+        "billing": "የመድረክ መጠየቂያዎች",
+        "tutoring": "ማስጠናት",
+        "settlements": "የትምህርት ቤት ክፍያዎች ማስተላለፍ",
+        "other": "ሌላ"
+      },
+      "effect": {
+        "FEE_ALLOCATIONS_REVERSED": "ክፍያው በመጠየቂያው ላይ የያዘው ድርሻ ይመለሳል።",
+        "FEE_INVOICE_REOPENED": "መጠየቂያው እንደገና ክፍት ይሆናል፤ ቤተሰቡ ሊከፍለው ይችላል።",
+        "FEE_RECEIPT_VOIDED": "ደረሰኙ ይሰረዛል (ገንዘቡ ተመልሷል)።",
+        "FEE_CREDIT_REVERSED": "ይህ ክፍያ በተማሪው ሂሳብ ላይ የተወው ቀሪ ይመለሳል።",
+        "BILLING_INVOICE_VOIDED": "የመድረኩ መጠየቂያ እንደተመለሰ ይሰረዛል።",
+        "BILLING_PERIOD_TAKEN_BACK": "ተመዝጋቢው ይህ ክፍያ የገዛውን ጊዜ ያጣል።",
+        "BILLING_SURPLUS_ONLY": "ክፍያው በምንም መጠየቂያ ላይ አልተተገበረም፦ በሂሳብ አከፋፈል ምንም አይቀየርም።",
+        "TUTORING_ALREADY_REFUNDED": "ማስጠናቱ የሙሉውን ክፍያ ተመላሽ አስቀድሞ መዝግቧል፦ እዚያ ሌላ ምንም አይቀየርም።",
+        "SCHOOL_SETTLEMENT_REVERSED": "የትምህርት ቤቱ የክፍያ ቀሪ በዚህ ክፍያ መጠን ወዲያውኑ ይቀንሳል።"
       }
     }
   },

@@ -83,7 +83,7 @@ describe("visibleSections", () => {
       ["configuration", ["schools", "organizations", "featureFlags", "settings", "curriculum"]],
       ["safety", ["moderation", "safeguarding", "users", "tutors", "tutorRequirements", "dataGovernance"]],
       ["operations", ["audit", "support", "health", "sms", "releaseGates", "tutoringBookings", "tutoringGroupDisputes"]],
-      ["billing", ["billing", "tutoringRefunds", "marketplace", "schoolPayouts"]],
+      ["billing", ["billing", "tutoringRefunds", "marketplace", "schoolPayouts", "reconciliation"]],
     ]);
   });
 
@@ -111,7 +111,14 @@ describe("visibleSections", () => {
       "tutoringRefunds",
       "marketplace",
       "schoolPayouts",
+      "reconciliation",
     ]);
+  });
+
+  it("opens the reconciliation with platform.payments.reconcile only (M29)", () => {
+    expect(ids([P.paymentsReconcile])).toEqual(["reconciliation"]);
+    expect(ids([P.schoolPayoutsManage, P.billingManage, P.tutoringFinance, P.settingsManage])).not.toContain("reconciliation");
+    expect(P.paymentsReconcile).toBe("platform.payments.reconcile");
   });
 
   it("opens school payouts with platform.school_payouts.manage only (D46)", () => {
