@@ -574,7 +574,7 @@ public class ExamSittingService {
 	}
 
 	/** The same moment at the database's precision: Postgres rounds to the nearest microsecond, so closer than one is the same time. */
-	private static boolean sameMoment(Instant stored, Instant requested) {
+	static boolean sameMoment(Instant stored, Instant requested) {
 		return Duration.between(stored, requested).abs().compareTo(Duration.ofNanos(1_000)) < 0;
 	}
 

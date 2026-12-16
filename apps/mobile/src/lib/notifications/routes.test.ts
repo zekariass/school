@@ -77,6 +77,10 @@ describe('routeForPath', () => {
       expect(routeForPath('/exams', '/(student)/home', { schoolId })).toBe(`/exams/mine?schoolId=${schoolId}`);
       expect(routeForPath('/exams', '/(student)/home', { schoolId: '../x' })).toBe('/exams/mine');
     });
+    it("opens a guardian's home for the day-before reminder", () => {
+      expect(routeForPath('/family/exams', '/(guardian)/home', { schoolId })).toBe('/(guardian)/home');
+      expect(routeForPath('/family/exams', null)).toBeNull();
+    });
     it('leaves anybody else at home', () => {
       expect(routeForPath('/exams', '/(guardian)/home', { schoolId })).toBe('/(guardian)/home');
       expect(routeForPath('/exams', null)).toBeNull();
