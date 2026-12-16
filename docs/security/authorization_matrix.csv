@@ -446,6 +446,8 @@ governance,POST,/api/v1/schools/{schoolId}/data-governance/requests/{requestId}/
 governance,GET,/api/v1/schools/{schoolId}/data-governance/retention-policies,main,GET school retention policies,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401
 grading,GET,/api/v1/platform/question-banks,main,GET platform question banks,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
 grading,POST,/api/v1/platform/question-banks,main,POST platform question bank,201,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
+grading,GET,/api/v1/platform/question-banks/education-systems,main,GET platform question bank education systems,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
+grading,GET,/api/v1/platform/question-banks/{bankId},main,GET platform question bank,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
 grading,PATCH,/api/v1/platform/question-banks/{bankId},main,PATCH platform question bank,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
 grading,POST,/api/v1/platform/question-banks/{bankId}/import,main,POST import platform bank questions,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
 grading,GET,/api/v1/platform/question-banks/{bankId}/questions,main,GET platform bank questions,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401

@@ -7828,7 +7828,74 @@
         "tags" : [ "question-banks" ]
       }
     },
+    "/api/v1/platform/question-banks/education-systems" : {
+      "get" : {
+        "operationId" : "listPlatformQuestionBankEducationSystems",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/QuestionBankEducationSystem"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The active education systems a platform bank may be meant for (with the countries from /reference/countries, the picker of the console)",
+        "tags" : [ "question-banks" ]
+      }
+    },
     "/api/v1/platform/question-banks/{bankId}" : {
+      "get" : {
+        "operationId" : "getPlatformQuestionBank",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuestionBank"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "tags" : [ "question-banks" ]
+      },
       "patch" : {
         "operationId" : "updatePlatformQuestionBank",
         "parameters" : [ {
@@ -77380,9 +77447,18 @@
             "type" : "boolean",
             "description" : "The caller may rename, share or archive the bank"
           },
+          "countryCode" : {
+            "type" : "string",
+            "description" : "A platform bank: the country it is meant for (null = every country)"
+          },
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "educationSystemId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "A platform bank: the education system it is meant for (null = every system)"
           },
           "gradeLevelId" : {
             "type" : "string",
@@ -77431,10 +77507,38 @@
           }
         }
       },
+      "QuestionBankEducationSystem" : {
+        "type" : "object",
+        "description" : "An active education system a platform bank may be meant for (countryCode null = international)",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "countryCode" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "id", "name" ]
+      },
       "QuestionBankRequest" : {
         "type" : "object",
-        "description" : "A new bank, owned by the caller. SUBJECT_TEAM needs subjectId. A platform bank has no subject, grade or visibility",
+        "description" : "A new bank, owned by the caller. SUBJECT_TEAM needs subjectId. A platform bank has no subject, grade or visibility; it may name the country and/or education system it is meant for (schools elsewhere do not see it), and a school's bank ignores both",
         "properties" : {
+          "countryCode" : {
+            "type" : "string",
+            "pattern" : "^[A-Z]{2}$"
+          },
+          "educationSystemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "gradeLevelId" : {
             "type" : "string",
             "format" : "uuid"
@@ -77458,8 +77562,22 @@
       },
       "QuestionBankUpdateRequest" : {
         "type" : "object",
-        "description" : "Absent fields stay",
+        "description" : "Absent fields stay. Only a platform bank takes a country or education system (clearCountry / clearEducationSystem make it open to every school again)",
         "properties" : {
+          "clearCountry" : {
+            "type" : "boolean"
+          },
+          "clearEducationSystem" : {
+            "type" : "boolean"
+          },
+          "countryCode" : {
+            "type" : "string",
+            "pattern" : "^[A-Z]{2}$"
+          },
+          "educationSystemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "name" : {
             "type" : "string",
             "maxLength" : 200,
