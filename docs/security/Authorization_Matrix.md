@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 1154 |
-| Endpoints with at least one matrix case | 1141 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 1157 |
+| Endpoints with at least one matrix case | 1144 |
 | Endpoints outside the matrix on the justified allow-list | 13 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 32 |
-| Matrix cases | 1228 (964 in the main suite, 264 in the moderation and safeguarding suite) |
+| Matrix cases | 1231 (967 in the main suite, 264 in the moderation and safeguarding suite) |
 | Personas | 31 (22 fixture personas, 9 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -1523,7 +1523,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### tutors
 
-64 of 64 endpoints have a matrix case; 64 cases.
+67 of 67 endpoints have a matrix case; 67 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -1536,7 +1536,10 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `POST /api/v1/platform/tutors/listing-runs/{subscriptionId}/suspend` | POST suspend a platform tutor listing run | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/platform/tutors/price-floor` | GET the platform tutoring price floor | **200**: `PLATFORM_ADMIN`, `TUTORING_OPS`, `TUTORING_FINANCE`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/platform/tutors/requirements/{countryCode}` | GET a country's tutor requirements | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutors/requirements/{countryCode}` | POST add a tutor requirement to a country | **201**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `PATCH /api/v1/platform/tutors/requirements/{countryCode}/{requirementCode}` | PATCH a country's tutor requirement | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutors/requirements/{countryCode}/{requirementCode}/restore` | POST restore a tutor requirement | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutors/requirements/{countryCode}/{requirementCode}/retire` | POST retire a tutor requirement | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/platform/tutors/verification-requests` | GET tutor verification requests | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/platform/tutors/verification-requests/{requestId}` | GET a tutor verification request | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/tutors/verification-requests/{requestId}/decision` | POST a tutor verification decision | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
