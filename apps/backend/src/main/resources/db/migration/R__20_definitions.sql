@@ -820,3 +820,18 @@ on conflict (key) do update
       default_value = excluded.default_value,
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
+
+-- u62 tutor requirements clearance (docs/as-built/tutors-requirements-clearance.md). Own statement so that other lanes' additions merge cleanly.
+-- How many days before a verification document with a validity period (a police clearance) expires the tutor is reminded to renew it; the
+-- nearest offset reached wins and each offset is sent once per document and expiry date. An empty list switches the reminders off.
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values
+  ('tutor_requirements.reminder_days', 'tutors',
+   '{"type": "array", "minItems": 0, "maxItems": 5, "items": {"type": "integer", "minimum": 1, "maximum": 90}}', '[30, 7]', array['PLATFORM', 'COUNTRY'],
+   'How many days before a tutor''s verification document (one that is mandatory or needed to teach children, with a validity period) expires the tutor is reminded to upload a new one (one reminder for the nearest offset reached)')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;

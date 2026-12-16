@@ -359,3 +359,18 @@ on conflict (code) do update
       description = excluded.description,
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+-- u62 tutor document expiry: to the tutor; GENERIC texts, never which document, the date or a reviewer. Each once per document and expiry date
+-- (alreadyNotified); the reminder once per offset.
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('TUTOR_DOCUMENT_EXPIRING', 'ACCOUNT', '{IN_APP,PUSH}', false, false, 'A verification document of the tutor expires soon (to the tutor; generic text: never which document or the date; cannot be switched off)', true, false),
+  ('TUTOR_DOCUMENT_EXPIRED',  'ACCOUNT', '{IN_APP,PUSH}', false, false, 'A verification document of the tutor has expired and a new one is needed (to the tutor; generic text: never which document; cannot be switched off)', false, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;
