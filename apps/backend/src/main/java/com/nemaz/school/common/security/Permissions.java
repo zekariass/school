@@ -298,6 +298,14 @@ public final class Permissions {
 	/** Operate the tutor marketplace: bookings, classes, cancellations with a reason, listing subscriptions. Platform administrators only. */
 	public static final String PLATFORM_TUTORING_MANAGE = "platform.tutoring.manage";
 
+	// d46 school payouts
+	/**
+	 * Pay schools out of the money families paid in the app (D46): read every school's settlement balance and payouts, verify or reject a
+	 * school's payout bank account (reading its number while unverified, audited), create, approve, reject and record payouts, export the
+	 * balances and change the {@code settlements.*} settings. Platform administrators only.
+	 */
+	public static final String PLATFORM_SCHOOL_PAYOUTS_MANAGE = "platform.school_payouts.manage";
+
 	// --- t3 fees (M31a, Database_Design 4.36) ---
 
 	/** Read the school's fee set-up, invoice runs, invoices and student statements. */
@@ -396,7 +404,9 @@ public final class Permissions {
 			// sms production delivery
 			PLATFORM_SMS_MANAGE, PLATFORM_SMS_READ,
 			// m44 tutor marketplace
-			PLATFORM_TUTORING_FINANCE, PLATFORM_TUTORING_MANAGE);
+			PLATFORM_TUTORING_FINANCE, PLATFORM_TUTORING_MANAGE,
+			// d46 school payouts
+			PLATFORM_SCHOOL_PAYOUTS_MANAGE);
 
 	private Permissions() {
 	}

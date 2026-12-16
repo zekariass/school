@@ -89,7 +89,7 @@ describe("visibleSections", () => {
       ["configuration", ["schools", "organizations", "featureFlags", "settings", "curriculum", "questionBanks"]],
       ["safety", ["moderation", "safeguarding", "users", "tutors", "tutorRequirements", "dataGovernance"]],
       ["operations", ["audit", "support", "health", "sms", "releaseGates", "tutoringBookings", "tutoringGroupDisputes"]],
-      ["billing", ["billing", "tutoringRefunds", "marketplace"]],
+      ["billing", ["billing", "tutoringRefunds", "marketplace", "schoolPayouts"]],
     ]);
   });
 
@@ -117,7 +117,14 @@ describe("visibleSections", () => {
       "tutoringGroupDisputes",
       "tutoringRefunds",
       "marketplace",
+      "schoolPayouts",
     ]);
+  });
+
+  it("opens school payouts with platform.school_payouts.manage only (D46)", () => {
+    expect(ids([P.schoolPayoutsManage])).toEqual(["schoolPayouts"]);
+    expect(ids([P.tutoringFinance, P.billingManage, P.settingsManage])).not.toContain("schoolPayouts");
+    expect(P.schoolPayoutsManage).toBe("platform.school_payouts.manage");
   });
 
   it("opens the group dispute queue with operations' permission only (M47c)", () => {

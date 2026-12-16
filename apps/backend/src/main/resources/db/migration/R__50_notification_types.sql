@@ -342,6 +342,24 @@ on conflict (code) do update
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
 
+-- d46 school payouts: GENERIC texts to the school's finance people (holders of school.fees.manage at the school), the school's name only:
+-- never an amount, an account number, a bank, a transfer reference or a reason. Each once per recipient and source (alreadyNotified).
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('SCHOOL_PAYOUT_PAID',             'SCHOOL', '{IN_APP,PUSH}', false, true, 'Platform finance recorded a transfer to the school''s bank account (to the school''s finance people; the school''s name only: never the amount or the reference)', true, false),
+  ('SCHOOL_PAYOUT_FAILED',           'SCHOOL', '{IN_APP,PUSH}', false, true, 'A recorded transfer to the school came back; the amount is owed again (to the school''s finance people; the school''s name only)', true, false),
+  ('SCHOOL_PAYOUT_ACCOUNT_VERIFIED', 'SCHOOL', '{IN_APP,PUSH}', false, true, 'Platform finance checked the school''s payout bank account (to the school''s finance people; never the number or the bank)', true, false),
+  ('SCHOOL_PAYOUT_ACCOUNT_REJECTED', 'SCHOOL', '{IN_APP,PUSH}', false, true, 'Platform finance did not accept the school''s payout bank account (to the school''s finance people; never the reason)', true, false),
+  ('SCHOOL_PAYOUT_ACCOUNT_CHANGED',  'SCHOOL', '{IN_APP,PUSH}', false, false, 'Somebody registered a new payout bank account for the school; it is checked again before money goes to it (to the school''s finance people; never the number or who; cannot be switched off)', false, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
 
 -- t1 exams (M42 follow-up 2): the reminder to the guardians of the students who sit an online exam, from 24 hours before it opens (once per
 -- guardian, exam and opening time: a reschedule sends a new one, a cancellation takes it back). The exam title and the start time in the

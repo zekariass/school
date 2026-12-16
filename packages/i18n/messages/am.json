@@ -5726,6 +5726,7 @@
       "marketplace": "የአስተማሪዎች ገበያ",
       "tutoringGroupDisputes": "የቡድን ክፍል ቅሬታዎች",
       "tutorRequirements": "የአስተማሪ መስፈርቶች",
+      "schoolPayouts": "የትምህርት ቤት ክፍያዎች",
       "questionBanks": "የጥያቄ ባንኮች"
     },
     "overview": {
@@ -5750,6 +5751,7 @@
       "marketplace": "የአስተማሪዎች ገበያ ኮሚሽን፣ ዝቅተኛ ዋጋ፣ የዝርዝር ጊዜያት፣ የአስተማሪዎች ገንዘብ ማውጣት፣ የቡድን ክፍሎች፣ የቤት ጥያቄዎችና የፋይናንስ ሪፖርት።",
       "tutoringGroupDisputes": "ቤተሰቦች በተካሄዱ የቡድን ክፍለ ጊዜዎች ላይ ያቀረቧቸው ችግሮች። አንዱን ያንብቡ፣ ከዚያ ለመምህሩ እንደተከፈለ ይተዉት ወይም ገንዘቡን ይመልሱ።",
       "tutorRequirements": "እያንዳንዱ አገር ከማረጋገጫ በፊት ከአስተማሪ የሚጠይቀው፦ የትኞቹ መስፈርቶች አስገዳጅ እንደሆኑ፣ ልጆችን ከማስተማር በፊት የሚያስፈልጉት እና ቅደም ተከተላቸው።",
+      "schoolPayouts": "መድረኩ ለእያንዳንዱ ትምህርት ቤት ያለበት፣ የሚረጋገጡ የትምህርት ቤቶች የባንክ ሂሳቦች እና የሚፈጸሙና የሚመዘገቡ ክፍያዎች።",
       "questionBanks": "የመስመር ላይ ፈተና ላላቸው ትምህርት ቤቶች የጥያቄ ባንኮች፦ ጥያቄዎችን ይጻፉ፣ ያስመጡ እና ያጽድቁ፤ ባንኩ ለየትኛው አገር ወይም የትምህርት ሥርዓት እንደሆነ ይምረጡ።"
     },
     "filters": {
@@ -7835,6 +7837,89 @@
         "next": "ለውጡ ለቀጣዩ ማስረከብና ለቀጣዩ ማረጋገጫ ይሠራል፣ አስቀድሞ የሚጠብቅ ጥያቄንም ጨምሮ። ከዚያ ገምጋሚው ከአስተማሪው የጎደለውን ሰነድ ሊጠይቅ ይችላል።",
         "minors": "ልጆችን ከማስተማር በፊት የሚያስፈልግ መስፈርት አስተማሪ ለልጆች ትምህርት ሲያቀርብ፣ በመስመር ላይም ሆነ በቤት፣ ይፈተሻል።",
         "lastMandatory": "አንድ አገር ሰነድ የሚጠይቅ ቢያንስ አንድ አስገዳጅ መስፈርት ሁልጊዜ ይኖረዋል።"
+      }
+    },
+    "schoolPayouts": {
+      "title": "የትምህርት ቤት ክፍያዎች",
+      "subtitle": "ቤተሰቦች በመተግበሪያው የከፈሉትን ገንዘብ ለትምህርት ቤቶች ይክፈሉ።",
+      "recordedNote": "ክፍያ ከሥርዓቱ ውጭ የተደረገ የባንክ ዝውውር መዝገብ ነው፦ ያዘጋጁት፣ በሁለት የተለያዩ ሰዎች ያስጸድቁት፣ ዝውውሩን ያድርጉ፣ ከዚያ በባንኩ ማጣቀሻ ይመዝግቡት።",
+      "tabsLabel": "የትምህርት ቤት ክፍያ ክፍሎች",
+      "actFailed": "አልተሳካም።",
+      "tabs": {
+        "balances": "ቀሪ ሂሳቦች",
+        "payouts": "ክፍያዎች",
+        "accounts": "የሚረጋገጡ ሂሳቦች"
+      },
+      "balances": {
+        "owingOnly": "ገንዘብ የሚገባቸው ትምህርት ቤቶች ብቻ",
+        "loadFailed": "ቀሪ ሂሳቦቹን መጫን አልቻልንም።",
+        "empty": "ገንዘብ የሚገባው ትምህርት ቤት የለም።",
+        "school": "ትምህርት ቤት",
+        "pending": "ገና የማይከፈል",
+        "available": "የሚገባ",
+        "payable": "አሁን የሚከፈል",
+        "account": "ሂሳብ",
+        "payout": "ክፍያ",
+        "noAccount": "ሂሳብ የለም",
+        "prepare": "ክፍያ ያዘጋጁ",
+        "created": "ክፍያው ተዘጋጅቷል።",
+        "createFailed": "ክፍያውን ማዘጋጀት አልቻልንም።"
+      },
+      "queue": {
+        "status": "ሁኔታ",
+        "all": "ሁሉም",
+        "loadFailed": "ክፍያዎቹን መጫን አልቻልንም።",
+        "empty": "እዚህ ምንም ክፍያ የለም።",
+        "lines": "{count, plural, one {# መስመር} other {# መስመሮች}}",
+        "waitingForAnother": "ሁለተኛውን ማጽደቅ ሌላ ሰው መስጠት አለበት",
+        "availableNow": "አሁን ለትምህርት ቤቱ የሚገባ፦",
+        "actions": {
+          "approve": "አጽድቅ",
+          "secondApprove": "ሁለተኛ ማጽደቅ",
+          "reject": "ውድቅ አድርግ",
+          "paid": "ዝውውሩን መዝግብ",
+          "failed": "መመለሱን መዝግብ"
+        },
+        "done": {
+          "approve": "ጸድቋል።",
+          "secondApprove": "በሁለተኛ ሰው ጸድቋል።",
+          "reject": "ውድቅ ተደርጓል።",
+          "paid": "ዝውውሩ ተመዝግቧል።",
+          "failed": "መመለሱ ተመዝግቧል።"
+        },
+        "actFailedShort": "አልተሳካም።",
+        "reason": "ምክንያት",
+        "rejectTitle": "ይህን ክፍያ ውድቅ ያድርጉ",
+        "rejectNote": "ምንም አይከፈልም፤ የሸፈነው እንደገና ለትምህርት ቤቱ ይገባል።",
+        "rejectApprovedNote": "ምንም ገንዘብ ካልተላለፈ ብቻ። የተደረገ ዝውውር በምትኩ ይመዘገባል።",
+        "paidTitle": "ዝውውሩን ይመዝግቡ",
+        "paidNote": "ያደረጉትን ዝውውር የባንክ ማጣቀሻ ያስገቡ።",
+        "reference": "የባንክ ማጣቀሻ",
+        "referenceProblems": {
+          "required": "ማጣቀሻውን ያስገቡ።",
+          "tooLong": "ቢበዛ 100 ቁምፊዎች ይጠቀሙ።",
+          "characters": "ፊደላት፣ አሃዞች፣ ክፍተቶችና . _ / # : - ብቻ ይጠቀሙ።"
+        },
+        "failedTitle": "ዝውውሩ ተመልሷል",
+        "failedNote": "መጠኑ እንደገና ለትምህርት ቤቱ ይገባል። የተሳሳተ ወይም የተዘጋ ሂሳብ እንደገና መረጋገጥ አለበት።"
+      },
+      "accounts": {
+        "status": "ሁኔታ",
+        "all": "ሁሉም",
+        "loadFailed": "ሂሳቦቹን መጫን አልቻልንም።",
+        "empty": "እዚህ ምንም ሂሳብ የለም።",
+        "reveal": "ሙሉ ቁጥሩን አሳይ",
+        "hide": "ቁጥሩን ደብቅ",
+        "revealFailed": "አልተሳካም።",
+        "verify": "እንደተረጋገጠ ምልክት አድርግ",
+        "reject": "አትቀበል",
+        "reason": "ምክንያት",
+        "rejectTitle": "ይህን ሂሳብ አይቀበሉ",
+        "rejectNote": "ትምህርት ቤቱ ሂሳቡን እንደገና እንዲያስመዘግብ ይነገረዋል።",
+        "done": {
+          "verify": "ሂሳቡ ተረጋግጧል።",
+          "reject": "ሂሳቡ አልተቀበለም።"
+        }
       }
     },
     "questionBanks": {
@@ -13615,7 +13700,8 @@
         "receipts": "ደረሰኞች",
         "credit": "ተቀማጭ",
         "reports": "ሪፖርቶች",
-        "cash": "የገንዘብ ክፍለ ጊዜዎች"
+        "cash": "የገንዘብ ክፍለ ጊዜዎች",
+        "payouts": "ክፍያዎች"
       },
       "invoiceStatus": {
         "DRAFT": "ረቂቅ",
@@ -22072,6 +22158,108 @@
       "replyTooLong": "እባክዎ ምላሽዎን በ{max} ፊደላት ውስጥ ያድርጉ።",
       "replySubmit": "ምላሽ ላክ",
       "replyFailed": "ምላሽዎን መላክ አልቻልንም። እባክዎ እንደገና ይሞክሩ።"
+    }
+  },
+  "settlements": {
+    "payoutStatus": {
+      "CREATED": "ተዘጋጅቷል",
+      "UNDER_REVIEW": "ሁለተኛ ማጽደቅ በመጠባበቅ ላይ",
+      "APPROVED": "ጸድቋል",
+      "PAID": "ተከፍሏል",
+      "REJECTED": "አልተከፈለም",
+      "FAILED": "ተመልሷል"
+    },
+    "accountStatus": {
+      "UNVERIFIED": "ገና አልተረጋገጠም",
+      "VERIFIED": "ተረጋግጧል",
+      "REJECTED": "አልተቀበለም"
+    },
+    "entryType": {
+      "PAYMENT": "በመተግበሪያው የተቀበለው ክፍያ",
+      "PROCESSING_COST": "የማስኬጃ ወጪ",
+      "REVERSAL": "የተመለሰ ክፍያ",
+      "PROCESSING_COST_REVERSAL": "የተመለሰ የማስኬጃ ወጪ",
+      "PAYOUT": "ለትምህርት ቤቱ የተከፈለ",
+      "PAYOUT_RETURNED": "የተመለሰ ክፍያ"
+    },
+    "rejectReason": {
+      "ACCOUNT_PROBLEM": "በሂሳቡ ላይ ችግር",
+      "BALANCE_CHANGED": "ቀሪ ሂሳቡ ተቀይሯል",
+      "UNDER_INVESTIGATION": "በምርመራ ላይ",
+      "DUPLICATE": "የተደገመ",
+      "NOT_TRANSFERRED": "ምንም ገንዘብ አልተላለፈም",
+      "OTHER": "ሌላ"
+    },
+    "failReason": {
+      "RETURNED_BY_BANK": "ባንኩ መልሶታል",
+      "ACCOUNT_CLOSED": "ሂሳቡ ተዘግቷል",
+      "WRONG_ACCOUNT": "የተሳሳተ ሂሳብ",
+      "OTHER": "ሌላ"
+    },
+    "accountRejectReason": {
+      "NAME_MISMATCH": "ስሙ አይዛመድም",
+      "ACCOUNT_NOT_FOUND": "ባንኩ ሂሳቡን አያውቀውም",
+      "NOT_THE_SCHOOLS_ACCOUNT": "የትምህርት ቤቱ ሂሳብ አይደለም",
+      "DOCUMENTS_NEEDED": "ሰነዶች ያስፈልጋሉ",
+      "OTHER": "ሌላ"
+    },
+    "school": {
+      "loadFailed": "ክፍያዎቹን መጫን አልቻልንም።",
+      "notEnabled": "ቤተሰቦች በመተግበሪያው የሚከፍሉትን ገንዘብ ለዚህ ትምህርት ቤት መክፈል አልበራም።",
+      "intro": "ቤተሰቦች በመተግበሪያው የሚከፍሉት በመድረኩ ይሰበሰባል እና ወደ ትምህርት ቤቱ የባንክ ሂሳብ ይከፈላል። አንድ ክፍያ ከተቀበለ ከ{days} ቀናት በኋላ ሊከፈል ይችላል።",
+      "pending": "የተቀበለ፣ ገና የማይከፈል",
+      "available": "ለትምህርት ቤቱ የሚገባ",
+      "inPayout": "አሁን በክፍያ ውስጥ",
+      "paidOut": "እስካሁን የተከፈለ",
+      "account": {
+        "title": "የክፍያ መቀበያ የባንክ ሂሳብ",
+        "none": "ትምህርት ቤቱ የሚከፈልበትን የባንክ ሂሳብ ያስመዝግቡ። ገንዘብ ከመላኩ በፊት መድረኩ ያረጋግጠዋል።",
+        "register": "ሂሳቡን ያስመዝግቡ",
+        "change": "ሂሳቡን ይቀይሩ",
+        "lockedWhilePayout": "ክፍያ በሂደት ላይ እያለ ሂሳቡ ሊቀየር አይችልም።",
+        "note": "አዲስ ሂሳብ እንደገና መረጋገጥ አለበት፣ እና ለትምህርት ቤቱ እያንዳንዱ የፋይናንስ ሥራ አስኪያጅ ስለለውጡ ይነገራል።",
+        "dialogTitle": "የክፍያ መቀበያ የባንክ ሂሳብ",
+        "dialogDescription": "የሂሳብ ቁጥሩ ታሽጎ ይቀመጣል እና ዳግመኛ ሙሉ በሙሉ አይታይም።",
+        "bankName": "ባንክ",
+        "holderName": "የሂሳቡ ባለቤት",
+        "accountNumber": "የሂሳብ ቁጥር",
+        "accountNumberHint": "ፊደላትና አሃዞች፤ ክፍተቶችና ሰረዞች ይቀራሉ።",
+        "submit": "አስመዝግብ",
+        "failed": "ሂሳቡን ማስመዝገብ አልቻልንም።",
+        "problems": {
+          "bankName": "የባንኩን ስም ከ2 እስከ 80 ቁምፊዎች ያስገቡ።",
+          "holderName": "የባለቤቱን ስም ከ2 እስከ 100 ቁምፊዎች ያስገቡ።",
+          "accountNumber": "ከ4 እስከ 34 ፊደላትና አሃዞች ያስገቡ።"
+        }
+      },
+      "payouts": {
+        "title": "ክፍያዎች",
+        "empty": "እስካሁን ምንም ክፍያ የለም።",
+        "created": "የተዘጋጀበት",
+        "amount": "መጠን",
+        "status": "ሁኔታ",
+        "paid": "የተከፈለበት"
+      },
+      "ledger": {
+        "title": "የክፍያ መዝገብ",
+        "empty": "እስካሁን ለትምህርት ቤቱ ምንም አልተሰበሰበም።",
+        "date": "ቀን",
+        "type": "ምን",
+        "receipt": "ደረሰኝ",
+        "availableFrom": "የሚከፈልበት ቀን",
+        "amount": "መጠን"
+      },
+      "detail": {
+        "back": "ሁሉም ክፍያዎች",
+        "subtitle": "{date} ለሂሳብ {account} ተዘጋጅቷል",
+        "cutoff": "እስከዚህ ድረስ የሚከፈሉ ክፍያዎችን ይሸፍናል",
+        "bank": "የተከፈለው ለ",
+        "paidAt": "የተከፈለበት",
+        "reference": "የባንክ ማጣቀሻ",
+        "failed": "የተመለሰበት ምክንያት",
+        "statement": "መግለጫ ({count, plural, one {# መስመር} other {# መስመሮች}})",
+        "noLines": "ይህ ክፍያ ምንም መስመር አይሸፍንም።"
+      }
     }
   }
 }

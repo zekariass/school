@@ -9,8 +9,9 @@ import { RequirePermission } from "@/components/school/require-permission";
 import { useSchool } from "@/components/school/school-context";
 import { Link, usePathname } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
-import { activeFeesTab, canReadFees, canSeeFeeReports, FEES_TAB_PATH, feesTabs } from "@/lib/fees/access";
+import { activeFeesTab, canManageFees, canReadFees, canSeeFeeReports, FEES_TAB_PATH, feesTabs } from "@/lib/fees/access";
 import { FEES_GC_MS, fetchCreditPending, fk } from "@/lib/fees/queries";
+import { fetchOverview, SETTLEMENT_GC_MS, sp } from "@/lib/settlements/queries";
 import { SP } from "@/lib/school/access";
 import { cn } from "@/lib/utils";
 import { useFeesAvailable } from "./fees-ui";
@@ -26,11 +27,20 @@ export function FeesShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations("school.fees");
   const { school, permissions } = useSchool();
   const pathname = usePathname();
-  const tabs = feesTabs(permissions);
   const reads = canReadFees(permissions);
   const reportsOnly = !reads && canSeeFeeReports(permissions);
   const looks = reads || reportsOnly;
   const available = useFeesAvailable();
+  // D46: the payouts tab exists only once the API said school payouts are on for this school's country
+  const payouts = useQuery({
+    queryKey: sp.overview(school.id),
+    queryFn: () => fetchOverview(school.id),
+    enabled: canManageFees(permissions) && available.data === true,
+    staleTime: 60_000,
+    gcTime: SETTLEMENT_GC_MS,
+    retry: false,
+  });
+  const tabs = feesTabs(permissions, { payoutsOn: payouts.data?.enabled === true });
   const base = `/s/${school.slug}/fees`;
   const requested = activeFeesTab(pathname, base);
   // Somebody with the reports only has no invoice list: the section's front page is the reports for them.
