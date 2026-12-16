@@ -5726,7 +5726,8 @@
       "tutoringRefunds": "Lesson refunds",
       "marketplace": "Tutor marketplace",
       "tutoringGroupDisputes": "Group class disputes",
-      "tutorRequirements": "Tutor requirements"
+      "tutorRequirements": "Tutor requirements",
+      "schoolPayouts": "School payouts"
     },
     "overview": {
       "schools": "Create schools, set their plan and choose who administers them.",
@@ -5749,7 +5750,8 @@
       "tutoringRefunds": "Refunds of online lessons: approve, then record the return made outside the system with its reference.",
       "marketplace": "Commission, price floor, listing runs, tutors' payouts, group classes, home requests and the finance report of the tutor marketplace.",
       "tutoringGroupDisputes": "Problems families reported with held group class sessions. Read one, then keep the session paid to the tutor or refund it.",
-      "tutorRequirements": "What each country asks of a tutor before verification: which requirements are mandatory, which are needed before teaching children, and their order."
+      "tutorRequirements": "What each country asks of a tutor before verification: which requirements are mandatory, which are needed before teaching children, and their order.",
+      "schoolPayouts": "What the platform owes each school, the schools' bank accounts to check and the payouts to make and record."
     },
     "filters": {
       "status": "Status",
@@ -7839,6 +7841,89 @@
         "next": "A change applies to the next submission and the next verification, including a request that is already waiting. A reviewer may then ask the tutor for the missing document.",
         "minors": "A requirement needed before teaching children is checked when a tutor offers lessons to children, online or at home.",
         "lastMandatory": "A country always keeps at least one mandatory requirement that asks for a document."
+      }
+    },
+    "schoolPayouts": {
+      "title": "School payouts",
+      "subtitle": "Pay schools the money families paid in the app.",
+      "recordedNote": "A payout is a record of a bank transfer made outside the system: prepare it, have it approved by two different people, make the transfer, then record it with the bank's reference.",
+      "tabsLabel": "School payout sections",
+      "actFailed": "That did not work.",
+      "tabs": {
+        "balances": "Balances",
+        "payouts": "Payouts",
+        "accounts": "Accounts to check"
+      },
+      "balances": {
+        "owingOnly": "Only schools owed money",
+        "loadFailed": "We couldn't load the balances.",
+        "empty": "No school is owed money.",
+        "school": "School",
+        "pending": "Not yet payable",
+        "available": "Owed",
+        "payable": "Payable now",
+        "account": "Account",
+        "payout": "Payout",
+        "noAccount": "No account",
+        "prepare": "Prepare a payout",
+        "created": "The payout was prepared.",
+        "createFailed": "We couldn't prepare the payout."
+      },
+      "queue": {
+        "status": "Status",
+        "all": "All",
+        "loadFailed": "We couldn't load the payouts.",
+        "empty": "No payouts here.",
+        "lines": "{count, plural, one {# line} other {# lines}}",
+        "waitingForAnother": "Another person must give the second approval",
+        "availableNow": "Owed to the school now:",
+        "actions": {
+          "approve": "Approve",
+          "secondApprove": "Second approval",
+          "reject": "Reject",
+          "paid": "Record the transfer",
+          "failed": "Record that it came back"
+        },
+        "done": {
+          "approve": "Approved.",
+          "secondApprove": "Approved by a second person.",
+          "reject": "Rejected.",
+          "paid": "The transfer was recorded.",
+          "failed": "The return was recorded."
+        },
+        "actFailedShort": "That did not work.",
+        "reason": "Reason",
+        "rejectTitle": "Reject this payout",
+        "rejectNote": "Nothing is paid; what it covered is owed to the school again.",
+        "rejectApprovedNote": "Only when no money was transferred. A transfer that was made is recorded instead.",
+        "paidTitle": "Record the transfer",
+        "paidNote": "Enter the bank's reference of the transfer you made.",
+        "reference": "Bank reference",
+        "referenceProblems": {
+          "required": "Enter the reference.",
+          "tooLong": "Use at most 100 characters.",
+          "characters": "Use letters, digits, spaces and . _ / # : - only."
+        },
+        "failedTitle": "The transfer came back",
+        "failedNote": "The amount is owed to the school again. A wrong or closed account must be checked again."
+      },
+      "accounts": {
+        "status": "Status",
+        "all": "All",
+        "loadFailed": "We couldn't load the accounts.",
+        "empty": "No accounts here.",
+        "reveal": "Show the full number",
+        "hide": "Hide the number",
+        "revealFailed": "That did not work.",
+        "verify": "Mark as checked",
+        "reject": "Do not accept",
+        "reason": "Reason",
+        "rejectTitle": "Do not accept this account",
+        "rejectNote": "The school is told to register its account again.",
+        "done": {
+          "verify": "The account is checked.",
+          "reject": "The account was not accepted."
+        }
       }
     },
     "schoolBilling": {
@@ -13708,7 +13793,8 @@
         "receipts": "Receipts",
         "credit": "Credit",
         "reports": "Reports",
-        "cash": "Cash sessions"
+        "cash": "Cash sessions",
+        "payouts": "Payouts"
       },
       "invoiceStatus": {
         "DRAFT": "Draft",
@@ -22161,6 +22247,108 @@
       "replyTooLong": "Please keep your reply to {max} characters.",
       "replySubmit": "Post reply",
       "replyFailed": "We couldn't post your reply. Please try again."
+    }
+  },
+  "settlements": {
+    "payoutStatus": {
+      "CREATED": "Prepared",
+      "UNDER_REVIEW": "Waiting for a second approval",
+      "APPROVED": "Approved",
+      "PAID": "Paid",
+      "REJECTED": "Not paid",
+      "FAILED": "Came back"
+    },
+    "accountStatus": {
+      "UNVERIFIED": "Not checked yet",
+      "VERIFIED": "Checked",
+      "REJECTED": "Not accepted"
+    },
+    "entryType": {
+      "PAYMENT": "Payment received in the app",
+      "PROCESSING_COST": "Processing cost",
+      "REVERSAL": "Payment reversed",
+      "PROCESSING_COST_REVERSAL": "Processing cost returned",
+      "PAYOUT": "Paid out to the school",
+      "PAYOUT_RETURNED": "Payout came back"
+    },
+    "rejectReason": {
+      "ACCOUNT_PROBLEM": "A problem with the account",
+      "BALANCE_CHANGED": "The balance changed",
+      "UNDER_INVESTIGATION": "Under investigation",
+      "DUPLICATE": "Duplicate",
+      "NOT_TRANSFERRED": "No money was transferred",
+      "OTHER": "Other"
+    },
+    "failReason": {
+      "RETURNED_BY_BANK": "Returned by the bank",
+      "ACCOUNT_CLOSED": "The account is closed",
+      "WRONG_ACCOUNT": "Wrong account",
+      "OTHER": "Other"
+    },
+    "accountRejectReason": {
+      "NAME_MISMATCH": "The name does not match",
+      "ACCOUNT_NOT_FOUND": "The bank does not know the account",
+      "NOT_THE_SCHOOLS_ACCOUNT": "Not the school's account",
+      "DOCUMENTS_NEEDED": "Documents are needed",
+      "OTHER": "Other"
+    },
+    "school": {
+      "loadFailed": "We couldn't load the payouts.",
+      "notEnabled": "Payouts of the money families pay in the app are not switched on for this school.",
+      "intro": "Families' payments in the app are collected by the platform and paid out to the school's bank account. A payment can be paid out {days} days after it was received.",
+      "pending": "Received, not yet payable",
+      "available": "Owed to the school",
+      "inPayout": "In a payout now",
+      "paidOut": "Paid out so far",
+      "account": {
+        "title": "Bank account for payouts",
+        "none": "Register the bank account the school is paid to. The platform checks it before any money is sent.",
+        "register": "Register the account",
+        "change": "Change the account",
+        "lockedWhilePayout": "The account cannot be changed while a payout is in progress.",
+        "note": "A new account must be checked again, and every finance manager of the school is told about the change.",
+        "dialogTitle": "Bank account for payouts",
+        "dialogDescription": "The account number is stored sealed and is never shown in full again.",
+        "bankName": "Bank",
+        "holderName": "Account holder",
+        "accountNumber": "Account number",
+        "accountNumberHint": "Letters and digits; spaces and dashes are left out.",
+        "submit": "Register",
+        "failed": "We couldn't register the account.",
+        "problems": {
+          "bankName": "Enter the bank's name in 2 to 80 characters.",
+          "holderName": "Enter the holder's name in 2 to 100 characters.",
+          "accountNumber": "Enter 4 to 34 letters and digits."
+        }
+      },
+      "payouts": {
+        "title": "Payouts",
+        "empty": "No payouts yet.",
+        "created": "Prepared",
+        "amount": "Amount",
+        "status": "Status",
+        "paid": "Paid on"
+      },
+      "ledger": {
+        "title": "Settlement ledger",
+        "empty": "Nothing was collected for the school yet.",
+        "date": "Date",
+        "type": "What",
+        "receipt": "Receipt",
+        "availableFrom": "Payable from",
+        "amount": "Amount"
+      },
+      "detail": {
+        "back": "All payouts",
+        "subtitle": "Prepared {date} for account {account}",
+        "cutoff": "Covers payments payable until",
+        "bank": "Paid to",
+        "paidAt": "Paid on",
+        "reference": "Bank reference",
+        "failed": "Came back because",
+        "statement": "Statement ({count, plural, one {# line} other {# lines}})",
+        "noLines": "This payout covers no lines."
+      }
     }
   },
   "schoolBilling": {

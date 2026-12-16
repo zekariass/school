@@ -1843,58 +1843,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/platform/billing/school-discounts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Every school discount that is in force or starts later, newest first (keyset). platform.billing.manage */
-        get: operations["listCurrentSchoolDiscounts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/platform/billing/schools/{schoolId}/discounts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A school's discounts, the history included, newest first. 404 school.not_found. platform.billing.manage */
-        get: operations["listSchoolDiscounts"];
-        put?: never;
-        /** Gives a school a percentage off its plan from a day (default today in the school's zone) until a day or until revoked. It applies to invoices issued while it is in force, never to one already issued. 400 school_billing.discount_in_past|discount_window_invalid, 404 school.not_found, 409 school_billing.discount_overlaps. Audited (the note is not). platform.billing.manage */
-        post: operations["createSchoolDiscount"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/platform/billing/schools/{schoolId}/discounts/{discountId}/revoke": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Revokes a school discount: from now on no new invoice gets it (invoices issued with it keep it). 404 school_billing.discount_not_found, 409 school_billing.discount_revoked. Audited. platform.billing.manage */
-        post: operations["revokeSchoolDiscount"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/platform/curriculum/levels/{levelId}": {
         parameters: {
             query?: never;
@@ -2702,6 +2650,278 @@ export interface paths {
         /** Set or lift the legal hold of an incident as a platform moderator or administrator, who cannot read incidents: the answer carries the id and the flag only. Audited. */
         put: operations["setPlatformSafeguardingIncidentLegalHold"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/school-payouts/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Schools' live payout accounts by status (masked numbers), oldest first, keyset paging */
+        get: operations["listSchoolPayoutAccounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/school-payouts/accounts/{accountId}/number": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The full number of an UNVERIFIED account, to check it with the bank (audited, rate limited, Cache-Control no-store; 409 \
+         *     settlement.account_decided once decided, settlement.account_own for an account one registered). Keep it on screen only
+         */
+        get: operations["getSchoolPayoutAccountNumber"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/school-payouts/accounts/{accountId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refuse an account with a reason code (also a VERIFIED one that turned out wrong, unless a payout to it is open: 409 \
+         *     settlement.account_in_use)
+         */
+        post: operations["rejectSchoolPayoutAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/school-payouts/accounts/{accountId}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark an UNVERIFIED account as checked. 409 settlement.account_decided, settlement.account_own */
+        post: operations["verifySchoolPayoutAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/school-payouts/balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the platform owes each school with a settlement ledger, per currency (pending, available, payable now, in a payout), with the \
+         *     account's status and the open payout; keyset paging; owing=true leaves out schools owed nothing
+         */
+        get: operations["listSchoolSettlementBalances"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/school-payouts/balances.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The balances as a CSV download (UTF-8 with a byte order mark, CRLF, headers in the caller's language, formulas neutralized; no account \
+         *     number). Audited (settlements.balances.export), rate limited (20 an hour, 429 settlement.rate_limited), at most 50000 rows (422 \
+         *     settlement.export_too_large)
+         */
+        get: operations["exportSchoolSettlementBalances"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/school-payouts/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payouts by status and school, oldest first, keyset paging; an open one carries availableMinor (the school's available balance now) */
+        get: operations["listPlatformSchoolPayouts"];
+        put?: never;
+        /**
+         * Prepare a payout of a school's available balance up to the cut-off (default now): every uncovered ledger entry past the hold period. \
+         *     404 settlement.school_not_found; 403 settlement.disabled; 400 settlement.cutoff_invalid; 409 settlement.payout_open_exists, \
+         *     settlement.account_unverified, settlement.payout_own, settlement.nothing_to_pay, settlement.payout_exceeds_balance
+         */
+        post: operations["createSchoolPayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/school-payouts/payouts/{payoutId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One payout. 404 settlement.payout_not_found */
+        get: operations["getPlatformSchoolPayout"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/school-payouts/payouts/{payoutId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The first of the two approvals every payout needs (CREATED to UNDER_REVIEW; the creator may give it). 409 \
+         *     settlement.payout_invalid_state, settlement.payout_own, \
+         *     settlement.payout_exceeds_balance, settlement.account_unverified; 403 settlement.disabled
+         */
+        post: operations["approveSchoolPayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/school-payouts/payouts/{payoutId}/failed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A PAID transfer came back: FAILED, the PAYOUT_RETURNED ledger entry, and what it covered is owed again (WRONG_ACCOUNT or ACCOUNT_CLOSED \
+         *     sends the account back to UNVERIFIED)
+         */
+        post: operations["markSchoolPayoutFailed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/school-payouts/payouts/{payoutId}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The statement of one payout, oldest first, keyset paging */
+        get: operations["listPlatformSchoolPayoutLines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/school-payouts/payouts/{payoutId}/paid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record the bank transfer made outside the system with its reference: PAID and the PAYOUT ledger entry. Always allowed from APPROVED. \
+         *     400 settlement.payout_reference_invalid; 409 settlement.payout_invalid_state
+         */
+        post: operations["markSchoolPayoutPaid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/school-payouts/payouts/{payoutId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject an open payout with a reason code: nothing is paid and what it covered is owed again. An APPROVED one only with NOT_TRANSFERRED \
+         *     (400 settlement.payout_reject_reason_invalid)
+         */
+        post: operations["rejectSchoolPayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/school-payouts/payouts/{payoutId}/second-approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The second approval (UNDER_REVIEW to APPROVED), by a finance person who is neither the creator nor the first approver (409 \
+         *     settlement.payout_second_person)
+         */
+        post: operations["secondApproveSchoolPayout"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5610,92 +5830,6 @@ export interface paths {
         head?: never;
         /** Rename, change the rule's parameters or (de)activate a badge (school.points.manage); badges already granted stay */
         patch: operations["updateBadge"];
-        trace?: never;
-    };
-    "/api/v1/schools/{schoolId}/billing": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The school's plan with the platform (state, plan, dates), its ACTIVE students counted now, the trial, its own discount, the open invoice and whether it can ask for one (blocked: MANAGED_BY_PLATFORM, PAID_AHEAD, NO_PRICE). school.plan.manage; 403 school_billing.disabled */
-        get: operations["getSchoolBilling"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/schools/{schoolId}/billing/invoices": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The school's plan invoices, newest first (keyset). school.plan.manage */
-        get: operations["listSchoolPlanInvoices"];
-        put?: never;
-        /** The invoice for the next year of the plan at today's price for the school's size (201), or the one already open for that plan at the price it was issued at (200); an open invoice of another plan is replaced. Pay it with POST /payments {payableType: PLATFORM_INVOICE, payableId}. A year ahead at most. 409 school_billing.managed_by_platform|paid_ahead|plan_change_unsupported|plan_too_small|nothing_to_pay, billing.payment_in_progress, 422 school_billing.no_price, 429 school_billing.rate_limited. school.plan.manage */
-        post: operations["createSchoolPlanInvoice"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/schools/{schoolId}/billing/invoices/{invoiceId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One plan invoice of the school (once PAID it is the receipt: number, period, students counted, amounts, paid date, provider). 404 billing.invoice_not_found. school.plan.manage */
-        get: operations["getSchoolPlanInvoice"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/schools/{schoolId}/billing/quotes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** What one year of each plan with a price in the school's country costs this school today: its ACTIVE students, the list amount, the volume discount of its size, its own discount and what would be charged, with the lines. school.plan.manage */
-        get: operations["getSchoolPlanQuotes"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/schools/{schoolId}/billing/trial": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Starts the free trial of a plan (once per school, only for a school that never had a plan; school_billing.trial_days). 409 school_billing.trial_unavailable|trial_used|plan_too_small, 422 school_billing.no_price, 429 school_billing.rate_limited. Audited. school.plan.manage */
-        post: operations["startSchoolPlanTrial"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/api/v1/schools/{schoolId}/classes": {
@@ -10712,6 +10846,139 @@ export interface paths {
         };
         /** The student's own requests, newest first */
         get: operations["listMyTranscriptRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's payouts, newest first, keyset paging (never who in platform finance acted) */
+        get: operations["listSchoolPayouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/payouts/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register the school's payout bank account (it replaces the current one and must be checked by platform finance again; every finance \
+         *     person of the school is told). Not idempotent on purpose (the body holds the number). 400 settlement.account_number_invalid, \
+         *     settlement.holder_invalid, settlement.bank_invalid; 409 settlement.account_in_use (a payout to the current account is open), \
+         *     settlement.account_exists (the same number); 503 settlement.encryption_unavailable
+         */
+        post: operations["registerSchoolPayoutAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/payouts/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The school's settlement ledger, newest first, keyset paging: credits of in-app payments (with the receipt number), the platform's \
+         *     processing cost, reversals, payouts and returned payouts (signed minor units)
+         */
+        get: operations["listSchoolSettlementEntries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/payouts/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the platform owes the school (pending, available, in a payout, payable now, paid out) in the currency of its country, its payout \
+         *     account (masked) and the payout in progress. enabled false while school payouts are off for the school's country
+         */
+        get: operations["getSchoolPayoutOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/payouts/{payoutId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One payout of the school. 404 settlement.payout_not_found */
+        get: operations["getSchoolPayout"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/payouts/{payoutId}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The statement of one payout: the ledger entries it covers (payment id, receipt number, dates, amount), oldest first, keyset paging */
+        get: operations["listSchoolPayoutLines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/payouts/{payoutId}/statement.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The statement of one payout as a CSV download: UTF-8 with a byte order mark, CRLF, headers in the caller's language, formulas \
+         *     neutralized. Audited (settlements.statement.export), rate limited (20 an hour, 429 settlement.rate_limited)
+         */
+        get: operations["exportSchoolPayoutStatement"];
         put?: never;
         post?: never;
         delete?: never;
@@ -18096,10 +18363,10 @@ export interface components {
             /** Format: date */
             startsOn: string;
         };
-        /** @description A new price version for a plan in a country. effectiveFrom defaults to now and may not be in the past or more than two years ahead; a STANDARD price must start after the plan's latest standard price of that country and takes effect for quotes from then on (invoices already issued keep their price). A PROMOTION needs effectiveUntil, the same currency as the standard price, an amount not above it and no overlap with another promotion (never for a school plan). pricingMode (default FLAT): a school plan may be priced by size, BAND (amountMinor 0 or left out, the amounts are the tiers') or PER_STUDENT (amountMinor per student, the tiers carry the volume discounts); tiers start at 0, follow each other without a gap and the last has no maxStudents */
+        /** @description A new price version for a plan in a country. effectiveFrom defaults to now and may not be in the past or more than two years ahead; a STANDARD price must start after the plan's latest standard price of that country and takes effect for quotes from then on (invoices already issued keep their price). A PROMOTION needs effectiveUntil, the same currency as the standard price, an amount not above it and no overlap with another promotion */
         CreatePlanPriceRequest: {
             /** Format: int64 */
-            amountMinor?: number;
+            amountMinor: number;
             countryCode: string;
             currencyCode: string;
             /** Format: date-time */
@@ -18108,12 +18375,6 @@ export interface components {
             effectiveUntil?: string;
             /** @enum {string} */
             kind: "STANDARD" | "PROMOTION";
-            /**
-             * @description FLAT: amountMinor whatever the size. BAND (school plans): the size band the school's ACTIVE student count falls in gives the amount, less the band's discount. PER_STUDENT (school plans): amountMinor per student, each tier's discount applies to the students in it (graduated)
-             * @enum {string}
-             */
-            pricingMode?: "FLAT" | "BAND" | "PER_STUDENT";
-            tiers?: components["schemas"]["PlanPriceTier"][];
         };
         CreatePolicyRequest: {
             /** @enum {string} */
@@ -18140,18 +18401,6 @@ export interface components {
             scope: components["schemas"]["RoleScope"];
             /** Format: uuid */
             userId: string;
-        };
-        /** @description A percentage off (basis points, 1 to 10000) with a reason code and an optional note (at most 500 characters; kept in the discount only, never in audit rows or notifications), from startsOn (default today in the school's zone, never in the past) until endsOn (inclusive, optional). It may not overlap another discount of the school that is not revoked */
-        CreateSchoolDiscountRequest: {
-            /** Format: date */
-            endsOn?: string;
-            note?: string;
-            /** Format: int32 */
-            percentBasisPoints: number;
-            /** @enum {string} */
-            reasonCode: "PILOT" | "PARTNERSHIP" | "NON_PROFIT" | "HARDSHIP" | "LOYALTY" | "OTHER";
-            /** Format: date */
-            startsOn?: string;
         };
         CreateSchoolRequest: {
             brandColor?: string;
@@ -18957,18 +19206,38 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
-        CursorPageSchoolDiscount: {
-            items: components["schemas"]["SchoolDiscount"][];
-            /** @description Opaque cursor of the next page; absent on the last page */
-            nextCursor?: string;
-        };
         CursorPageSchoolDocument: {
             items: components["schemas"]["SchoolDocument"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageSchoolPayout: {
+            items: components["schemas"]["SchoolPayout"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageSchoolPayoutAccount: {
+            items: components["schemas"]["SchoolPayoutAccount"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageSchoolPayoutLine: {
+            items: components["schemas"]["SchoolPayoutLine"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageSchoolResponse: {
             items: components["schemas"]["SchoolResponse"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageSchoolSettlementBalance: {
+            items: components["schemas"]["SchoolSettlementBalance"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageSchoolSettlementEntry: {
+            items: components["schemas"]["SchoolSettlementEntry"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -23567,11 +23836,6 @@ export interface components {
             /** @enum {string} */
             kind: "STANDARD" | "PROMOTION";
             planCode: string;
-            /**
-             * @description FLAT: amountMinor whatever the size. BAND (school plans): the size band the school's ACTIVE student count falls in gives the amount, less the band's discount. PER_STUDENT (school plans): amountMinor per student, each tier's discount applies to the students in it (graduated)
-             * @enum {string}
-             */
-            pricingMode: "FLAT" | "BAND" | "PER_STUDENT";
             /** Format: date-time */
             retiredAt?: string;
             /**
@@ -23579,22 +23843,10 @@ export interface components {
              * @enum {string}
              */
             state: "SCHEDULED" | "CURRENT" | "SUPERSEDED" | "EXPIRED" | "RETIRED";
-            tiers: components["schemas"]["PlanPriceTier"][];
         };
         PlanPriceList: {
             planCode: string;
             prices: components["schemas"]["PlanPrice"][];
-        };
-        /** @description Students [minStudents, maxStudents] (maxStudents null = no upper bound). BAND: amountMinor is the band's yearly price; PER_STUDENT: no amount. discountBasisPoints is the percent off in basis points (1000 = 10 percent) for the band, or for the students in the tier */
-        PlanPriceTier: {
-            /** Format: int64 */
-            amountMinor?: number;
-            /** Format: int32 */
-            discountBasisPoints: number;
-            /** Format: int32 */
-            maxStudents?: number;
-            /** Format: int32 */
-            minStudents: number;
         };
         PlanSummary: {
             active?: boolean;
@@ -23739,20 +23991,11 @@ export interface components {
             /** Format: date */
             periodStart: string;
             planCode: string;
-            pricingMode?: string;
             promotional?: boolean;
             providerCode?: string;
-            /** Format: int32 */
-            schoolDiscountBasisPoints?: number;
-            /** Format: int64 */
-            schoolDiscountMinor?: number;
-            /** Format: int64 */
-            sizeDiscountMinor?: number;
             /** Format: int64 */
             standardAmountMinor?: number;
             status: string;
-            /** Format: int32 */
-            studentCount?: number;
             /** Format: uuid */
             subscriberId?: string;
             subscriberType: string;
@@ -25828,52 +26071,6 @@ export interface components {
             /** @description The school's own number, printed when `phone` is absent */
             schoolPhone?: string;
         };
-        /** @description The school's own discount in force today (a percentage set by the platform) */
-        SchoolBillingDiscount: {
-            /** Format: date */
-            endsOn?: string;
-            /** Format: int32 */
-            percentBasisPoints?: number;
-            reasonCode: string;
-            /** Format: date */
-            startsOn: string;
-        };
-        /** @description The school's plan with the platform, what it is counted as, and what it can do now */
-        SchoolBillingView: {
-            /**
-             * @description MANAGED_BY_PLATFORM: a plan assigned by hand is in force. PAID_AHEAD: the next year is already paid. NO_PRICE: no plan has a price in the school's country
-             * @enum {string}
-             */
-            blocked?: "MANAGED_BY_PLATFORM" | "PAID_AHEAD" | "NO_PRICE";
-            canIssueInvoice?: boolean;
-            discount?: components["schemas"]["SchoolBillingDiscount"];
-            /** Format: int32 */
-            graceDays?: number;
-            /** Format: date-time */
-            graceEndsAt?: string;
-            /** Format: int32 */
-            invoiceValidDays?: number;
-            openInvoice?: components["schemas"]["PlatformInvoice"];
-            /** Format: date-time */
-            periodEnd?: string;
-            /** Format: date-time */
-            periodStart?: string;
-            planCode?: string;
-            planName?: string;
-            /**
-             * @description NONE: no plan was ever bought or tried (the free plan). MANUAL: a platform administrator assigned the plan by hand (billing does not apply while it lasts). TRIALING: the free trial. ACTIVE: a paid year. GRACE: the paid year ended without a payment, the plan is kept until graceEndsAt. EXPIRED: the plan ended; the school is on the free plan again (no data was deleted)
-             * @enum {string}
-             */
-            state: "NONE" | "MANUAL" | "TRIALING" | "ACTIVE" | "GRACE" | "EXPIRED";
-            /** Format: int32 */
-            studentCount?: number;
-            timeZone: string;
-            trialAvailable?: boolean;
-            /** Format: int32 */
-            trialDays?: number;
-            /** Format: date-time */
-            trialEndsAt?: string;
-        };
         SchoolConfigurationResponse: {
             features: components["schemas"]["FeatureStateResponse"][];
             planCode: string;
@@ -25926,32 +26123,6 @@ export interface components {
             subjectUserId: string;
             /** @enum {string} */
             type: "EXPORT" | "ERASURE";
-        };
-        /** @description A percentage off a school's plan set by a platform billing person; applies to invoices issued while it is in force */
-        SchoolDiscount: {
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date */
-            endsOn?: string;
-            /** Format: uuid */
-            id: string;
-            note?: string;
-            /** Format: int32 */
-            percentBasisPoints?: number;
-            /** @enum {string} */
-            reasonCode: "PILOT" | "PARTNERSHIP" | "NON_PROFIT" | "HARDSHIP" | "LOYALTY" | "OTHER";
-            /** Format: date-time */
-            revokedAt?: string;
-            /** Format: uuid */
-            schoolId: string;
-            schoolName?: string;
-            /** Format: date */
-            startsOn: string;
-            /**
-             * @description SCHEDULED: starts later. ACTIVE: in force today. ENDED: past its last day. REVOKED
-             * @enum {string}
-             */
-            state: "SCHEDULED" | "ACTIVE" | "ENDED" | "REVOKED";
         };
         SchoolDocument: {
             /** Format: uuid */
@@ -26041,61 +26212,172 @@ export interface components {
             /** @enum {string} */
             type: "TEACHER" | "STUDENT" | "STAFF" | "GUARDIAN";
         };
-        /** @description The plan of the trial or of the invoice (a school plan with a price in the school's country) */
-        SchoolPlanChoice: {
-            planCode: string;
-        };
-        /** @description What one year of a plan costs this school today: list amount, the volume discount of its size, the school's own discount and what would be charged (amountMinor = listAmountMinor - sizeDiscountMinor - schoolDiscountMinor). fits is false when the school has more students than the plan allows (maxStudents) */
-        SchoolPlanQuote: {
+        /**
+         * @description A payout to a school: ids, money, states and when. Platform finance also sees who acted (ids) and, while it is open, availableMinor \
+         *     (the school's available balance now, which the approvals check the amount against); the school sees neither
+         */
+        SchoolPayout: {
+            /** Format: uuid */
+            accountId?: string;
+            accountMasked?: string;
             /** Format: int64 */
             amountMinor?: number;
-            billingPeriod: string;
-            currencyCode: string;
-            current?: boolean;
-            fits?: boolean;
-            lines: components["schemas"]["SchoolPriceLine"][];
+            /** Format: date-time */
+            approvedAt?: string;
+            /** Format: uuid */
+            approvedBy?: string;
             /** Format: int64 */
-            listAmountMinor?: number;
-            /** Format: int64 */
-            maxStudents?: number;
-            planCode: string;
-            planName: string;
-            pricingMode: string;
+            availableMinor?: number;
+            bankName?: string;
+            countryCode?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: uuid */
+            createdBy?: string;
+            currencyCode?: string;
+            /** Format: date-time */
+            cutoffAt?: string;
+            failReasonCode?: string;
+            /** Format: date-time */
+            failedAt?: string;
+            /** Format: uuid */
+            failedBy?: string;
+            /** Format: uuid */
+            id?: string;
             /** Format: int32 */
-            schoolDiscountBasisPoints?: number;
-            /** Format: int64 */
-            schoolDiscountMinor?: number;
-            /** Format: int64 */
-            sizeDiscountMinor?: number;
-            /** Format: int32 */
-            studentCount?: number;
+            lineCount?: number;
+            /** Format: date-time */
+            paidAt?: string;
+            /** Format: uuid */
+            paidBy?: string;
+            rejectReasonCode?: string;
+            /** Format: date-time */
+            rejectedAt?: string;
+            /** Format: uuid */
+            rejectedBy?: string;
+            /** Format: uuid */
+            schoolId?: string;
+            schoolName?: string;
+            /** Format: date-time */
+            secondApprovedAt?: string;
+            /** Format: uuid */
+            secondApprovedBy?: string;
+            /**
+             * @description CREATED (platform finance prepared it), UNDER_REVIEW (the first approval was given; somebody who is neither the creator nor the \
+             *     first approver must give the second), APPROVED (both approvals: every payout needs two), PAID \
+             *     (the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \
+             *     owed again), FAILED (the transfer came back after PAID: the amount is owed again)
+             * @enum {string}
+             */
+            status?: "CREATED" | "UNDER_REVIEW" | "APPROVED" | "PAID" | "REJECTED" | "FAILED";
+            transferReference?: string;
         };
-        SchoolPlanQuotes: {
-            plans: components["schemas"]["SchoolPlanQuote"][];
-            /** Format: int32 */
-            studentCount?: number;
+        /**
+         * @description The bank account a school is paid to, as the school and platform finance see it: the number masked (****1234), never in full \
+         *     (finance reads it once, audited, while verifying)
+         */
+        SchoolPayoutAccount: {
+            accountMasked?: string;
+            bankName?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            holderName?: string;
+            /** Format: uuid */
+            id?: string;
+            rejectReasonCode?: string;
+            /** Format: uuid */
+            schoolId?: string;
+            schoolName?: string;
+            /**
+             * @description UNVERIFIED (registered, platform finance has not checked it), VERIFIED (payouts may go to it), REJECTED
+             * @enum {string}
+             */
+            status?: "UNVERIFIED" | "VERIFIED" | "REJECTED";
+            /** Format: date-time */
+            verifiedAt?: string;
+        };
+        /** @description The full account number, for platform finance while verifying (audited; Cache-Control no-store) */
+        SchoolPayoutAccountNumber: {
+            accountNumber?: string;
+            holderName?: string;
+            /** Format: uuid */
+            id?: string;
+        };
+        /** @description A reason code; no text */
+        SchoolPayoutAccountRejectRequest: {
+            /**
+             * @description Why platform finance refused a school's payout account (a closed list)
+             * @enum {string}
+             */
+            reasonCode: "NAME_MISMATCH" | "ACCOUNT_NOT_FOUND" | "NOT_THE_SCHOOLS_ACCOUNT" | "DOCUMENTS_NEEDED" | "OTHER";
+        };
+        /**
+         * @description Register the school's payout bank account (it replaces the current one, which then needs nothing more): the bank's name, the \
+         *     account holder's name and the account number (spaces and dashes are removed; 4 to 34 letters and digits; sealed when stored, never \
+         *     shown again in full). Platform finance checks it before any payout goes to it
+         */
+        SchoolPayoutAccountRequest: {
+            accountNumber: string;
+            bankName: string;
+            holderName: string;
+        };
+        /**
+         * @description Prepare a payout for a school: every entry of its ledger that is past the hold period at the cut-off (default now; never in the \
+         *     future) and not covered by another payout, in the currency of the school's country
+         */
+        SchoolPayoutCreateRequest: {
+            /** Format: date-time */
+            cutoffAt?: string;
+            /** Format: uuid */
+            schoolId: string;
+        };
+        /** @description Why the recorded transfer came back (a reason code; no text) */
+        SchoolPayoutFailedRequest: {
+            /**
+             * @description Why a recorded transfer came back (a closed list)
+             * @enum {string}
+             */
+            reasonCode: "RETURNED_BY_BANK" | "ACCOUNT_CLOSED" | "WRONG_ACCOUNT" | "OTHER";
+        };
+        /** @description One line of a payout's statement: a ledger entry the payout covers, with its payment and receipt number */
+        SchoolPayoutLine: {
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: date-time */
+            availableAt?: string;
+            currencyCode?: string;
+            /** Format: uuid */
+            entryId?: string;
+            /**
+             * @description PAYMENT (an in-app payment collected for the school, credited after the hold period), PROCESSING_COST (the platform's cost on it), \
+             *     REVERSAL and PROCESSING_COST_REVERSAL (the payment core reversed the payment), PAYOUT (a transfer to the school was recorded), \
+             *     PAYOUT_RETURNED (that transfer came back)
+             * @enum {string}
+             */
+            entryType?: "PAYMENT" | "PROCESSING_COST" | "REVERSAL" | "PROCESSING_COST_REVERSAL" | "PAYOUT" | "PAYOUT_RETURNED";
+            /** Format: date-time */
+            occurredAt?: string;
+            /** Format: uuid */
+            paymentId?: string;
+            receiptNumber?: string;
+        };
+        /** @description The reference of the bank transfer made outside the system */
+        SchoolPayoutPaidRequest: {
+            transferReference: string;
+        };
+        /** @description A reason code; no text */
+        SchoolPayoutRejectRequest: {
+            /**
+             * @description Why platform finance rejected a payout (a closed list). An APPROVED payout is rejected only with NOT_TRANSFERRED: finance states that \
+             *     no money left (a transfer that was made is always recorded as PAID)
+             * @enum {string}
+             */
+            reasonCode: "ACCOUNT_PROBLEM" | "BALANCE_CHANGED" | "UNDER_INVESTIGATION" | "DUPLICATE" | "NOT_TRANSFERRED" | "OTHER";
         };
         SchoolPolicy: {
             document: components["schemas"]["Document"];
             /** @description Drafts and published versions, newest first */
             versions: components["schemas"]["Version"][];
-        };
-        /** @description One line of a price: students [minStudents, maxStudents] (maxStudents null = no upper bound), how many students it priced, the unit amount (one student, or the band, or the flat price), the discount in basis points and the amounts */
-        SchoolPriceLine: {
-            /** Format: int32 */
-            discountBasisPoints?: number;
-            /** Format: int64 */
-            discountMinor?: number;
-            /** Format: int32 */
-            maxStudents?: number;
-            /** Format: int32 */
-            minStudents?: number;
-            /** Format: int32 */
-            students?: number;
-            /** Format: int64 */
-            subtotalMinor?: number;
-            /** Format: int64 */
-            unitAmountMinor?: number;
         };
         SchoolResponse: {
             brandColor?: string;
@@ -26151,6 +26433,105 @@ export interface components {
              * @enum {string}
              */
             source?: "PLATFORM" | "COUNTRY" | "SCHOOL";
+        };
+        /**
+         * @description A school's balance in one currency, for platform finance: pending, available, payable now (uncovered and past the hold), the payout in \
+         *     progress and the account's status (null without an account)
+         */
+        SchoolSettlementBalance: {
+            /**
+             * @description UNVERIFIED (registered, platform finance has not checked it), VERIFIED (payouts may go to it), REJECTED
+             * @enum {string}
+             */
+            accountStatus?: "UNVERIFIED" | "VERIFIED" | "REJECTED";
+            /** Format: int64 */
+            availableMinor?: number;
+            countryCode?: string;
+            currencyCode?: string;
+            /** Format: int64 */
+            inOpenPayoutMinor?: number;
+            /** Format: uuid */
+            openPayoutId?: string;
+            /**
+             * @description CREATED (platform finance prepared it), UNDER_REVIEW (the first approval was given; somebody who is neither the creator nor the \
+             *     first approver must give the second), APPROVED (both approvals: every payout needs two), PAID \
+             *     (the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \
+             *     owed again), FAILED (the transfer came back after PAID: the amount is owed again)
+             * @enum {string}
+             */
+            openPayoutStatus?: "CREATED" | "UNDER_REVIEW" | "APPROVED" | "PAID" | "REJECTED" | "FAILED";
+            /** Format: int64 */
+            payableNowMinor?: number;
+            /** Format: int64 */
+            pendingMinor?: number;
+            /** Format: uuid */
+            schoolId?: string;
+            schoolName?: string;
+        };
+        /**
+         * @description One entry of a school's settlement ledger: signed minor units (what it adds to or takes from what the platform owes the school). A \
+         *     payment's entries name the payment and, once the school issued it, the receipt number; a payout's entries name the payout
+         */
+        SchoolSettlementEntry: {
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: date-time */
+            availableAt?: string;
+            /** Format: int32 */
+            costBps?: number;
+            currencyCode?: string;
+            /**
+             * @description PAYMENT (an in-app payment collected for the school, credited after the hold period), PROCESSING_COST (the platform's cost on it), \
+             *     REVERSAL and PROCESSING_COST_REVERSAL (the payment core reversed the payment), PAYOUT (a transfer to the school was recorded), \
+             *     PAYOUT_RETURNED (that transfer came back)
+             * @enum {string}
+             */
+            entryType?: "PAYMENT" | "PROCESSING_COST" | "REVERSAL" | "PROCESSING_COST_REVERSAL" | "PAYOUT" | "PAYOUT_RETURNED";
+            /** Format: uuid */
+            id?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            /** Format: uuid */
+            paymentId?: string;
+            /** Format: uuid */
+            payoutId?: string;
+            receiptNumber?: string;
+        };
+        /**
+         * @description What the platform owes the school, in the currency of the school's country. pendingMinor: collected, still in the hold period; \
+         *     availableMinor: past the hold period and not yet paid out (a payout in progress included; negative after a reversal of money already \
+         *     paid out); inOpenPayoutMinor: the payout in progress; payableNowMinor: what a new payout would cover now; paidOutMinor: transferred \
+         *     to the school so far (net of transfers that came back). enabled false: school payouts are not switched on for the school's country \
+         *     (every other figure is then null)
+         */
+        SchoolSettlementOverview: {
+            account?: components["schemas"]["SchoolPayoutAccount"];
+            /** Format: int64 */
+            availableMinor?: number;
+            currencyCode?: string;
+            enabled?: boolean;
+            /** Format: int32 */
+            holdDays?: number;
+            /** Format: int64 */
+            inOpenPayoutMinor?: number;
+            /** Format: uuid */
+            openPayoutId?: string;
+            /**
+             * @description CREATED (platform finance prepared it), UNDER_REVIEW (the first approval was given; somebody who is neither the creator nor the \
+             *     first approver must give the second), APPROVED (both approvals: every payout needs two), PAID \
+             *     (the transfer was made outside the system and recorded with its reference), REJECTED (nothing is paid; the entries it covered are \
+             *     owed again), FAILED (the transfer came back after PAID: the amount is owed again)
+             * @enum {string}
+             */
+            openPayoutStatus?: "CREATED" | "UNDER_REVIEW" | "APPROVED" | "PAID" | "REJECTED" | "FAILED";
+            /** Format: int64 */
+            paidOutMinor?: number;
+            /** Format: int64 */
+            payableNowMinor?: number;
+            /** Format: int64 */
+            pendingMinor?: number;
+            /** Format: uuid */
+            schoolId?: string;
         };
         /** @description `timezone` is the school's own IANA zone: school dates and times are shown in it. `country` has the calendars and languages the school's country offers. */
         SchoolSummary: {
@@ -35704,136 +36085,6 @@ export interface operations {
             };
         };
     };
-    listCurrentSchoolDiscounts: {
-        parameters: {
-            query?: {
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CursorPageSchoolDiscount"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    listSchoolDiscounts: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                schoolId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SchoolDiscount"][];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    createSchoolDiscount: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                schoolId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateSchoolDiscountRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SchoolDiscount"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    revokeSchoolDiscount: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                schoolId: string;
-                discountId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SchoolDiscount"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
     deleteCurriculumLevel: {
         parameters: {
             query?: never;
@@ -38195,6 +38446,502 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SafeguardingLegalHoldView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listSchoolPayoutAccounts: {
+        parameters: {
+            query?: {
+                status?: "UNVERIFIED" | "VERIFIED" | "REJECTED";
+                schoolId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageSchoolPayoutAccount"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getSchoolPayoutAccountNumber: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolPayoutAccountNumber"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rejectSchoolPayoutAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolPayoutAccountRejectRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolPayoutAccount"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    verifySchoolPayoutAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolPayoutAccount"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listSchoolSettlementBalances: {
+        parameters: {
+            query?: {
+                schoolId?: string;
+                currencyCode?: string;
+                owing?: boolean;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageSchoolSettlementBalance"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    exportSchoolSettlementBalances: {
+        parameters: {
+            query?: {
+                owing?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformSchoolPayouts: {
+        parameters: {
+            query?: {
+                status?: "CREATED" | "UNDER_REVIEW" | "APPROVED" | "PAID" | "REJECTED" | "FAILED";
+                schoolId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageSchoolPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createSchoolPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolPayoutCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPlatformSchoolPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    approveSchoolPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    markSchoolPayoutFailed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolPayoutFailedRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformSchoolPayoutLines: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageSchoolPayoutLine"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    markSchoolPayoutPaid: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolPayoutPaidRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rejectSchoolPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolPayoutRejectRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    secondApproveSchoolPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolPayout"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -44797,204 +45544,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BadgeView"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    getSchoolBilling: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                schoolId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SchoolBillingView"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    listSchoolPlanInvoices: {
-        parameters: {
-            query?: {
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                schoolId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CursorPagePlatformInvoice"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    createSchoolPlanInvoice: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                schoolId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SchoolPlanChoice"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlatformInvoice"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    getSchoolPlanInvoice: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                schoolId: string;
-                invoiceId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlatformInvoice"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    getSchoolPlanQuotes: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                schoolId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SchoolPlanQuotes"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    startSchoolPlanTrial: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                schoolId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SchoolPlanChoice"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SchoolBillingView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -57557,6 +58106,239 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TranscriptRequestItem"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listSchoolPayouts: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageSchoolPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    registerSchoolPayoutAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolPayoutAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolPayoutAccount"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listSchoolSettlementEntries: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageSchoolSettlementEntry"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getSchoolPayoutOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolSettlementOverview"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getSchoolPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolPayout"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listSchoolPayoutLines: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageSchoolPayoutLine"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    exportSchoolPayoutStatement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
                 };
             };
             /** @description Error (RFC 9457 problem details) */

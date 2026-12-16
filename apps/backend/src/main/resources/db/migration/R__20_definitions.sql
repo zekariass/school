@@ -802,6 +802,25 @@ on conflict (key) do update
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
 
+-- d46 school payouts (module settlements; docs/Spec_Review.md D46). Own statement so that other lanes' additions merge cleanly. Ships OFF:
+-- settlements.enabled is false until the owner has confirmed the provider's merchant terms (collecting on behalf of schools). Every key needs
+-- platform.school_payouts.manage at platform scope, whatever endpoint carries the change (settlements.application.SettlementSettingsGuard).
+-- There is no approval threshold: every payout to a school needs two different people, whatever the amount (owner decision, 16 Dec 2026).
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values
+  ('settlements.enabled', 'settlements', '{"type": "boolean"}', 'false', array['PLATFORM', 'COUNTRY'],
+   'Paying schools out of the money families paid in the app: the school''s payout pages, its bank account and the payouts of its country (the settlement ledger is kept whatever this says)'),
+  ('settlements.hold_days', 'settlements', '{"type": "integer", "minimum": 0, "maximum": 90}', '7', array['PLATFORM', 'COUNTRY'],
+   'Days a payment collected for a school stays pending (to absorb a reversal) before it can be paid out to the school'),
+  ('settlements.processing_cost_bps', 'settlements', '{"type": "integer", "minimum": 0, "maximum": 2000}', '0', array['PLATFORM'],
+   'The platform''s processing cost taken from each payment collected for a school, in basis points (250 = 2.5 percent), rounded down; 0 until the owner sets it. A payment keeps the rate in force when it was credited')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
+
 -- t5 school billing (M31): what a school pays the platform for its plan. Configuration, never constants; settable at platform and
 -- country level (a country's value wins), and the switch also at school level so that one school can be piloted. Every change needs
 -- platform.billing.manage at platform scope (schoolbilling.application.SchoolBillingSettingsGuard), whatever endpoint carries it.
