@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 1132 |
-| Endpoints with at least one matrix case | 1119 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 1154 |
+| Endpoints with at least one matrix case | 1141 |
 | Endpoints outside the matrix on the justified allow-list | 13 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 32 |
-| Matrix cases | 1206 (942 in the main suite, 264 in the moderation and safeguarding suite) |
+| Matrix cases | 1228 (964 in the main suite, 264 in the moderation and safeguarding suite) |
 | Personas | 31 (22 fixture personas, 9 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -1232,6 +1232,35 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `GET /api/v1/schools/{schoolId}/safeguarding/leads` | GET safeguarding leads | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `LEAD_A`, `SUPPORT_AGENT`, `PLATFORM_LEAD`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/safeguarding/leads` | POST designate a safeguarding lead | **201**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `LEAD_A`, `SUPPORT_AGENT`, `PLATFORM_LEAD`<br>**404**: all others<br>anonymous **401** |
 | `DELETE /api/v1/schools/{schoolId}/safeguarding/leads/{userId}` | DELETE a safeguarding lead | **204**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `LEAD_A`, `SUPPORT_AGENT`, `PLATFORM_LEAD`<br>**404**: all others<br>anonymous **401** |
+
+### settlements
+
+22 of 22 endpoints have a matrix case; 22 cases.
+
+| Endpoint | Case | Expected status |
+|---|---|---|
+| `GET /api/v1/platform/school-payouts/accounts` | GET school payout accounts | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/school-payouts/accounts/{accountId}/number` | GET a school payout account number | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/school-payouts/accounts/{accountId}/reject` | POST reject a school payout account | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/school-payouts/accounts/{accountId}/verify` | POST verify a school payout account | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/school-payouts/balances` | GET school settlement balances | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/school-payouts/balances.csv` | GET school settlement balances as CSV | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/school-payouts/payouts` | GET platform school payouts | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/school-payouts/payouts` | POST create a school payout | **201**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/school-payouts/payouts/{payoutId}` | GET a platform school payout | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/school-payouts/payouts/{payoutId}/approve` | POST approve a school payout | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/school-payouts/payouts/{payoutId}/failed` | POST mark a school payout failed | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/school-payouts/payouts/{payoutId}/lines` | GET the lines of a platform school payout | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/school-payouts/payouts/{payoutId}/paid` | POST mark a school payout paid | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/school-payouts/payouts/{payoutId}/reject` | POST reject a school payout | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/school-payouts/payouts/{payoutId}/second-approve` | POST second-approve a school payout | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/payouts` | GET a school's payouts | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/schools/{schoolId}/payouts/account` | POST register a school's payout account | **201**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/payouts/entries` | GET a school's settlement entries | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/payouts/overview` | GET a school's payout overview | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/payouts/{payoutId}` | GET one of a school's payouts | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/payouts/{payoutId}/lines` | GET the statement lines of a school's payout | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/payouts/{payoutId}/statement.csv` | GET the statement of a school's payout as CSV | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 
 ### sms
 

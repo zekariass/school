@@ -41,6 +41,7 @@ export type FeesTabId =
   | "discounts"
   | "items"
   | "plans"
+  | "payouts"
   | "roles";
 
 /** The route of each tab under `/s/{slug}/fees`. */
@@ -58,15 +59,20 @@ export const FEES_TAB_PATH: Record<FeesTabId, string> = {
   discounts: "discounts",
   items: "items",
   plans: "plans",
+  payouts: "payouts",
   roles: "roles",
 };
 
-/** The tabs of the fees section for this person, in display order. */
-export function feesTabs(permissions: Permissions): FeesTabId[] {
+/**
+ * The tabs of the fees section for this person, in display order. Payouts (D46) appear only for `school.fees.manage` and only once the
+ * API said school payouts are switched on for the school's country (`payoutsOn`, from the payout overview).
+ */
+export function feesTabs(permissions: Permissions, options: { payoutsOn?: boolean } = {}): FeesTabId[] {
   const tabs: FeesTabId[] = [];
   if (canReadFees(permissions)) tabs.push("invoices", "payments", "cash", "receipts", "credit");
   if (canSeeFeeReports(permissions)) tabs.push("reports");
   if (canReadFees(permissions)) tabs.push("runs", "schedules", "structures", "assignments", "discounts", "items", "plans");
+  if (options.payoutsOn === true && canManageFees(permissions)) tabs.push("payouts");
   if (canAssignFeeRoles(permissions)) tabs.push("roles");
   return tabs;
 }

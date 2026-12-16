@@ -41,6 +41,13 @@ describe("the fees tabs", () => {
     expect(activeFeesTab("/s/sunrise/fees/reports/students/abc", "/s/sunrise/fees")).toBe("reports");
   });
 
+  it("shows school payouts (D46) only to fee managers and only once the API said they are on", () => {
+    expect(feesTabs(as("school.fees.read", "school.fees.manage"))).not.toContain("payouts");
+    expect(feesTabs(as("school.fees.read", "school.fees.manage"), { payoutsOn: true })).toContain("payouts");
+    expect(feesTabs(as("school.fees.read"), { payoutsOn: true })).not.toContain("payouts");
+    expect(activeFeesTab("/s/sunrise/fees/payouts/abc", "/s/sunrise/fees")).toBe("payouts");
+  });
+
   it("lists Fees for a campus administrator who only has the reports", () => {
     const campus: MeLike = { scopes: [{ scope: { type: "CAMPUS" }, schoolSlug: "sunrise", permissions: ["school.fees.report"] }] };
     expect(navItems(schoolAccess(campus, "sunrise"))).toContain("fees");

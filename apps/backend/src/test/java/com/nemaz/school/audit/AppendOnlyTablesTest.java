@@ -637,6 +637,95 @@ class AppendOnlyTablesTest {
 		}
 	}
 
+	// d46 school payouts: the settlement ledger of a school refuses UPDATE, DELETE and TRUNCATE; the statement lines of a payout change only by
+	// their one-time release; only a retention transaction deletes either.
+	@Test
+	void schoolSettlementEntriesAndPayoutLinesRefuseEditsAndOnlyTheRetentionHatchDeletes() {
+		UUID school = this.personas.newSchool("Settlement ledger school");
+		UUID payer = newUser();
+		UUID registrar = newUser();
+		UUID finance = newUser();
+		UUID finance2 = newUser();
+		UUID finance3 = newUser();
+		UUID payment = Ids.newId();
+		UUID account = Ids.newId();
+		UUID payout = Ids.newId();
+		UUID entry = Ids.newId();
+		String currency = this.jdbc.queryForObject("select c.default_currency_code from schools s join countries c on c.code = s.country_code where s.id = ?",
+				String.class, school).trim();
+		this.jdbc.update("""
+				insert into payments (id, payable_type, payable_id, school_id, country_code, payer_id, provider_code, amount_minor, currency_code, status,
+				                      verification_status, merchant_reference, idempotency_key, initiated_at, expires_at, completed_at)
+				values (?, 'TEST_CHARGE', ?, ?, (select country_code from schools where id = ?), ?, 'SIMULATED', 1000, ?, 'SUCCEEDED', 'VERIFIED', ?, ?,
+				        now() - interval '1 minute', now() + interval '1 hour', now())""", payment, Ids.newId(), school, school, payer, currency,
+				"ledger_" + payment.toString().replace("-", ""), "ledger-" + payment);
+		this.jdbc.update("""
+				insert into school_settlement_entries (id, school_id, entry_type, amount_minor, currency_code, payment_id, occurred_at, available_at)
+				values (?, ?, 'PAYMENT', 1000, ?, ?, now(), now())""", entry, school, currency, payment);
+		this.jdbc.update("""
+				insert into school_payout_accounts (id, school_id, bank_name, holder_name, account_envelope, account_last4, status, created_by, verified_by, verified_at)
+				values (?, ?, 'Ledger bank', 'Ledger holder', 'v1.test.nonce.sealed-number-placeholder', '1234', 'VERIFIED', ?, ?, now())""", account, school,
+				registrar, finance);
+		this.jdbc.update("""
+				insert into school_payouts (id, school_id, account_id, account_registered_by, country_code, currency_code, amount_minor, cutoff_at, line_count,
+				                            created_by, created_at)
+				values (?, ?, ?, ?, (select country_code from schools where id = ?), ?, 1000, now(), 1, ?, now())""", payout, school, account, registrar,
+				school, currency, finance);
+		this.jdbc.update("insert into school_payout_lines (payout_id, entry_id, school_id) values (?, ?, ?)", payout, entry, school);
+		try {
+			assertRefused("school_settlement_entries", "update school_settlement_entries set amount_minor = 5 where id = ?", entry);
+			assertRefused("school_settlement_entries", "delete from school_settlement_entries where id = ?", entry);
+			// the lines refer to the entries: both in one TRUNCATE, which the append-only trigger refuses
+			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
+				status.setRollbackOnly();
+				this.jdbc.execute("truncate school_payout_lines, school_settlement_entries");
+			})).hasMessageContaining("is append-only");
+			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
+				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
+				this.jdbc.update("update school_settlement_entries set amount_minor = 5 where id = ?", entry);
+			})).hasMessageContaining("school_settlement_entries is append-only");
+			// a line is released once; nothing else changes and nothing is deleted
+			assertRefused("school_payout_lines", "delete from school_payout_lines where payout_id = ?", payout);
+			this.jdbc.update("update school_payout_lines set released_at = now() where payout_id = ?", payout);
+			assertRefused("school_payout_lines", "update school_payout_lines set released_at = now() + interval '1 day' where payout_id = ?", payout);
+			// the payout's amount never changes, and its states move only along the allowed paths
+			assertThatThrownBy(() -> this.jdbc.update("update school_payouts set amount_minor = 999 where id = ?", payout))
+				.hasMessageContaining("cannot be changed");
+			assertThatThrownBy(() -> this.jdbc.update("update school_payouts set status = 'PAID', paid_by = ?, paid_at = now(), transfer_reference = 'X' where id = ?",
+					finance, payout)).hasMessageContaining("CREATED to PAID is not allowed");
+			// every payout needs two approvals: never straight from CREATED to APPROVED
+			assertThatThrownBy(() -> this.jdbc.update(
+					"update school_payouts set status = 'APPROVED', approved_by = ?, approved_at = now(), second_approved_by = ?, second_approved_at = now() where id = ?",
+					finance, finance2, payout)).hasMessageContaining("CREATED to APPROVED is not allowed");
+			// nobody who registered the account acts on a payout to it
+			assertThatThrownBy(() -> this.jdbc.update("update school_payouts set status = 'UNDER_REVIEW', approved_by = ?, approved_at = now() where id = ?",
+					registrar, payout)).hasMessageContaining("ck_school_payouts_not_own");
+			// APPROVED needs the second approval, by somebody who is neither the creator (finance) nor the first approver (finance2)
+			this.jdbc.update("update school_payouts set status = 'UNDER_REVIEW', approved_by = ?, approved_at = now() where id = ?", finance2, payout);
+			assertThatThrownBy(() -> this.jdbc.update("update school_payouts set status = 'APPROVED' where id = ?", payout))
+				.hasMessageContaining("ck_school_payouts_both");
+			for (UUID same : List.of(finance, finance2)) {
+				assertThatThrownBy(() -> this.jdbc.update(
+						"update school_payouts set status = 'APPROVED', second_approved_by = ?, second_approved_at = now() where id = ?", same, payout))
+					.hasMessageContaining("ck_school_payouts_second_person");
+			}
+			this.jdbc.update("update school_payouts set status = 'APPROVED', second_approved_by = ?, second_approved_at = now() where id = ?", finance3,
+					payout);
+			assertThat(purge("delete from school_payout_lines where payout_id = ?", payout)).isEqualTo(1);
+			assertThat(purge("delete from school_settlement_entries where id = ?", entry)).isEqualTo(1);
+		}
+		finally {
+			this.tx.executeWithoutResult((status) -> {
+				this.jdbc.execute("set local session_replication_role = replica");
+				this.jdbc.update("delete from school_payout_lines where payout_id = ?", payout);
+				this.jdbc.update("delete from school_settlement_entries where school_id = ?", school);
+				this.jdbc.update("delete from school_payouts where id = ?", payout);
+				this.jdbc.update("delete from school_payout_accounts where id = ?", account);
+				this.jdbc.update("delete from payments where id = ?", payment);
+			});
+		}
+	}
+
 	// t4 tutors (M27 part B): the settlement ledger of platform invoices refuses UPDATE and DELETE like the other ledgers; only a retention
 	// transaction deletes.
 	@Test

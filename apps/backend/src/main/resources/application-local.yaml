@@ -62,6 +62,12 @@ school:
       active-key-id: dev
       keys:
         dev: ZBXqL25LK7uOfKma/GUCohTUa0MXgTIU4bvQ8aGcgmU=
+  settlements:
+    encryption:
+      # DEVELOPMENT KEY, not a secret: it is in the repository, so a deployed profile refuses it (DeploymentConfigValidator).
+      active-key-id: dev
+      keys:
+        dev: oprVis6BiPfXwV62gu1X75Oo4KkPpil/hgzvsfjiLPM=
   documents:
     secrets:
       # DEVELOPMENT KEY, not a secret: it is in the repository, so a deployed profile refuses it (DeploymentConfigValidator).
