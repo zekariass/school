@@ -12986,6 +12986,51 @@
         },
         "summary" : "The verification requirements of a country in the order tutors see them (empty for a country without any), with the name in the caller's language. platform.tutors.requirements.manage",
         "tags" : [ "platform-tutors" ]
+      },
+      "post" : {
+        "operationId" : "createTutorRequirement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "countryCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutorRequirementCreateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorRequirementPolicyView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Adds a verification requirement to a country (code, names per language with English required, document needed, mandatory, required for minors, validity period, sort order; audited). It applies to the next submission and verification: no tutor is touched. 400 tutor.country_not_available|requirement_needs_document; 409 tutor.requirement_exists (a retired requirement keeps its code), tutor.requirement_last_mandatory (a country without a mandatory document needs the new one to be). platform.tutor_requirements.manage",
+        "tags" : [ "platform-tutors" ]
       }
     },
     "/api/v1/platform/tutors/requirements/{countryCode}/{requirementCode}" : {
@@ -13038,7 +13083,95 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Changes whether a requirement is mandatory and its sort order (a value left out stays; audited). It changes the rule only: no profile or request is touched, a VERIFIED tutor stays verified, and the new rule applies to the next submission and the next verification, a request already waiting included. 404 tutor.requirement_not_found; 409 tutor.requirement_last_mandatory (a country keeps at least one mandatory document). platform.tutors.requirements.manage",
+        "summary" : "Changes whether a requirement is mandatory, its sort order, whether it is required for minors and its validity period (a value left out stays; audited). It changes the rule only: no profile, request or document is touched, a VERIFIED tutor stays verified, and the new rule applies to the next submission and the next verification, a request already waiting included. 404 tutor.requirement_not_found; 409 tutor.requirement_last_mandatory (a country keeps at least one mandatory document), tutor.requirement_retired; 400 tutor.requirement_needs_document. platform.tutor_requirements.manage",
+        "tags" : [ "platform-tutors" ]
+      }
+    },
+    "/api/v1/platform/tutors/requirements/{countryCode}/{requirementCode}/restore" : {
+      "post" : {
+        "operationId" : "restoreTutorRequirement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "countryCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "requirementCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorRequirementPolicyView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Brings a retired requirement back with the settings it had; restoring an active one changes nothing. 404 tutor.requirement_not_found. platform.tutor_requirements.manage",
+        "tags" : [ "platform-tutors" ]
+      }
+    },
+    "/api/v1/platform/tutors/requirements/{countryCode}/{requirementCode}/retire" : {
+      "post" : {
+        "operationId" : "retireTutorRequirement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "countryCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "requirementCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorRequirementPolicyView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Retires a requirement (never deleted): it is asked of nobody from now on and the documents already accepted stay on record; verified tutors stay verified. Retiring a retired requirement changes nothing. 404 tutor.requirement_not_found; 409 tutor.requirement_last_mandatory. platform.tutor_requirements.manage",
         "tags" : [ "platform-tutors" ]
       }
     },
@@ -87885,11 +88018,15 @@
       },
       "TutorItemDecisionRequest" : {
         "type" : "object",
-        "description" : "Accept or reject one document or qualification; a rejection needs a reason code",
+        "description" : "Accept or reject one document or qualification; a rejection needs a reason code. issuedOn is the issue date printed on a document, needed (400 tutor.issue_date_required) to accept a document of a requirement with a validity period, never in the future and never so old that the document has already expired (409 tutor.document_expired); it is ignored for other documents and qualifications",
         "properties" : {
           "decision" : {
             "type" : "string",
             "enum" : [ "ACCEPTED", "REJECTED" ]
+          },
+          "issuedOn" : {
+            "type" : "string",
+            "format" : "date"
           },
           "reasonCode" : {
             "type" : "string",
@@ -88961,10 +89098,52 @@
         },
         "required" : [ "decision" ]
       },
+      "TutorRequirementCreateRequest" : {
+        "type" : "object",
+        "description" : "Adds a verification requirement to a country. code: capital letters, digits and underscores (2 to 40, starting with a letter), unique in the country for ever (a retired requirement keeps its code). names: the name per language code, English required (at most 120 characters each). sortOrder defaults to after the last one. A requirement required for minors, or with a validity period, needs a document",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^[A-Z][A-Z0-9_]{1,39}$"
+          },
+          "mandatory" : {
+            "type" : "boolean"
+          },
+          "names" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "requiredForMinors" : {
+            "type" : "boolean"
+          },
+          "requiresDocument" : {
+            "type" : "boolean"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 32767,
+            "minimum" : 0
+          },
+          "validityMonths" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 120,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "code", "names" ]
+      },
       "TutorRequirementPolicyUpdate" : {
         "type" : "object",
-        "description" : "Change whether a requirement is mandatory, where it is listed and whether it is required before teaching children; a value left out stays",
+        "description" : "Change whether a requirement is mandatory, where it is listed, whether it is required before teaching children and how long an accepted document counts (validityMonths 1 to 120, clearValidity removes the period); a value left out stays. Not for a retired requirement (409 tutor.requirement_retired). A new period applies to documents accepted from then on; none is changed",
         "properties" : {
+          "clearValidity" : {
+            "type" : "boolean"
+          },
           "mandatory" : {
             "type" : "boolean"
           },
@@ -88976,13 +89155,22 @@
             "format" : "int32",
             "maximum" : 32767,
             "minimum" : 0
+          },
+          "validityMonths" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 120,
+            "minimum" : 1
           }
         }
       },
       "TutorRequirementPolicyView" : {
         "type" : "object",
-        "description" : "One verification requirement of a country as the platform configures it. requiredForMinors: a tutor teaches children (online or at home) only when every such requirement is accepted",
+        "description" : "One verification requirement of a country as the platform configures it. requiredForMinors: a tutor teaches children (online or at home) only when every such requirement is accepted. validityMonths: how long an accepted document counts (absent: it never expires). active=false: the requirement was retired (it applies to no new submission; documents already accepted stay on record), retiredAt says when. names are the requirement's names per language code",
         "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
           "code" : {
             "type" : "string"
           },
@@ -88992,13 +89180,27 @@
           "name" : {
             "type" : "string"
           },
+          "names" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
           "requiredForMinors" : {
             "type" : "boolean"
           },
           "requiresDocument" : {
             "type" : "boolean"
           },
+          "retiredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
           "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "validityMonths" : {
             "type" : "integer",
             "format" : "int32"
           }
@@ -89006,7 +89208,7 @@
       },
       "TutorRequirementView" : {
         "type" : "object",
-        "description" : "One thing the country asks for, with the tutor's document for it",
+        "description" : "One thing the country asks for, with the tutor's document for it. validityMonths: how long an accepted document counts (absent: it never expires); requiredForMinors: needed before the tutor can be offered for teaching children",
         "properties" : {
           "code" : {
             "type" : "string"
@@ -89020,8 +89222,15 @@
           "name" : {
             "type" : "string"
           },
+          "requiredForMinors" : {
+            "type" : "boolean"
+          },
           "requiresDocument" : {
             "type" : "boolean"
+          },
+          "validityMonths" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -89053,7 +89262,7 @@
           },
           "origin" : {
             "type" : "string",
-            "enum" : [ "NEW", "CHANGE" ]
+            "enum" : [ "NEW", "CHANGE", "EXPIRY" ]
           },
           "profileStatus" : {
             "type" : "string",
@@ -89095,7 +89304,16 @@
       },
       "TutorReviewDocumentView" : {
         "type" : "object",
+        "description" : "A document of a request. validityMonths is set when the requirement has a validity period: accepting then needs the issue date printed on the document (issuedOn). expiresOn is the first day an accepted document no longer counts; retired says the requirement was retired meanwhile (the document stays on record)",
         "properties" : {
+          "expiresOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "issuedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
           "mandatory" : {
             "type" : "boolean"
           },
@@ -89115,9 +89333,16 @@
           "requirementName" : {
             "type" : "string"
           },
+          "retired" : {
+            "type" : "boolean"
+          },
           "status" : {
             "type" : "string",
             "enum" : [ "PENDING", "ACCEPTED", "REJECTED" ]
+          },
+          "validityMonths" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -89173,7 +89398,7 @@
           },
           "origin" : {
             "type" : "string",
-            "enum" : [ "NEW", "CHANGE" ]
+            "enum" : [ "NEW", "CHANGE", "EXPIRY" ]
           },
           "requestId" : {
             "type" : "string",
@@ -89711,7 +89936,19 @@
       },
       "TutorVerificationDocumentView" : {
         "type" : "object",
+        "description" : "The tutor's document for one requirement. issuedOn and expiresOn are the dates the reviewer recorded when accepting a document of a requirement with a validity period (expiresOn is the first day it no longer counts; both absent otherwise); expired says it no longer counts today (the tutor must upload a new one)",
         "properties" : {
+          "expired" : {
+            "type" : "boolean"
+          },
+          "expiresOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "issuedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
           "mediaId" : {
             "type" : "string",
             "format" : "uuid"
@@ -89737,7 +89974,7 @@
           },
           "origin" : {
             "type" : "string",
-            "enum" : [ "NEW", "CHANGE" ]
+            "enum" : [ "NEW", "CHANGE", "EXPIRY" ]
           },
           "profileStatus" : {
             "type" : "string",

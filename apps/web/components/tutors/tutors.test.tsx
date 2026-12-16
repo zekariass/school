@@ -174,6 +174,54 @@ describe("verification as the tutor sees it", () => {
     expect(ready).not.toContain("Still missing");
   });
 
+  it("shows the validity, the minors rule and when an accepted document expires", () => {
+    const html = panel(
+      verification({
+        profileStatus: "VERIFIED",
+        requestStatus: "VERIFIED",
+        requirements: [
+          {
+            code: "POLICE_CLEARANCE",
+            name: "Police clearance",
+            mandatory: false,
+            requiresDocument: true,
+            requiredForMinors: true,
+            validityMonths: 12,
+            document: { mediaId: "m1", status: "ACCEPTED", issuedOn: "2026-01-15", expiresOn: "2027-01-15", expired: false },
+          },
+        ],
+      }),
+    );
+    expect(html).toContain(en.tutors.verification.minorsRequired);
+    expect(html).toContain("Valid 12 months from the date on it");
+    expect(html).toContain('data-state="accepted"');
+    expect(html).toContain("Expires 2027-01-15");
+    expect(html).not.toContain(en.tutors.verification.expiredHint);
+  });
+
+  it("says an expired document counts for nothing and offers a new one", () => {
+    const html = panel(
+      verification({
+        profileStatus: "VERIFIED",
+        requestStatus: "VERIFIED",
+        requirements: [
+          {
+            code: "POLICE_CLEARANCE",
+            name: "Police clearance",
+            mandatory: false,
+            requiresDocument: true,
+            document: { mediaId: "m1", status: "ACCEPTED", issuedOn: "2025-01-15", expiresOn: "2026-01-15", expired: true },
+          },
+        ],
+      }),
+    );
+    expect(html).toContain('data-state="expired"');
+    expect(html).toContain(en.tutors.verification.document.expired);
+    expect(html).toContain("Expired 2026-01-15");
+    expect(html).toContain(en.tutors.verification.expiredHint);
+    expect(html).toContain(en.tutors.verification.renew);
+  });
+
   it("locks the documents while a reviewer has them", () => {
     const html = panel(
       verification({

@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileCheckIcon, Loader2Icon, ShieldCheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useFormatDate } from "@/components/calendar-preference";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
 import { ImageUploader } from "@/components/media/image-uploader";
 import { Button } from "@/components/ui/button";
@@ -103,8 +104,10 @@ function RequirementRow({
   onChanged: (view: TutorVerification) => void;
 }) {
   const t = useTranslations("tutors");
+  const formatDate = useFormatDate();
   const state = documentState(requirement);
   const code = requirement.code ?? "";
+  const expiresOn = requirement.document?.expiresOn;
   const attach = useTutorMutation(async (mediaId: string) => attachDocument(code, mediaId), onChanged);
   const detach = useTutorMutation(async () => detachDocument(code), onChanged);
 
@@ -113,11 +116,26 @@ function RequirementRow({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold">{requirement.name}</p>
-          <p className="text-sm text-muted-foreground">{requirement.mandatory ? t("verification.mandatory") : t("verification.optional")}</p>
+          <p className="text-sm text-muted-foreground">
+            {[
+              requirement.mandatory ? t("verification.mandatory") : t("verification.optional"),
+              requirement.requiredForMinors ? t("verification.minorsRequired") : undefined,
+              requirement.validityMonths ? t("verification.validity", { months: requirement.validityMonths }) : undefined,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
         </div>
         <ToneBadge tone={documentTone(state)}>{t(`verification.document.${state}`)}</ToneBadge>
       </div>
       {state === "rejected" ? <ReasonLine code={requirement.document?.reasonCode} /> : null}
+      {expiresOn && (state === "accepted" || state === "expired") ? (
+        <p className="text-sm text-muted-foreground" data-testid="tutor-document-expiry">
+          {state === "expired" ? t("verification.expiredOn", { date: formatDate(expiresOn) }) : t("verification.expiresOn", { date: formatDate(expiresOn) })}
+        </p>
+      ) : null}
+      {state === "expired" ? <p className="text-sm font-medium text-destructive">{t("verification.expiredHint")}</p> : null}
+      {state === "rejected" && requirement.document?.reasonCode === "EXPIRED" ? <p className="text-sm text-muted-foreground">{t("verification.expiredHint")}</p> : null}
       {state !== "missing" ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <FileCheckIcon className="size-4" aria-hidden />
@@ -129,7 +147,11 @@ function RequirementRow({
           purpose="VERIFICATION_DOC"
           context={{ type: "USER", id: userId }}
           hasImage={state !== "missing"}
-          labels={{ choose: t("verification.choose"), change: t("verification.replace"), remove: t("verification.remove") }}
+          labels={{
+            choose: t("verification.choose"),
+            change: state === "expired" || requirement.document?.reasonCode === "EXPIRED" ? t("verification.renew") : t("verification.replace"),
+            remove: t("verification.remove"),
+          }}
           onUploaded={async (mediaId) => {
             await attach.mutateAsync(mediaId);
           }}
