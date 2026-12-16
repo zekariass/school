@@ -5835,6 +5835,11 @@ class AuthorizationMatrixTest {
 			mxMastery(f);
 			return curriculumUrl(f, "/students/" + this.personas.get(STUDENT_A1).userId() + "/mastery");
 		}, null, allow(200, readers), 404));
+		// the on/off switch for a guardian (M16 follow-up): the child's ACTIVE, unrestricted, view_academics guardians only; 404 for
+		// everybody else (the student, teachers, administrators, other guardians, other schools)
+		cases.add(new Case("GET student curriculum progress availability", HttpMethod.GET,
+				(f) -> curriculumUrl(f, "/students/" + this.personas.get(STUDENT_A1).userId() + "/progress-availability"), null,
+				allow(200, new Name[] { GUARDIAN_A1 }), 404));
 		cases.add(new Case("GET student curriculum evidence", HttpMethod.GET, (f) -> {
 			mxMastery(f);
 			return curriculumUrl(f, "/students/" + this.personas.get(STUDENT_A1).userId() + "/evidence");

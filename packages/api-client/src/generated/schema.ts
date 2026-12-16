@@ -7713,6 +7713,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/curriculum/students/{studentId}/progress-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether this school shows curriculum progress for the child: progressAvailable is true while the school has the curriculum feature on. For the child's guardians only (an ACTIVE, unrestricted link with view_academics, read per request); 404 curriculum.student_not_found for everybody else, the same as for an unknown student. Says nothing about the child's levels */
+        get: operations["getStudentCurriculumProgressAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/curriculum/versions": {
         parameters: {
             query?: never;
@@ -18770,6 +18787,10 @@ export interface components {
             /** Format: int64 */
             topicCount: number;
             versionLabel: string;
+        };
+        /** @description Whether the child's school shows curriculum progress: true while the school has the curriculum feature on. Only that on/off fact, nothing about the child's levels */
+        CurriculumProgressAvailability: {
+            progressAvailable: boolean;
         };
         CurriculumSubject: {
             code: string;
@@ -50323,6 +50344,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CursorPageCurriculumMastery"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getStudentCurriculumProgressAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumProgressAvailability"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
