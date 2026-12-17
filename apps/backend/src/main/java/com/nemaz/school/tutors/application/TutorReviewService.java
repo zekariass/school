@@ -4,9 +4,11 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import com.nemaz.school.audit.AuditEntry;
@@ -94,8 +96,11 @@ public class TutorReviewService {
 
 	private final ListingEvents listingEvents;
 
+	private final DocumentDates dates;
+
 	TutorReviewService(JdbcClient jdbc, TutorAccess access, MediaService media, NotificationService notifications, RateLimiter limiter, AuditLog audit,
-			Clock clock, ListingEvents listingEvents) {
+			Clock clock, ListingEvents listingEvents, DocumentDates dates) {
+		this.dates = dates;
 		this.listingEvents = listingEvents;
 		this.jdbc = jdbc;
 		this.access = access;
@@ -164,15 +169,18 @@ public class TutorReviewService {
 			.optional()
 			.orElseThrow(() -> ApiException.notFound("tutor.request_not_found"));
 		requireNotSelf(reviewer, h.tutorId());
-		record DocRow(String code, String name, boolean mandatory, UUID mediaId, DocumentStatus status, String reason) {
+		record DocRow(String code, String name, boolean mandatory, UUID mediaId, DocumentStatus status, String reason, Integer validityMonths, LocalDate issuedOn,
+				LocalDate expiresOn, boolean retired) {
 		}
 		List<DocRow> docs = this.jdbc.sql("""
-				select r.code, coalesce(r.name_i18n ->> 'en', r.code) as name, r.is_mandatory, d.media_id, d.status, d.reason_code
+				select r.code, coalesce(r.name_i18n ->> 'en', r.code) as name, r.is_mandatory, d.media_id, d.status, d.reason_code, r.validity_months,
+				       d.issued_on, d.expires_on, not r.active as retired
 				  from tutor_verification_documents d join verification_requirements r on r.id = d.requirement_id
 				 where d.request_id = :id order by r.sort_order, r.code""")
 			.param("id", requestId)
 			.query((rs, row) -> new DocRow(rs.getString("code"), rs.getString("name"), rs.getBoolean("is_mandatory"), Rows.uuid(rs, "media_id"),
-					DocumentStatus.valueOf(rs.getString("status")), rs.getString("reason_code")))
+					DocumentStatus.valueOf(rs.getString("status")), rs.getString("reason_code"), Rows.integer(rs, "validity_months"), Rows.date(rs, "issued_on"),
+					Rows.date(rs, "expires_on"), rs.getBoolean("retired")))
 			.list();
 		record QualRow(UUID id, QualificationType type, String title, String institution, Integer year, UUID media, QualificationStatus status, String reason) {
 		}
@@ -190,7 +198,8 @@ public class TutorReviewService {
 		Map<UUID, MediaSummary> summaries = this.media.summaries(mediaIds);
 		return new ReviewDetail(requestId, h.tutorId(), h.displayName(), Masking.phone(h.phone()), h.country(), h.status(), h.origin(), h.submittedAt(),
 				h.reviewedAt(), h.reasonCode(), h.notes(), h.profile(), h.listing(), h.headline(),
-				docs.stream().map((d) -> new ReviewDocument(d.code(), d.name(), d.mandatory(), d.mediaId(), mime(summaries, d.mediaId()), d.status(), d.reason())).toList(),
+				docs.stream().map((d) -> new ReviewDocument(d.code(), d.name(), d.mandatory(), d.mediaId(), mime(summaries, d.mediaId()), d.status(), d.reason(), d.validityMonths(),
+						d.issuedOn(), d.expiresOn(), d.retired())).toList(),
 				quals.stream().map((q) -> new ReviewQualification(q.id(), q.type(), q.title(), q.institution(), q.year(), q.media(), mime(summaries, q.media()),
 						q.status(), q.reason())).toList());
 	}
@@ -202,28 +211,59 @@ public class TutorReviewService {
 
 	// --- decisions ---------------------------------------------------------------------------------
 
-	/** Accepts or rejects one document of a pending request. */
+	/**
+	 * Accepts or rejects one document of a pending request. Accepting a document of a requirement with a validity period needs the issue date
+	 * the reviewer read on it (U-62): the document then counts until the issue date plus the period (calendar months), and not at all when
+	 * that day has already come (409 {@code tutor.document_expired}: reject it with the reason EXPIRED). The dates are those of the tutor's
+	 * country; a rejection clears them.
+	 */
 	public ReviewDetail decideDocument(CurrentUser reviewer, UUID requestId, String requirementCode, ItemDecisionRequest r) {
 		Locked l = lockPending(reviewer, requestId);
 		requireReason(r.decision() == ItemDecision.REJECTED, r.reasonCode());
-		int changed = this.jdbc.sql("""
-				update tutor_verification_documents d set status = :status, reason_code = :reason, updated_at = :now
+		Integer months = this.jdbc.sql("""
+				select q.validity_months from tutor_verification_documents d join verification_requirements q on q.id = d.requirement_id
+				 where d.request_id = :request and q.code = :code""")
+			.param("request", requestId)
+			.param("code", requirementCode)
+			.query((rs, row) -> Optional.ofNullable(Rows.integer(rs, "validity_months")))
+			.optional()
+			.orElseThrow(() -> ApiException.notFound("tutor.document_not_found"))
+			.orElse(null);
+		boolean accepted = r.decision() == ItemDecision.ACCEPTED;
+		LocalDate issuedOn = null;
+		LocalDate expiresOn = null;
+		if (accepted && months != null) {
+			LocalDate today = this.dates.today(l.country());
+			if (r.issuedOn() == null) {
+				throw ApiException.badRequest("tutor.issue_date_required");
+			}
+			if (r.issuedOn().isAfter(today)) {
+				throw ApiException.badRequest("tutor.issue_date_invalid");
+			}
+			issuedOn = r.issuedOn();
+			expiresOn = DocumentDates.expiry(issuedOn, months);
+			if (DocumentDates.expired(today, expiresOn)) {
+				throw ApiException.conflict("tutor.document_expired");
+			}
+		}
+		this.jdbc.sql("""
+				update tutor_verification_documents d set status = :status, reason_code = :reason, issued_on = :issued, expires_on = :expires, updated_at = :now
 				  from verification_requirements q
 				 where d.request_id = :request and q.id = d.requirement_id and q.code = :code""")
-			.param("status", (r.decision() == ItemDecision.ACCEPTED) ? DocumentStatus.ACCEPTED.name() : DocumentStatus.REJECTED.name())
+			.param("status", accepted ? DocumentStatus.ACCEPTED.name() : DocumentStatus.REJECTED.name())
 			.param("reason", (r.decision() == ItemDecision.REJECTED) ? r.reasonCode().name() : null)
+			.param("issued", issuedOn)
+			.param("expires", expiresOn)
 			.param("now", Timestamp.from(this.clock.instant()))
 			.param("request", requestId)
 			.param("code", requirementCode)
 			.update();
-		if (changed == 0) {
-			throw ApiException.notFound("tutor.document_not_found");
-		}
 		this.audit.record(AuditEntry.of("tutor.verification.document.review", AuditOutcome.SUCCESS)
 			.target("tutor_verification_request", requestId)
 			.metadata("requirement", requirementCode)
 			.metadata("decision", r.decision().name())
-			.metadata("reason", (r.reasonCode() != null && r.decision() == ItemDecision.REJECTED) ? r.reasonCode().name() : null));
+			.metadata("reason", (r.reasonCode() != null && r.decision() == ItemDecision.REJECTED) ? r.reasonCode().name() : null)
+			.metadata("expiresOn", (expiresOn != null) ? expiresOn.toString() : null));
 		return load(reviewer, l.requestId());
 	}
 
@@ -259,17 +299,24 @@ public class TutorReviewService {
 		requireReason(r.decision() != RequestDecision.VERIFY, r.reasonCode());
 		Instant now = this.clock.instant();
 		if (r.decision() == RequestDecision.VERIFY) {
+			// retired requirements are asked of nobody; a document whose expiry day has come no longer counts (U-62)
+			LocalDate today = this.dates.today(l.country());
 			long notAccepted = this.jdbc.sql("""
 					select count(*) from verification_requirements q
-					 where q.country_code = :country and q.is_mandatory and q.requires_document
+					 where q.country_code = :country and q.active and q.is_mandatory and q.requires_document
 					   and not exists (select 1 from tutor_verification_documents d
-					                    where d.request_id = :request and d.requirement_id = q.id and d.status = 'ACCEPTED')""")
+					                    where d.request_id = :request and d.requirement_id = q.id and d.status = 'ACCEPTED'
+					                      and (d.expires_on is null or d.expires_on > :today))""")
 				.param("country", l.country())
 				.param("request", requestId)
+				.param("today", today)
 				.query(Long.class)
 				.single();
-			long accepted = this.jdbc.sql("select count(*) from tutor_verification_documents where request_id = :request and status = 'ACCEPTED'")
+			long accepted = this.jdbc.sql("""
+					select count(*) from tutor_verification_documents where request_id = :request and status = 'ACCEPTED'
+					   and (expires_on is null or expires_on > :today)""")
 				.param("request", requestId)
+				.param("today", today)
 				.query(Long.class)
 				.single();
 			if (notAccepted > 0 || accepted == 0) {

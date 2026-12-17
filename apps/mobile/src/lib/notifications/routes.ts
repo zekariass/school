@@ -30,6 +30,8 @@ const KNOWN_ROUTES: Record<string, 'home' | 'points' | string> = {
   // A guardian's reminder of an online exam (EXAM_GUARDIAN_REMINDER): the path names no child, so a guardian lands on their home, where each
   // child's page has the exams tile. Anybody else lands on their home too.
   '/family/exams': 'home',
+  // A tutor's verification document expires soon or has expired (TUTOR_DOCUMENT_EXPIRING, _EXPIRED): the path carries nothing of the document.
+  '/tutors/me/verification': '/tutor-services/verification',
 };
 
 const UUID = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';

@@ -138,6 +138,10 @@ class AuthorizationMatrixTest {
 		// t4 tutors (M25): the cases give profiles to people; nothing of it outlives the run
 		this.jdbc.update("delete from tutor_verification_requests");
 		this.jdbc.update("delete from tutor_profiles");
+		// u62 tutor requirements: the requirements the cases added go, the seeded ones are as the seed has them
+		this.jdbc.update("delete from tutor_verification_documents where requirement_id in (select id from verification_requirements where code like 'MX\\_%')");
+		this.jdbc.update("delete from verification_requirements where code like 'MX\\_%'");
+		this.jdbc.update("update verification_requirements set active = true, retired_at = null, validity_months = null where not active or validity_months is not null");
 		// t4 tutors (M27 part B): the accounting rows of the billing cases (they refuse deletes, so in a test's own transaction without triggers)
 		this.tx.executeWithoutResult((status) -> {
 			this.jdbc.execute("set local session_replication_role = replica");
@@ -475,6 +479,8 @@ class AuthorizationMatrixTest {
 		cases.addAll(feeReportCases());
 		// d46 school payouts
 		cases.addAll(schoolPayoutCases());
+		// u62 tutor requirements: adding, retiring and restoring (platform administrators only)
+		cases.addAll(tutorRequirementCases());
 		// m29 payment reconciliation
 		cases.addAll(paymentReconciliationCases());
 		return cases;
@@ -8449,6 +8455,29 @@ class AuthorizationMatrixTest {
 			m29On();
 			return api + "/" + m29Payment(f) + "/reversal";
 		}, (f) -> Map.of("reasonCode", "REFUND_OUTSIDE", "providerReference", "MATRIX-RF-1"), allow(201, PLATFORM_ADMIN)));
+		return cases;
+	}
+
+	/** u62: a requirement of a country in the shape the cases need (a code of its own, optional, with a document). */
+	private String u62Requirement(boolean active) {
+		String code = "MX_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase();
+		this.jdbc.update("""
+				insert into verification_requirements (country_code, code, name_i18n, is_mandatory, requires_document, sort_order, active, retired_at)
+				values ('ET', ?, '{"en": "Matrix requirement"}'::jsonb, false, true, 900, ?, case when ? then null else now() end)""", code, active, active);
+		return code;
+	}
+
+	List<Case> tutorRequirementCases() {
+		List<Case> cases = new ArrayList<>();
+		String base = TUTOR_REVIEW + "/requirements/ET";
+		cases.add(new Case("POST add a tutor requirement to a country", HttpMethod.POST, (f) -> base,
+				(f) -> Map.of("code", "MX_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase(),
+						"names", Map.of("en", "Matrix requirement"), "validityMonths", 12),
+				allow(201, PLATFORM_ADMIN)));
+		cases.add(new Case("POST retire a tutor requirement", HttpMethod.POST, (f) -> base + "/" + u62Requirement(true) + "/retire", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST restore a tutor requirement", HttpMethod.POST, (f) -> base + "/" + u62Requirement(false) + "/restore", null,
+				allow(200, PLATFORM_ADMIN)));
 		return cases;
 	}
 

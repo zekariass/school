@@ -12,7 +12,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Text } from '../ui';
 
-export type TutorAreaTab = 'services' | 'lessons' | 'groups' | 'reviews' | 'home' | 'wallet';
+export type TutorAreaTab = 'services' | 'lessons' | 'groups' | 'reviews' | 'home' | 'wallet' | 'verification';
 
 const TABS = [
   { key: 'services', href: '/tutor-services', label: 'mobile.lessons.tutor.tabs.services', ios: 'slider.horizontal.3', android: 'tune' },
@@ -21,6 +21,7 @@ const TABS = [
   { key: 'reviews', href: '/tutor-services/reviews', label: 'mobile.lessons.tutor.tabs.reviews', ios: 'star.fill', android: 'star' },
   { key: 'home', href: '/tutor-services/home-requests', label: 'mobile.lessons.tutor.tabs.home', ios: 'house.fill', android: 'home' },
   { key: 'wallet', href: '/tutor-services/wallet', label: 'mobile.lessons.tutor.tabs.wallet', ios: 'creditcard.fill', android: 'account_balance_wallet' },
+  { key: 'verification', href: '/tutor-services/verification', label: 'mobile.lessons.tutor.tabs.verification', ios: 'checkmark.shield.fill', android: 'verified_user' },
 ] as const satisfies readonly { key: TutorAreaTab; href: Href; label: string; ios: string; android: string }[];
 
 /**

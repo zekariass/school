@@ -497,7 +497,7 @@ public class TutorProfileService {
 	private void requireCountry(String country) {
 		boolean usable = this.jdbc.sql("""
 				select exists (select 1 from countries c where c.code = :c and c.status = 'ENABLED')
-				   and exists (select 1 from verification_requirements r where r.country_code = :c)""")
+				   and exists (select 1 from verification_requirements r where r.country_code = :c and r.active)""")
 			.param("c", country)
 			.query(Boolean.class)
 			.single();

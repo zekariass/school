@@ -15,6 +15,7 @@ export const ownProfileKey = [TUTORING_ROOT, 'own-profile'] as const;
 export const ownServicesKey = [TUTORING_ROOT, 'own-services'] as const;
 export const ownPreviewKey = [TUTORING_ROOT, 'own-preview'] as const;
 export const timeOffKey = [TUTORING_ROOT, 'time-off'] as const;
+export const ownVerificationKey = [TUTORING_ROOT, 'own-verification'] as const;
 
 export function isPersistableTutoringQuery(queryKey: readonly unknown[]): boolean {
   return queryKey[0] !== TUTORING_ROOT;

@@ -4392,7 +4392,8 @@ export interface paths {
         /** The verification requirements of a country in the order tutors see them (empty for a country without any), with the name in the caller's language. platform.tutors.requirements.manage */
         get: operations["listTutorRequirements"];
         put?: never;
-        post?: never;
+        /** Adds a verification requirement to a country (code, names per language with English required, document needed, mandatory, required for minors, validity period, sort order; audited). It applies to the next submission and verification: no tutor is touched. 400 tutor.country_not_available|requirement_needs_document; 409 tutor.requirement_exists (a retired requirement keeps its code), tutor.requirement_last_mandatory (a country without a mandatory document needs the new one to be). platform.tutor_requirements.manage */
+        post: operations["createTutorRequirement"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4412,8 +4413,42 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Changes whether a requirement is mandatory and its sort order (a value left out stays; audited). It changes the rule only: no profile or request is touched, a VERIFIED tutor stays verified, and the new rule applies to the next submission and the next verification, a request already waiting included. 404 tutor.requirement_not_found; 409 tutor.requirement_last_mandatory (a country keeps at least one mandatory document). platform.tutors.requirements.manage */
+        /** Changes whether a requirement is mandatory, its sort order, whether it is required for minors and its validity period (a value left out stays; audited). It changes the rule only: no profile, request or document is touched, a VERIFIED tutor stays verified, and the new rule applies to the next submission and the next verification, a request already waiting included. 404 tutor.requirement_not_found; 409 tutor.requirement_last_mandatory (a country keeps at least one mandatory document), tutor.requirement_retired; 400 tutor.requirement_needs_document. platform.tutor_requirements.manage */
         patch: operations["updateTutorRequirement"];
+        trace?: never;
+    };
+    "/api/v1/platform/tutors/requirements/{countryCode}/{requirementCode}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Brings a retired requirement back with the settings it had; restoring an active one changes nothing. 404 tutor.requirement_not_found. platform.tutor_requirements.manage */
+        post: operations["restoreTutorRequirement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutors/requirements/{countryCode}/{requirementCode}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retires a requirement (never deleted): it is asked of nobody from now on and the documents already accepted stay on record; verified tutors stay verified. Retiring a retired requirement changes nothing. 404 tutor.requirement_not_found; 409 tutor.requirement_last_mandatory. platform.tutor_requirements.manage */
+        post: operations["retireTutorRequirement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/platform/tutors/verification-requests": {
@@ -29931,10 +29966,12 @@ export interface components {
             safetyNotice?: components["schemas"]["TutorInquiryNotice"];
             summary: components["schemas"]["TutorInquirySummary"];
         };
-        /** @description Accept or reject one document or qualification; a rejection needs a reason code */
+        /** @description Accept or reject one document or qualification; a rejection needs a reason code. issuedOn is the issue date printed on a document, needed (400 tutor.issue_date_required) to accept a document of a requirement with a validity period, never in the future and never so old that the document has already expired (409 tutor.document_expired); it is ignored for other documents and qualifications */
         TutorItemDecisionRequest: {
             /** @enum {string} */
             decision: "ACCEPTED" | "REJECTED";
+            /** Format: date */
+            issuedOn?: string;
             /** @enum {string} */
             reasonCode?: "INCOMPLETE" | "UNREADABLE" | "MISMATCH" | "EXPIRED" | "NOT_ACCEPTED" | "NOT_ELIGIBLE" | "OTHER";
         };
@@ -30425,30 +30462,58 @@ export interface components {
             /** @enum {string} */
             reasonCode?: "INCOMPLETE" | "UNREADABLE" | "MISMATCH" | "EXPIRED" | "NOT_ACCEPTED" | "NOT_ELIGIBLE" | "OTHER";
         };
-        /** @description Change whether a requirement is mandatory, where it is listed and whether it is required before teaching children; a value left out stays */
-        TutorRequirementPolicyUpdate: {
+        /** @description Adds a verification requirement to a country. code: capital letters, digits and underscores (2 to 40, starting with a letter), unique in the country for ever (a retired requirement keeps its code). names: the name per language code, English required (at most 120 characters each). sortOrder defaults to after the last one. A requirement required for minors, or with a validity period, needs a document */
+        TutorRequirementCreateRequest: {
+            code: string;
             mandatory?: boolean;
-            requiredForMinors?: boolean;
-            /** Format: int32 */
-            sortOrder?: number;
-        };
-        /** @description One verification requirement of a country as the platform configures it. requiredForMinors: a tutor teaches children (online or at home) only when every such requirement is accepted */
-        TutorRequirementPolicyView: {
-            code?: string;
-            mandatory?: boolean;
-            name?: string;
+            names: {
+                [key: string]: string;
+            };
             requiredForMinors?: boolean;
             requiresDocument?: boolean;
             /** Format: int32 */
             sortOrder?: number;
+            /** Format: int32 */
+            validityMonths?: number;
         };
-        /** @description One thing the country asks for, with the tutor's document for it */
+        /** @description Change whether a requirement is mandatory, where it is listed, whether it is required before teaching children and how long an accepted document counts (validityMonths 1 to 120, clearValidity removes the period); a value left out stays. Not for a retired requirement (409 tutor.requirement_retired). A new period applies to documents accepted from then on; none is changed */
+        TutorRequirementPolicyUpdate: {
+            clearValidity?: boolean;
+            mandatory?: boolean;
+            requiredForMinors?: boolean;
+            /** Format: int32 */
+            sortOrder?: number;
+            /** Format: int32 */
+            validityMonths?: number;
+        };
+        /** @description One verification requirement of a country as the platform configures it. requiredForMinors: a tutor teaches children (online or at home) only when every such requirement is accepted. validityMonths: how long an accepted document counts (absent: it never expires). active=false: the requirement was retired (it applies to no new submission; documents already accepted stay on record), retiredAt says when. names are the requirement's names per language code */
+        TutorRequirementPolicyView: {
+            active?: boolean;
+            code?: string;
+            mandatory?: boolean;
+            name?: string;
+            names?: {
+                [key: string]: string;
+            };
+            requiredForMinors?: boolean;
+            requiresDocument?: boolean;
+            /** Format: date-time */
+            retiredAt?: string;
+            /** Format: int32 */
+            sortOrder?: number;
+            /** Format: int32 */
+            validityMonths?: number;
+        };
+        /** @description One thing the country asks for, with the tutor's document for it. validityMonths: how long an accepted document counts (absent: it never expires); requiredForMinors: needed before the tutor can be offered for teaching children */
         TutorRequirementView: {
             code?: string;
             document?: components["schemas"]["TutorVerificationDocumentView"];
             mandatory?: boolean;
             name?: string;
+            requiredForMinors?: boolean;
             requiresDocument?: boolean;
+            /** Format: int32 */
+            validityMonths?: number;
         };
         /** @description A submitted verification request as a reviewer sees it. Every read is audited and rate limited */
         TutorReviewDetail: {
@@ -30460,7 +30525,7 @@ export interface components {
             listingStatus?: "DRAFT" | "PENDING_REVIEW" | "LISTED" | "PAUSED" | "EXPIRED" | "SUSPENDED";
             maskedPhone?: string;
             /** @enum {string} */
-            origin?: "NEW" | "CHANGE";
+            origin?: "NEW" | "CHANGE" | "EXPIRY";
             /** @enum {string} */
             profileStatus?: "UNVERIFIED" | "PENDING_REVIEW" | "VERIFIED" | "SUSPENDED" | "REJECTED";
             qualifications?: components["schemas"]["TutorReviewQualificationView"][];
@@ -30477,7 +30542,12 @@ export interface components {
             /** Format: uuid */
             tutorId?: string;
         };
+        /** @description A document of a request. validityMonths is set when the requirement has a validity period: accepting then needs the issue date printed on the document (issuedOn). expiresOn is the first day an accepted document no longer counts; retired says the requirement was retired meanwhile (the document stays on record) */
         TutorReviewDocumentView: {
+            /** Format: date */
+            expiresOn?: string;
+            /** Format: date */
+            issuedOn?: string;
             mandatory?: boolean;
             /** Format: uuid */
             mediaId?: string;
@@ -30485,8 +30555,11 @@ export interface components {
             reasonCode?: string;
             requirementCode?: string;
             requirementName?: string;
+            retired?: boolean;
             /** @enum {string} */
             status?: "PENDING" | "ACCEPTED" | "REJECTED";
+            /** Format: int32 */
+            validityMonths?: number;
         };
         TutorReviewQualificationView: {
             /** Format: uuid */
@@ -30510,7 +30583,7 @@ export interface components {
             /** Format: int32 */
             documentCount?: number;
             /** @enum {string} */
-            origin?: "NEW" | "CHANGE";
+            origin?: "NEW" | "CHANGE" | "EXPIRY";
             /** Format: uuid */
             requestId?: string;
             /** @enum {string} */
@@ -30707,7 +30780,13 @@ export interface components {
             startsOn?: string;
             timeZone?: string;
         };
+        /** @description The tutor's document for one requirement. issuedOn and expiresOn are the dates the reviewer recorded when accepting a document of a requirement with a validity period (expiresOn is the first day it no longer counts; both absent otherwise); expired says it no longer counts today (the tutor must upload a new one) */
         TutorVerificationDocumentView: {
+            expired?: boolean;
+            /** Format: date */
+            expiresOn?: string;
+            /** Format: date */
+            issuedOn?: string;
             /** Format: uuid */
             mediaId?: string;
             reasonCode?: string;
@@ -30719,7 +30798,7 @@ export interface components {
             canEditDocuments?: boolean;
             canSubmit?: boolean;
             /** @enum {string} */
-            origin?: "NEW" | "CHANGE";
+            origin?: "NEW" | "CHANGE" | "EXPIRY";
             /** @enum {string} */
             profileStatus?: "UNVERIFIED" | "PENDING_REVIEW" | "VERIFIED" | "SUSPENDED" | "REJECTED";
             reasonCode?: string;
@@ -43125,6 +43204,41 @@ export interface operations {
             };
         };
     };
+    createTutorRequirement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                countryCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorRequirementCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorRequirementPolicyView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     updateTutorRequirement: {
         parameters: {
             query?: never;
@@ -43140,6 +43254,70 @@ export interface operations {
                 "application/json": components["schemas"]["TutorRequirementPolicyUpdate"];
             };
         };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorRequirementPolicyView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    restoreTutorRequirement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                countryCode: string;
+                requirementCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorRequirementPolicyView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    retireTutorRequirement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                countryCode: string;
+                requirementCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {

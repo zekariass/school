@@ -4553,7 +4553,8 @@
           "wallet": "Wallet",
           "home": "Home requests",
           "groups": "Group classes",
-          "reviews": "Reviews"
+          "reviews": "Reviews",
+          "verification": "Verification"
         },
         "lessonsSubtitle": "Your paid lessons.",
         "loadFailed": "We couldn't load your lessons.",
@@ -5762,6 +5763,54 @@
       "errors": {
         "invalid": "Those sign-in details are not right. Check them and try again."
       }
+    },
+    "tutorVerification": {
+      "subtitle": "Your documents and when they expire",
+      "hint": "Upload a photo of each document the country asks for. A document that expires, such as a police clearance, has to be renewed before the date shown.",
+      "loadFailed": "We couldn't load your verification. Please try again.",
+      "emptyTitle": "Nothing is asked yet",
+      "empty": "This country has no verification requirements at the moment.",
+      "locked": "Your documents are being reviewed. You can change them when the review is done.",
+      "stage": {
+        "collecting": "Add your documents",
+        "waiting": "Waiting for review",
+        "needsInfo": "More is needed",
+        "verified": "Verified",
+        "rejected": "Not verified",
+        "suspended": "Suspended"
+      },
+      "reason": {
+        "INCOMPLETE": "The document was incomplete.",
+        "UNREADABLE": "The document could not be read.",
+        "MISMATCH": "The document did not match your details.",
+        "EXPIRED": "The document has expired.",
+        "NOT_ACCEPTED": "That kind of document is not accepted.",
+        "NOT_ELIGIBLE": "You are not eligible to be verified.",
+        "OTHER": "The document was not accepted."
+      },
+      "mandatory": "Required",
+      "optional": "Optional",
+      "minorsRequired": "Needed before you can teach children",
+      "validity": "Valid {months} months from the date on it",
+      "document": {
+        "missing": "No document yet",
+        "pending": "Waiting for review",
+        "accepted": "Accepted",
+        "expired": "Expired",
+        "rejected": "Not accepted"
+      },
+      "expiresOn": "Expires {date}",
+      "expiredOn": "Expired {date}",
+      "expiredHint": "This document has expired. Upload a new one to renew it.",
+      "choose": "Choose a photo",
+      "replace": "Replace with another photo",
+      "renew": "Upload a new one",
+      "takePhoto": "Take a photo",
+      "uploadFailed": "We couldn't upload that photo. Please try again.",
+      "submit": "Send for review",
+      "submitHint": "A reviewer will check your documents. You can change them again once it is decided.",
+      "submitFailedTitle": "We couldn't send it",
+      "submitFailed": "Please check your documents and try again."
     }
   },
   "schoolPicker": {
@@ -6350,7 +6399,8 @@
       },
       "origin": {
         "NEW": "New request",
-        "CHANGE": "Change by a verified tutor"
+        "CHANGE": "Change by a verified tutor",
+        "EXPIRY": "Renewal: a document expired"
       },
       "reason": {
         "INCOMPLETE": "Incomplete",
@@ -6404,7 +6454,10 @@
         "mandatoryOpen": "Required documents not accepted yet: {count}",
         "notWaiting": "This request is not waiting for a decision, so it can't be changed here.",
         "noFile": "No file",
-        "year": "Year {year}"
+        "year": "Year {year}",
+        "validity": "Valid {months} months",
+        "expiresOn": "Expires {date}",
+        "retiredRequirement": "Retired requirement"
       },
       "document": {
         "open": "Open file",
@@ -6417,7 +6470,12 @@
         "reject": "Reject",
         "rejectTitle": "Reject this item",
         "rejectBody": "The tutor sees the reason code, never a note.",
-        "rejectConfirm": "Reject"
+        "rejectConfirm": "Reject",
+        "issueTitle": "Issue date",
+        "issueBody": "Enter the issue date printed on the document. It counts for {months} months from that date.",
+        "issueLabel": "Issue date",
+        "issueAccept": "Accept",
+        "issueRequired": "Enter the issue date."
       },
       "decide": {
         "title": "Decision",
@@ -7927,13 +7985,59 @@
       "saved": "Saved.",
       "saveFailed": "We couldn't save this change. Please try again.",
       "loadFailed": "We couldn't load the requirements. Please try again.",
-      "empty": "This country has no verification requirements. They come with the country's reference data and cannot be added here.",
+      "empty": "This country has no verification requirements yet. Add the first one: a country needs at least one mandatory requirement that asks for a document.",
       "effect": {
         "title": "What a change does",
         "verified": "Tutors who are already verified stay verified and listed. Nobody is revoked or notified.",
         "next": "A change applies to the next submission and the next verification, including a request that is already waiting. A reviewer may then ask the tutor for the missing document.",
         "minors": "A requirement needed before teaching children is checked when a tutor offers lessons to children, online or at home.",
-        "lastMandatory": "A country always keeps at least one mandatory requirement that asks for a document."
+        "lastMandatory": "A country always keeps at least one mandatory requirement that asks for a document.",
+        "validity": "A validity period applies to documents accepted from now on. When a document expires, a tutor who needs it to teach children is no longer offered for children (what is arranged for children ends), and a tutor whose mandatory document expires is asked for a new one and is not verified until it is accepted.",
+        "retire": "A retired requirement is asked of nobody and is never deleted: documents already accepted stay on record, and you can restore it."
+      },
+      "add": {
+        "button": "Add requirement",
+        "title": "Add a requirement",
+        "description": "Tutors of this country are asked for it from their next submission. Verified tutors are not affected.",
+        "nameIn": "Name in {language}",
+        "code": "Code",
+        "codeHint": "Capital letters, digits and underscores, starting with a letter. It cannot be changed or reused later.",
+        "documentNeeded": "Asks for a document",
+        "submit": "Add requirement",
+        "done": "Requirement added.",
+        "problem": {
+          "codeInvalid": "Use 2 to 40 capital letters, digits or underscores, starting with a letter.",
+          "codeTaken": "This country already has a requirement with that code.",
+          "nameRequired": "Enter the name in the first language.",
+          "nameTooLong": "Names are at most 120 characters.",
+          "validityInvalid": "Enter a whole number of months from 1 to 120, or leave it empty.",
+          "needsDocument": "This needs a requirement that asks for a document."
+        }
+      },
+      "validity": {
+        "label": "Valid for (months)",
+        "hint": "An accepted document stops counting this many months after the issue date the reviewer enters. Empty: it never expires. Applies to documents accepted from now on.",
+        "never": "Never expires",
+        "save": "Save",
+        "invalid": "Enter a whole number of months from 1 to 120, or leave it empty."
+      },
+      "retire": {
+        "button": "Retire",
+        "for": "Retire {name}",
+        "title": "Retire {name}?",
+        "body": "Tutors will no longer be asked for it, and it no longer counts before teaching children. Documents already accepted stay on record and verified tutors stay verified. You can restore it later.",
+        "confirm": "Retire",
+        "done": "Requirement retired."
+      },
+      "restore": {
+        "button": "Restore",
+        "for": "Restore {name}",
+        "done": "Requirement restored."
+      },
+      "retired": {
+        "title": "Retired requirements",
+        "badge": "Retired",
+        "on": "Retired {date}"
       }
     },
     "schoolPayouts": {
@@ -19848,7 +19952,8 @@
         "missing": "Not uploaded",
         "pending": "Waiting for review",
         "accepted": "Accepted",
-        "rejected": "Needs replacing"
+        "rejected": "Needs replacing",
+        "expired": "Expired"
       },
       "attached": "A file is attached.",
       "choose": "Choose a file",
@@ -19859,7 +19964,13 @@
       "submit": "Send for review",
       "submitHint": "Once sent, your documents are locked until a reviewer has decided.",
       "submitted": "Sent for review.",
-      "noRequirements": "Your country has no requirements set up yet, so verification isn't available."
+      "noRequirements": "Your country has no requirements set up yet, so verification isn't available.",
+      "validity": "Valid {months} months from the date on it",
+      "expiresOn": "Expires {date}",
+      "expiredOn": "Expired {date}",
+      "expiredHint": "This document has expired. Upload a new one to renew it.",
+      "minorsRequired": "Needed before you can teach children",
+      "renew": "Upload a new one"
     },
     "listing": {
       "title": "Listing",
