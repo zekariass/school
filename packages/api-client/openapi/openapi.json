@@ -27370,6 +27370,52 @@
         "tags" : [ "curriculum" ]
       }
     },
+    "/api/v1/schools/{schoolId}/curriculum/students/{studentId}/progress-availability" : {
+      "get" : {
+        "operationId" : "getStudentCurriculumProgressAvailability",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "studentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CurriculumProgressAvailability"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Whether this school shows curriculum progress for the child: progressAvailable is true while the school has the curriculum feature on. For the child's guardians only (an ACTIVE, unrestricted link with view_academics, read per request); 404 curriculum.student_not_found for everybody else, the same as for an unknown student. Says nothing about the child's levels",
+        "tags" : [ "curriculum" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/curriculum/versions" : {
       "get" : {
         "operationId" : "listCurriculumVersions",
@@ -64325,6 +64371,16 @@
           }
         },
         "required" : [ "educationSystem", "effectiveFrom", "id", "levelCount", "name", "objectiveCount", "rowVersion", "status", "subjectCount", "topicCount", "versionLabel" ]
+      },
+      "CurriculumProgressAvailability" : {
+        "type" : "object",
+        "description" : "Whether the child's school shows curriculum progress: true while the school has the curriculum feature on. Only that on/off fact, nothing about the child's levels",
+        "properties" : {
+          "progressAvailable" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "progressAvailable" ]
       },
       "CurriculumSubject" : {
         "type" : "object",

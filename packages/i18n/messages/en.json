@@ -3591,7 +3591,10 @@
         "saved": "Level recorded.",
         "denied": "You cannot record this level.",
         "failedTitle": "The level could not be recorded",
-        "failedBody": "Check your connection and try again."
+        "failedBody": "Check your connection and try again.",
+        "modeLabel": "Find the objective by",
+        "modeSearch": "Search",
+        "modeBrowse": "Browse"
       },
       "level": {
         "NOT_STARTED": "Not started",
@@ -3604,6 +3607,25 @@
         "ASSESSMENT_RESULT": "Result",
         "QUIZ_ATTEMPT": "Quiz",
         "PORTFOLIO_ITEM": "Portfolio"
+      },
+      "browse": {
+        "back": "Back",
+        "version": "Choose a curriculum",
+        "subject": "Choose a subject",
+        "level": "Choose a grade",
+        "topics": "Topics",
+        "objectives": "Objectives",
+        "trail": "Browsing: {path}",
+        "versionRow": "{name}, {label}",
+        "noVersions": "This school has no curriculum in force to browse.",
+        "noSubjects": "This curriculum has no subjects.",
+        "noLevels": "This curriculum has no grades.",
+        "noTopics": "There is nothing here yet.",
+        "emptyTopic": "Nothing in this topic",
+        "opensTopics": "Opens topics",
+        "opensObjectives": "Opens objectives",
+        "opensBoth": "Opens topics and objectives",
+        "failedTitle": "The curriculum could not be loaded"
       }
     },
     "library": {
