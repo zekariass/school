@@ -184,7 +184,7 @@ public class SchoolService {
 
 	/** Schools newest first, restricted to {@code visible} (the caller's accessible scopes). */
 	@Transactional(readOnly = true)
-	public CursorPage<SchoolDetails> list(String countryCode, UUID organizationId, SchoolStatus status, String cursor,
+	public CursorPage<SchoolDetails> list(String countryCode, UUID organizationId, SchoolStatus status, String q, String cursor,
 			Integer limit, AccessibleScopes visible) {
 		Specification<School> filter = (root, query, cb) -> {
 			List<Predicate> predicates = new ArrayList<>();
@@ -209,6 +209,12 @@ public class SchoolService {
 			}
 			if (status != null) {
 				predicates.add(cb.equal(root.get("status"), status));
+			}
+			if (q != null && !q.isBlank()) {
+				String like = "%" + q.strip().toLowerCase(Locale.ROOT).replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+				predicates.add(cb.or(cb.like(cb.lower(root.get("name")), like, '\\'),
+						cb.like(cb.lower(root.get("shortName")), like, '\\'),
+						cb.like(cb.lower(root.get("slug")), like, '\\')));
 			}
 			return cb.and(predicates.toArray(Predicate[]::new));
 		};

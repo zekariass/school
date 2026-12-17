@@ -1,6 +1,6 @@
 /**
- * The school timetable (Implementation Plan M37, Database_Design §4.30, spec §134.1, Spec_Review D29 and D40, R-17). Built by hand
- * (there is no generator), versioned, clash-free by database constraint, and shipped switched off (feature {@code timetable}).
+ * The school timetable (Implementation Plan M37, Database_Design §4.30, spec §134.1, Spec_Review D29 and D40, R-17). Built by hand, or filled
+ * by the optional generator of M38 (a DRAFT only), versioned, clash-free by database constraint, and shipped switched off (feature {@code timetable}).
  * <ul>
  * <li><b>Setup:</b> bell schedules and periods, rooms, and the weekly periods each class needs per subject
  * ({@code subject_period_requirements}).</li>

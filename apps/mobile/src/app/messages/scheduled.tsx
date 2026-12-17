@@ -16,6 +16,7 @@ import { deleteMessage } from '@/lib/messaging/requests';
 import type { MessageItem } from '@/lib/messaging/types';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * The messages the person scheduled and that are not sent yet. The time is shown in the school's time zone (the capabilities of the
@@ -49,7 +50,7 @@ export default function ScheduledScreen() {
       <FlatList
         data={scheduled.data ?? []}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ flexGrow: 1, padding: spacing[5], gap: spacing[3] }}
+        contentContainerStyle={{ flexGrow: 1, padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[3] }}
         refreshControl={<RefreshControl refreshing={scheduled.isRefetching} onRefresh={() => void scheduled.refetch()} tintColor={colors.primary} />}
         ListHeaderComponent={
           <View style={{ gap: spacing[2], paddingBottom: spacing[2] }}>

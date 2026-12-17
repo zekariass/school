@@ -13,6 +13,8 @@ export interface HandInIntent {
   text: string;
   mediaIds: readonly string[];
   mode: "DRAFT" | "SUBMIT";
+  /** The person's group in group work (an id, never a name). */
+  groupId?: string;
 }
 
 export interface HandInBody {
@@ -21,6 +23,7 @@ export interface HandInBody {
   textContent?: string;
   mediaIds: string[];
   mode: "DRAFT" | "SUBMIT";
+  groupId?: string;
 }
 
 export function fingerprint(intent: HandInIntent): string {
@@ -35,6 +38,7 @@ export function toBody(intent: HandInIntent, clientOpId: string): HandInBody {
     ...(text ? { textContent: text } : {}),
     mediaIds: [...intent.mediaIds],
     mode: intent.mode,
+    ...(intent.groupId ? { groupId: intent.groupId } : {}),
   };
 }
 
@@ -95,3 +99,11 @@ export function fileFieldKind(types: readonly SubmissionType[]): "photo" | "file
   const file = types.includes("FILE");
   return photo && file ? "both" : photo ? "photo" : file ? "file" : null;
 }
+
+/** The draft a form was filled from: its id and the version an edit of a group's shared work must name. */
+export const pinDraft = (draft: Pick<Submission, "id" | "version" | "status"> | undefined): { id: string; version: number } | null =>
+  draft && draft.status === "DRAFT" ? { id: draft.id, version: draft.version ?? 0 } : null;
+
+/** Refusals that mean a teammate got there first: the person is offered the group's latest version. */
+export const isStaleGroupWork = (code: string | undefined): boolean =>
+  code === "assignments.submission_changed" || code === "assignments.attempt_in_progress";

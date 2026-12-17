@@ -26,6 +26,9 @@ import com.nemaz.school.attendance.AttendanceStatus;
 import com.nemaz.school.attendance.application.AttendanceModels.AbsenceAnnotationView;
 import com.nemaz.school.attendance.application.AttendanceModels.AttendanceCounts;
 import com.nemaz.school.attendance.application.AttendanceModels.AttendanceMarkInput;
+import com.nemaz.school.attendance.application.AttendanceModels.AttendancePeriod;
+import com.nemaz.school.attendance.application.AttendanceSlots.DaySlots;
+import com.nemaz.school.attendance.application.AttendanceSlots.Period;
 import com.nemaz.school.attendance.application.AttendanceModels.AttendanceRecordOutcome;
 import com.nemaz.school.attendance.application.AttendanceModels.AttendanceRecordView;
 import com.nemaz.school.attendance.application.AttendanceModels.AttendanceRollRequest;
@@ -100,9 +103,12 @@ public class RollService {
 
 	private final CheckinLedger ledger;
 
+	private final AttendanceSlots daySlots;
+
 	RollService(AttendanceAccess access, AttendanceSettings settings, SchoolTime time, JdbcClient jdbc, AuditLog audit,
-			ApplicationEventPublisher events, CheckinLedger ledger) {
+			ApplicationEventPublisher events, CheckinLedger ledger, AttendanceSlots daySlots) {
 		this.ledger = ledger;
+		this.daySlots = daySlots;
 		this.access = access;
 		this.settings = settings;
 		this.time = time;
@@ -117,12 +123,13 @@ public class RollService {
 	public AttendanceRollView roll(CurrentUser user, UUID schoolId, UUID classId, LocalDate date, String slot, UUID groupId) {
 		ClassRef ref = this.access.readableClass(user, schoolId, classId);
 		ZoneId zone = this.time.zoneOf(ref);
-		List<String> slots = this.settings.slots(schoolId);
+		LocalDate day = (date != null) ? date : this.time.today(zone);
+		DaySlots offered = this.daySlots.of(schoolId, classId, day);
+		List<String> slots = offered.slots();
 		String effectiveSlot = (slot == null || slot.isBlank()) ? slots.getFirst() : slot;
 		if (!slots.contains(effectiveSlot)) {
 			throw ApiException.badRequest("attendance.slot_not_enabled");
 		}
-		LocalDate day = (date != null) ? date : this.time.today(zone);
 		Instant locksAt = locksAt(schoolId, day, zone);
 		boolean locked = !this.time.now().isBefore(locksAt);
 		Set<UUID> groupMembers = (groupId != null) ? groupMembers(schoolId, classId, groupId) : null;
@@ -157,9 +164,18 @@ public class RollService {
 		}
 		students.sort(Comparator.comparing((AttendanceRollStudent s) -> s.displayName().toLowerCase())
 			.thenComparing(AttendanceRollStudent::studentId));
-		UUID subjectId = session.map(SessionRow::subjectId).orElse(null);
-		return new AttendanceRollView(classId, day, effectiveSlot, slots, subjectId,
-				(subjectId != null) ? subjectName(subjectId) : null, groupId, session.map(SessionRow::id).orElse(null),
+		Period lesson = offered.period(effectiveSlot);
+		// A roll keeps the subject it was created with; before it exists the period's lesson says which subject it will be.
+		UUID subjectId = session.isPresent() ? session.get().subjectId() : (lesson != null) ? lesson.subjectId() : null;
+		String subjectName = (subjectId == null) ? null
+				: (lesson != null && subjectId.equals(lesson.subjectId())) ? lesson.subjectName() : subjectName(subjectId);
+		List<AttendancePeriod> periods = offered.periods()
+			.values()
+			.stream()
+			.map((p) -> new AttendancePeriod(p.slot(), p.periodNo(), p.subjectId(), p.subjectName(), p.startAt(), p.endAt(),
+					p.state().name(), p.teacherIds().contains(user.userId()), p.taken()))
+			.toList();
+		return new AttendanceRollView(classId, day, effectiveSlot, slots, periods, subjectId, subjectName, groupId, session.map(SessionRow::id).orElse(null),
 				session.map(SessionRow::version).orElse(null), session.map(SessionRow::takenBy).orElse(null),
 				session.map(SessionRow::takenAt).orElse(null), locked, locksAt, this.access.mayOverrideLock(user, ref),
 				zone.getId(), students, AttendanceCounts.of(students.size(), tally));
@@ -194,14 +210,15 @@ public class RollService {
 				throw ApiException.badRequest("attendance.invalid_minutes_late");
 			}
 		}
-		List<String> slots = this.settings.slots(schoolId);
 		String slot = (cmd.slot() == null || cmd.slot().isBlank()) ? "DAY" : cmd.slot();
-		if (!slots.contains(slot)) {
+		LocalDate date = cmd.date();
+		DaySlots offered = this.daySlots.of(schoolId, classId, date);
+		if (!offered.slots().contains(slot)) {
 			throw ApiException.badRequest("attendance.slot_not_enabled");
 		}
+		Period lesson = offered.period(slot);
 		ZoneId zone = this.time.zoneOf(ref);
 		Instant now = this.time.now();
-		LocalDate date = cmd.date();
 		if (date.isAfter(this.time.dateOf(now.plus(FUTURE_TOLERANCE), zone))) {
 			throw ApiException.conflict("attendance.date_in_future");
 		}
@@ -219,7 +236,8 @@ public class RollService {
 				throw ApiException.badRequest("attendance.override_reason_required");
 			}
 		}
-		if (cmd.subjectId() != null) {
+		if (cmd.subjectId() != null && !(lesson != null && cmd.subjectId().equals(lesson.subjectId()))) {
+			// The subject of the period's own lesson is the timetable's word; any other must be one of the class's.
 			requirePeriodSubject(schoolId, classId, slot, cmd.subjectId());
 		}
 		Set<UUID> eligible = new HashSet<>(this.access.memberships()
@@ -245,6 +263,10 @@ public class RollService {
 			// One roll per class, date and slot: it belongs to the subject it was created for (nothing is overwritten).
 			throw ApiException.conflict("attendance.subject_mismatch");
 		}
+		if (existingSession.isEmpty() && lesson != null && cmd.subjectId() != null && !cmd.subjectId().equals(lesson.subjectId())) {
+			// A new roll for a period of the timetable is for that period's subject (nothing is written).
+			throw ApiException.conflict("attendance.subject_mismatch");
+		}
 		Map<UUID, RecordRow> existing = new HashMap<>();
 		existingSession.ifPresent((s) -> records(s.id()).forEach((r) -> existing.put(r.studentId(), r)));
 		Map<UUID, UUID> acknowledged = acknowledgedReports(schoolId, eligible, date);
@@ -264,8 +286,9 @@ public class RollService {
 		if (marks.isEmpty() && existingSession.isEmpty()) {
 			throw ApiException.conflict("attendance.nothing_to_record");
 		}
+		UUID newSubject = (cmd.subjectId() != null) ? cmd.subjectId() : (lesson != null) ? lesson.subjectId() : null;
 		SessionRow session = existingSession.orElseGet(() -> createSession(user.userId(), schoolId, classId, date, slot,
-				cmd.subjectId(), ctx));
+				newSubject, ctx));
 		int baseVersion = existingSession.map(SessionRow::version).orElse(0);
 		List<AttendanceRecordOutcome> outcomes = new ArrayList<>();
 		int applied = 0;
@@ -394,15 +417,17 @@ public class RollService {
 		if (m.minutesLate() != null && (m.status() != AttendanceStatus.LATE || m.minutesLate() < 1 || m.minutesLate() > 600)) {
 			throw ApiException.badRequest("attendance.invalid_minutes_late");
 		}
-		if (!this.settings.slots(schoolId).contains(attempt.slot())) {
+		LocalDate date = attempt.date();
+		DaySlots offered = this.daySlots.of(schoolId, ref.id(), date);
+		if (!offered.slots().contains(attempt.slot())) {
 			throw ApiException.badRequest("attendance.slot_not_enabled");
 		}
-		if (m.subjectId() != null) {
+		Period lesson = offered.period(attempt.slot());
+		if (m.subjectId() != null && !(lesson != null && m.subjectId().equals(lesson.subjectId()))) {
 			requirePeriodSubject(schoolId, ref.id(), attempt.slot(), m.subjectId());
 		}
 		ZoneId zone = this.time.zoneOf(ref);
 		Instant now = this.time.now();
-		LocalDate date = attempt.date();
 		if (date.isAfter(this.time.dateOf(now.plus(FUTURE_TOLERANCE), zone))
 				|| date.isBefore(this.time.today(zone).minusDays(MAX_DAYS_BACK))
 				|| !now.isBefore(locksAt(schoolId, date, zone))) {
@@ -419,6 +444,10 @@ public class RollService {
 				&& !m.subjectId().equals(existingSession.get().subjectId())) {
 			throw ApiException.conflict("attendance.subject_mismatch");
 		}
+		if (existingSession.isEmpty() && lesson != null && m.subjectId() != null && !m.subjectId().equals(lesson.subjectId())) {
+			throw ApiException.conflict("attendance.subject_mismatch");
+		}
+		UUID newSubject = (m.subjectId() != null) ? m.subjectId() : (lesson != null) ? lesson.subjectId() : null;
 		RecordRow current = existingSession
 			.flatMap((s) -> this.jdbc.sql("select " + RECORD_COLUMNS + " from attendance_records r where r.attendance_session_id = :s and r.student_id = :st")
 				.param("s", s.id())
@@ -434,7 +463,7 @@ public class RollService {
 		}
 		WriteContext ctx = new WriteContext(attempt.method(), null, attempt.clientOpId(), m.recordedAt());
 		SessionRow session = existingSession
-			.orElseGet(() -> createSession(m.rollOwner(), schoolId, ref.id(), date, attempt.slot(), m.subjectId(), ctx));
+			.orElseGet(() -> createSession(m.rollOwner(), schoolId, ref.id(), date, attempt.slot(), newSubject, ctx));
 		this.ledger.append(attempt.withRoll(session.id()), CheckinResultCode.ACCEPTED, m.status(), m.minutesLate());
 		RecordRow created = insertRecord(actor, session,
 				new MarkInput(attempt.personId(), m.status(), m.minutesLate(), null, null, false), null, ctx, attempt.id());

@@ -18,6 +18,7 @@ import { approveGroup, rejectGroup } from '@/lib/messaging/requests';
 import type { GroupAdmin } from '@/lib/messaging/types';
 import { useMyClasses } from '@/lib/people/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * The groups a teacher moderates, proposed or approves (metadata only, never messages) and the way to create one. A student group
@@ -60,7 +61,7 @@ export default function GroupsScreen() {
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }}>
+      <ScrollView contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }}>
         <ScreenBand title={t('mobile.messaging.groups.title')} icon={{ ios: 'person.3.fill', android: 'groups' }} />
         <Button label={t('mobile.messaging.newGroup.title')} onPress={() => router.push('/messages/new-group')} />
         {schools.length > 1 ? <Chips accessibilityLabel={t('mobile.messaging.start.pickSchool')} value={schoolId ?? ''} onChange={setSchoolPick} chips={schools.map(([id, name]) => ({ value: id, label: name }))} /> : null}

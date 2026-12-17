@@ -1,4 +1,4 @@
-import type { RollSnapshot, RollStudent } from '@/lib/attendance/roll-model';
+import type { RollPeriod, RollSnapshot, RollStudent } from '@/lib/attendance/roll-model';
 import { isAttendanceStatus, isUuid } from '@/lib/sync/types';
 import type { RosterEntry } from '@/lib/people/roster';
 import { firstNameOf } from '@/lib/people/roster';
@@ -223,6 +223,15 @@ export function rollToCache(roll: RollSnapshot): RollSnapshot {
     date: roll.date,
     slot: roll.slot,
     slots: [...roll.slots],
+    periods: roll.periods.map((period) => ({
+      slot: period.slot,
+      periodNo: period.periodNo,
+      subjectId: period.subjectId,
+      subjectName: period.subjectName,
+      startsAt: period.startsAt,
+      endsAt: period.endsAt,
+      state: period.state,
+    })),
     timeZone: roll.timeZone,
     sessionVersion: roll.sessionVersion,
     locked: roll.locked,
@@ -278,6 +287,7 @@ export function rollFromCache(data: unknown): RollSnapshot | null {
     date: raw.date,
     slot: raw.slot,
     slots: Array.isArray(raw.slots) ? raw.slots.filter((slot): slot is string => typeof slot === 'string') : [raw.slot],
+    periods: periodsFromCache(raw.periods),
     timeZone: raw.timeZone,
     sessionVersion: numberOrNull(raw.sessionVersion),
     locked: raw.locked === true,
@@ -291,16 +301,43 @@ export function rollFromCache(data: unknown): RollSnapshot | null {
   };
 }
 
+function periodsFromCache(data: unknown): RollPeriod[] {
+  if (!Array.isArray(data)) return [];
+  return data.flatMap((item): RollPeriod[] => {
+    const raw = asRecord(item);
+    if (typeof raw.slot !== 'string' || !isUuid(raw.subjectId) || typeof raw.startsAt !== 'string' || typeof raw.endsAt !== 'string') return [];
+    return [
+      {
+        slot: raw.slot,
+        periodNo: numberOrNull(raw.periodNo) ?? 0,
+        subjectId: raw.subjectId,
+        subjectName: stringOrNull(raw.subjectName),
+        startsAt: raw.startsAt,
+        endsAt: raw.endsAt,
+        state: typeof raw.state === 'string' ? raw.state : 'SCHEDULED',
+      },
+    ];
+  });
+}
+
+/**
+ * What the last roll of a class said about the day: its zone and slots, and (published timetable) which date those slots
+ * belong to. With a timetable the slots are the day's lessons, so they say nothing about another day's.
+ */
 export interface RollMeta {
   readonly timeZone: string;
   readonly slots: readonly string[];
+  /** The date the slots were read for (null: not known, an older copy). */
+  readonly date: string | null;
+  /** The slots came from a published timetable's lessons of `date`. */
+  readonly timetabled: boolean;
 }
 
 export function rollMetaFromCache(data: unknown): RollMeta | null {
   const raw = asRecord(data);
   if (typeof raw.timeZone !== 'string' || !Array.isArray(raw.slots)) return null;
   const slots = raw.slots.filter((slot): slot is string => typeof slot === 'string');
-  return slots.length > 0 ? { timeZone: raw.timeZone, slots } : null;
+  return slots.length > 0 ? { timeZone: raw.timeZone, slots, date: stringOrNull(raw.date), timetabled: raw.timetabled === true } : null;
 }
 
 /**

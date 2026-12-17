@@ -55,13 +55,13 @@ const unescape = (html: string) => html.replaceAll("&#x27;", "'").replaceAll("&a
 
 describe("the timetable page", () => {
   it("says the timetable is off, and offers nothing else, while the school has not switched it on", () => {
-    const html = unescape(page({ client: withCaps({ enabled: false, canManage: true, timeZone: "UTC" }) }, <TimetableView />));
+    const html = unescape(page({ client: withCaps({ enabled: false, canManage: true, timeZone: "UTC", generatorEnabled: false }) }, <TimetableView />));
     expect(html).toContain(T.gate.off);
     expect(html).not.toContain('data-testid="tab-');
   });
 
   it("gives readers their lessons and the class week only", () => {
-    const html = page({ teacher: true, client: withCaps({ enabled: true, canManage: false, timeZone: "UTC" }) }, <TimetableView initialDate="2026-12-02" />);
+    const html = page({ teacher: true, client: withCaps({ enabled: true, canManage: false, timeZone: "UTC", generatorEnabled: false }) }, <TimetableView initialDate="2026-12-02" />);
     expect(html).toContain('data-testid="tab-my"');
     expect(html).toContain('data-testid="tab-class"');
     expect(html).not.toContain('data-testid="tab-setup"');
@@ -69,12 +69,12 @@ describe("the timetable page", () => {
   });
 
   it("gives the people who build the timetable the builder's tabs as well", () => {
-    const html = page({ client: withCaps({ enabled: true, canManage: true, timeZone: "UTC" }) }, <TimetableView initialDate="2026-12-02" />);
+    const html = page({ client: withCaps({ enabled: true, canManage: true, timeZone: "UTC", generatorEnabled: false }) }, <TimetableView initialDate="2026-12-02" />);
     for (const tab of ["my", "class", "teachers", "rooms", "changes", "versions", "setup"]) expect(html).toContain(`data-testid="tab-${tab}"`);
   });
 
   it("shows exactly the lessons the API sent for the week", () => {
-    const client = withCaps({ enabled: true, canManage: false, timeZone: "UTC" });
+    const client = withCaps({ enabled: true, canManage: false, timeZone: "UTC", generatorEnabled: false });
     const week: Week = { from: "2026-11-30", to: "2026-12-06", timeZone: "UTC", truncated: false, lessons: [lesson({ id: "a@2026-12-01", date: "2026-12-01", subjectName: "Physics" })] };
     client.setQueryData(tk.my(SCHOOL.id, "2026-11-30", "2026-12-06", null), week);
     const html = page({ teacher: true, client }, <TimetableView initialDate="2026-12-02" />);
@@ -151,7 +151,7 @@ describe("the builder's grid", () => {
     { id: "p3", periodNo: 3, kind: "LESSON", startsAt: "09:00:00", endsAt: "09:45:00", labels: {} },
   ];
   const entries: Entry[] = [
-    { id: "e1", classId: "c1", subjectId: "s1", periodId: "p1", weekday: 1, versionId: "v1", teachers: [{ teacherId: "t1", displayName: "Abebe Kebede", role: "LEAD" }] },
+    { id: "e1", classId: "c1", subjectId: "s1", periodId: "p1", weekday: 1, versionId: "v1", teachers: [{ teacherId: "t1", displayName: "Abebe Kebede", role: "LEAD" }], locked: false },
   ];
   const lookups = {
     classes: [{ id: "c1", name: "5A", subjectIds: ["s1"] } as ClassView],
@@ -185,7 +185,7 @@ describe("the builder's grid", () => {
 });
 
 describe("clashes", () => {
-  const entries: Entry[] = [{ id: "e1", classId: "c1", subjectId: "s1", periodId: "p1", weekday: 2, roomId: "r1", versionId: "v", teachers: [] }];
+  const entries: Entry[] = [{ id: "e1", classId: "c1", subjectId: "s1", periodId: "p1", weekday: 2, roomId: "r1", versionId: "v", teachers: [], locked: false }];
   const names = nameIndex({
     classes: [{ id: "c1", name: "5A" } as ClassView],
     subjects: [{ id: "s1", name: "Maths" } as Subject],
@@ -279,19 +279,19 @@ describe("the family timetable", () => {
     );
 
   it("says a school that has not switched the timetable on has nothing to show", () => {
-    const html = render(clientWith({ enabled: false, canManage: false, timeZone: "UTC" }), <FamilyTimetable />);
+    const html = render(clientWith({ enabled: false, canManage: false, timeZone: "UTC", generatorEnabled: false }), <FamilyTimetable />);
     expect(html).toContain(T.family.off);
   });
 
   it("offers the link on a child's page only when the school has the timetable on", () => {
     const link = (caps?: Capabilities) => render(clientWith(caps), <FamilyTimetableLink schoolIds={["sch-9"]} studentId="kid-1" />);
-    expect(link({ enabled: true, canManage: false, timeZone: "UTC" })).toContain('href="/family/timetable?child=kid-1"');
-    expect(link({ enabled: false, canManage: false, timeZone: "UTC" })).toBe("");
+    expect(link({ enabled: true, canManage: false, timeZone: "UTC", generatorEnabled: false })).toContain('href="/family/timetable?child=kid-1"');
+    expect(link({ enabled: false, canManage: false, timeZone: "UTC", generatorEnabled: false })).toBe("");
     expect(link()).toBe("");
   });
 
   it("shows the child's week once the school has it on", () => {
-    const client = clientWith({ enabled: true, canManage: false, timeZone: "UTC" });
+    const client = clientWith({ enabled: true, canManage: false, timeZone: "UTC", generatorEnabled: false });
     client.setQueryData(tk.my("sch-9", "2026-11-30", "2026-12-06", "kid-1"), {
       from: "2026-11-30",
       to: "2026-12-06",

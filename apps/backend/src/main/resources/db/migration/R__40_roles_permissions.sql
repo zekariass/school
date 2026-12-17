@@ -126,7 +126,29 @@ insert into permissions (code, module, description) values
   ('school.fees.record', 'fees', 'Record cash, cheque and deposit-slip payments (M31b)'),
   ('school.fees.verify', 'fees', 'Verify recorded payments and review payment claims (M31b, M31c)'),
   ('school.fees.void',   'fees', 'Void a recorded payment and its receipt with a reason (M31b)'),
-  ('school.fees.report', 'fees', 'Export the fee reports: arrears, collection, cash book, receipts register (M31d)')
+  ('school.fees.report', 'fees', 'See and export the fee reports: arrears, collection, cash book, receipts register, student statements (M31d); at a campus, for its students only')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
+-- m27b billing: own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('platform.billing.manage', 'subscriptions', 'Set the prices of the platform''s plans per country (a tutor listing, later school plans): new versions with an effective date, promotions, retirement; see the platform invoices and void one (audited; a price change never alters an issued invoice)')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
+-- t5 school billing (M31): own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('school.plan.manage', 'schoolbilling', 'See the school''s plan with the platform, its price for the school''s size, start the free trial, ask for the yearly invoice and pay it, and read the plan invoices (it commits the school to pay the platform)')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
+-- sms production delivery: own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('platform.sms.manage', 'sms', 'Configure SMS delivery of sign-in codes: providers (credentials are environment variable names, never values), per-country routing, sender id, limits and budgets; acknowledge alerts; send a test message to one''s own verified number'),
+  ('platform.sms.read', 'sms', 'Read the SMS delivery configuration, alerts and delivery summary (counts per provider, country and status; masked numbers only, never a code or text)')
 on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
@@ -134,6 +156,28 @@ on conflict (code) do update
 -- t0 tutor requirements (D51): own statement so that other lanes' additions merge cleanly.
 insert into permissions (code, module, description) values
   ('platform.tutor_requirements.manage', 'tutors', 'Set what a country asks of a tutor: whether each verification requirement is mandatory and the order they are listed in (audited; touches no tutor profile or request)')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
+-- m44 tutor marketplace: own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('platform.tutoring.finance', 'tutoring', 'Money of the tutor marketplace: change the commission, the payout amounts and the classroom cost rates (a setting change needs it at platform scope, whatever endpoint carries it); later refunds, payouts and finance reports'),
+  ('platform.tutoring.manage', 'tutoring', 'Operate the tutor marketplace: bookings, classes, cancellations and reschedules with a reason, listing subscription extension and suspension')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
+-- d46 school payouts: own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('platform.school_payouts.manage', 'settlements', 'Pay schools out of the money families paid in the app: read every school''s settlement balance and payouts, verify or reject a school''s bank account (and read its number while unverified, audited), create, approve, reject and record payouts, export the balances, change the payout settings')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
+-- m29 payment reconciliation: own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('platform.payments.reconcile', 'payments', 'Reconcile payments with the providers: read and decide discrepancies, start a reconciliation run, mark a verified payment reversed (a refund made outside the system or a chargeback), change the reconciliation settings')
 on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
@@ -389,7 +433,9 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('SCHOOL_FINANCE_MANAGER', 'school.fees.manage'),
   ('SCHOOL_FINANCE_MANAGER', 'school.fees.verify'),
   ('SCHOOL_FINANCE_MANAGER', 'school.fees.void'),
-  ('SCHOOL_FINANCE_MANAGER', 'school.fees.report');
+  ('SCHOOL_FINANCE_MANAGER', 'school.fees.report'),
+  -- M31d: a campus administrator reads the fee reports of the students of their campus only (no other fee permission)
+  ('CAMPUS_ADMIN', 'school.fees.report');
 
 -- t5 library (M19): every administrator who may grant SCHOOL_ADMIN (the same no-escalation rule as above)
 insert into declared_role_permissions (role_code, permission_code) values
@@ -405,9 +451,23 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('ORGANIZATION_ADMIN', 'school.idcards.manage'),
   ('SCHOOL_ADMIN', 'school.idcards.manage');
 
+-- sms production delivery: platform administrators only (cost and sign-in delivery)
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'platform.sms.manage'),
+  ('PLATFORM_ADMIN', 'platform.sms.read');
+
+-- m27b billing: platform administrators only (money: prices and invoices)
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'platform.billing.manage');
+
 -- t0 tutor requirements (D51): platform administrators only; moderators review tutors but do not set the rules.
 insert into declared_role_permissions (role_code, permission_code) values
   ('PLATFORM_ADMIN', 'platform.tutor_requirements.manage');
+
+-- m44 tutor marketplace: platform administrators only (money and operations of the marketplace)
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'platform.tutoring.finance'),
+  ('PLATFORM_ADMIN', 'platform.tutoring.manage');
 
 -- t2 lesson planning (M39): every administrator who may grant SCHOOL_ADMIN (the same no-escalation rule as above)
 insert into declared_role_permissions (role_code, permission_code) values
@@ -444,6 +504,22 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('ORGANIZATION_ADMIN', 'school.reportcards.sign'),
   ('SCHOOL_ADMIN', 'school.reportcards.issue'),
   ('SCHOOL_ADMIN', 'school.reportcards.sign');
+
+-- d46 school payouts: platform administrators only (money of the platform's merchant account)
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'platform.school_payouts.manage');
+-- t5 school billing (M31): every administrator who may grant SCHOOL_ADMIN (the same no-escalation rule as above). Not the finance
+-- roles by default: paying the platform is a contract of the school, not a fee of a family (a school may give it to a person
+-- through a custom role).
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'school.plan.manage'),
+  ('COUNTRY_ADMIN', 'school.plan.manage'),
+  ('ORGANIZATION_ADMIN', 'school.plan.manage'),
+  ('SCHOOL_ADMIN', 'school.plan.manage');
+
+-- m29 payment reconciliation: platform administrators only (money of the platform's merchant account)
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'platform.payments.reconcile');
 
 insert into role_permissions (role_code, permission_code)
 select role_code, permission_code from declared_role_permissions

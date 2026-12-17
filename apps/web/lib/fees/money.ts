@@ -14,19 +14,17 @@ export function currencyDigits(currency: string): number {
 }
 
 /** An amount in minor units as the person reads it: "ETB 1,250.00" in the viewer's language and number format. */
-export function formatMoney(minor: number, currency: string, locale: string): string {
-  const digits = currencyDigits(currency);
+export function formatMoney(minor: number, currency: string, locale: string, digits: number = currencyDigits(currency)): string {
   const major = minor / 10 ** digits;
   try {
-    return new Intl.NumberFormat(locale, { style: "currency", currency }).format(major);
+    return new Intl.NumberFormat(locale, { style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(major);
   } catch {
     return `${major.toFixed(digits)} ${currency}`;
   }
 }
 
 /** The input value for an amount in minor units: "1250.50" (a dot, no grouping), for a text field the person edits. */
-export function minorToInput(minor: number, currency: string): string {
-  const digits = currencyDigits(currency);
+export function minorToInput(minor: number, currency: string, digits: number = currencyDigits(currency)): string {
   if (digits === 0) return String(minor);
   const negative = minor < 0;
   const text = String(Math.abs(minor)).padStart(digits + 1, "0");
@@ -40,12 +38,12 @@ const GROUPING = /[\s  ']/g;
 
 /**
  * Parses what a person typed ("1,250.50", "1250,5", "1 250") into whole minor units, or null when it is not a
- * non-negative amount with no more decimals than the currency has. A "." or "," is the decimal mark when it occurs once and
+ * non-negative amount with no more decimals than the currency has (`digits`: the currency's decimals from the API's reference data
+ * when the screen has them, else from the code). A "." or "," is the decimal mark when it occurs once and
  * either the other kind also occurs (as the thousands mark) or at most `digits` figures follow it; otherwise it must group
  * thousands (exactly three figures follow it).
  */
-export function parseMoney(text: string, currency: string): number | null {
-  const digits = currencyDigits(currency);
+export function parseMoney(text: string, currency: string, digits: number = currencyDigits(currency)): number | null {
   const cleaned = text.replace(GROUPING, "");
   if (cleaned === "" || !/^[0-9.,]+$/.test(cleaned)) return null;
   const last = Math.max(cleaned.lastIndexOf("."), cleaned.lastIndexOf(","));

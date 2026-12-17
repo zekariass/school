@@ -111,7 +111,7 @@ on conflict (country_code) do nothing;
 -- mandatory and its order (D51, PATCH /platform/tutors/requirements), so the seed never overwrites them. A country without a row
 -- here cannot onboard tutors (400 tutor.country_not_available). POLICE_CLEARANCE is seeded optional: a tutor may attach it and the
 -- reviewer sees it.
-insert into verification_requirements (country_code, code, name_i18n, is_mandatory, requires_document, sort_order) values
-  ('ET', 'NATIONAL_ID', '{"en": "National ID or passport", "am": "ብሔራዊ መታወቂያ ወይም ፓስፖርት"}', true, true, 10),
-  ('ET', 'POLICE_CLEARANCE', '{"en": "Police clearance certificate", "am": "የፖሊስ ንጽሕና ምስክር ወረቀት"}', false, true, 20)
+insert into verification_requirements (country_code, code, name_i18n, is_mandatory, requires_document, sort_order, required_for_minors) values
+  ('ET', 'NATIONAL_ID', '{"en": "National ID or passport", "am": "ብሔራዊ መታወቂያ ወይም ፓስፖርት"}', true, true, 10, false),
+  ('ET', 'POLICE_CLEARANCE', '{"en": "Police clearance certificate", "am": "የፖሊስ ንጽሕና ምስክር ወረቀት"}', false, true, 20, true)
 on conflict (country_code, code) do nothing;

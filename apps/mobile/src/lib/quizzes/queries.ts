@@ -13,12 +13,12 @@ const ONLINE = { networkMode: 'online' } as const;
 
 const retry = (count: number, error: unknown) => !isRefused(error) && count < 2;
 
-export function useQuizCards(schoolId: string) {
+export function useQuizCards(schoolId: string, studentId?: string) {
   const query = useInfiniteQuery({
-    queryKey: cardsKey(schoolId),
+    queryKey: cardsKey(schoolId, studentId),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last: QuizCardPage, all) => nextCardsPage(last, all.length),
-    queryFn: ({ pageParam }) => fetchQuizCards(schoolId, pageParam),
+    queryFn: ({ pageParam }) => fetchQuizCards(schoolId, pageParam, studentId),
     staleTime: 10_000,
     gcTime: QUIZ_CARDS_GC_MS,
     refetchOnMount: 'always',
@@ -64,11 +64,11 @@ export function usePaper(schoolId: string, quizId: string, attemptId: string, po
 }
 
 /** The released review: one read per visit (the API records each), never repeated by focus or reconnect. */
-export function useReview(schoolId: string, quizId: string) {
+export function useReview(schoolId: string, quizId: string, studentId?: string) {
   return useQuery({
-    queryKey: reviewKey(schoolId, quizId),
+    queryKey: reviewKey(schoolId, quizId, studentId),
     enabled: !!schoolId && !!quizId,
-    queryFn: () => fetchReview(schoolId, quizId),
+    queryFn: () => fetchReview(schoolId, quizId, studentId),
     staleTime: Infinity,
     gcTime: QUIZ_SCREEN_GC_MS,
     refetchOnWindowFocus: false,

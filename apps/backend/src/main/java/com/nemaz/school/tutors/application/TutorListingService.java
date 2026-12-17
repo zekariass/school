@@ -80,8 +80,11 @@ public class TutorListingService {
 
 	private final Clock clock;
 
+	private final TutorServices services;
+
 	TutorListingService(JdbcClient jdbc, TutorAccess access, TutorProfileService profiles, ListingRevision revisions, CurriculumCatalog catalog,
-			RateLimiter limiter, AuditLog audit, Clock clock) {
+			RateLimiter limiter, AuditLog audit, Clock clock, TutorServices services) {
+		this.services = services;
 		this.jdbc = jdbc;
 		this.access = access;
 		this.profiles = profiles;
@@ -146,6 +149,9 @@ public class TutorListingService {
 			ages = List.of();
 		}
 		else if (r.ageGroups() != null) {
+			if (r.ageGroups().stream().anyMatch(java.util.Objects::isNull)) {
+				throw ApiException.badRequest("tutor.age_groups_invalid");
+			}
 			ages = r.ageGroups().stream().map(AgeGroup::name).distinct().sorted().toList();
 		}
 		if (!new TreeSet<>(ages).equals(new TreeSet<>(now.ages()))) {
@@ -172,6 +178,10 @@ public class TutorListingService {
 		}
 		if (!Objects.equals(rate, now.rate()) || !Objects.equals(unit, now.unit()) || !Objects.equals(currency, now.currency())) {
 			changed.add("rate");
+		}
+		// since M44 the delivery flags and the starting rate follow the tutor's services: they are changed there, not here
+		if (this.services.hasServices(p.userId()) && changed.stream().anyMatch((f) -> f.equals("teachesOnline") || f.equals("teachesInPerson") || f.equals("rate"))) {
+			throw ApiException.conflict("tutor.settings_from_services");
 		}
 		if (changed.isEmpty()) {
 			return this.profiles.viewOf(p);
@@ -236,7 +246,17 @@ public class TutorListingService {
 		}
 		Set<String> before = neighbourhoods(p.userId());
 		Set<String> after = new TreeSet<>();
-		List<Object[]> rows = new ArrayList<>();
+		// rows of an area that stays are kept (the services of the tutor point at them); the primary flag moves in two steps because only one row may hold it
+		this.jdbc.sql("update tutor_locations set is_primary = false where tutor_id = :t and is_primary").param("t", p.userId()).update();
+		if (byArea.isEmpty()) {
+			this.jdbc.sql("delete from tutor_locations where tutor_id = :t").param("t", p.userId()).update();
+		}
+		else {
+			this.jdbc.sql("delete from tutor_locations where tutor_id = :t and administrative_area_id not in (:areas)")
+				.param("t", p.userId())
+				.param("areas", byArea.keySet())
+				.update();
+		}
 		boolean first = true;
 		for (LocationRequest l : byArea.values()) {
 			String name = neighbourhood(l.neighbourhood());
@@ -245,17 +265,21 @@ public class TutorListingService {
 			}
 			boolean primary = (primaries == 1) ? Boolean.TRUE.equals(l.primary()) : first;
 			first = false;
-			rows.add(new Object[] { l.areaId(), name, primary });
-		}
-		this.jdbc.sql("delete from tutor_locations where tutor_id = :t").param("t", p.userId()).update();
-		for (Object[] row : rows) {
-			this.jdbc.sql("insert into tutor_locations (id, tutor_id, administrative_area_id, neighbourhood, is_primary) values (:id, :t, :a, :n, :p)")
-				.param("id", Ids.newId())
+			int updated = this.jdbc.sql("update tutor_locations set neighbourhood = :n, is_primary = :p where tutor_id = :t and administrative_area_id = :a")
+				.param("n", name)
+				.param("p", primary)
 				.param("t", p.userId())
-				.param("a", row[0])
-				.param("n", row[1])
-				.param("p", row[2])
+				.param("a", l.areaId())
 				.update();
+			if (updated == 0) {
+				this.jdbc.sql("insert into tutor_locations (id, tutor_id, administrative_area_id, neighbourhood, is_primary) values (:id, :t, :a, :n, :p)")
+					.param("id", Ids.newId())
+					.param("t", p.userId())
+					.param("a", l.areaId())
+					.param("n", name)
+					.param("p", primary)
+					.update();
+			}
 		}
 		Instant now = this.clock.instant();
 		if (!before.equals(after)) {
@@ -264,7 +288,8 @@ public class TutorListingService {
 		else {
 			this.revisions.touched(p.userId(), now);
 		}
-		this.audit.record(AuditEntry.of("tutor.directory.locations", AuditOutcome.SUCCESS).target("tutor", p.userId()).metadata("count", rows.size()));
+		this.services.reconcile(p.userId());
+		this.audit.record(AuditEntry.of("tutor.directory.locations", AuditOutcome.SUCCESS).target("tutor", p.userId()).metadata("count", byArea.size()));
 		return this.profiles.viewOf(this.access.require(p.userId(), false));
 	}
 

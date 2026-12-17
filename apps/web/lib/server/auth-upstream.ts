@@ -10,7 +10,7 @@ const TIMEOUT_MS = 15_000;
  * and not the web server (U-40).
  */
 export async function postAuth(
-  path: "otp/request" | "otp/verify" | "login-code" | "logout",
+  path: "otp/request" | "otp/verify" | "password" | "login-code" | "logout",
   body: unknown,
   locale: string,
   from: Request,

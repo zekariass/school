@@ -15,6 +15,7 @@ import { localDateIn } from "@/lib/attendance/dates";
 import { ANALYTICS_GC_MS, analyticsKeys, fetchReleaseGates } from "@/lib/analytics/queries";
 import { filtersToQuery, parseFilters, type ReleaseGateFilters } from "@/lib/analytics/weeks";
 import { fetchSchools, queryKeys } from "@/lib/console/queries";
+import { shortId } from "@/lib/short-id";
 import { useSearchParams } from "next/navigation";
 import { ProblemNotice } from "./problem-notice";
 import { LoadingRows } from "./states";
@@ -106,7 +107,7 @@ function SchoolFilter({ schoolId, onChange }: { schoolId?: string; onChange: (sc
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={ALL_SCHOOLS}>{t("allSchools")}</SelectItem>
-          {!known && schoolId ? <SelectItem value={schoolId}>{schoolId.slice(0, 8)}</SelectItem> : null}
+          {!known && schoolId ? <SelectItem value={schoolId}>{shortId(schoolId)}</SelectItem> : null}
           {items.map((s) => (
             <SelectItem key={s.id} value={s.id}>
               {s.name}

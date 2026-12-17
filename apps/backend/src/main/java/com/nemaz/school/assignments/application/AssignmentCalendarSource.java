@@ -72,14 +72,22 @@ class AssignmentCalendarSource implements CalendarSource {
 					+ " and (a.assigned_to_all or exists (select 1 from assignment_targets ct where ct.assignment_id = a.id and ct.student_id = :cal_child))";
 			params.put("cal_child", query.studentId());
 		}
+		// The date a person sees is THEIR deadline (M17c): a child's own (or their group's extended) one, through the one effective-deadline
+		// definition; a teacher sees the assignment's own, and a classmate never sees anybody's extension. A caller who acts for several
+		// children of the assignment sees the earliest of their deadlines.
+		String dueSql = (query.studentId() != null) ? "assignment_effective_due(a.id, :cal_child)"
+				: "coalesce(case when (" + this.audience.reviewers(query.user(), "a").sql() + ") then a.due_at else (select min(assignment_effective_due(a.id, au_x.student_id))"
+						+ " from (" + this.audience.actors("a") + ") au_x) end, a.due_at)";
 		List<CalendarItem> out = new ArrayList<>();
 		this.jdbc.sql("""
-				select a.id, a.school_id, a.class_id, a.assignment_type, a.title, a.due_at, c.name as class_name,
+				select a.id, a.school_id, a.class_id, a.assignment_type, a.title, x.due as due_at, c.name as class_name,
 				  coalesce(cam.timezone, s.timezone) as timezone
 				from assignments a join classes c on c.id = a.class_id join schools s on s.id = a.school_id
 				left join campuses cam on cam.id = c.campus_id
-				where a.school_id in (:schools) and a.status in ('PUBLISHED', 'CLOSED') and a.due_at >= :from and a.due_at < :to and ("""
-				+ readable.sql() + ")" + child + " order by a.due_at, a.id limit :max")
+				cross join lateral (select""" + " " + dueSql + " " + """
+				as due) x
+				where a.school_id in (:schools) and a.status in ('PUBLISHED', 'CLOSED') and x.due >= :from and x.due < :to and ("""
+				+ readable.sql() + ")" + child + " order by x.due, a.id limit :max")
 			.param("schools", schools)
 			.param("from", Timestamp.from(query.from()))
 			.param("to", Timestamp.from(query.to()))

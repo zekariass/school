@@ -21,13 +21,19 @@ export const canVerifyPayments = (permissions: Permissions) => permissions.has(S
 /** Voiding a verified payment and its receipt: `school.fees.void`. The API also refuses the recorder. */
 export const canVoidPayments = (permissions: Permissions) => permissions.has(SP.feesVoid);
 
+/** The fee reports and their CSV files: `school.fees.report`, held at the school or (for its students only) at a campus. */
+export const canSeeFeeReports = (permissions: Permissions) => permissions.has(SP.feesReport);
+
 /** Giving and taking away the bursar and finance-manager roles: the staff permission, as for every role of a school. */
 export const canAssignFeeRoles = (permissions: Permissions) => permissions.has(SP.staff);
 
 export type FeesTabId =
   | "invoices"
   | "payments"
+  | "cash"
   | "receipts"
+  | "credit"
+  | "reports"
   | "runs"
   | "schedules"
   | "structures"
@@ -35,13 +41,17 @@ export type FeesTabId =
   | "discounts"
   | "items"
   | "plans"
+  | "payouts"
   | "roles";
 
 /** The route of each tab under `/s/{slug}/fees`. */
 export const FEES_TAB_PATH: Record<FeesTabId, string> = {
   invoices: "",
   payments: "payments",
+  cash: "cash",
   receipts: "receipts",
+  credit: "credit",
+  reports: "reports",
   runs: "runs",
   schedules: "schedules",
   structures: "structures",
@@ -49,14 +59,20 @@ export const FEES_TAB_PATH: Record<FeesTabId, string> = {
   discounts: "discounts",
   items: "items",
   plans: "plans",
+  payouts: "payouts",
   roles: "roles",
 };
 
-/** The tabs of the fees section for this person, in display order. */
-export function feesTabs(permissions: Permissions): FeesTabId[] {
-  if (!canReadFees(permissions) && !canAssignFeeRoles(permissions)) return [];
+/**
+ * The tabs of the fees section for this person, in display order. Payouts (D46) appear only for `school.fees.manage` and only once the
+ * API said school payouts are switched on for the school's country (`payoutsOn`, from the payout overview).
+ */
+export function feesTabs(permissions: Permissions, options: { payoutsOn?: boolean } = {}): FeesTabId[] {
   const tabs: FeesTabId[] = [];
-  if (canReadFees(permissions)) tabs.push("invoices", "payments", "receipts", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans");
+  if (canReadFees(permissions)) tabs.push("invoices", "payments", "cash", "receipts", "credit");
+  if (canSeeFeeReports(permissions)) tabs.push("reports");
+  if (canReadFees(permissions)) tabs.push("runs", "schedules", "structures", "assignments", "discounts", "items", "plans");
+  if (options.payoutsOn === true && canManageFees(permissions)) tabs.push("payouts");
   if (canAssignFeeRoles(permissions)) tabs.push("roles");
   return tabs;
 }

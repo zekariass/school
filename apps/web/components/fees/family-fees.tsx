@@ -10,10 +10,12 @@ import { StatTile } from "@/components/school/stat-tile";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
+import { childShortName } from "@/lib/family/names";
 import { familyKeys, fetchMyChildren } from "@/lib/family/queries";
 import { FEES_GC_MS, fetchFamilyBalances, fetchFamilyInvoice, fetchFamilyInvoices, fk, type ChildBalance, type GuardianInvoice } from "@/lib/fees/queries";
 import { balanceHasOverdue, totalsByCurrency } from "@/lib/fees/view";
 import { cn } from "@/lib/utils";
+import { useFamilyCredits } from "./family-credit";
 import { InvoiceStatusBadge, ListBody, Money, useFeeList, useMoney } from "./fees-ui";
 import { InvoiceBody } from "./invoice-parts";
 import { PayInvoice } from "./pay-invoice";
@@ -33,6 +35,8 @@ export function FamilyFees() {
   const selected = kids.length > 1 ? picked : null;
   const list = useFeeList(fk.familyInvoices(selected ?? undefined), (cursor) => fetchFamilyInvoices(selected ?? undefined, cursor));
   const format = useFormatDate();
+  // The way to the credit appears only once the API answered that a child has one.
+  const credits = useFamilyCredits();
 
   const totals = balances.data ? totalsByCurrency(balances.data) : [];
 
@@ -45,10 +49,18 @@ export function FamilyFees() {
           </h1>
           <p className="text-muted-foreground">{t("subtitle")}</p>
         </div>
-        <Link href="/family/fees/receipts" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline">
-          <ReceiptTextIcon className="size-4" aria-hidden />
-          {t("receipts")}
-        </Link>
+        <div className="flex flex-wrap gap-x-4">
+          {credits.data && credits.data.length > 0 ? (
+            <Link href="/family/fees/credits" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline">
+              <WalletIcon className="size-4" aria-hidden />
+              {t("credit.link")}
+            </Link>
+          ) : null}
+          <Link href="/family/fees/receipts" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline">
+            <ReceiptTextIcon className="size-4" aria-hidden />
+            {t("receipts")}
+          </Link>
+        </div>
       </header>
 
       <div className="flex flex-col gap-3">
@@ -88,7 +100,7 @@ export function FamilyFees() {
             </Chip>
             {kids.map((child) => (
               <Chip key={child.studentId} active={selected === child.studentId} onClick={() => setPicked(child.studentId)}>
-                {child.givenName || child.displayName}
+                {childShortName(child, kids)}
               </Chip>
             ))}
           </div>

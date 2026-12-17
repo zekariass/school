@@ -31,6 +31,21 @@ class GradingNoTextLeakTest extends GradingTestSupport {
 	private static final List<String> CANARIES = List.of("CANARY-FEEDBACK", "CANARY-RUBRIC", "CANARY-COMMENT", "CANARY-TITLE", "CANARY-RUBRIC-TITLE",
 			"37.77", "71.31", "999.99");
 
+	/**
+	 * A text canary must not appear anywhere; a numeric one (a mark) must not appear as a value. A plain substring search is not
+	 * enough for numbers: the text holds timestamps, and "37.77" is inside "...:37.771Z" (a fraction of a second is always three,
+	 * six or nine digits, so a value is never followed by another digit), which made the test fail at random.
+	 */
+	private static void assertNotLeaked(String text, String canary, String where) {
+		if (Character.isDigit(canary.charAt(0))) {
+			java.util.regex.Pattern value = java.util.regex.Pattern.compile("(?<![0-9])" + java.util.regex.Pattern.quote(canary) + "(?![0-9])");
+			assertThat(value.matcher(text).find()).as(where + " contain " + canary).isFalse();
+		}
+		else {
+			assertThat(text).as(where + " contain " + canary).doesNotContain(canary);
+		}
+	}
+
 	@Test
 	void marksAndCommentsAreNeverInAuditEventsNotificationsOrLogs(CapturedOutput output) throws Exception {
 		G g = g("leak");
@@ -78,24 +93,24 @@ class GradingNoTextLeakTest extends GradingTestSupport {
 		assertThat(audit).isNotEmpty();
 		String auditText = String.join("\n", audit);
 		for (String canary : CANARIES) {
-			assertThat(auditText).as("audit contains " + canary).doesNotContain(canary);
+			assertNotLeaked(auditText, canary, "audit");
 		}
 		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where school_id = ? and action like 'grading.%'", Integer.class, g.schoolId())).isGreaterThan(10);
 		List<String> events = this.jdbc.queryForList("select serialized_event from event_publication where event_type like 'com.nemaz.school.grading.%'", String.class);
 		assertThat(events).isNotEmpty();
 		String eventText = String.join("\n", events);
 		for (String canary : CANARIES) {
-			assertThat(eventText).as("events contain " + canary).doesNotContain(canary);
+			assertNotLeaked(eventText, canary, "events");
 		}
 		List<String> notes = this.jdbc.queryForList("select title || ' ' || coalesce(body, '') || ' ' || coalesce(data::text, '') from notifications where school_id = ?",
 				String.class, g.schoolId());
 		assertThat(notes).isNotEmpty();
 		String noteText = String.join("\n", notes);
 		for (String canary : CANARIES) {
-			assertThat(noteText).as("notifications contain " + canary).doesNotContain(canary);
+			assertNotLeaked(noteText, canary, "notifications");
 		}
 		for (String canary : CANARIES) {
-			assertThat(output.getAll()).as("log contains " + canary).doesNotContain(canary);
+			assertNotLeaked(output.getAll(), canary, "log");
 		}
 	}
 

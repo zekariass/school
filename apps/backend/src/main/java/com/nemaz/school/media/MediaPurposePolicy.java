@@ -64,6 +64,22 @@ public interface MediaPurposePolicy {
 		return true;
 	}
 
+	/**
+	 * Whether the answer of {@code GET /media/{id}/url} may be kept by the browser for a few minutes. The default is yes; a purpose
+	 * whose files are private to one person (a generated report, U-34) answers no and gets {@code Cache-Control: no-store}.
+	 */
+	default boolean cacheSignedUrls() {
+		return true;
+	}
+
+	/**
+	 * The longest life of a signed read link of this purpose, or {@code null} for the platform's {@code readUrlTtl}. A shorter value
+	 * wins; a longer one never does.
+	 */
+	default java.time.Duration signedUrlLifetime() {
+		return null;
+	}
+
 	/** Whether each signed-URL read is written to the audit log (sensitive purposes). */
 	default boolean auditReads() {
 		return false;

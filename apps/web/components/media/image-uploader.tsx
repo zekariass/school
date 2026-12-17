@@ -2,9 +2,10 @@
 
 import { ImagePlusIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useReducer, useRef, useState } from "react";
+import { useEffect, useId, useReducer, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/console/errors";
+import { holdWhileUploading } from "@/lib/media/hold-submit";
 import { acceptAttribute, maxMegabytes, policyFor, restrictPolicy, typeLabels, validateFile, type FileProblem, type MediaPurpose, type MediaView } from "@/lib/media/policies";
 import { useMediaPolicies } from "@/lib/media/queries";
 import { UploadError, uploadMedia } from "@/lib/media/upload";
@@ -42,6 +43,14 @@ export function ImageUploader({ purpose, context, hasImage, onUploaded, onRemove
   const basePolicy = policies.data ? policyFor(policies.data, purpose) : undefined;
   const policy = basePolicy && allowedMimeTypes ? restrictPolicy(basePolicy, allowedMimeTypes) : basePolicy;
   const busy = isBusy(state);
+  const root = useRef<HTMLDivElement>(null);
+  const [held, setHeld] = useState(false);
+
+  // A form sent now would be saved without this file.
+  useEffect(() => {
+    const form = busy ? root.current?.closest("form") : null;
+    return form ? holdWhileUploading(form, () => setHeld(true)) : undefined;
+  }, [busy]);
 
   function describe(file: FileProblem): string {
     switch (file.code) {
@@ -72,6 +81,7 @@ export function ImageUploader({ purpose, context, hasImage, onUploaded, onRemove
     }
     const controller = new AbortController();
     abort.current = controller;
+    setHeld(false);
     dispatch({ type: "start" });
     try {
       const media = await uploadMedia({
@@ -119,7 +129,7 @@ export function ImageUploader({ purpose, context, hasImage, onUploaded, onRemove
       : null;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div ref={root} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <input
           ref={input}
@@ -171,6 +181,11 @@ export function ImageUploader({ purpose, context, hasImage, onUploaded, onRemove
             {...(state.stage === "uploading" ? { value: state.percent } : {})}
           />
           <p className="text-sm text-muted-foreground">{status}</p>
+          {held && busy ? (
+            <p role="alert" className="text-sm font-medium text-destructive">
+              {t("upload.wait")}
+            </p>
+          ) : null}
         </div>
       ) : null}
 

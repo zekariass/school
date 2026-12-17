@@ -42,6 +42,7 @@ import { refreshPortfolio, replaceItem, useItemQuery, usePortfolioCapabilities }
 import { createItem, quickCapture, submitItem, updateItem } from '@/lib/portfolio/requests';
 import type { PortfolioCapabilities, PortfolioItem, PortfolioItemType } from '@/lib/portfolio/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 type Params = { schoolId: string; itemId?: string; classId?: string; studentId?: string };
 
@@ -212,7 +213,7 @@ function Composer({
 
   if (!allowed) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], justifyContent: 'center' }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' }}>
         <Stack.Screen options={{ title }} />
         <EmptyState
           icon={{ ios: 'lock', android: 'lock' }}
@@ -242,7 +243,7 @@ function Composer({
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack.Screen options={{ title, headerLeft: () => <CancelButton /> }} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        <ScrollView contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           {kind === 'capture' ? (
             <View style={{ padding: spacing[4], borderRadius: 16, backgroundColor: colors.accent }}>
               <Text style={{ color: colors.accentForeground }}>{subjectName ? t('mobile.portfolio.compose.captureFor', { name: subjectName }) : t('mobile.portfolio.compose.captureForStudent')}</Text>

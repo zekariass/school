@@ -13,6 +13,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 import { Chips } from '../feed/chips';
 import { Button, Sheet, Text, TextField } from '../ui';
 
+import { AttemptsContributions } from './contributions';
 import { FilesView } from './files-view';
 
 const ACTIONS: readonly ReviewAction[] = ['RETURN', 'REQUEST_RESUBMISSION'];
@@ -75,6 +76,8 @@ function ReviewBody({ attempt, studentName, schoolId, onClose }: { attempt: Subm
       <Text variant="heading">{t('mobile.assignments.review.title', { name: studentName })}</Text>
       {attempt.textContent ? <Text>{attempt.textContent}</Text> : null}
       <FilesView files={attempt.files} title={studentName} />
+      <AttemptsContributions attempt={attempt} schoolId={schoolId} />
+      {attempt.groupId ? <Text variant="caption">{t('mobile.assignments.team.reviewHint')}</Text> : null}
       <Chips<ReviewAction>
         accessibilityLabel={t('mobile.assignments.review.choose')}
         value={action}

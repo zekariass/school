@@ -703,11 +703,20 @@ public class IdCardService {
 		if (students.isEmpty()) {
 			return views;
 		}
-		Map<UUID, List<StudentClass>> classes = this.memberships.activeClassesOf(students);
+		// the classes shown on a card are those of the school that issued it
+		Map<UUID, Map<UUID, List<StudentClass>>> classesBySchool = new java.util.HashMap<>();
+		for (UUID schoolId : views.stream().filter((v) -> v.studentId() != null).map(IdCardView::schoolId).distinct().toList()) {
+			List<UUID> ofSchool = views.stream()
+				.filter((v) -> v.studentId() != null && schoolId.equals(v.schoolId()))
+				.map(IdCardView::studentId)
+				.distinct()
+				.toList();
+			classesBySchool.put(schoolId, this.memberships.activeClassesOf(schoolId, ofSchool));
+		}
 		return views.stream()
 			.map((v) -> (v.studentId() == null) ? v : new IdCardView(v.id(), v.subjectType(), v.studentId(), v.staffId(), v.schoolId(),
 					v.schoolName(), v.templateId(), v.cardNo(), v.displayName(), v.studentNumber(),
-					classes.getOrDefault(v.studentId(), List.of()).stream().map(StudentClass::name).sorted().toList(), v.jobTitle(),
+					classesBySchool.getOrDefault(v.schoolId(), Map.of()).getOrDefault(v.studentId(), List.of()).stream().map(StudentClass::name).sorted().toList(), v.jobTitle(),
 					v.photoMediaId(), v.state(), v.hasQr(), v.issuedAt(), v.validUntil(), v.printedAt(), v.revokedAt(), v.revokedReason()))
 			.toList();
 	}

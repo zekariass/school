@@ -9,6 +9,7 @@ import {
   canSuspend,
   documentKind,
   documentState,
+  documentTone,
   draftOf,
   isEmptyPatch,
   itemDecisionBody,
@@ -18,6 +19,7 @@ import {
   listingStep,
   mandatoryNotAccepted,
   missingMandatory,
+  parseIssueDate,
   profilePatch,
   profileProblems,
   qualificationCreateBody,
@@ -79,6 +81,14 @@ describe("documents", () => {
     expect(documentState(requirement({ mediaId: "m", status: "PENDING" }))).toBe("pending");
     expect(documentState(requirement({ mediaId: "m", status: "ACCEPTED" }))).toBe("accepted");
     expect(documentState(requirement({ mediaId: "m", status: "REJECTED", reasonCode: "UNREADABLE" }))).toBe("rejected");
+  });
+
+  it("calls an accepted document whose last day has come expired, and nothing else", () => {
+    expect(documentState(requirement({ mediaId: "m", status: "ACCEPTED", expired: true }))).toBe("expired");
+    expect(documentState(requirement({ mediaId: "m", status: "ACCEPTED", expired: false }))).toBe("accepted");
+    expect(documentState(requirement({ mediaId: "m", status: "PENDING", expired: true }))).toBe("pending");
+    expect(documentTone("expired")).toBe("bad");
+    expect(documentTone("accepted")).toBe("good");
   });
 
   it("names the mandatory documents still missing", () => {
@@ -232,6 +242,16 @@ describe("the reviewer's decisions", () => {
     expect(itemDecisionBody("ACCEPTED", "")).toEqual({ ok: true, body: { decision: "ACCEPTED" } });
     expect(itemDecisionBody("REJECTED", "")).toEqual({ ok: false, problem: "reasonRequired" });
     expect(itemDecisionBody("REJECTED", "EXPIRED")).toEqual({ ok: true, body: { decision: "REJECTED", reasonCode: "EXPIRED" } });
+  });
+
+  it("carries the issue date of a document only when it is accepted", () => {
+    expect(itemDecisionBody("ACCEPTED", "", "2026-03-05")).toEqual({ ok: true, body: { decision: "ACCEPTED", issuedOn: "2026-03-05" } });
+    expect(itemDecisionBody("REJECTED", "EXPIRED", "2026-03-05")).toEqual({ ok: true, body: { decision: "REJECTED", reasonCode: "EXPIRED" } });
+    expect(parseIssueDate("2026-03-05")).toBe("2026-03-05");
+    expect(parseIssueDate(" 2026-03-05 ")).toBe("2026-03-05");
+    expect(parseIssueDate("")).toBeNull();
+    expect(parseIssueDate("05/03/2026")).toBeNull();
+    expect(parseIssueDate("2026-3-5")).toBeNull();
   });
 
   it("names the revision the reviewer read in a listing decision", () => {

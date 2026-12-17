@@ -12,9 +12,15 @@ import { Link } from "@/i18n/navigation";
 import { errorMessage, hasProblemCode } from "@/lib/console/errors";
 import { scaleInterval } from "@/lib/data-saver";
 import { fk } from "@/lib/fees/queries";
+import { ENROLMENTS_HREF, enrolmentHref } from "@/lib/groups/rules";
+import { gk } from "@/lib/groups/queries";
+import { lessonHref } from "@/lib/lessons/rules";
+import { lk } from "@/lib/lessons/queries";
 import { outcomeOf, type Outcome } from "@/lib/payments/checkout";
 import { confirmPayment, fetchPayment, pk, type PaymentStatusView } from "@/lib/payments/queries";
-import { forgetPayment, parseRemembered, readRememberedRaw } from "@/lib/payments/return-memory";
+import { forgetPayment, parseRemembered, readRememberedRaw, type ReturnKind } from "@/lib/payments/return-memory";
+import { tk } from "@/lib/tutors/queries";
+import { invoicePath, sk } from "@/lib/tutors/subscription";
 import { cn } from "@/lib/utils";
 import { Money } from "./fees-ui";
 
@@ -42,11 +48,26 @@ export function PaymentReturn() {
   const raw = useSyncExternalStore<string | null | undefined>(subscribeNever, readRememberedRaw, () => undefined);
   if (raw === undefined) return <LoadingRows rows={3} />;
   const remembered = parseRemembered(raw);
-  return remembered ? <Status paymentId={remembered.paymentId} invoiceId={remembered.invoiceId} /> : <Unknown />;
+  return remembered ? <Status paymentId={remembered.paymentId} invoiceId={remembered.invoiceId} kind={remembered.kind} /> : <Unknown kind="fees" />;
 }
 
-function Status({ paymentId, invoiceId }: { paymentId: string; invoiceId: string }) {
-  const t = useTranslations("family.fees.paymentReturn");
+/**
+ * The words of the page: a guardian's fee payment and a tutor's listing payment have the same outcomes with their own
+ * sentences (the tutor's has no school to contact and no family receipts), so each has a namespace of its own.
+ */
+function useReturnText(kind: ReturnKind): (key: string) => string {
+  const fees = useTranslations("family.fees.paymentReturn");
+  const tutor = useTranslations("tutors.subscription.return");
+  const lesson = useTranslations("lessons.return");
+  const group = useTranslations("groupClasses.return");
+  const school = useTranslations("schoolBilling.return");
+  // Every namespace has the outcome keys (`<outcome>.title|body`, `checking`, ...); the links have a few of their own.
+  return (key) =>
+    kind === "tutor" ? tutor(key as never) : kind === "lesson" ? lesson(key as never) : kind === "group" ? group(key as never) : kind === "school" ? school(key as never) : fees(key as never);
+}
+
+function Status({ paymentId, invoiceId, kind }: { paymentId: string; invoiceId: string; kind: ReturnKind }) {
+  const t = useReturnText(kind);
   const client = useQueryClient();
   const { saver } = useDataSaver();
   // The server asks the provider once on arrival, and again only when the person asks.
@@ -80,10 +101,13 @@ function Status({ paymentId, invoiceId }: { paymentId: string; invoiceId: string
   }, [gone]);
   useEffect(() => {
     // Invoices and receipts changed: read them again when the person goes to them.
-    if (outcome === "succeeded") void client.invalidateQueries({ queryKey: fk.family });
-  }, [outcome, client]);
+    if (outcome !== "succeeded") return;
+    void client.invalidateQueries({ queryKey: kind === "tutor" ? tk.profile : kind === "lesson" ? lk.family : kind === "group" ? gk.root : fk.family });
+    if (kind === "tutor") void client.invalidateQueries({ queryKey: sk.state });
+    if (kind === "school") void client.invalidateQueries({ queryKey: ["school-billing"] });
+  }, [outcome, client, kind]);
 
-  if (gone) return <Unknown />;
+  if (gone) return <Unknown kind={kind} />;
   if (!view || !outcome) {
     if (asked.isPending || stored.isPending) {
       return (
@@ -96,7 +120,7 @@ function Status({ paymentId, invoiceId }: { paymentId: string; invoiceId: string
     return (
       <div className="flex flex-col gap-3">
         <ErrorNotice message={errorMessage(asked.error ?? stored.error, t("loadFailed"))} onRetry={() => void asked.refetch()} />
-        <Links invoiceId={invoiceId} />
+        <Links invoiceId={invoiceId} kind={kind} />
       </div>
     );
   }
@@ -105,6 +129,7 @@ function Status({ paymentId, invoiceId }: { paymentId: string; invoiceId: string
     <ReturnOutcome
       view={view}
       invoiceId={invoiceId}
+      kind={kind}
       error={asked.isError ? errorMessage(asked.error, t("loadFailed")) : null}
       checking={asked.isFetching}
       onCheck={() => void asked.refetch()}
@@ -116,17 +141,19 @@ function Status({ paymentId, invoiceId }: { paymentId: string; invoiceId: string
 export function ReturnOutcome({
   view,
   invoiceId,
+  kind = "fees",
   error,
   checking,
   onCheck,
 }: {
   view: PaymentStatusView;
   invoiceId: string;
+  kind?: ReturnKind;
   error: string | null;
   checking: boolean;
   onCheck: () => void;
 }) {
-  const t = useTranslations("family.fees.paymentReturn");
+  const t = useReturnText(kind);
   const outcome = outcomeOf(view);
   const Icon = ICONS[outcome];
   return (
@@ -158,28 +185,58 @@ export function ReturnOutcome({
           ) : null}
         </CardContent>
       </Card>
-      <Links invoiceId={invoiceId} />
+      <Links invoiceId={invoiceId} kind={kind} />
     </div>
   );
 }
 
-function Links({ invoiceId }: { invoiceId: string }) {
-  const t = useTranslations("family.fees.paymentReturn");
+function Links({ invoiceId, kind }: { invoiceId: string; kind: ReturnKind }) {
+  const t = useReturnText(kind);
+  // M31: a school's plan invoice is read on the workspace's plan page, which the home page leads to (no slug is remembered)
+  if (kind === "school") {
+    return (
+      <div className="flex flex-wrap gap-2">
+        <Button asChild className="min-h-11">
+          <Link href="/">{t("toWorkspace")}</Link>
+        </Button>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-wrap gap-2">
       <Button asChild className="min-h-11">
-        <Link href={`/family/fees/invoices/${invoiceId}`}>{t("toInvoice")}</Link>
+        <Link href={kind === "tutor" ? invoicePath(invoiceId) : kind === "lesson" ? lessonHref(invoiceId) : kind === "group" ? enrolmentHref(invoiceId) : `/family/fees/invoices/${invoiceId}`}>{t("toInvoice")}</Link>
       </Button>
       <Button asChild variant="outline" className="min-h-11">
-        <Link href="/family/fees/receipts">{t("toReceipts")}</Link>
+        <Link href={kind === "tutor" ? "/tutor" : kind === "lesson" ? "/tutoring/lessons" : kind === "group" ? ENROLMENTS_HREF : "/family/fees/receipts"}>
+          {kind === "tutor" ? t("toListing") : kind === "lesson" || kind === "group" ? t("toLessons") : t("toReceipts")}
+        </Link>
       </Button>
     </div>
   );
 }
 
 /** Another tab, a cleared browser or another account: the page does not guess. The invoices show what the server recorded. */
-function Unknown() {
-  const t = useTranslations("family.fees.paymentReturn");
+function Unknown({ kind }: { kind: ReturnKind }) {
+  const t = useReturnText(kind);
+  if (kind === "school") {
+    return (
+      <Card className="shadow-none">
+        <CardContent className="flex flex-col items-center gap-3 py-8 text-center" data-testid="payment-unknown">
+          <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-accent">
+            <CircleHelpIcon className="size-7" />
+          </span>
+          <div role="status" className="flex flex-col gap-2">
+            <h2 className="text-xl font-bold">{t("unknown.title")}</h2>
+            <p className="max-w-md text-muted-foreground">{t("unknown.body")}</p>
+          </div>
+          <Button asChild className="min-h-11">
+            <Link href="/">{t("toWorkspace")}</Link>
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
   return (
     <Card className="shadow-none">
       <CardContent className="flex flex-col items-center gap-3 py-8 text-center" data-testid="payment-unknown">
@@ -192,11 +249,15 @@ function Unknown() {
         </div>
         <div className="flex flex-wrap justify-center gap-2">
           <Button asChild className="min-h-11">
-            <Link href="/family/fees">{t("toFees")}</Link>
+            <Link href={kind === "tutor" ? "/tutor" : kind === "lesson" ? "/tutoring/lessons" : kind === "group" ? ENROLMENTS_HREF : "/family/fees"}>
+              {kind === "tutor" ? t("toListing") : kind === "lesson" || kind === "group" ? t("toLessons") : t("toFees")}
+            </Link>
           </Button>
-          <Button asChild variant="outline" className="min-h-11">
-            <Link href="/family/fees/receipts">{t("toReceipts")}</Link>
-          </Button>
+          {kind === "lesson" || kind === "group" ? null : (
+            <Button asChild variant="outline" className="min-h-11">
+              <Link href={kind === "tutor" ? "/tutor/invoices" : "/family/fees/receipts"}>{kind === "tutor" ? t("toInvoices") : t("toReceipts")}</Link>
+            </Button>
+          )}
         </div>
       </CardContent>
     </Card>

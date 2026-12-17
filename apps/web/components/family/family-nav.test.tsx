@@ -67,7 +67,7 @@ describe("the family navigation pills", () => {
     pathname = "/tutor-directory";
     const html = render(false, { enabled: true, mayUse: true });
     expect(html.slice(html.indexOf('aria-current="page"') - 80, html.indexOf('aria-current="page"'))).toContain('href="/tutor-directory"');
-    expect(html).toContain(messages.en.tutorDirectory.title);
+    expect(html).toContain(messages.en.tutoring.nav);
     expect(render(false, { enabled: true, mayUse: false })).not.toContain("/tutor-directory");
     expect(render(false, { enabled: false, mayUse: false })).not.toContain("/tutor-directory");
     expect(render(false)).not.toContain("/tutor-directory");

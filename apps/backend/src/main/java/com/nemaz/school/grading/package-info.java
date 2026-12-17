@@ -1,7 +1,7 @@
 /**
  * Assessment and grading (Implementation Plan M18a, Database_Design §4.22, spec §25 and §26, Spec_Review R-15 and D42), shipped switched
  * off (feature {@code grading}). This slice is the offline half: grading schemes and bands, rubrics, assessments, results, the
- * gradebook and publication to families. The evidence feed (M16) is wired, the link from a graded assignment (M17) is a later slice; the
+ * gradebook and publication to families. The evidence feed (M16) is wired, an assignment may count in the gradebook (see the README); the
  * quiz engine is M18b and assessment plans, marklists, period results, ranking and amendments are M40 (both described in the README), built on
  * these tables.
  * <ul>

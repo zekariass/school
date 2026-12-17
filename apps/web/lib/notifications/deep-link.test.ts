@@ -14,6 +14,38 @@ describe("resolveDeepLink", () => {
     expect(resolveDeepLink({ path: "/children/other" })).toBe("/children/other");
   });
 
+  it("opens the tutor's Verification tab when a document expires soon or has expired (U-62)", () => {
+    expect(resolveDeepLink({ path: "/tutors/me/verification" })).toBe("/tutor/verification");
+    expect(resolveDeepLink({ path: "/tutors/me/verification?x=1" })).toBe("/tutor/verification");
+  });
+
+  it("opens a home request: the family's path as it is, the tutor's API path as the tutor's own page", () => {
+    const id = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f70";
+    expect(resolveDeepLink({ path: `/tutoring/home-requests/${id}` })).toBe(`/tutoring/home-requests/${id}`);
+    expect(resolveDeepLink({ path: `/tutors/me/home-requests/${id}` })).toBe(`/tutor/home-requests/${id}`);
+    // Only a well-formed id is carried over.
+    expect(resolveDeepLink({ path: "/tutors/me/home-requests/../../x" })).not.toBe("/tutor/home-requests/../../x");
+    expect(resolveDeepLink({ path: "/tutors/me/home-requests/not-an-id" })).not.toContain("/tutor/home-requests/");
+  });
+
+  it("opens a group class: the family's enrolment as it is, the tutor's weekly time as the tutor's own page", () => {
+    const id = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f70";
+    expect(resolveDeepLink({ path: `/tutoring/group-enrolments/${id}` })).toBe(`/tutoring/group-enrolments/${id}`);
+    // M47d: a place in a class at a home is a page of the web as it is (the tutor's path is the weekly time's page, as above)
+    expect(resolveDeepLink({ path: `/tutoring/group-places/${id}` })).toBe(`/tutoring/group-places/${id}`);
+    expect(resolveDeepLink({ path: `/tutoring/teaching/group-sections/${id}` })).toBe(`/tutor/group-sections/${id}`);
+    expect(resolveDeepLink({ path: "/tutoring/teaching/group-sections/not-an-id" })).not.toContain("/tutor/group-sections/");
+  });
+
+  it("opens the tutor's reviews for a new review (the path carries nothing of the review)", () => {
+    expect(resolveDeepLink({ path: "/tutoring/teaching/reviews" })).toBe("/tutor/reviews");
+  });
+
+  it("opens the families page for a connection waiting to be checked", () => {
+    expect(resolveDeepLink({ path: "/s/hope/guardian-links" })).toBe("/s/hope/families");
+    expect(resolveDeepLink({ path: "/s/hope/guardian-links/x" })).toBe("/s/hope/guardian-links/x");
+  });
+
   it("opens the child's own page when a points notification names the child", () => {
     const studentId = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f70";
     expect(resolveDeepLink({ path: "/children", studentId })).toBe(`/family/children/${studentId}`);
@@ -121,6 +153,8 @@ describe("resolveDeepLink", () => {
 
     it("opens a guardian's receipt, by a strict id only", () => {
       expect(resolveDeepLink({ path: `/fees/receipts/${id}` })).toBe(`/family/fees/receipts/${id}`);
+      expect(resolveDeepLink({ path: `/fees/credits/${id}` })).toBe(`/family/fees/credits/${id}`);
+      expect(resolveDeepLink({ path: "/fees/credits/not-an-id" })).not.toContain("/family/");
       expect(resolveDeepLink({ path: "/fees/receipts/not-an-id" })).not.toContain("/family/");
     });
 
@@ -245,6 +279,12 @@ describe("resolveDeepLink", () => {
     expect(resolveDeepLink(null)).toBeNull();
     expect(resolveDeepLink({})).toBeNull();
     expect(resolveDeepLink({ path: 5 })).toBeNull();
+  });
+});
+
+describe("a quiz that was given", () => {
+  it("opens the student's quizzes", () => {
+    expect(resolveDeepLink({ path: "/quizzes" }, { schoolId: "0198c2f0-1111-7000-8000-000000000001" })).toBe("/quizzes");
   });
 });
 

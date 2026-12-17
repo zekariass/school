@@ -9,6 +9,7 @@ import { isOccurrenceId } from '@/lib/calendar/occurrence';
 import { isGone, problemKind } from '@/lib/calendar/problems';
 import { useEvent } from '@/lib/calendar/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 function leave() {
   if (router.canGoBack()) router.back();
@@ -29,7 +30,7 @@ export default function EventScreen() {
   if (query.data) {
     return <EventDetail view={query.data} occurrenceId={isOccurrenceId(occurrenceId) ? occurrenceId : null} refresh={() => query.refetch()} />;
   }
-  const centered = { flex: 1, backgroundColor: colors.background, padding: spacing[5], justifyContent: 'center' } as const;
+  const centered = { flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' } as const;
   if (query.isError) {
     return (
       <View style={centered}>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PlusIcon, PresentationIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -16,7 +16,7 @@ import { canCheck, entryRequest, MAX_TEACHERS, validateTeachers, type EntryForm,
 import { sortedPeriods } from "@/lib/timetable/grid";
 import { hhmm, periodLabel } from "@/lib/timetable/lessons";
 import { subjectsOfClass, type Lookups, type NameIndex } from "@/lib/timetable/lookups";
-import { checkEntry, createEntry, deleteEntry, replaceEntry, tk, type BellPeriod, type Entry, type Version } from "@/lib/timetable/queries";
+import { checkEntry, createEntry, deleteEntry, refreshAfterLessonChange, replaceEntry, tk, type BellPeriod, type Entry, type Version } from "@/lib/timetable/queries";
 import { weekdayName } from "@/lib/timetable/week";
 import { ClashNotice } from "./clash-notice";
 
@@ -82,21 +82,24 @@ export function EntryDialog({
     retry: false,
   });
 
+  const queryClient = useQueryClient();
+  const changed = async () => {
+    await refreshAfterLessonChange(queryClient, school.id, version.id);
+    onClose();
+  };
   const save = useSubmit({
     mutationFn: (_: void, key) => (entry ? replaceEntry(school.id, version.id, entry.id, entryRequest(form)) : createEntry(school.id, version.id, entryRequest(form), key)),
-    invalidate: [tk.entries(school.id, version.id), tk.coverage(school.id, version.id), tk.versions(school.id)],
     successMessage: entry ? t("changed") : t("placed"),
     errorFallback: t("saveFailed"),
     toastOnError: false,
-    onSuccess: onClose,
+    onSuccess: () => void changed(),
   });
   const remove = useSubmit({
     mutationFn: async () => deleteEntry(school.id, version.id, entry!.id),
-    invalidate: [tk.entries(school.id, version.id), tk.coverage(school.id, version.id), tk.versions(school.id)],
     successMessage: t("removed"),
     errorFallback: t("saveFailed"),
     toastOnError: false,
-    onSuccess: onClose,
+    onSuccess: () => void changed(),
   });
 
   const [shown, setShown] = useState(false);

@@ -2,7 +2,21 @@ import { api } from '@/lib/api';
 import { assertOk, request, unwrap } from '@/lib/api-error';
 
 import { ASSIGNMENTS_PAGE_SIZE } from './keys';
-import type { Assignment, AssignmentStatus, ClassPage, MarkStatus, ReviewAction, RosterPage, StudentEntryPage, Submission, SubmissionRequest } from './types';
+import type {
+  Assignment,
+  AssignmentGroup,
+  AssignmentStatus,
+  ClassPage,
+  Extension,
+  ExtensionBody,
+  ExtensionPage,
+  MarkStatus,
+  ReviewAction,
+  RosterPage,
+  StudentEntryPage,
+  Submission,
+  SubmissionRequest,
+} from './types';
 
 /**
  * One call per endpoint of the assignments, typed from the generated client. Nothing here carries an `Idempotency-Key`: the
@@ -52,7 +66,7 @@ export const fetchRoster = (schoolId: string, assignmentId: string, cursor?: str
 export const createSubmission = (schoolId: string, assignmentId: string, body: SubmissionRequest): Promise<Submission> =>
   request(async () => unwrap(await api.POST('/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions', { ...one(schoolId, assignmentId), body })));
 
-export const updateSubmission = (schoolId: string, assignmentId: string, submissionId: string, body: { textContent?: string; mediaIds?: string[] }): Promise<Submission> =>
+export const updateSubmission = (schoolId: string, assignmentId: string, submissionId: string, body: { textContent?: string; mediaIds?: string[]; expectedVersion?: number }): Promise<Submission> =>
   request(async () =>
     unwrap(await api.PATCH('/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}', { params: { path: { schoolId, assignmentId, submissionId } }, body })),
   );
@@ -87,4 +101,23 @@ export const markStudent = (schoolId: string, assignmentId: string, studentId: s
 export const unmarkStudent = (schoolId: string, assignmentId: string, studentId: string): Promise<void> =>
   request(async () =>
     assertOk(await api.DELETE('/api/v1/schools/{schoolId}/assignments/{assignmentId}/students/{studentId}/mark', { params: { path: { schoolId, assignmentId, studentId } } })),
+  );
+
+// --- group work and individual deadlines -------------------------------------------------------------------------------
+
+/** The groups as the caller may read them: their own (a student), their child's with that child only (a guardian). */
+export const fetchGroups = (schoolId: string, assignmentId: string): Promise<AssignmentGroup[]> =>
+  request(async () => unwrap(await api.GET('/api/v1/schools/{schoolId}/assignments/{assignmentId}/groups', one(schoolId, assignmentId))));
+
+export const fetchExtensions = (schoolId: string, assignmentId: string): Promise<ExtensionPage> =>
+  request(async () =>
+    unwrap(await api.GET('/api/v1/schools/{schoolId}/assignments/{assignmentId}/extensions', { params: { path: { schoolId, assignmentId }, query: page(undefined, 100) } })),
+  );
+
+export const putExtension = (schoolId: string, assignmentId: string, body: ExtensionBody): Promise<Extension> =>
+  request(async () => unwrap(await api.PUT('/api/v1/schools/{schoolId}/assignments/{assignmentId}/extensions', { ...one(schoolId, assignmentId), body })));
+
+export const deleteExtension = (schoolId: string, assignmentId: string, extensionId: string): Promise<void> =>
+  request(async () =>
+    assertOk(await api.DELETE('/api/v1/schools/{schoolId}/assignments/{assignmentId}/extensions/{extensionId}', { params: { path: { schoolId, assignmentId, extensionId } } })),
   );

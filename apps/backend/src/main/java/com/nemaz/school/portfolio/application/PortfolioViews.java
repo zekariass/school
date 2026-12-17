@@ -11,12 +11,15 @@ import java.util.UUID;
 import com.nemaz.school.academic.SchoolPeople.PersonCard;
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
+import com.nemaz.school.feed.ClassStoryShares.Share;
+import com.nemaz.school.media.MediaKind;
 import com.nemaz.school.portfolio.application.PortfolioModels.ItemRow;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioAuthorRole;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioItemCapabilities;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioItemView;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioMediaView;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioStatus;
+import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioStoryShareView;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioStudentView;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioTaggedStudent;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioVisibility;
@@ -45,10 +48,13 @@ public class PortfolioViews {
 
 	private final PortfolioSettings settings;
 
+	private final PortfolioStoryShares shares;
+
 	private final JdbcClient jdbc;
 
 	PortfolioViews(PortfolioAudience audience, PortfolioAccess access, PortfolioConsent consent, PortfolioMedia media,
-			PortfolioSettings settings, JdbcClient jdbc) {
+			PortfolioSettings settings, PortfolioStoryShares shares, JdbcClient jdbc) {
+		this.shares = shares;
 		this.audience = audience;
 		this.access = access;
 		this.consent = consent;
@@ -98,6 +104,8 @@ public class PortfolioViews {
 		Map<UUID, String> notes = latestNotes(ids);
 		Map<UUID, Integer> comments = commentCounts(ids);
 		Map<UUID, Integer> feedback = feedbackCounts(ids);
+		Map<UUID, Share> shared = this.shares.sharesOf(ids);
+		Map<UUID, Boolean> sharers = new HashMap<>();
 		Map<UUID, Boolean> full = new HashMap<>();
 		Map<UUID, Boolean> oversees = new HashMap<>();
 		List<PortfolioItemView> views = new ArrayList<>();
@@ -133,15 +141,27 @@ public class PortfolioViews {
 					item.createdBy().equals(item.studentId()) ? PortfolioAuthorRole.STUDENT : PortfolioAuthorRole.TEACHER,
 					item.createdAt(), item.submittedAt(), item.reviewedAt(), shown, mediaWithheld, item.showsOthers(),
 					item.hasConfirmation(), itemTags.size(), tagged, staffSide ? notes.get(item.id()) : null,
-					rel.readsComments() ? comments.getOrDefault(item.id(), 0) : 0, capabilities(user, item, rel, effective, fullOn, schoolOverseer),
+					rel.readsComments() ? comments.getOrDefault(item.id(), 0) : 0, capabilities(user, item, rel, effective, fullOn, schoolOverseer,
+							canShare(user, item, rel, effective, files.getOrDefault(item.id(), List.of()), shared, sharers)),
 					item.featured() ? item.featuredScope() : null,
-					(fullOn && PortfolioFeedbackService.readable(rel, item, effective)) ? feedback.getOrDefault(item.id(), 0) : 0));
+					(fullOn && PortfolioFeedbackService.readable(rel, item, effective)) ? feedback.getOrDefault(item.id(), 0) : 0,
+					(staffSide && shared.containsKey(item.id())) ? storyShare(shared.get(item.id())) : null));
 		}
 		return views;
 	}
 
+	private boolean canShare(CurrentUser user, ItemRow item, Relation rel, PortfolioVisibility effective, List<PortfolioMediaView> files,
+			Map<UUID, Share> shared, Map<UUID, Boolean> sharers) {
+		return this.shares.canShare(user, item, effective, rel.reviewer(), files.stream().anyMatch((f) -> f.kind() == MediaKind.IMAGE),
+				shared.containsKey(item.id()), sharers);
+	}
+
+	private static PortfolioStoryShareView storyShare(Share share) {
+		return new PortfolioStoryShareView(share.postId(), share.classId(), share.sharedAt());
+	}
+
 	PortfolioItemCapabilities capabilities(CurrentUser user, ItemRow item, Relation rel, PortfolioVisibility effective, boolean fullOn,
-			boolean schoolOverseer) {
+			boolean schoolOverseer, boolean canShare) {
 		PortfolioStatus s = item.status();
 		boolean studentWrites = rel.self() && item.createdBy().equals(item.studentId()) && this.settings.studentCreate(item.schoolId());
 		// an item a moderation case took down (only its creator still reads it) can be deleted but not changed, sent or discussed
@@ -155,7 +175,7 @@ public class PortfolioViews {
 		boolean report = !item.hidden() && s != PortfolioStatus.DRAFT && !item.createdBy().equals(user.userId());
 		return new PortfolioItemCapabilities(editable, editable, delete, rel.reviewer() && s == PortfolioStatus.SUBMITTED,
 				(rel.self() || rel.reviewer()) && s == PortfolioStatus.APPROVED, rel.reviewer() && s == PortfolioStatus.ARCHIVED,
-				rel.reviewer() && s == PortfolioStatus.APPROVED, comment, false, report,
+				rel.reviewer() && s == PortfolioStatus.APPROVED, comment, canShare, report,
 				fullOn && rel.reviewer() && PortfolioFeedbackService.writable(item),
 				fullOn && rel.reviewer() && !item.hidden() && s != PortfolioStatus.ARCHIVED && s != PortfolioStatus.DRAFT
 						&& this.settings.curriculumEnabled(item.schoolId()),

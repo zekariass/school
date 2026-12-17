@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasConsoleAccess, resolvePostSignInPath, schoolChoices, type GrantsLike } from "./post-sign-in";
+import { hasConsoleAccess, isWorkspaceMembership, resolvePostSignInPath, schoolChoices, type GrantsLike } from "./post-sign-in";
 
 function membership(type: string, school: { slug: string; name: string }) {
   return { type, schoolSlug: school.slug, schoolName: school.name };
@@ -153,5 +153,25 @@ describe("schoolChoices and hasConsoleAccess", () => {
   it("only platform, country and organization roles open the console", () => {
     expect(hasConsoleAccess(me(grant("SCHOOL", sunrise)))).toBe(false);
     expect(hasConsoleAccess(me(grant("COUNTRY")))).toBe(true);
+  });
+});
+
+describe("isWorkspaceMembership", () => {
+  it("opens the workspace only for teachers and staff, never for a guardian or a student of that school", () => {
+    expect(isWorkspaceMembership("TEACHER")).toBe(true);
+    expect(isWorkspaceMembership("STAFF")).toBe(true);
+    expect(isWorkspaceMembership("GUARDIAN")).toBe(false);
+    expect(isWorkspaceMembership("STUDENT")).toBe(false);
+  });
+
+  it("a teacher at one school who is a parent at another is offered only the first school's workspace", () => {
+    const person: GrantsLike = {
+      roleAssignments: [],
+      memberships: [
+        { type: "TEACHER", schoolSlug: "sunrise", schoolName: "Sunrise" },
+        { type: "GUARDIAN", schoolSlug: "hillview", schoolName: "Hillview" },
+      ],
+    };
+    expect(schoolChoices(person)).toEqual([{ slug: "sunrise", name: "Sunrise" }]);
   });
 });

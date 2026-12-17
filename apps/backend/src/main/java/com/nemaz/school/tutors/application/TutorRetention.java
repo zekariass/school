@@ -51,7 +51,17 @@ public class TutorRetention implements RetentionPurge {
 
 	private final Clock clock;
 
-	TutorRetention(JdbcClient jdbc, RetentionPolicies policies, LegalHolds holds, MediaService media, TransactionTemplate tx, Clock clock) {
+	/** M27a: how long the ban markers of tutors removed by a confirmed moderation case are kept (a platform setting). */
+	static final String BAN_RETENTION_SETTING = "tutor_listing.ban_marker_retention_days";
+
+	private final TutorBanMarkers bans;
+
+	private final com.nemaz.school.tenancy.SettingsService settings;
+
+	TutorRetention(JdbcClient jdbc, RetentionPolicies policies, LegalHolds holds, MediaService media, TransactionTemplate tx, Clock clock,
+			TutorBanMarkers bans, com.nemaz.school.tenancy.SettingsService settings) {
+		this.bans = bans;
+		this.settings = settings;
 		this.jdbc = jdbc;
 		this.policies = policies;
 		this.holds = holds;
@@ -81,11 +91,17 @@ public class TutorRetention implements RetentionPurge {
 		if (!this.policies.enabled(null)) {
 			return 0;
 		}
+		Instant now = this.clock.instant();
+		int days = this.settings.getInt(BAN_RETENTION_SETTING, com.nemaz.school.tenancy.SettingScope.platform()).orElse(3650);
+		Integer purged = this.tx.execute((status) -> this.bans.purgeBefore(now.minus(java.time.Duration.ofDays(Math.max(365, days)))));
+		int markers = (purged != null) ? purged : 0;
+		if (markers > 0) {
+			log.info("Retention: {} tutor ban marker(s) removed", markers);
+		}
 		RetentionRule rule = this.policies.rule(CATEGORY, null).orElse(null);
 		if (rule == null) {
-			return 0;
+			return markers;
 		}
-		Instant now = this.clock.instant();
 		Timestamp cutoff = Timestamp.from(rule.cutoff(now));
 		int total = 0;
 		while (true) {
@@ -129,7 +145,7 @@ public class TutorRetention implements RetentionPurge {
 		if (total > 0) {
 			log.info("Retention: {} rejected tutor verification request(s) removed", total);
 		}
-		return total;
+		return total + markers;
 	}
 
 }

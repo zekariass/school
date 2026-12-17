@@ -12,9 +12,14 @@ import { unregisterStoredPushDevice } from '@/lib/notifications/device';
 import { endReasonFor } from '@/lib/auth/session-events';
 import { clearAttendanceQrMemory } from '@/lib/attendance-qr/memory';
 import { clearAssignmentsMemory } from '@/lib/assignments/runtime';
+import { clearFeesMemory } from '@/lib/fees/runtime';
 import { clearMessagingMemory } from '@/lib/messaging/runtime';
 import { clearModerationMemory } from '@/lib/moderation/memory';
+import { clearTutorInquiryMemory } from '@/lib/tutor-inquiries/runtime';
+import { clearTutoringMemory } from '@/lib/tutoring/runtime';
 import { clearQueryCache } from '@/lib/query/query-client';
+import { purgeSharedPlans } from '@/lib/lesson-plans/share-device';
+import { purgeSharedFiles } from '@/lib/reportcards/share-device';
 import { kv, saveQuietly } from '@/lib/storage';
 import { wipeOfflineData } from '@/lib/sync/runtime';
 
@@ -41,6 +46,8 @@ export interface SessionValue extends SessionState {
   retryRestore: () => Promise<void>;
   /** Hides the "your session ended" notice. */
   dismissEndReason: () => void;
+  /** After `PUT /me/password` succeeded: the required change is done; the screens behind it load again. */
+  passwordChanged: () => void;
   /** Revokes the session on the server (best effort), clears tokens, the session and cached server data. */
   signOut: () => Promise<void>;
   /** DEVELOPMENT ONLY: in-memory session with every role, no tokens. No-op in release builds. */
@@ -105,7 +112,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         roles: identity.roles,
         preferredRole: remembered.role,
         signInMethod: remembered.method,
-        profile: { displayName: me.displayName, accessKind: identity.accessKind },
+        profile: { displayName: me.displayName, accessKind: identity.accessKind, mustChangePassword: me.mustChangePassword === true },
       });
     },
     [queryClient],
@@ -175,7 +182,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (previewRef.current) return;
         dispatch({ type: 'signedOut', reason });
         clearMessagingMemory();
+        clearTutorInquiryMemory(queryClient);
+        clearTutoringMemory(queryClient);
         clearAssignmentsMemory(queryClient);
+        clearFeesMemory(queryClient);
+        purgeSharedFiles();
+        purgeSharedPlans();
         clearAttendanceQrMemory();
         clearModerationMemory(queryClient);
         void clearQueryCache();
@@ -227,6 +239,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (!previewRef.current) saveQuietly(ACTIVE_ROLE_STORAGE_KEY, role);
   }, []);
   const dismissEndReason = useCallback(() => dispatch({ type: 'dismissEndReason' }), []);
+  const passwordChanged = useCallback(() => {
+    dispatch({ type: 'passwordChanged' });
+    queryClient.setQueryData(ME_KEY, (old: unknown) =>
+      old && typeof old === 'object' ? { ...old, hasPassword: true, mustChangePassword: false } : old,
+    );
+    // While the change was required the API may have refused the screens behind it: ask again.
+    void queryClient.invalidateQueries();
+  }, [queryClient]);
 
   const signOut = useCallback(async () => {
     const refreshToken = previewRef.current ? null : await readRefreshToken();
@@ -239,7 +259,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // The outbox and the offline cache hold children's ids and marks: nothing of them outlives the session.
     // Unsent messages and everything of the messaging are memory only: they go first and synchronously.
     clearMessagingMemory();
+    clearTutorInquiryMemory(queryClient);
+    clearTutoringMemory(queryClient);
     clearAssignmentsMemory(queryClient);
+    clearFeesMemory(queryClient);
+    purgeSharedFiles();
+    purgeSharedPlans();
     clearAttendanceQrMemory();
     clearModerationMemory(queryClient);
     await Promise.allSettled([clearTokens(), clearQueryCache(), wipeOfflineData()]);
@@ -251,8 +276,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<SessionValue>(
-    () => ({ ...state, setActiveRole, completeSignIn, retryRestore: restore, dismissEndReason, signOut, startPreview, offlineSession }),
-    [state, setActiveRole, completeSignIn, restore, dismissEndReason, signOut, startPreview, offlineSession],
+    () => ({ ...state, setActiveRole, completeSignIn, retryRestore: restore, dismissEndReason, passwordChanged, signOut, startPreview, offlineSession }),
+    [state, setActiveRole, completeSignIn, restore, dismissEndReason, passwordChanged, signOut, startPreview, offlineSession],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

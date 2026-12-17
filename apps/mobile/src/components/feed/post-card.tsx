@@ -36,6 +36,7 @@ import { MediaGrid } from './media-grid';
 import { ReactionBar } from './reaction-bar';
 import { StudentRow } from './student-row';
 import { Tint } from './tint';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 export interface PostCardProps {
   post: PostView;
@@ -83,13 +84,17 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
   const mine = isMine(post, me.data?.id);
   const open = mode === 'list' && onOpen ? () => onOpen(post) : undefined;
   const meta = [post.scope === 'SCHOOL' ? t('mobile.feed.schoolWide') : null, when, post.editedAt ? t('mobile.feed.edited') : null].filter(Boolean).join(' · ');
+  // Pinned and Activity sit in the line under the author (small icons with their words); rarer badges keep their own row.
+  const marks: { key: string; text: string; icon: { ios: string; android: string } }[] = [];
+  if (post.pinned) marks.push({ key: 'pinned', text: t('mobile.feed.pinned'), icon: PIN_ICON });
+  if (variant.activityChip) marks.push({ key: 'activity', text: t('mobile.feed.type.ACTIVITY'), icon: ACTIVITY_ICON });
 
   return (
     <Card
       style={{
         // Full width, edge to edge, with a divider under the post (the list and the detail screen both pad their content by spacing[5]).
-        marginHorizontal: -spacing[5],
-        paddingHorizontal: spacing[5],
+        marginHorizontal: -SCREEN_INSET,
+        paddingHorizontal: SCREEN_INSET,
         paddingVertical: spacing[4],
         gap: spacing[3],
         borderRadius: 0,
@@ -135,9 +140,21 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
               {chip ? <RoleChip text={t(`mobile.feed.author.${chip}`)} /> : null}
             </View>
           )}
-          <Text variant="caption" numberOfLines={1}>
-            {variant.achievement ? `${authorText}${mine ? ` · ${t('mobile.feed.you')}` : ''} · ${meta}` : meta}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], flexWrap: 'wrap' }}>
+            {marks.map((mark) => (
+              <View key={mark.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  <SymbolView name={{ ios: mark.icon.ios, android: mark.icon.android, web: mark.icon.android } as never} size={12} tintColor={colors.primary} />
+                </View>
+                <Text variant="caption" tone="primary" numberOfLines={1}>
+                  {mark.text}
+                </Text>
+              </View>
+            ))}
+            <Text variant="caption" numberOfLines={1} style={{ flexShrink: 1 }}>
+              {variant.achievement ? `${authorText}${mine ? ` · ${t('mobile.feed.you')}` : ''} · ${meta}` : meta}
+            </Text>
+          </View>
         </View>
         {actions.length > 0 && onMenu ? (
           <Pressable
@@ -151,7 +168,7 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
         ) : null}
       </View>
 
-      <Badges post={post} activity={variant.activityChip} />
+      <Badges post={post} />
       <Notices post={post} timeZone={timeZone} />
 
       <Pressable accessibilityRole={open ? 'button' : undefined} accessibilityHint={open ? t('mobile.feed.openPostHint') : undefined} onPress={open} disabled={!open} style={{ gap: spacing[3] }}>
@@ -196,36 +213,37 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
                 disabled={!onOpen || mode === 'detail'}
                 hitSlop={4}
                 style={{
-                  minHeight: minTouchTarget - 4,
-                  minWidth: minTouchTarget + spacing[2],
-                  paddingHorizontal: spacing[3],
+                  minHeight: 36,
+                  minWidth: 44,
+                  paddingHorizontal: spacing[2],
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: 6,
+                  gap: 4,
                   borderRadius: radii.full,
                   borderWidth: 1,
                   borderColor: colors.border,
                   backgroundColor: colors.card,
                 }}>
-                <SymbolView name={{ ios: 'bubble.left', android: 'chat_bubble', web: 'chat_bubble' }} size={18} tintColor={colors.mutedForeground} />
-                <Text variant="label" style={{ color: colors.foreground }}>
-                  {commentCount > 0 ? commentCount : t('mobile.feed.comment')}
-                </Text>
+                <SymbolView name={{ ios: 'bubble.left', android: 'chat_bubble', web: 'chat_bubble' }} size={16} tintColor={colors.mutedForeground} />
+                {commentCount > 0 ? (
+                  <Text variant="label" style={{ color: colors.foreground }}>
+                    {commentCount}
+                  </Text>
+                ) : null}
               </Pressable>
-            ) : null}
+            ) : (
+              <View accessible accessibilityRole="image" accessibilityLabel={t('mobile.feed.commentsOff')} style={{ minHeight: 36, minWidth: 36, alignItems: 'center', justifyContent: 'center' }}>
+                <SymbolView name={{ ios: 'bubble.left.and.exclamationmark.bubble.right', android: 'comments_disabled', web: 'comments_disabled' } as never} size={16} tintColor={colors.mutedForeground} />
+              </View>
+            )}
           </ReactionBar>
           {reactionError ? (
             <Text variant="caption" tone="destructive" accessibilityLiveRegion="polite">
               {reactionError}
             </Text>
           ) : null}
-          {!post.commentsEnabled || typeof post.seenCount === 'number' ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[4] }}>
-              {!post.commentsEnabled ? <Text variant="caption">{t('mobile.feed.commentsOff')}</Text> : null}
-              {typeof post.seenCount === 'number' ? <Text variant="caption">{t('mobile.feed.seenCount', { count: post.seenCount })}</Text> : null}
-            </View>
-          ) : null}
+          {typeof post.seenCount === 'number' ? <Text variant="caption">{t('mobile.feed.seenCount', { count: post.seenCount })}</Text> : null}
         </View>
       ) : null}
     </Card>
@@ -310,12 +328,14 @@ function Translatable({ post, mode, enabled, locale }: { post: PostView; mode: '
   );
 }
 
-function Badges({ post, activity }: { post: PostView; activity: boolean }) {
+const PIN_ICON = { ios: 'pin.fill', android: 'push_pin' } as const;
+const ACTIVITY_ICON = { ios: 'calendar', android: 'event' } as const;
+
+/** The rarer marks of a post on their own row: a family's contribution and a status other than published. */
+function Badges({ post }: { post: PostView }) {
   const t = useTranslations();
   const { colors, radii, spacing } = useAppTheme();
   const items: { key: string; text: string; icon?: { ios: string; android: string }; warn?: boolean }[] = [];
-  if (post.pinned) items.push({ key: 'pinned', text: t('mobile.feed.pinned'), icon: { ios: 'pin.fill', android: 'push_pin' } });
-  if (activity) items.push({ key: 'activity', text: t('mobile.feed.type.ACTIVITY'), icon: { ios: 'calendar', android: 'event' } });
   if (post.contribution) items.push({ key: 'family', text: t('mobile.feed.familyContribution') });
   if (post.status !== 'PUBLISHED') items.push({ key: 'status', text: t(`mobile.feed.status.${post.status}`), warn: post.status === 'REJECTED' || post.status === 'HIDDEN' });
   if (items.length === 0) return null;

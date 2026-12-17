@@ -13,6 +13,7 @@ import { useMe } from '@/lib/auth/use-me';
 import { useFeedCapabilities, usePendingContributions } from '@/lib/feed/queries';
 import type { PostView } from '@/lib/feed/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * The queue of family contributions waiting for a teacher. A notification names no school, so it is found from the
@@ -33,7 +34,7 @@ export default function ApprovalsScreen() {
 
   if (!schoolId) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], gap: spacing[4], justifyContent: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4], justifyContent: 'center' }}>
         {me.isPending ? (
           <ActivityIndicator color={colors.primary} />
         ) : schools.length === 0 ? (

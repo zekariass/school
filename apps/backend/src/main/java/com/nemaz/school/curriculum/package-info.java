@@ -53,7 +53,11 @@
  * assistant or an administrator, for a school subject mapped to the objective's subject); a decision is a new row, the newest is
  * the current level; nothing is automatic. <b>Read only by</b> the student, the ACTIVE teachers of their classes and their
  * guardians ({@code GuardianAccess}, {@code view_academics}); everybody else, classmates and administrators included, gets the same
- * 404 as for an unknown student. The teacher's note and who decided are staff-only; reads by others than the student are audited.</li>
+ * 404 as for an unknown student. The teacher's note and who decided are staff-only; reads by others than the student are audited.
+ * <b>The guardian's switch</b> ({@code .../students/{id}/progress-availability}, {@code Mastery.progressAvailability}): a guardian
+ * (ACTIVE, unrestricted link with {@code view_academics}, read per request) of an ACTIVE student of the school gets
+ * {@code {progressAvailable}}, true while the school has the feature on; everybody else gets the 404 of an unknown student. It reads
+ * no level and is not audited; it exists so that the clients do not probe a child's levels to decide whether to show a link.</li>
  * <li><b>Governance</b>: {@code CurriculumDataSubject} (export of the student's own evidence and mastery without the note; erasure)
  * and {@code CurriculumRetention} (categories {@code LEARNING_EVIDENCE} and {@code MASTERY_RECORDS}, placeholder 1825 days).</li>
  * <li><b>Feature and permissions:</b> feature {@code curriculum} (default off, entitled from SCHOOL_BASIC), permissions

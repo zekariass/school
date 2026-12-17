@@ -33,9 +33,15 @@ class RateLimitCallersTest {
 			// t1 assignments (M17a): a teacher's new assignments and a student's attempts per day, floods of one's own content; a retry of
 			// an offline submission must not be refused because Redis is down
 			"assignment-create", "assignment-submit",
+			// t1 assignments groups and extensions (M17c): a reviewing teacher's group, mark and deadline changes of their own class per
+			// day, a flood of one's own content (every write is authorized and audited; nothing is read through them)
+			"assignment-group", "assignment-extension",
 			// t1 portfolio, full (M20): a student's new collections per day and a teacher's feedback per hour, floods of one's own
 			// content (every write is checked and audited; nothing is read through them)
 			"portfolio-collection-create", "portfolio-feedback",
+			// sms production delivery: the sampling of refusal rows of the SMS ledger (losing it only means more rows for a short while;
+			// it never lets a message through, that is the closed buckets of SmsGate)
+			"sms-ledger-refusals",
 			// reports and safety information must stay reachable
 			"feed-report-user", "messaging-report", "moderation-report", "safeguarding-raise", "safety-emergency-info");
 
@@ -51,12 +57,41 @@ class RateLimitCallersTest {
 			"payment-webhook-ip", "payment-initiate-user", "payment-confirm-user", "payment-reconciliation-export",
 			// t3 fees (M31b): recording cash, cheques and slips, and the second person's verify, reject and void (money records)
 			"fee-payment-record-user", "fee-payment-decide-user",
+			// t3 fees (M31b): making the PDF of a receipt
+			"fee-receipt-print-user",
+			// t2 lesson planning (M39-pdf): making the PDF of a plan (staff-written teaching text, one render per call)
+			"lesson-plan-print-user",
+			// t3 fees (M31b follow-up, D47): requesting a use of credit or recording a return, and the second person's decisions
+			"fee-credit-record-user", "fee-credit-decide-user",
+			// t3 fees (M31d): the CSV exports of children's names with amounts
+			"fee-report-export",
 			// t1 marklists (M40): the CSV exports of a class's marks and ranks
 			"marklist-export",
 			// t1 exams (M42): guessing the access code of an exam
 			"exam-access-code",
 			// t1 report cards (M41): the public check of a printed document (guessing), issuing, and printing from a snapshot
-			"document-verify-address", "document-verify-failures", "document-verify-prefix", "reportcards-issue", "reportcards-render");
+			// sms production delivery: the SMS code request's address cap and resend cooldown, the administrator's test message and
+			// the public delivery-receipt endpoint (the caps, rates and budgets of SmsGate are closed too: SmsDeliveryTest)
+			"sms-request-ip", "sms-request-ip48", "invite-key-sms-day", "sms-resend-cooldown", "sms-test-send-actor", "sms-receipt-address",
+			"document-verify-address", "document-verify-failures", "document-verify-prefix", "reportcards-issue", "reportcards-render",
+			// M45 online classroom: the public webhook of the video provider, and every join (it mints a token at the provider)
+			"classroom-webhook-ip", "classroom-join-user",
+			// M46 individual lessons: each hold takes a tutor's time (money follows), every booking write, the reads of lessons (children's first
+			// names) and the platform's read of a booking with the family's dispute note
+			"tutoring-hold-user", "tutoring-booking-write", "tutoring-booking-read", "tutoring-ops-read",
+			// M47 group classes: reads and writes of classes, enrolments and sessions, and the directory-like search and class reads
+			"tutoring-group-read", "tutoring-group-write", "tutoring-group-search", "tutoring-group-search-day", "tutoring-group-class",
+			// M49 payouts and reports: a tutor's payout writes, finance's read of a full account number, the finance report and its export
+			"tutoring-payout-write", "tutoring-payout-read", "tutoring-payout-number-read", "tutoring-report", "tutoring-report-export",
+			// d46 school payouts: a school's account registration, finance's read of a full account number, every payout decision and the
+			// statement and balance exports (money)
+			"settlement-account-write", "settlement-number-read", "settlement-payout-write", "settlement-export",
+			// u34 background reports: asking for a report of children's data or of money records to be prepared
+			"report-job-start",
+			// m29 payment reconciliation: the reconciliation's status queries to a provider (a run stops rather than ask without limits),
+			// finance's run requests, reversals, discrepancy decisions and lookups by reference (money and references)
+			"payment-reconcile-provider", "payment-reconcile-request", "payment-reversal-write", "payment-discrepancy-write",
+			"payment-reconcile-lookup");
 
 	private static final Pattern CALL = Pattern.compile("\\.(consume|check|consumeStrict)\\(");
 

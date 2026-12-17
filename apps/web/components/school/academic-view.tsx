@@ -7,6 +7,7 @@ import { SP } from "@/lib/school/access";
 import { GradesTab, SubjectsTab } from "./academic-grades";
 import { YearsTab } from "./academic-years";
 import { PageHeader } from "./page-header";
+import { RolloverTab } from "./rollover-tab";
 import { RequirePermission } from "./require-permission";
 import { pageContainerClass } from "@/components/school/page-header";
 
@@ -27,6 +28,9 @@ export function AcademicView() {
             <TabsTrigger value="subjects" className="min-h-10 px-4">
               {t("tabs.subjects")}
             </TabsTrigger>
+            <TabsTrigger value="rollover" className="min-h-10 px-4">
+              {t("tabs.rollover")}
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="years" className="pt-4">
             <YearsTab />
@@ -36,6 +40,9 @@ export function AcademicView() {
           </TabsContent>
           <TabsContent value="subjects" className="pt-4">
             <SubjectsTab />
+          </TabsContent>
+          <TabsContent value="rollover" className="pt-4">
+            <RolloverTab />
           </TabsContent>
         </Tabs>
       </div>

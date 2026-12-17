@@ -19,6 +19,7 @@ export default function AuthLayout() {
       <Stack.Screen name="sign-in" />
       <Stack.Screen name="verify" options={{ ...header, title: t('mobile.verify.title') }} />
       <Stack.Screen name="student-code" options={{ ...header, title: t('mobile.studentCode.title') }} />
+      <Stack.Screen name="password-sign-in" options={{ ...header, title: t('auth.passwordSignIn.title') }} />
     </Stack>
   );
 }

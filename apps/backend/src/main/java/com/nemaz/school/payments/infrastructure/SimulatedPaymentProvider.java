@@ -209,6 +209,29 @@ public class SimulatedPaymentProvider implements PaymentProvider {
 		checkout(merchantReference).status = ProviderPaymentStatus.CANCELLED;
 	}
 
+	/** Local demo controls by the provider's own reference (the end of the checkout link): false when no checkout has it. */
+	boolean succeedByProviderReference(String providerReference) {
+		return settle(providerReference, ProviderPaymentStatus.SUCCEEDED);
+	}
+
+	boolean failByProviderReference(String providerReference) {
+		return settle(providerReference, ProviderPaymentStatus.FAILED);
+	}
+
+	boolean cancelByProviderReference(String providerReference) {
+		return settle(providerReference, ProviderPaymentStatus.CANCELLED);
+	}
+
+	private boolean settle(String providerReference, ProviderPaymentStatus status) {
+		for (Checkout checkout : this.checkouts.values()) {
+			if (checkout.providerReference.equals(providerReference)) {
+				checkout.status = status;
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** What the status query reports instead of the real amount or currency (a mismatch); null keeps the real value. */
 	public void report(String merchantReference, Long amountMinor, String currencyCode) {
 		Checkout checkout = checkout(merchantReference);
@@ -219,6 +242,22 @@ public class SimulatedPaymentProvider implements PaymentProvider {
 	/** The status query names another merchant reference (a provider answering about the wrong payment). */
 	public void reportReference(String merchantReference, String otherReference) {
 		checkout(merchantReference).reportedReference = otherReference;
+	}
+
+	/** The provider no longer knows the payment (its status query answers NOT_FOUND): a reconciliation case (M29). */
+	public void forget(String merchantReference) {
+		this.checkouts.remove(merchantReference);
+	}
+
+	/**
+	 * The provider holds a checkout for a payment opened elsewhere (a test fixture that inserts the payment row itself), with what its status
+	 * query reports.
+	 */
+	public void remember(String merchantReference, String providerReference, long amountMinor, String currencyCode,
+			ProviderPaymentStatus status) {
+		Checkout checkout = new Checkout(providerReference, amountMinor, currencyCode);
+		checkout.status = status;
+		this.checkouts.put(merchantReference, checkout);
 	}
 
 	/** Every call fails as an unreachable provider does, until switched back. */

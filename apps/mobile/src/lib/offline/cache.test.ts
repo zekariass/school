@@ -128,8 +128,26 @@ describe('the roll in the cache', () => {
     expect(rollFromCache({ classId: CLASS })).toBeNull();
   });
 
+  it('keeps the lessons of the day with the roll: slots, subject names and times, nothing else', () => {
+    const lessons = [{ slot: 'P1', periodNo: 1, subjectId: u(700), subjectName: 'Maths', startsAt: '2026-11-25T05:00:00Z', endsAt: '2026-11-25T05:45:00Z', state: 'SCHEDULED', teacherIds: [u(9)] }];
+    const withLessons = { ...snapshot, slots: ['DAY', 'P1'], periods: lessons } as never;
+    const stored = rollToCache(withLessons);
+    expect(stored.periods).toEqual([{ slot: 'P1', periodNo: 1, subjectId: u(700), subjectName: 'Maths', startsAt: '2026-11-25T05:00:00Z', endsAt: '2026-11-25T05:45:00Z', state: 'SCHEDULED' }]);
+    expect(rollFromCache(JSON.parse(JSON.stringify(stored)))?.periods).toEqual(stored.periods);
+    // a damaged lesson is dropped, the roll stays usable
+    expect(rollFromCache({ ...stored, periods: [{ slot: 'P1' }, 5] })?.periods).toEqual([]);
+    // an older copy without lessons reads as none
+    expect(rollFromCache({ ...stored, periods: undefined })?.periods).toEqual([]);
+  });
+
   it('reads the zone and slots of a class', () => {
-    expect(rollMetaFromCache({ timeZone: 'Africa/Addis_Ababa', slots: ['DAY', 'PM'] })).toEqual({ timeZone: 'Africa/Addis_Ababa', slots: ['DAY', 'PM'] });
+    expect(rollMetaFromCache({ timeZone: 'Africa/Addis_Ababa', slots: ['DAY', 'PM'] })).toEqual({ timeZone: 'Africa/Addis_Ababa', slots: ['DAY', 'PM'], date: null, timetabled: false });
+    expect(rollMetaFromCache({ timeZone: 'Africa/Addis_Ababa', slots: ['DAY', 'P1'], date: '2026-11-25', timetabled: true })).toEqual({
+      timeZone: 'Africa/Addis_Ababa',
+      slots: ['DAY', 'P1'],
+      date: '2026-11-25',
+      timetabled: true,
+    });
     expect(rollMetaFromCache({ timeZone: 'x', slots: [] })).toBeNull();
   });
 });

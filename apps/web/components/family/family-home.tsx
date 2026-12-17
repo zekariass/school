@@ -146,7 +146,7 @@ function ChildCard({ child, needsDecision }: { child: MyChild; needsDecision: "n
             <Button asChild variant="outline" className="self-start">
               <Link href={`/family/children/${child.studentId}`} data-testid="child-points-link">
                 <SparklesIcon className="size-4" aria-hidden />
-                {t("pointsLink", { name: child.givenName })}
+                {t("pointsLink", { name: child.displayName })}
               </Link>
             </Button>
           ) : null}

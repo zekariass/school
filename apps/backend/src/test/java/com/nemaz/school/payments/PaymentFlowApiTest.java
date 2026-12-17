@@ -2,6 +2,9 @@ package com.nemaz.school.payments;
 
 import java.time.Duration;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.support.FakePayableSource;
@@ -99,6 +102,33 @@ class PaymentFlowApiTest extends PaymentTestSupport {
 		confirm(payer, id, 200);
 		assertThat(initiate(payer, payable, "key-3", 201).get("status").asString()).isEqualTo("PENDING");
 		// (the fake owner keeps answering the same amount: a real owner answers what is still due, M31b)
+	}
+
+	@Test
+	void anAttemptThatSucceedsWhileTheOwnerIsAskedMakesTheNewAttemptAlreadyPaid() throws Exception {
+		Persona payer = payer("stale-payer");
+		UUID payable = payable(payer, 7_700);
+		UUID id = UUID.fromString(initiate(payer, payable, "stale-1", 201).get("id").asString());
+		this.provider.succeed(reference(id));
+		// the provider's success is recorded (through the payer's own confirm, on another thread) after the core looked at the live
+		// attempt and while the owner is being asked: the owner's answer still offers the amount, but it is already paid
+		ExecutorService other = Executors.newSingleThreadExecutor();
+		try {
+			this.payables.onNextResolve(() -> {
+				try {
+					other.submit(() -> confirm(payer, id, 200)).get(30, TimeUnit.SECONDS);
+				}
+				catch (Exception ex) {
+					throw new IllegalStateException(ex);
+				}
+			});
+			assertThat(initiate(payer, payable, "stale-2", 409).get("code").asString()).isEqualTo("payment.already_paid");
+		}
+		finally {
+			other.shutdownNow();
+		}
+		assertThat(status(id)).isEqualTo("SUCCEEDED");
+		assertThat(count("select count(*) from payments where payable_id = ?", payable)).isEqualTo(1);
 	}
 
 	@Test

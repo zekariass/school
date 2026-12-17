@@ -28,6 +28,8 @@ export function FormDialog({
   error,
   onSubmit,
   onClose,
+  hideCancel = false,
+  cancelLabel,
   className,
   children,
 }: {
@@ -40,6 +42,10 @@ export function FormDialog({
   error?: string | null;
   onSubmit: () => void;
   onClose: () => void;
+  /** Leaves out Cancel where there is nothing to cancel (a dialog that only shows a result and ends with its one button). */
+  hideCancel?: boolean;
+  /** Wording of the dismiss button when "Cancel" would sit next to a confirm button that also says cancel (a lesson). */
+  cancelLabel?: string;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -70,9 +76,11 @@ export function FormDialog({
             </p>
           ) : null}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
-              {t("cancel")}
-            </Button>
+            {hideCancel ? null : (
+              <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
+                {cancelLabel ?? t("cancel")}
+              </Button>
+            )}
             <Button type="submit" disabled={pending}>
               {pending ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : null}
               {pending ? t("saving") : (submitLabel ?? t("save"))}

@@ -1,4 +1,5 @@
 import type { components } from "@school/api-client";
+import type { QueryClient } from "@tanstack/react-query";
 import { getBrowserApi } from "@/lib/api-client";
 import { ensureOk, unwrap } from "@/lib/api-error";
 
@@ -29,6 +30,12 @@ export type Lesson = S["TimetableLesson"];
 export type Week = S["TimetableWeek"];
 export type Override = S["TimetableOverride"];
 export type OverrideRequest = S["TimetableOverrideRequest"];
+export type GenerateRequest = S["TimetableGenerateRequest"];
+export type GenerationJob = S["TimetableGenerationJob"];
+export type GenerationSummary = S["TimetableGenerationSummary"];
+export type UnplacedLessons = S["TimetableUnplacedLessons"];
+export type TeacherAvailability = S["TimetableTeacherAvailability"];
+export type AvailabilityRequest = S["TimetableAvailabilityRequest"];
 export type PeriodKind = BellPeriod["kind"];
 export type RoomType = Room["roomType"];
 export type VersionStatus = Version["status"];
@@ -41,6 +48,17 @@ export const TIMETABLE_GC_MS = 5 * 60_000;
 
 const api = () => getBrowserApi();
 
+/**
+ * What a placed, changed, moved or removed lesson makes stale: the lessons, the coverage, the list of timetables and the
+ * timetable itself (its lesson count decides whether it can be published). The clash check of a closing dialog is left alone.
+ */
+export function refreshAfterLessonChange(client: QueryClient, schoolId: string, versionId: string) {
+  return Promise.all([
+    client.invalidateQueries({ queryKey: tk.version(schoolId, versionId), exact: true }),
+    ...[tk.entries(schoolId, versionId), tk.coverage(schoolId, versionId), tk.versions(schoolId)].map((queryKey) => client.invalidateQueries({ queryKey })),
+  ]);
+}
+
 /** Query keys, all under the school's own key. */
 export const tk = {
   all: (schoolId: string) => ["school", schoolId, "timetable"] as const,
@@ -49,10 +67,16 @@ export const tk = {
   rooms: (schoolId: string) => ["school", schoolId, "timetable", "rooms"] as const,
   requirements: (schoolId: string, classId: string) => ["school", schoolId, "timetable", "requirements", classId] as const,
   versions: (schoolId: string) => ["school", schoolId, "timetable", "versions"] as const,
+  /** Every opened timetable with its lessons and coverage (a changed requirement changes their coverage). */
+  allVersionDetails: (schoolId: string) => ["school", schoolId, "timetable", "version"] as const,
   version: (schoolId: string, versionId: string) => ["school", schoolId, "timetable", "version", versionId] as const,
   entries: (schoolId: string, versionId: string) => ["school", schoolId, "timetable", "version", versionId, "entries"] as const,
   coverage: (schoolId: string, versionId: string) => ["school", schoolId, "timetable", "version", versionId, "coverage"] as const,
   check: (schoolId: string, versionId: string, body: object) => ["school", schoolId, "timetable", "version", versionId, "check", body] as const,
+  /** The latest generator runs on a version (polled while one is going). */
+  generationJobs: (schoolId: string, versionId: string) => ["school", schoolId, "timetable", "generation", versionId] as const,
+  allGenerationJobs: (schoolId: string) => ["school", schoolId, "timetable", "generation"] as const,
+  availability: (schoolId: string) => ["school", schoolId, "timetable", "availability"] as const,
   overrides: (schoolId: string, from: string, to: string) => ["school", schoolId, "timetable", "overrides", from, to] as const,
   allOverrides: (schoolId: string) => ["school", schoolId, "timetable", "overrides"] as const,
   /** Every read of dated lessons: one prefix, so a change can refresh them all. */
@@ -211,3 +235,36 @@ export const createOverride = async (schoolId: string, body: OverrideRequest, ke
 
 export const deleteOverride = async (schoolId: string, overrideId: string) =>
   ensureOk(await api().DELETE("/api/v1/schools/{schoolId}/timetable/overrides/{overrideId}", { params: { path: { schoolId, overrideId } } }));
+
+// --- the generator (M38) --------------------------------------------------------------------------------------
+
+export const fetchGenerationJobs = async (schoolId: string, versionId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/timetable/versions/{versionId}/generation-jobs", { params: { path: { schoolId, versionId } } }));
+
+/** Starts a run (an `Idempotency-Key`: the API marks this create idempotent). One run per school at a time. */
+export const startGeneration = async (schoolId: string, versionId: string, body: GenerateRequest, key: string) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/timetable/versions/{versionId}/generate", {
+      params: { path: { schoolId, versionId } },
+      headers: { "Idempotency-Key": key },
+      body,
+    }),
+  );
+
+export const cancelGeneration = async (schoolId: string, jobId: string) =>
+  unwrap(await api().POST("/api/v1/schools/{schoolId}/timetable/generation-jobs/{jobId}/cancel", { params: { path: { schoolId, jobId } } }));
+
+/** Locks or unlocks a lesson of a DRAFT: the generator keeps a locked lesson where it is. */
+export const setEntryLocked = async (schoolId: string, versionId: string, entryId: string, locked: boolean) =>
+  unwrap(
+    await api().PUT("/api/v1/schools/{schoolId}/timetable/versions/{versionId}/entries/{entryId}/locked", {
+      params: { path: { schoolId, versionId, entryId } },
+      body: { locked },
+    }),
+  );
+
+export const fetchAvailability = async (schoolId: string, teacherId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/timetable/teacher-availability", { params: { path: { schoolId }, query: { teacherId } } }));
+
+export const setAvailability = async (schoolId: string, teacherId: string, body: AvailabilityRequest) =>
+  unwrap(await api().PUT("/api/v1/schools/{schoolId}/timetable/teacher-availability/{teacherId}", { params: { path: { schoolId, teacherId } }, body }));

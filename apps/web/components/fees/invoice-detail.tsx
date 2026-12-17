@@ -19,6 +19,7 @@ import { canManageFees, canRecordPayments } from "@/lib/fees/access";
 import { invoiceTakesPayment } from "@/lib/fees/payments";
 import { CANCEL_REASONS, FEES_GC_MS, fetchInvoice, fk, type CancelReason } from "@/lib/fees/queries";
 import { invoiceCanCancel } from "@/lib/fees/view";
+import { UseCreditButton } from "./credit-dialogs";
 import { InvoiceStatusBadge, useProblemMessage } from "./fees-ui";
 import { InvoiceBody } from "./invoice-parts";
 
@@ -65,6 +66,7 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
               <Link href={`${base}/payments/new?studentId=${data.studentId}&invoiceId=${data.id}`}>{t("recordPayment")}</Link>
             </Button>
           ) : null}
+          <UseCreditButton invoice={data} />
           {canManageFees(permissions) && invoiceCanCancel(data) ? (
             <Button variant="outline" onClick={() => setCancelling(true)}>
               <BanIcon className="size-4" aria-hidden />

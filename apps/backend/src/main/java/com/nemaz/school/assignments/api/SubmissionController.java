@@ -50,7 +50,7 @@ public class SubmissionController {
 	@PostMapping(BASE + "/submissions")
 	@ResponseStatus(HttpStatus.CREATED)
 	@Operation(operationId = "createSubmission",
-			summary = "Starts an attempt for the caller (a student) or for the child studentId (a guardian with an ACTIVE, unrestricted link that allows academics; the attempt records who handed it in). Idempotent by clientOpId (no Idempotency-Key header): the same id again returns the attempt that already exists, whatever else was sent. mode DRAFT (default) or SUBMIT. Only while the assignment is PUBLISHED and before its deadline, or after it when late work is allowed (409 assignments.closed / past_due; the attempt is marked late). Only the first attempt, or a new one after the teacher asked for a resubmission and attempts are left (409 assignments.attempt_in_progress / already_submitted / attempt_closed / marked_by_teacher / no_attempts_left). Files are READY uploads of purpose SUBMISSION of the caller of the kinds the assignment accepts (409 media.scan_pending / media.quarantined for a document that is scanned or rejected). 403 assignments.not_allowed for everybody who is not that student or their guardian")
+			summary = "Starts an attempt for the caller (a student) or for the child studentId (a guardian with an ACTIVE, unrestricted link that allows academics; the attempt records who handed it in). Idempotent by clientOpId (no Idempotency-Key header): the same id again returns the attempt that already exists, whatever else was sent. mode DRAFT (default) or SUBMIT. Only while the assignment is PUBLISHED and before its deadline, or after it when late work is allowed (409 assignments.closed / past_due; the attempt is marked late). Only the first attempt, or a new one after the teacher asked for a resubmission and attempts are left (409 assignments.attempt_in_progress / already_submitted / attempt_closed / marked_by_teacher / no_attempts_left). Files are READY uploads of purpose SUBMISSION of the caller of the kinds the assignment accepts (409 media.scan_pending / media.quarantined for a document that is scanned or rejected). 403 assignments.not_allowed for everybody who is not that student or their guardian; the shared work of a group assignment is written by the members themselves only (403 for their guardians)")
 	public SubmissionView create(@PathVariable UUID schoolId, @PathVariable UUID assignmentId, @Valid @RequestBody SubmissionRequest request) {
 		return this.service.create(CurrentUser.require(), schoolId, assignmentId, request);
 	}
@@ -71,7 +71,7 @@ public class SubmissionController {
 	}
 
 	@GetMapping(BASE + "/submissions/{submissionId}")
-	@Operation(operationId = "getSubmission", summary = "One attempt. 404 assignments.submission_not_found for everybody who may not read it, classmates included")
+	@Operation(operationId = "getSubmission", summary = "One attempt. 404 assignments.submission_not_found for everybody who may not read it, classmates included. The guardian of a member of a group gets the state of the shared hand-in without its work")
 	public SubmissionView get(@PathVariable UUID schoolId, @PathVariable UUID assignmentId, @PathVariable UUID submissionId) {
 		return this.service.get(CurrentUser.require(), schoolId, assignmentId, submissionId);
 	}
