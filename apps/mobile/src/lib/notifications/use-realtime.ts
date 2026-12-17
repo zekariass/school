@@ -11,6 +11,7 @@ import { API_BASE_URL } from '@/lib/http';
 import { parseDoorbell } from '@/lib/messaging/doorbell';
 import { liveStatus } from '@/lib/messaging/live-status';
 import { catchUpAfterReconnect, handleDoorbell } from '@/lib/messaging/runtime';
+import { catchUpInquiriesAfterReconnect, handleInquiryDoorbell } from '@/lib/tutor-inquiries/runtime';
 import { getValidAccessToken, refreshTokens } from '@/lib/auth/session-auth';
 
 import { reduceEvent, type InboxData } from './cache';
@@ -110,11 +111,15 @@ export function useRealtime(enabled: boolean): void {
             next.subscribe(QUEUE, (message) => apply(message.body));
             next.subscribe(MESSAGES_QUEUE, (message) => {
               const bell = parseDoorbell(message.body);
-              if (bell) void handleDoorbell(queryClient, bell);
+              if (bell) {
+                void handleDoorbell(queryClient, bell);
+                handleInquiryDoorbell(queryClient, bell);
+              }
             });
             liveStatus.set(true);
             // messages that arrived while the socket was down
             catchUpAfterReconnect(queryClient);
+            catchUpInquiriesAfterReconnect(queryClient);
             // anything that happened while we were away
             void queryClient.invalidateQueries({ queryKey: INBOX_PREFIX });
             void queryClient.invalidateQueries({ queryKey: unreadCountKey });

@@ -4,9 +4,11 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import com.nemaz.school.audit.AuditEntry;
@@ -23,6 +25,7 @@ import com.nemaz.school.media.MediaService;
 import com.nemaz.school.media.MediaSummary;
 import com.nemaz.school.notifications.NotificationRequest;
 import com.nemaz.school.notifications.NotificationService;
+import com.nemaz.school.tutors.TutorListingChanged.Reason;
 import com.nemaz.school.system.RateLimiter;
 import com.nemaz.school.tutors.application.TutorAccess.Profile;
 import com.nemaz.school.tutors.application.TutorModels.DocumentStatus;
@@ -91,8 +94,14 @@ public class TutorReviewService {
 
 	private final Clock clock;
 
+	private final ListingEvents listingEvents;
+
+	private final DocumentDates dates;
+
 	TutorReviewService(JdbcClient jdbc, TutorAccess access, MediaService media, NotificationService notifications, RateLimiter limiter, AuditLog audit,
-			Clock clock) {
+			Clock clock, ListingEvents listingEvents, DocumentDates dates) {
+		this.dates = dates;
+		this.listingEvents = listingEvents;
 		this.jdbc = jdbc;
 		this.access = access;
 		this.media = media;
@@ -160,15 +169,18 @@ public class TutorReviewService {
 			.optional()
 			.orElseThrow(() -> ApiException.notFound("tutor.request_not_found"));
 		requireNotSelf(reviewer, h.tutorId());
-		record DocRow(String code, String name, boolean mandatory, UUID mediaId, DocumentStatus status, String reason) {
+		record DocRow(String code, String name, boolean mandatory, UUID mediaId, DocumentStatus status, String reason, Integer validityMonths, LocalDate issuedOn,
+				LocalDate expiresOn, boolean retired) {
 		}
 		List<DocRow> docs = this.jdbc.sql("""
-				select r.code, coalesce(r.name_i18n ->> 'en', r.code) as name, r.is_mandatory, d.media_id, d.status, d.reason_code
+				select r.code, coalesce(r.name_i18n ->> 'en', r.code) as name, r.is_mandatory, d.media_id, d.status, d.reason_code, r.validity_months,
+				       d.issued_on, d.expires_on, not r.active as retired
 				  from tutor_verification_documents d join verification_requirements r on r.id = d.requirement_id
 				 where d.request_id = :id order by r.sort_order, r.code""")
 			.param("id", requestId)
 			.query((rs, row) -> new DocRow(rs.getString("code"), rs.getString("name"), rs.getBoolean("is_mandatory"), Rows.uuid(rs, "media_id"),
-					DocumentStatus.valueOf(rs.getString("status")), rs.getString("reason_code")))
+					DocumentStatus.valueOf(rs.getString("status")), rs.getString("reason_code"), Rows.integer(rs, "validity_months"), Rows.date(rs, "issued_on"),
+					Rows.date(rs, "expires_on"), rs.getBoolean("retired")))
 			.list();
 		record QualRow(UUID id, QualificationType type, String title, String institution, Integer year, UUID media, QualificationStatus status, String reason) {
 		}
@@ -186,7 +198,8 @@ public class TutorReviewService {
 		Map<UUID, MediaSummary> summaries = this.media.summaries(mediaIds);
 		return new ReviewDetail(requestId, h.tutorId(), h.displayName(), Masking.phone(h.phone()), h.country(), h.status(), h.origin(), h.submittedAt(),
 				h.reviewedAt(), h.reasonCode(), h.notes(), h.profile(), h.listing(), h.headline(),
-				docs.stream().map((d) -> new ReviewDocument(d.code(), d.name(), d.mandatory(), d.mediaId(), mime(summaries, d.mediaId()), d.status(), d.reason())).toList(),
+				docs.stream().map((d) -> new ReviewDocument(d.code(), d.name(), d.mandatory(), d.mediaId(), mime(summaries, d.mediaId()), d.status(), d.reason(), d.validityMonths(),
+						d.issuedOn(), d.expiresOn(), d.retired())).toList(),
 				quals.stream().map((q) -> new ReviewQualification(q.id(), q.type(), q.title(), q.institution(), q.year(), q.media(), mime(summaries, q.media()),
 						q.status(), q.reason())).toList());
 	}
@@ -198,28 +211,59 @@ public class TutorReviewService {
 
 	// --- decisions ---------------------------------------------------------------------------------
 
-	/** Accepts or rejects one document of a pending request. */
+	/**
+	 * Accepts or rejects one document of a pending request. Accepting a document of a requirement with a validity period needs the issue date
+	 * the reviewer read on it (U-62): the document then counts until the issue date plus the period (calendar months), and not at all when
+	 * that day has already come (409 {@code tutor.document_expired}: reject it with the reason EXPIRED). The dates are those of the tutor's
+	 * country; a rejection clears them.
+	 */
 	public ReviewDetail decideDocument(CurrentUser reviewer, UUID requestId, String requirementCode, ItemDecisionRequest r) {
 		Locked l = lockPending(reviewer, requestId);
 		requireReason(r.decision() == ItemDecision.REJECTED, r.reasonCode());
-		int changed = this.jdbc.sql("""
-				update tutor_verification_documents d set status = :status, reason_code = :reason, updated_at = :now
+		Integer months = this.jdbc.sql("""
+				select q.validity_months from tutor_verification_documents d join verification_requirements q on q.id = d.requirement_id
+				 where d.request_id = :request and q.code = :code""")
+			.param("request", requestId)
+			.param("code", requirementCode)
+			.query((rs, row) -> Optional.ofNullable(Rows.integer(rs, "validity_months")))
+			.optional()
+			.orElseThrow(() -> ApiException.notFound("tutor.document_not_found"))
+			.orElse(null);
+		boolean accepted = r.decision() == ItemDecision.ACCEPTED;
+		LocalDate issuedOn = null;
+		LocalDate expiresOn = null;
+		if (accepted && months != null) {
+			LocalDate today = this.dates.today(l.country());
+			if (r.issuedOn() == null) {
+				throw ApiException.badRequest("tutor.issue_date_required");
+			}
+			if (r.issuedOn().isAfter(today)) {
+				throw ApiException.badRequest("tutor.issue_date_invalid");
+			}
+			issuedOn = r.issuedOn();
+			expiresOn = DocumentDates.expiry(issuedOn, months);
+			if (DocumentDates.expired(today, expiresOn)) {
+				throw ApiException.conflict("tutor.document_expired");
+			}
+		}
+		this.jdbc.sql("""
+				update tutor_verification_documents d set status = :status, reason_code = :reason, issued_on = :issued, expires_on = :expires, updated_at = :now
 				  from verification_requirements q
 				 where d.request_id = :request and q.id = d.requirement_id and q.code = :code""")
-			.param("status", (r.decision() == ItemDecision.ACCEPTED) ? DocumentStatus.ACCEPTED.name() : DocumentStatus.REJECTED.name())
+			.param("status", accepted ? DocumentStatus.ACCEPTED.name() : DocumentStatus.REJECTED.name())
 			.param("reason", (r.decision() == ItemDecision.REJECTED) ? r.reasonCode().name() : null)
+			.param("issued", issuedOn)
+			.param("expires", expiresOn)
 			.param("now", Timestamp.from(this.clock.instant()))
 			.param("request", requestId)
 			.param("code", requirementCode)
 			.update();
-		if (changed == 0) {
-			throw ApiException.notFound("tutor.document_not_found");
-		}
 		this.audit.record(AuditEntry.of("tutor.verification.document.review", AuditOutcome.SUCCESS)
 			.target("tutor_verification_request", requestId)
 			.metadata("requirement", requirementCode)
 			.metadata("decision", r.decision().name())
-			.metadata("reason", (r.reasonCode() != null && r.decision() == ItemDecision.REJECTED) ? r.reasonCode().name() : null));
+			.metadata("reason", (r.reasonCode() != null && r.decision() == ItemDecision.REJECTED) ? r.reasonCode().name() : null)
+			.metadata("expiresOn", (expiresOn != null) ? expiresOn.toString() : null));
 		return load(reviewer, l.requestId());
 	}
 
@@ -255,17 +299,24 @@ public class TutorReviewService {
 		requireReason(r.decision() != RequestDecision.VERIFY, r.reasonCode());
 		Instant now = this.clock.instant();
 		if (r.decision() == RequestDecision.VERIFY) {
+			// retired requirements are asked of nobody; a document whose expiry day has come no longer counts (U-62)
+			LocalDate today = this.dates.today(l.country());
 			long notAccepted = this.jdbc.sql("""
 					select count(*) from verification_requirements q
-					 where q.country_code = :country and q.is_mandatory and q.requires_document
+					 where q.country_code = :country and q.active and q.is_mandatory and q.requires_document
 					   and not exists (select 1 from tutor_verification_documents d
-					                    where d.request_id = :request and d.requirement_id = q.id and d.status = 'ACCEPTED')""")
+					                    where d.request_id = :request and d.requirement_id = q.id and d.status = 'ACCEPTED'
+					                      and (d.expires_on is null or d.expires_on > :today))""")
 				.param("country", l.country())
 				.param("request", requestId)
+				.param("today", today)
 				.query(Long.class)
 				.single();
-			long accepted = this.jdbc.sql("select count(*) from tutor_verification_documents where request_id = :request and status = 'ACCEPTED'")
+			long accepted = this.jdbc.sql("""
+					select count(*) from tutor_verification_documents where request_id = :request and status = 'ACCEPTED'
+					   and (expires_on is null or expires_on > :today)""")
 				.param("request", requestId)
+				.param("today", today)
 				.query(Long.class)
 				.single();
 			if (notAccepted > 0 || accepted == 0) {
@@ -294,6 +345,7 @@ public class TutorReviewService {
 			case REJECT -> VerificationStatus.REJECTED;
 		};
 		setVerification(l.tutorId(), profile, now);
+		this.listingEvents.changed(l.tutorId(), Reason.VERIFICATION_CHANGED);
 		notify(VERIFICATION_NOTIFICATION, l.tutorId(), "TUTOR_VERIFICATION", requestId);
 		this.audit.record(AuditEntry.of("tutor.verification.decision", AuditOutcome.SUCCESS)
 			.target("tutor_verification_request", requestId)
@@ -315,7 +367,13 @@ public class TutorReviewService {
 				       p.listing_content_rev, p.verification_status,
 				       coalesce((select string_agg(s.subject_name, chr(31) order by lower(s.subject_name)) from tutor_subjects s where s.tutor_id = p.user_id), '') as subjects,
 				       coalesce((select string_agg(l.neighbourhood, chr(31) order by lower(l.neighbourhood)) from tutor_locations l
-				                  where l.tutor_id = p.user_id and l.neighbourhood is not null), '') as neighbourhoods
+				                  where l.tutor_id = p.user_id and l.neighbourhood is not null), '') as neighbourhoods,
+				       coalesce((select string_agg(t.text, chr(31) order by t.delivery_mode, t.kind)
+				                   from (select sv.delivery_mode, 1 as kind, sv.description as text from tutor_services sv
+				                          where sv.tutor_id = p.user_id and sv.description is not null
+				                         union all
+				                         select sv.delivery_mode, 2, sv.travel_note from tutor_services sv
+				                          where sv.tutor_id = p.user_id and sv.travel_note is not null) t), '') as service_texts
 				  from tutor_profiles p join users u on u.id = p.user_id
 				 where p.listing_status = 'PENDING_REVIEW'""" + ((position != null)
 						? " and (p.listing_submitted_at, p.user_id) > (cast(:at as timestamptz), cast(:id as uuid))" : "")
@@ -327,10 +385,13 @@ public class TutorReviewService {
 		List<ListingReviewItem> rows = sql.query((rs, row) -> {
 			String subjects = rs.getString("subjects");
 			String neighbourhoods = rs.getString("neighbourhoods");
-			return new ListingReviewItem(Rows.uuid(rs, "user_id"), rs.getString("display_name"), rs.getString("country_code").trim(), rs.getString("headline"),
+			String serviceTexts = rs.getString("service_texts");
+			UUID tutorId = Rows.uuid(rs, "user_id");
+			return new ListingReviewItem(tutorId, rs.getString("display_name"), rs.getString("country_code").trim(), rs.getString("headline"),
 					rs.getString("bio"), Rows.integer(rs, "years_experience"), Rows.uuid(rs, "photo_media_id"),
 					subjects.isEmpty() ? List.of() : List.of(subjects.split("\u001F")),
-					neighbourhoods.isEmpty() ? List.of() : List.of(neighbourhoods.split("\u001F")), Rows.instant(rs, "listing_submitted_at"), rs.getInt("listing_content_rev"),
+					neighbourhoods.isEmpty() ? List.of() : List.of(neighbourhoods.split("\u001F")),
+					serviceTexts.isEmpty() ? List.of() : List.of(serviceTexts.split("\u001F")), Rows.instant(rs, "listing_submitted_at"), rs.getInt("listing_content_rev"),
 					VerificationStatus.valueOf(rs.getString("verification_status")));
 		}).list();
 		return CursorPage.fromOverfetch(rows, size, (i) -> Cursors.encode(i.submittedAt().toString(), i.tutorId().toString()));
@@ -364,6 +425,11 @@ public class TutorReviewService {
 			.param("approve", approve)
 			.param("id", tutorId)
 			.update();
+		if (approve) {
+			// the reviewer has read the words of every service (the queue shows them whatever the status): none is unreviewed now
+			this.jdbc.sql("update tutor_services set unreviewed_text = false where tutor_id = :id and unreviewed_text").param("id", tutorId).update();
+		}
+		this.listingEvents.changed(tutorId, approve ? Reason.LISTING_APPROVED : Reason.LISTING_REJECTED);
 		notify(LISTING_NOTIFICATION, tutorId, "TUTOR_LISTING", tutorId);
 		this.audit.record(AuditEntry.of("tutor.listing.decision", AuditOutcome.SUCCESS)
 			.target("tutor", tutorId)
@@ -382,6 +448,7 @@ public class TutorReviewService {
 			throw ApiException.conflict("tutor.already_suspended");
 		}
 		setVerification(tutorId, VerificationStatus.SUSPENDED, this.clock.instant());
+		this.listingEvents.changed(tutorId, Reason.SUSPENDED);
 		notify(VERIFICATION_NOTIFICATION, tutorId, "TUTOR_SUSPENSION", tutorId);
 		this.audit.record(AuditEntry.of("tutor.suspend", AuditOutcome.SUCCESS).target("tutor", tutorId).metadata("reason", r.reasonCode().name()));
 	}
@@ -413,6 +480,7 @@ public class TutorReviewService {
 			}
 		}
 		setVerification(tutorId, restored, this.clock.instant());
+		this.listingEvents.changed(tutorId, Reason.REINSTATED);
 		notify(VERIFICATION_NOTIFICATION, tutorId, "TUTOR_SUSPENSION", tutorId);
 		this.audit.record(AuditEntry.of("tutor.reinstate", AuditOutcome.SUCCESS).target("tutor", tutorId).metadata("restored", restored.name()));
 	}

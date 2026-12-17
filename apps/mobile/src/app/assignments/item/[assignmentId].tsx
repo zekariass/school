@@ -8,20 +8,24 @@ import { useTranslations } from 'use-intl';
 import { AssignmentInfo } from '@/components/assignments/assignment-info';
 import { AttemptsSection } from '@/components/assignments/attempts-section';
 import { HandInSection } from '@/components/assignments/handin-section';
+import { MyGroupCard } from '@/components/assignments/my-group-card';
 import { NeedsConnection } from '@/components/assignments/needs-connection';
 import { RosterSection } from '@/components/assignments/roster-section';
 import { Chips } from '@/components/feed/chips';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, EmptyState, Text } from '@/components/ui';
 import { ApiRequestError } from '@/lib/api-error';
+import { shownDeadline } from '@/lib/assignments/deadline';
+import { groupOf } from '@/lib/assignments/groups';
 import { isFeatureOff, needsConnection, viewerOf } from '@/lib/assignments/model';
-import { refreshAssignments, useAssignmentAnywhere, useAssignmentQuery, useAttempts } from '@/lib/assignments/queries';
+import { refreshAssignments, useAssignmentAnywhere, useAssignmentQuery, useAttempts, useGroups } from '@/lib/assignments/queries';
 import type { Assignment } from '@/lib/assignments/types';
 import { useMe } from '@/lib/auth/use-me';
 import { useMyChildren } from '@/lib/family/queries';
 import { shouldLookUpSchools } from '@/lib/feed/notification-school';
 import { useSession } from '@/lib/session/session-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * One assignment. Opened from a list or from a notification (`/assignments/{id}`: the school comes with the notification, and
@@ -45,7 +49,7 @@ export default function AssignmentScreen() {
     const missing = failure instanceof ApiRequestError && (failure.status === 404 || failure.status === 403);
     const retry = () => void (lookup ? anywhere.refetch() : direct.refetch());
     return (
-      <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], justifyContent: 'center' }}>
+      <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' }}>
         <Stack.Screen options={{ title: t('mobile.assignments.item.title') }} />
         {paused || needsConnection(failure) ? (
           <NeedsConnection onRetry={retry} />
@@ -82,6 +86,8 @@ function AssignmentView({ assignment, studentParam }: { assignment: Assignment; 
   const child = guardianChildren.find((candidate) => candidate.studentId === (picked ?? studentParam)) ?? guardianChildren[0];
   const attemptsFor = viewer.kind === 'student' ? viewer.studentId : child?.studentId;
   const attempts = useAttempts(assignment.schoolId, assignment.id, attemptsFor);
+  const groups = useGroups(assignment.schoolId, assignment.id, !!assignment.groupWork && !!attemptsFor);
+  const group = groupOf(groups.data, attemptsFor);
 
   async function refresh() {
     setRefreshing(true);
@@ -96,10 +102,14 @@ function AssignmentView({ assignment, studentParam }: { assignment: Assignment; 
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack.Screen options={{ title: t('mobile.assignments.item.title') }} />
       <ScrollView
-        contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }}
+        contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}>
-        <AssignmentInfo assignment={assignment} showStatus={viewer.kind === 'teacher' || viewer.kind === 'reader'} />
+        <AssignmentInfo
+          assignment={assignment}
+          deadline={shownDeadline(assignment, { teacher: viewer.kind === 'teacher', studentId: attemptsFor })}
+          showStatus={viewer.kind === 'teacher' || viewer.kind === 'reader'}
+        />
 
         {viewer.kind === 'teacher' ? <RosterSection assignment={assignment} /> : null}
 
@@ -111,6 +121,8 @@ function AssignmentView({ assignment, studentParam }: { assignment: Assignment; 
             chips={guardianChildren.map((candidate) => ({ value: candidate.studentId, label: candidate.name }))}
           />
         ) : null}
+
+        {attemptsFor && assignment.groupWork && groups.isSuccess ? <MyGroupCard group={group} guardian={viewer.kind === 'guardian'} /> : null}
 
         {attemptsFor ? (
           attempts.isPending ? (
@@ -124,7 +136,14 @@ function AssignmentView({ assignment, studentParam }: { assignment: Assignment; 
           ) : (
             <View style={{ gap: spacing[4] }}>
               {viewer.kind === 'guardian' && child ? <Text variant="caption">{t('mobile.assignments.item.forChild', { name: child.name })}</Text> : null}
-              <HandInSection assignment={assignment} attempts={attempts.data} forStudentId={viewer.kind === 'guardian' ? attemptsFor : undefined} />
+              <HandInSection
+                key={attemptsFor}
+                assignment={assignment}
+                attempts={attempts.data}
+                forStudentId={viewer.kind === 'guardian' ? attemptsFor : undefined}
+                groupId={group?.id}
+                onRefresh={() => void attempts.refetch()}
+              />
               <AttemptsSection attempts={attempts.data} schoolId={assignment.schoolId} title={assignment.title} />
             </View>
           )

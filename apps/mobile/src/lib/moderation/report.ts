@@ -20,8 +20,8 @@ export function cleanDetails(raw: string): string {
 }
 
 /** The first thing wrong with the draft, or null. */
-export function validateReport(draft: ReportDraft): ReportInvalid | null {
-  if (!isOfferedReason(draft.reason)) return 'reasonRequired';
+export function validateReport(draft: ReportDraft, type?: ReportTarget['type']): ReportInvalid | null {
+  if (!isOfferedReason(draft.reason, type)) return 'reasonRequired';
   if (cleanDetails(draft.details).length > MAX_DETAILS) return 'detailsTooLong';
   return null;
 }
@@ -31,7 +31,7 @@ export function validateReport(draft: ReportDraft): ReportInvalid | null {
  * Returns null when the draft is not valid (the sheet then shows the message of `validateReport`).
  */
 export function buildReportRequest(target: ReportTarget, draft: ReportDraft): ReportRequest | null {
-  if (validateReport(draft) !== null || draft.reason === null) return null;
+  if (validateReport(draft, target.type) !== null || draft.reason === null) return null;
   const details = cleanDetails(draft.details);
   return {
     targetType: target.type,

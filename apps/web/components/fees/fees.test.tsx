@@ -65,6 +65,7 @@ const invoice = (patch: Partial<Invoice> = {}): Invoice => ({
   ...summary(),
   discountMinor: 5_000,
   subtotalMinor: 130_000,
+  openAfterPendingMinor: 100_000,
   lines: [{ id: "l1", description: "Tuition", quantity: 1, unitAmountMinor: 130_000, discountMinor: 5_000, totalMinor: 125_000 }],
   installments: [
     { id: "i1", number: 1, dueDate: "2026-09-15", amountMinor: 62_500, paidMinor: 25_000 },
@@ -134,6 +135,18 @@ describe("the invoice list", () => {
   it("says what to expect when there is nothing yet", () => {
     const html = render(<InvoicesView />, { seed: (c) => c.setQueryData(fk.invoices(SCHOOL.id, {}), page([])) });
     expect(html).toContain("No invoices yet");
+  });
+
+  it("offers the student filter to finance staff through the fee picker, never through the school's student list", () => {
+    const html = render(<InvoicesView />, {
+      seed: (c) => {
+        c.setQueryData(fk.invoices(SCHOOL.id, {}), page([]));
+        c.setQueryData(fk.students(SCHOOL.id, { picker: true, anyStatus: true, q: "" }), [{ id: "s1", name: "Abel Kebede", detail: "5A" }]);
+      },
+    });
+    expect(html).toContain('type="search"');
+    expect(html).toContain("Abel Kebede");
+    expect(html).not.toContain("Your role cannot search students by name.");
   });
 });
 

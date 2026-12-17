@@ -269,11 +269,14 @@ export function mergeRoster(pages: readonly { items: RosterEntry[] }[] | undefin
 }
 
 /** What a teacher can do with a roster row, from the attempt's own flags (never from a role). The API refuses what is not allowed. */
-export function rosterActions(entry: RosterEntry): { review: boolean; mark: boolean; unmark: boolean } {
+export function rosterActions(entry: RosterEntry, groupWork = false): { review: boolean; mark: boolean; unmark: boolean } {
   const caps = entry.latest?.capabilities;
   const state = rosterState(entry);
+  const review = !!caps?.canReview && state === 'SUBMITTED';
+  // A group's work is one: the API refuses to mark a single member missing or excused.
+  if (groupWork) return { review, mark: false, unmark: false };
   return {
-    review: !!caps?.canReview && state === 'SUBMITTED',
+    review,
     mark: state === 'NOT_STARTED' || (!!caps?.canMark && state !== 'EXCUSED' && state !== 'MISSING'),
     unmark: state === 'EXCUSED' || state === 'MISSING',
   };

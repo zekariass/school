@@ -23,14 +23,15 @@
 
 # Response headers of both sites: the same values the web app sets itself (apps/web/lib/security-headers.ts). Setting a
 # header replaces what the upstream sent, so a response never carries two values; deleting one makes Caddy apply the
-# block after the upstream answered. Permissions-Policy is only a default (?): the web app sends its own, which lets the
-# class-code sign-in page use the camera. The web app's Content-Security-Policy carries a per-request nonce and is never
+# block after the upstream answered. Permissions-Policy and Referrer-Policy are only defaults (?): the web app sends its
+# own, which lets the class-code sign-in page use the camera and makes the document check page send no referrer. The web
+# app's Content-Security-Policy carries a per-request nonce and is never
 # touched here.
 (security_headers) {
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options nosniff
-		Referrer-Policy strict-origin-when-cross-origin
+		?Referrer-Policy strict-origin-when-cross-origin
 		X-Frame-Options DENY
 		Cross-Origin-Opener-Policy same-origin
 		Cross-Origin-Resource-Policy same-site

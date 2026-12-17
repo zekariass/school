@@ -226,11 +226,14 @@ export function ValueEditor({
   kind,
   text,
   onText,
+  optionLabel,
 }: {
   id: string;
   kind: EditorKind;
   text: string;
   onText: (text: string) => void;
+  /** The words for an option of a list of choices; without it (or without words for one) the option's own code is shown. */
+  optionLabel?: (option: string) => string | undefined;
 }) {
   const t = useTranslations("console");
   switch (kind.kind) {
@@ -250,7 +253,7 @@ export function ValueEditor({
           <SelectContent>
             {kind.options.map((option) => (
               <SelectItem key={option} value={option}>
-                {option}
+                {optionLabel?.(option) ?? option}
               </SelectItem>
             ))}
           </SelectContent>

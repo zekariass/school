@@ -5,7 +5,13 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
+import com.nemaz.school.support.RandomIds;
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.payments.PaymentSucceeded;
@@ -78,7 +84,7 @@ class FeeOnlinePaymentTest extends FeePaymentsTestSupport {
 			Map<String, Object> n = this.jdbc.queryForMap("select title, body, data::text as data from notifications where user_id = ? "
 					+ "and type_code like 'FEE_%'", g.userId());
 			String text = n.get("title") + " " + n.get("body") + " " + n.get("data");
-			assertThat(text).contains(school).doesNotContain("45000").doesNotContain("45,000")
+			assertThat(RandomIds.removed(text)).contains(school).doesNotContain("45000").doesNotContain("45,000")
 				.doesNotContain("Abelpayxyz").doesNotContain("RCT-");
 		}
 		assertThat(notices(abel, "FEE_RECEIPT_ISSUED") + notices(abel, "FEE_PAYMENT_RECEIVED")).isZero();
@@ -100,9 +106,13 @@ class FeeOnlinePaymentTest extends FeePaymentsTestSupport {
 		// a replayed or duplicated success allocates nothing more, issues no second receipt and notifies nobody again
 		PaymentSucceeded again = new PaymentSucceeded(paymentId, "SCHOOL_INVOICE", invoice, p.schoolId(), mother.userId(), "SIMULATED",
 				45_000L, p.currency(), Instant.now());
+		// the two copies differ only by their time, so each has its own outbox row (two byte-identical events in one transaction
+		// can race to complete the same row) and every listener still sees the same payment twice
+		PaymentSucceeded againLater = new PaymentSucceeded(paymentId, "SCHOOL_INVOICE", invoice, p.schoolId(), mother.userId(), "SIMULATED",
+				45_000L, p.currency(), again.completedAt().plusMillis(1));
 		this.tx.executeWithoutResult((st) -> {
 			this.publisher.publishEvent(again);
-			this.publisher.publishEvent(again);
+			this.publisher.publishEvent(againLater);
 		});
 		awaitEventsDone(paymentId);
 		assertThat(count("select count(*) from payment_allocations where payment_id = ?", paymentId)).isEqualTo(1);
@@ -149,6 +159,113 @@ class FeeOnlinePaymentTest extends FeePaymentsTestSupport {
 		assertThat(credit.get("entries").get(0).get("paymentId").asString()).isEqualTo(first.toString());
 		assertThat(receiptNumbers(p.schoolId())).hasSize(2);
 		assertThat(second).isNotEqualTo(first);
+	}
+
+	@Test
+	void aConfirmedPaymentNotSettledYetBlocksEveryNewPaymentOfTheInvoiceForEveryGuardian() throws Exception {
+		Px p = payments("fee-settling");
+		UUID abel = student(p.fx(), "Abel");
+		UUID invoice = invoice(p, abel, 45_000, 20_000, 25_000);
+		Persona mother = guardian(abel, "fee-settling-mother");
+		Persona father = guardian(abel, "fee-settling-father");
+		UUID payment = id(pay(mother, "SCHOOL_INVOICE", invoice, 201));
+		try (Held held = holdSettlement(invoice)) {
+			this.provider.succeed(reference(payment));
+			assertThat(confirm(mother, payment).get("status").asString()).isEqualTo("SUCCEEDED");
+			// the settlement waits: no receipt, and the ledger still shows the whole invoice open
+			assertThat(count("select count(*) from receipts where payment_id = ?", payment)).isZero();
+			assertThat(allocated(invoice)).isZero();
+			for (Persona payer : List.of(mother, father)) {
+				for (Object[] payable : List.of(new Object[] { "SCHOOL_INVOICE", invoice },
+						new Object[] { "SCHOOL_INVOICE_INSTALLMENT", installment(invoice, 1) },
+						new Object[] { "SCHOOL_INVOICE_INSTALLMENT", installment(invoice, 2) })) {
+					assertThat(codeOf(HttpMethod.POST, "/api/v1/payments", payer, body("payableType", payable[0], "payableId", payable[1]), 409))
+						.as(payer + " " + payable[0])
+						.isEqualTo("fee.payment_in_progress");
+				}
+				// no pay button meanwhile; the balance is what the ledger says until the receipt exists
+				JsonNode view = get("/api/v1/me/fees/invoices/" + invoice, payer);
+				assertThat(view.get("canPay").asBoolean()).isFalse();
+				assertThat(view.get("status").asString()).isEqualTo("ISSUED");
+				assertThat(view.get("balanceMinor").asLong()).isEqualTo(45_000L);
+				assertThat(get("/api/v1/me/fees/balances", payer).get(0).get("canPay").asBoolean()).isFalse();
+			}
+		}
+		awaitReceipt(payment);
+		assertThat(count("select count(*) from payments where invoice_id = ?", invoice)).isEqualTo(1);
+		assertThat(invoiceStatus(invoice)).isEqualTo("PAID");
+		assertThat(paid(invoice)).isEqualTo(45_000L);
+		assertThat(creditOf(abel)).isZero();
+		assertThat(codeOf(HttpMethod.POST, "/api/v1/payments", father, body("payableType", "SCHOOL_INVOICE", "payableId", invoice), 409))
+			.isEqualTo("fee.nothing_due");
+	}
+
+	@Test
+	void anInstalmentPaidButNotSettledYetBlocksTheInvoiceUntilItsReceiptExists() throws Exception {
+		Px p = payments("fee-settling-inst");
+		UUID abel = student(p.fx(), "Abel");
+		UUID invoice = invoice(p, abel, 45_000, 20_000, 25_000);
+		Persona mother = guardian(abel, "fee-settling-inst-mother");
+		Persona father = guardian(abel, "fee-settling-inst-father");
+		UUID payment = id(pay(mother, "SCHOOL_INVOICE_INSTALLMENT", installment(invoice, 2), 201));
+		try (Held held = holdSettlement(invoice)) {
+			this.provider.succeed(reference(payment));
+			assertThat(confirm(mother, payment).get("status").asString()).isEqualTo("SUCCEEDED");
+			assertThat(codeOf(HttpMethod.POST, "/api/v1/payments", father, body("payableType", "SCHOOL_INVOICE", "payableId", invoice), 409))
+				.isEqualTo("fee.payment_in_progress");
+			assertThat(codeOf(HttpMethod.POST, "/api/v1/payments", mother,
+					body("payableType", "SCHOOL_INVOICE_INSTALLMENT", "payableId", installment(invoice, 2)), 409))
+				.isEqualTo("fee.payment_in_progress");
+			assertThat(codeOf(HttpMethod.POST, "/api/v1/payments", father,
+					body("payableType", "SCHOOL_INVOICE_INSTALLMENT", "payableId", installment(invoice, 1)), 409))
+				.isEqualTo("fee.payment_in_progress");
+			assertThat(get("/api/v1/me/fees/invoices/" + invoice, father).get("canPay").asBoolean()).isFalse();
+			assertThat(get("/api/v1/me/fees/balances", father).get(0).get("canPay").asBoolean()).isFalse();
+		}
+		awaitReceipt(payment);
+		assertThat(invoiceStatus(invoice)).isEqualTo("PARTIALLY_PAID");
+		// settled: the rest of the invoice can be paid again, and only the rest
+		assertThat(get("/api/v1/me/fees/invoices/" + invoice, father).get("canPay").asBoolean()).isTrue();
+		assertThat(get("/api/v1/me/fees/balances", father).get(0).get("canPay").asBoolean()).isTrue();
+		assertThat(pay(father, "SCHOOL_INVOICE", invoice, 201).get("amountMinor").asLong()).isEqualTo(20_000L);
+	}
+
+	/** The invoice row held by another transaction, so that {@code FeeOnlinePayments} waits before it settles. */
+	private interface Held extends AutoCloseable {
+
+		@Override
+		void close() throws Exception;
+
+	}
+
+	/**
+	 * Holds the invoice row as the settlement's own lock would ({@code for no key update}: it blocks the settlement's
+	 * {@code for update} but not the key-share lock a new payment's foreign key takes), until the returned handle is closed.
+	 */
+	private Held holdSettlement(UUID invoice) throws Exception {
+		CountDownLatch locked = new CountDownLatch(1);
+		CountDownLatch release = new CountDownLatch(1);
+		ExecutorService holder = Executors.newSingleThreadExecutor();
+		Future<?> done = holder.submit(() -> this.tx.executeWithoutResult((st) -> {
+			this.jdbc.queryForObject("select id from invoices where id = ? for no key update", UUID.class, invoice);
+			locked.countDown();
+			try {
+				release.await(60, TimeUnit.SECONDS);
+			}
+			catch (InterruptedException ex) {
+				Thread.currentThread().interrupt();
+			}
+		}));
+		assertThat(locked.await(10, TimeUnit.SECONDS)).isTrue();
+		return () -> {
+			release.countDown();
+			try {
+				done.get(30, TimeUnit.SECONDS);
+			}
+			finally {
+				holder.shutdownNow();
+			}
+		};
 	}
 
 	@Test

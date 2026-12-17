@@ -55,7 +55,7 @@ export function SchedulePicker({ value, timeZone, onChange }: { value: ScheduleP
   );
 }
 
-function Stepper({
+export function Stepper({
   label,
   value,
   previousLabel,

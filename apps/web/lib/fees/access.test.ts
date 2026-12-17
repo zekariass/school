@@ -28,10 +28,30 @@ describe("the money permissions", () => {
 
 describe("the fees tabs", () => {
   it("shows the finance tabs to readers and the roles tab to the staff permission", () => {
-    expect(feesTabs(as("school.fees.read"))).toEqual(["invoices", "payments", "receipts", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans"]);
+    expect(feesTabs(as("school.fees.read"))).toEqual(["invoices", "payments", "cash", "receipts", "credit", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans"]);
     expect(feesTabs(as("school.fees.read", "school.staff.manage"))).toContain("roles");
     expect(feesTabs(as("school.staff.manage"))).toEqual(["roles"]);
     expect(feesTabs(as())).toEqual([]);
+  });
+
+  it("shows the reports only with the report permission, also without any other fee permission", () => {
+    expect(feesTabs(as("school.fees.read", "school.fees.report"))).toContain("reports");
+    expect(feesTabs(as("school.fees.read", "school.fees.record"))).not.toContain("reports");
+    expect(feesTabs(as("school.fees.report"))).toEqual(["reports"]);
+    expect(activeFeesTab("/s/sunrise/fees/reports/students/abc", "/s/sunrise/fees")).toBe("reports");
+  });
+
+  it("shows school payouts (D46) only to fee managers and only once the API said they are on", () => {
+    expect(feesTabs(as("school.fees.read", "school.fees.manage"))).not.toContain("payouts");
+    expect(feesTabs(as("school.fees.read", "school.fees.manage"), { payoutsOn: true })).toContain("payouts");
+    expect(feesTabs(as("school.fees.read"), { payoutsOn: true })).not.toContain("payouts");
+    expect(activeFeesTab("/s/sunrise/fees/payouts/abc", "/s/sunrise/fees")).toBe("payouts");
+  });
+
+  it("lists Fees for a campus administrator who only has the reports", () => {
+    const campus: MeLike = { scopes: [{ scope: { type: "CAMPUS" }, schoolSlug: "sunrise", permissions: ["school.fees.report"] }] };
+    expect(navItems(schoolAccess(campus, "sunrise"))).toContain("fees");
+    expect(navItems(schoolAccess(campus, "moon"))).not.toContain("fees");
   });
 
   it("knows which tab a page belongs to", () => {

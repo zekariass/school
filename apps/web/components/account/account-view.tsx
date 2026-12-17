@@ -16,6 +16,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DirectoryEntryCard } from "@/components/tutor-directory/entry-card";
+import { InquiriesEntryCard } from "@/components/tutor-inquiries/entry-card";
 import { TutorEntryCard } from "@/components/tutors/tutor-entry-card";
 import { Link } from "@/i18n/navigation";
 import { getBrowserApi } from "@/lib/api-client";
@@ -99,6 +100,18 @@ export function AccountView({ initial }: { initial: Me }) {
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("password.title")}</CardTitle>
+          <CardDescription>{me.hasPassword ? t("password.cardChange") : t("password.cardSet")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button asChild variant="outline">
+            <Link href="/account/password">{me.hasPassword ? t("password.changeTitle") : t("password.setTitle")}</Link>
+          </Button>
+        </CardContent>
+      </Card>
+
       <DataSaverCard />
 
       <Card>
@@ -114,6 +127,7 @@ export function AccountView({ initial }: { initial: Me }) {
       </Card>
 
       <DirectoryEntryCard />
+      <InquiriesEntryCard />
 
       <TutorEntryCard />
 

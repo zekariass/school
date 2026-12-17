@@ -48,7 +48,7 @@ class DocumentVerificationTest extends ReportCardTestSupport {
 	void theAnswerHoldsTheKindTheSchoolTheDateAndTheStatusAndNothingElse() throws Exception {
 		// the shape itself: nothing about a student can be added without changing this test
 		assertThat(java.util.Arrays.stream(Verification.class.getRecordComponents()).map(java.lang.reflect.RecordComponent::getName))
-			.containsExactly("status", "documentType", "schoolName", "issuedOn");
+			.containsExactly("status", "documentType", "schoolName", "issuedOn", "receiptNumber", "amountMinor", "currencyCode");
 
 		Rc rc = schoolWithTerm1("vf-valid");
 		G g = rc.g();

@@ -56,6 +56,7 @@ import { useClock } from '@/lib/feed/use-clock';
 import { useDisplayZone } from '@/lib/country/place';
 import { useMyClasses, useRoster } from '@/lib/people/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 type Params = { eventId?: string; occurrenceId?: string; date?: string; schoolId?: string };
 
@@ -75,7 +76,7 @@ export default function ComposeScreen() {
   const params = useLocalSearchParams<Params>();
   const existing = useEvent(params.eventId);
   const me = useMe();
-  const centered = { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing[5], backgroundColor: colors.background } as const;
+  const centered = { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing[5], paddingHorizontal: SCREEN_INSET, backgroundColor: colors.background } as const;
 
   if (params.eventId) {
     if (existing.isPending) {
@@ -143,7 +144,7 @@ function Creator({ date, schoolParam }: { date: string | undefined; schoolParam:
 function Waiting() {
   const { colors, spacing } = useAppTheme();
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing[5], backgroundColor: colors.background }}>
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing[5], paddingHorizontal: SCREEN_INSET, backgroundColor: colors.background }}>
       <ActivityIndicator color={colors.primary} />
     </View>
   );
@@ -290,7 +291,7 @@ function Form({ mode }: { mode: CreateMode | EditMode }) {
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack.Screen options={{ title, headerLeft: () => <Button variant="ghost" fullWidth={false} label={t('common.cancel')} onPress={leave} /> }} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: spacing[5], gap: spacing[5] }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        <ScrollView contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[5] }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           {mode.type === 'create' ? (
             <AudienceSection mode={mode} form={form} setForm={setForm} kinds={kinds} issue={issue} schoolZone={schoolZone} />
           ) : (

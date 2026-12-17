@@ -4,27 +4,28 @@ import type { DateRange } from "./grid";
 
 export type CalendarItem = components["schemas"]["CalendarItem"];
 
-/** The sources of the union (`GET /calendar`); later ones (assignments, sessions) are shown with a generic look. */
-export type SourceId = "EVENT" | "PERSONAL_EVENT" | "HOLIDAY" | "ACADEMIC_PERIOD";
-export const SOURCE_IDS: readonly SourceId[] = ["EVENT", "PERSONAL_EVENT", "HOLIDAY", "ACADEMIC_PERIOD"];
+/** The sources of the union (`GET /calendar`) the calendar asks for; later ones (assignments, lessons) are shown with a generic look. */
+export type SourceId = "EVENT" | "PERSONAL_EVENT" | "HOLIDAY" | "ACADEMIC_PERIOD" | "EXAM_SITTING";
+export const SOURCE_IDS: readonly SourceId[] = ["EVENT", "PERSONAL_EVENT", "HOLIDAY", "ACADEMIC_PERIOD", "EXAM_SITTING"];
 
 export function isKnownSource(source: string): source is SourceId {
   return (SOURCE_IDS as readonly string[]).includes(source);
 }
 
-/** The filter chips and the sources they switch: events, holidays, academic dates and personal events. */
-export type FilterId = "events" | "holidays" | "academic" | "personal";
-export const FILTER_IDS: readonly FilterId[] = ["events", "holidays", "academic", "personal"];
+/** The filter chips and the sources they switch: events, holidays, academic dates, personal events and online exams. */
+export type FilterId = "events" | "holidays" | "academic" | "personal" | "exams";
+export const FILTER_IDS: readonly FilterId[] = ["events", "holidays", "academic", "personal", "exams"];
 export const FILTER_SOURCE: Record<FilterId, SourceId> = {
   events: "EVENT",
   holidays: "HOLIDAY",
   academic: "ACADEMIC_PERIOD",
   personal: "PERSONAL_EVENT",
+  exams: "EXAM_SITTING",
 };
 
 /**
  * The `sources` parameter for the chips that are on. Always explicit: the API leaves a person's own events out of a
- * school's or a child's calendar unless asked, and "all four" must mean all four.
+ * school's or a child's calendar unless asked, and "all of them" must mean all of them.
  */
 export function sourcesParam(on: ReadonlySet<FilterId>): string {
   return FILTER_IDS.filter((id) => on.has(id))

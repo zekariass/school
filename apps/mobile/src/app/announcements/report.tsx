@@ -20,6 +20,7 @@ import type { AnnouncementRecipientView, RecipientFilter } from '@/lib/announcem
 import { ApiRequestError } from '@/lib/api-error';
 import { useFormatInstant } from '@/lib/calendar/use-format-instant';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * The light author report: how many were reached, read and confirmed, the people still to answer (names stay in memory
@@ -125,7 +126,7 @@ export default function ReportScreen() {
         keyExtractor={(row) => row.userId}
         renderItem={({ item }) => <RecipientRow row={item} />}
         ListHeaderComponent={header}
-        contentContainerStyle={{ flexGrow: 1, padding: spacing[5], gap: spacing[2] }}
+        contentContainerStyle={{ flexGrow: 1, padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[2] }}
         refreshControl={
           <RefreshControl
             refreshing={list.query.isRefetching && !list.query.isFetchingNextPage}

@@ -7,6 +7,8 @@ import {
   canUndoHide,
   caseControls,
   isContentTarget,
+  isReadableTarget,
+  isTakeDownTarget,
   nextIncidentStatuses,
   statusNeedsNote,
   suspensionOf,
@@ -80,6 +82,7 @@ describe("report form checks", () => {
     expect(reasonsFor("LIBRARY_RESOURCE")).toContain("COPYRIGHT");
     expect(isContentTarget("LIBRARY_RESOURCE")).toBe(true);
     expect(itemTypeKey("LIBRARY_RESOURCE")).toBe("LIBRARY_RESOURCE");
+    expect(itemTypeKey("TUTORING_LESSON")).toBe("TUTORING_LESSON");
     expect(checkReport({ type: "LIBRARY_RESOURCE", id: "r1" }, { reason: "COPYRIGHT", details: " mine " })).toEqual({
       ok: true,
       request: { targetType: "LIBRARY_RESOURCE", targetId: "r1", reasonCode: "COPYRIGHT", details: "mine" },
@@ -89,6 +92,17 @@ describe("report form checks", () => {
   it("offers hide and remove for them (the owner keeps the original)", () => {
     expect(isContentTarget("PORTFOLIO_ITEM")).toBe(true);
     expect(isContentTarget("ANNOUNCEMENT")).toBe(true);
+  });
+
+  it("never offers hide or remove for a tutoring lesson or a group session, which can be read but have nothing to take down", () => {
+    for (const targetType of ["TUTORING_LESSON", "TUTORING_GROUP_SESSION"]) {
+      expect(isReadableTarget(targetType)).toBe(true);
+      expect(isTakeDownTarget(targetType)).toBe(false);
+      expect(caseControls(detail({ targetType, queue: "PLATFORM" }), PLATFORM).decisions).toEqual(["NO_ACTION", "WARN_USER", "SUSPEND_USER", "ESCALATE"]);
+    }
+    expect(isTakeDownTarget("LIBRARY_RESOURCE")).toBe(true);
+    expect(isTakeDownTarget("USER")).toBe(false);
+    expect(isReadableTarget("USER")).toBe(false);
   });
 
   it("puts the emergency information in front of a reporter who says somebody may be unsafe", () => {

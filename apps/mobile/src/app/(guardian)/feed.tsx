@@ -1,5 +1,6 @@
 import { useQueries } from '@tanstack/react-query';
 import { router } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -9,7 +10,7 @@ import { FeedHeader } from '@/components/feed/feed-header';
 import { FeedList } from '@/components/feed/feed-list';
 import { FeedTabs } from '@/components/feed/feed-tabs';
 import { StoryStrip } from '@/components/feed/story-strip';
-import { Button, EmptyState, Sheet, Text } from '@/components/ui';
+import { EmptyState, Sheet, Text } from '@/components/ui';
 import { useMyChildren } from '@/lib/family/queries';
 import { guardianHeader, guardianSchool } from '@/lib/feed/header';
 import { FEED_GC_MS, capabilitiesKey } from '@/lib/feed/keys';
@@ -94,7 +95,7 @@ function HomeFeed() {
 
   const header =
     tab === 'FEED' ? (
-      <View style={{ gap: spacing[4] }}>
+      <View style={{ gap: spacing[3] }}>
         <FeedAnnouncementCard schoolId={null} />
         <StoryStrip stories={stories.data} loading={stories.isPending} />
         {canShare.length > 0 ? <ShareButton targets={canShare} /> : null}
@@ -120,12 +121,13 @@ function HomeFeed() {
 }
 
 /**
- * "Share with the class" and "My posts": with one class (or school) they go straight on; with several the parent picks which.
+ * "Share with the class" as one slim bar and "My posts" as a small link beside it: with one class (or school) they go straight on;
+ * with several the parent picks which.
  * A family contribution waits for a teacher, and the contributor follows it in My posts.
  */
 function ShareButton({ targets }: { targets: Target[] }) {
   const t = useTranslations();
-  const { colors, minTouchTarget, radii } = useAppTheme();
+  const { colors, minTouchTarget, radii, spacing } = useAppTheme();
   const [open, setOpen] = useState<'share' | 'mine' | null>(null);
   const schools = [...new Map(targets.map((target) => [target.schoolId, target])).values()];
   const share = (target: Target) => {
@@ -138,9 +140,40 @@ function ShareButton({ targets }: { targets: Target[] }) {
   };
   const options = open === 'mine' ? schools : targets;
   return (
-    <View style={{ gap: 8 }}>
-      <Button variant="secondary" label={t('mobile.feed.contribute.action')} onPress={() => (targets.length === 1 ? share(targets[0]!) : setOpen('share'))} />
-      <Button variant="ghost" label={t('mobile.feed.myPosts.title')} onPress={() => (schools.length === 1 ? mine(schools[0]!) : setOpen('mine'))} />
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('mobile.feed.contribute.action')}
+        onPress={() => (targets.length === 1 ? share(targets[0]!) : setOpen('share'))}
+        style={({ pressed }) => ({
+          flex: 1,
+          minHeight: minTouchTarget,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: spacing[2],
+          paddingHorizontal: spacing[4],
+          borderRadius: radii.full,
+          borderWidth: 1,
+          borderColor: colors.border,
+          backgroundColor: pressed ? colors.muted : colors.card,
+        })}>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <SymbolView name={{ ios: 'square.and.pencil', android: 'edit', web: 'edit' }} size={18} tintColor={colors.primary} />
+        </View>
+        <Text variant="caption" numberOfLines={1} style={{ flex: 1 }}>
+          {t('mobile.feed.contribute.action')}
+        </Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('mobile.feed.myPosts.title')}
+        onPress={() => (schools.length === 1 ? mine(schools[0]!) : setOpen('mine'))}
+        hitSlop={4}
+        style={{ minHeight: minTouchTarget, justifyContent: 'center', paddingHorizontal: spacing[2] }}>
+        <Text variant="label" tone="primary">
+          {t('mobile.feed.myPosts.title')}
+        </Text>
+      </Pressable>
       <Sheet visible={open !== null} onClose={() => setOpen(null)} title={open === 'mine' ? t('mobile.feed.approvals.pickSchool') : t('mobile.feed.contribute.pickClass')}>
         {options.map((target) => (
           <Pressable

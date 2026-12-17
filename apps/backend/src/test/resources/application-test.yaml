@@ -25,6 +25,27 @@ school:
     checkin:
       # small, so that the per-class limit can be reached by a test class of a few dozen students (defaults: 10 and 120)
       class-attempts-per-minute: 25
+  tutors:
+    ban-markers:
+      # Test-only keys (two, so the tests can rotate): never used outside the test profile.
+      active-key-id: t1
+      keys:
+        t1: Qm9uZGVkLXR1dG9yLWJhbi1tYXJrZXItdGVzdC1rZXk=
+        t0: dHV0b3ItYmFuLW1hcmtlci1vbGQtdGVzdC1rZXktMDA=
+  tutoring:
+    encryption:
+      # Test-only keys (two, so the tests can rotate): never used outside the test profile.
+      active-key-id: t1
+      keys:
+        t1: urQai1TcwjLmK0x6UAUTTZ4n0gN46Fbx9usZewqzBAk=
+        t0: qM3g+rWGIc6NvJ/gXTwzcnbjZKioMjAVkH/HU1Voh7o=
+  settlements:
+    encryption:
+      # Test-only keys (two, so the tests can rotate): never used outside the test profile.
+      active-key-id: t1
+      keys:
+        t1: NIgE2ESWVlKdEgwfD24sRHpq3gRSvCk+QB6ro8UvCN4=
+        t0: 5SWFJ9CMm9cQCqoJ7DyL68J4o74yrEIXOgVVbZII3xs=
   documents:
     secrets:
       # Test-only keys (two, so the tests can rotate): never used outside the test profile.
@@ -42,8 +63,16 @@ school:
       # Test-only: the in-memory simulated payment provider (payments.infrastructure.SimulatedPaymentProvider) and its webhook key.
       enabled: true
       webhook-secret: test-simulated-payments-webhook-key-not-a-secret
+  classroom:
+    simulated:
+      # Test-only: the in-memory simulated video provider (classroom.infrastructure.SimulatedVideoRoomProvider). The webhook key is a
+      # key pair generated per test run (support.ClassroomTestConfiguration), never a committed key.
+      enabled: true
   sms:
     provider: console
+    # the adapter tests call a mock HTTP server on this machine
+    allow-insecure-urls: true
+    retry-backoff: PT0.01S
   guardians:
     invite-base-url: http://localhost:3100
   push:

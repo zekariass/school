@@ -21,8 +21,18 @@ describe("itemActions", () => {
       featureClass: false,
       giveFeedback: false,
       comment: false,
+      shareToStory: false,
       report: false,
     });
+  });
+
+  it("offers sharing to the class story only when the item's own capabilities say so (U-26)", () => {
+    expect(itemActions(item("APPROVED", { canShareToStory: true })).shareToStory).toBe(true);
+    expect(itemActions(item("APPROVED", { canShareToStory: false })).shareToStory).toBe(false);
+    // no capability, no button: the role of the viewer and the status are never consulted
+    expect(itemActions(item("APPROVED", { canArchive: true })).shareToStory).toBe(false);
+    // the item page has it; a card has no action row for it
+    expect(hasAnyAction(item("APPROVED", { canShareToStory: true }))).toBe(false);
   });
 
   it("offers a school feature, or lowering one, only with `canFeatureForSchool`", () => {

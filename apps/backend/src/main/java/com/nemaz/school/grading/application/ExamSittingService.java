@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -24,11 +25,13 @@ import com.nemaz.school.common.error.ApiException;
 import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
+import com.nemaz.school.grading.ExamSittingChanged;
 import com.nemaz.school.grading.application.ExamModels.AccessCode;
 import com.nemaz.school.grading.application.ExamModels.Accommodation;
 import com.nemaz.school.grading.application.ExamModels.AccommodationRequest;
 import com.nemaz.school.grading.application.ExamModels.GradingItem;
 import com.nemaz.school.grading.application.ExamModels.LiveStatus;
+import com.nemaz.school.grading.application.ExamModels.QuizCapabilities;
 import com.nemaz.school.grading.application.ExamModels.ReasonCode;
 import com.nemaz.school.grading.application.ExamModels.ResultsRelease;
 import com.nemaz.school.grading.application.ExamModels.Signal;
@@ -49,6 +52,7 @@ import com.nemaz.school.grading.application.QuizModels.QuizStatus;
 import com.nemaz.school.grading.application.QuizRows.AttemptRow;
 import com.nemaz.school.grading.application.QuizRows.QuizRow;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -84,12 +88,16 @@ public class ExamSittingService {
 
 	private final SchoolPeople people;
 
+	private final BankAccess banks;
+
+	private final ApplicationEventPublisher events;
+
 	private final Clock clock;
 
 	private final SecureRandom random = new SecureRandom();
 
 	ExamSittingService(JdbcClient jdbc, AuditLog audit, QuizLocator locator, QuizAuthoringService authoring, QuizRows rows, ExamSittings sittings,
-			ExamAccess exams, SchoolPeople people, Clock clock) {
+			ExamAccess exams, SchoolPeople people, BankAccess banks, ApplicationEventPublisher events, Clock clock) {
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.locator = locator;
@@ -98,6 +106,8 @@ public class ExamSittingService {
 		this.sittings = sittings;
 		this.exams = exams;
 		this.people = people;
+		this.banks = banks;
+		this.events = events;
 		this.clock = clock;
 	}
 
@@ -106,6 +116,18 @@ public class ExamSittingService {
 	}
 
 	// --- the sitting -------------------------------------------------------------------------------------------------------
+
+	/** The flags of one quiz, for those who may read it as graders. Exams switched off is an answer here, not a refusal. */
+	@Transactional(readOnly = true)
+	public QuizCapabilities capabilities(CurrentUser user, UUID schoolId, UUID classId, UUID quizId) {
+		Located l = this.locator.read(user, schoolId, classId, quizId, false);
+		if (!this.exams.enabled(schoolId)) {
+			return new QuizCapabilities(false, false, false, false);
+		}
+		boolean scheduled = this.sittings.ofQuiz(quizId, false).isPresent();
+		boolean draft = writable(l) && l.quiz().status() == QuizStatus.DRAFT;
+		return new QuizCapabilities(true, scheduled, draft && !scheduled && manages(user, l), draft && this.banks.findSchool(user, schoolId).isPresent());
+	}
 
 	@Transactional(readOnly = true)
 	public SittingDetail get(CurrentUser user, UUID schoolId, UUID classId, UUID quizId) {
@@ -152,6 +174,7 @@ public class ExamSittingService {
 			.param("by", user.userId())
 			.update();
 		record(user, "exam.sitting.schedule", schoolId, id, quizId);
+		this.events.publishEvent(new ExamSittingChanged(Ids.newId(), schoolId, classId, id, quizId, ExamSittingChanged.Kind.SCHEDULED));
 		Held held = read(user, schoolId, classId, quizId);
 		return detail(user, held.quiz(), held.sitting());
 	}
@@ -191,6 +214,9 @@ public class ExamSittingService {
 			.param("id", held.sitting().id())
 			.update();
 		record(user, "exam.sitting.update", schoolId, held.sitting().id(), quizId);
+		if (!sameMoment(held.sitting().opensAt(), r.opensAt()) || !sameMoment(held.sitting().closesAt(), r.closesAt())) {
+			this.events.publishEvent(new ExamSittingChanged(Ids.newId(), schoolId, classId, held.sitting().id(), quizId, ExamSittingChanged.Kind.RESCHEDULED));
+		}
 		Held fresh = read(user, schoolId, classId, quizId);
 		return detail(user, fresh.quiz(), fresh.sitting());
 	}
@@ -223,6 +249,7 @@ public class ExamSittingService {
 			.param("id", held.quiz().assessment().id())
 			.update();
 		record(user, "exam.sitting.cancel", schoolId, held.sitting().id(), quizId);
+		this.events.publishEvent(new ExamSittingChanged(Ids.newId(), schoolId, classId, held.sitting().id(), quizId, ExamSittingChanged.Kind.CANCELLED));
 	}
 
 	// --- the access code ---------------------------------------------------------------------------------------------------
@@ -269,8 +296,10 @@ public class ExamSittingService {
 			.query((rs, i) -> new Row(Rows.uuid(rs, "student_id"), rs.getInt("extra_time_pct"), ReasonCode.valueOf(rs.getString("reason_code"))))
 			.list();
 		Map<UUID, PersonCard> cards = this.people.cards(found.stream().map(Row::student).toList());
+		boolean writable = writable(held.quiz());
+		Set<UUID> started = new HashSet<>(this.jdbc.sql("select student_id from quiz_attempts where quiz_id = :quiz").param("quiz", quizId).query(UUID.class).list());
 		return found.stream()
-			.map((row) -> new Accommodation(row.student(), name(cards, row.student()), row.pct(), row.reason()))
+			.map((row) -> new Accommodation(row.student(), name(cards, row.student()), row.pct(), row.reason(), writable && !started.contains(row.student())))
 			.sorted(Comparator.comparing((Accommodation a) -> (a.studentName() == null) ? "" : a.studentName().toLowerCase(Locale.ROOT))
 				.thenComparing(Accommodation::studentId))
 			.toList();
@@ -321,7 +350,7 @@ public class ExamSittingService {
 			.target("exam_sitting", s.id())
 			.school(schoolId)
 			.metadata("studentId", studentId.toString()));
-		return new Accommodation(studentId, name(this.people.cards(List.of(studentId)), studentId), r.extraTimePct(), r.reasonCode());
+		return new Accommodation(studentId, name(this.people.cards(List.of(studentId)), studentId), r.extraTimePct(), r.reasonCode(), attempt == null);
 	}
 
 	/** Only before the student starts. */
@@ -452,6 +481,11 @@ public class ExamSittingService {
 		return new Held(l, sitting);
 	}
 
+	/** What {@link QuizLocator#write} requires beyond reading, as an answer. */
+	private static boolean writable(Located l) {
+		return l.rights().canWrite(l.assessment().subjectId()) && !l.rights().ref().archived();
+	}
+
 	private boolean manages(CurrentUser user, Located l) {
 		return this.exams.managesSitting(user, l.rights().ref().schoolId(), l.rights().ref().id(), l.quiz().createdBy());
 	}
@@ -537,6 +571,11 @@ public class ExamSittingService {
 
 	private void record(CurrentUser user, String action, UUID schoolId, UUID sittingId, UUID quizId) {
 		this.audit.record(AuditEntry.of(action, AuditOutcome.SUCCESS).target("exam_sitting", sittingId).school(schoolId).metadata("quizId", quizId.toString()));
+	}
+
+	/** The same moment at the database's precision: Postgres rounds to the nearest microsecond, so closer than one is the same time. */
+	static boolean sameMoment(Instant stored, Instant requested) {
+		return Duration.between(stored, requested).abs().compareTo(Duration.ofNanos(1_000)) < 0;
 	}
 
 }

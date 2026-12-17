@@ -16,9 +16,10 @@
  * request, a decision per document and qualification, the decision, the listing queue and decision, suspend and reinstate.</li>
  * <li><b>The rules themselves:</b> platform administrators only ({@code platform.tutor_requirements.manage}, D51) change which of
  * a country's requirements are mandatory and their order; an edit touches no profile or request.</li>
+ * <li><b>Listing subscription (M27 part B):</b> a trial, paid periods through platform invoices (module {@code billing}), a grace and then
+ * the listing is hidden; paying buys a listing, never rank. Other modules use only {@link com.nemaz.school.tutors.TutorListingStatus} and
+ * {@link com.nemaz.school.tutors.TutorListingChanged}.</li>
  * </ul>
- * Other modules use nothing of this package yet; M26 reads the tables for the directory and M27 registers the {@code TUTOR_PROFILE}
- * report target.
  */
 @ApplicationModule(displayName = "Tutors")
 package com.nemaz.school.tutors;

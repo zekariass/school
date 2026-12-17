@@ -62,6 +62,16 @@ public final class FeePaymentModels {
 
 	}
 
+	/**
+	 * How a verified manual payment came to count: as {@link DecisionMode}, or CASH_SESSION: cash below the school's threshold
+	 * accepted at once into the cashier's open session, to be covered by that session's sign-off.
+	 */
+	public enum VerificationMode {
+
+		SECOND_PERSON, SINGLE_PERSON, CASH_SESSION
+
+	}
+
 	/** How the money of a receipt arrived. */
 	public enum ReceiptMethod {
 
@@ -82,9 +92,13 @@ public final class FeePaymentModels {
 
 	}
 
+	/**
+	 * A movement of a student's credit: an OVERPAYMENT kept (adds), a credit APPLIED to a later invoice or RETURNED to the family
+	 * outside the system (both take away, D47), or the REVERSAL of one of them (a void; the opposite amount).
+	 */
 	public enum CreditKind {
 
-		OVERPAYMENT, REVERSAL
+		OVERPAYMENT, REVERSAL, APPLIED, RETURNED
 
 	}
 
@@ -117,14 +131,18 @@ public final class FeePaymentModels {
 	public record VoidRequest(@NotNull VoidReason reasonCode) {
 	}
 
-	@Schema(name = "FeeManualPaymentView", description = "A manual payment as the school's finance staff see it. singlePerson flags a decision the recorder made alone in single-person mode")
+	@Schema(name = "FeeManualPaymentView", description = "A manual payment as the school's finance staff see it. singlePerson flags a decision the recorder made alone in single-person mode; verificationMode CASH_SESSION is cash accepted at once into the cashier's session")
 	public record ManualPaymentView(@NotNull UUID id, @NotNull UUID studentId, @NotNull String studentName, UUID invoiceId,
 			String invoiceNumber, @NotNull ManualPaymentMethod method, @NotNull long amountMinor, @NotNull String currencyCode,
 			@NotNull LocalDate receivedOn, String reference, @NotNull boolean allowCredit, @NotNull ManualPaymentStatus status,
 			@NotNull UUID recordedBy, @NotNull String recordedByName, @NotNull Instant recordedAt, UUID verifiedBy,
-			Instant verifiedAt, DecisionMode verificationMode, UUID rejectedBy, Instant rejectedAt, RejectionReason rejectionCode,
-			UUID voidedBy, Instant voidedAt, VoidReason voidReasonCode, DecisionMode voidMode, UUID receiptId,
-			@NotNull boolean singlePerson) {
+			@Schema(description = "Display name of the member of staff who verified it (like recordedByName; staff only)") String verifiedByName,
+			Instant verifiedAt, VerificationMode verificationMode, UUID rejectedBy,
+			@Schema(description = "Display name of the member of staff who rejected it") String rejectedByName, Instant rejectedAt,
+			RejectionReason rejectionCode, UUID voidedBy,
+			@Schema(description = "Display name of the member of staff who voided it") String voidedByName, Instant voidedAt,
+			VoidReason voidReasonCode, DecisionMode voidMode, UUID receiptId,
+			@NotNull boolean singlePerson, @Schema(description = "The cash session this cash belongs to") UUID cashSessionId) {
 
 		@Override
 		public String toString() {
@@ -169,13 +187,14 @@ public final class FeePaymentModels {
 
 	// --- credits --------------------------------------------------------------------------------------
 
-	@Schema(name = "FeeCreditBalance", description = "The credit a student holds at the school in one currency")
-	public record CreditBalance(@NotNull String currencyCode, @NotNull long balanceMinor) {
+	@Schema(name = "FeeCreditBalance", description = "The credit a student holds at the school in one currency. pendingMinor is held by applications and returns that wait for a second person; availableMinor is what a new one may still use")
+	public record CreditBalance(@NotNull String currencyCode, @NotNull long balanceMinor, Long pendingMinor, Long availableMinor) {
 	}
 
-	@Schema(name = "FeeCreditEntry", description = "One movement of a student's credit: an overpayment kept, or its reversal")
+	@Schema(name = "FeeCreditEntry", description = "One movement of a student's credit: an overpayment kept, a use on a later invoice, a return to the family, or the reversal of one of them. Exactly one of paymentId, manualPaymentId, creditApplicationId and creditReturnId is set")
 	public record CreditEntry(@NotNull UUID id, @NotNull CreditKind kind, @NotNull long amountMinor, @NotNull String currencyCode,
-			UUID paymentId, UUID manualPaymentId, @NotNull Instant createdAt) {
+			UUID paymentId, UUID manualPaymentId, @NotNull Instant createdAt, UUID creditApplicationId, UUID creditReturnId,
+			UUID reversesId, UUID invoiceId, String invoiceNumber) {
 	}
 
 	@Schema(name = "FeeCreditView", description = "A student's credit at the school: balances per currency and the latest movements (at most 100)")

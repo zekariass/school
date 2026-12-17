@@ -26,6 +26,12 @@
  * and {@code GET /api/v1/schools/{schoolId}/analytics/summary} ({@code school.settings.manage}: the school's own numbers; 404 for
  * anybody who cannot see the school). Both answer weekly figures (ISO weeks, Monday to Sunday, taken over the school-local
  * dates stored in {@code day}), at most 26 weeks. Rows are purged after {@code school.analytics.retention} (25 months).
+ * <p>
+ * <b>The tutor marketplace (M49).</b> The marketplace has no school, so its counts are a second table with the same rules,
+ * {@code analytics_marketplace_daily} (day, <em>country</em>, metric {@code marketplace.*}, dimension code, count, sum), computed by the
+ * same nightly job per country and country-local day ({@code MarketplaceComputation}, {@code MarketplaceQueries},
+ * {@link com.nemaz.school.analytics.domain.MarketplaceMetrics}) and read by the {@code tutoring} module's finance reports through
+ * {@link com.nemaz.school.analytics.MarketplaceFigures}. Money is not stored here: the reports read it live from the ledgers.
  */
 @ApplicationModule(displayName = "Release-gate analytics")
 package com.nemaz.school.analytics;

@@ -60,9 +60,14 @@ class CaseAccess {
 
 	/** 403 {@code moderation.feature_disabled} when the school switched moderation off. */
 	void requireFeature(UUID schoolId) {
-		if (schoolId != null && !this.features.isEnabled(FEATURE, schoolId)) {
+		if (!featureEnabled(schoolId)) {
 			throw ApiException.forbidden("moderation.feature_disabled");
 		}
+	}
+
+	/** {@link #requireFeature} without throwing (a platform-scope case has no school and is always on). */
+	boolean featureEnabled(UUID schoolId) {
+		return schoolId == null || this.features.isEnabled(FEATURE, schoolId);
 	}
 
 	boolean canWorkQueue(CurrentUser user, CaseRow row) {

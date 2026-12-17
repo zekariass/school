@@ -19,6 +19,7 @@ import type { Contact } from '@/lib/messaging/types';
 import { useMyClasses, useRoster } from '@/lib/people/queries';
 import { useSession } from '@/lib/session/session-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * Starting a conversation. There is no search and no directory: a guardian picks one of their children and one of that child's
@@ -37,7 +38,7 @@ export default function NewConversation() {
       ) : activeRole === 'teacher' ? (
         <TeacherStart />
       ) : (
-        <View style={{ flex: 1, padding: spacing[5], justifyContent: 'center' }}>
+        <View style={{ flex: 1, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' }}>
           <EmptyState icon={{ ios: 'bubble.left.and.bubble.right', android: 'forum' }} title={t('mobile.messaging.start.studentTitle')} body={t('mobile.messaging.start.studentBody')}>
             <Button label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
           </EmptyState>
@@ -114,13 +115,13 @@ function GuardianStart() {
   const starter = useStarter(school?.schoolId);
 
   if (children.isPending) return <Loading />;
-  if (children.isError) return <View style={{ padding: spacing[5] }}><ProblemBanner error={children.error} fallbackTitle={t('mobile.messaging.start.loadFailedTitle')} fallbackBody={t('mobile.messaging.start.loadFailedBody')} onRetry={() => void children.refetch()} /></View>;
+  if (children.isError) return <View style={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET }}><ProblemBanner error={children.error} fallbackTitle={t('mobile.messaging.start.loadFailedTitle')} fallbackBody={t('mobile.messaging.start.loadFailedBody')} onRetry={() => void children.refetch()} /></View>;
   if (!child || !school) {
-    return <View style={{ flex: 1, padding: spacing[5], justifyContent: 'center' }}><EmptyState icon={{ ios: 'person.2', android: 'family_restroom' }} title={t('mobile.messaging.start.noChildTitle')} body={t('mobile.messaging.start.noChildBody')} /></View>;
+    return <View style={{ flex: 1, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' }}><EmptyState icon={{ ios: 'person.2', android: 'family_restroom' }} title={t('mobile.messaging.start.noChildTitle')} body={t('mobile.messaging.start.noChildBody')} /></View>;
   }
 
   return (
-    <ScrollView contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }}>
+    <ScrollView contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }}>
       <ScreenBand title={t('mobile.messaging.start.title')} subtitle={t('mobile.messaging.start.guardianIntro')} icon={{ ios: 'bubble.left.and.bubble.right.fill', android: 'forum' }} />
       {kids.length > 1 ? (
         <Chips accessibilityLabel={t('mobile.messaging.start.pickChild')} value={child.studentId} onChange={(value) => { setChildId(value); setSchoolPick(null); }} chips={kids.map((kid) => ({ value: kid.studentId, label: kid.givenName }))} />
@@ -206,11 +207,11 @@ function TeacherStart() {
   const starter = useStarter(cls?.schoolId);
 
   if (classes.isPending) return <Loading />;
-  if (classes.isError) return <View style={{ padding: spacing[5] }}><ProblemBanner error={classes.error} fallbackTitle={t('mobile.messaging.start.loadFailedTitle')} fallbackBody={t('mobile.messaging.start.loadFailedBody')} onRetry={() => void classes.refetch()} /></View>;
-  if (!cls) return <View style={{ flex: 1, padding: spacing[5], justifyContent: 'center' }}><EmptyState icon={{ ios: 'person.3', android: 'groups' }} title={t('mobile.messaging.start.noClassTitle')} body={t('mobile.messaging.start.noClassBody')} /></View>;
+  if (classes.isError) return <View style={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET }}><ProblemBanner error={classes.error} fallbackTitle={t('mobile.messaging.start.loadFailedTitle')} fallbackBody={t('mobile.messaging.start.loadFailedBody')} onRetry={() => void classes.refetch()} /></View>;
+  if (!cls) return <View style={{ flex: 1, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' }}><EmptyState icon={{ ios: 'person.3', android: 'groups' }} title={t('mobile.messaging.start.noClassTitle')} body={t('mobile.messaging.start.noClassBody')} /></View>;
 
   return (
-    <ScrollView contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }}>
+    <ScrollView contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }}>
       <ScreenBand title={t('mobile.messaging.start.title')} subtitle={t('mobile.messaging.start.teacherIntro')} icon={{ ios: 'bubble.left.and.bubble.right.fill', android: 'forum' }} />
       {mine.length > 1 ? <Chips accessibilityLabel={t('mobile.messaging.start.pickClass')} value={cls.id} onChange={(value) => { setClassId(value); setStudentId(null); }} chips={mine.map((item) => ({ value: item.id, label: item.name }))} /> : null}
       <Text variant="heading" accessibilityRole="header">{student ? t('mobile.messaging.start.whoAbout', { child: student.firstName }) : t('mobile.messaging.start.pickStudent')}</Text>

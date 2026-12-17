@@ -12,6 +12,8 @@
     "sizes": "node scripts/route-sizes.mjs"
   },
   "dependencies": {
+    "@cloudflare/realtimekit-react": "2.1.0",
+    "@cloudflare/realtimekit-react-ui": "2.1.0",
     "@school/api-client": "*",
     "@school/calendar": "*",
     "@school/classroom-toolkit": "*",

@@ -28,6 +28,7 @@ class TutorNoTextLeakTest extends TutorTestSupport {
 		Persona tutor = adult("canary-tutor");
 		Persona reviewer = reviewer("canary-reviewer");
 		call(HttpMethod.POST, TUTORS + "/me", tutor, map("countryCode", COUNTRY, "adultConfirmed", true, "headline", MARKER + "-headline", "bio", MARKER + "-bio"), 201);
+		acceptTerms(tutor);
 		call(HttpMethod.PUT, TUTORS + "/me/subjects", tutor, map("subjects", List.of(MARKER + "-subject")), 200);
 		UUID doc = readyDocument(tutor);
 		this.jdbc.update("update media set original_filename = ? where id = ?", MARKER + "-passport-of-the-tutor.pdf", doc);

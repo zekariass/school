@@ -12,13 +12,21 @@ insert into subscription_plans (code, audience, name_i18n, billing_period) value
   ('ENTERPRISE',      'SCHOOL', '{"en": "Enterprise", "am": "ኢንተርፕራይዝ"}', null)
 on conflict (code) do nothing;
 
+-- m27b tutor listing: the plan a tutor pays for being listed. NO price is seeded: the platform sets it per country (a country without
+-- a price cannot be subscribed). The billing period is the plan's (MONTHLY or YEARLY for a tutor) and editable by the platform.
+insert into subscription_plans (code, audience, name_i18n, billing_period) values
+  ('TUTOR_PRO', 'TUTOR', '{"en": "Tutor listing", "am": "የአስተማሪ ዝርዝር"}', 'MONTHLY')
+on conflict (code) do nothing;
+
 -- Placeholder prices for Ethiopia: SCHOOL_FREE is genuinely free; the paid amounts are
 -- 0 until the commercial team sets them (amount_minor is in ETB cents).
-insert into plan_prices (plan_id, country_code, currency_code, amount_minor)
-select p.id, 'ET', 'ETB', 0
+-- (plan_prices is a versioned list since M27b: a price is inserted only when the plan has no standard price for the country yet,
+-- so an operator's new version or retirement is never overwritten.)
+insert into plan_prices (plan_id, country_code, currency_code, amount_minor, billing_period)
+select p.id, 'ET', 'ETB', 0, p.billing_period
 from subscription_plans p
 where p.code in ('SCHOOL_FREE', 'SCHOOL_BASIC', 'SCHOOL_STANDARD', 'SCHOOL_PREMIUM', 'ENTERPRISE')
-on conflict (plan_id, country_code) do nothing;
+  and not exists (select 1 from plan_prices x where x.plan_id = p.id and x.country_code = 'ET' and x.kind = 'STANDARD');
 
 -- Entitlement matrix: one row per plan x feature definition. A feature missing from a
 -- plan's list below is disabled for that plan, so new feature definitions default to

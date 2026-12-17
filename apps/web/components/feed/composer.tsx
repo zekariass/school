@@ -192,6 +192,7 @@ function ComposerForm({ schoolId, classId, post, onClose, caps }: ComposerProps 
         ) : (
           <StudentTags
             students={roster.data ?? []}
+            loading={roster.isPending}
             value={state.studentIds}
             onChange={(ids) => setState(withStudents(state, ids))}
             max={MAX_TAGS}

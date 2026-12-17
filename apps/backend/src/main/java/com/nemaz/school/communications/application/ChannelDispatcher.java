@@ -223,7 +223,7 @@ class ChannelDispatcher {
 
 	// --- send -----------------------------------------------------------------------------
 
-	private record Claimed(UUID rowId, UUID userId, boolean email, boolean sms) {
+	private record Claimed(UUID rowId, UUID userId, boolean email, boolean sms, Instant smsFirstAttemptAt) {
 	}
 
 	private record Outcome(UUID rowId, String emailStatus, String emailReason, String smsStatus, String smsReason,
@@ -250,6 +250,9 @@ class ChannelDispatcher {
 			Map<UUID, VerifiedContacts> contacts = this.users.verifiedContactsOf(ids);
 			Map<UUID, UserPreferences> prefs = this.users.preferences(ids);
 			List<Outcome> outcomes = new ArrayList<>();
+			// once the country's rate or budget held one text back, the rest of the chunk waits too instead of being tried one by one
+			boolean heldBack = false;
+			Instant now = this.clock.instant();
 			for (Claimed c : claimed) {
 				Locale locale = localeOf(prefs.get(c.userId()));
 				VerifiedContacts contact = contacts.get(c.userId());
@@ -267,9 +270,20 @@ class ChannelDispatcher {
 				}
 				if (c.sms()) {
 					attempted++;
-					SmsOutcome out = sendSms(ann, schoolName, c.rowId(), contact, locale);
-					smsStatus = out.error() == null ? "SENT" : "FAILED";
-					smsReason = out.error();
+					SmsOutcome out = heldBack ? new SmsOutcome(THROTTLED, null, null, true, true)
+							: sendSms(ann, schoolName, c.rowId(), contact, locale);
+					if (out.retry()) {
+						heldBack |= out.holdChunk();
+						// a text that waited longer than SMS_RETRY_WINDOW is given up (failed, never resent); a younger one is offered again
+						// (counted from the first attempt, not from the reservation: a text held until the end of quiet hours still gets its retries)
+						boolean young = c.smsFirstAttemptAt() == null || c.smsFirstAttemptAt().isAfter(now.minus(SMS_RETRY_WINDOW));
+						smsStatus = young ? "RETRY" : "FAILED";
+						smsReason = young ? null : THROTTLED;
+					}
+					else {
+						smsStatus = out.error() == null ? "SENT" : "FAILED";
+						smsReason = out.error();
+					}
 					adapterId = out.adapter();
 					providerRef = out.providerRef();
 				}
@@ -283,22 +297,25 @@ class ChannelDispatcher {
 	private List<Claimed> claim(UUID announcementId) {
 		Instant now = this.clock.instant().truncatedTo(ChronoUnit.MICROS);
 		List<Claimed> claimed = this.jdbc.sql("""
-				select id, user_id, (email_status = 'PENDING') as email, (sms_status = 'PENDING') as sms
+				select id, user_id, (email_status = 'PENDING') as email, (sms_status = 'PENDING') as sms, sms_first_attempt_at
 				from announcement_recipients
 				where announcement_id = :a and (email_status = 'PENDING' or sms_status = 'PENDING')
 				  and (channels_not_before is null or channels_not_before <= :now)
+				  and exists (select 1 from announcements an where an.id = announcement_recipients.announcement_id
+				              and an.withdrawn_at is null and an.moderation_hidden_at is null)
 				order by id limit :n for update skip locked""")
 			.param("a", announcementId)
 			.param("now", Timestamp.from(now))
 			.param("n", BATCH)
 			.query((rs, i) -> new Claimed(Rows.uuid(rs, "id"), Rows.uuid(rs, "user_id"), rs.getBoolean("email"),
-					rs.getBoolean("sms")))
+					rs.getBoolean("sms"), (rs.getTimestamp("sms_first_attempt_at") != null) ? rs.getTimestamp("sms_first_attempt_at").toInstant() : null))
 			.list();
 		if (!claimed.isEmpty()) {
 			this.jdbc.sql("""
 					update announcement_recipients set channels_claimed_at = :now,
 					       email_status = case when email_status = 'PENDING' then 'SENDING' else email_status end,
-					       sms_status = case when sms_status = 'PENDING' then 'SENDING' else sms_status end
+					       sms_status = case when sms_status = 'PENDING' then 'SENDING' else sms_status end,
+				       sms_first_attempt_at = case when sms_status = 'PENDING' then coalesce(sms_first_attempt_at, :now) else sms_first_attempt_at end
 					where id in (:ids)""")
 				.param("now", Timestamp.from(now))
 				.param("ids", claimed.stream().map(Claimed::rowId).toList())
@@ -314,9 +331,17 @@ class ChannelDispatcher {
 					update announcement_recipients set
 					  email_status = coalesce(:es, email_status), email_reason = coalesce(:er, email_reason),
 					  email_sent_at = case when :es = 'SENT' then :now else email_sent_at end,
-					  sms_status = coalesce(:ss, sms_status), sms_reason = coalesce(:sr, sms_reason),
+					  sms_status = case when :ss = 'RETRY' then (case when live then 'PENDING' else 'SKIPPED' end)
+					                    else coalesce(:ss, sms_status) end,
+					  sms_reason = case when :ss = 'RETRY' and not live then (case when hidden then 'MODERATION' else 'WITHDRAWN' end)
+					                    else coalesce(:sr, sms_reason) end,
+					  channels_not_before = case when :ss = 'RETRY' then cast(:retryAt as timestamptz) else channels_not_before end,
+					  channels_claimed_at = case when :ss = 'RETRY' then null else channels_claimed_at end,
 					  sms_adapter = coalesce(:adapter, sms_adapter), sms_provider_ref = coalesce(:ref, sms_provider_ref)
-					where id = :id""")
+					from (select (an.withdrawn_at is null and an.moderation_hidden_at is null) as live,
+					             (an.moderation_hidden_at is not null) as hidden
+					      from announcements an join announcement_recipients r on r.announcement_id = an.id where r.id = :id) state
+					where announcement_recipients.id = :id""")
 				.param("es", o.emailStatus())
 				.param("er", o.emailReason())
 				.param("ss", o.smsStatus())
@@ -324,6 +349,7 @@ class ChannelDispatcher {
 				.param("adapter", o.adapter())
 				.param("ref", o.providerRef())
 				.param("now", now)
+				.param("retryAt", Timestamp.from(now.toInstant().plus(SMS_RETRY_PAUSE)))
 				.param("id", o.rowId())
 				.update();
 		}
@@ -353,8 +379,24 @@ class ChannelDispatcher {
 		}
 	}
 
-	private record SmsOutcome(String error, String adapter, String providerRef) {
+	/** {@code retry}: the platform held the text back (a limit or a budget of the country); it is offered again later. */
+	private record SmsOutcome(String error, String adapter, String providerRef, boolean retry, boolean holdChunk) {
+
+		SmsOutcome(String error, String adapter, String providerRef) {
+			this(error, adapter, providerRef, false, false);
+		}
+
 	}
+
+	static final String THROTTLED = "throttled";
+
+	static final String THROTTLED_RECIPIENT = "throttled_recipient";
+
+	/** How long a text held back by the country's limits is offered again before it is given up. */
+	static final java.time.Duration SMS_RETRY_WINDOW = java.time.Duration.ofHours(6);
+
+	/** The pause before a held-back text is offered again: the country's rate is per minute. */
+	static final java.time.Duration SMS_RETRY_PAUSE = java.time.Duration.ofMinutes(2);
 
 	private SmsOutcome sendSms(AnnRow ann, String schoolName, UUID rowId, VerifiedContacts contact, Locale locale) {
 		if (contact == null || contact.phoneE164() == null) {
@@ -369,6 +411,14 @@ class ChannelDispatcher {
 		try {
 			SmsResult result = adapter.send(new SmsMessage(contact.phoneE164(), text, locale.getLanguage(), null,
 					rowId.toString()));
+			if (!result.accepted() && result.retryable() && THROTTLED.equals(result.error())) {
+				// the country's rate or budget: this text and the rest of its chunk wait
+				return new SmsOutcome(THROTTLED, adapter.id(), null, true, true);
+			}
+			if (!result.accepted() && result.retryable() && THROTTLED_RECIPIENT.equals(result.error())) {
+				// this one number is at its own limit: only this text waits, the others of the chunk go on
+				return new SmsOutcome(THROTTLED, adapter.id(), null, true, false);
+			}
 			return result.accepted() ? new SmsOutcome(null, adapter.id(), result.providerRef())
 					: new SmsOutcome(truncate(result.error()), adapter.id(), null);
 		}

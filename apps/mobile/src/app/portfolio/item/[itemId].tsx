@@ -8,10 +8,12 @@ import { useTranslations } from 'use-intl';
 import { ReportSheet } from '@/components/moderation/report-sheet';
 import { CommentsSection } from '@/components/portfolio/comments-section';
 import { ConsentPanel } from '@/components/portfolio/consent-panels';
+import { FeedbackSection } from '@/components/portfolio/feedback-section';
 import { HistorySection } from '@/components/portfolio/history-section';
 import { MediaGallery } from '@/components/portfolio/media-gallery';
 import { NeedsConnection } from '@/components/portfolio/needs-connection';
 import { ReviewSheet } from '@/components/portfolio/review-sheet';
+import { ShareSheet } from '@/components/portfolio/share-sheet';
 import { StatusBadge } from '@/components/portfolio/status-badge';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, Card, EmptyState, Text } from '@/components/ui';
@@ -26,6 +28,7 @@ import { refreshPortfolio, removeItemEverywhere, replaceItem, useItemAnywhere, u
 import { archiveItem, deleteItem, setFeatured, submitItem, unarchiveItem } from '@/lib/portfolio/requests';
 import type { PortfolioItem } from '@/lib/portfolio/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * One item in full. Opened from a list or from a notification (`/portfolio/items/{id}`: the school comes with the notification,
@@ -48,7 +51,7 @@ export default function ItemScreen() {
     const missing = failure instanceof ApiRequestError && (failure.status === 404 || failure.status === 403);
     const retry = () => void (lookup ? anywhere.refetch() : direct.refetch());
     return (
-      <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], justifyContent: 'center' }}>
+      <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' }}>
         <Stack.Screen options={{ title: t('mobile.portfolio.item.title') }} />
         {paused || needsConnection(failure) ? (
           <NeedsConnection onRetry={retry} />
@@ -74,6 +77,7 @@ function ItemView({ item }: { item: PortfolioItem }) {
   const formatDate = useFormatCivilDate();
   const formatInstant = useFormatInstant();
   const [reviewing, setReviewing] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [reporting, setReporting] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<unknown>(null);
@@ -141,7 +145,7 @@ function ItemView({ item }: { item: PortfolioItem }) {
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack.Screen options={{ title: t('mobile.portfolio.item.title') }} />
       <ScrollView
-        contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }}
+        contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}>
         <View style={{ gap: spacing[2] }}>
           <Text variant="title">{title}</Text>
@@ -149,9 +153,10 @@ function ItemView({ item }: { item: PortfolioItem }) {
           <Text variant="caption">{[t(ITEM_TYPE_LABEL[item.itemType]), date].filter(Boolean).join(' · ')}</Text>
           <View style={{ flexDirection: 'row', gap: spacing[2], alignItems: 'center', flexWrap: 'wrap' }}>
             <StatusBadge status={item.status} />
-            {item.featured ? <Text variant="caption">{t('mobile.portfolio.featured')}</Text> : null}
+            {item.featured ? <Text variant="caption">{item.featuredScope === 'SCHOOL' ? t('mobile.portfolio.featuredSchool') : t('mobile.portfolio.featured')}</Text> : null}
           </View>
           <Text variant="caption">{t(STATUS_HINT[item.status])}</Text>
+          {item.sharedToStory ? <Text variant="caption">{t('mobile.portfolio.item.shared', { when: formatInstant(item.sharedToStory.sharedAt) })}</Text> : null}
           <Text variant="caption">{t('mobile.portfolio.item.audience', { audience: t(VISIBILITY_LABEL[item.effectiveVisibility]) })}</Text>
           {isLoweredByCap(item) ? <Text variant="caption">{t('mobile.portfolio.item.loweredByCap', { chosen: t(VISIBILITY_LABEL[item.visibility]) })}</Text> : null}
           {item.submittedAt ? <Text variant="caption">{t('mobile.portfolio.item.submittedOn', { when: formatInstant(item.submittedAt) })}</Text> : null}
@@ -215,6 +220,7 @@ function ItemView({ item }: { item: PortfolioItem }) {
             <Button variant="secondary" label={item.status === 'CHANGES_REQUESTED' ? t('mobile.portfolio.compose.sendAgain') : t('mobile.portfolio.compose.submit')} loading={busy === 'submit'} onPress={() => void change('submit', () => submitItem(item.schoolId, item.id))} />
           ) : null}
           {can.canReview ? <Button label={t('mobile.portfolio.review.open')} onPress={() => setReviewing(true)} /> : null}
+          {can.canShareToStory ? <Button variant="secondary" label={t('mobile.portfolio.item.share')} onPress={() => setSharing(true)} /> : null}
           {can.canFeature ? (
             <Button variant="ghost" label={item.featured ? t('mobile.portfolio.item.unfeature') : t('mobile.portfolio.item.feature')} loading={busy === 'feature'} onPress={() => void change('feature', () => setFeatured(item.schoolId, item.id, !item.featured))} />
           ) : null}
@@ -238,11 +244,14 @@ function ItemView({ item }: { item: PortfolioItem }) {
           ) : null}
         </View>
 
+        {(item.feedbackCount ?? 0) > 0 ? <FeedbackSection schoolId={item.schoolId} itemId={item.id} /> : null}
+
         {showComments ? <CommentsSection item={item} /> : null}
 
         <HistorySection schoolId={item.schoolId} itemId={item.id} />
       </ScrollView>
       <ReviewSheet item={reviewing ? item : null} onClose={() => setReviewing(false)} />
+      <ShareSheet item={sharing ? item : null} onClose={() => setSharing(false)} />
       <ReportSheet target={reporting ? { type: 'PORTFOLIO_ITEM', id: item.id, schoolId: item.schoolId } : null} onClose={() => setReporting(false)} />
     </SafeAreaView>
   );

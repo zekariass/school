@@ -8,6 +8,7 @@ import { SP, schoolAccess } from "@/lib/school/access";
 import { createServerApi } from "./api";
 import { getAccessToken, getRefreshToken } from "./session";
 import { offersLessonPlans } from "@/lib/lesson-plans/access";
+import { isWorkspaceMembership } from "@/lib/post-sign-in";
 
 export type Me = components["schemas"]["MeResponse"];
 export type SchoolSummary = components["schemas"]["SchoolSummary"];
@@ -111,7 +112,8 @@ export const getWorkspaceSchool = cache(async (slug: string): Promise<WorkspaceS
   const me = await requireSession();
   const access = schoolAccess(me, slug);
   if (access.permissions.has(SP.read)) return getSchoolBySlug(slug);
-  const membership = me.memberships.find((m) => m.schoolSlug === slug);
+  // Only a teacher or staff membership opens the workspace; a parent or a student of this school gets the same 404 as a stranger.
+  const membership = me.memberships.find((m) => m.schoolSlug === slug && isWorkspaceMembership(m.type));
   if (!membership) notFound();
   // `/me` sends the configuration of every membership's country next to the memberships.
   const country = me.countries.find((c) => c.code === membership.countryCode);
@@ -184,6 +186,38 @@ export const getGradingManageEnabled = cache(async (schoolId: string): Promise<b
     const api = await createServerApi();
     const { data } = await api.GET("/api/v1/schools/{schoolId}/grading/capabilities", { params: { path: { schoolId } } });
     return data !== undefined && data.enabled && data.canManage;
+  } catch (error) {
+    unstable_rethrow(error);
+    return false;
+  }
+});
+
+/**
+ * Whether the question banks of online exams are open to this person, for the workspace menu (the feature ships off: the
+ * capabilities say so). Any failure is "no menu item".
+ */
+export const getQuestionBanksEnabled = cache(async (schoolId: string): Promise<boolean> => {
+  await connection();
+  try {
+    const api = await createServerApi();
+    const { data } = await api.GET("/api/v1/schools/{schoolId}/exams/capabilities", { params: { path: { schoolId } } });
+    return data?.questionBanks === true;
+  } catch (error) {
+    unstable_rethrow(error);
+    return false;
+  }
+});
+
+/**
+ * Whether the school has report cards switched on, for the workspace menu (the feature ships off: the capabilities say
+ * `enabled: false`). Any failure is "no menu item".
+ */
+export const getReportCardsEnabled = cache(async (schoolId: string): Promise<boolean> => {
+  await connection();
+  try {
+    const api = await createServerApi();
+    const { data } = await api.GET("/api/v1/schools/{schoolId}/documents/capabilities", { params: { path: { schoolId } } });
+    return data?.enabled === true;
   } catch (error) {
     unstable_rethrow(error);
     return false;

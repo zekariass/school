@@ -55,7 +55,7 @@ export function InvoicesView() {
         <FormField label={t("filters.dueFrom")}>{(props) => <Input {...props} type="date" value={dueFrom} onChange={(e) => setDueFrom(e.target.value)} />}</FormField>
         <FormField label={t("filters.dueTo")}>{(props) => <Input {...props} type="date" value={dueTo} onChange={(e) => setDueTo(e.target.value)} />}</FormField>
         <div className="sm:col-span-2 lg:col-span-1">
-          <StudentSelect label={t("filters.student")} value={student} onChange={setStudent} />
+          <StudentSelect label={t("filters.student")} value={student} onChange={setStudent} from="fees" anyStatus />
         </div>
       </div>
       {runId ? (

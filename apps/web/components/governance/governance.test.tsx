@@ -123,6 +123,14 @@ describe("Your data (the account page)", () => {
     expect(html).toContain("zzz-new");
   });
 
+  it("has words in both languages for every module the API can name", () => {
+    // governance/application/PendingModules and the `module()` of every PersonalDataHook of the API.
+    const codes = ["academic", "assignments", "attendance", "audit", "authorization", "calendar", "communications", "consent", "curriculum", "engagement", "feed", "fees", "governance", "grading", "guardians", "identity", "idcards", "imports", "lessonplans", "library", "media", "messaging", "moderation", "notifications", "payments", "people", "platformadmin", "portfolio", "reportcards", "safeguarding", "sync", "system", "timetable", "tutors"];
+    for (const locale of ["en", "am"] as const) {
+      expect(codes.filter((code) => !(code in messages[locale].governance.module))).toEqual([]);
+    }
+  });
+
   it("keeps the plain-words list in step with the rules: six things, none of them a hold", () => {
     const html = intl(<KeptOnErasure />);
     expect(html.match(/<li>/g)).toHaveLength(6);

@@ -6,10 +6,12 @@ import { useTranslations } from 'use-intl';
 
 import { phoneSchema, toFieldErrors } from '@school/validation';
 
+import { AuthHero } from '@/components/auth/auth-hero';
+import { OptionTile } from '@/components/auth/option-tile';
 import { SignInSafetyLine } from '@/components/moderation/sign-in-safety-line';
 import { PhoneCountryPicker } from '@/components/phone-country-picker';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, Screen, Text, TextField } from '@/components/ui';
+import { Button, Card, Screen, Text, TextField } from '@/components/ui';
 import { requestOtp } from '@/lib/auth/auth-requests';
 import { endNoticeKey } from '@/lib/auth/auth-problems';
 import { nowMs } from '@/lib/auth/otp-timer';
@@ -55,11 +57,12 @@ export default function SignInScreen() {
   }
 
   return (
-    <Screen scroll edges={['top', 'bottom']} contentStyle={{ justifyContent: 'center', gap: spacing[5] }}>
-      <View style={{ gap: spacing[2] }}>
-        <Text variant="title">{t('auth.signInTitle')}</Text>
-        <Text tone="muted">{t('auth.signInSubtitle')}</Text>
-      </View>
+    <Screen scroll edges={['top', 'bottom']} contentStyle={{ gap: spacing[4] }}>
+      <AuthHero
+        title={t('auth.signInTitle')}
+        subtitle={t('auth.signInSubtitle')}
+        icon={{ ios: 'graduationcap.fill', android: 'school', web: 'school' }}
+      />
 
       {endReason ? (
         <View
@@ -78,56 +81,81 @@ export default function SignInScreen() {
         </View>
       ) : null}
 
-      {phoneCountry.showPicker ? (
-        <PhoneCountryPicker
-          countries={phoneCountry.countries}
-          value={phoneCountry.country?.code}
-          onChange={phoneCountry.select}
-          disabled={requestCode.isPending}
+      <Card style={{ gap: spacing[4] }}>
+        {phoneCountry.showPicker ? (
+          <PhoneCountryPicker
+            countries={phoneCountry.countries}
+            value={phoneCountry.country?.code}
+            onChange={phoneCountry.select}
+            disabled={requestCode.isPending}
+          />
+        ) : null}
+
+        <TextField
+          label={t('auth.phoneNumber')}
+          hint={t('auth.phoneHint')}
+          error={fieldError}
+          value={phone}
+          onChangeText={(value) => {
+            setPhone(value);
+            if (fieldError) setFieldError(undefined);
+            if (!requestCode.isIdle) requestCode.reset();
+          }}
+          keyboardType="phone-pad"
+          textContentType="telephoneNumber"
+          autoComplete="tel"
+          returnKeyType="send"
+          onSubmitEditing={submit}
+          editable={!requestCode.isPending}
         />
-      ) : null}
 
-      <TextField
-        label={t('auth.phoneNumber')}
-        hint={t('auth.phoneHint')}
-        error={fieldError}
-        value={phone}
-        onChangeText={(value) => {
-          setPhone(value);
-          if (fieldError) setFieldError(undefined);
-          if (!requestCode.isIdle) requestCode.reset();
-        }}
-        keyboardType="phone-pad"
-        textContentType="telephoneNumber"
-        autoComplete="tel"
-        returnKeyType="send"
-        onSubmitEditing={submit}
-        editable={!requestCode.isPending}
-      />
+        {requestCode.isError ? (
+          <ProblemBanner
+            error={requestCode.error}
+            fallbackTitle={t('status.errorTitle')}
+            fallbackBody={t('auth.requestFailed')}
+          />
+        ) : null}
 
-      {requestCode.isError ? (
-        <ProblemBanner
-          error={requestCode.error}
-          fallbackTitle={t('status.errorTitle')}
-          fallbackBody={t('auth.requestFailed')}
-        />
-      ) : null}
-
-      <Button label={t('auth.sendCode')} onPress={submit} loading={requestCode.isPending || phoneCountry.loading} />
+        <Button label={t('auth.sendCode')} onPress={submit} loading={requestCode.isPending || phoneCountry.loading} />
+      </Card>
 
       <View style={{ gap: spacing[3] }}>
-        <Button
-          variant="secondary"
-          label={t('mobile.signIn.studentLink')}
-          onPress={() => router.push('/(auth)/student-code')}
-        />
-        {/* A parent with a printed code has no account yet: the code is accepted before signing in. */}
-        <Button variant="ghost" label={t('family.connect.open')} onPress={() => router.push('/parent-code')} />
+        <Text variant="label" tone="muted">
+          {t('mobile.signIn.otherWays')}
+        </Text>
+        <View style={{ flexDirection: 'row', gap: spacing[3] }}>
+          <OptionTile
+            icon={{ ios: 'qrcode.viewfinder', android: 'qr_code_scanner', web: 'qr_code_scanner' }}
+            title={t('mobile.signIn.studentTile')}
+            hint={t('mobile.signIn.studentTileHint')}
+            accessibilityLabel={t('mobile.signIn.studentLink')}
+            onPress={() => router.push('/(auth)/student-code')}
+          />
+          {/* A parent with a printed code has no account yet: the code is accepted before signing in. */}
+          <OptionTile
+            icon={{ ios: 'person.2.fill', android: 'family_restroom', web: 'family_restroom' }}
+            title={t('mobile.signIn.parentTile')}
+            hint={t('mobile.signIn.parentTileHint')}
+            accessibilityLabel={t('family.connect.open')}
+            onPress={() => router.push('/parent-code')}
+          />
+        </View>
+        {/* Older students whose school set a username and password, and anyone who set a password of their own. */}
+        <View style={{ flexDirection: 'row' }}>
+          <OptionTile
+            icon={{ ios: 'lock.fill', android: 'lock', web: 'lock' }}
+            title={t('mobile.signIn.passwordTile')}
+            hint={t('mobile.signIn.passwordTileHint')}
+            accessibilityLabel={t('auth.passwordSignIn.link')}
+            onPress={() => router.push('/(auth)/password-sign-in')}
+          />
+        </View>
       </View>
 
       <SignInSafetyLine />
 
-      <View style={{ alignItems: 'center', gap: spacing[1] }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: spacing[5] }}>
         <Link href="/status" accessibilityRole="link" style={{ paddingVertical: spacing[2] }}>
           <Text tone="primary" variant="label">
             {t('marketing.statusLink')}

@@ -61,6 +61,10 @@ services:
       # rotation slots: passed through only when set in .env
       SCHOOL_ATTENDANCE_SECRETS_KEYS_K2:
       SCHOOL_ATTENDANCE_SECRETS_KEYS_K3:
+      # home tutorials (M48): optional, passed through only when set in .env
+      SCHOOL_TUTORING_ENCRYPTION_ACTIVE_KEY_ID:
+      SCHOOL_TUTORING_ENCRYPTION_KEYS_K1:
+      SCHOOL_TUTORING_ENCRYPTION_KEYS_K2:
       # report cards (M41): optional, passed through only when set in .env
       SCHOOL_DOCUMENTS_SECRETS_ACTIVE_KEY_ID:
       SCHOOL_DOCUMENTS_SECRETS_KEYS_K1:
@@ -70,6 +74,14 @@ services:
       SCHOOL_AUTH_JWT_AUDIENCE: ${SCHOOL_AUTH_JWT_AUDIENCE:-school-apps}
       SCHOOL_SMS_PROVIDER: ${SCHOOL_SMS_PROVIDER:-}
       SCHOOL_SMS_ALLOW_CONSOLE: ${SCHOOL_SMS_ALLOW_CONSOLE:-false}
+      SCHOOL_SMS_GATEWAY_ALLOWED_HOSTS: ${SCHOOL_SMS_GATEWAY_ALLOWED_HOSTS:-}
+      SCHOOL_SMS_DEFER_CONFIG_CHECK: ${SCHOOL_SMS_DEFER_CONFIG_CHECK:-false}
+      SCHOOL_SMS_LEDGER_RETENTION: ${SCHOOL_SMS_LEDGER_RETENTION:-P180D}
+      # SMS provider credentials, referred to by name from the console (SCHOOL_SMS_SECRET_*): passed through only when set in
+      # .env. Add a line here for every variable you invent (the prefix is mandatory).
+      SCHOOL_SMS_SECRET_AT_API_KEY:
+      SCHOOL_SMS_SECRET_GATEWAY_TOKEN:
+      SCHOOL_SMS_SECRET_WEBHOOK_1:
       SCHOOL_PUSH_PROVIDER: ${SCHOOL_PUSH_PROVIDER:-}
       SCHOOL_PUSH_ALLOW_LOG: ${SCHOOL_PUSH_ALLOW_LOG:-false}
       EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
@@ -97,6 +109,12 @@ services:
       SCHOOL_MEDIA_SCANNER_ALLOW_NONE: ${SCHOOL_MEDIA_SCANNER_ALLOW_NONE:-false}
       SCHOOL_MEDIA_SCANNER_CLAMAV_HOST: ${SCHOOL_MEDIA_SCANNER_CLAMAV_HOST:-clamav}
       SCHOOL_MEDIA_SCANNER_CLAMAV_PORT: ${SCHOOL_MEDIA_SCANNER_CLAMAV_PORT:-3310}
+      # scanner tuning (docs/ops/Runbook.md section 7.1): passed through only when set in .env, else the application's defaults
+      SCHOOL_MEDIA_SCANNER_CLAMAV_TIMEOUT:
+      SCHOOL_MEDIA_SCANNER_CLAMAV_MAX_SIZE:
+      SCHOOL_MEDIA_SCANNER_MAX_ATTEMPTS:
+      SCHOOL_MEDIA_SCANNER_MAX_AGE:
+      SCHOOL_MEDIA_SCANNER_QUARANTINE_RETENTION:
       # t3 payments (M22b): payment provider adapters, passed through ONLY when set in .env (all off by default). Switching an
       # adapter on is not enough: a country uses it only once an operator enables it in country_payment_providers
       # (docs/ops/Runbook.md, "Switch a payment provider on for a country").
@@ -114,6 +132,16 @@ services:
       SCHOOL_PAYMENTS_ARIFPAY_NOTIFY_URL:
       SCHOOL_PAYMENTS_ARIFPAY_CURRENCIES:
       SCHOOL_PAYMENTS_ARIFPAY_SANDBOX:
+      # M45 online classroom: the RealtimeKit adapter, passed through ONLY when set in .env (off by default). The API token is
+      # referred to by name (SCHOOL_CLASSROOM_REALTIMEKIT_API_TOKEN_REF); add another SCHOOL_CLASSROOM_SECRET_* here if you name one.
+      SCHOOL_CLASSROOM_REALTIMEKIT_ENABLED:
+      SCHOOL_CLASSROOM_REALTIMEKIT_ACCOUNT_ID:
+      SCHOOL_CLASSROOM_REALTIMEKIT_APP_ID:
+      SCHOOL_CLASSROOM_REALTIMEKIT_API_TOKEN_REF:
+      SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN:
+      SCHOOL_CLASSROOM_REALTIMEKIT_WEBHOOK_PUBLIC_KEY:
+      SCHOOL_CLASSROOM_ROOM_RETENTION:
+      SCHOOL_CLASSROOM_DISPLAY_NAME_RETENTION:
       # Behind the proxy (and Cloudflare): rate limits and audit use the real client address.
       SERVER_FORWARD_HEADERS_STRATEGY: native
       # Shared with the web service (the same value there): lets the web server name the real client address of a browser, so web
@@ -129,13 +157,14 @@ services:
       SENTRY_ENVIRONMENT: ${SCHOOL_PROFILE:-staging}
       JAVA_TOOL_OPTIONS: ${BACKEND_JAVA_OPTIONS:--XX:MaxRAMPercentage=70}
     healthcheck:
-      # Readiness = database and Redis reachable. start_period covers JVM start and Flyway validation.
+      # Readiness = database and Redis reachable. start_period covers JVM start and Flyway validation: 71 s on a busy 8-core
+      # machine with the scanner loading beside it, 160 s once under heavier load (rehearsal), so the failures that count start at 2 min.
       # The JRE image has neither curl nor wget: plain HTTP over bash's /dev/tcp.
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/readiness HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q ' 200 '"]
       interval: 15s
       timeout: 5s
       retries: 5
-      start_period: 60s
+      start_period: 120s
     stop_grace_period: 40s
     deploy:
       resources:
@@ -268,7 +297,9 @@ services:
       proxy: {condition: service_healthy}
 
   postgres:
-    image: postgres:19
+    # Stay on major 18: CI tests, the backup client (pg_dump) and the data volume layout are all 18. A new major cannot
+    # open the old volume; it is a planned upgrade (dump, new volume, restore; docs/ops/Runbook.md section 8), never a bump.
+    image: postgres:18
     profiles: ["local-db"]
     restart: unless-stopped
     security_opt:

@@ -16,6 +16,12 @@
  * {@code P1..P8}, enabled with {@code attendance.slots}); a period roll may carry one of the class's subjects (periods
  * only; it stays with the roll), and an elective's saved student group narrows the roster of one request. The dashboard
  * and the per-period report count per slot and subject. One period's roll never touches another's.</li>
+ * <li><b>The timetable link (M7d with M37, {@code AttendanceSlots}, {@code AttendanceLessons}):</b> for a class that is in a
+ * published timetable on a date, the slots offered are the school's whole-day slots plus the periods of that day's lessons
+ * ({@code Pn} for period n, through the port {@link com.nemaz.school.timetable.PublishedLessons}); a new period roll takes the
+ * lesson's subject (fixed once created); {@code GET .../attendance/my-lessons} lists what the caller teaches today. The
+ * lesson changes nobody's right to take a roll. Without a published timetable nothing changes. Rules: the timetable README
+ * and {@code docs/as-built/attendance-timetable.md}.</li>
  * <li><b>Staff attendance (M7d, manual):</b> {@code staff_attendance_records} (one per staff member and school-local
  * day) and the append-only {@code staff_attendance_corrections}, behind {@code school.staff_attendance.manage} and
  * {@code .read}, the setting {@code attendance.staff.enabled} (default off) and the feature {@code attendance}. A staff

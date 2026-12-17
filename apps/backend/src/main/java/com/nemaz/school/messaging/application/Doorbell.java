@@ -47,14 +47,15 @@ public class Doorbell {
 
 	public void ring(UUID schoolId, UUID conversationId, UUID messageId, String type) {
 		try {
-			List<UUID> users = this.eligibility.statement(List.of(schoolId), """
-					select m.user_id from conversation_members m
-					join conversations c on c.id = m.conversation_id
-					join sp on sp.school_id = c.school_id
-					where c.id = :c and m.left_at is null and %s""".formatted(Eligibility.accessible("m")))
-				.param("c", conversationId)
-				.query(UUID.class)
-				.list();
+			List<UUID> users = (schoolId == null) ? this.eligibility.tutorInquiryMembers(conversationId)
+					: this.eligibility.statement(List.of(schoolId), """
+							select m.user_id from conversation_members m
+							join conversations c on c.id = m.conversation_id
+							join sp on sp.school_id = c.school_id
+							where c.id = :c and m.left_at is null and %s""".formatted(Eligibility.accessible("m")))
+						.param("c", conversationId)
+						.query(UUID.class)
+						.list();
 			Ring ring = new Ring(type, conversationId, messageId, this.clock.instant());
 			for (UUID user : users) {
 				this.publisher.toUser(user, RealtimePublisher.MESSAGES_QUEUE, ring);

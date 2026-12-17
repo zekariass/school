@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftIcon, CheckIcon, GraduationCapIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { useFormatInstant } from "@/components/calendar-preference";
+import { useFormatDate, useFormatInstant } from "@/components/calendar-preference";
 import { NothingHere } from "@/components/moderation/nothing-here";
 import { PageHeader, pageContainerClass } from "@/components/school/page-header";
 import { ToneBadge, useProblemText } from "@/components/tutors/shared";
@@ -16,11 +16,19 @@ import { P } from "@/lib/console/permissions";
 import { decideDocument, decideQualification, decideRequest, fetchRequest, tk } from "@/lib/tutors/queries";
 import type { ReasonCode, RequestDecisionCode, TutorItemDecision, TutorReviewDetail } from "@/lib/tutors/types";
 import { QUALIFICATION_TYPES, REASON_CODES, VERIFICATION_STATUSES } from "@/lib/tutors/types";
-import { awaitsDecision, itemDecisionBody, itemsAwaiting, knownOr, mandatoryNotAccepted, requestDecisionBody, verificationTone } from "@/lib/tutors/view";
+import {
+  awaitsDecision,
+  itemDecisionBody,
+  itemsAwaiting,
+  knownOr,
+  mandatoryNotAccepted,
+  requestDecisionBody,
+  verificationTone,
+} from "@/lib/tutors/view";
 import { useCan } from "./console-context";
 import { ProblemNotice } from "./problem-notice";
 import { ErrorNotice, LoadingRows } from "./states";
-import { ReasonDialog } from "./tutor-dialogs";
+import { IssueDateDialog, ReasonDialog } from "./tutor-dialogs";
 import { OpenFileButton, SuspendControls } from "./tutor-parts";
 
 const isNotFound = (error: unknown) => error instanceof ApiRequestError && error.status === 404;
@@ -89,6 +97,7 @@ export function TutorRequestPanel({ requestId, detail }: { requestId: string; de
   const t = useTranslations("console.tutors");
   const tt = useTranslations("tutors");
   const formatInstant = useFormatInstant();
+  const formatDate = useFormatDate();
   const queryClient = useQueryClient();
   const open = awaitsDecision(detail);
 
@@ -115,7 +124,7 @@ export function TutorRequestPanel({ requestId, detail }: { requestId: string; de
       <PageHeader
         icon={GraduationCapIcon}
         title={detail.displayName ?? t("request.tutor")}
-        description={t(`origin.${knownOr(detail.origin, ["NEW", "CHANGE"], "NEW")}`)}
+        description={t(`origin.${knownOr(detail.origin, ["NEW", "CHANGE", "EXPIRY"], "NEW")}`)}
         actions={<ToneBadge tone={verificationTone(detail.profileStatus)}>{t(`status.${knownOr(detail.status, ["PENDING_REVIEW", "NEEDS_INFO", "VERIFIED", "REJECTED", "DRAFT"], "DRAFT")}`)}</ToneBadge>}
       />
       <p className="text-sm text-muted-foreground">{t("request.openedNote")}</p>
@@ -166,7 +175,15 @@ export function TutorRequestPanel({ requestId, detail }: { requestId: string; de
                 <ItemRow
                   key={document.requirementCode}
                   title={document.requirementName ?? document.requirementCode ?? ""}
-                  caption={document.mandatory ? t("request.mandatory") : t("request.optional")}
+                  caption={[
+                    document.mandatory ? t("request.mandatory") : t("request.optional"),
+                    document.validityMonths ? t("request.validity", { months: document.validityMonths }) : undefined,
+                    document.expiresOn ? t("request.expiresOn", { date: formatDate(document.expiresOn) }) : undefined,
+                    document.retired ? t("request.retiredRequirement") : undefined,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  validityMonths={document.validityMonths}
                   status={document.status}
                   statusLabel={t(`request.documentStatus.${document.status ?? "PENDING"}`)}
                   reasonCode={document.reasonCode}
@@ -247,6 +264,7 @@ function ItemRow({
   mediaId,
   mimeType,
   editable,
+  validityMonths,
   decide,
   onDecided,
   decidedStatus,
@@ -260,6 +278,8 @@ function ItemRow({
   mediaId: string | undefined;
   mimeType: string | undefined;
   editable: boolean;
+  /** Set for a document of a requirement with a validity period: accepting then needs the issue date printed on it. */
+  validityMonths?: number | undefined;
   decide: (body: TutorItemDecision) => Promise<TutorReviewDetail>;
   onDecided: (detail: TutorReviewDetail) => Promise<void>;
   decidedStatus: string;
@@ -268,17 +288,19 @@ function ItemRow({
   const t = useTranslations("console.tutors");
   const problemText = useProblemText();
   const [rejecting, setRejecting] = useState(false);
+  const [dating, setDating] = useState(false);
 
   const mutate = useMutation({
     gcTime: 0,
     mutationFn: decide,
     onSuccess: async (next) => {
       setRejecting(false);
+      setDating(false);
       await onDecided(next);
     },
   });
-  const run = (decision: "ACCEPTED" | "REJECTED", reason: ReasonCode | "") => {
-    const result = itemDecisionBody(decision, reason);
+  const run = (decision: "ACCEPTED" | "REJECTED", reason: ReasonCode | "", issuedOn?: string) => {
+    const result = itemDecisionBody(decision, reason, issuedOn);
     if (result.ok) mutate.mutate(result.body);
   };
   const tone = status === decidedStatus ? "good" : status === rejectedStatus ? "bad" : "neutral";
@@ -300,7 +322,13 @@ function ItemRow({
       <div className="flex flex-wrap items-start gap-2">
         {mediaId ? <OpenFileButton mediaId={mediaId} mimeType={mimeType} /> : <span className="text-sm text-muted-foreground">{t("request.noFile")}</span>}
         {editable && status !== decidedStatus ? (
-          <Button type="button" size="sm" onClick={() => run("ACCEPTED", "")} disabled={mutate.isPending} data-testid="tutor-item-accept">
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => (validityMonths ? setDating(true) : run("ACCEPTED", ""))}
+            disabled={mutate.isPending}
+            data-testid="tutor-item-accept"
+          >
             <CheckIcon className="size-4" aria-hidden />
             {t("item.accept")}
           </Button>
@@ -312,7 +340,16 @@ function ItemRow({
           </Button>
         ) : null}
       </div>
-      {mutate.isError && !rejecting ? (
+      {dating ? (
+        <IssueDateDialog
+          months={validityMonths ?? 0}
+          pending={mutate.isPending}
+          error={mutate.isError ? problemText(mutate.error, t("loadFailed")) : null}
+          onSubmit={(issuedOn) => run("ACCEPTED", "", issuedOn)}
+          onClose={() => setDating(false)}
+        />
+      ) : null}
+      {mutate.isError && !rejecting && !dating ? (
         <p role="alert" className="text-sm font-medium text-destructive">
           {problemText(mutate.error, t("loadFailed"))}
         </p>

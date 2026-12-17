@@ -13,6 +13,7 @@ import { INBOX_PREFIX, blocksKey } from '@/lib/messaging/keys';
 import { useBlocks } from '@/lib/messaging/queries';
 import { unblock } from '@/lib/messaging/requests';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * The people the person blocked, in the words they were shown in the conversation (a name or a role label). A block is by
@@ -47,7 +48,7 @@ export default function BlockedScreen() {
       <FlatList
         data={blocks.data ?? []}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ flexGrow: 1, padding: spacing[5], gap: spacing[3] }}
+        contentContainerStyle={{ flexGrow: 1, padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[3] }}
         refreshControl={<RefreshControl refreshing={blocks.isRefetching} onRefresh={() => void blocks.refetch()} tintColor={colors.primary} />}
         ListHeaderComponent={
           <View style={{ gap: spacing[2], paddingBottom: spacing[2] }}>

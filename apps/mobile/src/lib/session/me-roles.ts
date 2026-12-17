@@ -20,6 +20,8 @@ export const MOBILE_ROLE_BY_MEMBERSHIP: Readonly<Record<string, Role>> = {
 /** The part of `GET /api/v1/me` that decides what the mobile app shows. */
 export interface MeSummary {
   displayName: string;
+  /** An administrator chose the password and the owner has not changed it yet (U-13). */
+  mustChangePassword?: boolean;
   roleAssignments: readonly { roleCode: string }[];
   memberships?: readonly { type: string }[];
 }

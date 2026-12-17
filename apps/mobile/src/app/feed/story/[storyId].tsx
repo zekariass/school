@@ -11,6 +11,7 @@ import { shouldLookUpSchools } from '@/lib/feed/notification-school';
 import { isLive } from '@/lib/feed/story-timing';
 import { useClock } from '@/lib/feed/use-clock';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 function leave() {
   if (router.canGoBack()) router.back();
@@ -31,7 +32,7 @@ export default function StoryScreen() {
   const failure = lookup ? anywhere.error : direct.error;
   const pending = lookup ? anywhere.isPending || anywhere.fetchStatus === 'idle' : direct.isPending;
 
-  const base = { flex: 1, backgroundColor: colors.background, padding: spacing[5], justifyContent: 'center' } as const;
+  const base = { flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' } as const;
   if (story && isLive(story, now)) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background }}>

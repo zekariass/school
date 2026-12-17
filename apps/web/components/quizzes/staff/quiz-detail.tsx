@@ -1,18 +1,19 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeftIcon, EyeIcon, PencilIcon, PlayIcon, SendIcon, SquareIcon, Trash2Icon } from "lucide-react";
+import { ArrowLeftIcon, EyeIcon, LibraryIcon, PencilIcon, PlayIcon, SendIcon, SquareIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { toast } from "sonner";
 import { useFormatInstant } from "@/components/calendar-preference";
+import { useQuizExamCapabilities, useSitting } from "@/components/exams/staff/use-sitting";
 import { ErrorNotice, LoadingRows } from "@/components/console/states";
 import { StatusBadge } from "@/components/grading/badges";
-import { useAssessmentResults } from "@/components/grading/use-grading";
 import { ConfirmDialog } from "@/components/school/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/console/errors";
+import { exk } from "@/lib/exams/staff/keys";
 import { gk } from "@/lib/grading/queries";
 import { qzk } from "@/lib/quizzes/keys";
 import { quizActions } from "@/lib/quizzes/staff/actions";
@@ -24,6 +25,10 @@ import { QuestionsEditor } from "./questions-editor";
 import { QuestionsList } from "./questions-list";
 import { QuizSettingsDialog } from "./settings-dialog";
 import { useQuiz } from "./use-quizzes";
+
+/** The online-exam screens of a quiz are loaded when a school has them. */
+const SittingSection = lazy(() => import("@/components/exams/staff/sitting-section").then((m) => ({ default: m.SittingSection })));
+const ComposeDialog = lazy(() => import("@/components/exams/staff/compose-dialog").then((m) => ({ default: m.ComposeDialog })));
 
 interface Props {
   schoolId: string;
@@ -51,7 +56,7 @@ export function QuizDetailView(props: Props) {
   );
 }
 
-type Action = QuizStep | "delete" | "transfer" | "edit" | "leave" | null;
+type Action = QuizStep | "delete" | "transfer" | "edit" | "leave" | "compose" | null;
 type Confirmed = QuizStep | "delete" | "transfer";
 
 const CONFIRM_KEY: Record<Confirmed, "open" | "close" | "release" | "delete" | "transfer"> = {
@@ -63,14 +68,13 @@ const CONFIRM_KEY: Record<Confirmed, "open" | "close" | "release" | "delete" | "
 };
 
 /**
- * One quiz as its teacher sees it. The buttons follow the quiz's own state and the API's `canWrite` of its gradebook column;
+ * One quiz as its teacher sees it. The buttons follow the quiz's own state and its `canWrite`;
  * the API checks every step again and its sentence is shown.
  */
 export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack, onShowAssessments, onDirtyChange, quiz }: Props & { quiz: QuizDetail }) {
   const t = useTranslations("school.quizzes");
   const queryClient = useQueryClient();
   const formatInstant = useFormatInstant(quiz.timeZone);
-  const column = useAssessmentResults(schoolId, classId, quiz.assessmentId);
   const [action, setAction] = useState<Action>(null);
   const [error, setError] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -82,10 +86,24 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
     },
     [onDirtyChange],
   );
-  const can = quizActions(quiz, column.data?.canWrite === true);
+  const can = quizActions(quiz);
+  // The quiz's online exam: the API says whether there is one and what this person may do about it.
+  const examCan = useQuizExamCapabilities(schoolId, classId, quizId).data;
+  const sitting = useSitting(schoolId, classId, quizId, examCan?.scheduled === true);
+  const exam = examCan?.scheduled ? (sitting.data ?? null) : null;
+  // Closing an exam early and releasing its answers are for those who manage the sitting (the API says who).
+  const runsSitting = exam === null || exam.canManage;
+  // A sitting that has not opened is cancelled or changed, never closed (the API refuses 409 `exam.not_open_yet`).
+  const sittingNotOpen = exam?.state === "SCHEDULED";
+  // Questions copied from a bank replace what the editor holds: it is built again from the quiz.
+  const [composed, setComposed] = useState(0);
 
   const refresh = () =>
-    Promise.all([queryClient.invalidateQueries({ queryKey: qzk.classAll(schoolId, classId) }), queryClient.invalidateQueries({ queryKey: gk.classAll(schoolId, classId) })]);
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: qzk.classAll(schoolId, classId) }),
+      queryClient.invalidateQueries({ queryKey: gk.classAll(schoolId, classId) }),
+      queryClient.invalidateQueries({ queryKey: exk.sittingAll(schoolId, quizId) }),
+    ]);
   const fail = (caught: unknown) => setError(errorMessage(caught, t("failed")));
 
   const step = useMutation({
@@ -179,13 +197,13 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
             {t("actions.open")}
           </Button>
         ) : null}
-        {can.close ? (
+        {can.close && runsSitting && !sittingNotOpen ? (
           <Button type="button" variant="outline" onClick={() => open("close")} data-testid="quiz-close">
             <SquareIcon aria-hidden />
             {t("actions.close")}
           </Button>
         ) : null}
-        {can.releaseAnswers ? (
+        {can.releaseAnswers && runsSitting ? (
           <Button type="button" variant="outline" onClick={() => open("release-answers")} data-testid="quiz-release">
             <EyeIcon aria-hidden />
             {t("actions.release")}
@@ -213,6 +231,21 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
         </div>
       ) : null}
 
+      {exam || examCan?.canSchedule ? (
+        <Suspense fallback={<LoadingRows rows={2} />}>
+          <SittingSection
+            schoolId={schoolId}
+            classId={classId}
+            quizId={quizId}
+            timeZone={quiz.timeZone}
+            sitting={exam}
+            canSchedule={examCan?.canSchedule === true}
+            ready={!dirty && quiz.questions.length > 0}
+            canGrade={can.grade}
+          />
+        </Suspense>
+      ) : null}
+
       {quiz.status === "PUBLISHED" ? (
         <AttemptsList schoolId={schoolId} classId={classId} quizId={quizId} canGrade={can.grade} />
       ) : null}
@@ -221,8 +254,17 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
         <h4 id="quiz-questions-title" className="text-lg font-bold">
           {t("questions.title")}
         </h4>
+        {can.edit && examCan?.canCompose ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="outline" disabled={dirty} onClick={() => open("compose")} data-testid="quiz-compose">
+              <LibraryIcon aria-hidden />
+              {t("fromBank")}
+            </Button>
+            {dirty ? <span className="text-sm text-muted-foreground">{t("fromBankSaveFirst")}</span> : null}
+          </div>
+        ) : null}
         {can.edit ? (
-          <QuestionsEditor schoolId={schoolId} classId={classId} quiz={quiz} onDirtyChange={reportDirty} />
+          <QuestionsEditor key={composed} schoolId={schoolId} classId={classId} quiz={quiz} onDirtyChange={reportDirty} />
         ) : quiz.questions.length === 0 ? (
           <p className="text-muted-foreground">{t("questions.empty")}</p>
         ) : (
@@ -231,6 +273,20 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
       </section>
 
       {action === "edit" ? <QuizSettingsDialog schoolId={schoolId} classId={classId} quiz={quiz} timeZone={quiz.timeZone} subjects={subjects} periods={periods} onClose={() => setAction(null)} /> : null}
+      {action === "compose" ? (
+        <Suspense fallback={null}>
+          <ComposeDialog
+            schoolId={schoolId}
+            classId={classId}
+            quizId={quizId}
+            onClose={() => setAction(null)}
+            onAdded={() => {
+              setComposed((n) => n + 1);
+              setAction(null);
+            }}
+          />
+        </Suspense>
+      ) : null}
       {action === "leave" ? (
         <ConfirmDialog
           title={t("confirm.leave.title")}

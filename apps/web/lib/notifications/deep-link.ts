@@ -47,6 +47,8 @@ export function resolveDeepLink(
   // `RESULTS_PUBLISHED` opens `/grades`; the school comes from the notification itself. The page works out who is looking (a
   // student sees their results, a guardian is taken to the family page). Without a valid school the student's own list opens.
   if (base === GRADES) return context.schoolId && UUID.test(context.schoolId) ? `/grades/${context.schoolId}` : "/grades";
+  // `SCHOOL_DOCUMENT_ISSUED` opens `/documents`; the school comes from the notification. A guardian is taken to the family page.
+  if (base === DOCUMENTS) return context.schoolId && UUID.test(context.schoolId) ? `/documents/${context.schoolId}` : "/documents";
   // Fee links: a guardian's invoice notice (`/fees/invoices/{id}`, the id alone: the invoice page needs no school) and a finance
   // user's run summary (`/s/{slug}/fees/runs/{id}`, which carries its slug). Both ids are checked as UUIDs.
   const invoice = FEE_INVOICE.exec(base);
@@ -54,6 +56,12 @@ export function resolveDeepLink(
   // A guardian's receipt notice (`FEE_PAYMENT_RECEIVED`, `FEE_RECEIPT_ISSUED`): `/fees/receipts/{id}`, the id alone.
   const receipt = FEE_RECEIPT.exec(base);
   if (receipt) return `/family/fees/receipts/${receipt[1]}`;
+  // A child's credit was used or returned (`FEE_CREDIT_APPLIED`, `FEE_CREDIT_RETURNED`): `/fees/credits/{studentId}`.
+  const credit = FEE_CREDIT.exec(base);
+  if (credit) return `/family/fees/credits/${credit[1]}`;
+  // `GUARDIAN_LINK_REQUESTED` sends the people who check family connections to `/s/{slug}/guardian-links`, which is the families page here.
+  const links = GUARDIAN_LINKS.exec(base);
+  if (links) return `/s/${links[1]}/families`;
   const feeRun = FEE_RUN.exec(base);
   if (feeRun) return `/s/${feeRun[1]}/fees/runs/${feeRun[2]}`;
   // Announcement links name only the announcement; the school comes from the notification (its `schoolId`, in `data` too).
@@ -90,6 +98,30 @@ export function resolveDeepLink(
     const slug = context.schoolSlug;
     return slug && SLUG.test(slug) ? `/s/${slug}/feed/approvals` : null;
   }
+  // Home tutorials (`TUTORING_HOME_REQUEST_*`, `TUTORING_HOME_ADDRESS_SHARED`): the family's path is already a page of the web
+  // (`/tutoring/home-requests/{id}`); the tutor's is an API path (`/tutors/me/home-requests/{id}`) and opens the tutor's own page.
+  // The id is checked as a UUID and nothing else (never a name, an area or an address) is in the link.
+  const tutorHome = TUTOR_HOME_REQUEST.exec(base);
+  if (tutorHome) return `/tutor/home-requests/${tutorHome[1]}`;
+  // Group classes (`TUTORING_GROUP_*`, M47): the family's path (`/tutoring/group-enrolments/{id}`) is a page of the web as it is; the
+  // tutor's is an API path (`/tutoring/teaching/group-sections/{id}`) and opens the tutor's own page of that weekly time. Ids only.
+  const tutorGroup = TUTOR_GROUP_SECTION.exec(base);
+  if (tutorGroup) return `/tutor/group-sections/${tutorGroup[1]}`;
+  // The review of a class (`TUTORING_GROUP_CLASS_REVIEWED`, D67): the tutor's `/tutoring/teaching/group-classes/{id}` opens the tutor's list of classes,
+  // where the result is shown; the id is checked as a UUID and is not put in the link.
+  if (TUTOR_GROUP_CLASS.test(base)) return "/tutor/group-classes";
+  // HOME group classes (M47d): the family's place path `/tutoring/group-places/{id}` is a page of the web (the id is checked as a UUID); the tutor's
+  // requests arrive on the weekly time's path above. Ids only: never a venue, an area or a name.
+  const familyPlace = FAMILY_GROUP_PLACE.exec(base);
+  if (familyPlace) return `/tutoring/group-places/${familyPlace[1]}`;
+  // Individual lessons and the tutor's wallet (`TUTORING_BOOKING_*`, `TUTORING_LESSON_*`, `TUTORING_PAYMENT_FAILED`, `_REFUND_RECORDED`,
+  // `_EARNINGS_RELEASED`, `TUTORING_PAYOUT_*`, `TUTORING_GROUP_EARNING_REVERSED`): the family's API path `/tutoring/bookings/{id}` opens the
+  // family's lesson page; the tutor's `/tutoring/lessons/{id}` (the tutor has no page of one lesson) opens the Lessons tab of the tutor's
+  // area and `/tutoring/wallet[/payouts/{id}]` its Wallet tab. The id is checked as a UUID and no id reaches the tutor's links.
+  const familyLesson = FAMILY_LESSON.exec(base);
+  if (familyLesson) return `/tutoring/lessons/${familyLesson[1]}`;
+  if (TUTOR_LESSON.test(base)) return "/tutor/lessons";
+  if (TUTOR_WALLET.test(base)) return "/tutor/wallet";
   // Messaging: `/messages/{conversation}`, the approvals queue and the reviewers' page (ids are checked as UUIDs).
   const messaging = messagingDeepLink(base);
   if (messaging) return messaging;
@@ -127,10 +159,20 @@ const FEED_STORY = /^\/feed\/stories\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a
 const PORTFOLIO_ITEM = /^\/portfolio\/items\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const PORTFOLIO_COLLECTION = /^\/portfolio\/collections\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const ASSIGNMENT = /^\/assignments\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const TUTOR_HOME_REQUEST = /^\/tutors\/me\/home-requests\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const TUTOR_GROUP_SECTION = /^\/tutoring\/teaching\/group-sections\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const TUTOR_GROUP_CLASS = /^\/tutoring\/teaching\/group-classes\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const FAMILY_GROUP_PLACE = /^\/tutoring\/group-places\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const FAMILY_LESSON = /^\/tutoring\/bookings\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const TUTOR_LESSON = /^\/tutoring\/lessons\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const TUTOR_WALLET = /^\/tutoring\/wallet(?:\/payouts\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?$/i;
 const GRADES = "/grades";
+const DOCUMENTS = "/documents";
 const FEE_INVOICE = /^\/fees\/invoices\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const FEE_RECEIPT = /^\/fees\/receipts\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const FEE_CREDIT = /^\/fees\/credits\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const FEE_RUN = /^\/s\/([a-z0-9][a-z0-9-]*)\/fees\/runs\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const GUARDIAN_LINKS = /^\/s\/([a-z0-9][a-z0-9-]*)\/guardian-links$/i;
 const FEED_APPROVALS = "/feed/approvals";
 const LESSON_PLAN = /^\/lesson-plans\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const TIMETABLE = "/timetable";
@@ -145,6 +187,10 @@ const ANNOUNCEMENT = /^\/announcements\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-
 const WEB_PATHS: Record<string, string> = {
   "/children": "/family",
   "/consents": "/family/consent",
+  // M50: a new review of the tutor opens the tutor area on its Reviews tab (the path carries nothing of the review).
+  "/tutoring/teaching/reviews": "/tutor/reviews",
+  // U-62: a verification document expires soon, or has expired (the path carries nothing of the document).
+  "/tutors/me/verification": "/tutor/verification",
 };
 
 /** "?date=2026-12-03" when the path names a plain date, else nothing (nothing else of a query is ever copied). */

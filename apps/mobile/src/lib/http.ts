@@ -4,6 +4,7 @@ import { createApiClient } from '@school/api-client';
 
 import { resolveApiBaseUrl } from '@/lib/api-url';
 import { getCurrentLocale } from '@/lib/i18n/locale';
+import { requestTimeoutMs } from '@/lib/request-timeout';
 
 export const API_BASE_URL = resolveApiBaseUrl({
   envUrl: process.env.EXPO_PUBLIC_API_URL,
@@ -11,12 +12,12 @@ export const API_BASE_URL = resolveApiBaseUrl({
   isDev: __DEV__,
 });
 
-const REQUEST_TIMEOUT_MS = 15_000;
-
-/** fetch with a timeout, so an unreachable host fails instead of hanging the UI. */
+/** fetch with a timeout (`requestTimeoutMs`), so an unreachable host fails instead of hanging the UI. */
 export const fetchWithTimeout: typeof fetch = async (input, init) => {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const method = init?.method ?? (input instanceof Request ? input.method : undefined);
+  const url = input instanceof Request ? input.url : String(input);
+  const timer = setTimeout(() => controller.abort(), requestTimeoutMs(method, url));
   try {
     return await fetch(input, { ...init, signal: init?.signal ?? controller.signal });
   } finally {
