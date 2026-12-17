@@ -10,6 +10,7 @@ export type PortfolioMedia = S['PortfolioMediaView'];
 export type PortfolioCapabilities = S['PortfolioCapabilities'];
 export type PortfolioItemCapabilities = S['PortfolioItemCapabilities'];
 export type PortfolioComment = S['PortfolioCommentView'];
+export type PortfolioStoryShare = S['PortfolioStoryShareView'];
 export type PortfolioHistoryEntry = S['PortfolioHistoryEntry'];
 export type PortfolioPage = S['CursorPagePortfolioItemView'];
 export type PortfolioCommentPage = S['CursorPagePortfolioCommentView'];

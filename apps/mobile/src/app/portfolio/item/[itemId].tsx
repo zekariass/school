@@ -13,6 +13,7 @@ import { HistorySection } from '@/components/portfolio/history-section';
 import { MediaGallery } from '@/components/portfolio/media-gallery';
 import { NeedsConnection } from '@/components/portfolio/needs-connection';
 import { ReviewSheet } from '@/components/portfolio/review-sheet';
+import { ShareSheet } from '@/components/portfolio/share-sheet';
 import { StatusBadge } from '@/components/portfolio/status-badge';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, Card, EmptyState, Text } from '@/components/ui';
@@ -76,6 +77,7 @@ function ItemView({ item }: { item: PortfolioItem }) {
   const formatDate = useFormatCivilDate();
   const formatInstant = useFormatInstant();
   const [reviewing, setReviewing] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [reporting, setReporting] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<unknown>(null);
@@ -154,6 +156,7 @@ function ItemView({ item }: { item: PortfolioItem }) {
             {item.featured ? <Text variant="caption">{item.featuredScope === 'SCHOOL' ? t('mobile.portfolio.featuredSchool') : t('mobile.portfolio.featured')}</Text> : null}
           </View>
           <Text variant="caption">{t(STATUS_HINT[item.status])}</Text>
+          {item.sharedToStory ? <Text variant="caption">{t('mobile.portfolio.item.shared', { when: formatInstant(item.sharedToStory.sharedAt) })}</Text> : null}
           <Text variant="caption">{t('mobile.portfolio.item.audience', { audience: t(VISIBILITY_LABEL[item.effectiveVisibility]) })}</Text>
           {isLoweredByCap(item) ? <Text variant="caption">{t('mobile.portfolio.item.loweredByCap', { chosen: t(VISIBILITY_LABEL[item.visibility]) })}</Text> : null}
           {item.submittedAt ? <Text variant="caption">{t('mobile.portfolio.item.submittedOn', { when: formatInstant(item.submittedAt) })}</Text> : null}
@@ -217,6 +220,7 @@ function ItemView({ item }: { item: PortfolioItem }) {
             <Button variant="secondary" label={item.status === 'CHANGES_REQUESTED' ? t('mobile.portfolio.compose.sendAgain') : t('mobile.portfolio.compose.submit')} loading={busy === 'submit'} onPress={() => void change('submit', () => submitItem(item.schoolId, item.id))} />
           ) : null}
           {can.canReview ? <Button label={t('mobile.portfolio.review.open')} onPress={() => setReviewing(true)} /> : null}
+          {can.canShareToStory ? <Button variant="secondary" label={t('mobile.portfolio.item.share')} onPress={() => setSharing(true)} /> : null}
           {can.canFeature ? (
             <Button variant="ghost" label={item.featured ? t('mobile.portfolio.item.unfeature') : t('mobile.portfolio.item.feature')} loading={busy === 'feature'} onPress={() => void change('feature', () => setFeatured(item.schoolId, item.id, !item.featured))} />
           ) : null}
@@ -247,6 +251,7 @@ function ItemView({ item }: { item: PortfolioItem }) {
         <HistorySection schoolId={item.schoolId} itemId={item.id} />
       </ScrollView>
       <ReviewSheet item={reviewing ? item : null} onClose={() => setReviewing(false)} />
+      <ShareSheet item={sharing ? item : null} onClose={() => setSharing(false)} />
       <ReportSheet target={reporting ? { type: 'PORTFOLIO_ITEM', id: item.id, schoolId: item.schoolId } : null} onClose={() => setReporting(false)} />
     </SafeAreaView>
   );

@@ -1958,9 +1958,14 @@ class AuthorizationMatrixTest {
 		cases.add(school("DELETE the featured mark (reviewers)", HttpMethod.DELETE,
 				(f) -> items + f.schoolA() + "/portfolio/items/" + pfItem(f, "APPROVED", "GUARDIANS") + "/featured", null, 200, reviewers,
 				new Name[] { STUDENT_A1, GUARDIAN_A1 }));
-		cases.add(school("POST share to the class story (deferred: reviewers are told it is not eligible, nobody else is)", HttpMethod.POST,
-				(f) -> items + f.schoolA() + "/portfolio/items/" + pfItem(f, "APPROVED", "GUARDIANS") + "/share-to-story", null, 409, reviewers,
-				new Name[] { STUDENT_A1, GUARDIAN_A1 }));
+		// U-26: with the school switch on, whoever leads or manages the class reaches the eligibility check (the item is a text-only one, so 409
+		// portfolio.share_no_images: a real share is in PortfolioShareTest); the other reviewers are 403 portfolio.share_not_allowed
+		cases.add(school("POST share to the class story (the class's lead and managers; other reviewers and the student 403)", HttpMethod.POST, (f) -> {
+			this.settingsService.set("portfolio.share_to_story.enabled", com.nemaz.school.tenancy.SettingScope.school(f.schoolA()),
+					this.json.valueToTree(true), this.personas.platformAdmin().userId());
+			return items + f.schoolA() + "/portfolio/items/" + pfItem(f, "APPROVED", "CLASS") + "/share-to-story";
+		}, null, 409, new Name[] { TEACHER_LEAD_A, SCHOOL_ADMIN_A, ORG_ADMIN, COUNTRY_ADMIN_ET, PLATFORM_ADMIN },
+				new Name[] { TEACHER_SUBJECT_A, STUDENT_A1, GUARDIAN_A1 }));
 		cases.add(school("GET the history of an item (the student and reviewers)", HttpMethod.GET,
 				(f) -> items + f.schoolA() + "/portfolio/items/" + pfItem(f, "SUBMITTED", "GUARDIANS") + "/history", null, 200, writer));
 
@@ -2725,7 +2730,7 @@ class AuthorizationMatrixTest {
 		// do what once it is on (rows about the setting being off are in the messaging tests).
 		this.personas.ensureSafeguardingLead(f.schoolA());
 		this.messagingSettings.set("messaging.student.enabled", com.nemaz.school.tenancy.SettingScope.school(f.schoolA()),
-				this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+				this.json.valueToTree(true), this.personas.platformAdmin().userId());
 		this.jdbc.update("delete from messages where school_id = ?", f.schoolA());
 		this.jdbc.update("delete from user_blocks where school_id = ?", f.schoolA());
 		this.jdbc.update("delete from conversation_members where school_id = ?", f.schoolA());
@@ -2829,7 +2834,7 @@ class AuthorizationMatrixTest {
 		this.msgMessage = msgMessageRow(f, this.msgThread, lead, userOf(TEACHER_LEAD_A), "matrix reviewed message", "SENT");
 		this.personas.ensureSafeguardingLead(f.schoolA());
 		this.messagingSettings.set("messaging.student.teacher_direct.enabled", com.nemaz.school.tenancy.SettingScope.school(f.schoolA()),
-				this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+				this.json.valueToTree(true), this.personas.platformAdmin().userId());
 		return suffix;
 	}
 
@@ -2861,7 +2866,7 @@ class AuthorizationMatrixTest {
 			resetMessaging(f);
 			this.personas.ensureSafeguardingLead(f.schoolA());
 		this.messagingSettings.set("messaging.student.teacher_direct.enabled", com.nemaz.school.tenancy.SettingScope.school(f.schoolA()),
-					this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+					this.json.valueToTree(true), this.personas.platformAdmin().userId());
 			return SCHOOLS + f.schoolA() + m + "/conversations/direct";
 		}, (f) -> Map.of("recipientUserId", userOf(STUDENT_A1)), 201, new Name[] { TEACHER_LEAD_A, TEACHER_SUBJECT_A },
 				minus(sees, TEACHER_LEAD_A, TEACHER_SUBJECT_A)));
@@ -3553,7 +3558,7 @@ class AuthorizationMatrixTest {
 	/** The marketplace is open and the platform takes no commission (so no price floor and no exchange rate are in the way of a service). */
 	private void m44On() {
 		tutorsOn();
-		this.settingsService.set("tutoring.enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+		this.settingsService.set("tutoring.enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), this.personas.platformAdmin().userId());
 		this.settingsService.set("tutoring.commission_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(false), userOf(PLATFORM_ADMIN));
 	}
 
@@ -3599,7 +3604,7 @@ class AuthorizationMatrixTest {
 	/** The marketplace, its payments and the simulated payment provider of the tutor country are on. */
 	private void m46On() {
 		m44On();
-		this.settingsService.set("tutoring.payments_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+		this.settingsService.set("tutoring.payments_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), this.personas.platformAdmin().userId());
 		this.jdbc.update("""
 				insert into country_payment_providers (country_code, provider_code, is_enabled, sort_order) values ('ET', 'SIMULATED', true, 0)
 				on conflict (country_code, provider_code) do update set is_enabled = true""");
@@ -3913,7 +3918,7 @@ class AuthorizationMatrixTest {
 
 	private void m50On() {
 		m47On();
-		this.settingsService.set("tutoring.reviews_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+		this.settingsService.set("tutoring.reviews_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), this.personas.platformAdmin().userId());
 	}
 
 	/** A COMPLETED lesson of the matrix's verified adult with the tutor: the booking. */
@@ -4535,7 +4540,7 @@ class AuthorizationMatrixTest {
 	/** The marketplace and home tutorials are open (and the platform takes no commission). */
 	private void m48On() {
 		m44On();
-		this.settingsService.set("tutoring.home_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+		this.settingsService.set("tutoring.home_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), this.personas.platformAdmin().userId());
 	}
 
 	/** A seeded region of the tutor country (the matrix adds no row to the reference data: other tests count them). */
@@ -8075,7 +8080,7 @@ class AuthorizationMatrixTest {
 
 	/** School payouts are switched on for the platform (the matrix's settings are removed after the run). */
 	private void d46On() {
-		this.settingsService.set("settlements.enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+		this.settingsService.set("settlements.enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), this.personas.platformAdmin().userId());
 	}
 
 	private String d46Currency(UUID school) {

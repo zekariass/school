@@ -2574,7 +2574,9 @@
         "waysOwn": "You can take those children out of the work, or ask the school to record their permission and try again. Nothing you wrote is lost.",
         "waysReview": "The work stays as it is. You can ask for changes, lower who can see it, or ask the school to record the permission, then try again.",
         "removeTags": "Take those children out",
-        "confirmationReview": "The pictures show no named child and the writer has not said that nobody without permission appears. Ask for changes, or lower who can see the work to the family."
+        "confirmationReview": "The pictures show no named child and the writer has not said that nobody without permission appears. Ask for changes, or lower who can see the work to the family.",
+        "waysShare": "Nothing was shared. Ask the school to record the permission, then try again.",
+        "confirmationShare": "Nobody else is named on this work. Confirm below that no child without permission appears in the pictures, then share again."
       },
       "confirm": {
         "title": "Who is in the pictures?",
@@ -2683,7 +2685,11 @@
         "deleteTitle": "Delete this work?",
         "deleteBody": "Its words and pictures are removed for good.",
         "actionFailedTitle": "That did not work",
-        "actionFailedBody": "Nothing was changed. Please try again."
+        "actionFailedBody": "Nothing was changed. Please try again.",
+        "share": "Share to class story",
+        "shareTitle": "Share to the class story?",
+        "shareBody": "The title and the pictures of this work are put on the class story, where the families of the class see them. Nothing else is shared.",
+        "shared": "On the class story since {when}"
       },
       "review": {
         "open": "Review this work",
@@ -13067,7 +13073,9 @@
         "missingAdviceReviewer": "You can approve it for a narrower audience, ask for changes, or ask the school to record consent. Nothing was changed.",
         "untag": "Remove these tags",
         "confirmLabel": "I confirm that no child without media consent appears in these files.",
-        "confirmAdviceReviewer": "The student has not confirmed who appears in the files. Ask for changes so they can confirm or tag the children. Nothing was changed."
+        "confirmAdviceReviewer": "The student has not confirmed who appears in the files. Ask for changes so they can confirm or tag the children. Nothing was changed.",
+        "missingAdviceSharer": "Nothing was shared. Ask the school to record the consent of these children, then try again.",
+        "confirmLabelSharer": "I confirm that no child without media consent appears in these pictures."
       },
       "media": {
         "withheldTitle": "The files are hidden",
@@ -13098,7 +13106,8 @@
         "reflection": "What was learned",
         "tagged": "Other children in the files",
         "taggedUnnamed": "A child",
-        "featuredSchool": "Featured for the school"
+        "featuredSchool": "Featured for the school",
+        "sharedToStory": "Shared to the class story on {when}. It leaves the story if this item is archived, deleted or hidden, or if the student leaves the class."
       },
       "actions": {
         "label": "Actions for this item",
@@ -13135,7 +13144,8 @@
         "report": "Report",
         "featureSchool": "Feature for the whole school",
         "featureClass": "Feature for the class only",
-        "featureHelp": "Featuring never changes who can see a piece of work. The school showcase lists it only when the whole school may see it."
+        "featureHelp": "Featuring never changes who can see a piece of work. The school showcase lists it only when the whole school may see it.",
+        "shareToStory": "Share to class story"
       },
       "review": {
         "title": "Review this work",
@@ -13463,6 +13473,17 @@
           "title": "Keep the work of students who left in galleries and showcases",
           "description": "Applies to approved work shared with the class or the school by students who are no longer enrolled (withdrawn, transferred, graduated or suspended). When off, it is hidden from classmates, other students and staff who do not review it."
         }
+      },
+      "share": {
+        "title": "Share to the class story?",
+        "body": "This work is put on the class story, where the families of the class see it.",
+        "whatTitle": "Shared: the title of the work.",
+        "whatPictures": "Shared: its pictures, as copies on the class story.",
+        "whatNot": "Not shared: the description, the reflection, the written text, notes and comments.",
+        "submit": "Share",
+        "done": "Shared to the class story.",
+        "failed": "That did not work. Nothing was shared.",
+        "confirmFirst": "Please confirm first, so the work can be shared."
       }
     },
     "attendanceQr": {
