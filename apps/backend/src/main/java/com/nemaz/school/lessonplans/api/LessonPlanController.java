@@ -22,13 +22,22 @@ import com.nemaz.school.lessonplans.application.LessonPlanModels.Status;
 import com.nemaz.school.lessonplans.application.LessonPlanModels.UpdateRequest;
 import com.nemaz.school.lessonplans.application.LessonPlanModels.WeekRequest;
 import com.nemaz.school.lessonplans.application.LessonPlanModels.WeekResult;
+import com.nemaz.school.lessonplans.application.LessonPlanPrintService;
 import com.nemaz.school.lessonplans.application.LessonPlanService;
 import com.nemaz.school.lessonplans.application.LessonPlanWeekService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
+import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -54,9 +63,12 @@ public class LessonPlanController {
 
 	private final LessonPlanWeekService weeks;
 
-	LessonPlanController(LessonPlanService plans, LessonPlanWeekService weeks) {
+	private final LessonPlanPrintService printing;
+
+	LessonPlanController(LessonPlanService plans, LessonPlanWeekService weeks, LessonPlanPrintService printing) {
 		this.plans = plans;
 		this.weeks = weeks;
+		this.printing = printing;
 	}
 
 	@GetMapping("/capabilities")
@@ -159,6 +171,21 @@ public class LessonPlanController {
 			summary = "The author sets the linked library resources (at most 20, each readable by the author). 422 lesson_plan.resource_unavailable")
 	public PlanView replaceResources(@PathVariable UUID schoolId, @PathVariable UUID planId, @Valid @RequestBody ResourcesRequest request) {
 		return this.plans.replaceResources(CurrentUser.require(), schoolId, planId, request.resourceIds());
+	}
+
+	@GetMapping("/{planId}/pdf")
+	@Operation(operationId = "printLessonPlan", summary = """
+			The plan as a PDF in its template's layout (made now, stored nowhere), for exactly those who may read the plan. language is \
+			optional (else the request's; the section headings fall back to English). A sample format says so on every page. \
+			Never cached. 404 lesson_plan.not_found; 422 lesson_plan.unprintable_text (fields); 429 lesson_plan.print_rate_limited""",
+			responses = @ApiResponse(responseCode = "200", content = @Content(mediaType = "application/pdf", schema = @Schema(type = "string", format = "binary"))))
+	public ResponseEntity<byte[]> print(@PathVariable UUID schoolId, @PathVariable UUID planId, @RequestParam(required = false) String language) {
+		LessonPlanPrintService.Printed printed = this.printing.print(CurrentUser.require(), schoolId, planId, language);
+		return ResponseEntity.ok()
+			.contentType(MediaType.APPLICATION_PDF)
+			.cacheControl(CacheControl.noStore())
+			.header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(printed.fileName()).build().toString())
+			.body(printed.bytes());
 	}
 
 }
