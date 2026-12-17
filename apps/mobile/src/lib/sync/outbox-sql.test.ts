@@ -4,9 +4,11 @@ import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 
 import { MIGRATIONS, runMigrations, type MigrationDatabase } from '@/lib/db/migrations';
+import { isSealed, type DataSealer } from '@/lib/seal/sealer';
+import { testCipher } from '@/lib/seal/test-cipher';
 
 import { SyncEngine } from './engine';
-import { sqlOutboxStorage, type OutboxDatabase, type TokenSealer } from './outbox-sql';
+import { sqlOutboxStorage, type OutboxDatabase } from './outbox-sql';
 import { APPLIED, all, award, checkin, conflictState, mark, results, roll, tokenOf, u } from './test-support';
 import type { QueuedOperation } from './types';
 
@@ -89,7 +91,7 @@ describe('sqlOutboxStorage', () => {
   async function storage() {
     const { raw, db } = memoryDatabase();
     await runMigrations(db);
-    return { raw, store: sqlOutboxStorage(async () => db) };
+    return { raw, store: sqlOutboxStorage(async () => db, testCipher().sealer) };
   }
 
   it('round-trips operations in insertion order, with their marks', async () => {
@@ -160,7 +162,7 @@ describe('sqlOutboxStorage', () => {
   it('a restarted engine over SQLite sends the same operations with the same ids', async () => {
     const { db } = memoryDatabase();
     await runMigrations(db);
-    const store = sqlOutboxStorage(async () => db);
+    const store = sqlOutboxStorage(async () => db, testCipher().sealer);
     const clock = { now: 1_000 };
     const sent: string[][] = [];
     const make = (offline: boolean) =>
@@ -187,7 +189,7 @@ describe('sqlOutboxStorage', () => {
   it('a conflict row is read back by a new engine', async () => {
     const { db } = memoryDatabase();
     await runMigrations(db);
-    const store = sqlOutboxStorage(async () => db);
+    const store = sqlOutboxStorage(async () => db, testCipher().sealer);
     const make = () =>
       new SyncEngine({
         storage: store,
@@ -204,17 +206,21 @@ describe('sqlOutboxStorage', () => {
   });
 });
 
-/** A sealer that is not the identity (so a test can see plaintext never reaches the table) and can fail or lose its key. */
+/**
+ * A sealer that is not the identity (so a test can see plaintext never reaches the table) and can fail or lose its key. It
+ * writes the `s1:` mark of a sealed value; the real AES of `lib/seal` is used by the tests further down.
+ */
 function fakeSealer() {
   const state = { keyLost: false, failSeal: false };
-  const sealer: TokenSealer = {
-    async seal(token, opId) {
+  const sealer: DataSealer = {
+    async seal(text, context) {
       if (state.failSeal) throw new Error('keystore unavailable');
-      return `ct:${opId}:${[...token].reverse().join('')}`;
+      return `s1:ct:${context}:${[...text].reverse().join('')}`;
     },
-    async open(sealed, opId) {
-      if (state.keyLost || !sealed.startsWith(`ct:${opId}:`)) return null;
-      return [...sealed.slice(`ct:${opId}:`.length)].reverse().join('');
+    async open(sealed, context) {
+      const body = sealed.startsWith('s1:') ? sealed.slice(3) : sealed;
+      if (state.keyLost || !body.startsWith(`ct:${context}:`)) return null;
+      return [...body.slice(`ct:${context}:`.length)].reverse().join('');
     },
   };
   return { sealer, state };
@@ -246,7 +252,8 @@ describe('the sealed token of a queued card scan', () => {
     const sneaky = scan(1);
     Object.assign(sneaky.payload, { token: tokenOf(1), name: 'Abel', latitude: 9.03, longitude: 38.7 });
     await store.insert(sneaky);
-    const payload = JSON.parse((raw.prepare('SELECT payload FROM outbox_operations').get() as { payload: string }).payload) as Record<string, unknown>;
+    const sealed = (raw.prepare('SELECT payload FROM outbox_operations').get() as { payload: string }).payload;
+    const payload = JSON.parse((await fakeSealer().sealer.open(sealed, `outbox|payload|${u(1)}`)) ?? 'null') as Record<string, unknown>;
     expect(Object.keys(payload).sort()).toEqual(['date', 'slot', 'status']);
     expect(everything(raw)).not.toMatch(/Abel|latitude|longitude/);
   });
@@ -264,7 +271,7 @@ describe('the sealed token of a queued card scan', () => {
     // The settled row comes back without a token; it is only an attention row.
     expect((await store.load())[0]).not.toHaveProperty('volatile');
     await store.remove(u(2));
-    expect(everything(raw)).not.toContain('ct:');
+    expect(everything(raw)).not.toContain(`ct:${u(2)}:`);
     await store.insert(scan(3));
     await store.clear();
     expect(raw.prepare('SELECT COUNT(*) AS n FROM outbox_operations').get()).toEqual({ n: 0 });
@@ -276,8 +283,9 @@ describe('the sealed token of a queued card scan', () => {
     const store = sqlOutboxStorage(async () => db, sealer);
     await store.insert(scan(1));
     state.keyLost = true;
-    // (the sealer of the store above is a different instance; lose the key on a store that shares the state)
-    const lossy = sqlOutboxStorage(async () => db, { seal: sealer.seal, open: async () => null });
+    // (the sealer of the store above is a different instance; only the token fails to open here: its context is the bare
+    // operation id, the other columns' contexts name their column)
+    const lossy = sqlOutboxStorage(async () => db, { seal: sealer.seal, open: async (sealed, context) => (context.includes('|') ? sealer.open(sealed, context) : null) });
     const rows = await lossy.load();
     expect(rows[0]).not.toHaveProperty('volatile');
     const engine = new SyncEngine({ storage: lossy, now: () => 1_000, getOwnerId: () => 'teacher-1', transport: async (batch) => all(batch, APPLIED) });
@@ -285,19 +293,16 @@ describe('the sealed token of a queued card scan', () => {
     expect(engine.attention()[0]).toMatchObject({ opId: u(1), status: 'REJECTED', problem: { code: 'sync.scan_lost' } });
   });
 
-  it('without a sealer (or when sealing fails) the token is never written: a failing keystore refuses the scan instead', async () => {
+  it('when sealing fails the token is never written: a failing keystore refuses the scan (and any operation) instead', async () => {
     const { raw, db } = memoryDatabase();
     await runMigrations(db);
-    const plain = sqlOutboxStorage(async () => db);
-    await plain.insert(scan(1));
-    expect(everything(raw)).not.toContain(tokenOf(1));
-    expect(raw.prepare('SELECT sealed_token FROM outbox_operations').get()).toEqual({ sealed_token: null });
-
     const failing = fakeSealer();
     failing.state.failSeal = true;
     const store = sqlOutboxStorage(async () => db, failing.sealer);
     await expect(store.insert(scan(2))).rejects.toThrow();
-    expect(raw.prepare('SELECT COUNT(*) AS n FROM outbox_operations').get()).toEqual({ n: 1 });
+    await expect(store.insert(op('ATTENDANCE_MARK', 3))).rejects.toThrow();
+    expect(raw.prepare('SELECT COUNT(*) AS n FROM outbox_operations').get()).toEqual({ n: 0 });
+    expect(everything(raw)).not.toContain(tokenOf(2));
   });
 
   it('a restarted engine over SQLite resends a scan taken offline once, with its token, then leaves nothing', async () => {
@@ -348,7 +353,7 @@ describe('migration from the M6c award queue', () => {
 
   it('keeps every queued award, with its id, owner, points, age and attempts', async () => {
     const { db } = await upgraded();
-    const rows = await sqlOutboxStorage(async () => db).load();
+    const rows = await sqlOutboxStorage(async () => db, testCipher().sealer).load();
     expect(rows.map((row) => row.opId)).toEqual([u(1), u(2), u(3), 'legacy-bad-id']);
     expect(rows[0]).toEqual({
       type: 'POINT_AWARD',
@@ -371,7 +376,7 @@ describe('migration from the M6c award queue', () => {
     const { db } = await upgraded();
     const sent: string[] = [];
     const engine = new SyncEngine({
-      storage: sqlOutboxStorage(async () => db),
+      storage: sqlOutboxStorage(async () => db, testCipher().sealer),
       now: () => 1_000,
       getOwnerId: () => 'teacher-1',
       transport: async (batch) => {
@@ -392,5 +397,141 @@ describe('migration from the M6c award queue', () => {
     const { raw, db } = memoryDatabase();
     await runMigrations(db);
     expect(raw.prepare('PRAGMA user_version').get()).toEqual({ user_version: MIGRATIONS.length });
+  });
+});
+
+describe('the outbox at rest (U-55)', () => {
+  async function sealed() {
+    const { raw, db } = memoryDatabase();
+    await runMigrations(db);
+    const keys = testCipher();
+    return { raw, db, keys, store: sqlOutboxStorage(async () => db, keys.sealer) };
+  }
+  const table = (raw: DatabaseSync) => raw.prepare('SELECT * FROM outbox_operations ORDER BY seq').all() as Record<string, unknown>[];
+  const conflict = { sessionVersion: 7, entries: [{ studentId: u(101), stored: { status: 'ABSENT' as const, minutesLate: null, version: 2, recordedBy: u(5) }, submitted: { status: 'PRESENT' as const, minutesLate: null } }] };
+
+  it('keeps student ids, marks, conflicts and the API\'s sentence only as ciphertext; ids, codes and numbers stay clear', async () => {
+    const { raw, store } = await sealed();
+    await store.insert(op('ATTENDANCE_MARK', 1, { baseVersion: 6 }));
+    await store.insert(op('POINT_AWARD', 2));
+    await store.insert(op('ATTENDANCE_MARK', 3));
+    await store.settle(u(1), { status: 'CONFLICT', problem: null, conflict, settledAt: 600 });
+    await store.settle(u(3), { status: 'REJECTED', problem: { status: 409, code: 'attendance.session_locked', detail: 'Abel\'s roll is closed.' }, conflict: null, settledAt: 700 });
+    const disk = JSON.stringify(table(raw));
+    for (const secret of [u(101), u(5), 'LATE', 'ABSENT', 'PRESENT', 'minutesLate', 'categoryId', u(902), 'Abel', 'closed']) expect(disk).not.toContain(secret);
+    const [first, second, third] = table(raw);
+    expect(first).toMatchObject({ op_id: u(1), owner_id: 'teacher-1', op_type: 'ATTENDANCE_MARK', school_id: u(900), class_id: u(901), base_version: 6, status: 'CONFLICT' });
+    expect(third).toMatchObject({ problem_status: 409, problem_code: 'attendance.session_locked' });
+    for (const value of [first!.payload, first!.conflict, second!.payload, third!.problem_detail]) expect(isSealed(value as string)).toBe(true);
+    // Read back exactly.
+    const [a, b, c] = await store.load();
+    expect(a).toMatchObject({ status: 'CONFLICT', conflict, payload: { records: [{ studentId: u(101), status: 'LATE', minutesLate: 7, expectedVersion: 2 }] } });
+    expect(b).toMatchObject({ type: 'POINT_AWARD', payload: { categoryId: u(902) } });
+    expect(c).toMatchObject({ status: 'REJECTED', problem: { status: 409, code: 'attendance.session_locked', detail: 'Abel\'s roll is closed.' } });
+  });
+
+  it('a merged payload and an updated conflict are sealed too', async () => {
+    const { raw, store } = await sealed();
+    await store.insert(op('ATTENDANCE_MARK', 1));
+    await store.updatePayload(u(1), { payload: { date: '2026-11-25', slot: 'DAY', records: [{ studentId: u(777), status: 'ABSENT' }] }, baseVersion: 2 });
+    await store.settle(u(1), { status: 'CONFLICT', problem: null, conflict, settledAt: 1 });
+    await store.updateConflict(u(1), { sessionVersion: 8, entries: [{ ...conflict.entries[0]!, studentId: u(778) }] });
+    const disk = JSON.stringify(table(raw));
+    for (const secret of [u(777), u(778), 'ABSENT']) expect(disk).not.toContain(secret);
+    expect((await store.load())[0]).toMatchObject({ payload: { records: [{ studentId: u(777) }] }, conflict: { sessionVersion: 8, entries: [{ studentId: u(778) }] } });
+  });
+
+  it('a card scan\'s token and payload are both sealed with real AES and come back after a restart', async () => {
+    const { raw, store } = await sealed();
+    await store.insert(scan(1));
+    const disk = JSON.stringify(table(raw));
+    expect(disk).not.toContain(tokenOf(1));
+    expect(disk).not.toContain('PRESENT');
+    expect((await store.load())[0]).toMatchObject({ payload: { status: 'PRESENT' }, volatile: { token: tokenOf(1) } });
+  });
+
+  it('after the key is shredded or reset, every row is dropped as lost: nothing is guessed, sent or shown', async () => {
+    const { raw, db, keys, store } = await sealed();
+    await store.insert(op('ATTENDANCE_MARK', 1));
+    await store.insert(op('POINT_AWARD', 2));
+    await store.insert(scan(3));
+    keys.lose();
+    const sent: string[] = [];
+    const engine = new SyncEngine({
+      storage: sqlOutboxStorage(async () => db, keys.sealer),
+      now: () => 1_000,
+      getOwnerId: () => 'teacher-1',
+      transport: async (batch) => {
+        sent.push(...batch.map((item) => item.opId));
+        return all(batch, APPLIED);
+      },
+    });
+    await engine.flush(true);
+    expect(sent).toEqual([]);
+    expect(engine.pending()).toEqual([]);
+    expect(engine.attention()).toEqual([]);
+    expect(table(raw)).toEqual([]);
+  });
+
+  it('a payload moved to another row does not open there: that row alone is dropped', async () => {
+    const { raw, store } = await sealed();
+    await store.insert(op('ATTENDANCE_MARK', 1));
+    await store.insert(op('ATTENDANCE_MARK', 2));
+    const first = (raw.prepare('SELECT payload FROM outbox_operations WHERE op_id = ?').get(u(1)) as { payload: string }).payload;
+    raw.prepare('UPDATE outbox_operations SET payload = ? WHERE op_id = ?').run(first, u(2));
+    expect((await store.load()).map((row) => row.opId)).toEqual([u(1)]);
+    expect(table(raw).map((row) => row.op_id)).toEqual([u(1)]);
+  });
+
+  it('when the keystore cannot be read, loading fails and nothing is dropped (the next start tries again)', async () => {
+    const { raw, keys, store } = await sealed();
+    await store.insert(op('ATTENDANCE_MARK', 1));
+    keys.fail();
+    await expect(store.load()).rejects.toThrow();
+    expect(table(raw)).toHaveLength(1);
+    keys.fail(false);
+    expect((await store.load()).map((row) => row.opId)).toEqual([u(1)]);
+  });
+
+  it('rows an earlier build wrote in the clear are read, sealed in place and sent once with their ids', async () => {
+    const { raw, db } = memoryDatabase();
+    // A build before U-55 (migrations 1 to 5) with a queued roll edit, a conflict and a rejection on the disk, in the clear.
+    await runMigrations(db, MIGRATIONS.slice(0, 5));
+    const insert = raw.prepare(
+      `INSERT INTO outbox_operations (op_id, owner_id, op_type, school_id, class_id, base_version, payload, status, problem_status, problem_code, problem_detail, conflict, created_at, attempts, next_attempt_at, settled_at)
+       VALUES (?, 'teacher-1', 'ATTENDANCE_MARK', ?, ?, ?, ?, ?, ?, ?, ?, ?, 100, 0, 0, ?)`,
+    );
+    const payload = JSON.stringify({ date: '2026-11-25', slot: 'DAY', records: [{ studentId: u(101), status: 'ABSENT' }] });
+    insert.run(u(1), u(900), u(901), 4, payload, 'PENDING', null, null, null, null, null);
+    insert.run(u(2), u(900), u(901), 4, payload, 'CONFLICT', null, null, null, JSON.stringify(conflict), 50);
+    insert.run(u(3), u(900), u(901), null, payload, 'REJECTED', 409, 'attendance.session_locked', 'The roll is closed.', null, 60);
+    await runMigrations(db);
+    const keys = testCipher();
+    const store = sqlOutboxStorage(async () => db, keys.sealer);
+    const loaded = await store.load();
+    expect(loaded.map((row) => [row.opId, row.status])).toEqual([
+      [u(1), 'PENDING'],
+      [u(2), 'CONFLICT'],
+      [u(3), 'REJECTED'],
+    ]);
+    expect(loaded[1]).toMatchObject({ conflict });
+    expect(loaded[2]).toMatchObject({ problem: { detail: 'The roll is closed.' } });
+    // Nothing of it is in the clear any more.
+    const disk = JSON.stringify(table(raw));
+    for (const secret of [u(101), 'ABSENT', 'PRESENT', 'closed']) expect(disk).not.toContain(secret);
+    // And the converted rows read back and are sent once.
+    const sent: string[] = [];
+    const engine = new SyncEngine({
+      storage: store,
+      now: () => 1_000,
+      getOwnerId: () => 'teacher-1',
+      transport: async (batch) => {
+        sent.push(...batch.map((item) => item.opId));
+        return all(batch, APPLIED);
+      },
+    });
+    await engine.flush(true);
+    expect(sent).toEqual([u(1)]);
+    expect(engine.attention().map((row) => row.opId)).toEqual([u(2), u(3)]);
   });
 });
