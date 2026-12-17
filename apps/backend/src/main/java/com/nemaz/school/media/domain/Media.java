@@ -137,6 +137,10 @@ public class Media extends BaseEntity {
 	 * to scan; {@code scannedBy} says why. Only {@code DefaultMediaService.storeGenerated} calls this.
 	 */
 	public void generated(Instant at) {
+		// fail closed (U-11): only a server-generated report export may skip the scan, never a client's file
+		if (this.purpose != MediaPurpose.REPORT_EXPORT || this.uploadedAt != null) {
+			throw new IllegalStateException("Media " + getId() + " is not a generated report export");
+		}
 		this.status = MediaStatus.READY;
 		this.uploadedAt = at;
 		this.scannedAt = at;
