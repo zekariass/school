@@ -18,6 +18,7 @@ import { resolveConflict } from '@/lib/attendance/conflicts';
 import { addDays, localDateIn } from '@/lib/attendance/dates';
 import { editOperation, effectiveStudents, markAllPresentMarks, markFor, rollFromApi } from '@/lib/attendance/roll-model';
 import { runMigrations, type MigrationDatabase } from '@/lib/db/migrations';
+import { testCipher } from '@/lib/seal/test-cipher';
 
 import { SyncEngine } from './engine';
 import { sqlOutboxStorage, type OutboxDatabase } from './outbox-sql';
@@ -76,11 +77,12 @@ function memoryDatabase() {
 function phone(teacher: Fixture['teacher1'], limits: SyncLimits = DEFAULT_LIMITS) {
   const device = randomUUID();
   const db = memoryDatabase();
+  const keys = testCipher();
   const net = { online: true, sent: [] as string[][], requests: 0 };
   async function start() {
     await runMigrations(db);
     const engine = new SyncEngine({
-      storage: sqlOutboxStorage(async () => db),
+      storage: sqlOutboxStorage(async () => db, keys.sealer),
       now: () => Date.now(),
       getOwnerId: () => teacher.userId,
       limits,

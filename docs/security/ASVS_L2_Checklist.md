@@ -27,16 +27,16 @@ Pointer abbreviations: `BE/` = `apps/backend/src/main/java/com/nemaz/school/`, `
 | V5 Validation, sanitisation and encoding | 18 | 1 | 0 | 6 | 5 | 30 |
 | V6 Stored cryptography | 6 | 4 | 2 | 1 | 0 | 13 |
 | V7 Error handling and logging | 7 | 4 | 0 | 0 | 1 | 12 |
-| V8 Data protection | 2 | 12 | 2 | 0 | 1 | 17 |
+| V8 Data protection | 3 | 11 | 2 | 0 | 1 | 17 |
 | V9 Communications | 1 | 2 | 0 | 0 | 5 | 8 |
 | V10 Malicious code | 2 | 0 | 0 | 1 | 2 | 5 |
 | V11 Business logic | 4 | 3 | 1 | 0 | 0 | 8 |
 | V12 Files and resources | 9 | 4 | 0 | 1 | 1 | 15 |
 | V13 API and web service | 3 | 3 | 0 | 4 | 3 | 13 |
 | V14 Configuration | 11 | 6 | 3 | 2 | 2 | 24 |
-| **All** | **116** | **71** | **20** | **34** | **22** | **263** |
+| **All** | **117** | **70** | **20** | **34** | **22** | **263** |
 
-Of 229 applicable requirements, 116 are met (51 percent). The **Not met** rows are the ones to read first:
+Of 229 applicable requirements, 117 are met (51 percent). The **Not met** rows are the ones to read first:
 
 | Requirement | Not met | Item |
 |---|---|---|
@@ -257,7 +257,7 @@ Met 6, Partly 4, Not met 2, Not applicable 1, To verify 0.
 | 6.1.1 | Regulated personal data is encrypted at rest | Partly | Only safeguarding incident text is encrypted by the application (`IncidentCipher`); everything else relies on provider disk encryption that nothing verifies (T-62, U-58) |
 | 6.1.2 | Regulated health data is encrypted at rest | Partly | Absence reasons and notes (`absence_reports`) are plaintext columns; disk encryption to verify (T-62) |
 | 6.1.3 | Regulated financial data is encrypted at rest | Not applicable | No payments exist yet (M22 and later) |
-| 6.2.1 | Cryptographic modules fail securely, no padding oracle | Met | AEAD (GCM) only; failures throw or return null (`IncidentCipher.decrypt`, `MOB/lib/sync/token-seal.ts`) |
+| 6.2.1 | Cryptographic modules fail securely, no padding oracle | Met | AEAD (GCM) only; failures throw or return null (`IncidentCipher.decrypt`, `MOB/lib/seal/sealer.ts`: a value that does not open is dropped, an unreadable keystore throws) |
 | 6.2.2 | Industry-proven algorithms and libraries | Met | AES-256-GCM, ES256, HMAC-SHA256, Argon2id, SHA-256 through the JDK, Nimbus, Spring Security and `expo-crypto` |
 | 6.2.3 | IV, cipher configuration and block modes are secure | Met | Fresh random 96-bit nonce per record, 128-bit tag, record context as additional data (`IncidentCipher`) |
 | 6.2.4 | Algorithms, key lengths and rounds can be changed | Partly | Envelope version `v1` and key ids, JWT `kid`; password hashes use a fixed encoder instead of a delegating one |
@@ -289,7 +289,7 @@ Met 7, Partly 4, Not met 0, Not applicable 0, To verify 1.
 
 ## V8 Data protection
 
-Met 2, Partly 12, Not met 2, Not applicable 0, To verify 1.
+Met 3, Partly 11, Not met 2, Not applicable 0, To verify 1.
 
 | # | Requirement | Mark | Evidence, reason or gap |
 |---|---|---|---|
@@ -300,7 +300,7 @@ Met 2, Partly 12, Not met 2, Not applicable 0, To verify 1.
 | 8.1.5 | Regular backups with test restores | Partly | `scripts/ops/backup-postgres.sh`, `.github/workflows/backup.yml`, `scripts/ops/restore-drill.sh`; exercised against local Postgres only (Runbook 14) |
 | 8.1.6 | Backups are stored securely | Partly | age-encrypted, separate bucket and token, private key offline (Runbook 6 and 8); to verify live |
 | 8.2.1 | Anti-caching headers for sensitive data | Partly | Spring Security's defaults for API responses (not tested), `cache-control: no-store` on BFF problems and sign-in answers, upstream `cache-control` relayed (`WEB/lib/bff.ts`) |
-| 8.2.2 | No sensitive data or PII in browser storage | Partly | Web storage holds only the calendar display choice and the sound mute flag (`CLAUDE.md`); the phone's SQLite cache holds children's names for offline work by design (T-31) |
+| 8.2.2 | No sensitive data or PII in browser storage | Met | Web storage holds only the calendar display choice and the sound mute flag (`CLAUDE.md`). The phone keeps children's names and marks offline by design (T-31), sealed since U-55: AES-256-GCM per value with a per-install key in the keychain/keystore that never leaves the phone and is shredded at sign-out, values bound to their row, only ids, codes, dates and numbers in the clear; no backup or device transfer of the app's files (`MOB/lib/seal`, `apps/mobile/plugins/with-data-protection.js`; tests `MOB/lib/seal/*.test.ts`, `MOB/lib/offline/cache.test.ts`, `MOB/lib/sync/outbox-sql.test.ts`) |
 | 8.2.3 | Authenticated data is cleared when the session ends | Met | `wipeOfflineData`, `clearMessagingMemory`, query cache cleared at sign-out (`MOB/lib/sync/runtime.ts`, `MOB/lib/session`) |
 | 8.3.1 | Sensitive data is not sent in the query string | **Not met** | `GET /platform/users/search?phone=&email=` puts a person's phone or e-mail in the URL (`BE/identity/api/PlatformUserController.java`); everywhere else ids only (U-51) |
 | 8.3.2 | Users can remove or export their data | Partly | M21a: export and erasure requests (`/api/v1/me/data-requests`, `BE/governance`) with hooks in identity, guardians, consent, notifications, portfolio and governance; switched off until the legal review; the other modules follow in M21b and are handled by the manual procedure of Runbook 13 meanwhile (U-59) |
