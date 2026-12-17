@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 1176 |
-| Endpoints with at least one matrix case | 1163 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 1186 |
+| Endpoints with at least one matrix case | 1173 |
 | Endpoints outside the matrix on the justified allow-list | 13 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 34 |
-| Matrix cases | 1250 (986 in the main suite, 264 in the moderation and safeguarding suite) |
+| Matrix cases | 1260 (996 in the main suite, 264 in the moderation and safeguarding suite) |
 | Personas | 31 (22 fixture personas, 9 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -1059,7 +1059,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### payments
 
-4 of 5 endpoints have a matrix case; 5 cases.
+14 of 15 endpoints have a matrix case; 15 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -1067,7 +1067,17 @@ committed file is out of date. The same data as a full grid (one column per pers
 | ″ | POST start a payment | **201**: `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/payments/{paymentId}` | GET a payment (payer only) | **200**: `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/payments/{paymentId}/confirm` | POST confirm a payment (payer only) | **200**: `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/payments/discrepancies` | GET payment discrepancies | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/payments/discrepancies/{discrepancyId}` | GET a payment discrepancy | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/payments/discrepancies/{discrepancyId}/ignore` | POST ignore a payment discrepancy | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/payments/discrepancies/{discrepancyId}/resolve` | POST resolve a payment discrepancy | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/payments/lookup` | POST look a payment up by reference | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/payments/reconciliation` | GET the payment reconciliation overview | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/platform/payments/reconciliation.csv` | GET payment reconciliation report | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/payments/reconciliation/runs` | GET payment reconciliation runs | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/payments/reconciliation/runs` | POST request a payment reconciliation run | **201**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/payments/{paymentId}/reversal` | GET the reversal preview of a payment | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/payments/{paymentId}/reversal` | POST reverse a payment | **201**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 
 ### people
 
