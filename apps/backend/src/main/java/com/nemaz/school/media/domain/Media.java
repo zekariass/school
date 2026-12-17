@@ -134,12 +134,13 @@ public class Media extends BaseEntity {
 
 	/**
 	 * t1 report cards (M41): a document the platform generated itself, READY at once. No client byte is in it, so there is nothing
-	 * to scan; {@code scannedBy} says why. Only {@code DefaultMediaService.storeGenerated} calls this.
+	 * to scan; {@code scannedBy} says why. Only {@code DefaultMediaService.storeGenerated} and {@code storeGeneratedFile} call this.
 	 */
 	public void generated(Instant at) {
-		// fail closed (U-11): only a server-generated report export may skip the scan, never a client's file
-		if (this.purpose != MediaPurpose.REPORT_EXPORT || this.uploadedAt != null) {
-			throw new IllegalStateException("Media " + getId() + " is not a generated report export");
+		// fail closed (U-11): only a document the server generated (a report card, M41, or a report export, U-34) may skip the scan,
+		// never a client's file
+		if ((this.purpose != MediaPurpose.REPORT && this.purpose != MediaPurpose.REPORT_EXPORT) || this.uploadedAt != null) {
+			throw new IllegalStateException("Media " + getId() + " is not a generated report");
 		}
 		this.status = MediaStatus.READY;
 		this.uploadedAt = at;
