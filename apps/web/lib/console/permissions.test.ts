@@ -88,7 +88,7 @@ describe("visibleSections", () => {
     expect(groups(Object.values(P))).toEqual([
       ["configuration", ["schools", "organizations", "featureFlags", "settings", "curriculum", "questionBanks"]],
       ["safety", ["moderation", "safeguarding", "users", "tutors", "tutorRequirements", "dataGovernance"]],
-      ["operations", ["audit", "support", "health", "sms", "releaseGates", "tutoringBookings", "tutoringGroupDisputes"]],
+      ["operations", ["audit", "support", "health", "sms", "releaseGates", "tutoringBookings", "tutoringGroupDisputes", "downloads"]],
       ["billing", ["billing", "tutoringRefunds", "marketplace", "schoolPayouts", "reconciliation"]],
     ]);
   });
@@ -118,6 +118,7 @@ describe("visibleSections", () => {
       "tutoringRefunds",
       "marketplace",
       "schoolPayouts",
+      "downloads",
       "reconciliation",
     ]);
   });

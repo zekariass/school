@@ -30,6 +30,9 @@ final class PurposeRules {
 	/** Roster import files (CSV and XLSX); the importer enforces 20,000 rows on top. */
 	static final long IMPORT_FILE_MAX = 10 * MB;
 
+	/** Generated report exports (CSV); only the server writes them, so this is the ceiling of what a job may store. */
+	static final long REPORT_EXPORT_MAX = 500 * MB;
+
 	/** Accepted MIME types of a purpose with their size limit in bytes, and the allowed contexts. */
 	record Rule(Set<ContextType> contexts, Map<String, Long> maxBytesByMimeType) {
 
@@ -82,6 +85,8 @@ final class PurposeRules {
 		// ID card photos (M35): images only, re-encoded variants (never the original), uploaded for a school.
 		RULES.put(MediaPurpose.ID_PHOTO, new Rule(school, images));
 		RULES.put(MediaPurpose.REPORT, new Rule(school, mimeLimits(PDF_MAX, MimeCatalog.PDF)));
+		// Report exports (U-34): CSV files the server writes itself (never uploaded), for a school or, for a platform report, a person.
+		RULES.put(MediaPurpose.REPORT_EXPORT, new Rule(Set.of(ContextType.SCHOOL, ContextType.USER), mimeLimits(REPORT_EXPORT_MAX, MimeCatalog.CSV)));
 	}
 
 	private PurposeRules() {

@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 1189 |
-| Endpoints with at least one matrix case | 1176 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 1198 |
+| Endpoints with at least one matrix case | 1185 |
 | Endpoints outside the matrix on the justified allow-list | 13 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 34 |
-| Matrix cases | 1263 (999 in the main suite, 264 in the moderation and safeguarding suite) |
+| Matrix cases | 1279 (1015 in the main suite, 264 in the moderation and safeguarding suite) |
 | Personas | 31 (22 fixture personas, 9 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -926,7 +926,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### media
 
-6 of 6 endpoints have a matrix case; 19 cases.
+6 of 6 endpoints have a matrix case; 22 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -938,15 +938,18 @@ committed file is out of date. The same data as a full grid (one column per pers
 | ″ | POST upload for a purpose without a policy | **401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | ″ | POST upload for a submission (the school's students and their guardians) | **201**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `GUARDIAN_A1`, `GUARDIAN_OF_A2`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | ″ | POST upload for an assignment (the school's teachers who set work) | **201**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `DELETE /api/v1/media/{id}` | DELETE branding media | **204**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `DELETE /api/v1/media/{id}` | DELETE a report file through the media API (nobody) | **401**: `SUSPENDED_USER`<br>**403**: `SCHOOL_ADMIN_A`<br>**404**: all others<br>anonymous **401** |
+| ″ | DELETE branding media | **204**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/media/{id}` | GET READY branding media | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
 | ″ | GET import file being scanned (uploader and managers only) | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | ″ | GET pending branding media (uploader and managers only) | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | ″ | GET quarantined import file (uploader and managers only) | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| ″ | GET the metadata of a report file (its requester only) | **200**: `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/media/{id}/complete` | POST complete for somebody else's media | **200**: `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/media/{id}/url` | GET branding media original url | **401**: `SUSPENDED_USER`<br>**400**: all others<br>anonymous **401** |
 | ″ | GET branding media url | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
 | ″ | GET preview url of an import file being scanned | **401**: `SUSPENDED_USER`<br>**409**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**404**: all others<br>anonymous **401** |
+| ″ | GET the signed link of a report file (its requester only) | **200**: `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | ″ | GET url of a quarantined import file | **401**: `SUSPENDED_USER`<br>**409**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**404**: all others<br>anonymous **401** |
 | ″ | GET url of an import file being scanned | **401**: `SUSPENDED_USER`<br>**409**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**404**: all others<br>anonymous **401** |
 
@@ -1224,6 +1227,26 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `GET /api/v1/schools/{schoolId}/transcript-requests` | GET the transcript requests | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/transcript-requests` | POST ask for a transcript (family) | **201**: `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/transcript-requests/{requestId}/decline` | POST decline a transcript request | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+
+### reports
+
+9 of 9 endpoints have a matrix case; 13 cases.
+
+| Endpoint | Case | Expected status |
+|---|---|---|
+| `GET /api/v1/platform/report-jobs` | GET own platform report jobs | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/report-jobs` | POST start a school report as a platform report | **401**: `SUSPENDED_USER`<br>**400**: all others<br>anonymous **401** |
+| ″ | POST start the payment reconciliation report in the background | **202**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/report-jobs/types` | GET platform report job types | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
+| `DELETE /api/v1/report-jobs/{jobId}` | DELETE a report job (its requester only) | **204**: `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/report-jobs/{jobId}` | GET a report job (its requester only) | **200**: `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/report-jobs/{jobId}/cancel` | POST cancel a report job (its requester only) | **200**: `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/report-jobs` | GET own report jobs of school A | **401**: `SUSPENDED_USER`<br>**404**: `COUNTRY_ADMIN_KE`, `SCHOOL_ADMIN_B`, `PLAIN_USER`, `STUDENT_B1`, `GUARDIAN_A1`, `GUARDIAN_PENDING_A1`, `GUARDIAN_RESTRICTED_A1`, `GUARDIAN_REVOKED_A1`, `GUARDIAN_OF_A2`, `UNRELATED_ADULT`<br>**200**: all others<br>anonymous **401** |
+| `POST /api/v1/schools/{schoolId}/report-jobs` | POST start an unknown report | **401**: `SUSPENDED_USER`<br>**404**: `COUNTRY_ADMIN_KE`, `SCHOOL_ADMIN_B`, `PLAIN_USER`, `STUDENT_B1`, `GUARDIAN_A1`, `GUARDIAN_PENDING_A1`, `GUARDIAN_RESTRICTED_A1`, `GUARDIAN_REVOKED_A1`, `GUARDIAN_OF_A2`, `UNRELATED_ADULT`<br>**400**: all others<br>anonymous **401** |
+| ″ | POST start the attendance report of a class in the background | **202**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `STUDENT_A1`<br>**404**: all others<br>anonymous **401** |
+| ″ | POST start the attendance report of the school in the background | **202**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| ″ | POST start the fee arrears report in the background | **202**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `CAMPUS_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/report-jobs/types` | GET report job types of school A | **401**: `SUSPENDED_USER`<br>**404**: `COUNTRY_ADMIN_KE`, `SCHOOL_ADMIN_B`, `PLAIN_USER`, `STUDENT_B1`, `GUARDIAN_A1`, `GUARDIAN_PENDING_A1`, `GUARDIAN_RESTRICTED_A1`, `GUARDIAN_REVOKED_A1`, `GUARDIAN_OF_A2`, `UNRELATED_ADULT`<br>**200**: all others<br>anonymous **401** |
 
 ### safeguarding
 

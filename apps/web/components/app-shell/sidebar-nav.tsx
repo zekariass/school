@@ -9,6 +9,7 @@ import {
   ClipboardCheckIcon,
   FileBadgeIcon,
   FileUpIcon,
+  FileDownIcon,
   FileTextIcon,
   HeartHandshakeIcon,
   IdCardIcon,
@@ -77,6 +78,7 @@ const ICONS: Record<NavId, LucideIcon> = {
   reportCards: FileBadgeIcon,
   policies: FileTextIcon,
   dataGovernance: ScaleIcon,
+  downloads: FileDownIcon,
   billing: CreditCardIcon,
 };
 

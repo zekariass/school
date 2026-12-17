@@ -479,6 +479,8 @@ class AuthorizationMatrixTest {
 		cases.addAll(feeReportCases());
 		// d46 school payouts
 		cases.addAll(schoolPayoutCases());
+		// u34 background reports
+		cases.addAll(reportJobCases());
 		// u62 tutor requirements: adding, retiring and restoring (platform administrators only)
 		cases.addAll(tutorRequirementCases());
 		// m29 payment reconciliation
@@ -8483,6 +8485,104 @@ class AuthorizationMatrixTest {
 				allow(200, PLATFORM_ADMIN)));
 		cases.add(new Case("POST restore a tutor requirement", HttpMethod.POST, (f) -> base + "/" + u62Requirement(false) + "/restore", null,
 				allow(200, PLATFORM_ADMIN)));
+		return cases;
+	}
+
+	// ---- u34 background reports ----------------------------------------------------------------------------
+
+	/** A job row of {@code owner} (SCHOOL_ADMIN_A) in school A, with a type of its own so that no two rows ever meet the one-active-job rule. */
+	private UUID reportJobOf(Fixture f, String status) {
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into report_jobs (id, scope, school_id, requested_by, report_type, parameters, locale, status, finished_at, created_at, updated_at)
+				values (?, 'SCHOOL', ?, ?, ?, '{}'::jsonb, 'en', ?, case when ? in ('FAILED', 'CANCELLED') then now() end, now(), now())""", id,
+				f.schoolA(), userOf(SCHOOL_ADMIN_A), "MATRIX_" + id.toString().replace("-", "").substring(0, 12).toUpperCase(), status, status);
+		return id;
+	}
+
+	/** A COMPLETED job of SCHOOL_ADMIN_A whose file is READY report media: the id of the media. */
+	private UUID reportFileOf(Fixture f) {
+		UUID media = Ids.newId();
+		this.jdbc.update("""
+				insert into media (id, owner_id, school_id, purpose, context_type, context_id, bucket, object_key, mime_type,
+				                   media_kind, size_bytes, status, original_filename)
+				values (?, ?, ?, 'REPORT_EXPORT', 'SCHOOL', ?, 'school-media-test', ?, 'text/csv', 'OTHER', 10, 'READY', 'matrix.csv')""", media,
+				userOf(SCHOOL_ADMIN_A), f.schoolA(), f.schoolA(), "schools/" + f.schoolA() + "/report-export/" + media + "/original");
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into report_jobs (id, scope, school_id, requested_by, report_type, parameters, locale, status, result_media_id, file_name,
+				                         size_bytes, finished_at, expires_at, created_at, updated_at)
+				values (?, 'SCHOOL', ?, ?, 'FEE_ARREARS', '{}'::jsonb, 'en', 'COMPLETED', ?, 'matrix.csv', 10, now(), now() + interval '7 days', now(), now())""",
+				id, f.schoolA(), userOf(SCHOOL_ADMIN_A), media);
+		return media;
+	}
+
+	/** Ends the jobs of this report type that are still active, so that the next start of it is not a conflict. */
+	private void clearActiveReportJobs(String type) {
+		this.jdbc.update("update report_jobs set status = 'FAILED', failure_code = 'report.failed', finished_at = now() where report_type = ? and status in ('QUEUED', 'RUNNING')",
+				type);
+	}
+
+	List<Case> reportJobCases() {
+		List<Case> cases = new ArrayList<>();
+		Name[] managers = SCHOOL_A_MANAGERS;
+		Name[] classTeachers = { TEACHER_LEAD_A, TEACHER_SUBJECT_A };
+		// a guardian is no member of the school: the list and the start answer 404 (the synchronous class report says 403 to the guardian of a child of the class)
+		Name[] classBystanders = { STUDENT_A1 };
+		// what may be asked is what the synchronous exports allow: anybody who sees the school may ask for the list (it holds only what they may
+		// run), a person who cannot see the school finds none (404)
+		Name[] seeTheSchool = concat(managers, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		String base = SCHOOLS;
+		cases.add(new Case("GET report job types of school A", HttpMethod.GET, (f) -> base + f.schoolA() + "/report-jobs/types", null,
+				allow(200, seeTheSchool), 404));
+		cases.add(new Case("GET own report jobs of school A", HttpMethod.GET, (f) -> base + f.schoolA() + "/report-jobs", null, allow(200, seeTheSchool),
+				404));
+		// start: the report's own rights (the fee reports: school.fees.report at the school or a campus; attendance: the same people as the CSV)
+		cases.add(school("POST start the fee arrears report in the background", HttpMethod.POST, (f) -> {
+			ensureFees(f);
+			clearActiveReportJobs("FEE_ARREARS");
+			return base + f.schoolA() + "/report-jobs";
+		}, (f) -> Map.of("type", "FEE_ARREARS"), 202, concat(SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS), SCHOOL_A_MEMBERS));
+		cases.add(school("POST start the attendance report of the school in the background", HttpMethod.POST, (f) -> {
+			clearActiveReportJobs("ATTENDANCE_SUMMARY");
+			return base + f.schoolA() + "/report-jobs";
+		}, (f) -> Map.of("type", "ATTENDANCE_SUMMARY"), 202, managers, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("POST start the attendance report of a class in the background", HttpMethod.POST, (f) -> {
+			clearActiveReportJobs("PERIOD_ATTENDANCE");
+			return base + f.schoolA() + "/report-jobs";
+		}, (f) -> Map.of("type", "PERIOD_ATTENDANCE", "parameters", Map.of("classId", freshClass(f).toString())), 202, concat(managers, classTeachers),
+				classBystanders));
+		cases.add(new Case("POST start an unknown report", HttpMethod.POST, (f) -> base + f.schoolA() + "/report-jobs",
+				(f) -> Map.of("type", "NO_SUCH_REPORT"), allow(400, seeTheSchool), 404));
+		// a job is its requester's alone: the administrator of the same school, the platform and everybody else find nothing (404)
+		cases.add(new Case("GET a report job (its requester only)", HttpMethod.GET, (f) -> "/api/v1/report-jobs/" + reportJobOf(f, "FAILED"), null,
+				allow(200, SCHOOL_ADMIN_A), 404));
+		cases.add(new Case("POST cancel a report job (its requester only)", HttpMethod.POST,
+				(f) -> "/api/v1/report-jobs/" + reportJobOf(f, "QUEUED") + "/cancel", null, allow(200, SCHOOL_ADMIN_A), 404));
+		cases.add(new Case("DELETE a report job (its requester only)", HttpMethod.DELETE, (f) -> "/api/v1/report-jobs/" + reportJobOf(f, "FAILED"), null,
+				allow(204, SCHOOL_ADMIN_A), 404));
+		// the file: the requester only, and only while they hold the report's permission (the fee report permission here)
+		cases.add(new Case("GET the signed link of a report file (its requester only)", HttpMethod.GET, (f) -> {
+			ensureFees(f);
+			return "/api/v1/media/" + reportFileOf(f) + "/url";
+		}, null, allow(200, SCHOOL_ADMIN_A), 404));
+		cases.add(new Case("GET the metadata of a report file (its requester only)", HttpMethod.GET, (f) -> {
+			ensureFees(f);
+			return "/api/v1/media/" + reportFileOf(f);
+		}, null, allow(200, SCHOOL_ADMIN_A), 404));
+		cases.add(new Case("DELETE a report file through the media API (nobody)", HttpMethod.DELETE, (f) -> {
+			ensureFees(f);
+			return "/api/v1/media/" + reportFileOf(f);
+		}, null, allow(403, SCHOOL_ADMIN_A), 404));
+		// the platform's reports: the report's own platform permission (platform.payments.read); the lists show only the caller's own
+		cases.add(new Case("GET platform report job types", HttpMethod.GET, (f) -> PLATFORM + "/report-jobs/types", null, allow(200, EVERY_ACTIVE_PERSONA)));
+		cases.add(new Case("GET own platform report jobs", HttpMethod.GET, (f) -> PLATFORM + "/report-jobs", null, allow(200, EVERY_ACTIVE_PERSONA)));
+		cases.add(new Case("POST start the payment reconciliation report in the background", HttpMethod.POST, (f) -> {
+			clearActiveReportJobs("PAYMENT_RECONCILIATION");
+			return PLATFORM + "/report-jobs";
+		}, (f) -> Map.of("type", "PAYMENT_RECONCILIATION", "parameters", Map.of("from", "2026-12-01", "to", "2026-12-01")), allow(202, PLATFORM_ADMIN)));
+		cases.add(new Case("POST start a school report as a platform report", HttpMethod.POST, (f) -> PLATFORM + "/report-jobs",
+				(f) -> Map.of("type", "FEE_ARREARS"), allow(400, EVERY_ACTIVE_PERSONA)));
 		return cases;
 	}
 

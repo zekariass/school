@@ -407,3 +407,18 @@ on conflict (code) do update
       description = excluded.description,
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+-- u34 background reports: GENERIC texts to the person who asked for a report (no argument at all: never a figure, a name, a school, the report's
+-- title or its parameters). The page to open is the person's Downloads. Each once per job (alreadyNotified).
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('REPORT_READY',  'SCHOOL', '{IN_APP}', false, true, 'A report prepared in the background is ready to download (to the person who asked for it; generic text: nothing about the report)', false, false),
+  ('REPORT_FAILED', 'SCHOOL', '{IN_APP}', false, true, 'A report prepared in the background could not be finished (to the person who asked for it; generic text: nothing about the report)', false, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;

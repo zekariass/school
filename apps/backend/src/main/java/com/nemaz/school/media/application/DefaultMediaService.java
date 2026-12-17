@@ -166,6 +166,54 @@ class DefaultMediaService implements MediaService {
 	}
 
 	@Override
+	public UUID storeGeneratedFile(GeneratedFile file) {
+		// U-34 report exports: server-generated CSV only; never a way around the upload checks and the scan for client files
+		boolean schoolContext = file.context().type() == ContextType.SCHOOL;
+		if (file.purpose() != MediaPurpose.REPORT_EXPORT || !MimeCatalog.CSV.equals(file.mimeType())
+				|| (!schoolContext && file.context().type() != ContextType.USER)) {
+			throw new IllegalArgumentException("Only generated report CSV files may be stored without an upload");
+		}
+		long size;
+		String digest;
+		try (java.io.InputStream in = java.nio.file.Files.newInputStream(file.path())) {
+			MessageDigest sha = MessageDigest.getInstance("SHA-256");
+			byte[] buffer = new byte[64 * 1024];
+			long total = 0;
+			for (int n = in.read(buffer); n >= 0; n = in.read(buffer)) {
+				sha.update(buffer, 0, n);
+				total += n;
+			}
+			size = total;
+			digest = HexFormat.of().formatHex(sha.digest());
+		}
+		catch (java.io.IOException | NoSuchAlgorithmException ex) {
+			throw new IllegalStateException("Could not read the generated file", ex);
+		}
+		if (size > PurposeRules.REPORT_EXPORT_MAX) {
+			throw ApiException.unprocessable("media.too_large", PurposeRules.REPORT_EXPORT_MAX / PurposeRules.MB);
+		}
+		Media row = this.media.saveAndFlush(Media.pending(file.ownerId(), file.purpose(), file.context(),
+				schoolContext ? file.context().id() : null, this.storageProperties.bucket(), "pending/" + Ids.newId(),
+				MediaUploads.sanitizeFilename(file.filename()), file.mimeType(), MimeCatalog.kind(file.mimeType()), size, digest));
+		String key = MediaUploads.objectKey(file.context(), file.purpose(), row.getId());
+		row.relocate(key);
+		row.generated(this.clock.instant());
+		this.media.saveAndFlush(row);
+		this.storage.put(key, file.path(), file.mimeType());
+		if (TransactionSynchronizationManager.isSynchronizationActive()) {
+			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+				@Override
+				public void afterCompletion(int status) {
+					if (status != STATUS_COMMITTED) {
+						DefaultMediaService.this.storage.delete(key);
+					}
+				}
+			});
+		}
+		return row.getId();
+	}
+
+	@Override
 	public UUID copyImage(UUID sourceMediaId, MediaPurpose purpose, MediaContext context, UUID ownerId) {
 		Media source = this.media.findById(sourceMediaId)
 			.filter((m) -> m.getStatus() == MediaStatus.READY && m.getMediaKind() == MediaKind.IMAGE)

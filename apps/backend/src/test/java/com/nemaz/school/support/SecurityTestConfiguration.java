@@ -98,6 +98,13 @@ public class SecurityTestConfiguration {
 		return new FakePayableSource();
 	}
 
+	// u34 background reports
+	/** A report of a later milestone, registered through the report SPI only (see its Javadoc). */
+	@Bean
+	ControllableReportSource controllableReportSource(com.nemaz.school.common.security.SchoolGate gate) {
+		return new ControllableReportSource(gate);
+	}
+
 	// m29 payment reconciliation
 	/** The reversal side of the test payable (see its Javadoc). */
 	@Bean

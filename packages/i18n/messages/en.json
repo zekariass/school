@@ -292,7 +292,8 @@
     "exams": "Exams",
     "reportCards": "Report cards",
     "progress": "Progress",
-    "billing": "Plan and billing"
+    "billing": "Plan and billing",
+    "downloads": "Downloads"
   },
   "locale": {
     "label": "Language"
@@ -5873,7 +5874,8 @@
       "tutorRequirements": "Tutor requirements",
       "schoolPayouts": "School payouts",
       "questionBanks": "Question banks",
-      "reconciliation": "Reconciliation"
+      "reconciliation": "Reconciliation",
+      "downloads": "Downloads"
     },
     "overview": {
       "schools": "Create schools, set their plan and choose who administers them.",
@@ -5899,7 +5901,8 @@
       "tutorRequirements": "What each country asks of a tutor before verification: which requirements are mandatory, which are needed before teaching children, and their order.",
       "schoolPayouts": "What the platform owes each school, the schools' bank accounts to check and the payouts to make and record.",
       "questionBanks": "Question banks for schools with online exams: write, import and approve questions, and choose which country or education system a bank is meant for.",
-      "reconciliation": "Where our payments and the providers disagree, the reconciliation runs, and marking a payment reversed."
+      "reconciliation": "Where our payments and the providers disagree, the reconciliation runs, and marking a payment reversed.",
+      "downloads": "Reports of the platform that are prepared in the background, and their files."
     },
     "filters": {
       "status": "Status",
@@ -15354,7 +15357,8 @@
             "open": "Open",
             "status": "Status"
           }
-        }
+        },
+        "openDownloads": "Prepare it in the background (Downloads)"
       },
       "cashStatus": {
         "OPEN": "Open",
@@ -23056,6 +23060,64 @@
         "body": "The plan page shows what has been confirmed, and every paid invoice is a receipt. If you paid and it does not appear, wait a few minutes, and do not pay again."
       },
       "loadFailed": "We couldn't check the payment right now."
+    }
+  },
+  "reports": {
+    "title": "Downloads",
+    "subtitle": "Reports that are too large to download at once are prepared in the background. Ask for one here, then download it when it is ready.",
+    "platformSubtitle": "Platform reports that are prepared in the background. Ask for one here, then download it when it is ready.",
+    "privacyNote": "A report is yours alone: nobody else can see or download it, and it is deleted a few days after it is ready. It stops being available at once if you lose the permission it needs.",
+    "types": {
+      "FEE_ARREARS": "Fee arrears and ageing",
+      "FEE_CASH_BOOK": "Fee cash book",
+      "FEE_RECEIPT_REGISTER": "Fee receipts register",
+      "ATTENDANCE_SUMMARY": "Attendance summary",
+      "PERIOD_ATTENDANCE": "Attendance by period",
+      "PAYMENT_RECONCILIATION": "Payment reconciliation"
+    },
+    "param": {
+      "from": "From",
+      "to": "To",
+      "year": "Year"
+    },
+    "new": {
+      "title": "Prepare a report",
+      "report": "Report",
+      "choose": "Choose a report",
+      "none": "There is no report you can prepare here.",
+      "typesFailed": "The list of reports could not be loaded.",
+      "defaultsHint": "Leave a date or the year empty to use the report's usual period. The file is made from the data as it is when the report starts.",
+      "range": "The end date must not be before the start date.",
+      "missing": "Fill in every required field.",
+      "start": "Prepare the report",
+      "starting": "Starting...",
+      "started": "The report is being prepared.",
+      "failed": "The report could not be started."
+    },
+    "jobs": {
+      "title": "Your reports",
+      "empty": "You have not asked for a report yet.",
+      "failed": "Your reports could not be loaded.",
+      "asked": "Asked {when}",
+      "waiting": "Waiting for a turn...",
+      "rows": "Rows written: {count}",
+      "keptUntil": "Kept until {when}",
+      "cancelling": "Stopping...",
+      "expired": "The file was deleted. Ask for the report again if you still need it.",
+      "failedGeneric": "The report could not be prepared. Please try again.",
+      "actionFailed": "That did not work. Please try again.",
+      "download": "Download",
+      "cancel": "Cancel",
+      "remove": "Remove from the list",
+      "deleteFile": "Delete the file",
+      "status": {
+        "QUEUED": "Waiting",
+        "RUNNING": "Preparing",
+        "COMPLETED": "Ready",
+        "FAILED": "Failed",
+        "CANCELLED": "Cancelled",
+        "EXPIRED": "Deleted"
+      }
     }
   }
 }
