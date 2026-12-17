@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { candidateSchools, childrenAt, chooseChild, chooseSchool, enabledSchools, schoolOfClass, toChildRefs, type ChildRef } from './schools';
 
 const child = (over: Partial<ChildRef> & { studentId: string }): ChildRef => ({ name: over.studentId, canViewAcademics: true, schools: [], classes: [], ...over });
-const caps = (enabled: boolean, timeZone = 'Africa/Nairobi', canManage = false) => ({ enabled, timeZone, canManage });
+const caps = (enabled: boolean, timeZone = 'Africa/Nairobi', canManage = false) => ({ enabled, timeZone, canManage, generatorEnabled: false });
 
 describe('candidate schools', () => {
   it('offers a guardian only the schools of children whose link allows academics', () => {
