@@ -3,6 +3,7 @@
 import { InboxIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
+import { GateCards } from "@/components/analytics/gate-cards";
 import { useFormatDate } from "@/components/calendar-preference";
 import { EmptyNotice } from "@/components/console/states";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -31,6 +32,7 @@ export function ReleaseGateTables({ report, showSchools }: { report: ReleaseGate
 
   return (
     <div className="flex flex-col gap-8">
+      <GateCards shaped={shaped} />
       {shaped.rates.length > 0 ? (
         <TableSection title={t("rates.title")} hint={t("rates.hint")} headingId="analytics-rates">
           <RatesTable weeks={shaped.weeks} rates={shaped.rates} showSchools={showSchools} labelledBy="analytics-rates" />
