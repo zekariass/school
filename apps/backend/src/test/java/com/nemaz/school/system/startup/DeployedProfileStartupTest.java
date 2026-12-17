@@ -246,6 +246,9 @@ class DeployedProfileStartupTest {
 					"--school.web.forwarded-ip.secret=Vq3mT8zLp1Xc6RbN0wKe5HyD2gJs9FuA",
 					"--school.safeguarding.encryption.active-key-id=k1",
 					"--school.safeguarding.encryption.keys.k1=UTd4IW1QMiN2TDkka1I0JnRXNip6Tjhe" + "YkgzQGNGNSU=",
+					// u51 second factor
+					"--school.auth.mfa.encryption.active-key-id=k1",
+					"--school.auth.mfa.encryption.keys.k1=cFgzIXZCOCNuTTIkcUw3JndFNCpyVDleeVUxQGlPNiU=",
 					"--school.attendance.secrets.active-key-id=k1",
 					"--school.attendance.secrets.keys.k1=SGc0IXNENyNqSzIkcFc5JnhCNSpuTTFeY1Y4QHpRMyU=",
 					"--school.attendance.secrets.qr-key=clQ2IXlVMyNpTzgkYVMxJmRGNCpnSDdeakwyQGtaOSU=",

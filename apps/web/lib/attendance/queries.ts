@@ -6,6 +6,7 @@ import { periodQuery, periodQueryString, type PeriodFilters } from "./period-rep
 import { dashboardQuery, reportQuery, reportQueryString, type ReportFilters } from "./report";
 import { isWriteResult, type RollRequest, type WriteResult } from "./roll";
 import { staffCsvPath, staffDailyQuery, staffMonthlyQuery, type StaffCorrectionRequest, type StaffDayRequest } from "./staff";
+import { stepUpFetch } from "@/lib/step-up";
 
 type S = components["schemas"];
 
@@ -117,7 +118,7 @@ export const downloadStaffCsv = (schoolId: string, kind: "daily" | "monthly", fi
  * for 429, the `Retry-After` seconds.
  */
 async function downloadCsv(path: string): Promise<Blob> {
-  const response = await fetch(`${window.location.origin}/api/bff/api/v1${path}`, {
+  const response = await stepUpFetch(`${window.location.origin}/api/bff/api/v1${path}`, {
     cache: "no-store",
     headers: { Accept: "text/csv, application/problem+json", "Accept-Language": document.documentElement.lang || "en" },
   });

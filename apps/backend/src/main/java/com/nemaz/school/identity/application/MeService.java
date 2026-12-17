@@ -83,11 +83,14 @@ public class MeService {
 
 	private final ApplicationEventPublisher events;
 
+	private final MfaService mfa;
+
 	MeService(UserRepository users, PasswordCredentialRepository credentials, RoleAssignments roleAssignments,
 			ReferenceData reference, UserSnapshotCache snapshots, AuthSessionStore sessions, TokenService tokens,
 			PasswordEncoder encoder, AuditLog audit, MediaService media, List<AccountMemberships> memberships,
 			Clock clock, CountryResolver countryResolver, PasswordPolicy passwordPolicy, AuthRateLimits limits,
-			ApplicationEventPublisher events) {
+			ApplicationEventPublisher events, MfaService mfa) {
+		this.mfa = mfa;
 		this.countryResolver = countryResolver;
 		this.passwordPolicy = passwordPolicy;
 		this.limits = limits;
@@ -109,7 +112,7 @@ public class MeService {
 	@Transactional(readOnly = true)
 	public Me get(CurrentUser current, Locale locale) {
 		User user = find(current);
-		return me(user, locale);
+		return me(current, user, locale);
 	}
 
 	public Me update(CurrentUser current, ProfileChange change, Locale locale) {
@@ -144,7 +147,7 @@ public class MeService {
 		if (!Objects.equals(before.get("preferredLanguageCode"), after.get("preferredLanguageCode"))) {
 			this.snapshots.evictAfterCommit(user.getId());
 		}
-		return me(user, locale);
+		return me(current, user, locale);
 	}
 
 	/**
@@ -165,7 +168,7 @@ public class MeService {
 				.target("user", user.getId())
 				.metadata("mediaId", mediaId.toString()));
 		}
-		return me(user, locale);
+		return me(current, user, locale);
 	}
 
 	/** Removes the avatar and deletes its file. */
@@ -180,10 +183,10 @@ public class MeService {
 				.target("user", user.getId())
 				.metadata("mediaId", previous.toString()));
 		}
-		return me(user, locale);
+		return me(current, user, locale);
 	}
 
-	private Me me(User user, Locale locale) {
+	private Me me(CurrentUser current, User user, Locale locale) {
 		MediaSummary avatar = (user.getAvatarMediaId() != null) ? this.media.summary(user.getAvatarMediaId()).orElse(null)
 				: null;
 		List<SchoolMembership> schools = this.memberships.stream().flatMap((m) -> m.activeFor(user.getId()).stream()).toList();
@@ -198,7 +201,7 @@ public class MeService {
 		PasswordCredential credential = this.credentials.findById(user.getId()).orElse(null);
 		return new Me(user, credential != null, credential != null && credential.isMustChange(),
 				this.roleAssignments.activeAssignments(user.getId(), locale), avatar, schools, country,
-				List.copyOf(countries.values()));
+				List.copyOf(countries.values()), this.mfa.state(current));
 	}
 
 	/**
@@ -261,7 +264,7 @@ public class MeService {
 	 * {@code countries} are the configurations of that country and of the countries of the user's school memberships.
 	 */
 	public record Me(User user, boolean hasPassword, boolean mustChangePassword, List<AssignmentView> assignments, MediaSummary avatar,
-			List<SchoolMembership> memberships, CountryInfo country, List<CountryInfo> countries) {
+			List<SchoolMembership> memberships, CountryInfo country, List<CountryInfo> countries, MfaService.State mfa) {
 	}
 
 }

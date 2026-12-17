@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
@@ -47,6 +48,7 @@ public class SupportSessionController {
 	}
 
 	@PostMapping
+	@RequiresStepUp
 	@ResponseStatus(HttpStatus.CREATED)
 	@Idempotent
 	@PreAuthorize(CAN_VIEW)

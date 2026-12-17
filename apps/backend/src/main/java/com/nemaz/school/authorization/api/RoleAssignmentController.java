@@ -3,6 +3,7 @@ package com.nemaz.school.authorization.api;
 import java.time.Instant;
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.authorization.application.RoleAssignmentService;
 import com.nemaz.school.authorization.domain.AssignmentStatus;
 import com.nemaz.school.authorization.domain.RoleAssignment;
@@ -66,6 +67,7 @@ public class RoleAssignmentController {
 	}
 
 	@PostMapping
+	@RequiresStepUp
 	@ResponseStatus(HttpStatus.CREATED)
 	@Idempotent
 	@PreAuthorize("@authz.anywhere('" + Permissions.PLATFORM_ROLES_MANAGE + "')")
@@ -77,6 +79,7 @@ public class RoleAssignmentController {
 	}
 
 	@DeleteMapping("/{id}")
+	@RequiresStepUp
 	@PreAuthorize("@authz.anywhere('" + Permissions.PLATFORM_ROLES_MANAGE + "')")
 	@Operation(operationId = "revokeRoleAssignment", summary = "Revoke a role assignment (it stays listed as REVOKED)")
 	public RoleAssignmentResponse revoke(@PathVariable UUID id) {

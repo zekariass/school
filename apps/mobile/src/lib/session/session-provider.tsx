@@ -112,7 +112,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         roles: identity.roles,
         preferredRole: remembered.role,
         signInMethod: remembered.method,
-        profile: { displayName: me.displayName, accessKind: identity.accessKind, mustChangePassword: me.mustChangePassword === true },
+        profile: {
+          displayName: me.displayName,
+          accessKind: identity.accessKind,
+          mustChangePassword: me.mustChangePassword === true,
+          secondFactorSetupNeeded: me.secondFactor?.required === true && me.secondFactor.enrolled === false,
+        },
       });
     },
     [queryClient],

@@ -9,6 +9,7 @@ import { CodeSlots } from '@/components/auth/code-slots';
 import { Button, Screen, Text } from '@/components/ui';
 import { authMessageFor, retryAfterOf, type AuthMessage } from '@/lib/auth/auth-problems';
 import { requestOtp, verifyOtp } from '@/lib/auth/auth-requests';
+import { holdChallenge } from '@/lib/auth/second-factor';
 import {
   DEFAULT_CODE_LENGTH,
   RESEND_COOLDOWN_SECONDS,
@@ -54,10 +55,20 @@ export default function VerifyScreen() {
   const verify = useMutation({
     networkMode: 'always',
     retry: false,
-    mutationFn: async (value: string) => {
-      await completeSignIn(await verifyOtp(phone, value));
+    mutationFn: async (value: string): Promise<'signedIn' | 'secondFactor'> => {
+      const outcome = await verifyOtp(phone, value);
+      // U-51: an account with a second factor is asked for it first; the challenge stays in memory only.
+      if (outcome.kind === 'secondFactor') {
+        holdChallenge(outcome.challengeToken, outcome.expiresIn);
+        return 'secondFactor';
+      }
+      await completeSignIn(outcome.tokens);
+      return 'signedIn';
     },
-    onSuccess: () => router.replace('/'),
+    onSuccess: (result) => {
+      if (result === 'secondFactor') router.replace({ pathname: '/second-factor', params: { via: 'otp' } });
+      else router.replace('/');
+    },
     onError: (error) => {
       const retryAfter = retryAfterOf(error);
       setFailure({ message: authMessageFor(error), ...(retryAfter ? { until: nowMs() + retryAfter * 1000 } : {}) });

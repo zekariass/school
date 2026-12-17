@@ -7,11 +7,14 @@ import java.util.UUID;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.identity.application.AccountLockService;
 import com.nemaz.school.identity.application.AccountLockService.LockAction;
 import com.nemaz.school.identity.application.AccountLockService.LockHistoryEntry;
 import com.nemaz.school.identity.application.AccountLockService.LockReason;
 import com.nemaz.school.identity.application.AccountLockService.LockReasonCode;
+import com.nemaz.school.identity.application.MfaService;
+import com.nemaz.school.identity.application.MfaService.ResetReason;
 import com.nemaz.school.identity.application.PlatformUserSearch;
 import com.nemaz.school.identity.application.PlatformUserSearch.UserSummary;
 import io.swagger.v3.oas.annotations.Operation;
@@ -23,6 +26,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,6 +35,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -47,9 +52,12 @@ public class PlatformUserController {
 
 	private final AccountLockService locks;
 
-	PlatformUserController(PlatformUserSearch search, AccountLockService locks) {
+	private final MfaService mfa;
+
+	PlatformUserController(PlatformUserSearch search, AccountLockService locks, MfaService mfa) {
 		this.search = search;
 		this.locks = locks;
+		this.mfa = mfa;
 	}
 
 	@PostMapping("/search")
@@ -68,6 +76,7 @@ public class PlatformUserController {
 
 	@PostMapping("/{userId}/lock")
 	@PreAuthorize("@authz.platform('" + Permissions.PLATFORM_USERS_LOCK + "')")
+	@RequiresStepUp
 	@Operation(operationId = "lockUserAccount", summary = """
 			Lock an account platform-wide (platform.users.lock: platform moderators and administrators). Every session is revoked \
 			at once (sockets and push devices close); nothing is deleted. A reason code is required, the optional note (at most \
@@ -80,11 +89,25 @@ public class PlatformUserController {
 
 	@PostMapping("/{userId}/unlock")
 	@PreAuthorize("@authz.platform('" + Permissions.PLATFORM_USERS_LOCK + "')")
+	@RequiresStepUp
 	@Operation(operationId = "unlockUserAccount", summary = """
 			Unlock a LOCKED account (platform.users.lock); the person signs in again. Also lifts a lock that a moderation case \
 			applied (the case history is not rewritten). Same reason and note rules as the lock; 409 user.not_locked""")
 	public AccountLockState unlock(@PathVariable UUID userId, @Valid @RequestBody LockRequest request) {
 		return AccountLockState.from(this.locks.unlock(CurrentUser.require(), userId, request.reasonCode(), request.note()));
+	}
+
+	@PostMapping("/{userId}/mfa/reset")
+	@PreAuthorize("@authz.platform('" + Permissions.PLATFORM_USERS_MFA_RESET + "')")
+	@RequiresStepUp
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Operation(operationId = "resetUserSecondFactor", summary = """
+			Remove the second factor of another account, e.g. a lost phone (U-51; platform.users.mfa_reset: platform administrators). \
+			Every session of the account ends at once and its owner is told; with a reason code, audited (never a note). Needs a \
+			fresh second factor of the administrator (403 mfa.step_up_required). 404 user.not_found, 409 mfa.cannot_reset_self (switch \
+			your own off in your account), mfa.not_enrolled""")
+	public void resetSecondFactor(@PathVariable UUID userId, @Valid @RequestBody SecondFactorResetRequest request) {
+		this.mfa.resetByAdmin(CurrentUser.require(), userId, request.reasonCode());
 	}
 
 	@GetMapping("/{userId}/lock-history")
@@ -127,6 +150,10 @@ public class PlatformUserController {
 
 	}
 
+	@Schema(name = "SecondFactorResetRequest")
+	public record SecondFactorResetRequest(@NotNull(message = "validation.required") ResetReason reasonCode) {
+	}
+
 	@Schema(name = "AccountLockState")
 	public record AccountLockState(@NotNull UUID userId,
 			@NotNull @Schema(allowableValues = { "LOCKED", "ACTIVE" }) String status) {
@@ -141,11 +168,12 @@ public class PlatformUserController {
 	public record PlatformUserSummary(@NotNull UUID id, @NotNull String displayName, String maskedPhone, String maskedEmail,
 			@NotNull @Schema(allowableValues = { "PENDING", "ACTIVE", "LOCKED", "SUSPENDED", "DEACTIVATED" }) String status,
 			@NotNull @Schema(allowableValues = { "STANDARD", "MANAGED" }) String accountType, @NotNull Instant createdAt,
-			@NotNull @Schema(description = "Role codes held at PLATFORM or COUNTRY scope (platform staff); empty for everybody else") List<String> platformRoles) {
+			@NotNull @Schema(description = "Role codes held at PLATFORM or COUNTRY scope (platform staff); empty for everybody else") List<String> platformRoles,
+			@NotNull @Schema(description = "U-51: the account has a second factor (on, or waiting for its first code) that a platform administrator could reset") boolean secondFactor) {
 
 		static PlatformUserSummary from(UserSummary s) {
 			return new PlatformUserSummary(s.id(), s.displayName(), s.maskedPhone(), s.maskedEmail(), s.status(),
-					s.accountType(), s.createdAt(), s.platformRoles());
+					s.accountType(), s.createdAt(), s.platformRoles(), s.secondFactor());
 		}
 
 	}

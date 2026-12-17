@@ -17,6 +17,7 @@ import type {
   SchemeRequest,
   UnpublishReason,
 } from "./types";
+import { stepUpFetch } from "@/lib/step-up";
 
 /** Page size of the assessment list and of a family's results ("Load more"). */
 export const GRADING_PAGE = 20;
@@ -443,7 +444,7 @@ export const fetchFamilyPeriodResults = async (schoolId: string, studentId: stri
  * A refusal throws `ApiRequestError` with the API's problem and, for 429, the `Retry-After` seconds.
  */
 async function downloadCsv(path: string): Promise<Blob> {
-  const response = await fetch(`${window.location.origin}/api/bff/api/v1${path}`, {
+  const response = await stepUpFetch(`${window.location.origin}/api/bff/api/v1${path}`, {
     cache: "no-store",
     headers: { Accept: "text/csv, application/problem+json", "Accept-Language": document.documentElement.lang || "en" },
   });
