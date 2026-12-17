@@ -887,6 +887,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(examFamilyCases()); // t1 exams: a guardian's view (M42 follow-up)
 		cases.addAll(lessonPlanPrintCases()); // t2 lesson planning: the PDF of a plan (M39-pdf)
 		cases.addAll(schoolBillingCases()); // t5 school billing (M31)
+		cases.addAll(examFollowups2Cases()); // t1 exams: the education systems of the platform banks' picker (M42 follow-up 2)
 		return cases;
 	}
 
@@ -8304,6 +8305,18 @@ class AuthorizationMatrixTest {
 					id, school, userOf(PLATFORM_ADMIN));
 			return platform + "/schools/" + school + "/discounts/" + id + "/revoke";
 		}, null, allow(200, PLATFORM_ADMIN)));
+		return cases;
+	}
+
+	// ---- t1 exams: platform question bank pickers (M42 follow-up 2) --------------------------------------
+
+	List<Case> examFollowups2Cases() {
+		List<Case> cases = new ArrayList<>();
+		// platform.questionbank.manage (platform administrators only); every school persona is 403
+		cases.add(new Case("GET platform question bank education systems", HttpMethod.GET, (f) -> PLATFORM + "/question-banks/education-systems", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET platform question bank", HttpMethod.GET, (f) -> PLATFORM + "/question-banks/" + mxBank(f, true, "DRAFT").bank(), null,
+				allow(200, PLATFORM_ADMIN)));
 		return cases;
 	}
 

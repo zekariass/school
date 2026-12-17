@@ -5816,7 +5816,8 @@
       "marketplace": "Tutor marketplace",
       "tutoringGroupDisputes": "Group class disputes",
       "tutorRequirements": "Tutor requirements",
-      "schoolPayouts": "School payouts"
+      "schoolPayouts": "School payouts",
+      "questionBanks": "Question banks"
     },
     "overview": {
       "schools": "Create schools, set their plan and choose who administers them.",
@@ -5840,7 +5841,8 @@
       "marketplace": "Commission, price floor, listing runs, tutors' payouts, group classes, home requests and the finance report of the tutor marketplace.",
       "tutoringGroupDisputes": "Problems families reported with held group class sessions. Read one, then keep the session paid to the tutor or refund it.",
       "tutorRequirements": "What each country asks of a tutor before verification: which requirements are mandatory, which are needed before teaching children, and their order.",
-      "schoolPayouts": "What the platform owes each school, the schools' bank accounts to check and the payouts to make and record."
+      "schoolPayouts": "What the platform owes each school, the schools' bank accounts to check and the payouts to make and record.",
+      "questionBanks": "Question banks for schools with online exams: write, import and approve questions, and choose which country or education system a bank is meant for."
     },
     "filters": {
       "status": "Status",
@@ -8127,6 +8129,31 @@
           "ENDED": "Ended",
           "REVOKED": "Revoked"
         }
+      }
+    },
+    "questionBanks": {
+      "title": "Question banks",
+      "subtitle": "The platform banks that schools with online exams can browse and copy. A school sees a bank only when its country and education system match the ones set here.",
+      "new": "New platform bank",
+      "newTitle": "New platform bank",
+      "editTitle": "Platform bank settings",
+      "audienceHelp": "Leave the country and the education system empty to offer the bank to every school.",
+      "empty": "No platform banks yet.",
+      "loadFailed": "The question banks could not be loaded.",
+      "failed": "That did not work. Try again.",
+      "saved": "Saved",
+      "name": "Name",
+      "country": "Country",
+      "anyCountry": "Every country",
+      "educationSystem": "Education system",
+      "anySystem": "Every education system",
+      "educationSystemHint": "Only schools that follow this education system will see the bank.",
+      "offered": "Offered to schools",
+      "ofSystem": "One education system",
+      "detailHelp": "Schools can read and copy this bank but never change it. Questions: {total}, approved: {approved}. A platform bank needs no second person to approve a question.",
+      "problems": {
+        "nameRequired": "Enter a name.",
+        "nameTooLong": "The name is too long."
       }
     }
   },
@@ -19089,7 +19116,10 @@
         "feedback": "Your teacher's feedback",
         "points": "Points: {awarded} of {max}",
         "checkRight": "Automatic check: right",
-        "checkWrong": "Automatic check: not right"
+        "checkWrong": "Automatic check: not right",
+        "childAnswer": "Your child's answer",
+        "childFeedback": "The teacher's feedback",
+        "backToExams": "Back to exams"
       }
     },
     "exams": {
@@ -19117,7 +19147,8 @@
           "STARTED": "Started",
           "HANDED_IN": "Handed in",
           "MISSED": "Not taken"
-        }
+        },
+        "answers": "See the answers"
       },
       "refresh": "Refresh",
       "back": "All exams",

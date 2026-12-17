@@ -8,6 +8,7 @@ import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
 import com.nemaz.school.common.web.Idempotent;
 import com.nemaz.school.curriculum.ObjectiveTag;
+import com.nemaz.school.grading.application.BankModels;
 import com.nemaz.school.grading.application.BankModels.ApproveRequest;
 import com.nemaz.school.grading.application.BankModels.Approved;
 import com.nemaz.school.grading.application.BankModels.Bank;
@@ -66,12 +67,25 @@ public class PlatformQuestionBankController {
 		return this.banks.list(CurrentUser.require(), null, cursor, limit);
 	}
 
+	@GetMapping("/education-systems")
+	@Operation(operationId = "listPlatformQuestionBankEducationSystems",
+			summary = "The active education systems a platform bank may be meant for (with the countries from /reference/countries, the picker of the console)")
+	public List<BankModels.EducationSystemChoice> educationSystems() {
+		return this.banks.educationSystems(CurrentUser.require());
+	}
+
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	@Idempotent
 	@Operation(operationId = "createPlatformQuestionBank")
 	public Bank create(@Valid @RequestBody BankRequest r) {
 		return this.banks.create(CurrentUser.require(), null, r);
+	}
+
+	@GetMapping("/{bankId}")
+	@Operation(operationId = "getPlatformQuestionBank")
+	public Bank get(@PathVariable UUID bankId) {
+		return this.banks.get(CurrentUser.require(), null, bankId);
 	}
 
 	@PatchMapping("/{bankId}")

@@ -2526,6 +2526,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/question-banks/education-systems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The active education systems a platform bank may be meant for (with the countries from /reference/countries, the picker of the console) */
+        get: operations["listPlatformQuestionBankEducationSystems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/question-banks/{bankId}": {
         parameters: {
             query?: never;
@@ -2533,7 +2550,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["getPlatformQuestionBank"];
         put?: never;
         post?: never;
         delete?: never;
@@ -25100,8 +25117,15 @@ export interface components {
             canContribute: boolean;
             /** @description The caller may rename, share or archive the bank */
             canManage: boolean;
+            /** @description A platform bank: the country it is meant for (null = every country) */
+            countryCode?: string;
             /** Format: date-time */
             createdAt: string;
+            /**
+             * Format: uuid
+             * @description A platform bank: the education system it is meant for (null = every system)
+             */
+            educationSystemId?: string;
             /** Format: uuid */
             gradeLevelId?: string;
             /** Format: uuid */
@@ -25124,8 +25148,19 @@ export interface components {
         QuestionBankCopyRequest: {
             name?: string;
         };
-        /** @description A new bank, owned by the caller. SUBJECT_TEAM needs subjectId. A platform bank has no subject, grade or visibility */
+        /** @description An active education system a platform bank may be meant for (countryCode null = international) */
+        QuestionBankEducationSystem: {
+            code: string;
+            countryCode?: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        /** @description A new bank, owned by the caller. SUBJECT_TEAM needs subjectId. A platform bank has no subject, grade or visibility; it may name the country and/or education system it is meant for (schools elsewhere do not see it), and a school's bank ignores both */
         QuestionBankRequest: {
+            countryCode?: string;
+            /** Format: uuid */
+            educationSystemId?: string;
             /** Format: uuid */
             gradeLevelId?: string;
             name: string;
@@ -25137,8 +25172,13 @@ export interface components {
              */
             visibility?: "PRIVATE" | "SUBJECT_TEAM" | "SCHOOL";
         };
-        /** @description Absent fields stay */
+        /** @description Absent fields stay. Only a platform bank takes a country or education system (clearCountry / clearEducationSystem make it open to every school again) */
         QuestionBankUpdateRequest: {
+            clearCountry?: boolean;
+            clearEducationSystem?: boolean;
+            countryCode?: string;
+            /** Format: uuid */
+            educationSystemId?: string;
             name?: string;
             /** @enum {string} */
             status?: "ACTIVE" | "ARCHIVED";
@@ -38475,6 +38515,66 @@ export interface operations {
         responses: {
             /** @description Created */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionBank"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformQuestionBankEducationSystems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionBankEducationSystem"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPlatformQuestionBank: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bankId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
