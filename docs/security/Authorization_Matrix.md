@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 1167 |
-| Endpoints with at least one matrix case | 1154 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 1169 |
+| Endpoints with at least one matrix case | 1156 |
 | Endpoints outside the matrix on the justified allow-list | 13 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 34 |
-| Matrix cases | 1241 (977 in the main suite, 264 in the moderation and safeguarding suite) |
+| Matrix cases | 1243 (979 in the main suite, 264 in the moderation and safeguarding suite) |
 | Personas | 31 (22 fixture personas, 9 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -624,12 +624,14 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### grading
 
-134 of 134 endpoints have a matrix case; 134 cases.
+136 of 136 endpoints have a matrix case; 136 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
 | `GET /api/v1/platform/question-banks` | GET platform question banks | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/question-banks` | POST platform question bank | **201**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/question-banks/education-systems` | GET platform question bank education systems | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/question-banks/{bankId}` | GET platform question bank | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `PATCH /api/v1/platform/question-banks/{bankId}` | PATCH platform question bank | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/question-banks/{bankId}/import` | POST import platform bank questions | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/platform/question-banks/{bankId}/questions` | GET platform bank questions | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
