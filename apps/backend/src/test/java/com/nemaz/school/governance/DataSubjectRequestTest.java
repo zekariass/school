@@ -161,8 +161,7 @@ class DataSubjectRequestTest extends PortfolioTestSupport {
 
 		UUID request = id(file(p.guardian1(), "EXPORT", p.s1(), 201));
 		String archive = download(p.guardian1(), request, 200);
-		assertThat(archive).contains("Abel volcano model", "Lava text of Abel", "Abel says well done", "For Abel", "\"notYetIncluded\"",
-				"messaging");
+		assertThat(archive).contains("Abel volcano model", "Lava text of Abel", "Abel says well done", "For Abel", "\"notYetIncluded\"");
 		assertThat(archive).doesNotContain("Bethlehem", p.s2().toString(), "A comment by another parent", p.guardian2().userId().toString(),
 				p.restricted().userId().toString(), "Court order");
 		JsonNode parsed = this.json.readTree(archive);
@@ -217,7 +216,7 @@ class DataSubjectRequestTest extends PortfolioTestSupport {
 		assertThat(internalStatus(request)).isEqualTo("APPROVED");
 
 		this.processor.processPending();
-		assertThat(internalStatus(request)).isEqualTo("PARTIALLY_COMPLETED");
+		assertThat(internalStatus(request)).isEqualTo("COMPLETED");
 		assertThat(get(MINE + "/" + request, p.guardian1()).get("status").asString()).isEqualTo("COMPLETED");
 		// the child's portfolio, its append-only history, inbox and name are gone
 		assertThat(this.jdbc.queryForObject("select count(*) from portfolio_items where student_id = ?", Integer.class, p.s1())).isZero();
@@ -241,7 +240,7 @@ class DataSubjectRequestTest extends PortfolioTestSupport {
 			.containsEntry("portfolio", "ERASED")
 			.containsEntry("notifications", "ERASED")
 			.containsEntry("guardians", "PARTLY_RETAINED")
-			.containsEntry("messaging", "NOT_SUPPORTED");
+			.containsEntry("messaging", "NOTHING_HELD");
 		assertThat(auditRowsContaining("erase me")).isZero();
 		assertThat(auditRowsContaining("Nice work")).isZero();
 	}

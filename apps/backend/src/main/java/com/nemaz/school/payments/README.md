@@ -62,6 +62,10 @@ with their credentials, and `SIMULATED` runs only in the `local` and `test` prof
 - **Gate your own feature**: school payables are also gated by the `payments` feature of the school; platform charges are
   gated only by your module's own flag and by the providers enabled for the country.
 - **Refunds do not exist** (D30, D37): money returned to a payer is a reversal recorded by finance (M29), never a provider call.
+- **Register a `PayableReversal` bean** for your types (M29) so that finance can mark one of your payments REVERSED. The core calls
+  `reverse` inside the reversal's own transaction after locking the payment row: reverse your effects under your own locks, idempotently,
+  or throw a 409 `ApiException` with your code (it rolls everything back). `check` says the same without writing (the console's
+  confirmation). Without a bean your type cannot be reversed (409 `payment.reversal_unsupported`). See "Reconciliation and reversals".
 
 ## Which provider a payment uses (M22b: country-aware, data only)
 
@@ -140,8 +144,71 @@ address), `initiate-per-hour` (20 per payer), `confirm-per-minute` (10 per payer
 leases them five minutes ahead, asks the provider outside any transaction, backs off exponentially (one minute to
 `poll-max-backoff`), and ends an unpaid payment as CANCELLED (EXPIRED) after the checkout time plus the grace.
 
+## Reconciliation and reversals (M29)
+
+Owner decision of 16 December 2026: reconcile **without** the providers' settlement report files for now, with a pluggable import point for
+them. As built: `docs/as-built/M29.md`; schema: Database_Design §4.26 "As built (M29)"; finance steps: Runbook 20.4. Ships off
+(`payments.reconciliation.enabled`, platform setting, default false).
+
+1. **The run** (`PaymentReconciler`, job `payments.reconcile`: every minute, ShedLock, returns `Integer`; a run finance asked for, else the
+   nightly one after `daily-at`) asks each provider's **status API only** (never a create) about: open payments older than `stale-after`,
+   FAILED and CANCELLED ones and SUCCEEDED ones of the window (`payments.reconciliation.window_days`, default 14), and every payment held as
+   MISMATCH that a person has not closed, whatever its age. A payment is asked again after `recheck-after`; a REVERSED one never. Provider calls
+   run outside any transaction.
+2. **What it does with the answer.** An open, FAILED or CANCELLED payment goes through `PaymentVerifier.applyAnswer` (trigger `RECONCILE`), the
+   one path to an outcome: a matching success is applied **once** (row lock; `PaymentSucceeded` once; owners idempotent by payment) and kept as
+   a `MISSED_SUCCESS` discrepancy RESOLVED by the system (`AUTO_APPLIED`); a success with another amount, currency or reference becomes the
+   sticky MISMATCH plus an OPEN discrepancy. **A SUCCEEDED payment is never changed automatically**: when the provider now answers otherwise
+   (another amount, failed, unknown) it is an OPEN discrepancy for a person. A MISMATCH payment is re-asked and stays in the queue.
+   (SUCCEEDED-but-not-VERIFIED cannot exist: `ck_payments_success_verified`.)
+3. **Throttling.** `max-calls-per-run` (500), `calls-per-minute` per provider across instances (rate limit `payment-reconcile-provider`, fails
+   closed: a refusal ends that provider's part of the run, Redis down fails the run), `max-consecutive-errors` (3) provider errors in a row and
+   the provider is left alone for the run; a failing payment backs off (one hour doubling to `max-backoff`, 24 h). One REQUESTED or RUNNING
+   run at a time (partial unique index); a run RUNNING longer than `stale-run-after` (1 h) is marked FAILED (`ABANDONED`).
+4. **Discrepancies** (`payment_discrepancies`): kind, what we had, what the provider said, when found and last seen. One OPEN row per payment and
+   kind (seen again: `seen_count`); decided once, RESOLVED or IGNORED, with who, when and a code (trigger); the same observation is not raised
+   again after a decision, a different one is. Deciding never moves money, except **RETURNED_TO_PAYER** of a mismatch kind on a MISMATCH
+   payment (the return's reference required): the payment ends FAILED (`MISMATCH_RETURNED`), `PaymentFailed` follows, and the payable can be
+   paid again. A mismatch is never accepted as a success (D30).
+5. **Reversal** (`PaymentReversals`, `POST /platform/payments/{id}/reversal`): a SUCCEEDED, VERIFIED payment becomes REVERSED with a reason
+   code (`REFUND_OUTSIDE`, `CHARGEBACK`, `PROVIDER_REVERSED`, `OTHER`) and the provider's or bank's reference, always the whole payment, in
+   **one transaction**: payment row locked; the owner's `PayableReversal.reverse` (or its 409); status REVERSED; a `payment_transactions` row
+   (REVERSAL, FINANCE, `provider_status` REVERSED); the append-only `payment_reversals` row (a deferred trigger refuses a REVERSED payment
+   without it); every OPEN discrepancy of the payment RESOLVED as `REVERSAL_RECORDED`; audit `payment.reversed` (ids and codes, **never an
+   amount or the reference**); `payments.PaymentReversed` (ids and codes). Lock order: the payment, then the owner's rows; deciding a
+   discrepancy takes the payment first too.
+6. **Owners** (each in its own module): `fees.application.FeePaymentReversals` (the manual-payment void rule: negative allocations, invoice
+   reopened, credit reversed, receipt VOIDED `RETURNED`; 409 `fee.credit_in_use`, `fee.reversal_not_settled`, `fee.invoice_not_payable`),
+   `billing.application.PlatformInvoiceReversals` (the administrator's void of a PAID invoice, `REFUNDED`; 409 `billing.reversal_not_settled`,
+   `billing.reversal_state`), `tutoring.application.TutoringPaymentReversals` (allowed only when tutoring's own RECORDED refunds equal the
+   whole payment; 409 `tutoring.reversal_refund_first`). Listener: `settlements.application.SettlementReversals` (credit if missing, then the
+   reversal, idempotent; the sweep stays the safety net).
+7. **Settlement reports** (not built): `domain.SettlementReportParser` is the import point (no implementation), with the tables
+   `payment_settlement_reports` and `payment_settlement_lines` (append-only, a line matched once) and discrepancies with source
+   `SETTLEMENT_REPORT`. Missing: a parser per provider (from the owner's sample files), the upload endpoint (who, size, a second person), the
+   matching pass and its tests.
+8. **Data.** Finance sees ids, codes, amounts and references, never a payer (`PaymentSummary` has no payer column); a lookup by reference is a
+   POST body, audited without the value; the references finance types live only in `payment_reversals`, `payment_transactions` and
+   `payment_discrepancies` (`PaymentReconciliationNoLeakTest`).
+
+| Endpoint (`platform.payments.reconcile`, platform scope) | Notes |
+|---|---|
+| `GET /api/v1/platform/payments/reconciliation` | overview: on/off, window, open discrepancies per kind, last and open run |
+| `GET|POST /api/v1/platform/payments/reconciliation/runs` | list; request a run (201, `@Idempotent`; 403 `payment.reconciliation_disabled`, 409 `payment.reconciliation_running`, 10 an hour) |
+| `GET /api/v1/platform/payments/discrepancies[?status&kind&providerCode&schoolId&paymentId]`, `GET .../{id}` | keyset; the detail carries the payment and its history |
+| `POST .../discrepancies/{id}/resolve` `{resolutionCode, reference?}`, `POST .../{id}/ignore` `{reasonCode}` | 409 `payment.discrepancy_decided`, `payment.discrepancy_resolution_invalid`; 400 `payment.discrepancy_reference_required` |
+| `POST /api/v1/platform/payments/lookup` `{reference}` | merchant or provider reference, exact; 404 `payment.not_found` |
+| `GET|POST /api/v1/platform/payments/{paymentId}/reversal` | preview (allowed, refusal code, effects per owner); reverse (201, `@Idempotent`, 30 an hour) |
+
+Rate limits (all fail closed, `RateLimitCallersTest.MUST_BE_CLOSED`): `payment-reconcile-provider`, `payment-reconcile-request`,
+`payment-reversal-write`, `payment-discrepancy-write`, `payment-reconcile-lookup`. Properties `school.payments.reconciliation.*`:
+`stale-after` (PT2H), `recheck-after` (P2D), `max-calls-per-run` (500), `calls-per-minute` (60), `max-consecutive-errors` (3), `max-backoff`
+(PT24H), `daily-at` (02:30 UTC), `stale-run-after` (PT1H).
+
 ## Tests
 
+`PaymentReconciliationTest`, `PaymentReconciliationNoLeakTest` (M29; the owners' reversal tests are `fees.FeePaymentReversalTest`,
+`tutors.TutorListingReversalTest`, `tutoring.TutoringPaymentReversalTest`, `settlements.SettlementReversalEventTest`),
 `PaymentFlowApiTest`, `PaymentWebhookTest` (the named test of the webhook's `MatrixAllowList` entry), `PaymentPollingTest`,
 `PaymentNoSecretLeakTest`, `PaymentReconciliationReportTest`, `domain.PaymentMatchTest`,
 `application.SimulatedProviderNeverDeployedTest`, `DeploymentConfigValidatorTest` (payments cases), the payment cases of
@@ -150,3 +217,10 @@ M22b: `infrastructure.ChapaPaymentProviderTest`, `infrastructure.ArifPayPaymentP
 documented answers in `src/test/resources/payments/<provider>`), `infrastructure.ProviderHttpClientTest`,
 `infrastructure.ProviderAmountsTest`, `infrastructure.ProviderAdaptersWiringTest`, `application.PaymentProviderSelectionTest`,
 `application.PaymentWebhooksQueryTest`, `PaymentCountryTest`.
+
+## Data governance (M21b)
+
+`application/PaymentsDataSubject` is the module's `PersonalDataHook`. Export: the person's own payments as the payer (what it was for,
+the amount, status, references, times) and the provider's status changes; never a webhook body. Erasure keeps every payment and its
+append-only transactions as financial records (`LEGAL_RECORD`, the period is counsel's) and clears the checkout link of a payment that
+is no longer live.

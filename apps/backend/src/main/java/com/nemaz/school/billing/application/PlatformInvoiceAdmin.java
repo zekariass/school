@@ -74,7 +74,7 @@ public class PlatformInvoiceAdmin {
 		var sql = this.jdbc.sql("select " + DefaultPlatformInvoices.COLUMNS + DefaultPlatformInvoices.FROM + " where (cast(:status as text) is null or i.status = :status)"
 				+ " and (cast(:type as text) is null or i.subscriber_type = :type)"
 				+ " and (cast(:country as text) is null or i.country_code = :country)"
-				+ " and (cast(:subscriber as uuid) is null or i.tutor_id = :subscriber)"
+				+ " and (cast(:subscriber as uuid) is null or (case i.subscriber_type when 'TUTOR' then i.tutor_id else i.school_id end) = :subscriber)"
 				+ ((after != null) ? " and (i.issued_at, i.id) < (cast(:at as timestamptz), cast(:id as uuid))" : "")
 				+ " order by i.issued_at desc, i.id desc limit :limit")
 			.param("status", status)
@@ -106,11 +106,11 @@ public class PlatformInvoiceAdmin {
 		// the subscriber first, then the invoice: the order every path of the module uses
 		this.subscribers.lockSubscriberOf(id);
 		Locked inv = this.jdbc.sql("""
-				select i.subscriber_type, i.tutor_id, i.status, i.plan_id, p.code as plan_code, i.billing_period, i.country_code, i.currency_code,
+				select i.subscriber_type, (case i.subscriber_type when 'TUTOR' then i.tutor_id else i.school_id end) as subscriber, i.status, i.plan_id, p.code as plan_code, i.billing_period, i.country_code, i.currency_code,
 				       i.amount_minor, i.invoice_no, i.subscription_id, i.paid_payment_id, i.paid_at
 				  from platform_invoices i join subscription_plans p on p.id = i.plan_id where i.id = :id for update of i""")
 			.param("id", id)
-			.query((rs, n) -> new Locked(rs.getString("subscriber_type"), Rows.uuid(rs, "tutor_id"), rs.getString("status"), Rows.uuid(rs, "plan_id"),
+			.query((rs, n) -> new Locked(rs.getString("subscriber_type"), Rows.uuid(rs, "subscriber"), rs.getString("status"), Rows.uuid(rs, "plan_id"),
 					rs.getString("plan_code"), rs.getString("billing_period"), rs.getString("country_code").trim(), rs.getString("currency_code").trim(),
 					rs.getLong("amount_minor"), rs.getString("invoice_no"), Rows.uuid(rs, "subscription_id"), Rows.uuid(rs, "paid_payment_id"),
 					Rows.instant(rs, "paid_at")))

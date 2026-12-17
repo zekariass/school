@@ -8,7 +8,8 @@ import type { components } from "@school/api-client";
 type Definition = components["schemas"]["SettingDefinitionResponse"];
 
 /** The prefixes of the settings this screen edits (the directory's on/off switch is a boolean and lives on the settings page). */
-export const BILLING_SETTING_PREFIXES = ["tutor_listing.", "tutor_directory."] as const;
+/** M31 added the school plans' numbers (`school_billing.*`; its on/off switch is a boolean and also lives on the settings page). */
+export const BILLING_SETTING_PREFIXES = ["tutor_listing.", "tutor_directory.", "school_billing."] as const;
 
 /** The order the settings are shown in: the listing's lifecycle first (trial, grace, reminders, invoice), then the directory's limits. */
 export const SETTING_ORDER = [
@@ -20,6 +21,11 @@ export const SETTING_ORDER = [
   "tutor_directory.search_per_hour",
   "tutor_directory.search_per_day",
   "tutor_directory.profile_reads_per_hour",
+  "school_billing.trial_days",
+  "school_billing.grace_days",
+  "school_billing.renewal_reminder_days",
+  "school_billing.grace_reminder_days",
+  "school_billing.invoice_valid_days",
 ] as const;
 
 export type SettingSpec =

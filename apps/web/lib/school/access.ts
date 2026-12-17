@@ -50,6 +50,7 @@ export const SP = {
   lessonPlansRead: "school.lesson_plans.read",
   lessonPlansReview: "school.lesson_plans.review",
   lessonPlansManage: "school.lesson_plans.manage",
+  planManage: "school.plan.manage",
 } as const;
 
 export interface ScopeLike {
@@ -127,7 +128,8 @@ export type NavId =
   | "questionBanks"
   | "reportCards"
   | "policies"
-  | "dataGovernance";
+  | "dataGovernance"
+  | "billing";
 
 /** What the menu needs to know beyond `/me`: whether the school has the timetable on (its capabilities say so; the feature ships off). */
 export interface NavOptions {
@@ -202,6 +204,9 @@ export function navItems(access: SchoolAccess, options: NavOptions = {}): NavId[
   if (options.reportCardsEnabled && canOpenReportCards(access)) items.push("reportCards");
   if (can(SP.policies)) items.push("policies");
   if (can(SP.settings)) items.push("settings");
+  // The school's plan with the platform (M31): holders of `school.plan.manage`. The menu hides the item while school billing is off
+  // for the school (`useSchoolBillingAvailable`): the API answers 403 `school_billing.disabled` then.
+  if (can(SP.planManage)) items.push("billing");
   // Retention periods, legal holds and the erasure requests that need the school's approval: holders of `school.data_governance.manage`.
   if (can(SP.dataGovernance)) items.push("dataGovernance");
   if (can(SP.read)) items.push("features");
@@ -345,4 +350,5 @@ export const NAV_PATH: Record<NavId, string> = {
   reportCards: "report-cards",
   policies: "policies",
   dataGovernance: "data-governance",
+  billing: "billing",
 };

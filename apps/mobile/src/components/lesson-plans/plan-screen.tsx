@@ -24,8 +24,10 @@ import {
   startsNewRevision,
   type ContentState,
 } from '@/lib/lesson-plans/model';
-import { replacePlan, usePlan, usePlanAnywhere } from '@/lib/lesson-plans/queries';
-import { fetchPlan, submitPlan, updatePlan } from '@/lib/lesson-plans/requests';
+import { forgetPlan, replacePlan, usePlan, usePlanAnywhere } from '@/lib/lesson-plans/queries';
+import { archivePlan, deletePlan, fetchPlan, submitPlan, updatePlan } from '@/lib/lesson-plans/requests';
+import { sharePlanPdf } from '@/lib/lesson-plans/share';
+import { devicePlanShareDeps } from '@/lib/lesson-plans/share-device';
 import type { LessonPlan } from '@/lib/lesson-plans/types';
 import { SCREEN_INSET } from '@/lib/theme/layout';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -92,7 +94,7 @@ function PlanBody({ plan, schoolId }: { plan: LessonPlan; schoolId: string }) {
   const [flagged, setFlagged] = useState<string[]>([]);
   const [conflict, setConflict] = useState<Conflict>(null);
   const [reviewing, setReviewing] = useState(false);
-  const [busy, setBusy] = useState<'save' | 'submit' | null>(null);
+  const [busy, setBusy] = useState<'save' | 'submit' | 'archive' | 'delete' | 'print' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const summary = plan.plan;
@@ -207,6 +209,65 @@ function PlanBody({ plan, schoolId }: { plan: LessonPlan; schoolId: string }) {
     ]);
   }
 
+  function confirmArchive() {
+    Alert.alert(t('mobile.lessonPlans.archive.title'), t('mobile.lessonPlans.archive.body'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('mobile.lessonPlans.archive.confirm'), style: 'destructive', onPress: () => void archive() },
+    ]);
+  }
+
+  async function archive() {
+    if (busy) return;
+    setBusy('archive');
+    setError(null);
+    setFlagged([]);
+    try {
+      await replacePlan(queryClient, schoolId, await archivePlan(schoolId, summary.id));
+    } catch (failure) {
+      setError(failureText(failure, t('mobile.lessonPlans.archive.failed')));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function confirmDelete() {
+    Alert.alert(t('mobile.lessonPlans.delete.title'), t('mobile.lessonPlans.delete.body'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('mobile.lessonPlans.delete.confirm'), style: 'destructive', onPress: () => void remove() },
+    ]);
+  }
+
+  async function remove() {
+    if (busy) return;
+    setBusy('delete');
+    setError(null);
+    try {
+      await deletePlan(schoolId, summary.id);
+      // leave first: the plan's own query goes next and must not be asked for again by this screen
+      if (router.canGoBack()) router.back();
+      else router.replace('/lesson-plans');
+      void forgetPlan(queryClient, schoolId, summary.id);
+    } catch (failure) {
+      setError(failureText(failure, t('mobile.lessonPlans.delete.failed')));
+      setBusy(null);
+    }
+  }
+
+  /** The PDF goes to the system's share sheet (print, save to Files, send) and is removed from the phone's cache afterwards. */
+  async function printPlan() {
+    if (busy) return;
+    setBusy('print');
+    setError(null);
+    try {
+      const outcome = await sharePlanPdf(schoolId, summary.id, locale, devicePlanShareDeps(t('mobile.lessonPlans.print.shareTitle')));
+      if (outcome === 'unavailable') setError(t('mobile.lessonPlans.print.unavailable'));
+    } catch (failure) {
+      setError(failureText(failure, t('mobile.lessonPlans.print.failed')));
+    } finally {
+      setBusy(null);
+    }
+  }
+
   const facts = [
     t(LEVEL_LABEL[summary.planLevel]),
     summary.className,
@@ -294,6 +355,9 @@ function PlanBody({ plan, schoolId }: { plan: LessonPlan; schoolId: string }) {
               {can.canEdit ? <Button variant="secondary" label={t('mobile.lessonPlans.edit')} onPress={startEdit} /> : null}
               {can.canSubmit ? <Button label={t('mobile.lessonPlans.submit.action')} loading={busy === 'submit'} onPress={confirmSubmit} /> : null}
               {can.canReview ? <Button label={t('mobile.lessonPlans.review.open')} onPress={() => setReviewing(true)} /> : null}
+              <Button variant="secondary" label={t('mobile.lessonPlans.print.action')} loading={busy === 'print'} onPress={() => void printPlan()} />
+              {can.canArchive ? <Button variant="ghost" label={t('mobile.lessonPlans.archive.action')} loading={busy === 'archive'} onPress={confirmArchive} /> : null}
+              {can.canDelete ? <Button variant="ghost" label={t('mobile.lessonPlans.delete.action')} loading={busy === 'delete'} onPress={confirmDelete} /> : null}
             </View>
           </>
         )}

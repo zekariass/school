@@ -17,7 +17,6 @@ import com.nemaz.school.governance.ErasureContext;
 import com.nemaz.school.governance.ErasureResult;
 import com.nemaz.school.governance.ExportSection;
 import com.nemaz.school.governance.LegalHolds;
-import com.nemaz.school.governance.PersonalDataHook;
 import com.nemaz.school.governance.RetainedReason;
 import com.nemaz.school.governance.RetentionAction;
 import com.nemaz.school.governance.RetentionPolicies;
@@ -35,10 +34,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Data governance of the tutor inquiries (M21a rules; Messaging_Rules R14.8), the messaging module's hook and purge. <b>Only the
- * tutor inquiries are covered</b>: the school conversations of this module stay on the reviewed pending list of M21b
- * ({@code PendingModules}), so an erasure that reaches this module still ends NOT_SUPPORTED for the rest and an operator finishes
- * it.
+ * Data governance of the tutor inquiries (M21a rules; Messaging_Rules R14.8): the inquiry part of the messaging module's hook
+ * ({@code MessagingDataSubject}, which adds the school conversations, M21b) and the inquiries' retention purge.
  * <ul>
  * <li><b>Export</b>: the person's inquiries, as the adult who asked or as the tutor (role, age band, subject, status, dates) and
  * the text of the messages THEY sent; never the other side's messages, a name or a notice count.</li>
@@ -51,7 +48,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * </ul>
  */
 @Component
-class TutorInquiryDataSubject implements PersonalDataHook, RetentionPurge {
+class TutorInquiryDataSubject implements RetentionPurge {
 
 	static final String CATEGORY = "TUTOR_INQUIRIES_CLOSED";
 
@@ -89,17 +86,14 @@ class TutorInquiryDataSubject implements PersonalDataHook, RetentionPurge {
 		return "messaging";
 	}
 
-	/** Before the tutors and identity hooks: the inquiries refer to both accounts. */
-	@Override
-	public int order() {
-		return -10;
-	}
+	/** Before the tutors and identity hooks: the inquiries refer to both accounts ({@code MessagingDataSubject} runs at this order). */
+	static final int ORDER = -10;
 
 	// ---------------------------------------------------------------------------------------------------------------
 	// export
 
-	@Override
-	public ExportSection export(DataSubject subject) {
+	/** The inquiry part of the messaging module's export (called by {@code MessagingDataSubject}, the module's one hook). */
+	ExportSection export(DataSubject subject) {
 		UUID me = subject.userId();
 		List<Map<String, Object>> inquiries = new ArrayList<>();
 		this.jdbc.sql("""
@@ -149,8 +143,8 @@ class TutorInquiryDataSubject implements PersonalDataHook, RetentionPurge {
 	// ---------------------------------------------------------------------------------------------------------------
 	// erase
 
-	@Override
-	public ErasureResult erase(ErasureContext context) {
+	/** The inquiry part of the messaging module's erasure (called by {@code MessagingDataSubject}, the module's one hook). */
+	ErasureResult erase(ErasureContext context) {
 		UUID me = context.subjectUserId();
 		List<UUID> inquiries = this.jdbc.sql("select id from tutor_inquiries where inquirer_id = :me or tutor_id = :me order by id for update")
 			.param("me", me)

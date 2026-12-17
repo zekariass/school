@@ -14,12 +14,16 @@ import org.springframework.data.repository.query.Param;
 
 public interface SubscriptionRepository extends JpaRepository<Subscription, UUID> {
 
-	/** Live (TRIALING/ACTIVE) subscriptions of a school whose period covers {@code now}, newest first. */
+	/**
+	 * Live subscriptions of a school that give it its plan at {@code now}, newest first: the period has started and has not ended, or a
+	 * billing run (M31) is still in its grace ({@code graceEndsAt}, a PAST_DUE run whose year ended without a payment). The clock decides,
+	 * not the status, so a late lifecycle job never keeps or drops a plan.
+	 */
 	@Query("""
 			select s from Subscription s
 			where s.schoolId = :schoolId and s.status in :statuses
 			  and (s.currentPeriodStart is null or s.currentPeriodStart <= :now)
-			  and (s.currentPeriodEnd is null or s.currentPeriodEnd > :now)
+			  and (s.currentPeriodEnd is null or s.currentPeriodEnd > :now or (s.graceEndsAt is not null and s.graceEndsAt > :now))
 			order by s.createdAt desc, s.id desc
 			""")
 	List<Subscription> findCovering(@Param("schoolId") UUID schoolId,

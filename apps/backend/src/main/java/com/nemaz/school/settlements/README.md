@@ -25,8 +25,10 @@ number of a payment with read-only SQL (as the fee settlement and the analytics 
    (of the school's country, at credit time), plus `PROCESSING_COST` = floor(amount × `settlements.processing_cost_bps` / 10 000) with the same
    availability when above 0 (the rate is stored on the row). Cash, cheques, deposit slips and credit uses never enter: they are not payments of
    the core. The job `settlements.sweep` (every five minutes, ShedLock, `Integer`) credits a verified school payment the listener missed.
-4. **Reversals**: the payment core has no reversal event; finance (M29, not built) marks a payment `REVERSED`. The sweep writes `REVERSAL` and,
-   when a cost was taken, `PROCESSING_COST_REVERSAL`, once, under the school's lock, available with what they reverse (at once when that was
+4. **Reversals**: platform finance marks a payment `REVERSED` in the payment core (M29) and `payments.PaymentReversed` follows;
+   `SettlementReversals` credits the payment if the ledger has not yet and writes `REVERSAL` and, when a cost was taken,
+   `PROCESSING_COST_REVERSAL` at once (idempotent; the sweep stays the safety net and writes them for a payment it finds REVERSED), once, under
+   the school's lock, available with what they reverse (at once when that was
    already available). A reversal in the hold period nets the pending balance to zero; one after a payout lowers the next payout (the available
    balance may go negative, and then nothing can be paid out until new money covers it).
 5. **Lock order**: the school's settlement lock (`SettlementLedger.lock`, a transaction advisory lock on `settlement:<school>`) first, then rows

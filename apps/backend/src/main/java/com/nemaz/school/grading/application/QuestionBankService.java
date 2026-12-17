@@ -105,6 +105,15 @@ public class QuestionBankService {
 		return CursorPage.fromOverfetch(found, size, (b) -> Cursors.encode(b.id().toString())).map((b) -> view(caller, b));
 	}
 
+	/** The active education systems a platform bank may name (the picker of the platform console); platform writers only. */
+	@Transactional(readOnly = true)
+	public List<BankModels.EducationSystemChoice> educationSystems(CurrentUser user) {
+		caller(user, null);
+		return this.jdbc.sql("select id, code, name, country_code from education_systems where is_active order by country_code nulls last, name, id")
+			.query((rs, i) -> new BankModels.EducationSystemChoice(Rows.uuid(rs, "id"), rs.getString("code"), rs.getString("name"), rs.getString("country_code")))
+			.list();
+	}
+
 	@Transactional(readOnly = true)
 	public Bank get(CurrentUser user, UUID schoolId, UUID bankId) {
 		Caller caller = caller(user, schoolId);
@@ -126,10 +135,15 @@ public class QuestionBankService {
 		if (!caller.platform() && visibility == Visibility.SUBJECT_TEAM) {
 			requireTeam(caller, subject);
 		}
+		String country = caller.platform() ? scopeCountry(r.countryCode()) : null;
+		UUID system = caller.platform() ? scopeSystem(r.educationSystemId()) : null;
+		if (caller.platform()) {
+			requireConsistent(country, system);
+		}
 		UUID id = Ids.newId();
 		this.jdbc.sql("""
-				insert into question_banks (id, school_id, owner_id, name, subject_id, grade_level_id, visibility)
-				values (:id, :school, :owner, :name, :subject, :grade, :visibility)""")
+				insert into question_banks (id, school_id, owner_id, name, subject_id, grade_level_id, visibility, country_code, education_system_id)
+				values (:id, :school, :owner, :name, :subject, :grade, :visibility, :country, :system)""")
 			.param("id", id)
 			.param("school", schoolId)
 			.param("owner", user.userId())
@@ -137,6 +151,8 @@ public class QuestionBankService {
 			.param("subject", subject)
 			.param("grade", grade)
 			.param("visibility", visibility.name())
+			.param("country", country)
+			.param("system", system)
 			.update();
 		record("exam.bank.create", id, schoolId);
 		return view(caller, this.banks.require(caller, id, false));
@@ -160,10 +176,21 @@ public class QuestionBankService {
 			}
 		}
 		BankStatus status = (r.status() == null) ? bank.status() : r.status();
-		this.jdbc.sql("update question_banks set name = :name, visibility = :visibility, status = :status, updated_at = now(), version = version + 1 where id = :id")
+		String country = bank.countryCode();
+		UUID system = bank.educationSystemId();
+		if (caller.platform()) {
+			country = Boolean.TRUE.equals(r.clearCountry()) ? null : (r.countryCode() != null) ? scopeCountry(r.countryCode()) : country;
+			system = Boolean.TRUE.equals(r.clearEducationSystem()) ? null : (r.educationSystemId() != null) ? scopeSystem(r.educationSystemId()) : system;
+			requireConsistent(country, system);
+		}
+		this.jdbc.sql("""
+				update question_banks set name = :name, visibility = :visibility, status = :status, country_code = :country, education_system_id = :system,
+				       updated_at = now(), version = version + 1 where id = :id""")
 			.param("name", name)
 			.param("visibility", visibility.name())
 			.param("status", status.name())
+			.param("country", country)
+			.param("system", system)
 			.param("id", bankId)
 			.update();
 		record("exam.bank.update", bankId, schoolId);
@@ -493,7 +520,39 @@ public class QuestionBankService {
 			.query((rs, i) -> new int[] { rs.getInt("total"), rs.getInt("approved") })
 			.single();
 		return new Bank(b.id(), b.platform(), b.name(), b.subjectId(), b.gradeLevelId(), b.visibility(), b.status(), b.ownerId().equals(caller.userId()),
-				this.banks.canContribute(caller, b), this.banks.canManage(caller, b), counts[0], counts[1], b.createdAt());
+				this.banks.canContribute(caller, b), this.banks.canManage(caller, b), counts[0], counts[1], b.createdAt(), b.countryCode(), b.educationSystemId());
+	}
+
+	/** The country a platform bank is meant for: one the platform has (never a literal), or the bank's scope is refused. */
+	private String scopeCountry(String code) {
+		if (code == null) {
+			return null;
+		}
+		if (!this.jdbc.sql("select exists (select 1 from countries where code = :code)").param("code", code).query(Boolean.class).single()) {
+			throw ApiException.badRequest("exam.bank_scope_invalid");
+		}
+		return code;
+	}
+
+	private UUID scopeSystem(UUID id) {
+		if (id == null) {
+			return null;
+		}
+		if (!this.jdbc.sql("select exists (select 1 from education_systems where id = :id)").param("id", id).query(Boolean.class).single()) {
+			throw ApiException.badRequest("exam.bank_scope_invalid");
+		}
+		return id;
+	}
+
+	/** An education system of one country cannot be offered in another country. */
+	private void requireConsistent(String country, UUID system) {
+		if (country == null || system == null) {
+			return;
+		}
+		String of = this.jdbc.sql("select country_code from education_systems where id = :id").param("id", system).query(String.class).optional().orElse(null);
+		if (of != null && !of.equals(country)) {
+			throw ApiException.badRequest("exam.bank_scope_invalid");
+		}
 	}
 
 	private static String text(String raw) {
