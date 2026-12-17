@@ -185,6 +185,18 @@ public class S3ObjectStorage implements ObjectStorage, AutoCloseable {
 	}
 
 	@Override
+	public void put(String key, java.nio.file.Path file, String contentType) {
+		try {
+			this.client.putObject(
+					PutObjectRequest.builder().bucket(this.bucket).key(key).contentType(contentType).build(),
+					RequestBody.fromFile(file));
+		}
+		catch (RuntimeException ex) {
+			throw new StorageException("Could not write object", ex);
+		}
+	}
+
+	@Override
 	public void copy(String fromKey, String toKey) {
 		try {
 			this.client.copyObject(CopyObjectRequest.builder()

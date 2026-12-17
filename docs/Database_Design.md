@@ -1968,18 +1968,26 @@ create table shedlock (                          -- cluster-wide locks for @Sche
   locked_by  varchar(255) not null
 );
 
-create table report_jobs (                       -- async report generation (§91)
+create table report_jobs (                       -- background reports (§91, U-34): see "As built (U-34)" below for the real columns
   id                  uuid primary key default uuidv7(),
-  school_id           uuid references schools,
+  scope               text not null,             -- SCHOOL|PLATFORM
+  school_id           uuid references schools,   -- null for a platform report
   requested_by        uuid not null references users,
-  report_type         text not null,             -- ATTENDANCE_SUMMARY|POINTS_SUMMARY|REPORT_CARDS|ANNOUNCEMENT_REACH ...
-  parameters          jsonb not null,
-  status              text not null default 'QUEUED', -- QUEUED|RUNNING|SUCCEEDED|FAILED
-  result_media_id     uuid references media,
+  report_type         text not null,             -- a code registered by the owning module: FEE_ARREARS|ATTENDANCE_SUMMARY|...
+  parameters          jsonb not null,            -- ids, ISO dates, years and short codes only
+  status              text not null default 'QUEUED', -- QUEUED|RUNNING|COMPLETED|FAILED|CANCELLED|EXPIRED
+  result_media_id     uuid references media,     -- purpose REPORT_EXPORT
   created_at          timestamptz not null default now(),
-  completed_at        timestamptz
+  finished_at         timestamptz
+  -- ... progress, lease, cancel_requested, expires_at (U-34)
 );
 ```
+
+*As built (U-34, `V82_01__report_jobs.sql`): background reports (module `reports`).* The table of the design above, built as follows; the file is media purpose `REPORT_EXPORT` (the `media_purpose_check` gains it). Rules: `BE/reports/README.md`.
+- **`report_jobs`**: `scope` (SCHOOL needs `school_id`, PLATFORM has none: a CHECK), `requested_by` (the only person who sees or downloads the job), `report_type` (a code `^[A-Z][A-Z0-9_]{1,63}$` registered by the owning module's `ReportSource`, no CHECK against a list), `parameters jsonb` (ids, ISO dates, years and short codes only, validated before it is stored), `locale` (the language of the file's headers), `status` QUEUED, RUNNING, COMPLETED, FAILED, CANCELLED or EXPIRED, `rows_written` and `rows_total` (progress; the total only when the report knows it), `cancel_requested`, `attempts` (workers that started it, at most 3), `lease_owner` and `lease_until` (the roster import's lease), `result_media_id` (`on delete set null`; null again once expired), `file_name`, `size_bytes`, `failure_code` (a stable code, never a message), `created_at`, `started_at`, `finished_at`, `expires_at` (a COMPLETED job needs a file and an expiry: a CHECK).
+- **Indexes:** a partial unique index on `(requested_by, report_type)` for QUEUED and RUNNING (one active job per person and type), the person's list `(requested_by, created_at desc, id desc)` and the school's, the worker's `(status, lease_until)`, the expiry `(expires_at)` of COMPLETED jobs.
+- **Rows are not content.** A job holds no figure and no name; the file holds the report and is deleted at `expires_at` (default 7 days, `school.reports.retention`); the row of a finished job without a file is removed after 90 days. The governance hook of the module (`ReportDataSubject`) exports the person's own jobs and erases them with their files.
+- **Types wired:** `FEE_ARREARS`, `FEE_CASH_BOOK`, `FEE_RECEIPT_REGISTER` (fees), `ATTENDANCE_SUMMARY`, `PERIOD_ATTENDANCE` (attendance), `PAYMENT_RECONCILIATION` (payments, PLATFORM scope). The names listed in the M18a, M31d and M35 sections (`MARKLIST`, `REPORT_CARDS`, `ID_CARDS`, `COLLECTION_SUMMARY`, `CLAIMS_LOG` and so on) are for the modules that need them to register: each adds one `ReportSource`.
 
 *As built (M1b, `V1_07`):* `audit_logs` has monthly partitions `audit_logs_yYYYYmMM` (current month and three ahead, kept by a daily ShedLock job) plus a default partition `audit_logs_default` so a row outside every month never fails a business transaction; it should stay empty. `outcome` has a CHECK. No code path updates or deletes rows, and since M15d the database refuses it (below).
 
@@ -3302,7 +3310,7 @@ create table transcripts (                       -- cumulative record across yea
 - **New:** `result_amendment_requests` (a proposal, mutable: PENDING, APPROVED or REJECTED; `decided_by <> requested_by` is a CHECK; one PENDING per result or period grade by partial unique indexes) because an append-only ledger cannot hold a proposal that waits for a second person.
 - `period_results`: `status` DRAFT or PUBLISHED are used (FINAL is allowed, unused); computed from the PUBLISHED period grades only; `class_rank` and `class_size` are both set or both null and `class_rank <= class_size`; `class_size` is the number of **ranked** students of the computation (not the roll); a rank is null unless the school's visibility is not NONE and the student qualifies; `grade_rank` and `grade_size` likewise (homeroom classes of one grade level and academic year, only while `grading.rank.grade_enabled`).
 - `grading_schemes.rounding_places` (0 to 2, default 2) and `rounding_mode` (`HALF_UP`, `HALF_EVEN`, `CEILING`, `FLOOR`, default `HALF_UP`): applied once at the end of a plan's computation of a period score and of a period average.
-- Settings (module `grading`): `grading.marklist_approval_required` (false), `grading.rank.visibility` (`NONE`; a COUNTRY row for the seeded Ethiopia says `OWN`), `grading.rank.requires_all_subjects` (true), `grading.rank.grade_enabled` (false), `grading.pass_percent` (50). Permission `school.grading.approve`. Notification type `RESULT_AMENDED`. The `report_jobs` types of this section are not built (U-34 is open): the CSV exports are synchronous.
+- Settings (module `grading`): `grading.marklist_approval_required` (false), `grading.rank.visibility` (`NONE`; a COUNTRY row for the seeded Ethiopia says `OWN`), `grading.rank.requires_all_subjects` (true), `grading.rank.grade_enabled` (false), `grading.pass_percent` (50). Permission `school.grading.approve`. Notification type `RESULT_AMENDED`. The `report_jobs` facility exists since U-34; the report types of this section are not registered yet (each grading report adds one `ReportSource` when it needs one): the CSV exports are synchronous.
 
 **As built (M41, backend, the report cards migration and the seed `R__85_document_templates.sql`).** Built: `report_card_templates`, `school_documents`, `transcript_counters`, `transcript_requests`. Differences from the DDL above:
 - `report_cards` and `transcripts` are **one table**, `school_documents` (`document_type` REPORT_CARD or TRANSCRIPT, with CHECKs for the columns of each kind): the verification lookup, the media policy, the immutability trigger, erasure and retention are then written once. `transcripts.scope`, `from_year_id` and `to_year_id` are not columns (the years are in the snapshot); `requested_by` lives in `transcript_requests`; `transcript_no` is `serial_no`, numbered per school by `transcript_counters` (numbers of cancelled preparations are not reused).
@@ -3310,7 +3318,7 @@ create table transcripts (                       -- cumulative record across yea
 - `verification_hash` is `HMAC-SHA256` of the token under a configured key and is null until issue.
 - The trigger `tr_school_documents_immutable` refuses every change of what a document says, writes the issue values once, moves the status only forward and refuses DELETE outside a retention or erasure transaction.
 - `report_card_templates` has no `school_id` (schools do not write templates yet); it has `code`, `document_type`, `country_code` (null: generic).
-- Not built: `report_jobs` types (U-34), `fees.hold_records_on_arrears`, school contact columns for P.O. box and fax (they are school settings, `reportcards.contact_*`).
+- Not built: the remaining `report_jobs` types (the facility is U-34; arrears, cash book and receipt register are registered), `fees.hold_records_on_arrears`, school contact columns for P.O. box and fax (they are school settings, `reportcards.contact_*`).
 
 ### 4.33 Question banks & secure online exams (P2)
 
@@ -3613,7 +3621,7 @@ create unique index ux_id_card_active on id_cards (student_id) where student_id 
 - `attendance_credentials.id_card_id` (§4.34) is added here with `foreign key (id_card_id, school_id) references id_cards ... on delete set null (id_card_id)`: a purged card leaves its (revoked) credential standing.
 - The media purpose `ID_PHOTO` is added to the `media.purpose` CHECK (context SCHOOL, images only).
 - `retention_policies` gets the platform default `ID_CARDS` (DELETE, 1095 days, a placeholder, `legally_reviewed = false`).
-- Not built: `report_jobs` (so no `ID_CARDS` print job: the batch endpoint returns the cards with their tokens once and the client prints), no change to `school_students` (the number column and its unique index are the ones of §4.4; the status TRANSFERRED was already in its CHECK).
+- Not built: an `ID_CARDS` `ReportSource` (the facility exists since U-34, so no print job yet: the batch endpoint returns the cards with their tokens once and the client prints), no change to `school_students` (the number column and its unique index are the ones of §4.4; the status TRANSFERRED was already in its CHECK).
 
 ### 4.36 School fees: schedules, online payment, verified transfers, cash & receipts (P3)
 

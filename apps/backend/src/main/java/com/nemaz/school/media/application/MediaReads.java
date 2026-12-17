@@ -136,9 +136,13 @@ public class MediaReads {
 				.metadata("purpose", m.getPurpose().name())
 				.metadata("variant", (requested != null) ? requested.name() : "ORIGINAL"));
 		}
-		Instant expiresAt = this.clock.instant().plus(this.storageProperties.readUrlTtl());
-		URI url = this.storage.presignGet(key, this.storageProperties.readUrlTtl(), disposition, mimeType);
-		return new SignedUrl(url, expiresAt);
+		java.time.Duration ttl = this.storageProperties.readUrlTtl();
+		if (policy != null && policy.signedUrlLifetime() != null && policy.signedUrlLifetime().compareTo(ttl) < 0) {
+			ttl = policy.signedUrlLifetime();
+		}
+		Instant expiresAt = this.clock.instant().plus(ttl);
+		URI url = this.storage.presignGet(key, ttl, disposition, mimeType);
+		return new SignedUrl(url, expiresAt, policy == null || policy.cacheSignedUrls());
 	}
 
 	/** Soft-deletes the media; owning modules clear their references and its objects are removed. */
@@ -212,7 +216,7 @@ public class MediaReads {
 		return ContentDisposition.attachment().filename((filename != null) ? filename : "file", java.nio.charset.StandardCharsets.UTF_8).build().toString();
 	}
 
-	public record SignedUrl(URI url, Instant expiresAt) {
+	public record SignedUrl(URI url, Instant expiresAt, boolean cacheable) {
 	}
 
 	public record PurposeLimits(MediaPurpose purpose, List<ContextType> contextTypes, Map<String, Long> maxBytesByMimeType) {

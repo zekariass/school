@@ -833,3 +833,35 @@ platform administrators). Rules: `apps/backend/src/main/java/com/nemaz/school/se
    tell the school.
 7. **Reconcile** each payout against the bank statement with its lines (payment id, receipt number, amount) and the balances CSV (audited,
    20 an hour, totals per school and currency, never added across currencies). The school sees the same statement and can download it.
+
+## 21. Background reports (U-34)
+
+Large reports (the fee arrears, cash book and receipts register above 50,000 rows, the attendance summaries, the payment reconciliation
+report) are prepared by a worker and downloaded from the "Downloads" page of the school workspace and the platform console. Nothing is
+sent by e-mail; the person gets a generic in-app notice ("Your report is ready"). Rules: `apps/backend/.../reports/README.md`.
+
+1. **Nothing to deploy.** The facility needs the object store (the same bucket as every other file), Redis (its rate limit) and a
+   writable temporary directory. The file is written to `java.io.tmpdir` first (owner-only, deleted when the job ends) and then streamed to
+   the object store, so a worker needs disk for the largest report (about 100 bytes a row: 100 MB for a million rows) and almost no memory.
+2. **Settings** (environment names follow Spring's binding: `SCHOOL_REPORTS_RETENTION` and so on): `school.reports.retention` (how long a
+   file is kept, default `P7D`), `history-retention` (`P90D`), `max-rows` (`1000000`; beyond it the job fails with `report.too_large`),
+   `starts-per-hour` (`20`), `lease-duration` (`PT3M`), `stuck-after` (`PT5M`), `max-attempts` (`3`), `signed-url-lifetime` (`PT2M`),
+   `sync-row-cap` (`50000`: above it the CSV download answers 413 and the person is sent to Downloads). Lowering `retention` only
+   affects files made afterwards.
+3. **Looking at jobs.** `select id, report_type, status, rows_written, attempts, failure_code, created_at, finished_at, expires_at from
+   report_jobs order by created_at desc limit 50;` shows what is running or failed. There are no figures, names or parameters worth
+   reading in a failed row: the code (`report.failed`, `report.too_large`, `report.access_lost`, `report.worker_lost`, or the report's own
+   code such as `fee.report_range_invalid`) says why. Never read a file from the bucket to "see what went wrong": it holds the school's
+   data.
+4. **A stuck job.** A job whose instance died is queued again within about five minutes (`reports.resubmit-stuck`, every minute) and ends
+   `report.worker_lost` after three starts. A QUEUED job that never starts means the two worker threads are busy with long reports; wait,
+   or restart the instance (the jobs start again).
+5. **Expiry.** `reports.expire-files` runs every ten minutes and deletes the files whose time is up (the job becomes EXPIRED, the
+   media module removes the object); `reports.purge-history` removes the rows of finished jobs after 90 days. If the object store is
+   unreachable the job stays COMPLETED and the file stays readable by its owner only until the next run succeeds; nobody else can read it
+   at any time.
+6. **Removing a person's reports at once** (an erasure request does it by itself): the person's DELETE of the job, or `delete from
+   report_jobs` after `update media set status = 'DELETED' where id = ...` is not needed: use the data-subject request of the governance
+   module, which also covers legal holds.
+7. **A new report** is code (a `ReportSource` bean in the module that owns it): nothing to configure; it appears in the Downloads page of
+   the people whose synchronous export it matches.

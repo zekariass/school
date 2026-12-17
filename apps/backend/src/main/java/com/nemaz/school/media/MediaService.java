@@ -50,6 +50,26 @@ public interface MediaService {
 	}
 
 	/**
+	 * Stores a file the platform generated from its own data in the background (a report export, U-34) as READY media of purpose
+	 * {@link MediaPurpose#REPORT_EXPORT}, streaming it from {@code file} (nothing is held in memory; the caller deletes its temporary
+	 * file). No upload and no malware scan: no byte of it came from a client. Not an access check. Runs in the caller's transaction;
+	 * the object is removed again when that transaction does not commit. The context is the school (SCHOOL) or, for a platform
+	 * report, the person who asked (USER).
+	 */
+	UUID storeGeneratedFile(GeneratedFile file);
+
+	/** What {@link #storeGeneratedFile} writes; {@code filename} is the download name and must name no person. */
+	record GeneratedFile(MediaPurpose purpose, MediaContext context, UUID ownerId, String filename, String mimeType,
+			java.nio.file.Path path) {
+
+		@Override
+		public String toString() {
+			return "GeneratedFile[purpose=" + this.purpose + "]";
+		}
+
+	}
+
+	/**
 	 * Deletes media that is no longer referenced (soft delete, then its objects are removed). Unknown ids are ignored, and so is
 	 * media under {@code legal_hold} (it stays until the hold is lifted).
 	 */
