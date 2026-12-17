@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { messages } from '@school/i18n';
 
-import { DECISION_LABEL, EMPTY_LABEL, LEVEL_LABEL, SCOPE_LABEL, STATUS_LABEL } from './labels';
+import { DECISION_LABEL, EMPTY_LABEL, LEVEL_LABEL, NEW_PLAN_PROBLEM_LABEL, SCOPE_LABEL, STATUS_LABEL } from './labels';
 
 type Tree = { [key: string]: string | Tree };
 
@@ -38,7 +38,7 @@ describe('the lesson-plan catalog', () => {
     for (const match of readFileSync(file, 'utf8').matchAll(/mobile\.lessonPlans\.[A-Za-z0-9_.]*[A-Za-z0-9_]/g)) used.add(match[0]);
   }
   // Keys chosen by an enum value are written out in labels.ts, so they are found above; these are the maps themselves.
-  for (const map of [STATUS_LABEL, LEVEL_LABEL, SCOPE_LABEL, DECISION_LABEL, EMPTY_LABEL]) for (const key of Object.values(map)) used.add(key);
+  for (const map of [STATUS_LABEL, LEVEL_LABEL, SCOPE_LABEL, DECISION_LABEL, EMPTY_LABEL, NEW_PLAN_PROBLEM_LABEL]) for (const key of Object.values(map)) used.add(key);
 
   it('finds the keys of the code', () => {
     expect(used.size).toBeGreaterThan(60);

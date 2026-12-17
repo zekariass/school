@@ -1,24 +1,27 @@
 "use client";
 
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useFormatDate } from "@/components/calendar-preference";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SelectField } from "@/components/school/fields";
 import { addDays, isIsoDate, localDateIn } from "@/lib/attendance/dates";
+import { formatLessonTimes, lessonOf, type PeriodLesson } from "@/lib/attendance/periods";
 import { isKnownSlot } from "@/lib/attendance/slots";
 
 /**
  * The day and roll call of a roll or the dashboard: previous and next day, a date field (limited to today in the
  * school's time zone, never the browser's) and the roll calls the school enabled. `date` is the school-local date the
- * API answered with.
+ * API answered with. With a published timetable `periods` carries the day's lessons (from the roll's `periods`): a period
+ * roll call is then named by its subject and times, "Period 1 · Maths · 08:00 – 08:45".
  */
 export function DateSlotBar({
   date,
   timeZone,
   slot,
   slots,
+  periods,
   busy,
   onDate,
   onToday,
@@ -28,6 +31,7 @@ export function DateSlotBar({
   timeZone: string;
   slot: string;
   slots: readonly string[];
+  periods?: readonly PeriodLesson[];
   busy?: boolean;
   onDate: (date: string) => void;
   onToday: () => void;
@@ -35,6 +39,7 @@ export function DateSlotBar({
 }) {
   const t = useTranslations("school.attendance");
   const slotLabel = useSlotLabel();
+  const locale = useLocale();
   const formatDate = useFormatDate();
   const today = localDateIn(timeZone, new Date());
   const atToday = date >= today;
@@ -71,7 +76,19 @@ export function DateSlotBar({
           label={t("slot.label")}
           value={slot}
           onChange={onSlot}
-          options={slots.map((s) => ({ value: s, label: slotLabel(s) }))}
+          options={slots.map((s) => {
+            const lesson = lessonOf(periods, s);
+            return {
+              value: s,
+              label: lesson
+                ? t("slot.withLesson", {
+                    slot: slotLabel(s),
+                    subject: lesson.subjectName ?? "",
+                    times: formatLessonTimes(lesson.startsAt, lesson.endsAt, timeZone, locale),
+                  })
+                : slotLabel(s),
+            };
+          })}
           className="w-44"
           disabled={busy}
         />

@@ -240,6 +240,73 @@ class QuestionBankTest extends ExamTestSupport {
 		assertThat(failure(HttpMethod.POST, compose(g, quiz), g.lead(), map("questionIds", List.of(pool.get(1))), 409)).isEqualTo("quiz.not_draft");
 	}
 
+	@Test
+	void aPlatformBankMeantForAnotherCountryOrEducationSystemIsNotBrowsedBySchoolsOutsideIt() throws Exception {
+		G g = e("bank-scope");
+		Persona platform = this.personas.platformAdmin();
+		String root = "/api/v1/platform/question-banks";
+		String own = this.jdbc.queryForObject("select country_code from schools where id = ?", String.class, g.schoolId()).trim();
+		String other = this.jdbc.queryForObject("select code from countries where code <> ? order by code limit 1", String.class, own).trim();
+		UUID mySystem = UUID.randomUUID();
+		UUID otherSystem = UUID.randomUUID();
+		this.jdbc.update("insert into education_systems (id, country_code, code, name) values (?, ?, ?, 'Scope system')", mySystem, own, "QB_MY_" + System.nanoTime());
+		this.jdbc.update("insert into education_systems (id, country_code, code, name) values (?, null, ?, 'International scope system')", otherSystem,
+				"QB_INT_" + System.nanoTime());
+		String tag = UUID.randomUUID().toString().substring(0, 8);
+		UUID open = id(call(HttpMethod.POST, root, platform, map("name", "Open " + tag), 201));
+		UUID ofCountry = id(call(HttpMethod.POST, root, platform, map("name", "Own country " + tag, "countryCode", own), 201));
+		UUID ofOtherCountry = id(call(HttpMethod.POST, root, platform, map("name", "Other country " + tag, "countryCode", other), 201));
+		UUID ofSystem = id(call(HttpMethod.POST, root, platform, map("name", "Own system " + tag, "educationSystemId", mySystem), 201));
+		UUID ofOtherSystem = id(call(HttpMethod.POST, root, platform, map("name", "Other system " + tag, "educationSystemId", otherSystem), 201));
+		UUID both = id(call(HttpMethod.POST, root, platform, map("name", "Both " + tag, "countryCode", own, "educationSystemId", mySystem), 201));
+		JsonNode created = get(root + "/" + both, platform);
+		assertThat(created.get("countryCode").asString()).isEqualTo(own);
+		assertThat(created.get("educationSystemId").asString()).isEqualTo(mySystem.toString());
+
+		// a school with no education system sees what is open or of its country; setting the system opens the banks of that system only
+		for (Persona who : List.of(g.lead(), g.admin())) {
+			Set<String> list = listed(g, who);
+			assertThat(list).contains(open.toString(), ofCountry.toString()).doesNotContain(ofOtherCountry.toString(), ofSystem.toString(), ofOtherSystem.toString(),
+					both.toString());
+		}
+		assertThat(failure(HttpMethod.GET, banks(g) + "/" + ofOtherCountry, g.lead(), null, 404)).isEqualTo("exam.bank_not_found");
+		assertThat(failure(HttpMethod.POST, banks(g) + "/" + ofSystem + "/copy", g.lead(), map(), 404)).isEqualTo("exam.bank_not_found");
+		this.jdbc.update("update schools set education_system_id = ? where id = ?", mySystem, g.schoolId());
+		Set<String> list = listed(g, g.lead());
+		assertThat(list).contains(open.toString(), ofCountry.toString(), ofSystem.toString(), both.toString())
+			.doesNotContain(ofOtherCountry.toString(), ofOtherSystem.toString());
+		assertThat(statusOf(HttpMethod.GET, banks(g) + "/" + both, g.lead(), null)).isEqualTo(200);
+		assertThat(call(HttpMethod.POST, banks(g) + "/" + ofSystem + "/copy", g.lead(), map(), 201).get("platform").asBoolean()).isFalse();
+		// another school of the same country but of no system does not see the system's banks
+		G elsewhere = e("bank-scope-elsewhere");
+		assertThat(listed(elsewhere, elsewhere.lead())).contains(open.toString(), ofCountry.toString()).doesNotContain(ofSystem.toString(), both.toString());
+
+		// the platform sees every bank and changes the scope; a country or system the platform does not have is refused
+		Set<String> platformList = new LinkedHashSet<>();
+		get(root + "?limit=200", platform).get("items").forEach((b) -> platformList.add(b.get("id").asString()));
+		assertThat(platformList).contains(open.toString(), ofOtherCountry.toString(), ofOtherSystem.toString());
+		call(HttpMethod.PATCH, root + "/" + ofOtherCountry, platform, map("clearCountry", true), 200);
+		assertThat(nothing(get(root + "/" + ofOtherCountry, platform), "countryCode")).isTrue();
+		assertThat(listed(g, g.lead())).contains(ofOtherCountry.toString());
+		call(HttpMethod.PATCH, root + "/" + open, platform, map("countryCode", other), 200);
+		assertThat(listed(g, g.lead())).doesNotContain(open.toString());
+		assertThat(failure(HttpMethod.POST, root, platform, map("name", "Bad " + tag, "countryCode", "ZZ"), 400)).isEqualTo("exam.bank_scope_invalid");
+		assertThat(failure(HttpMethod.POST, root, platform, map("name", "Bad " + tag, "educationSystemId", UUID.randomUUID()), 400)).isEqualTo("exam.bank_scope_invalid");
+		assertThat(failure(HttpMethod.POST, root, platform, map("name", "Bad " + tag, "countryCode", other, "educationSystemId", mySystem), 400))
+			.isEqualTo("exam.bank_scope_invalid");
+		assertThat(failure(HttpMethod.POST, root, platform, map("name", "Bad " + tag, "countryCode", "et"), 400)).isNotNull();
+		// a school's own bank never carries a scope, whatever the request says
+		UUID mine = id(call(HttpMethod.POST, banks(g), g.lead(), map("name", "School " + tag, "countryCode", other), 201));
+		assertThat(nothing(get(banks(g) + "/" + mine, g.lead()), "countryCode")).isTrue();
+		assertThat(this.jdbc.queryForObject("select country_code is null and education_system_id is null from question_banks where id = ?", Boolean.class, mine)).isTrue();
+
+		// the picker: platform writers only
+		assertThat(get(root + "/education-systems", platform).toString()).contains(mySystem.toString(), otherSystem.toString());
+		for (Persona nobody : List.of(g.admin(), g.lead(), g.studentA1())) {
+			assertThat(statusOf(HttpMethod.GET, root + "/education-systems", nobody, null)).isEqualTo(403);
+		}
+	}
+
 	private List<String> links(UUID quiz) {
 		return this.jdbc.queryForList("select bank_question_id::text from quiz_questions where quiz_id = ? order by sort_order", String.class, quiz);
 	}

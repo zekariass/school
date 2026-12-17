@@ -34,8 +34,15 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 class DefaultSubscriptionService implements SubscriptionService {
 
+	/**
+	 * The live states of a school's subscription. PAST_DUE is the grace of a billing run (M31): the school keeps its plan until the
+	 * grace ends; a new plan assigned by hand ends it like any other live row (one live row per school, a partial unique index).
+	 */
 	private static final Set<SubscriptionStatus> LIVE = EnumSet.of(SubscriptionStatus.TRIALING,
-			SubscriptionStatus.ACTIVE);
+			SubscriptionStatus.ACTIVE, SubscriptionStatus.PAST_DUE);
+
+	/** What an administrator may assign by hand (P1). */
+	private static final Set<SubscriptionStatus> ASSIGNABLE = EnumSet.of(SubscriptionStatus.TRIALING, SubscriptionStatus.ACTIVE);
 
 	private final SubscriptionRepository subscriptions;
 
@@ -91,7 +98,7 @@ class DefaultSubscriptionService implements SubscriptionService {
 			throw ApiException.badRequest("subscription.plan_not_applicable");
 		}
 		SubscriptionStatus status = (command.status() != null) ? command.status() : SubscriptionStatus.ACTIVE;
-		if (!LIVE.contains(status)) {
+		if (!ASSIGNABLE.contains(status)) {
 			throw ApiException.badRequest("subscription.invalid_status");
 		}
 		Instant now = Instant.now(this.clock);

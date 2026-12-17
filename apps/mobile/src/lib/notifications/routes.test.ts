@@ -14,6 +14,10 @@ describe('routeForPath', () => {
     expect(routeForPath('/children', HOME)).toBe(HOME);
     expect(routeForPath('/consents', HOME)).toBe('/consent');
   });
+  it("opens a tutor's verification when a document expires soon or has expired", () => {
+    expect(routeForPath('/tutors/me/verification', HOME)).toBe('/tutor-services/verification');
+    expect(routeForPath('/tutors/me/verification/../x', HOME)).toBeNull();
+  });
   it('opens the points of a student, and the home of anybody else', () => {
     expect(routeForPath('/points', '/(student)/home')).toBe('/(student)/points');
     expect(routeForPath('/points', '/(teacher)/classes')).toBe('/(teacher)/classes');
@@ -76,6 +80,10 @@ describe('routeForPath', () => {
       expect(routeForPath('/exams', '/(student)/home')).toBe('/exams/mine');
       expect(routeForPath('/exams', '/(student)/home', { schoolId })).toBe(`/exams/mine?schoolId=${schoolId}`);
       expect(routeForPath('/exams', '/(student)/home', { schoolId: '../x' })).toBe('/exams/mine');
+    });
+    it("opens a guardian's home for the day-before reminder", () => {
+      expect(routeForPath('/family/exams', '/(guardian)/home', { schoolId })).toBe('/(guardian)/home');
+      expect(routeForPath('/family/exams', null)).toBeNull();
     });
     it('leaves anybody else at home', () => {
       expect(routeForPath('/exams', '/(guardian)/home', { schoolId })).toBe('/(guardian)/home');

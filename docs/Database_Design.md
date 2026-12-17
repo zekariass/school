@@ -1919,6 +1919,8 @@ create table data_subject_requests (             -- export / deletion (§131)
 - `users`: the contact check became `users_contact_check` and also allows an erased account (`deleted_at` set) without phone or e-mail; erasure keeps the row (every module refers to it) with no personal value.
 - `portfolio_approvals`: the append-only trigger now lets a DELETE through the transaction-local `school.retention_purge` hatch (the portfolio retention and erasure); UPDATE is still refused.
 
+*As built (M21b, migration `governance_hooks`; the hooks of the remaining modules, `docs/as-built/M21b.md`):* no new table and no new column. `attendance_checkins` and `attendance_checkin_removals` (the append-only QR check-in ledger of M7e, U-38 (1)) now let a DELETE through the transaction-local `school.retention_purge` hatch, like `moderation_actions`; only `AttendanceLedgerErasure` (the erasure of a student's check-ins by a data-subject request) opens it, and an UPDATE is still always refused. `point_transactions` already had the hatch (M15d) and is deleted for an erased student only by `EngagementLedgerErasure`. Every other module's hook works on the tables it already owns: what an erasure deletes, anonymizes or keeps (and why) is the table in `docs/as-built/M21b.md`. `PersonalDataHooksGuardTest` now also fails when a table with a column that references a person (an account, a student, teacher or guardian profile) is not named by the source of a hook or retention purge and not listed with its reason.
+
 ### 4.19 Audit & platform infrastructure (P1)
 
 ```sql
@@ -2053,6 +2055,13 @@ create table subscriptions (
 -- subscription per school and per organization. Assigning a plan cancels the previous one first.
 -- A school with no live subscription gets the SCHOOL_FREE plan's entitlements.
 ```
+
+**As built (M31, migration `school_billing`, 16 December 2026).** School subscription billing; rules in `schoolbilling/README.md`, `docs/as-built/M31.md`.
+- **`plan_prices.pricing_mode`** `FLAT|BAND|PER_STUDENT` (default `FLAT`; not FLAT only for `STANDARD`; `BAND` keeps `amount_minor = 0`); the guard trigger now also refuses a change of the mode.
+- **New `plan_price_tiers`** (`price_id` → `plan_prices`, `min_students`, `max_students` null = open, `amount_minor` (BAND only), `discount_bp` 0..10000; primary key `(price_id, min_students)`): the size bands or volume tiers of a version, written with it, append-only by trigger (retention hatch only) and no TRUNCATE.
+- **New `school_billing_discounts`** (`id`, `school_id` → schools, `percent_bp` 1..10000, `reason_code` `PILOT|PARTNERSHIP|NON_PROFIT|HARDSHIP|LOYALTY|OTHER`, `note` ≤ 500, `starts_on`, `ends_on` inclusive, `created_by`, `created_at`, `revoked_at`, `revoked_by`): never edited (trigger: only the revocation is written, once), never deleted (retention hatch only); exclusion constraint `ex_school_billing_discounts_overlap` keeps two discounts of a school that are not revoked off the same day.
+- **`platform_invoices`** gains `student_count`, `pricing_mode`, `size_discount_minor`, `school_discount_minor` (default 0), `school_discount_bp`, `school_discount_id` (→ `school_billing_discounts`); CHECKs `ck_platform_invoices_school_size` (a school's invoice has a count and a mode), `ck_platform_invoices_breakdown` (`amount = standard − size discount − school discount` for schools), `ck_platform_invoices_school_discount`; unique index `ux_platform_invoices_open_school` (one open invoice per school); the guard trigger also freezes the new columns. `standard_amount_minor` is the list amount of a school's invoice; `promotional` is always false for schools.
+- **`subscriptions`**: `billing_managed` (a run that school billing manages: needs `grace_ends_at`, start and end); `ux_subscriptions_live_school` now covers `TRIALING, ACTIVE, PAST_DUE` (one live run per school, the grace included); `ix_subscriptions_school_lapse` for the lifecycle job. **Entitlements** come from a live run whose period covers now **or whose `grace_ends_at` is still ahead** (PAST_DUE keeps the plan through the grace); afterwards the school falls back to `SCHOOL_FREE` as before, with no data touched.
 
 ### 4.21 Curriculum & learning standards (P2)
 
@@ -2630,6 +2639,38 @@ create table payment_webhook_events (            -- idempotent webhook intake
 - **`payment_providers`** gains `CHAPA` and `ARIFPAY` (`AGGREGATOR`). **`country_payment_providers`** stays empty: an operator enables a provider for a country (Runbook §16); the enabled row with the lowest `sort_order` is the country's default, so a country switches providers by data. Its `config` stays unused (non-secret); the currencies a provider collects are the merchant account's, in the adapter's configuration.
 - **New `payment_provider_methods`** (`provider_code` → `payment_providers`, `method_code` → `payment_methods`, `is_enabled` default **false**, `sort_order`; primary key the pair; index on `method_code`): which methods of a country a provider collects, like `verification_provider_methods` for the verification service. Created empty, and no `payment_methods` row is seeded here (the hosted checkouts show the merchant account's methods themselves; M31c seeds the shared method codes).
 
+**As built (M29, migration `reconciliation`, 16 December 2026).** Reconciliation of payments with the providers, without the providers'
+settlement report files (owner decision of 16 December 2026); `docs/as-built/M29.md`. Ships off (setting `payments.reconciliation.enabled`).
+- **`payments`** gains `reconciled_at`, `next_reconcile_at`, `reconcile_failures` (int ≥ 0, default 0): when the reconciliation last asked the
+  provider, when it asks next (`recheck-after`, or a doubling back-off after a provider error) and the errors in a row; indexes on
+  `next_reconcile_at` and `completed_at`. A **deferred constraint trigger** `tr_payments_reversal_recorded` refuses, at commit, a payment that
+  becomes REVERSED without its `payment_reversals` row.
+- **`payment_transactions`**: `triggered_by` adds `RECONCILE` (a status the reconciliation applied through the verified path), `provider_status`
+  adds `REVERSED` (finance's REVERSAL row, `triggered_by` FINANCE, `provider_transaction_ref` = the refund's or chargeback's reference). The
+  checks are renamed `ck_payment_transactions_triggered_by` and `ck_payment_transactions_provider_status`.
+- **New `payment_reversals`** (append-only: trigger refuses UPDATE and DELETE except through the retention hatch, and TRUNCATE): one row per
+  payment (`payment_id` unique), `school_id` (null for a platform charge), `payable_type`, `reason_code` (`REFUND_OUTSIDE`, `CHARGEBACK`,
+  `PROVIDER_REVERSED`, `OTHER`), `provider_reference` (`^[A-Za-z0-9 ._/#:-]{1,100}$`), `amount_minor` and `currency_code` (always the whole
+  payment), `discrepancy_id`, `reversed_by` (not null), `reversed_at`.
+- **New `payment_reconciliation_runs`**: `run_trigger` (`SCHEDULED`, `MANUAL`; `requested_by` set exactly for MANUAL), `window_from` <
+  `window_to`, `status` (`REQUESTED`, `RUNNING`, `COMPLETED`, `FAILED`), `failure_code`, counts (`checked`, `applied`, `discrepancies`,
+  `provider_errors`, `deferred`), `requested_at`, `started_at`, `finished_at`. A partial unique index on `(true) where status in ('REQUESTED',
+  'RUNNING')` allows one open run.
+- **New `payment_discrepancies`**: `payment_id`, `provider_code`, `school_id`, `kind` (`MISSED_SUCCESS`, `AMOUNT_MISMATCH`, `CURRENCY_MISMATCH`,
+  `REFERENCE_MISMATCH`, `STATUS_MISMATCH`, `UNKNOWN_AT_PROVIDER`), `source` (`STATUS_QUERY`, or `SETTLEMENT_REPORT` with `settlement_line_id`),
+  what we had (`our_status`, `our_verification`, `our_amount_minor`, `our_currency_code`) and what the provider said (`provider_status`,
+  `provider_amount_minor`, `provider_currency_code`, null when not reported), `run_id`, `detected_at`, `last_seen_at`, `seen_count`, `status`
+  (`OPEN`, `RESOLVED`, `IGNORED`), `resolution_code`, `resolution_reference`, `resolved_by` (null only for the system's `AUTO_APPLIED` of a
+  `MISSED_SUCCESS`), `resolved_at`. One OPEN row per payment and kind (partial unique index). A guard trigger keeps what was found immutable,
+  lets an OPEN row count sightings and be decided once, and refuses DELETE except through the retention hatch (TRUNCATE refused).
+- **New `payment_settlement_reports`** and **`payment_settlement_lines`** (the import point for the providers' files; **nothing writes them
+  yet**, no parser exists): a report per provider and file (`file_sha256` unique per provider, period, `line_count`, `imported_by`); a line
+  (`line_no`, `line_type` `PAYMENT|REFUND|CHARGEBACK|FEE|ADJUSTMENT|OTHER`, our `merchant_reference`, the provider's references, signed
+  `amount_minor`, `fee_minor`, `currency_code`, `settled_at`, the matched `payment_id`, `match_status` `UNMATCHED|MATCHED|DISCREPANCY`). Both are
+  append-only; a line's match is set once.
+- No `school_id` composite foreign keys on the new tables: they are the platform's finance records, read only by platform finance (school
+  pages never read them); `school_id` is a filter copied from the payment.
+
 ### 4.27 Tutor directory (P4)
 
 *Replaces the tutor marketplace, 26 November 2026 (D32, D35, D36).* Tutors **list** themselves: subjects, levels, languages, area and a weekly availability pattern. Families **find** a tutor and **message** them through the platform. There are no services, bookings, sessions, payments for lessons, reviews, commissions, payouts, matching or video; lessons are arranged between the tutor and the family, outside the platform. A tutor **pays a listing subscription** (`TUTOR` subscriptions, §4.20) to stay listed. `tutor_profiles` is defined in §4.4.
@@ -2796,6 +2837,13 @@ create index ix_tutor_inquiry_inquirer on tutor_inquiries (inquirer_id, created_
 - **`tutoring_home_request_times`**: `id` (unique), `kind` PREFERRED (the family's one to five), PROPOSED (the tutor's) or AGREED (the lessons), `position` 1 to 5, `starts_at`, `duration_minutes`; cascade with the request. **Each AGREED row is the source of a block of `tutor_time_blocks`** (M46; the migration adds `HOME_LESSON` to its `source_type` CHECK): the lesson widened by the service's buffer, so the exclusion constraint of the blocks refuses an overlap with an online lesson, a group session or another home lesson; a trigger (`trg_tutoring_home_request_times_release`) deletes the block whenever the AGREED row is deleted (cascade from the request, the learner, the tutor or an erasure), and the service removes them when a request is declined, cancelled, completed or retained.
 - **Settings:** `tutoring.home_request_expiry_hours` (default 72, 1 to 720, platform scope) joins the existing `tutoring.home_address_retention_days` (default 30, 1 to 365). **Notification types** `TUTORING_HOME_REQUEST_RECEIVED|ACCEPTED|DECLINED|PROPOSED|CANCELLED|EXPIRED` and `TUTORING_HOME_ADDRESS_SHARED` (generic texts). **Jobs** `tutoring.home-request-expiry` (every ten minutes) and `tutoring.home-address-retention` (hourly): ShedLock, both return `Integer`.
 - **Governance:** `TutoringDataSubject` also exports the requesting adult's own requests (with the requirements they wrote and, while it can still be read, the address they gave) and a tutor's received requests as ids, state, area and times only (never the family, the learner, the text or the address); erasure deletes the requests of both sides with their envelopes.
+
+**As built (U-62, the tutor requirements migration `V79_01__tutor_requirements_expiry.sql`; module `tutors`).** Adding and retiring verification requirements per country, and the validity of a document (police clearance expiry and renewal). Differences from the DDL above:
+
+- **`verification_requirements`** gains `active` (default true), `retired_at` (set exactly when `active` is false, a CHECK), `validity_months` (null: a document never expires; 1 to 120) and `created_at`. A requirement is retired, never deleted: it applies to no new submission, is not asked of a tutor, is not counted as missing or as required for minors, and the documents already accepted for it stay on record. The code stays unique per country for ever.
+- **`tutor_verification_documents`** gains `issued_on` and `expires_on` (dates; both null for a requirement without a validity period and for a document not accepted; a CHECK keeps `expires_on` after `issued_on`). `expires_on` is the reviewer's recorded issue date plus `validity_months` (calendar months) at the moment of acceptance and is the first day the document no longer counts, in the tutor's country's time zone (`countries.default_timezone`). A replaced, rejected or newly attached document has both cleared; a change request copies them. Partial index on `expires_on`.
+- **`tutor_verification_requests.origin`** accepts `EXPIRY` besides `NEW` and `CHANGE`: the request the system opens in NEEDS_INFO (reason code EXPIRED) when a mandatory document expired.
+- Setting `tutor_requirements.reminder_days` (platform and country; default `[30, 7]`), notification types `TUTOR_DOCUMENT_EXPIRING` and `TUTOR_DOCUMENT_EXPIRED` (generic texts).
 
 ### 4.28 School fee base tables (P3; extended by §4.36)
 
@@ -3026,7 +3074,7 @@ create table academic_plan_items (
 - Named constraints (the services map them to error codes): `ux_timetable_entry_class_slot`, `ux_timetable_entry_room_slot`, `ux_timetable_entry_teacher_slot`, `ux_timetable_version_no`, `ux_timetable_override_entry_date`, `ux_bell_period_no`. Added indexes: `ux_bell_schedule_default` (one default schedule per school and campus), `ux_rooms_name` (an active room's name is unique, case-insensitive), `ux_timetable_one_published` (one PUBLISHED version per school, academic year and campus).
 - **Immutability is enforced by triggers**, not only by the service: `tr_timetable_entries_guard` and `tr_timetable_entry_teachers_guard` refuse insert, update and delete once the version is not a DRAFT (`timetable.published_immutable`); `tr_timetable_versions_guard` allows a non-DRAFT version only the status moves PUBLISHED to SUPERSEDED or ARCHIVED and SUPERSEDED to ARCHIVED, and a change of `effective_to`, and refuses its deletion; `tr_bell_periods_guard` freezes the periods of a bell schedule that a non-DRAFT version uses (`timetable.bell_schedule_in_use`).
 - `effective_to` is filled at publishing: the end of the academic year for the new version, the day before the new version's `effective_from` for the one it supersedes. A version applies on a date when its status is PUBLISHED or SUPERSEDED and `effective_from <= date <= effective_to`. A weekday is ISO (1 = Monday).
-- `is_pinned` is kept for a later generator and not used. `timetable_overrides` has no foreign key to a version: an override belongs to a lesson (`entry_id`) and is only read while the lesson's version applies on its date.
+- `is_pinned` was kept for a later generator (used since M38 as "locked"). `timetable_overrides` has no foreign key to a version: an override belongs to a lesson (`entry_id`) and is only read while the lesson's version applies on its date.
 - The module keeps `school.timetable.manage` (administrators), the feature flag `timetable` (default off, entitled from SCHOOL_BASIC), the setting `timetable.notify_guardians` and the notification types `TIMETABLE_PUBLISHED` and `TIMETABLE_LESSON_CHANGED`; see `docs/as-built/M37a.md`.
 
 **As built (M37b, backend, migration `…__academic_plan.sql`).** Built: `academic_plans` and `academic_plan_items`, and one column on `events`. Differences from the DDL above:
@@ -3036,6 +3084,38 @@ create table academic_plan_items (
 - Rules the service keeps (`PlanService`): dates are inclusive Gregorian dates in the zone of the plan's campus (else the school), inside the plan's academic year, at most 366 days; `TERM_START`, `TERM_END` and `DEADLINE` are one day; `academic_period_id` must be a period of the plan's year; `grade_level_id` only in a school-wide plan (a grade-level item is a GRADE_LEVEL event, which cannot also carry a campus); at most 500 items. Event type: `EXAM_WINDOW` is `EXAM`, `HOLIDAY` and `DEADLINE` are `OTHER`, the rest `SCHOOL_EVENT`; scope SCHOOL, CAMPUS (the plan's campus) or GRADE_LEVEL. Status moves: DRAFT to PUBLISHED (publish), PUBLISHED to DRAFT (unpublish: the events are removed), DRAFT or PUBLISHED to ARCHIVED (frozen; its events stay as the record of the year).
 - Personal data: none beyond the ids of the people who acted (`created_by`, `published_by`); titles and descriptions are the school's own dates.
 - See `docs/as-built/M37b.md`.
+
+**As built (M38, timetable generator, migration `…__timetable_generator.sql`).** The owner asked for the generator that D40 deferred (16 December 2026, "if it is easy to implement and run"). It writes ordinary DRAFT lessons, so the unique indexes, the immutability triggers and `is_pinned` are those of M37a; two tables are new and nothing existing changes:
+
+```sql
+create table teacher_unavailability (            -- the periods a teacher cannot teach
+  id uuid primary key default uuidv7(),
+  school_id uuid not null references schools,
+  teacher_id uuid not null references users,
+  weekday smallint not null check (weekday between 1 and 7),   -- ISO, 1 = Monday
+  period_no smallint check (period_no between 1 and 20),       -- a bell period number; null = the whole day
+  created_by uuid references users
+  -- + std
+);                                                -- unique (school_id, teacher_id, weekday, coalesce(period_no, 0))
+
+create table timetable_generation_jobs (          -- one row per run of the generator on a DRAFT version
+  id uuid primary key default uuidv7(),
+  school_id uuid not null references schools,
+  timetable_version_id uuid not null,             -- composite foreign key to timetable_versions, on delete cascade
+  status text not null default 'QUEUED',          -- QUEUED|RUNNING|COMPLETED|FAILED|CANCELLED
+  options jsonb not null,                         -- existing (KEEP_LOCKED|KEEP_ALL|KEEP_NONE), timeLimitSeconds, seed, weekdays
+  phase text, progress smallint not null default 0, cancel_requested boolean not null default false,
+  lease_until timestamptz,                        -- a RUNNING job whose lease passed lost its worker
+  summary jsonb,                                  -- counts, the penalty and the unplaced lessons with reason codes (ids, no names)
+  failure_code text,                              -- no_lesson_periods|no_requirements|draft_changed|version_not_draft|interrupted|internal
+  requested_by uuid not null references users,
+  queued_at timestamptz not null default now(), started_at timestamptz, finished_at timestamptz
+  -- + std
+);                                                -- unique (school_id) where status in ('QUEUED','RUNNING'): one live run per school
+```
+
+- "Locked" is the existing `timetable_entries.is_pinned` (API name `locked`); a copy of a version keeps it. Rooms, requirements (`max_per_day`, `needs_double`, `room_type`, the teacher) and the bell schedule are read as they are; only LESSON periods are slots, and two periods form a double only when their numbers are consecutive.
+- The job and unavailability tables hold ids and counts only: no names, no notes, no child data (a teacher's unavailable period carries no reason). A run never writes while it works: the lessons are replaced in one transaction at the end, after the version is locked and re-checked as a DRAFT and unchanged (`draft_changed` otherwise), so a failed, cancelled or interrupted run leaves the draft as it was. The setting `timetable.generator.enabled` (default off) and the feature `timetable` switch it on. See `docs/as-built/M38.md`.
 
 ### 4.31 Lesson planning (P2)
 

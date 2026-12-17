@@ -189,6 +189,8 @@ const WEB_PATHS: Record<string, string> = {
   "/consents": "/family/consent",
   // M50: a new review of the tutor opens the tutor area on its Reviews tab (the path carries nothing of the review).
   "/tutoring/teaching/reviews": "/tutor/reviews",
+  // U-62: a verification document expires soon, or has expired (the path carries nothing of the document).
+  "/tutors/me/verification": "/tutor/verification",
 };
 
 /** "?date=2026-12-03" when the path names a plain date, else nothing (nothing else of a query is ever copied). */

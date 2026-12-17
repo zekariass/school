@@ -41,7 +41,7 @@ export function QuestionBanksView() {
     <div className={pageContainerClass("wide")} data-testid="question-banks">
       <PageHeader icon={LibraryIcon} title={t("title")} description={t("help")} actions={selected ? null : newButton} />
       {selected ? (
-        <BankDetail key={selected} schoolId={school.id} bankId={selected} onBack={() => setSelected(null)} onOpenBank={setSelected} />
+        <BankDetail key={selected} schoolId={school.id} bankId={selected} languageCodes={school.country.languageCodes} onBack={() => setSelected(null)} onOpenBank={setSelected} />
       ) : query.isPending ? (
         <LoadingRows rows={3} />
       ) : query.isError && banks.length === 0 ? (

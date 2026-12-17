@@ -37,7 +37,7 @@ describe("clashes of an answer", () => {
 });
 
 describe("describing clashes", () => {
-  const entry: Entry = { id: "e1", classId: "c1", subjectId: "s1", periodId: "p1", weekday: 2, versionId: "v", teachers: [] };
+  const entry: Entry = { id: "e1", classId: "c1", subjectId: "s1", periodId: "p1", weekday: 2, versionId: "v", teachers: [], locked: false };
 
   it("attaches the lesson that is in the way", () => {
     const [view, missing] = describeClashes(
