@@ -39,7 +39,7 @@ class PlatformHooksTest extends HookTestSupport {
 		ErasureResult result = erase("audit", actor);
 		assertThat(result.retained()).containsExactly(RetainedReason.LEGAL_RECORD);
 		assertThat(count("select count(*) from audit_logs where actor_user_id = ?", actor)).isEqualTo(1);
-		assertThatThrownBy(() -> this.jdbc.update("delete from audit_logs where actor_user_id = ?", actor)).hasMessageContaining("append-only");
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("delete from audit_logs where actor_user_id = ?", actor)).hasMessageContaining("append-only");
 		assertThat(erase("audit", user("m21b-audit-none")).outcome()).isEqualTo(ErasureResult.Outcome.NOTHING_HELD);
 	}
 

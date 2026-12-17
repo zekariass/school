@@ -44,10 +44,9 @@ class TutorListingReversalTest extends TutorListingTestSupport {
 			// nothing to clear
 		}
 		// the billing wipe deletes the payment rows, so their reversal rows go first (in the test's own transaction, as the README allows)
-		this.tx.executeWithoutResult((s) -> {
-			this.jdbc.execute("set local session_replication_role = replica");
-			this.jdbc.update("delete from payment_discrepancies where payment_id in (select id from payments where payable_type = 'PLATFORM_INVOICE')");
-			this.jdbc.update("delete from payment_reversals where payable_type = 'PLATFORM_INVOICE'");
+		this.databaseAdmin.withoutTriggers((admin) -> {
+			admin.update("delete from payment_discrepancies where payment_id in (select id from payments where payable_type = 'PLATFORM_INVOICE')");
+			admin.update("delete from payment_reversals where payable_type = 'PLATFORM_INVOICE'");
 		});
 	}
 

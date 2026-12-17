@@ -6,12 +6,12 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.common.id.Ids;
+import com.nemaz.school.support.DatabaseAdmin;
 import com.nemaz.school.support.Personas;
 import org.junit.jupiter.api.Test;
 
@@ -23,10 +23,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * The append-only guards of {@code consent_records}, {@code audit_logs} (every partition, also ones created later) and
- * {@code point_transactions}: UPDATE, DELETE and TRUNCATE are refused in any transaction of the application; an insert works;
- * only a transaction that set the transaction-local {@code school.retention_purge} may delete (never update), and only the
- * named retention jobs set it.
+ * The append-only guards of {@code consent_records}, {@code audit_logs} (every partition, also ones created later),
+ * {@code point_transactions} and the other ledgers, with two walls (U-52): the application's own role (the runtime login this
+ * test's {@code JdbcTemplate} connects with) has no UPDATE, DELETE or TRUNCATE on them, and the trigger refuses the change even
+ * for the owner of the tables ({@link DatabaseAdmin}). An insert works. A delete passes only inside the retention hatch, which
+ * only the migration role's purge functions open (the custom setting {@code school.retention_purge} that any role may set opens
+ * nothing any more), and the hatch never lets an update through. Only the named retention jobs call a purge function.
  */
 @IntegrationTest
 class AppendOnlyTablesTest {
@@ -40,13 +42,20 @@ class AppendOnlyTablesTest {
 	@Autowired
 	Personas personas;
 
-	/** Deletes through the retention escape hatch, as a retention job does. */
+	@Autowired
+	DatabaseAdmin databaseAdmin;
+
+	/** Deletes through the retention hatch, as a purge function does (as the owner: the runtime role cannot open it). */
 	private int purge(String sql, Object... args) {
-		Integer deleted = this.tx.execute((status) -> {
-			this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
-			return this.jdbc.update(sql, args);
-		});
-		return (deleted != null) ? deleted : 0;
+		return this.databaseAdmin.purge(sql, args);
+	}
+
+	/** The owner opens the hatch and tries {@code sql}: refused if it is anything but a delete. */
+	private void assertHatchRefusesUpdate(String table, String sql, Object... args) {
+		assertThatThrownBy(() -> this.databaseAdmin.tx().executeWithoutResult((status) -> {
+			this.databaseAdmin.jdbc().execute("select retention_purge_begin('test.cleanup')");
+			this.databaseAdmin.jdbc().update(sql, args);
+		})).as(sql).hasMessageContaining(table + " is append-only");
 	}
 
 	/** A statement in an ordinary application transaction (what any request path runs in). */
@@ -54,18 +63,43 @@ class AppendOnlyTablesTest {
 		this.tx.executeWithoutResult((status) -> this.jdbc.update(sql, args));
 	}
 
+	/**
+	 * Refused for the application (its role lacks the privilege, or the trigger says no where the privilege is kept for the changes
+	 * the trigger allows), in a transaction and outside one; and refused by the trigger for the owner, who has every privilege.
+	 */
 	private void assertRefused(String table, String sql, Object... args) {
-		assertThatThrownBy(() -> inRequestTransaction(sql, args)).as(sql).hasMessageContaining(table + " is append-only");
+		assertThatThrownBy(() -> inRequestTransaction(sql, args)).as(sql)
+			.satisfies((ex) -> assertThat(causes(ex)).containsAnyOf(table + " is append-only", "permission denied for table " + table));
 		// outside a transaction too
-		assertThatThrownBy(() -> this.jdbc.update(sql, args)).as(sql).hasMessageContaining(table + " is append-only");
+		assertThatThrownBy(() -> this.jdbc.update(sql, args)).as(sql)
+			.satisfies((ex) -> assertThat(causes(ex)).containsAnyOf(table + " is append-only", "permission denied for table " + table));
+		// the second wall: the trigger stops the owner of the table as well
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update(sql, args)).as("owner: " + sql)
+			.hasMessageContaining(table + " is append-only");
 	}
 
-	/** TRUNCATE is transactional: the attempt runs in a transaction that is rolled back whatever happens. */
+	/**
+	 * TRUNCATE is transactional: each attempt runs in a transaction that is rolled back whatever happens. The application's role
+	 * has no TRUNCATE anywhere; the statement trigger refuses it for the owner.
+	 */
 	private void assertTruncateRefused(String table) {
 		assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
 			status.setRollbackOnly();
 			this.jdbc.execute("truncate " + table);
-		})).hasMessageContaining(table + " is append-only");
+		})).hasStackTraceContaining("permission denied");
+		assertThatThrownBy(() -> this.databaseAdmin.tx().executeWithoutResult((status) -> {
+			status.setRollbackOnly();
+			this.databaseAdmin.jdbc().execute("truncate " + table);
+		})).hasMessageContaining("is append-only");
+	}
+
+	/** The messages of an exception and its causes (Spring's message for a privilege error leaves the database's text out). */
+	static String causes(Throwable ex) {
+		StringBuilder text = new StringBuilder();
+		for (Throwable t = ex; t != null; t = t.getCause()) {
+			text.append(t.getMessage()).append('\n');
+		}
+		return text.toString();
 	}
 
 	private UUID newUser() {
@@ -90,17 +124,14 @@ class AppendOnlyTablesTest {
 			assertRefused("consent_records", "delete from consent_records where id = ?", id);
 			assertTruncateRefused("consent_records");
 			// the escape hatch lets a delete through, never an update
-			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
-				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
-				this.jdbc.update("update consent_records set decision = 'DENIED' where id = ?", id);
-			})).hasMessageContaining("consent_records is append-only");
+			assertHatchRefusesUpdate("consent_records", "update consent_records set decision = 'DENIED' where id = ?", id);
 			assertThat(this.jdbc.queryForObject("select decision from consent_records where id = ?", String.class, id))
 				.isEqualTo("GRANTED");
 		}
 		finally {
 			assertThat(purge("delete from consent_records where id = ?", id)).isEqualTo(1);
 		}
-		// the setting is transaction-local: the next transaction is guarded again
+		// the old escape hatch, a custom setting any role may set, opens nothing any more: neither for the application nor for the owner
 		UUID second = Ids.newId();
 		this.jdbc.update("""
 				insert into consent_records (id, policy_version_id, consent_type, subject_user_id, granted_by_name, decision, method,
@@ -109,6 +140,14 @@ class AppendOnlyTablesTest {
 				subject, subject);
 		try {
 			assertRefused("consent_records", "delete from consent_records where id = ?", second);
+			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
+				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
+				this.jdbc.update("delete from consent_records where id = ?", second);
+			})).hasStackTraceContaining("permission denied for table consent_records");
+			assertThatThrownBy(() -> this.databaseAdmin.tx().executeWithoutResult((status) -> {
+				this.databaseAdmin.jdbc().queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
+				this.databaseAdmin.jdbc().update("delete from consent_records where id = ?", second);
+			})).hasMessageContaining("consent_records is append-only");
 		}
 		finally {
 			assertThat(purge("delete from consent_records where id = ?", second)).isEqualTo(1);
@@ -141,11 +180,16 @@ class AppendOnlyTablesTest {
 				String.class);
 		assertThat(unguarded).isEmpty();
 
-		// a partition created later (as the monthly maintenance does) gets the trigger without any migration
+		// a partition created later (as the monthly maintenance does, through the owner's function: the application's role may
+		// not create one itself) gets the trigger without any migration, and the application only insert and select on it
 		String later = "audit_logs_y2099m01";
-		this.jdbc.execute("create table if not exists " + later + " partition of audit_logs for values from ('2099-01-01 00:00:00+00') "
-				+ "to ('2099-02-01 00:00:00+00')");
+		assertThatThrownBy(() -> this.jdbc.execute("create table " + later + " partition of audit_logs for values from "
+				+ "('2099-01-01 00:00:00+00') to ('2099-02-01 00:00:00+00')")).hasStackTraceContaining("permission denied for schema public");
+		assertThat(this.jdbc.queryForObject("select audit_logs_ensure_partition(date '2099-01-17')", String.class)).isEqualTo(later);
 		try {
+			assertThat(this.jdbc.queryForObject("select string_agg(p, ',' order by p) from unnest(array['SELECT', 'INSERT', 'UPDATE', "
+					+ "'DELETE', 'TRUNCATE']) p where has_table_privilege(current_user, cast(? as regclass), p)", String.class, later))
+				.isEqualTo("INSERT,SELECT");
 			this.jdbc.update("insert into audit_logs (occurred_at, action, outcome) values ('2099-01-15 00:00:00+00', ?, 'SUCCESS')",
 					marker);
 			assertRefused("audit_logs", "update audit_logs set outcome = 'DENIED' where action = ?", marker);
@@ -153,7 +197,7 @@ class AppendOnlyTablesTest {
 			assertThat(purge("delete from audit_logs where action = ?", marker)).isEqualTo(1);
 		}
 		finally {
-			this.jdbc.execute("drop table if exists " + later);
+			this.databaseAdmin.jdbc().execute("drop table if exists " + later);
 		}
 	}
 
@@ -177,10 +221,7 @@ class AppendOnlyTablesTest {
 					insert into sms_delivery_attempts (event_type, attempt_id, status) values ('RECEIPT', ?, 'DELIVERED')""", id))
 				.hasMessageContaining("ux_sms_attempts_receipt");
 			// the hatch deletes, never updates
-			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
-				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
-				this.jdbc.update("update sms_delivery_attempts set status = 'ACCEPTED' where id = ?", id);
-			})).hasMessageContaining("sms_delivery_attempts is append-only");
+			assertHatchRefusesUpdate("sms_delivery_attempts", "update sms_delivery_attempts set status = 'ACCEPTED' where id = ?", id);
 			assertThat(this.jdbc.queryForObject("select status from sms_delivery_attempts where id = ?", String.class, id))
 				.isEqualTo("REJECTED");
 		}
@@ -217,33 +258,20 @@ class AppendOnlyTablesTest {
 	}
 
 	/**
-	 * Only the named retention jobs open the escape hatch, and only for their own transaction ({@code set_config(..., true)},
-	 * never a session setting that would stay on a pooled connection); no request or user input reaches it.
+	 * The old escape hatch (a custom setting) is gone from the code, and only the named retention jobs call a purge function of the
+	 * database ({@code select purge_...(...)}); no request or user input reaches one.
 	 */
 	@Test
-	void onlyTheRetentionJobsSetTheEscapeHatchAndOnlyTransactionLocally() throws IOException {
-		Pattern setting = Pattern.compile("retention_purge");
-		Pattern local = Pattern.compile("set_config\\('school\\.retention_purge', 'on', true\\)");
+	void onlyTheRetentionJobsCallAPurgeFunction() throws IOException {
+		Pattern oldHatch = Pattern.compile("school\\.retention_purge");
+		Pattern call = Pattern.compile("select purge_[a-z_]+\\(");
 		List<String> users;
 		try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
 			users = files.filter((f) -> f.toString().endsWith(".java")).filter((f) -> {
 				try {
 					String source = Files.readString(f);
-					if (!setting.matcher(source).find()) {
-						return false;
-					}
-					Matcher any = setting.matcher(source);
-					int mentions = 0;
-					while (any.find()) {
-						mentions++;
-					}
-					Matcher ok = local.matcher(source);
-					int locals = 0;
-					while (ok.find()) {
-						locals++;
-					}
-					assertThat(locals).as("every use in %s is transaction-local", f).isEqualTo(mentions);
-					return true;
+					assertThat(oldHatch.matcher(source).find()).as("%s mentions the old escape hatch", f).isFalse();
+					return call.matcher(source).find();
 				}
 				catch (IOException ex) {
 					throw new java.io.UncheckedIOException(ex);
@@ -251,18 +279,17 @@ class AppendOnlyTablesTest {
 			}).map((f) -> f.getFileName().toString()).sorted().toList();
 		}
 		// t6 governance (M21a): the portfolio retention, which is also the portfolio erasure of a data-subject request
-		// t1 marklists (M40): the grading retention, which purges the ledger of amendments to published results
+		// t1 marklists (M40): the grading retention (GradingRecords.purgeAmendments), which purges the ledger of amendments to published results
 		// t2 lesson planning (M39): the lesson-plan retention, which is also the erasure of a data-subject request (the append-only
 		// submissions and decisions are refused/inserted/purged in lessonplans.LessonPlanDatabaseTest)
 		// sms production delivery: the SMS ledger retention (the ledger is refused/inserted/purged in smsDeliveryAttemptsRefuseEditsAndOnlyTheRetentionJobDeletes)
-		// t1 report cards (M41): the report cards retention, which is also the erasure of a data-subject request (issued documents are
-		// refused/inserted/purged in reportcards.ReportCardApiTest and ReportCardGovernanceTest)
+		// t1 report cards (M41): the report cards retention (DocumentRecords.erase), which is also the erasure of a data-subject request
+		// (issued documents are refused/inserted/purged in reportcards.ReportCardApiTest and ReportCardGovernanceTest)
 		// M45 online classroom: the classroom retention (presence is refused/inserted/purged in classroomPresenceRefusesEditsAndOnlyTheRetentionHatchDeletes)
 		// M21b: the erasure of a student's QR check-in ledger and points ledger (a data-subject request, never a request path)
-		assertThat(users).containsExactly("AttendanceLedgerErasure.java", "ClassroomRetention.java", "EngagementLedgerErasure.java",
-				"GradingRetention.java", "LessonPlanRetention.java",
-				"ModerationRetention.java", "PortfolioRetention.java", "ReportCardsRetention.java", "SafeguardingRetention.java",
-				"SmsRetention.java");
+		assertThat(users).containsExactly("AttendanceLedgerErasure.java", "ClassroomRetention.java", "DocumentRecords.java",
+				"EngagementLedgerErasure.java", "GradingRecords.java", "LessonPlanRetention.java", "ModerationRetention.java",
+				"PortfolioRetention.java", "SafeguardingRetention.java", "SmsRetention.java");
 	}
 
 	/** M46 individual lessons: the tutor's wallet ledger is never edited or truncated; only the retention hatch deletes. */
@@ -292,10 +319,7 @@ class AppendOnlyTablesTest {
 					insert into tutor_wallet_entries (tutor_id, entry_type, amount_minor, currency_code, created_at) values (?, 'EARNING_PENDING', 1, 'ETB', now())""",
 					tutor)).hasMessageContaining("check");
 			// the hatch deletes, never updates
-			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
-				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
-				this.jdbc.update("update tutor_wallet_entries set amount_minor = 2 where id = ?", id);
-			})).hasMessageContaining("tutor_wallet_entries is append-only");
+			assertHatchRefusesUpdate("tutor_wallet_entries", "update tutor_wallet_entries set amount_minor = 2 where id = ?", id);
 		}
 		finally {
 			assertThat(purge("delete from tutor_wallet_entries where id = ?", id)).isEqualTo(1);
@@ -328,10 +352,7 @@ class AppendOnlyTablesTest {
 					values (?, ?, 'peer-ledger', now() - interval '9 minutes', now(), 'WEBHOOK')""", Ids.newId(), seat))
 				.hasMessageContaining("ux_classroom_presence_leave");
 			// the hatch deletes, never updates
-			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
-				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
-				this.jdbc.update("update classroom_presence set left_at = null where id = ?", id);
-			})).hasMessageContaining("classroom_presence is append-only");
+			assertHatchRefusesUpdate("classroom_presence", "update classroom_presence set left_at = null where id = ?", id);
 		}
 		finally {
 			assertThat(purge("delete from classroom_presence where id = ?", id)).isEqualTo(1);
@@ -421,10 +442,7 @@ class AppendOnlyTablesTest {
 					+ "where id = ?", receipt);
 			assertRefused("receipts", "update receipts set void_reason_code = 'OTHER' where id = ?", receipt);
 			// the escape hatch lets a delete through, never an update
-			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
-				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
-				this.jdbc.update("update payment_allocations set amount_minor = 7 where id = ?", allocation);
-			})).hasMessageContaining("payment_allocations is append-only");
+			assertHatchRefusesUpdate("payment_allocations", "update payment_allocations set amount_minor = 7 where id = ?", allocation);
 		}
 		finally {
 			assertThat(purge("delete from receipts where id = ?", receipt)).isLessThanOrEqualTo(1);
@@ -570,10 +588,7 @@ class AppendOnlyTablesTest {
 			assertRefused("cash_session_counts", "insert into cash_session_counts (id, school_id, session_id, cashier_id, counted_by, attempt, "
 					+ "expected_minor, counted_minor, counted_at) select uuidv7(), school_id, id, cashier_id, cashier_id, 2, 0, 0, now() "
 					+ "from cash_sessions where id = ?", session);
-			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
-				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
-				this.jdbc.update("update cash_session_counts set counted_minor = 1 where id = ?", count);
-			})).hasMessageContaining("cash_session_counts is append-only");
+			assertHatchRefusesUpdate("cash_session_counts", "update cash_session_counts set counted_minor = 1 where id = ?", count);
 		}
 		finally {
 			assertThat(purge("delete from cash_session_counts where id = ?", count)).isLessThanOrEqualTo(1);
@@ -599,10 +614,7 @@ class AppendOnlyTablesTest {
 		try {
 			assertRefused("portfolio_approvals", "update portfolio_approvals set note = 'x' where id = ?", id);
 			assertRefused("portfolio_approvals", "delete from portfolio_approvals where id = ?", id);
-			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
-				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
-				this.jdbc.update("update portfolio_approvals set note = 'x' where id = ?", id);
-			})).hasMessageContaining("portfolio_approvals is append-only");
+			assertHatchRefusesUpdate("portfolio_approvals", "update portfolio_approvals set note = 'x' where id = ?", id);
 		}
 		finally {
 			assertThat(purge("delete from portfolio_approvals where id = ?", id)).isEqualTo(1);
@@ -627,10 +639,7 @@ class AppendOnlyTablesTest {
 		try {
 			assertRefused("portfolio_collection_approvals", "update portfolio_collection_approvals set note = 'x' where id = ?", id);
 			assertRefused("portfolio_collection_approvals", "delete from portfolio_collection_approvals where id = ?", id);
-			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
-				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
-				this.jdbc.update("update portfolio_collection_approvals set note = 'x' where id = ?", id);
-			})).hasMessageContaining("portfolio_collection_approvals is append-only");
+			assertHatchRefusesUpdate("portfolio_collection_approvals", "update portfolio_collection_approvals set note = 'x' where id = ?", id);
 		}
 		finally {
 			assertThat(purge("delete from portfolio_collection_approvals where id = ?", id)).isEqualTo(1);
@@ -678,14 +687,8 @@ class AppendOnlyTablesTest {
 			assertRefused("school_settlement_entries", "update school_settlement_entries set amount_minor = 5 where id = ?", entry);
 			assertRefused("school_settlement_entries", "delete from school_settlement_entries where id = ?", entry);
 			// the lines refer to the entries: both in one TRUNCATE, which the append-only trigger refuses
-			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
-				status.setRollbackOnly();
-				this.jdbc.execute("truncate school_payout_lines, school_settlement_entries");
-			})).hasMessageContaining("is append-only");
-			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
-				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
-				this.jdbc.update("update school_settlement_entries set amount_minor = 5 where id = ?", entry);
-			})).hasMessageContaining("school_settlement_entries is append-only");
+			assertTruncateRefused("school_payout_lines, school_settlement_entries");
+			assertHatchRefusesUpdate("school_settlement_entries", "update school_settlement_entries set amount_minor = 5 where id = ?", entry);
 			// a line is released once; nothing else changes and nothing is deleted
 			assertRefused("school_payout_lines", "delete from school_payout_lines where payout_id = ?", payout);
 			this.jdbc.update("update school_payout_lines set released_at = now() where payout_id = ?", payout);
@@ -717,13 +720,12 @@ class AppendOnlyTablesTest {
 			assertThat(purge("delete from school_settlement_entries where id = ?", entry)).isEqualTo(1);
 		}
 		finally {
-			this.tx.executeWithoutResult((status) -> {
-				this.jdbc.execute("set local session_replication_role = replica");
-				this.jdbc.update("delete from school_payout_lines where payout_id = ?", payout);
-				this.jdbc.update("delete from school_settlement_entries where school_id = ?", school);
-				this.jdbc.update("delete from school_payouts where id = ?", payout);
-				this.jdbc.update("delete from school_payout_accounts where id = ?", account);
-				this.jdbc.update("delete from payments where id = ?", payment);
+			this.databaseAdmin.withoutTriggers((admin) -> {
+				admin.update("delete from school_payout_lines where payout_id = ?", payout);
+				admin.update("delete from school_settlement_entries where school_id = ?", school);
+				admin.update("delete from school_payouts where id = ?", payout);
+				admin.update("delete from school_payout_accounts where id = ?", account);
+				admin.update("delete from payments where id = ?", payment);
 			});
 		}
 	}
@@ -757,21 +759,17 @@ class AppendOnlyTablesTest {
 		try {
 			assertRefused("platform_invoice_payments", "update platform_invoice_payments set outcome = 'APPLIED' where payment_id = ?", payment);
 			assertRefused("platform_invoice_payments", "delete from platform_invoice_payments where payment_id = ?", payment);
-			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
-				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
-				this.jdbc.update("update platform_invoice_payments set outcome = 'APPLIED' where payment_id = ?", payment);
-			})).hasMessageContaining("platform_invoice_payments is append-only");
-			assertThatThrownBy(() -> this.jdbc.execute("truncate platform_invoice_payments")).hasMessageContaining("append-only");
+			assertHatchRefusesUpdate("platform_invoice_payments", "update platform_invoice_payments set outcome = 'APPLIED' where payment_id = ?", payment);
+			assertTruncateRefused("platform_invoice_payments");
 			assertThat(purge("delete from platform_invoice_payments where payment_id = ?", payment)).isEqualTo(1);
 		}
 		finally {
-			this.tx.executeWithoutResult((status) -> {
-				this.jdbc.execute("set local session_replication_role = replica");
-				this.jdbc.update("delete from platform_invoice_payments where payment_id = ?", payment);
-				this.jdbc.update("delete from payments where id = ?", payment);
-				this.jdbc.update("delete from platform_invoices where id = ?", invoice);
-				this.jdbc.update("delete from plan_prices where id = ?", price);
-				this.jdbc.update("delete from tutor_profiles where user_id = ?", user);
+			this.databaseAdmin.withoutTriggers((admin) -> {
+				admin.update("delete from platform_invoice_payments where payment_id = ?", payment);
+				admin.update("delete from payments where id = ?", payment);
+				admin.update("delete from platform_invoices where id = ?", invoice);
+				admin.update("delete from plan_prices where id = ?", price);
+				admin.update("delete from tutor_profiles where user_id = ?", user);
 			});
 		}
 	}
@@ -811,7 +809,7 @@ class AppendOnlyTablesTest {
 		try {
 			assertRefused("payment_reversals", "update payment_reversals set reason_code = 'OTHER' where id = ?", reversal);
 			assertRefused("payment_reversals", "delete from payment_reversals where id = ?", reversal);
-			assertThatThrownBy(() -> this.jdbc.execute("truncate payment_reversals")).hasMessageContaining("append-only");
+			assertTruncateRefused("payment_reversals");
 			assertRefused("payment_settlement_reports", "update payment_settlement_reports set line_count = 2 where id = ?", report);
 			assertRefused("payment_settlement_reports", "delete from payment_settlement_reports where id = ?", report);
 			// what was found never changes; an open row counts sightings; a decision is made once
@@ -832,10 +830,7 @@ class AppendOnlyTablesTest {
 			// a line is matched once; nothing else changes
 			this.jdbc.update("update payment_settlement_lines set payment_id = ?, match_status = 'MATCHED' where id = ?", payment, line);
 			assertRefused("payment_settlement_lines", "update payment_settlement_lines set match_status = 'DISCREPANCY' where id = ?", line);
-			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
-				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
-				this.jdbc.update("update payment_reversals set reason_code = 'OTHER' where id = ?", reversal);
-			})).hasMessageContaining("payment_reversals is append-only");
+			assertHatchRefusesUpdate("payment_reversals", "update payment_reversals set reason_code = 'OTHER' where id = ?", reversal);
 			// a REVERSED payment needs its reversal row (this one has it)
 			this.jdbc.update("update payments set status = 'REVERSED' where id = ?", payment);
 			assertThat(purge("delete from payment_discrepancies where id = ?", discrepancy)).isEqualTo(1);
@@ -843,13 +838,12 @@ class AppendOnlyTablesTest {
 			assertThat(purge("delete from payment_settlement_reports where id = ?", report)).isEqualTo(1);
 		}
 		finally {
-			this.tx.executeWithoutResult((status) -> {
-				this.jdbc.execute("set local session_replication_role = replica");
-				this.jdbc.update("delete from payment_settlement_lines where id = ?", line);
-				this.jdbc.update("delete from payment_settlement_reports where id = ?", report);
-				this.jdbc.update("delete from payment_discrepancies where payment_id = ?", payment);
-				this.jdbc.update("delete from payment_reversals where payment_id = ?", payment);
-				this.jdbc.update("delete from payments where id = ?", payment);
+			this.databaseAdmin.withoutTriggers((admin) -> {
+				admin.update("delete from payment_settlement_lines where id = ?", line);
+				admin.update("delete from payment_settlement_reports where id = ?", report);
+				admin.update("delete from payment_discrepancies where payment_id = ?", payment);
+				admin.update("delete from payment_reversals where payment_id = ?", payment);
+				admin.update("delete from payments where id = ?", payment);
 			});
 		}
 	}

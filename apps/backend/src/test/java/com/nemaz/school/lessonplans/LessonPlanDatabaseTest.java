@@ -12,8 +12,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * What the database keeps by itself: submissions and decisions are append-only (a delete passes only through the retention
- * hatch), nobody can be recorded as the reviewer of their own plan, and a timetable lesson has one live plan per date.
+ * What the database keeps by itself: submissions and decisions are append-only (a delete passes only through the purge function
+ * of the retention job, U-52), nobody can be recorded as the reviewer of their own plan, and a timetable lesson has one live plan per date.
  */
 @IntegrationTest
 class LessonPlanDatabaseTest extends LessonPlanTestSupport {
@@ -24,26 +24,38 @@ class LessonPlanDatabaseTest extends LessonPlanTestSupport {
 		UUID plan = submitted(w);
 		review(w, w.admin(), plan, 1, "APPROVED", "Good", 200);
 		for (String table : List.of("lesson_plan_revisions", "lesson_plan_reviews")) {
+			// the application's own role has neither UPDATE, DELETE nor TRUNCATE on the history (U-52)
 			assertThatThrownBy(() -> this.jdbc.update("update " + table + " set revision = revision where lesson_plan_id = ?", plan))
-				.hasMessageContaining(table + " is append-only");
+				.hasStackTraceContaining("permission denied");
 			assertThatThrownBy(() -> this.jdbc.update("delete from " + table + " where lesson_plan_id = ?", plan))
-				.hasMessageContaining(table + " is append-only");
+				.hasStackTraceContaining("permission denied");
 			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
 				status.setRollbackOnly();
 				this.jdbc.execute("truncate " + table + " cascade");
+			})).hasStackTraceContaining("permission denied");
+			// and the trigger stops even the owner of the tables
+			assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update " + table + " set revision = revision where lesson_plan_id = ?", plan))
+				.hasMessageContaining(table + " is append-only");
+			assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("delete from " + table + " where lesson_plan_id = ?", plan))
+				.hasMessageContaining(table + " is append-only");
+			assertThatThrownBy(() -> this.databaseAdmin.tx().executeWithoutResult((status) -> {
+				status.setRollbackOnly();
+				this.databaseAdmin.jdbc().execute("truncate " + table + " cascade");
 			})).hasMessageContaining("is append-only");
 		}
-		// deleting the plan itself would take its history with it: refused without the hatch
+		// deleting the plan itself would take its history with it: refused, also when the application sets the old setting
 		assertThatThrownBy(() -> this.jdbc.update("delete from lesson_plans where id = ?", plan)).hasMessageContaining("is append-only");
-		// the hatch deletes, never updates
 		assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
 			this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
-			this.jdbc.update("update lesson_plan_reviews set comment = 'x' where lesson_plan_id = ?", plan);
-		})).hasMessageContaining("lesson_plan_reviews is append-only");
-		this.tx.executeWithoutResult((status) -> {
-			this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
 			this.jdbc.update("delete from lesson_plans where id = ?", plan);
-		});
+		})).hasMessageContaining("is append-only");
+		// the hatch deletes, never updates
+		assertThatThrownBy(() -> this.databaseAdmin.tx().executeWithoutResult((status) -> {
+			this.databaseAdmin.jdbc().execute("select retention_purge_begin('test.cleanup')");
+			this.databaseAdmin.jdbc().update("update lesson_plan_reviews set comment = 'x' where lesson_plan_id = ?", plan);
+		})).hasMessageContaining("lesson_plan_reviews is append-only");
+		// the retention job's way: the purge function, which the application's role may run
+		assertThat(this.jdbc.queryForObject("select purge_lesson_plan(?)", Integer.class, plan)).isEqualTo(1);
 		assertThat(this.jdbc.queryForObject("select count(*) from lesson_plan_revisions where lesson_plan_id = ?", Integer.class, plan)).isZero();
 		assertThat(this.jdbc.queryForObject("select count(*) from lesson_plan_reviews where lesson_plan_id = ?", Integer.class, plan)).isZero();
 	}

@@ -109,9 +109,9 @@ class TutorListingPricesTest extends TutorListingTestSupport {
 			.isEqualTo(1);
 
 		// a price is never edited or deleted, not even by the database's owner's application user: the history is the list
-		assertThatThrownBy(() -> this.jdbc.update("update plan_prices set amount_minor = 1 where id = ?", java.util.UUID.fromString(first.get("id").asString())))
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update plan_prices set amount_minor = 1 where id = ?", java.util.UUID.fromString(first.get("id").asString())))
 			.hasMessageContaining("append-only");
-		assertThatThrownBy(() -> this.jdbc.update("delete from plan_prices where id = ?", java.util.UUID.fromString(first.get("id").asString())))
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("delete from plan_prices where id = ?", java.util.UUID.fromString(first.get("id").asString())))
 			.hasMessageContaining("append-only");
 	}
 
@@ -250,7 +250,7 @@ class TutorListingPricesTest extends TutorListingTestSupport {
 		// back to monthly: neither the old monthly price nor the yearly one is quoted until a price is added for the month
 		call(HttpMethod.PATCH, BILLING + "/plans/" + PLAN, admin(), map("billingPeriod", "MONTHLY"), 200);
 		assertThat(quoted(tutor)).isEqualTo(-1);
-		assertThatThrownBy(() -> this.jdbc.update("update plan_prices set billing_period = 'YEARLY' where id = ?", java.util.UUID.fromString(monthly.get("id").asString())))
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update plan_prices set billing_period = 'YEARLY' where id = ?", java.util.UUID.fromString(monthly.get("id").asString())))
 			.hasMessageContaining("append-only");
 	}
 

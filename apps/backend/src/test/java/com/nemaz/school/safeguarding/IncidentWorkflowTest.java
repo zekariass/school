@@ -117,8 +117,8 @@ class IncidentWorkflowTest extends SafeguardingTestSupport {
 		List<String> kinds = detail.get("notes").valueStream().map((n) -> n.get("kind").asString()).toList();
 		assertThat(kinds).containsExactly("STATUS", "STATUS", "STATUS", "STATUS", "CLOSE", "REOPEN");
 		assertThat(detail.toString()).contains("The class teacher was spoken to").contains("Matter closed after the follow-up meeting");
-		assertThatThrownBy(() -> this.jdbc.update("update safeguarding_incident_notes set kind = 'NOTE' where incident_id = ?", id)).hasMessageContaining("append-only");
-		assertThatThrownBy(() -> this.jdbc.update("delete from safeguarding_incident_notes where incident_id = ?", id)).hasMessageContaining("append-only");
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update safeguarding_incident_notes set kind = 'NOTE' where incident_id = ?", id)).hasMessageContaining("append-only");
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("delete from safeguarding_incident_notes where incident_id = ?", id)).hasMessageContaining("append-only");
 	}
 
 	@Test

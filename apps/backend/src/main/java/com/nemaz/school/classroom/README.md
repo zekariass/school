@@ -41,7 +41,7 @@ has, so joins answer 503), and no product module joins anybody until M46. The on
 8. **No secret, token, provider body or name** in a log, audit row, event, error or the ledger tables. Exceptions are
    `VideoProviderException` codes; records with a token, a name or the configuration redact `toString`. `ClassroomNoSecretLeakTest` is
    the canary: extend it with a new surface.
-9. **`classroom_presence` is append-only** (trigger); only `ClassroomRetention` deletes, with the transaction-local escape hatch.
+9. **`classroom_presence` is append-only** (trigger); only `ClassroomRetention` deletes, through the database function `purge_classroom_presence` (U-52).
 10. **Recording, the hosted whiteboard and persisted chat stay off** (D56, D62): `ClassroomSettingsGuard` refuses
     `classroom.whiteboard_enabled` and `classroom.chat_persist`, and the presets the operator creates grant no recording.
 

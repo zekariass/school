@@ -16,8 +16,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * The retention job of the SMS ledger: delivery attempts older than {@code school.sms.ledger-retention} (180 days by default) are
- * deleted in batches, each batch in its own transaction that opens the append-only escape hatch for that transaction only
- * (never a session setting, never on a request path); acknowledged alerts older than 90 days go too. Idempotent, safe on several instances (ShedLock), logs counts only. Returns {@code Integer}: ShedLock refuses
+ * deleted in batches, each batch in its own transaction through the database function {@code purge_sms_delivery_attempts}
+ * (SECURITY DEFINER: the runtime role cannot delete from the append-only ledger itself, U-52; never on a request path); acknowledged alerts older than 90 days go too. Idempotent, safe on several instances (ShedLock), logs counts only. Returns {@code Integer}: ShedLock refuses
  * primitive return types.
  */
 @Component
@@ -57,13 +57,12 @@ public class SmsRetention {
 		int deleted;
 		do {
 			Integer n = this.tx.execute((status) -> {
-				this.jdbc.sql("select set_config('school.retention_purge', 'on', true)").query().listOfRows();
-				return this.jdbc.sql("""
-						delete from sms_delivery_attempts where id in (
-						  select id from sms_delivery_attempts where occurred_at < :oldest order by occurred_at limit :n)""")
+				// the oldest rows of the append-only sms_delivery_attempts, through the SECURITY DEFINER purge (U-52)
+				return this.jdbc.sql("select purge_sms_delivery_attempts(:oldest, :n)")
 					.param("oldest", Timestamp.from(oldest))
 					.param("n", BATCH)
-					.update();
+					.query(Integer.class)
+					.single();
 			});
 			deleted = (n != null) ? n : 0;
 			total += deleted;

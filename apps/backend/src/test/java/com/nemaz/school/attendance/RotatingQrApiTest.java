@@ -131,10 +131,10 @@ class RotatingQrApiTest extends QrTestSupport {
 		assertThat(ledgerResults(s.schoolId())).containsExactly("ACCEPTED", "REJECTED_DUPLICATE");
 		assertThat(countRecords(s.classId())).isEqualTo(1);
 		// a second accepted row for the same person and session cannot exist, and the ledger cannot be edited or erased
-		assertThatThrownBy(() -> this.jdbc.update("update attendance_checkins set result = 'ACCEPTED' where school_id = ?", s.schoolId()))
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update attendance_checkins set result = 'ACCEPTED' where school_id = ?", s.schoolId()))
 			.isInstanceOf(DataAccessException.class)
 			.hasMessageContaining("append-only");
-		assertThatThrownBy(() -> this.jdbc.update("delete from attendance_checkins where school_id = ?", s.schoolId()))
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("delete from attendance_checkins where school_id = ?", s.schoolId()))
 			.isInstanceOf(DataAccessException.class)
 			.hasMessageContaining("append-only");
 		assertThatThrownBy(() -> this.jdbc.update("""
@@ -287,7 +287,7 @@ class RotatingQrApiTest extends QrTestSupport {
 			.contains("attendance.checkin_changed");
 		assertThat(recordStatus(s.classId(), s2.userId())).isEqualTo("LATE");
 		// the removal rows cannot be edited either
-		assertThatThrownBy(() -> this.jdbc.update("delete from attendance_checkin_removals")).isInstanceOf(DataAccessException.class);
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("delete from attendance_checkin_removals")).isInstanceOf(DataAccessException.class);
 	}
 
 	@Test

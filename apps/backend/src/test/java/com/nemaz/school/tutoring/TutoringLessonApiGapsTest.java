@@ -146,9 +146,8 @@ class TutoringLessonApiGapsTest extends BookingTestSupport {
 		this.clock.moveTo(start.minus(Duration.ofMinutes(5)));
 		assertThat(caps(family, booking).get("canObserve").asBoolean()).isTrue();
 		// the learner's row is no longer the adult's to use (here: handed to somebody else), exactly what the join refuses
-		this.tx.executeWithoutResult((s) -> {
-			this.jdbc.execute("set local session_replication_role = replica");
-			this.jdbc.update("update tutoring_learners set owner_user_id = ? where id = ?", tutor.id(), learner);
+		this.databaseAdmin.withoutTriggers((admin) -> {
+			admin.update("update tutoring_learners set owner_user_id = ? where id = ?", tutor.id(), learner);
 		});
 		JsonNode now = caps(family, booking);
 		assertThat(now.get("canObserve").asBoolean()).isFalse();
