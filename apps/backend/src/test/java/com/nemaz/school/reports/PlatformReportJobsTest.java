@@ -54,7 +54,9 @@ class PlatformReportJobsTest extends ReportJobSupport {
 		for (Persona who : new Persona[] { other, this.personas.platformAdmin() }) {
 			this.mvc.perform(get("/api/v1/report-jobs/" + id).with(who.bearer())).andExpect(status().isNotFound());
 			mediaUrl(who, done.get("mediaId").asString()).andExpect(status().isNotFound());
-			assertThat(body(this.mvc.perform(get(BASE).with(who.bearer())).andExpect(status().isOk())).get("items")).isEmpty();
+			// the platform administrator is a shared persona (the authorization matrix starts reports as it): check this job only
+			assertThat(body(this.mvc.perform(get(BASE).with(who.bearer())).andExpect(status().isOk())).get("items").toString())
+				.doesNotContain(id.toString());
 		}
 	}
 
