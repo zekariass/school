@@ -5379,6 +5379,184 @@
         "tags" : [ "platform-billing" ]
       }
     },
+    "/api/v1/platform/billing/school-discounts" : {
+      "get" : {
+        "operationId" : "listCurrentSchoolDiscounts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageSchoolDiscount"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Every school discount that is in force or starts later, newest first (keyset). platform.billing.manage",
+        "tags" : [ "platform-billing" ]
+      }
+    },
+    "/api/v1/platform/billing/schools/{schoolId}/discounts" : {
+      "get" : {
+        "operationId" : "listSchoolDiscounts",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SchoolDiscount"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A school's discounts, the history included, newest first. 404 school.not_found. platform.billing.manage",
+        "tags" : [ "platform-billing" ]
+      },
+      "post" : {
+        "operationId" : "createSchoolDiscount",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSchoolDiscountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolDiscount"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Gives a school a percentage off its plan from a day (default today in the school's zone) until a day or until revoked. It applies to invoices issued while it is in force, never to one already issued. 400 school_billing.discount_in_past|discount_window_invalid, 404 school.not_found, 409 school_billing.discount_overlaps. Audited (the note is not). platform.billing.manage",
+        "tags" : [ "platform-billing" ]
+      }
+    },
+    "/api/v1/platform/billing/schools/{schoolId}/discounts/{discountId}/revoke" : {
+      "post" : {
+        "operationId" : "revokeSchoolDiscount",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "discountId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolDiscount"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Revokes a school discount: from now on no new invoice gets it (invoices issued with it keep it). 404 school_billing.discount_not_found, 409 school_billing.discount_revoked. Audited. platform.billing.manage",
+        "tags" : [ "platform-billing" ]
+      }
+    },
     "/api/v1/platform/curriculum/levels/{levelId}" : {
       "delete" : {
         "operationId" : "deleteCurriculumLevel",
@@ -18404,6 +18582,52 @@
         "tags" : [ "attendance-checkin" ]
       }
     },
+    "/api/v1/schools/{schoolId}/attendance/my-lessons" : {
+      "get" : {
+        "operationId" : "getMyAttendanceLessons",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyLessons"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The lessons the caller teaches on a school-local date (default today) from the school's published timetable, each with the slot (P1..P8) of its period roll, its subject and times, whether the roll was taken (and how many students are marked) and whether the caller may take it (canTake: the usual rule, so a substitute who is not a teacher of the class sees the lesson but cannot take it). A cancelled lesson is not listed; a substituted one is listed for the substitute and no longer for its usual teachers. Empty without a published timetable (or with the timetable off) or when the caller teaches nothing. Any member of the school who can see it (404 for everybody else); the answer is about the caller only. 409 attendance.date_in_future for a date after tomorrow's start tolerance, 400 attendance.date_too_old for one older than 400 days",
+        "tags" : [ "attendance" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/attendance/period-report" : {
       "get" : {
         "operationId" : "getAttendancePeriodReport",
@@ -19125,6 +19349,275 @@
         },
         "summary" : "Rename, change the rule's parameters or (de)activate a badge (school.points.manage); badges already granted stay",
         "tags" : [ "badges" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/billing" : {
+      "get" : {
+        "operationId" : "getSchoolBilling",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolBillingView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's plan with the platform (state, plan, dates), its ACTIVE students counted now, the trial, its own discount, the open invoice and whether it can ask for one (blocked: MANAGED_BY_PLATFORM, PAID_AHEAD, NO_PRICE). school.plan.manage; 403 school_billing.disabled",
+        "tags" : [ "school-billing" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/billing/invoices" : {
+      "get" : {
+        "operationId" : "listSchoolPlanInvoices",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPagePlatformInvoice"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's plan invoices, newest first (keyset). school.plan.manage",
+        "tags" : [ "school-billing" ]
+      },
+      "post" : {
+        "operationId" : "createSchoolPlanInvoice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SchoolPlanChoice"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformInvoice"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The invoice for the next year of the plan at today's price for the school's size (201), or the one already open for that plan at the price it was issued at (200); an open invoice of another plan is replaced. Pay it with POST /payments {payableType: PLATFORM_INVOICE, payableId}. A year ahead at most. 409 school_billing.managed_by_platform|paid_ahead|plan_change_unsupported|plan_too_small|nothing_to_pay, billing.payment_in_progress, 422 school_billing.no_price, 429 school_billing.rate_limited. school.plan.manage",
+        "tags" : [ "school-billing" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/billing/invoices/{invoiceId}" : {
+      "get" : {
+        "operationId" : "getSchoolPlanInvoice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "invoiceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformInvoice"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One plan invoice of the school (once PAID it is the receipt: number, period, students counted, amounts, paid date, provider). 404 billing.invoice_not_found. school.plan.manage",
+        "tags" : [ "school-billing" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/billing/quotes" : {
+      "get" : {
+        "operationId" : "getSchoolPlanQuotes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolPlanQuotes"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "What one year of each plan with a price in the school's country costs this school today: its ACTIVE students, the list amount, the volume discount of its size, its own discount and what would be charged, with the lines. school.plan.manage",
+        "tags" : [ "school-billing" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/billing/trial" : {
+      "post" : {
+        "operationId" : "startSchoolPlanTrial",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SchoolPlanChoice"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolBillingView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Starts the free trial of a plan (once per school, only for a school that never had a plan; school_billing.trial_days). 409 school_billing.trial_unavailable|trial_used|plan_too_small, 422 school_billing.no_price, 429 school_billing.rate_limited. Audited. school.plan.manage",
+        "tags" : [ "school-billing" ]
       }
     },
     "/api/v1/schools/{schoolId}/classes" : {
@@ -26987,6 +27480,52 @@
           }
         },
         "summary" : "The student's current level on each objective (the newest decision), a page at a time; subjectId narrows it. The student, their teachers and their guardians (an active, unrestricted link with view_academics) only: 404 curriculum.student_not_found for everybody else, classmates and administrators included. The teacher's basis note and who decided are given to staff only",
+        "tags" : [ "curriculum" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/curriculum/students/{studentId}/progress-availability" : {
+      "get" : {
+        "operationId" : "getStudentCurriculumProgressAvailability",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "studentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CurriculumProgressAvailability"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Whether this school shows curriculum progress for the child: progressAvailable is true while the school has the curriculum feature on. For the child's guardians only (an ACTIVE, unrestricted link with view_academics, read per request); 404 curriculum.student_not_found for everybody else, the same as for an unknown student. Says nothing about the child's levels",
         "tags" : [ "curriculum" ]
       }
     },
@@ -36697,6 +37236,60 @@
           }
         },
         "summary" : "The author sets the plan's curriculum objectives. 403 curriculum.feature_disabled; 422 curriculum.objective_unavailable / too_many_tags",
+        "tags" : [ "lessonPlans" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/lesson-plans/{planId}/pdf" : {
+      "get" : {
+        "operationId" : "printLessonPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The plan as a PDF in its template's layout (made now, stored nowhere), for exactly those who may read the plan. language is optional (else the request's; the section headings fall back to English). A sample format says so on every page. Never cached. 404 lesson_plan.not_found; 422 lesson_plan.unprintable_text (fields); 429 lesson_plan.print_rate_limited",
         "tags" : [ "lessonPlans" ]
       }
     },
@@ -59429,6 +60022,46 @@
         },
         "required" : [ "status", "studentId" ]
       },
+      "AttendancePeriod" : {
+        "type" : "object",
+        "description" : "One lesson of the class's published timetable as a period roll: slot is P1..P8 (the period number); the subject of the lesson is the subject of a roll created for it (still fixed once the roll exists). Cancelled lessons are not listed; a substituted or moved one is, with its state",
+        "properties" : {
+          "endsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "mine" : {
+            "type" : "boolean",
+            "description" : "The caller teaches this lesson on this date (as its teacher or as the substitute)"
+          },
+          "periodNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "slot" : {
+            "type" : "string"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "state" : {
+            "type" : "string"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "taken" : {
+            "type" : "boolean",
+            "description" : "A roll already exists for this period"
+          }
+        },
+        "required" : [ "endsAt", "slot", "startsAt", "state", "subjectId" ]
+      },
       "AttendanceRecordOutcome" : {
         "type" : "object",
         "description" : "What happened to one submitted mark: APPLIED (written, record has the new version), UNCHANGED (the record already held exactly this) or CONFLICT (the record changed since you read it: nothing was overwritten, record is what is stored now and submitted is what you sent)",
@@ -59653,6 +60286,13 @@
           "mayEditLocked" : {
             "type" : "boolean"
           },
+          "periods" : {
+            "type" : "array",
+            "description" : "The periods of the class's published timetable on this date (empty without one): slots already lists their slot codes, this adds the lesson behind each. A class that is not in a published timetable that day gets an empty list and the school's own slots",
+            "items" : {
+              "$ref" : "#/components/schemas/AttendancePeriod"
+            }
+          },
           "sessionId" : {
             "type" : "string",
             "format" : "uuid"
@@ -59679,7 +60319,8 @@
           },
           "subjectId" : {
             "type" : "string",
-            "format" : "uuid"
+            "format" : "uuid",
+            "description" : "The roll's subject; before a roll exists, the subject of the period's lesson when the timetable names one"
           },
           "subjectName" : {
             "type" : "string"
@@ -59696,7 +60337,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "classId", "counts", "date", "locksAt", "slot", "slots", "students", "timeZone" ]
+        "required" : [ "classId", "counts", "date", "locksAt", "periods", "slot", "slots", "students", "timeZone" ]
       },
       "AttendanceSubmittedMark" : {
         "type" : "object",
@@ -62850,7 +63491,7 @@
       },
       "CreatePlanPriceRequest" : {
         "type" : "object",
-        "description" : "A new price version for a plan in a country. effectiveFrom defaults to now and may not be in the past or more than two years ahead; a STANDARD price must start after the plan's latest standard price of that country and takes effect for quotes from then on (invoices already issued keep their price). A PROMOTION needs effectiveUntil, the same currency as the standard price, an amount not above it and no overlap with another promotion",
+        "description" : "A new price version for a plan in a country. effectiveFrom defaults to now and may not be in the past or more than two years ahead; a STANDARD price must start after the plan's latest standard price of that country and takes effect for quotes from then on (invoices already issued keep their price). A PROMOTION needs effectiveUntil, the same currency as the standard price, an amount not above it and no overlap with another promotion (never for a school plan). pricingMode (default FLAT): a school plan may be priced by size, BAND (amountMinor 0 or left out, the amounts are the tiers') or PER_STUDENT (amountMinor per student, the tiers carry the volume discounts); tiers start at 0, follow each other without a gap and the last has no maxStudents",
         "properties" : {
           "amountMinor" : {
             "type" : "integer",
@@ -62877,9 +63518,22 @@
           "kind" : {
             "type" : "string",
             "enum" : [ "STANDARD", "PROMOTION" ]
+          },
+          "pricingMode" : {
+            "type" : "string",
+            "description" : "FLAT: amountMinor whatever the size. BAND (school plans): the size band the school's ACTIVE student count falls in gives the amount, less the band's discount. PER_STUDENT (school plans): amountMinor per student, each tier's discount applies to the students in it (graduated)",
+            "enum" : [ "FLAT", "BAND", "PER_STUDENT" ]
+          },
+          "tiers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanPriceTier"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
           }
         },
-        "required" : [ "amountMinor", "countryCode", "currencyCode", "kind" ]
+        "required" : [ "countryCode", "currencyCode", "kind" ]
       },
       "CreatePolicyRequest" : {
         "type" : "object",
@@ -62948,6 +63602,36 @@
           }
         },
         "required" : [ "roleCode", "scope", "userId" ]
+      },
+      "CreateSchoolDiscountRequest" : {
+        "type" : "object",
+        "description" : "A percentage off (basis points, 1 to 10000) with a reason code and an optional note (at most 500 characters; kept in the discount only, never in audit rows or notifications), from startsOn (default today in the school's zone, never in the past) until endsOn (inclusive, optional). It may not overlap another discount of the school that is not revoked",
+        "properties" : {
+          "endsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "percentBasisPoints" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 1
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "PILOT", "PARTNERSHIP", "NON_PROFIT", "HARDSHIP", "LOYALTY", "OTHER" ]
+          },
+          "startsOn" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "percentBasisPoints", "reasonCode" ]
       },
       "CreateSchoolRequest" : {
         "type" : "object",
@@ -63902,6 +64586,16 @@
           }
         },
         "required" : [ "educationSystem", "effectiveFrom", "id", "levelCount", "name", "objectiveCount", "rowVersion", "status", "subjectCount", "topicCount", "versionLabel" ]
+      },
+      "CurriculumProgressAvailability" : {
+        "type" : "object",
+        "description" : "Whether the child's school shows curriculum progress: true while the school has the curriculum feature on. Only that on/off fact, nothing about the child's levels",
+        "properties" : {
+          "progressAvailable" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "progressAvailable" ]
       },
       "CurriculumSubject" : {
         "type" : "object",
@@ -65225,6 +65919,22 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SchoolDataRequest"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageSchoolDiscount" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SchoolDiscount"
             }
           },
           "nextCursor" : {
@@ -75468,6 +76178,79 @@
         },
         "required" : [ "decidedAt", "decision", "policyVersionId" ]
       },
+      "MyLesson" : {
+        "type" : "object",
+        "description" : "One lesson the caller teaches on the date, as the period roll it leads to",
+        "properties" : {
+          "canTake" : {
+            "type" : "boolean",
+            "description" : "The caller may take this class's roll (the usual rule: its teachers, class managers, attendance managers)"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "className" : {
+            "type" : "string"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "marked" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Students marked on that roll (0 while there is none)"
+          },
+          "periodNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "slot" : {
+            "type" : "string"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "SCHEDULED, SUBSTITUTED (the caller covers it) or ROOM_CHANGED"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "taken" : {
+            "type" : "boolean",
+            "description" : "A roll already exists for this class, date and slot"
+          }
+        },
+        "required" : [ "classId", "className", "endsAt", "slot", "startsAt", "state", "subjectId" ]
+      },
+      "MyLessons" : {
+        "type" : "object",
+        "description" : "The lessons the caller teaches on a school-local date, in period order, for taking attendance. Empty when the school has no published timetable that day, the timetable is off or the caller teaches nothing. Periods beyond the eighth have no roll slot and are not listed; cancelled lessons are not listed",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lessons" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MyLesson"
+            }
+          },
+          "timeZone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "date", "lessons", "timeZone" ]
+      },
       "MySchoolDocument" : {
         "type" : "object",
         "properties" : {
@@ -76106,6 +76889,11 @@
           "planCode" : {
             "type" : "string"
           },
+          "pricingMode" : {
+            "type" : "string",
+            "description" : "FLAT: amountMinor whatever the size. BAND (school plans): the size band the school's ACTIVE student count falls in gives the amount, less the band's discount. PER_STUDENT (school plans): amountMinor per student, each tier's discount applies to the students in it (graduated)",
+            "enum" : [ "FLAT", "BAND", "PER_STUDENT" ]
+          },
           "retiredAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -76114,9 +76902,15 @@
             "type" : "string",
             "description" : "SCHEDULED: not started yet. CURRENT: in force. SUPERSEDED: a newer standard price started. EXPIRED: a promotion that ended. RETIRED: withdrawn",
             "enum" : [ "SCHEDULED", "CURRENT", "SUPERSEDED", "EXPIRED", "RETIRED" ]
+          },
+          "tiers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanPriceTier"
+            }
           }
         },
-        "required" : [ "countryCode", "createdAt", "currencyCode", "effectiveFrom", "id", "kind", "planCode", "state" ]
+        "required" : [ "countryCode", "createdAt", "currencyCode", "effectiveFrom", "id", "kind", "planCode", "pricingMode", "state", "tiers" ]
       },
       "PlanPriceList" : {
         "type" : "object",
@@ -76132,6 +76926,34 @@
           }
         },
         "required" : [ "planCode", "prices" ]
+      },
+      "PlanPriceTier" : {
+        "type" : "object",
+        "description" : "Students [minStudents, maxStudents] (maxStudents null = no upper bound). BAND: amountMinor is the band's yearly price; PER_STUDENT: no amount. discountBasisPoints is the percent off in basis points (1000 = 10 percent) for the band, or for the students in the tier",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 0
+          },
+          "discountBasisPoints" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0
+          },
+          "maxStudents" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "minStudents" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "discountBasisPoints", "minStudents" ]
       },
       "PlanSummary" : {
         "type" : "object",
@@ -76474,11 +77296,26 @@
           "planCode" : {
             "type" : "string"
           },
+          "pricingMode" : {
+            "type" : "string"
+          },
           "promotional" : {
             "type" : "boolean"
           },
           "providerCode" : {
             "type" : "string"
+          },
+          "schoolDiscountBasisPoints" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "schoolDiscountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sizeDiscountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
           },
           "standardAmountMinor" : {
             "type" : "integer",
@@ -76486,6 +77323,10 @@
           },
           "status" : {
             "type" : "string"
+          },
+          "studentCount" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "subscriberId" : {
             "type" : "string",
@@ -81723,6 +82564,98 @@
         },
         "required" : [ "countryCode", "levels" ]
       },
+      "SchoolBillingDiscount" : {
+        "type" : "object",
+        "description" : "The school's own discount in force today (a percentage set by the platform)",
+        "properties" : {
+          "endsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "percentBasisPoints" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reasonCode" : {
+            "type" : "string"
+          },
+          "startsOn" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "reasonCode", "startsOn" ]
+      },
+      "SchoolBillingView" : {
+        "type" : "object",
+        "description" : "The school's plan with the platform, what it is counted as, and what it can do now",
+        "properties" : {
+          "blocked" : {
+            "type" : "string",
+            "description" : "MANAGED_BY_PLATFORM: a plan assigned by hand is in force. PAID_AHEAD: the next year is already paid. NO_PRICE: no plan has a price in the school's country",
+            "enum" : [ "MANAGED_BY_PLATFORM", "PAID_AHEAD", "NO_PRICE" ]
+          },
+          "canIssueInvoice" : {
+            "type" : "boolean"
+          },
+          "discount" : {
+            "$ref" : "#/components/schemas/SchoolBillingDiscount"
+          },
+          "graceDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "graceEndsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "invoiceValidDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "openInvoice" : {
+            "$ref" : "#/components/schemas/PlatformInvoice"
+          },
+          "periodEnd" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "periodStart" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "planCode" : {
+            "type" : "string"
+          },
+          "planName" : {
+            "type" : "string"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "NONE: no plan was ever bought or tried (the free plan). MANUAL: a platform administrator assigned the plan by hand (billing does not apply while it lasts). TRIALING: the free trial. ACTIVE: a paid year. GRACE: the paid year ended without a payment, the plan is kept until graceEndsAt. EXPIRED: the plan ended; the school is on the free plan again (no data was deleted)",
+            "enum" : [ "NONE", "MANUAL", "TRIALING", "ACTIVE", "GRACE", "EXPIRED" ]
+          },
+          "studentCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "trialAvailable" : {
+            "type" : "boolean"
+          },
+          "trialDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "trialEndsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "state", "timeZone" ]
+      },
       "SchoolConfigurationResponse" : {
         "type" : "object",
         "properties" : {
@@ -81839,6 +82772,56 @@
           }
         },
         "required" : [ "actingAs", "createdAt", "decision", "id", "requestedBy", "status", "subjectUserId", "type" ]
+      },
+      "SchoolDiscount" : {
+        "type" : "object",
+        "description" : "A percentage off a school's plan set by a platform billing person; applies to invoices issued while it is in force",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "endsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "percentBasisPoints" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "PILOT", "PARTNERSHIP", "NON_PROFIT", "HARDSHIP", "LOYALTY", "OTHER" ]
+          },
+          "revokedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "schoolName" : {
+            "type" : "string"
+          },
+          "startsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "SCHEDULED: starts later. ACTIVE: in force today. ENDED: past its last day. REVOKED",
+            "enum" : [ "SCHEDULED", "ACTIVE", "ENDED", "REVOKED" ]
+          }
+        },
+        "required" : [ "createdAt", "id", "reasonCode", "schoolId", "startsOn", "state" ]
       },
       "SchoolDocument" : {
         "type" : "object",
@@ -82332,6 +83315,96 @@
         },
         "required" : [ "reasonCode" ]
       },
+      "SchoolPlanChoice" : {
+        "type" : "object",
+        "description" : "The plan of the trial or of the invoice (a school plan with a price in the school's country)",
+        "properties" : {
+          "planCode" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^[A-Z][A-Z0-9_]{1,39}$"
+          }
+        },
+        "required" : [ "planCode" ]
+      },
+      "SchoolPlanQuote" : {
+        "type" : "object",
+        "description" : "What one year of a plan costs this school today: list amount, the volume discount of its size, the school's own discount and what would be charged (amountMinor = listAmountMinor - sizeDiscountMinor - schoolDiscountMinor). fits is false when the school has more students than the plan allows (maxStudents)",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "billingPeriod" : {
+            "type" : "string"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "current" : {
+            "type" : "boolean"
+          },
+          "fits" : {
+            "type" : "boolean"
+          },
+          "lines" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SchoolPriceLine"
+            }
+          },
+          "listAmountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "maxStudents" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "planCode" : {
+            "type" : "string"
+          },
+          "planName" : {
+            "type" : "string"
+          },
+          "pricingMode" : {
+            "type" : "string"
+          },
+          "schoolDiscountBasisPoints" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "schoolDiscountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sizeDiscountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "studentCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "billingPeriod", "currencyCode", "lines", "planCode", "planName", "pricingMode" ]
+      },
+      "SchoolPlanQuotes" : {
+        "type" : "object",
+        "properties" : {
+          "plans" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SchoolPlanQuote"
+            }
+          },
+          "studentCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "plans" ]
+      },
       "SchoolPolicy" : {
         "type" : "object",
         "properties" : {
@@ -82347,6 +83420,40 @@
           }
         },
         "required" : [ "document", "versions" ]
+      },
+      "SchoolPriceLine" : {
+        "type" : "object",
+        "description" : "One line of a price: students [minStudents, maxStudents] (maxStudents null = no upper bound), how many students it priced, the unit amount (one student, or the band, or the flat price), the discount in basis points and the amounts",
+        "properties" : {
+          "discountBasisPoints" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "discountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "maxStudents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minStudents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "students" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "subtotalMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "unitAmountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
       },
       "SchoolResponse" : {
         "type" : "object",

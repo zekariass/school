@@ -9,6 +9,13 @@ export const LESSON_PLANS_ROOT = 'lesson-plans';
 export const capabilitiesKey = (schoolId: string) => [LESSON_PLANS_ROOT, 'capabilities', schoolId] as const;
 export const listKey = (schoolId: string, scope: string) => [LESSON_PLANS_ROOT, 'list', schoolId, scope] as const;
 export const planKey = (schoolId: string, planId: string) => [LESSON_PLANS_ROOT, 'plan', schoolId, planId] as const;
+/** What a new plan's form chooses from (classes the person teaches, subjects, periods of a year, formats of a level, parent plans). */
+export const myClassesKey = (schoolId: string) => [LESSON_PLANS_ROOT, 'choices', schoolId, 'classes'] as const;
+export const subjectsKey = (schoolId: string) => [LESSON_PLANS_ROOT, 'choices', schoolId, 'subjects'] as const;
+export const periodsKey = (schoolId: string, yearId: string) => [LESSON_PLANS_ROOT, 'choices', schoolId, 'periods', yearId] as const;
+export const templatesKey = (schoolId: string, level: string) => [LESSON_PLANS_ROOT, 'choices', schoolId, 'templates', level] as const;
+export const parentsKey = (schoolId: string, level: string, classId: string, subjectId: string) =>
+  [LESSON_PLANS_ROOT, 'choices', schoolId, 'parents', level, classId, subjectId] as const;
 
 export function isPersistableLessonPlanQuery(queryKey: readonly unknown[]): boolean {
   return queryKey[0] !== LESSON_PLANS_ROOT;

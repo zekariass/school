@@ -2054,6 +2054,13 @@ create table subscriptions (
 -- A school with no live subscription gets the SCHOOL_FREE plan's entitlements.
 ```
 
+**As built (M31, migration `school_billing`, 16 December 2026).** School subscription billing; rules in `schoolbilling/README.md`, `docs/as-built/M31.md`.
+- **`plan_prices.pricing_mode`** `FLAT|BAND|PER_STUDENT` (default `FLAT`; not FLAT only for `STANDARD`; `BAND` keeps `amount_minor = 0`); the guard trigger now also refuses a change of the mode.
+- **New `plan_price_tiers`** (`price_id` → `plan_prices`, `min_students`, `max_students` null = open, `amount_minor` (BAND only), `discount_bp` 0..10000; primary key `(price_id, min_students)`): the size bands or volume tiers of a version, written with it, append-only by trigger (retention hatch only) and no TRUNCATE.
+- **New `school_billing_discounts`** (`id`, `school_id` → schools, `percent_bp` 1..10000, `reason_code` `PILOT|PARTNERSHIP|NON_PROFIT|HARDSHIP|LOYALTY|OTHER`, `note` ≤ 500, `starts_on`, `ends_on` inclusive, `created_by`, `created_at`, `revoked_at`, `revoked_by`): never edited (trigger: only the revocation is written, once), never deleted (retention hatch only); exclusion constraint `ex_school_billing_discounts_overlap` keeps two discounts of a school that are not revoked off the same day.
+- **`platform_invoices`** gains `student_count`, `pricing_mode`, `size_discount_minor`, `school_discount_minor` (default 0), `school_discount_bp`, `school_discount_id` (→ `school_billing_discounts`); CHECKs `ck_platform_invoices_school_size` (a school's invoice has a count and a mode), `ck_platform_invoices_breakdown` (`amount = standard − size discount − school discount` for schools), `ck_platform_invoices_school_discount`; unique index `ux_platform_invoices_open_school` (one open invoice per school); the guard trigger also freezes the new columns. `standard_amount_minor` is the list amount of a school's invoice; `promotional` is always false for schools.
+- **`subscriptions`**: `billing_managed` (a run that school billing manages: needs `grace_ends_at`, start and end); `ux_subscriptions_live_school` now covers `TRIALING, ACTIVE, PAST_DUE` (one live run per school, the grace included); `ix_subscriptions_school_lapse` for the lifecycle job. **Entitlements** come from a live run whose period covers now **or whose `grace_ends_at` is still ahead** (PAST_DUE keeps the plan through the grace); afterwards the school falls back to `SCHOOL_FREE` as before, with no data touched.
+
 ### 4.21 Curriculum & learning standards (P2)
 
 ```sql

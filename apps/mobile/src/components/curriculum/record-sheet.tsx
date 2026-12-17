@@ -11,7 +11,9 @@ import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { ProblemBanner } from '../problem-banner';
-import { Button, Sheet, Text, TextField } from '../ui';
+import { Button, SegmentedControl, Sheet, Text, TextField } from '../ui';
+
+import { ObjectiveBrowser } from './objective-browser';
 
 /**
  * A teacher records where one student stands on one objective: search and choose the objective, choose one of five levels and
@@ -37,6 +39,7 @@ export function RecordSheet({
   const t = useTranslations();
   const { colors, radii, spacing, minTouchTarget } = useAppTheme();
   const { locale } = usePreferences();
+  const [mode, setMode] = useState<'search' | 'browse'>('search');
   const [typed, setTyped] = useState('');
   const [objective, setObjective] = useState<Objective | null>(null);
   const [level, setLevel] = useState<MasteryLevel | null>(null);
@@ -44,7 +47,7 @@ export function RecordSheet({
   const [attempted, setAttempted] = useState(false);
   const key = useRef(randomUUID());
   const save = useRecordMastery(schoolId);
-  const search = useObjectiveSearch(schoolId, objective ? '' : typed);
+  const search = useObjectiveSearch(schoolId, objective || mode === 'browse' ? '' : typed);
 
   const problem = recordProblem({ objectiveId: objective?.id ?? null, level, note });
   const showProblem = attempted ? problem : null;
@@ -120,43 +123,64 @@ export function RecordSheet({
         </View>
       ) : (
         <View style={{ gap: spacing[2] }}>
-          <TextField
-            label={t('mobile.curriculum.record.search')}
-            hint={t('mobile.curriculum.record.searchHint', { min: SEARCH_MIN })}
-            value={typed}
-            onChangeText={setTyped}
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="off"
-            returnKeyType="search"
+          <SegmentedControl<'search' | 'browse'>
+            accessibilityLabel={t('mobile.curriculum.record.modeLabel')}
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: 'search', label: t('mobile.curriculum.record.modeSearch') },
+              { value: 'browse', label: t('mobile.curriculum.record.modeBrowse') },
+            ]}
           />
-          {term === null ? (
-            typed.trim() !== '' ? <Text variant="caption">{t('mobile.curriculum.record.searchShort', { min: SEARCH_MIN })}</Text> : null
-          ) : search.isPending && search.fetchStatus !== 'idle' ? (
-            <ActivityIndicator color={colors.primary} />
-          ) : search.isError ? (
-            <ProblemBanner error={search.error} fallbackTitle={t('mobile.curriculum.record.searchFailedTitle')} fallbackBody={t('mobile.curriculum.tryAgain')} onRetry={() => void search.refetch()} />
-          ) : search.data && search.data.items.length === 0 ? (
-            <Text variant="caption" accessibilityRole="alert">
-              {t('mobile.curriculum.record.searchEmpty')}
-            </Text>
+          {mode === 'browse' ? (
+            <ObjectiveBrowser
+              schoolId={schoolId}
+              onPick={(item) => {
+                setObjective(item);
+                changed();
+              }}
+            />
           ) : (
-            <View accessibilityRole="radiogroup" accessibilityLabel={t('mobile.curriculum.record.objective')} style={{ gap: spacing[2] }}>
-              {(search.data?.items ?? []).map((item) => (
-                <Pressable
-                  key={item.id}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: false }}
-                  accessibilityLabel={[item.code, pickText(item.description, locale)].filter(Boolean).join('. ')}
-                  onPress={() => {
-                    setObjective(item);
-                    changed();
-                  }}
-                  style={choice(false)}>
-                  <ObjectiveText objective={item} locale={locale} />
-                </Pressable>
-              ))}
-            </View>
+            <>
+            <TextField
+              label={t('mobile.curriculum.record.search')}
+              hint={t('mobile.curriculum.record.searchHint', { min: SEARCH_MIN })}
+              value={typed}
+              onChangeText={setTyped}
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="off"
+              returnKeyType="search"
+            />
+            {term === null ? (
+              typed.trim() !== '' ? <Text variant="caption">{t('mobile.curriculum.record.searchShort', { min: SEARCH_MIN })}</Text> : null
+            ) : search.isPending && search.fetchStatus !== 'idle' ? (
+              <ActivityIndicator color={colors.primary} />
+            ) : search.isError ? (
+              <ProblemBanner error={search.error} fallbackTitle={t('mobile.curriculum.record.searchFailedTitle')} fallbackBody={t('mobile.curriculum.tryAgain')} onRetry={() => void search.refetch()} />
+            ) : search.data && search.data.items.length === 0 ? (
+              <Text variant="caption" accessibilityRole="alert">
+                {t('mobile.curriculum.record.searchEmpty')}
+              </Text>
+            ) : (
+              <View accessibilityRole="radiogroup" accessibilityLabel={t('mobile.curriculum.record.objective')} style={{ gap: spacing[2] }}>
+                {(search.data?.items ?? []).map((item) => (
+                  <Pressable
+                    key={item.id}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: false }}
+                    accessibilityLabel={[item.code, pickText(item.description, locale)].filter(Boolean).join('. ')}
+                    onPress={() => {
+                      setObjective(item);
+                      changed();
+                    }}
+                    style={choice(false)}>
+                    <ObjectiveText objective={item} locale={locale} />
+                  </Pressable>
+                ))}
+              </View>
+            )}
+            </>
           )}
         </View>
       )}

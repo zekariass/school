@@ -80,6 +80,12 @@ public final class SchoolModels {
 			@Size(max = 500) String basisNote) {
 	}
 
+	@Schema(name = "CurriculumProgressAvailability", description = """
+			Whether the child's school shows curriculum progress: true while the school has the curriculum feature on. Only that \
+			on/off fact, nothing about the child's levels""")
+	public record ProgressAvailability(@NotNull boolean progressAvailable) {
+	}
+
 	@Schema(name = "CurriculumMastery", description = """
 			The student's current level on an objective (the newest decision). basisNote and decidedBy are given to staff only; a \
 			student and a guardian see the level and the date""")

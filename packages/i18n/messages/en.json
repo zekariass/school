@@ -291,7 +291,8 @@
     "questionBanks": "Question banks",
     "exams": "Exams",
     "reportCards": "Report cards",
-    "progress": "Progress"
+    "progress": "Progress",
+    "billing": "Plan and billing"
   },
   "locale": {
     "label": "Language"
@@ -864,7 +865,8 @@
         "DAY": "Whole day",
         "AM": "Morning",
         "PM": "Afternoon",
-        "period": "Period {number}"
+        "period": "Period {number}",
+        "withLesson": "{slot}, {detail}"
       },
       "period": {
         "subject": "Subject",
@@ -1016,6 +1018,14 @@
         "historyErrorTitle": "We couldn't load the attendance",
         "historyErrorBody": "Check your connection and try again.",
         "noAccess": "The school has not given you access to this child's attendance."
+      },
+      "today": {
+        "title": "Today's lessons",
+        "body": "Tap a lesson to take its roll.",
+        "take": "Take attendance",
+        "taken": "Roll taken",
+        "covering": "You are covering",
+        "lessonLabel": "{slot}, {lesson}, {times}. {state}"
       }
     },
     "attendanceQr": {
@@ -3590,7 +3600,10 @@
         "saved": "Level recorded.",
         "denied": "You cannot record this level.",
         "failedTitle": "The level could not be recorded",
-        "failedBody": "Check your connection and try again."
+        "failedBody": "Check your connection and try again.",
+        "modeLabel": "Find the objective by",
+        "modeSearch": "Search",
+        "modeBrowse": "Browse"
       },
       "level": {
         "NOT_STARTED": "Not started",
@@ -3603,6 +3616,25 @@
         "ASSESSMENT_RESULT": "Result",
         "QUIZ_ATTEMPT": "Quiz",
         "PORTFOLIO_ITEM": "Portfolio"
+      },
+      "browse": {
+        "back": "Back",
+        "version": "Choose a curriculum",
+        "subject": "Choose a subject",
+        "level": "Choose a grade",
+        "topics": "Topics",
+        "objectives": "Objectives",
+        "trail": "Browsing: {path}",
+        "versionRow": "{name}, {label}",
+        "noVersions": "This school has no curriculum in force to browse.",
+        "noSubjects": "This curriculum has no subjects.",
+        "noLevels": "This curriculum has no grades.",
+        "noTopics": "There is nothing here yet.",
+        "emptyTopic": "Nothing in this topic",
+        "opensTopics": "Opens topics",
+        "opensObjectives": "Opens objectives",
+        "opensBoth": "Opens topics and objectives",
+        "failedTitle": "The curriculum could not be loaded"
       }
     },
     "library": {
@@ -3695,7 +3727,7 @@
       },
       "empty": {
         "title": "No plans here",
-        "mine": "You have no plans yet. Make them on the web: a plan for the week, or this week’s daily plans from your timetable.",
+        "mine": "You have no plans yet. Tap “New plan” to make one, or make the whole week’s daily plans from your timetable on the web.",
         "review": "Nothing is waiting for your review.",
         "all": "There are no plans you can read yet."
       },
@@ -3778,6 +3810,64 @@
       },
       "history": {
         "title": "Decisions"
+      },
+      "newPlan": {
+        "action": "New plan",
+        "title": "New plan",
+        "help": "Choose the class, the subject and the day or week. You write the sections on the next screen.",
+        "level": "Kind of plan",
+        "class": "Class",
+        "subject": "Subject",
+        "planTitle": "Title",
+        "term": "Term",
+        "week": "Week",
+        "weekRange": "{from} to {to}",
+        "date": "Day",
+        "parent": "Part of this {level} plan (optional)",
+        "noParent": "None",
+        "template": "Format",
+        "templateLoading": "Loading formats…",
+        "noTemplate": "There is no format for this kind of plan yet. Ask your school administrator.",
+        "sampleOption": "{name} (sample)",
+        "noClasses": "You teach no class where you can write plans.",
+        "noSubjects": "This class has no subject to plan.",
+        "create": "Create plan",
+        "failed": "We couldn’t create the plan.",
+        "backDay": "Previous day",
+        "forwardDay": "Next day",
+        "backWeek": "Previous week",
+        "forwardWeek": "Next week",
+        "problems": {
+          "classRequired": "Choose a class.",
+          "subjectRequired": "Choose a subject.",
+          "titleRequired": "Give the plan a title.",
+          "titleTooLong": "A title may have at most {max} characters.",
+          "periodRequired": "Choose a term.",
+          "weekRequired": "Choose a week.",
+          "dateRequired": "Choose a day."
+        },
+        "discardBody": "What you wrote for this plan has not been saved.",
+        "noTerms": "This class has no term to plan."
+      },
+      "archive": {
+        "action": "Archive",
+        "title": "Archive this plan?",
+        "body": "An archived plan can no longer be changed. This cannot be undone.",
+        "confirm": "Archive",
+        "failed": "We couldn’t archive the plan."
+      },
+      "delete": {
+        "action": "Delete",
+        "title": "Delete this plan?",
+        "body": "This plan was never submitted. It is removed for good.",
+        "confirm": "Delete",
+        "failed": "We couldn’t delete the plan."
+      },
+      "print": {
+        "action": "Print or save as PDF",
+        "shareTitle": "Lesson plan",
+        "unavailable": "This phone cannot share files.",
+        "failed": "We couldn’t make the PDF of this plan."
       }
     },
     "tutorDirectory": {
@@ -6948,7 +7038,12 @@
           "tutor_listing__invoice_valid_days": "Days an invoice can be paid",
           "tutor_directory__search_per_hour": "Searches per person per hour",
           "tutor_directory__search_per_day": "Searches per person per day",
-          "tutor_directory__profile_reads_per_hour": "Profiles opened per person per hour"
+          "tutor_directory__profile_reads_per_hour": "Profiles opened per person per hour",
+          "school_billing__trial_days": "School plans: free trial (days)",
+          "school_billing__grace_days": "School plans: grace after a missed payment (days)",
+          "school_billing__renewal_reminder_days": "School plans: renewal reminders (days before the end)",
+          "school_billing__grace_reminder_days": "School plans: reminder before the free plan (days before the grace ends)",
+          "school_billing__invoice_valid_days": "School plans: days an invoice can be paid"
         },
         "problems": {
           "notNumber": "Enter whole numbers only.",
@@ -7919,6 +8014,120 @@
         "done": {
           "verify": "The account is checked.",
           "reject": "The account was not accepted."
+        }
+      }
+    },
+    "schoolBilling": {
+      "loadFailed": "We couldn't load the school plans right now.",
+      "amountInvalid": "Enter an amount above zero.",
+      "tabs": {
+        "prices": "School plan prices",
+        "discounts": "School discounts"
+      },
+      "state": {
+        "SCHEDULED": "Starts later",
+        "CURRENT": "In force",
+        "SUPERSEDED": "Replaced",
+        "EXPIRED": "Ended",
+        "RETIRED": "Withdrawn"
+      },
+      "mode": {
+        "FLAT": "One price",
+        "BAND": "Size bands",
+        "PER_STUDENT": "Per student"
+      },
+      "modeHint": {
+        "FLAT": "Every school pays the same for a year, whatever its size.",
+        "BAND": "The band a school's number of active students falls in gives its yearly price, less the band's discount.",
+        "PER_STUDENT": "Each active student costs the same; each tier's discount applies to the students in it, so bigger schools pay less per student."
+      },
+      "tierProblem": {
+        "empty": "Add at least one row.",
+        "tooMany": "Use at most 20 rows.",
+        "maxInvalid": "Row {row}: enter the last number of students as a whole number.",
+        "maxNotAfter": "Row {row}: the last number must not be below where the row starts.",
+        "amountInvalid": "Row {row}: enter the band's price.",
+        "discountInvalid": "Row {row}: enter a discount from 0 to 100."
+      },
+      "prices": {
+        "noPlans": "No school plan is sold by the year.",
+        "intro": "A school's yearly price depends on its active students when its invoice is made. A new price is a new version: what was already invoiced keeps its price.",
+        "add": "Add a price",
+        "none": "No price in force: schools cannot buy this plan.",
+        "perStudent": "{amount} per student",
+        "flat": "{amount} per year",
+        "tiersCaption": "Size tiers of this price",
+        "students": "Students",
+        "bandAmount": "Yearly price",
+        "discount": "Discount",
+        "saved": "Price saved.",
+        "saveFailed": "We couldn't save the price.",
+        "addTitle": "New price for {plan}",
+        "addBody": "It applies from now to new invoices only.",
+        "save": "Save the price",
+        "country": "Country",
+        "mode": "How the price is set",
+        "unitAmount": "Price of one student per year ({currency})",
+        "flatAmount": "Price per year ({currency})",
+        "savedAs": "It will be saved as {amount}",
+        "bands": "Size bands",
+        "tiers": "Volume tiers",
+        "from": "From {from}",
+        "to": "Up to (students)",
+        "noEnd": "and more",
+        "bandAmountIn": "Yearly price ({currency})",
+        "discountPercent": "Discount (%)",
+        "removeRow": "Remove row {row}",
+        "addRow": "Add a row"
+      },
+      "discounts": {
+        "intro": "Give one school a percentage off its plan, for example for a pilot or a partnership. It applies to invoices made while it is in force, never to one already made.",
+        "schoolId": "School id",
+        "schoolIdHint": "Copy it from the school's page in the console.",
+        "schoolIdInvalid": "Enter a school id.",
+        "open": "Show its discounts",
+        "percent": "{percent}% off",
+        "window": "{from} to {to}",
+        "from": "From {from}",
+        "openSchool": "Show",
+        "revoke": "Revoke",
+        "ofSchool": "Discounts of this school",
+        "add": "Add a discount",
+        "loadFailed": "We couldn't load the discounts.",
+        "none": "This school has no discount.",
+        "revoked": "Discount revoked.",
+        "revokeFailed": "We couldn't revoke the discount.",
+        "revokeTitle": "Revoke this discount?",
+        "revokeBody": "New invoices of the school will not get it. Invoices already made keep it.",
+        "saved": "Discount saved.",
+        "saveFailed": "We couldn't save the discount.",
+        "addTitle": "New discount",
+        "addBody": "A percentage off the school's plan.",
+        "save": "Save the discount",
+        "percentLabel": "Discount (%)",
+        "percentInvalid": "Enter a percentage from 0.01 to 100.",
+        "reasonLabel": "Reason",
+        "startsOn": "Starts on",
+        "startsOnHint": "Leave empty to start today (in the school's time zone).",
+        "endsOn": "Ends on",
+        "endsOnHint": "Leave empty to keep it until it is revoked.",
+        "noteLabel": "Note (optional)",
+        "noteHint": "For the platform team only, at most {max} characters. Never shown to the school.",
+        "current": "Discounts in force or starting later",
+        "noneCurrent": "No school has a discount.",
+        "reason": {
+          "PILOT": "Pilot",
+          "PARTNERSHIP": "Partnership",
+          "NON_PROFIT": "Non-profit",
+          "HARDSHIP": "Hardship",
+          "LOYALTY": "Loyalty",
+          "OTHER": "Other"
+        },
+        "state": {
+          "SCHEDULED": "Starts later",
+          "ACTIVE": "In force",
+          "ENDED": "Ended",
+          "REVOKED": "Revoked"
         }
       }
     },
@@ -10622,7 +10831,8 @@
         "P5": "Period 5",
         "P6": "Period 6",
         "P7": "Period 7",
-        "P8": "Period 8"
+        "P8": "Period 8",
+        "withLesson": "{slot} · {subject} · {times}"
       },
       "date": {
         "label": "Date",
@@ -10813,7 +11023,8 @@
         "groupOption": "{name} ({count})",
         "subjectFilter": "Subject",
         "anySubject": "Any subject",
-        "reloadHint": "Refresh the roll and try again."
+        "reloadHint": "Refresh the roll and try again.",
+        "fromTimetable": "Subject of this lesson in the timetable, {times}. It is fixed for the roll."
       },
       "periodReport": {
         "class": "Class",
@@ -17454,7 +17665,10 @@
         "archiveTitle": "Archive this plan?",
         "archiveBody": "An archived plan can no longer be changed. This cannot be undone.",
         "deleteTitle": "Delete this plan?",
-        "deleteBody": "This plan was never submitted. It is removed for good."
+        "deleteBody": "This plan was never submitted. It is removed for good.",
+        "print": "Print / PDF",
+        "preparingPdf": "Preparing the PDF…",
+        "pdfFailed": "We couldn’t make the PDF of this plan."
       },
       "review": {
         "title": "Review",
@@ -22260,6 +22474,154 @@
         "statement": "Statement ({count, plural, one {# line} other {# lines}})",
         "noLines": "This payout covers no lines."
       }
+    }
+  },
+  "schoolBilling": {
+    "off": "Plan and billing is not available for this school yet.",
+    "loadFailed": "We couldn't load the plan right now.",
+    "title": "Plan and billing",
+    "subtitle": "Your school's plan with the platform, what it costs for your number of students, and your invoices.",
+    "state": {
+      "NONE": "Free plan",
+      "MANUAL": "Set by the platform",
+      "TRIALING": "Free trial",
+      "ACTIVE": "Paid",
+      "GRACE": "Not renewed",
+      "EXPIRED": "Ended"
+    },
+    "headline": {
+      "NONE": "Your school is on the free plan. Choose a plan below to get more features.",
+      "MANUAL": "The platform set up your plan. It runs until {date}.",
+      "TRIALING": "Your free trial runs until {date}.",
+      "ACTIVE": "Your plan is paid until {date}.",
+      "GRACE": "Your paid year ended. Your school keeps its plan until {date}; renew before then.",
+      "EXPIRED": "Your plan ended, so your school is on the free plan again. No data was deleted."
+    },
+    "blocked": {
+      "MANAGED_BY_PLATFORM": "The platform manages this plan. Contact the platform to change it.",
+      "PAID_AHEAD": "The next year is already paid.",
+      "NO_PRICE": "No plan has a price in your country yet."
+    },
+    "current": {
+      "title": "Your plan",
+      "freePlan": "Free plan",
+      "students": "Active students counted",
+      "discountValue": "{percent}% off",
+      "discountUntil": "Your school's discount, until {date}",
+      "discount": "Your school's discount",
+      "trialDays": "{days} days",
+      "trialOffered": "Free trial available",
+      "countRule": "The price is for the students who are active when the invoice is made. If a year ends without a payment, your school keeps its plan for {graceDays} more days, then moves to the free plan. Nothing is deleted."
+    },
+    "open": {
+      "title": "Invoice {number} is waiting",
+      "due": "Pay by {date}",
+      "pay": "Pay now"
+    },
+    "plans": {
+      "title": "Plans for your school",
+      "intro": "Prices are for one year and depend on how many active students your school has.",
+      "empty": "No plan can be bought in your country yet.",
+      "current": "Your plan",
+      "perYear": "per year",
+      "list": "List price for {students} students",
+      "sizeDiscount": "Discount for your school's size",
+      "schoolDiscount": "Your school's discount ({percent}%)",
+      "tooSmall": "Your school has more students than this plan allows ({max}).",
+      "linesCaption": "How the price of {plan} is made",
+      "lineRange": "Students",
+      "lineStudents": "Counted",
+      "lineDiscount": "Discount",
+      "lineAmount": "Amount",
+      "renew": "Renew for a year",
+      "choose": "Choose this plan",
+      "try": "Try free for {days} days",
+      "hideDetails": "Hide the details",
+      "showDetails": "How is this priced?",
+      "issueFailed": "We couldn't make the invoice."
+    },
+    "mode": {
+      "FLAT": "One price",
+      "BAND": "By school size",
+      "PER_STUDENT": "Per student"
+    },
+    "trial": {
+      "title": "Start a free trial of {plan}?",
+      "body": "Your school gets this plan free for {days} days. A school can have one free trial. Nothing is charged.",
+      "start": "Start the trial",
+      "failed": "We couldn't start the trial."
+    },
+    "invoices": {
+      "title": "Invoices and receipts",
+      "empty": "No invoices yet.",
+      "period": "{from} to {to}",
+      "kind": {
+        "open": "Waiting for payment",
+        "paid": "Paid",
+        "expired": "Expired",
+        "void": "Cancelled"
+      }
+    },
+    "receipt": {
+      "title": "Receipt",
+      "invoiceTitle": "Invoice",
+      "plan": "Plan",
+      "period": "Period",
+      "students": "Students counted",
+      "list": "List price",
+      "total": "Total",
+      "status": "Status",
+      "paidAt": "Paid on",
+      "due": "Pay by",
+      "provider": "Paid through",
+      "close": "Close"
+    },
+    "pay": {
+      "confirmTitle": "Pay the invoice?",
+      "confirmBody": "You will go to the payment service to pay invoice {number} ({amount}). Come back here when you are done.",
+      "continue": "Go to payment",
+      "opening": "Opening the payment page…",
+      "failed": "We couldn't start the payment.",
+      "notAvailableHelp": "This invoice cannot be paid any more. Open the plan page again.",
+      "unsafeLink": "The payment page could not be opened safely. Try again in a moment.",
+      "cannotOpen": "A payment for this invoice was already started.",
+      "checkStarted": "Check that payment"
+    },
+    "return": {
+      "checking": "Checking with the payment service",
+      "amountOfPayment": "Amount of this payment:",
+      "checkAgain": "Check again",
+      "toInvoice": "Back to the plan",
+      "toWorkspace": "Back to my schools",
+      "succeeded": {
+        "title": "Payment confirmed",
+        "body": "The payment service confirmed it. The invoice is now your receipt, and your school's plan shows its new year."
+      },
+      "pending": {
+        "title": "Not confirmed yet",
+        "body": "We are still waiting for the payment service. We keep checking, so you can leave this page. If you did not finish paying, you can continue from the plan page. If you did pay, do not pay again."
+      },
+      "review": {
+        "title": "This payment is being checked",
+        "body": "What the payment service reported does not match, so a person has to look at it. Do not pay again. Your plan is not changed until it is checked."
+      },
+      "cancelled": {
+        "title": "The payment was not completed",
+        "body": "It was cancelled or ran out of time. You can try again from the plan page. If money left your account, do not pay again: it is recorded once the payment service confirms it."
+      },
+      "failed": {
+        "title": "The payment did not go through",
+        "body": "If money left your account anyway, it is recorded once the payment service confirms it. Check the plan page in a few minutes."
+      },
+      "reversed": {
+        "title": "This payment was reversed",
+        "body": "The plan page shows where things stand."
+      },
+      "unknown": {
+        "title": "We can't tell which payment this was",
+        "body": "The plan page shows what has been confirmed, and every paid invoice is a receipt. If you paid and it does not appear, wait a few minutes, and do not pay again."
+      },
+      "loadFailed": "We couldn't check the payment right now."
     }
   }
 }

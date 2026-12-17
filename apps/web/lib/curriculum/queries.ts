@@ -70,6 +70,7 @@ export const ck = {
   schoolTopics: (schoolId: string, versionId: string, scope: TopicScope) => ["curriculum", schoolId, "version", versionId, "topics", scope] as const,
   schoolObjectives: (schoolId: string, versionId: string, topicId: string) => ["curriculum", schoolId, "version", versionId, "objectives", topicId] as const,
   search: (schoolId: string, text: string, scope: SearchScope) => ["curriculum", schoolId, "search", text, scope] as const,
+  availability: (schoolId: string, studentId: string) => ["curriculum", schoolId, "student", studentId, "availability"] as const,
   adoptions: (schoolId: string) => ["curriculum", schoolId, "adoptions"] as const,
   systemChoices: (schoolId: string) => ["curriculum", schoolId, "system-choices"] as const,
   mappings: (schoolId: string) => ["curriculum", schoolId, "mappings"] as const,
@@ -195,6 +196,10 @@ export const fetchLanguages = async () => unwrap(await api().GET("/api/v1/refere
 
 export const fetchCapabilities = async (schoolId: string) =>
   unwrap(await api().GET("/api/v1/schools/{schoolId}/curriculum/capabilities", { params: { path: { schoolId } } }));
+
+/** The on/off fact a guardian may read for a child's school (404 for anybody else): it reads no level and is not audited. */
+export const fetchProgressAvailability = async (schoolId: string, studentId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/curriculum/students/{studentId}/progress-availability", { params: { path: { schoolId, studentId } } }));
 
 export const fetchSchoolVersions = async (schoolId: string, includeRetired = false) =>
   unwrap(await api().GET("/api/v1/schools/{schoolId}/curriculum/versions", { params: { path: { schoolId }, query: { includeRetired } } }));

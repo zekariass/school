@@ -16,6 +16,7 @@ import com.nemaz.school.curriculum.application.SchoolModels.EndAdoptionRequest;
 import com.nemaz.school.curriculum.application.SchoolModels.EvidenceView;
 import com.nemaz.school.curriculum.application.SchoolModels.Mappings;
 import com.nemaz.school.curriculum.application.SchoolModels.MasteryView;
+import com.nemaz.school.curriculum.application.SchoolModels.ProgressAvailability;
 import com.nemaz.school.curriculum.application.SchoolModels.RecordMastery;
 import com.nemaz.school.curriculum.application.SchoolModels.SetGradeLevel;
 import com.nemaz.school.curriculum.application.SchoolModels.SetSubject;
@@ -152,6 +153,16 @@ public class CurriculumSchoolController {
 	public MasteryView record(@PathVariable UUID schoolId, @Valid @RequestBody RecordMastery request) {
 		CurrentUser user = CurrentUser.require();
 		return this.mastery.record(user, this.access.requireBrowse(user, schoolId), request);
+	}
+
+	@GetMapping(BASE + "/students/{studentId}/progress-availability")
+	@Operation(operationId = "getStudentCurriculumProgressAvailability", summary = """
+			Whether this school shows curriculum progress for the child: progressAvailable is true while the school has the \
+			curriculum feature on. For the child's guardians only (an ACTIVE, unrestricted link with view_academics, read per \
+			request); 404 curriculum.student_not_found for everybody else, the same as for an unknown student. Says nothing about \
+			the child's levels""")
+	public ResponseEntity<ProgressAvailability> progressAvailability(@PathVariable UUID schoolId, @PathVariable UUID studentId) {
+		return noStore(this.mastery.progressAvailability(CurrentUser.require(), schoolId, studentId));
 	}
 
 	@GetMapping(BASE + "/students/{studentId}/mastery")
