@@ -196,14 +196,14 @@ describe("the school plan prices tab", () => {
 
 describe("the link from a school to its discounts", () => {
   it("is in the school's subscription tab for a billing person only", () => {
-    const school = { id: "0195f3a0-1b2c-7d3e-8f40-5a6b7c8d9e0f", name: "Sunrise" } as never;
+    const school = { id: "0195f3a0-1b2c-7d3e-8f40-5a6b7c8d9e0f", name: "Sunrise" };
     const seed = (client: QueryClient) => {
       client.setQueryData(queryKeys.configuration(school.id), { planCode: "FREE", planIsFreeFallback: true, features: [] });
     };
-    const withRight = render(<SchoolSubscription school={school} />, seed, [P.billingManage]);
+    const withRight = render(<SchoolSubscription school={school as never} />, seed, [P.billingManage]);
     expect(withRight).toContain(`href="/platform/billing/schools/${school.id}"`);
     expect(withRight).toContain(en.console.subscription.discountsLink);
-    const without = render(<SchoolSubscription school={school} />, seed, [P.subscriptionsManage]);
+    const without = render(<SchoolSubscription school={school as never} />, seed, [P.subscriptionsManage]);
     expect(without).not.toContain("/platform/billing/schools/");
   });
 });
