@@ -8331,6 +8331,120 @@
         "tags" : [ "question-banks" ]
       }
     },
+    "/api/v1/platform/report-jobs" : {
+      "get" : {
+        "operationId" : "listPlatformReportJobs",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageReportJobView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The caller's own platform report jobs, newest first",
+        "tags" : [ "platform-report-jobs" ]
+      },
+      "post" : {
+        "operationId" : "startPlatformReportJob",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StartReportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportJobView"
+                }
+              }
+            },
+            "description" : "Accepted"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Prepares a platform report in the background. 403 without the report's platform permission; 400 report.type_unknown and report.parameters_invalid; 409 report.already_running; 429 report.rate_limited (503 rate_limit.unavailable)",
+        "tags" : [ "platform-report-jobs" ]
+      }
+    },
+    "/api/v1/platform/report-jobs/types" : {
+      "get" : {
+        "operationId" : "listPlatformReportJobTypes",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReportTypeView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The platform reports the caller may prepare in the background (empty without any platform report permission)",
+        "tags" : [ "platform-report-jobs" ]
+      }
+    },
     "/api/v1/platform/role-assignments" : {
       "get" : {
         "operationId" : "listRoleAssignments",
@@ -13972,6 +14086,111 @@
         },
         "summary" : "Enabled languages",
         "tags" : [ "reference" ]
+      }
+    },
+    "/api/v1/report-jobs/{jobId}" : {
+      "delete" : {
+        "operationId" : "removeReportJob",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Deletes a ready file now (the job becomes EXPIRED), or removes a failed, cancelled or expired job from the list. 409 report.job_active while it is queued or running",
+        "tags" : [ "report-jobs" ]
+      },
+      "get" : {
+        "operationId" : "getReportJob",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportJobView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One of the caller's report jobs: status, rows written, progress, expiry and, while COMPLETED, the id of the file (open it with GET /media/{id}/url; 404 once the caller lost the report's permission). 404 report.job_not_found for any other job",
+        "tags" : [ "report-jobs" ]
+      }
+    },
+    "/api/v1/report-jobs/{jobId}/cancel" : {
+      "post" : {
+        "operationId" : "cancelReportJob",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportJobView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Cancels a queued job at once, or tells a running one to stop (cancelRequested, then CANCELLED within seconds). 409 report.job_not_cancellable once it is over",
+        "tags" : [ "report-jobs" ]
       }
     },
     "/api/v1/safeguarding/incidents/{incidentId}" : {
@@ -44118,6 +44337,146 @@
         "tags" : [ "quizzes" ]
       }
     },
+    "/api/v1/schools/{schoolId}/report-jobs" : {
+      "get" : {
+        "operationId" : "listReportJobs",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageReportJobView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The caller's own report jobs of the school, newest first. Nobody sees another person's job. 404 outside the school",
+        "tags" : [ "report-jobs" ]
+      },
+      "post" : {
+        "operationId" : "startReportJob",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StartReportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportJobView"
+                }
+              }
+            },
+            "description" : "Accepted"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Prepares a report in the background. The caller needs what the synchronous export needs (404 outside the school, 403 without the permission or when the module is off). 400 report.type_unknown and report.parameters_invalid, 409 report.already_running (one active job per person and report type), 429 report.rate_limited (20 an hour, 503 rate_limit.unavailable). Answers 202 with the QUEUED job: poll it, then open its file",
+        "tags" : [ "report-jobs" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/report-jobs/types" : {
+      "get" : {
+        "operationId" : "listReportJobTypes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReportTypeView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The reports of the school the caller may prepare in the background (the same rights as the synchronous exports), with the parameters each takes. 404 for somebody who cannot see the school; the list is empty for a member with no report",
+        "tags" : [ "report-jobs" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/rollovers" : {
       "get" : {
         "operationId" : "listRollovers",
@@ -65039,6 +65398,22 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageReportJobView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportJobView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageReportRow" : {
         "type" : "object",
         "properties" : {
@@ -74609,7 +74984,7 @@
           },
           "purpose" : {
             "type" : "string",
-            "enum" : [ "AVATAR", "POST", "STORY", "MESSAGE", "PORTFOLIO", "SUBMISSION", "ASSIGNMENT", "LIBRARY", "COURSE", "RECORDING", "TRANSCRIPT", "VERIFICATION_DOC", "IMPORT_FILE", "REPORT", "BRANDING", "SAFEGUARDING", "ID_PHOTO", "GROUP_CLASS" ]
+            "enum" : [ "AVATAR", "POST", "STORY", "MESSAGE", "PORTFOLIO", "SUBMISSION", "ASSIGNMENT", "LIBRARY", "COURSE", "RECORDING", "TRANSCRIPT", "VERIFICATION_DOC", "IMPORT_FILE", "REPORT", "BRANDING", "SAFEGUARDING", "ID_PHOTO", "GROUP_CLASS", "REPORT_EXPORT" ]
           },
           "sizeBytes" : {
             "type" : "integer",
@@ -75668,6 +76043,22 @@
           }
         },
         "required" : [ "code" ]
+      },
+      "ParamView" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "DATE", "YEAR", "ID", "CODE" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "required" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "kind", "name" ]
       },
       "ParticipantView" : {
         "type" : "object",
@@ -78236,7 +78627,7 @@
           },
           "purpose" : {
             "type" : "string",
-            "enum" : [ "AVATAR", "POST", "STORY", "MESSAGE", "PORTFOLIO", "SUBMISSION", "ASSIGNMENT", "LIBRARY", "COURSE", "RECORDING", "TRANSCRIPT", "VERIFICATION_DOC", "IMPORT_FILE", "REPORT", "BRANDING", "SAFEGUARDING", "ID_PHOTO", "GROUP_CLASS" ]
+            "enum" : [ "AVATAR", "POST", "STORY", "MESSAGE", "PORTFOLIO", "SUBMISSION", "ASSIGNMENT", "LIBRARY", "COURSE", "RECORDING", "TRANSCRIPT", "VERIFICATION_DOC", "IMPORT_FILE", "REPORT", "BRANDING", "SAFEGUARDING", "ID_PHOTO", "GROUP_CLASS", "REPORT_EXPORT" ]
           }
         },
         "required" : [ "contextTypes", "maxBytesByMimeType", "purpose" ]
@@ -80168,6 +80559,93 @@
         },
         "required" : [ "items" ]
       },
+      "ReportJobView" : {
+        "type" : "object",
+        "description" : "A background report. Poll it while QUEUED or RUNNING. When COMPLETED, mediaId is the file: ask GET /media/{mediaId}/url for a short, uncached download link; it works only for the person who asked and only while they still hold the report's permission (404 otherwise).",
+        "properties" : {
+          "cancelRequested" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When the file is deleted (COMPLETED only)"
+          },
+          "failureCode" : {
+            "type" : "string",
+            "description" : "A stable code of why it FAILED"
+          },
+          "failureMessage" : {
+            "type" : "string",
+            "description" : "The same, in the reader's language"
+          },
+          "fileName" : {
+            "type" : "string"
+          },
+          "finishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mediaId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The file, while COMPLETED and not expired"
+          },
+          "parameters" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "progressPercent" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "0 to 100 when the total is known, absent otherwise"
+          },
+          "rowsTotal" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The rows expected, when the report knows"
+          },
+          "rowsWritten" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Data rows written so far"
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "scope" : {
+            "type" : "string",
+            "enum" : [ "SCHOOL", "PLATFORM" ]
+          },
+          "sizeBytes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "QUEUED", "RUNNING", "COMPLETED", "FAILED", "CANCELLED", "EXPIRED" ]
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "id", "parameters", "scope", "status", "type" ]
+      },
       "ReportMessageRequest" : {
         "type" : "object",
         "properties" : {
@@ -80219,6 +80697,25 @@
           }
         },
         "required" : [ "categoryId", "categoryName", "polarity", "studentId", "studentName" ]
+      },
+      "ReportTypeView" : {
+        "type" : "object",
+        "properties" : {
+          "parameters" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ParamView"
+            }
+          },
+          "scope" : {
+            "type" : "string",
+            "enum" : [ "SCHOOL", "PLATFORM" ]
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "parameters", "scope", "type" ]
       },
       "ReportView" : {
         "type" : "object",
@@ -83671,6 +84168,25 @@
           }
         },
         "required" : [ "recipientUserId" ]
+      },
+      "StartReportRequest" : {
+        "type" : "object",
+        "properties" : {
+          "parameters" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "The report's parameters: ids, ISO dates, years and codes only (the types list names them)"
+          },
+          "type" : {
+            "type" : "string",
+            "description" : "A code from the list of report types",
+            "maxLength" : 64,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "type" ]
       },
       "StatementTotals" : {
         "type" : "object",
@@ -94497,7 +95013,7 @@
           },
           "purpose" : {
             "type" : "string",
-            "enum" : [ "AVATAR", "POST", "STORY", "MESSAGE", "PORTFOLIO", "SUBMISSION", "ASSIGNMENT", "LIBRARY", "COURSE", "RECORDING", "TRANSCRIPT", "VERIFICATION_DOC", "IMPORT_FILE", "REPORT", "BRANDING", "SAFEGUARDING", "ID_PHOTO", "GROUP_CLASS" ]
+            "enum" : [ "AVATAR", "POST", "STORY", "MESSAGE", "PORTFOLIO", "SUBMISSION", "ASSIGNMENT", "LIBRARY", "COURSE", "RECORDING", "TRANSCRIPT", "VERIFICATION_DOC", "IMPORT_FILE", "REPORT", "BRANDING", "SAFEGUARDING", "ID_PHOTO", "GROUP_CLASS", "REPORT_EXPORT" ]
           },
           "sha256" : {
             "type" : "string",

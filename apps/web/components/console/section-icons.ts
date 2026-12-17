@@ -1,4 +1,4 @@
-import { ActivityIcon, BanknoteArrowDownIcon, BookOpenCheckIcon, BuildingIcon, CalendarCheckIcon, CircleDollarSignIcon, FlagIcon, GaugeIcon, GraduationCapIcon, LandmarkIcon, LifeBuoyIcon, ListChecksIcon, MessageSquareTextIcon, MessageSquareWarningIcon, ScaleIcon, SchoolIcon, ScrollTextIcon, ShieldAlertIcon, ShieldCheckIcon, SlidersHorizontalIcon, StoreIcon, UserSearchIcon, type LucideIcon } from "lucide-react";
+import { ActivityIcon, BanknoteArrowDownIcon, BookOpenCheckIcon, BuildingIcon, CalendarCheckIcon, CircleDollarSignIcon, FileDownIcon, FlagIcon, GaugeIcon, GraduationCapIcon, LandmarkIcon, LifeBuoyIcon, ListChecksIcon, MessageSquareTextIcon, MessageSquareWarningIcon, ScaleIcon, SchoolIcon, ScrollTextIcon, ShieldAlertIcon, ShieldCheckIcon, SlidersHorizontalIcon, StoreIcon, UserSearchIcon, type LucideIcon } from "lucide-react";
 import type { SectionId } from "@/lib/console/permissions";
 
 /** The icon of each console section, shared by the navigation, the overview and the page headers. */
@@ -25,6 +25,7 @@ export const SECTION_ICONS: Record<SectionId, LucideIcon> = {
   tutoringRefunds: BanknoteArrowDownIcon,
   marketplace: StoreIcon,
   schoolPayouts: LandmarkIcon,
+  downloads: FileDownIcon,
 };
 
 /** Soft tile colours per section (theme palette, light and dark). */
@@ -51,4 +52,5 @@ export const SECTION_TONES: Record<SectionId, string> = {
   tutoringRefunds: "bg-coral-100 text-coral-700 dark:bg-coral-900/60 dark:text-coral-200",
   marketplace: "bg-sunshine-100 text-sunshine-800 dark:bg-sunshine-900/60 dark:text-sunshine-200",
   schoolPayouts: "bg-meadow-100 text-meadow-800 dark:bg-meadow-900/60 dark:text-meadow-200",
+  downloads: "bg-sky-100 text-sky-700 dark:bg-sky-900/60 dark:text-sky-200",
 };

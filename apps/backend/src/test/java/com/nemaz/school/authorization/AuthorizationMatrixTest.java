@@ -8264,7 +8264,8 @@ class AuthorizationMatrixTest {
 		List<Case> cases = new ArrayList<>();
 		Name[] managers = SCHOOL_A_MANAGERS;
 		Name[] classTeachers = { TEACHER_LEAD_A, TEACHER_SUBJECT_A };
-		Name[] classBystanders = { STUDENT_A1, GUARDIAN_A1 };
+		// a guardian is no member of the school: the list and the start answer 404 (the synchronous class report says 403 to the guardian of a child of the class)
+		Name[] classBystanders = { STUDENT_A1 };
 		// what may be asked is what the synchronous exports allow: anybody who sees the school may ask for the list (it holds only what they may
 		// run), a person who cannot see the school finds none (404)
 		Name[] seeTheSchool = concat(managers, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);

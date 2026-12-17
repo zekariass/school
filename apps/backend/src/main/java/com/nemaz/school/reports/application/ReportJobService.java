@@ -34,7 +34,9 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Asking for, watching, cancelling and removing background reports (U-34). Every job is its requester's alone: another person's job
@@ -68,8 +70,12 @@ public class ReportJobService {
 
 	private final Clock clock;
 
+	private final TransactionTemplate write;
+
 	ReportJobService(ReportJobStore store, ReportSources sources, SchoolGate gate, RateLimiter limiter, AuditLog audit,
-			ApplicationEventPublisher events, MediaService media, MessageSource messages, ReportProperties properties, Clock clock) {
+			ApplicationEventPublisher events, MediaService media, MessageSource messages, ReportProperties properties, Clock clock,
+			PlatformTransactionManager transactions) {
+		this.write = new TransactionTemplate(transactions);
 		this.store = store;
 		this.sources = sources;
 		this.gate = gate;
@@ -91,7 +97,7 @@ public class ReportJobService {
 	 */
 	@Transactional(propagation = Propagation.NOT_SUPPORTED)
 	public List<ReportTypeView> types(CurrentUser user, UUID schoolId) {
-		this.gate.requireVisible(user, schoolId);
+		requireVisible(user, schoolId);
 		return this.sources.all()
 			.stream()
 			.filter((s) -> s.scope() == ReportScope.SCHOOL && s.mayAccess(user, schoolId, Map.of()))
@@ -116,11 +122,15 @@ public class ReportJobService {
 
 	// --- starting --------------------------------------------------------------------------
 
-	@Transactional
+	/**
+	 * Not transactional: the checks of a report throw for a person without the permission (see {@link #types}); only the insert, the
+	 * audit row and the event are one transaction.
+	 */
+	@Transactional(propagation = Propagation.NOT_SUPPORTED)
 	public ReportJobView start(CurrentUser user, UUID schoolId, StartReportRequest request) {
 		ReportScope scope = (schoolId != null) ? ReportScope.SCHOOL : ReportScope.PLATFORM;
 		if (schoolId != null) {
-			this.gate.requireVisible(user, schoolId);
+			requireVisible(user, schoolId);
 		}
 		ReportSource source = this.sources.find(request.type()).filter((s) -> s.scope() == scope)
 			.orElseThrow(() -> ApiException.badRequest("report.type_unknown"));
@@ -131,20 +141,42 @@ public class ReportJobService {
 		ReportParameters.requireComplete(source, normalized);
 		this.limiter.consume("report-job-start", user.userId().toString(), this.properties.startsPerHour(), START_WINDOW,
 				"report.rate_limited", RateLimiter.FailureMode.CLOSED);
+		String language = language();
 		UUID id;
 		try {
-			id = this.store.insert(scope, schoolId, user.userId(), source.type(), normalized, language());
+			id = this.write.execute((status) -> {
+				UUID created = this.store.insert(scope, schoolId, user.userId(), source.type(), normalized, language);
+				this.audit.record(AuditEntry.of("report.job.requested", AuditOutcome.SUCCESS)
+					.target("report_job", created)
+					.school(schoolId)
+					.metadata("type", source.type())
+					.metadata("scope", scope.name()));
+				this.events.publishEvent(new ReportJobQueued(created));
+				return created;
+			});
 		}
 		catch (DuplicateKeyException ex) {
 			throw ApiException.conflict("report.already_running");
 		}
-		this.audit.record(AuditEntry.of("report.job.requested", AuditOutcome.SUCCESS)
-			.target("report_job", id)
-			.school(schoolId)
-			.metadata("type", source.type())
-			.metadata("scope", scope.name()));
-		this.events.publishEvent(new ReportJobQueued(id));
 		return view(this.store.find(id).orElseThrow());
+	}
+
+	/**
+	 * 404 unless the school is visible to the person: a member or a reader of it ({@code school.read}), or somebody whom one of the
+	 * reports lets in (a finance role holds the fee report permission without {@code school.read}), exactly as the synchronous exports
+	 * decide. Run outside a transaction.
+	 */
+	private void requireVisible(CurrentUser user, UUID schoolId) {
+		try {
+			this.gate.requireVisible(user, schoolId);
+			return;
+		}
+		catch (ApiException notVisible) {
+			if (this.sources.all().stream().anyMatch((s) -> s.scope() == ReportScope.SCHOOL && s.mayAccess(user, schoolId, Map.of()))) {
+				return;
+			}
+			throw notVisible;
+		}
 	}
 
 	private static String language() {
@@ -153,9 +185,10 @@ public class ReportJobService {
 
 	// --- reading ---------------------------------------------------------------------------
 
-	/** The caller's own jobs of one school, newest first. 404 outside the school. */
+	/** The caller's own jobs of one school, newest first. 404 outside the school. Not transactional, see {@link #requireVisible}. */
+	@Transactional(propagation = Propagation.NOT_SUPPORTED)
 	public CursorPage<ReportJobView> list(CurrentUser user, UUID schoolId, String cursor, Integer limit) {
-		this.gate.requireVisible(user, schoolId);
+		requireVisible(user, schoolId);
 		return page(user, schoolId, cursor, limit);
 	}
 

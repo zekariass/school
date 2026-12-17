@@ -37,6 +37,8 @@ export const P = {
   tutoringFinance: "platform.tutoring.finance",
   // D46: paying schools out of the money families paid in the app (balances, accounts, payouts), held at PLATFORM scope.
   schoolPayoutsManage: "platform.school_payouts.manage",
+  // U-34: the platform reports that run in the background (today the payment reconciliation report), held at PLATFORM scope.
+  paymentsRead: "platform.payments.read",
 } as const;
 
 export type SectionId =
@@ -61,7 +63,8 @@ export type SectionId =
   | "tutoringGroupDisputes"
   | "tutoringRefunds"
   | "marketplace"
-  | "schoolPayouts";
+  | "schoolPayouts"
+  | "downloads";
 
 /** The navigation groups, in the order they are shown. A group without a visible section is not shown. */
 export const NAV_GROUPS = ["configuration", "safety", "operations", "billing"] as const;
@@ -118,6 +121,8 @@ export const SECTIONS: readonly Section[] = [
   { id: "marketplace", group: "billing", href: "/platform/marketplace", anyOf: [P.tutoringManage, P.tutoringFinance] },
   // D46: what the platform owes each school, the schools' payout accounts to check and the payout queue (platform finance).
   { id: "schoolPayouts", group: "billing", href: "/platform/school-payouts", anyOf: [P.schoolPayoutsManage] },
+  // U-34: the platform reports prepared in the background and their files (what may be asked is the API's list for the person).
+  { id: "downloads", group: "operations", href: "/platform/downloads", anyOf: [P.paymentsRead] },
 ];
 
 /** The sections a user with these permissions (held at any scope) sees. The API still checks every call. */

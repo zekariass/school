@@ -9,6 +9,7 @@ import {
   ClipboardCheckIcon,
   FileBadgeIcon,
   FileUpIcon,
+  FileDownIcon,
   FileTextIcon,
   HeartHandshakeIcon,
   IdCardIcon,
@@ -75,6 +76,7 @@ const ICONS: Record<NavId, LucideIcon> = {
   reportCards: FileBadgeIcon,
   policies: FileTextIcon,
   dataGovernance: ScaleIcon,
+  downloads: FileDownIcon,
 };
 
 /** Vertical list in the desktop sidebar, horizontal scroller on small screens. Only the items the caller may use. */
