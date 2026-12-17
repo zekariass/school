@@ -1,10 +1,19 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { SelectField } from "@/components/school/fields";
 import { useSchool } from "@/components/school/school-context";
-import { groupChoices, isPeriodSlot, subjectChoices, subjectEditable, subjectLabel, type SubjectChoice } from "@/lib/attendance/periods";
+import {
+  formatLessonTimes,
+  groupChoices,
+  isPeriodSlot,
+  subjectChoices,
+  subjectEditable,
+  subjectLabel,
+  type PeriodLesson,
+  type SubjectChoice,
+} from "@/lib/attendance/periods";
 import { fetchGroups, fetchSubjects, sk, type ClassView } from "@/lib/school/queries";
 
 /**
@@ -34,6 +43,8 @@ export function PeriodPickers({
   slot,
   sessionId,
   rollSubjectName,
+  lesson,
+  timeZone,
   choices,
   subjectId,
   groupId,
@@ -44,6 +55,10 @@ export function PeriodPickers({
   slot: string;
   sessionId?: string | null;
   rollSubjectName?: string | null;
+  /** The lesson of the class's published timetable behind this period, if any: its subject is the roll's. */
+  lesson?: PeriodLesson | null;
+  /** The roll's zone, for the lesson's times. */
+  timeZone?: string;
   choices: ReturnType<typeof usePeriodChoices>;
   /** The subject chosen for a roll that does not exist yet. */
   subjectId: string | null;
@@ -54,10 +69,11 @@ export function PeriodPickers({
   onGroup: (groupId: string | null) => void;
 }) {
   const t = useTranslations("school.attendance.periods");
+  const locale = useLocale();
   const showSubject = isPeriodSlot(slot) && (choices.subjects.length > 0 || !!rollSubjectName);
   const showGroup = choices.groups.length > 0;
   if (!showSubject && !showGroup) return null;
-  const editable = subjectEditable({ slot, sessionId });
+  const editable = subjectEditable({ slot, sessionId }, lesson);
   const rollSubject = subjectLabel({ subjectName: rollSubjectName });
   // A subject that is no longer on offer (retired) still names the roll: shown as text, never as a stale option.
   const fixedText = !editable && showSubject;
@@ -69,6 +85,11 @@ export function PeriodPickers({
           <p className="flex min-h-11 flex-col justify-center text-sm" data-testid="roll-subject-fixed">
             <span className="font-medium">{t("subject")}</span>
             <span>{rollSubject ?? t("noSubject")}</span>
+            {lesson && !sessionId ? (
+              <span className="text-xs text-muted-foreground" data-testid="roll-lesson">
+                {t("fromTimetable", { times: formatLessonTimes(lesson.startsAt, lesson.endsAt, timeZone ?? "UTC", locale) })}
+              </span>
+            ) : null}
           </p>
         ) : (
           <SelectField

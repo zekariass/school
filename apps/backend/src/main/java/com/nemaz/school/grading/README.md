@@ -207,3 +207,23 @@ Rule sources: `docs/Database_Design.md` §4.33 ("As built (M42)"), `docs/Spec_Re
     engine's own released views are open; never a question, solution, code, device, signal, allowance or mark. An upcoming or open exam is listed
     only while the child is ACTIVE in the class, a past one also after they left. New fields need `QuizSecrecyArchitectureTest` and the family
     cases of `ExamSecrecyTest` to still pass.
+
+32. **The guardian's reminder (M42 follow-up 2).** `ExamReminders` (ShedLock job `grading.exam-reminders`, `remindJob()` returns `Integer`, every minute;
+    `remind()` is one pass) sends `EXAM_GUARDIAN_REMINDER` from 24 hours before an exam opens to the guardians of the class's ACTIVE students
+    (ACTIVE link, not custody-restricted, `can_view_academics` and `can_receive_notifications`, read when the pass runs). Text: the exam's title and the
+    opening time in the class's zone, nothing else (never a child's name). Once per guardian, exam **and opening time**: the notification source is
+    a name-based id of (sitting, opening time) checked with `alreadyNotified`, and `exam_sittings.guardian_reminded_for` holds the opening time the
+    sitting was last handled for, so a reschedule re-arms it; the job takes the old reminder back (`archiveForSource`, `cancelHeldBackPushes`) before it
+    sends the new one, and `ExamSittingChanged` (RESCHEDULED, CANCELLED) takes it back at once. A cancelled, opened or early-closed sitting is never
+    reminded; a sitting whose school has `exams` or `grading` off is left unmarked and handled when they return. Quiet hours and the guardian's choice
+    to switch the type off are the type's flags (`defer_in_quiet_hours`, `user_can_disable`). Opening times are compared with
+    `ExamSittingService.sameMoment` (one microsecond, the database's precision), never with `equals`.
+33. **Platform banks and who browses them (follow-up 6).** A platform bank (`school_id` null) may carry `country_code` and/or `education_system_id`
+    (both null = every school; a school's own banks never carry either, CHECK). A school browses, reads and copies a platform bank only when each
+    non-null value equals the school's own `country_code` / `education_system_id` (`BankAccess.readableSql` and `canRead`, one rule written twice: change
+    both); the platform door sees every bank. Only `platform.questionbank.manage` writes the audience (`countryCode`, `educationSystemId`,
+    `clearCountry`, `clearEducationSystem`; a country or system the platform does not have, or a system of another country, is 400
+    `exam.bank_scope_invalid`). `GET /platform/question-banks/{bankId}` and `/education-systems` serve the console's screens.
+34. **A guardian's page for released answers** uses the quiz engine's own `GET /schools/{id}/quizzes/{quizId}/review?studentId=` and nothing new:
+    the release rules of rule 21 and M18b (answers released after close, marks published, the child handed in; one 403 `quiz.review_unavailable`)
+    are the only gate, and the family exam list's `reviewAvailable` is a pointer to it, never a second rule.

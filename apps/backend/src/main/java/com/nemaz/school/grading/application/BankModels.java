@@ -18,6 +18,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -51,13 +52,22 @@ public final class BankModels {
 
 	}
 
-	@Schema(name = "QuestionBankRequest", description = "A new bank, owned by the caller. SUBJECT_TEAM needs subjectId. A platform bank has no subject, grade or visibility")
+	@Schema(name = "QuestionBankRequest", description = "A new bank, owned by the caller. SUBJECT_TEAM needs subjectId. A platform bank has no subject, grade or visibility; "
+			+ "it may name the country and/or education system it is meant for (schools elsewhere do not see it), and a school's bank ignores both")
 	public record BankRequest(@NotBlank(message = "validation.required") @Size(max = 200, message = "validation.tooLong") String name, UUID subjectId,
-			UUID gradeLevelId, Visibility visibility) {
+			UUID gradeLevelId, Visibility visibility, @Pattern(regexp = "^[A-Z]{2}$", message = "validation.invalid") String countryCode, UUID educationSystemId) {
 	}
 
-	@Schema(name = "QuestionBankUpdateRequest", description = "Absent fields stay")
-	public record BankUpdateRequest(@Size(max = 200, message = "validation.tooLong") String name, Visibility visibility, BankStatus status) {
+	@Schema(name = "QuestionBankUpdateRequest", description = "Absent fields stay. Only a platform bank takes a country or education system "
+			+ "(clearCountry / clearEducationSystem make it open to every school again)")
+	public record BankUpdateRequest(@Size(max = 200, message = "validation.tooLong") String name, Visibility visibility, BankStatus status,
+			@Pattern(regexp = "^[A-Z]{2}$", message = "validation.invalid") String countryCode, UUID educationSystemId, Boolean clearCountry,
+			Boolean clearEducationSystem) {
+	}
+
+	@Schema(name = "QuestionBankEducationSystem", description = "An active education system a platform bank may be meant for (countryCode null = international)")
+	public record EducationSystemChoice(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID id, @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String code,
+			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) String name, String countryCode) {
 	}
 
 	@Schema(name = "QuestionBankCopyRequest")
@@ -75,7 +85,9 @@ public final class BankModels {
 			@Schema(description = "The caller may rename, share or archive the bank", requiredMode = Schema.RequiredMode.REQUIRED) boolean canManage,
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) int questionCount,
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) int approvedCount,
-			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant createdAt) {
+			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant createdAt,
+			@Schema(description = "A platform bank: the country it is meant for (null = every country)") String countryCode,
+			@Schema(description = "A platform bank: the education system it is meant for (null = every system)") UUID educationSystemId) {
 	}
 
 	@Schema(name = "BankQuestionRequest", description = """

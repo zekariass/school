@@ -46,6 +46,22 @@ export interface RollStudent {
   readonly absence: RollAbsence | null;
 }
 
+/**
+ * One lesson of the class's published timetable on the roll's date (M37 link): the slot it leads to, its subject and its
+ * times as instants. Ids, codes, a subject's catalogue name and times only: nothing about a child, so it travels with the
+ * offline copy of the roll.
+ */
+export interface RollPeriod {
+  readonly slot: string;
+  readonly periodNo: number;
+  readonly subjectId: string;
+  readonly subjectName: string | null;
+  readonly startsAt: string;
+  readonly endsAt: string;
+  /** SCHEDULED, SUBSTITUTED or ROOM_CHANGED (a cancelled lesson is not sent). */
+  readonly state: string;
+}
+
 export interface RollSnapshot {
   readonly schoolId: string;
   readonly classId: string;
@@ -53,6 +69,8 @@ export interface RollSnapshot {
   readonly date: string;
   readonly slot: string;
   readonly slots: readonly string[];
+  /** The day's lessons when the class is in a published timetable (empty: the school's own slots). */
+  readonly periods: readonly RollPeriod[];
   readonly timeZone: string;
   /** The roll's version: the `baseVersion` of edits (null while nobody has taken the roll, or none is known). */
   readonly sessionVersion: number | null;
@@ -83,6 +101,21 @@ function readRecord(raw: components['schemas']['AttendanceRecordView'] | undefin
   };
 }
 
+function readPeriod(raw: components['schemas']['AttendancePeriod'] | undefined): RollPeriod[] {
+  if (!raw || typeof raw.slot !== 'string' || typeof raw.subjectId !== 'string' || typeof raw.startsAt !== 'string' || typeof raw.endsAt !== 'string') return [];
+  return [
+    {
+      slot: raw.slot,
+      periodNo: typeof raw.periodNo === 'number' ? raw.periodNo : 0,
+      subjectId: raw.subjectId,
+      subjectName: raw.subjectName ?? null,
+      startsAt: raw.startsAt,
+      endsAt: raw.endsAt,
+      state: typeof raw.state === 'string' ? raw.state : 'SCHEDULED',
+    },
+  ];
+}
+
 /** The API's roll, reduced to what the app keeps. */
 export function rollFromApi(view: ApiRoll, schoolId: string): RollSnapshot {
   return {
@@ -91,6 +124,7 @@ export function rollFromApi(view: ApiRoll, schoolId: string): RollSnapshot {
     date: view.date,
     slot: view.slot,
     slots: view.slots ?? [view.slot],
+    periods: (view.periods ?? []).flatMap(readPeriod),
     timeZone: view.timeZone,
     sessionVersion: typeof view.sessionVersion === 'number' ? view.sessionVersion : null,
     locked: view.locked === true,
@@ -139,6 +173,7 @@ export function syntheticRoll(input: {
     date: input.date,
     slot: input.slot,
     slots: input.slots,
+    periods: [],
     timeZone: input.timeZone,
     sessionVersion: null,
     locked: false,

@@ -39,6 +39,7 @@ const roll = (students: RollStudent[], overrides: Partial<RollSnapshot> = {}): R
   date: '2026-11-25',
   slot: 'DAY',
   slots: ['DAY'],
+  periods: [],
   timeZone: 'Africa/Addis_Ababa',
   sessionVersion: 3,
   locked: false,
@@ -96,6 +97,31 @@ describe('rollFromApi', () => {
     });
     expect(JSON.stringify(snapshot)).not.toMatch(/fever|flu since|secret|variants/);
     expect(snapshot.students[1]).toMatchObject({ record: null, suggestedStatus: null, absence: null });
+  });
+});
+
+describe('rollFromApi: the lessons of a published timetable', () => {
+  const api = (periods: unknown) =>
+    rollFromApi(
+      { classId: CLASS, date: '2027-01-04', slot: 'P1', slots: ['DAY', 'P1', 'P3'], periods, subjectId: u(700), subjectName: 'Maths', timeZone: 'Africa/Addis_Ababa', locksAt: '2027-01-06T21:00:00Z', students: [] } as never,
+      SCHOOL,
+    );
+
+  it('keeps the slot, subject, times and state of each lesson (and nothing about who teaches it)', () => {
+    const snapshot = api([
+      { slot: 'P1', periodNo: 1, subjectId: u(700), subjectName: 'Maths', startsAt: '2027-01-04T05:00:00Z', endsAt: '2027-01-04T05:45:00Z', state: 'SCHEDULED', mine: true, taken: false },
+      { slot: 'P3', periodNo: 3, subjectId: u(701), subjectName: 'English', startsAt: '2027-01-04T06:50:00Z', endsAt: '2027-01-04T07:35:00Z', state: 'SUBSTITUTED', mine: false, taken: true },
+    ]);
+    expect(snapshot.periods).toEqual([
+      { slot: 'P1', periodNo: 1, subjectId: u(700), subjectName: 'Maths', startsAt: '2027-01-04T05:00:00Z', endsAt: '2027-01-04T05:45:00Z', state: 'SCHEDULED' },
+      { slot: 'P3', periodNo: 3, subjectId: u(701), subjectName: 'English', startsAt: '2027-01-04T06:50:00Z', endsAt: '2027-01-04T07:35:00Z', state: 'SUBSTITUTED' },
+    ]);
+    expect(snapshot).toMatchObject({ subjectId: u(700), subjectName: 'Maths' });
+  });
+
+  it('has none without a timetable, or when an answer is incomplete', () => {
+    expect(api(undefined).periods).toEqual([]);
+    expect(api([{ slot: 'P1' }]).periods).toEqual([]);
   });
 });
 

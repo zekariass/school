@@ -27,6 +27,9 @@ const KNOWN_ROUTES: Record<string, 'home' | 'points' | string> = {
   '/consents': '/consent',
   // Students: points or a badge was awarded ("/points"). Anyone else lands on their home.
   '/points': 'points',
+  // A guardian's reminder of an online exam (EXAM_GUARDIAN_REMINDER): the path names no child, so a guardian lands on their home, where each
+  // child's page has the exams tile. Anybody else lands on their home too.
+  '/family/exams': 'home',
 };
 
 const UUID = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';

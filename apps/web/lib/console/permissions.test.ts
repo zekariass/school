@@ -66,6 +66,12 @@ describe("visibleSections", () => {
     expect(P.curriculumManage).toBe("platform.curriculum.manage");
   });
 
+  it("opens the platform question banks with platform.questionbank.manage only", () => {
+    expect(ids([P.questionBankManage])).toEqual(["questionBanks"]);
+    expect(ids([P.settingsManage, P.featuresManage, P.curriculumManage])).not.toContain("questionBanks");
+    expect(P.questionBankManage).toBe("platform.questionbank.manage");
+  });
+
   it("opens tutor billing with platform.billing.manage only, under its own group", () => {
     expect(ids([P.billingManage])).toEqual(["billing"]);
     // Settings, audit and review permissions do not open the plans, prices and invoices.
@@ -80,7 +86,7 @@ describe("visibleSections", () => {
     expect(groups([P.auditRead])).toEqual([["operations", ["audit", "support"]]]);
     expect(groups([P.usersSearch])).toEqual([["safety", ["users"]]]);
     expect(groups(Object.values(P))).toEqual([
-      ["configuration", ["schools", "organizations", "featureFlags", "settings", "curriculum"]],
+      ["configuration", ["schools", "organizations", "featureFlags", "settings", "curriculum", "questionBanks"]],
       ["safety", ["moderation", "safeguarding", "users", "tutors", "tutorRequirements", "dataGovernance"]],
       ["operations", ["audit", "support", "health", "sms", "releaseGates", "tutoringBookings", "tutoringGroupDisputes"]],
       ["billing", ["billing", "tutoringRefunds", "marketplace", "schoolPayouts"]],
@@ -94,6 +100,7 @@ describe("visibleSections", () => {
       "featureFlags",
       "settings",
       "curriculum",
+      "questionBanks",
       "audit",
       "moderation",
       "safeguarding",

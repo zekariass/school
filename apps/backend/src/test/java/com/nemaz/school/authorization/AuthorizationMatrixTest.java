@@ -143,6 +143,8 @@ class AuthorizationMatrixTest {
 			this.jdbc.execute("set local session_replication_role = replica");
 			this.jdbc.update("delete from platform_invoice_payments");
 			this.jdbc.update("delete from platform_invoices");
+			// t5 school billing (M31): the discounts of the platform cases
+			this.jdbc.update("delete from school_billing_discounts");
 			this.jdbc.update("delete from subscriptions where subscriber_type = 'TUTOR'");
 			this.jdbc.update("delete from plan_prices where plan_id = (select id from subscription_plans where code = 'TUTOR_PRO')");
 			this.jdbc.update("update subscription_plans set billing_period = 'MONTHLY', is_active = true where code = 'TUTOR_PRO'");
@@ -883,6 +885,9 @@ class AuthorizationMatrixTest {
 		cases.addAll(assignmentGroupCases()); // t1 assignment groups and extensions (M17c)
 		cases.addAll(assignmentGradebookCases()); // t1 assignment gradebook link
 		cases.addAll(examFamilyCases()); // t1 exams: a guardian's view (M42 follow-up)
+		cases.addAll(lessonPlanPrintCases()); // t2 lesson planning: the PDF of a plan (M39-pdf)
+		cases.addAll(schoolBillingCases()); // t5 school billing (M31)
+		cases.addAll(examFollowups2Cases()); // t1 exams: the education systems of the platform banks' picker (M42 follow-up 2)
 		cases.addAll(timetableGeneratorCases()); // t2 timetable generator (M38)
 		return cases;
 	}
@@ -1409,6 +1414,10 @@ class AuthorizationMatrixTest {
 		// --- dashboard and reports
 		cases.add(school("GET attendance dashboard", HttpMethod.GET, (f) -> schools + f.schoolA() + "/attendance/dashboard", null,
 				200, concat(managers, SCHOOL_A_TEACHERS), SCHOOL_A_VISITING_ADMINS, SCHOOL_A_STUDENTS));
+		// my lessons (M7d with M37): about the caller only, so every member of the school (and whoever holds school.read) gets an
+		// answer (an empty list for whoever teaches nothing); guardians are not members of the school and, like everybody else, cannot find it
+		cases.add(school("GET attendance my lessons", HttpMethod.GET, (f) -> schools + f.schoolA() + "/attendance/my-lessons", null, 200,
+				concat(managers, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS)));
 		cases.add(school("GET attendance report of the school", HttpMethod.GET, (f) -> schools + f.schoolA() + "/attendance/report",
 				null, 200, managers, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
 		cases.add(school("GET attendance report of a class", HttpMethod.GET,
@@ -5836,6 +5845,11 @@ class AuthorizationMatrixTest {
 			mxMastery(f);
 			return curriculumUrl(f, "/students/" + this.personas.get(STUDENT_A1).userId() + "/mastery");
 		}, null, allow(200, readers), 404));
+		// the on/off switch for a guardian (M16 follow-up): the child's ACTIVE, unrestricted, view_academics guardians only; 404 for
+		// everybody else (the student, teachers, administrators, other guardians, other schools)
+		cases.add(new Case("GET student curriculum progress availability", HttpMethod.GET,
+				(f) -> curriculumUrl(f, "/students/" + this.personas.get(STUDENT_A1).userId() + "/progress-availability"), null,
+				allow(200, new Name[] { GUARDIAN_A1 }), 404));
 		cases.add(new Case("GET student curriculum evidence", HttpMethod.GET, (f) -> {
 			mxMastery(f);
 			return curriculumUrl(f, "/students/" + this.personas.get(STUDENT_A1).userId() + "/evidence");
@@ -8221,6 +8235,89 @@ class AuthorizationMatrixTest {
 				(f) -> Map.of("transferReference", "MATRIX-1"), allow(200, PLATFORM_ADMIN)));
 		cases.add(new Case("POST mark a school payout failed", HttpMethod.POST, (f) -> platform + "/payouts/" + d46PlatformPayout("PAID") + "/failed",
 				(f) -> Map.of("reasonCode", "RETURNED_BY_BANK"), allow(200, PLATFORM_ADMIN)));
+		return cases;
+	}
+
+	// ---- t2 lesson planning: the PDF of a plan (M39-pdf) -----------------------------------------------------------------
+
+	List<Case> lessonPlanPrintCases() {
+		List<Case> cases = new ArrayList<>();
+		// exactly the readers of the plan (the same people as GET lesson plan): the author and the holders of the review permission;
+		// everybody else, students, guardians and other schools included, meets the 404 of reading
+		Name[] readers = concat(SCHOOL_A_MANAGERS, new Name[] { TEACHER_LEAD_A });
+		cases.add(new Case("GET lesson plan PDF", HttpMethod.GET, (f) -> lessonPlanUrl(f, "/" + lessonPlan(f, true) + "/pdf?language=en"), null,
+				allow(200, readers), 404));
+		return cases;
+	}
+
+
+	// ---- t5 school billing (M31) -------------------------------------------------------------------------------------------
+
+	/** School billing switched on for school A (the switch ships off), and no trial on offer, so the trial case answers the same to all. */
+	private String m31On(Fixture f) {
+		this.settingsService.set("school_billing.enabled", com.nemaz.school.tenancy.SettingScope.school(f.schoolA()), this.json.valueToTree(true),
+				userOf(PLATFORM_ADMIN));
+		this.settingsService.set("school_billing.trial_days", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(0),
+				userOf(PLATFORM_ADMIN));
+		return SCHOOLS + f.schoolA() + "/billing";
+	}
+
+	/** A void plan invoice of school A (priced at the seeded placeholder version of SCHOOL_BASIC; the matrix removes it after the run). */
+	private UUID m31Invoice(Fixture f) {
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into platform_invoices (id, invoice_no, subscriber_type, school_id, plan_id, price_id, country_code, billing_period, description,
+				                               period_start, period_end, currency_code, amount_minor, standard_amount_minor, status, issued_at, due_date,
+				                               void_reason_code, voided_at, student_count, pricing_mode)
+				select ?, ?, 'SCHOOL', ?, p.id, x.id, x.country_code, 'YEARLY', 'SCHOOL_BASIC YEARLY', current_date, current_date + 365, x.currency_code,
+				       100000, 100000, 'VOID', now(), current_date + 30, 'OTHER', now(), 10, 'FLAT'
+				  from subscription_plans p join plan_prices x on x.plan_id = p.id and x.kind = 'STANDARD'
+				 where p.code = 'SCHOOL_BASIC' order by x.effective_from limit 1""", id, "PI-9998-" + id.toString().substring(24), f.schoolA());
+		return id;
+	}
+
+	List<Case> schoolBillingCases() {
+		List<Case> cases = new ArrayList<>();
+		// school.plan.manage: the administrators of school A (platform, country, organization, school); teachers, students and the campus
+		// administrator see the school but not its plan (403); everybody else (guardians, another school's staff, another country) 404
+		Name[] managers = SCHOOL_A_MANAGERS;
+		Name[] visible = concat(SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		cases.add(school("GET the school's plan and billing", HttpMethod.GET, this::m31On, null, 200, managers, visible));
+		cases.add(school("GET what each plan costs the school", HttpMethod.GET, (f) -> m31On(f) + "/quotes", null, 200, managers, visible));
+		// no trial on offer in the matrix: 409 to every manager
+		cases.add(school("POST start the school's plan trial", HttpMethod.POST, (f) -> m31On(f) + "/trial", (f) -> Map.of("planCode", "SCHOOL_BASIC"), 409,
+				managers, visible));
+		// no school plan has a sellable price in the matrix: 422 to every manager
+		cases.add(school("POST ask for the school's plan invoice", HttpMethod.POST, (f) -> m31On(f) + "/invoices", (f) -> Map.of("planCode", "SCHOOL_BASIC"),
+				422, managers, visible));
+		cases.add(school("GET the school's plan invoices", HttpMethod.GET, (f) -> m31On(f) + "/invoices", null, 200, managers, visible));
+		cases.add(school("GET one plan invoice of the school", HttpMethod.GET, (f) -> m31On(f) + "/invoices/" + m31Invoice(f), null, 200, managers, visible));
+		// the platform's side: platform billing people only (country and school administrators included in the refusals)
+		String platform = "/api/v1/platform/billing";
+		cases.add(new Case("GET the school discounts in force", HttpMethod.GET, (f) -> platform + "/school-discounts", null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET a school's discounts", HttpMethod.GET, (f) -> platform + "/schools/" + f.schoolA() + "/discounts", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST a school discount", HttpMethod.POST, (f) -> platform + "/schools/" + this.personas.newSchool("m31-discount") + "/discounts",
+				(f) -> Map.of("percentBasisPoints", 1000, "reasonCode", "PILOT"), allow(201, PLATFORM_ADMIN)));
+		cases.add(new Case("POST revoke a school discount", HttpMethod.POST, (f) -> {
+			UUID school = this.personas.newSchool("m31-revoke");
+			UUID id = Ids.newId();
+			this.jdbc.update("insert into school_billing_discounts (id, school_id, percent_bp, reason_code, starts_on, created_by) values (?, ?, 1000, 'PILOT', current_date, ?)",
+					id, school, userOf(PLATFORM_ADMIN));
+			return platform + "/schools/" + school + "/discounts/" + id + "/revoke";
+		}, null, allow(200, PLATFORM_ADMIN)));
+		return cases;
+	}
+
+	// ---- t1 exams: platform question bank pickers (M42 follow-up 2) --------------------------------------
+
+	List<Case> examFollowups2Cases() {
+		List<Case> cases = new ArrayList<>();
+		// platform.questionbank.manage (platform administrators only); every school persona is 403
+		cases.add(new Case("GET platform question bank education systems", HttpMethod.GET, (f) -> PLATFORM + "/question-banks/education-systems", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET platform question bank", HttpMethod.GET, (f) -> PLATFORM + "/question-banks/" + mxBank(f, true, "DRAFT").bank(), null,
+				allow(200, PLATFORM_ADMIN)));
 		return cases;
 	}
 

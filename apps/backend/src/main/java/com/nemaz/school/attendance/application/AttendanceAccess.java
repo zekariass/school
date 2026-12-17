@@ -162,24 +162,35 @@ class AttendanceAccess {
 	ClassRef takeableClass(CurrentUser user, UUID schoolId, UUID classId) {
 		ClassRef ref = viewableClass(user, schoolId, classId);
 		requireFeature(schoolId);
-		boolean manages = manager(user, schoolId) || this.classes.canManage(user, classId);
-		if (!manages) {
-			if (!this.classes.canTeach(user, classId)) {
-				throw ApiException.forbidden("class.access_denied");
-			}
-			boolean assistantOnly = this.classes.membershipOf(user, classId)
-				.filter((m) -> m.kind() == Kind.TEACHER)
-				.map(ClassMembershipView::teacherRole)
-				.filter((role) -> role == TeacherRole.ASSISTANT)
-				.isPresent();
-			if (assistantOnly && !this.settings.assistantsCanTake(schoolId)) {
-				throw ApiException.forbidden("attendance.assistants_not_allowed");
-			}
+		String refusal = takeRefusal(user, schoolId, classId);
+		if (refusal != null) {
+			throw ApiException.forbidden(refusal);
 		}
 		if (ref.archived()) {
 			throw ApiException.conflict("class.archived");
 		}
 		return ref;
+	}
+
+	/** Whether the caller may take rolls of the class (the rule of {@link #takeableClass}, without its errors). */
+	boolean mayTake(CurrentUser user, UUID schoolId, ClassRef ref) {
+		return !ref.archived() && takeRefusal(user, schoolId, ref.id()) == null;
+	}
+
+	/** The error code of the 403 when the caller may not take the class's roll, null when they may. */
+	private String takeRefusal(CurrentUser user, UUID schoolId, UUID classId) {
+		if (manager(user, schoolId) || this.classes.canManage(user, classId)) {
+			return null;
+		}
+		if (!this.classes.canTeach(user, classId)) {
+			return "class.access_denied";
+		}
+		boolean assistantOnly = this.classes.membershipOf(user, classId)
+			.filter((m) -> m.kind() == Kind.TEACHER)
+			.map(ClassMembershipView::teacherRole)
+			.filter((role) -> role == TeacherRole.ASSISTANT)
+			.isPresent();
+		return (assistantOnly && !this.settings.assistantsCanTake(schoolId)) ? "attendance.assistants_not_allowed" : null;
 	}
 
 	/** May the caller edit a roll after it locked (with a reason)? The lead teacher, class managers, attendance managers. */

@@ -96,11 +96,11 @@ class PlatformInvoiceSettlement {
 		// changes lock in the same order, so they cannot wait for each other)
 		this.subscribers.lockSubscriberOf(paid.invoiceId());
 		Invoice inv = this.jdbc.sql("""
-				select i.id, i.invoice_no, i.subscriber_type, i.tutor_id, i.plan_id, p.code as plan_code, i.billing_period, i.country_code, i.currency_code,
+				select i.id, i.invoice_no, i.subscriber_type, (case i.subscriber_type when 'TUTOR' then i.tutor_id else i.school_id end) as subscriber, i.plan_id, p.code as plan_code, i.billing_period, i.country_code, i.currency_code,
 				       i.amount_minor, i.status, i.void_reason_code, i.subscription_id
 				  from platform_invoices i join subscription_plans p on p.id = i.plan_id where i.id = :id for update of i""")
 			.param("id", paid.invoiceId())
-			.query((rs, i) -> new Invoice(Rows.uuid(rs, "id"), rs.getString("invoice_no"), rs.getString("subscriber_type"), Rows.uuid(rs, "tutor_id"),
+			.query((rs, i) -> new Invoice(Rows.uuid(rs, "id"), rs.getString("invoice_no"), rs.getString("subscriber_type"), Rows.uuid(rs, "subscriber"),
 					Rows.uuid(rs, "plan_id"), rs.getString("plan_code"), rs.getString("billing_period"), rs.getString("country_code").trim(),
 					rs.getString("currency_code").trim(), rs.getLong("amount_minor"), rs.getString("status"), rs.getString("void_reason_code"),
 					Rows.uuid(rs, "subscription_id")))

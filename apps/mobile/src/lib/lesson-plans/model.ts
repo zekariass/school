@@ -13,9 +13,8 @@ export const LIMITS = { title: 200, comment: 2000, activities: 30, minutesMin: 1
 // --- what is offered ---------------------------------------------------------------------------------------------
 
 /**
- * Whether the phone offers lesson plans: the school has them on and the caller writes plans or may decide them. The phone has no
- * "new plan" and no "plan this week" (the web editor makes plans); a person who can only read every plan or manage formats uses
- * the web.
+ * Whether the phone offers lesson plans: the school has them on and the caller writes plans or may decide them. The phone makes one
+ * plan at a time ("New plan"); "plan this week" from the timetable stays on the web, and so does managing formats and reviewers.
  */
 export function offersLessonPlans(caps: LessonPlanCapabilities | undefined): boolean {
   return !!caps?.enabled && (caps.canCreate || caps.canReview);

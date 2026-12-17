@@ -195,6 +195,21 @@ describe("the period pickers", () => {
     expect(html).toContain("Chemistry (retired)");
   });
 
+  it("shows the lesson's subject and times as fixed text when the period is a lesson of the timetable", () => {
+    const lesson = { slot: "P2", subjectId: "m", subjectName: "Mathematics", startsAt: "2026-11-25T05:00:00Z", endsAt: "2026-11-25T05:45:00Z" };
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider locale="en" messages={messages.en}>
+        <PeriodPickers {...props} slot="P2" rollSubjectName="Mathematics" lesson={lesson} timeZone="Europe/Berlin" />
+      </NextIntlClientProvider>,
+    );
+    expect(html).toContain('data-testid="roll-subject-fixed"');
+    expect(html).toContain("Mathematics");
+    expect(html).toContain('data-testid="roll-lesson"');
+    expect(html).toContain("6:00 AM");
+    // no subject chooser: the lesson's subject is the roll's
+    expect(html).not.toContain(messages.en.school.attendance.periods.noSubject);
+  });
+
   it("renders nothing for a class without subjects and groups", () => {
     const html = renderToStaticMarkup(
       <NextIntlClientProvider locale="en" messages={messages.en}>

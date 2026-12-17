@@ -107,8 +107,16 @@ tables `teacher_unavailability` and `timetable_generation_jobs`. It ships **off*
    `timetable-generate` (CLOSED). The algorithm's change rules: keep it deterministic for a seed and the iteration caps, keep the hard
    constraints in `canPlace`/`conflicts` only, and add a test to `TimetableSolverTest` (it re-checks every hard constraint itself).
 
+## Attendance reads the timetable (M7d link)
+
+`PublishedLessons` is the read port of `attendance` (and of lesson planning): `classDay(school, class, date)` (is the class in a published
+timetable on that date, and its lessons of that day with the override applied: a cancelled lesson stays in the list with state
+`CANCELLED`, a substituted one names the substitute alone as its teacher) and `taughtOn(school, teacher, date)` (the lessons the person
+teaches that day, cancelled ones left out, a lesson handed to a substitute no longer its usual teachers'). Both go through
+`LessonQueries`, like every other reader, and answer "not timetabled / nothing" when the feature is off. The port adds no access rule.
+What `attendance` does with it (slots, the roll's subject, "my lessons"): `docs/as-built/attendance-timetable.md`.
+
 ## Not here (yet)
 
-Rolls from timetable entries in `attendance` (`attendance_sessions.timetable_entry_id`), a home room
-for a class, preferred (not just unavailable) periods and "no consecutive" rules, the hand-made builder checking teacher
-unavailability, phone screens (timetable editing is web only), and retention or erasure hooks (M21).
+A home room for a class, preferred (not just unavailable) periods and "no consecutive" rules, the hand-made
+builder checking teacher unavailability, phone screens (timetable editing is web only), and retention or erasure hooks (M21).

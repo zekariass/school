@@ -187,6 +187,14 @@ public final class Permissions {
 	 */
 	public static final String PLATFORM_BILLING_MANAGE = "platform.billing.manage";
 
+	// t5 school billing (M31)
+
+	/**
+	 * See the school's own plan with the platform and its price for the school's size, start the free trial, ask for the yearly invoice
+	 * and pay it, and read the plan invoices. Every administrator who may grant SCHOOL_ADMIN; not the fee finance roles by default.
+	 */
+	public static final String SCHOOL_PLAN_MANAGE = "school.plan.manage";
+
 	// t0 tutor requirements
 
 	/**
@@ -393,6 +401,8 @@ public final class Permissions {
 			SCHOOL_IDCARDS_MANAGE,
 			// m27b billing
 			PLATFORM_BILLING_MANAGE,
+			// t5 school billing (M31)
+			SCHOOL_PLAN_MANAGE,
 			// t0 tutor requirements
 			PLATFORM_TUTOR_REQUIREMENTS_MANAGE,
 			// t2 lesson planning (M39)
