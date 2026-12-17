@@ -4,17 +4,34 @@ import { useEffect, useState } from 'react';
 import {
   CURRICULUM_GC_MS,
   CURRICULUM_ROOT,
+  browseLevelsKey,
+  browseObjectivesKey,
+  browseSubjectsKey,
+  browseTopicsKey,
+  browseVersionsKey,
   capabilitiesKey,
   evidenceKey,
   masteryKey,
   nextCurriculumPage,
   objectiveSearchKey,
-  probeKey,
+  progressAvailabilityKey,
 } from './keys';
 import { mergePages, offersStudent, searchTerm } from './model';
-import { fetchCapabilities, fetchEvidence, fetchMastery, recordMastery, searchObjectives } from './requests';
+import {
+  fetchBrowseLevels,
+  fetchBrowseObjectives,
+  fetchBrowseSubjects,
+  fetchBrowseTopics,
+  fetchBrowseVersions,
+  fetchCapabilities,
+  fetchEvidence,
+  fetchMastery,
+  fetchProgressAvailability,
+  recordMastery,
+  searchObjectives,
+} from './requests';
 import { isFeatureOff, isNothingHere } from './state';
-import type { CurriculumCapabilities, EvidencePage, MasteryLevel, MasteryPage } from './types';
+import type { BrowseTopicPage, CurriculumCapabilities, EvidencePage, MasteryLevel, MasteryPage, ObjectivePage } from './types';
 
 /**
  * Everything here is memory-only: the keys sit under `curriculum`, which `isPersistableCurriculumQuery` keeps out of the persisted
@@ -55,22 +72,22 @@ export function useStudentProgressOffered(schoolIds: readonly string[]): boolean
 }
 
 /**
- * Whether one of a child's schools shows the child's progress to this guardian. The API has no switch a guardian may read (the
- * capabilities answer is for students and staff), so the answer is a one-row read of the child's levels: a school that did not
- * switch the feature on (403 `curriculum.feature_disabled`), a link without academics or a child who left (403 or 404) offers
- * nothing, and nothing is shown until the API answered. The read is audited by the API, so it is cached for ten minutes.
+ * Whether one of a child's schools shows the child's progress to this guardian: the API's on/off answer for a guardian of the
+ * child (`progress-availability`, true while the school has the curriculum on). A link without academics, a restricted or ended
+ * one and a child who left answer 404 and offer nothing; nothing is shown until the API answered. It reads no level, so it is not
+ * audited and may be repeated; it is cached for five minutes.
  */
 export function useGuardianProgressOffered(targets: readonly { schoolId: string; studentId: string }[]): boolean {
   const results = useQueries({
     queries: targets.map((target) => ({
-      queryKey: probeKey(target.schoolId, target.studentId),
-      queryFn: () => fetchMastery(target.schoolId, target.studentId, undefined, 1),
-      staleTime: 10 * 60_000,
+      queryKey: progressAvailabilityKey(target.schoolId, target.studentId),
+      queryFn: () => fetchProgressAvailability(target.schoolId, target.studentId),
+      staleTime: 5 * 60_000,
       retry: false,
-      ...AUDITED,
+      ...MEMORY,
     })),
   });
-  return results.some((result) => result.isSuccess);
+  return results.some((result) => result.data?.progressAvailable === true);
 }
 
 /** The levels a teacher decided for one student, by objective (the API's order), paged. */
@@ -124,6 +141,56 @@ export function useObjectiveSearch(schoolId: string, typed: string) {
     gcTime: 60_000,
     networkMode: 'online',
   });
+}
+
+// --- the browse tree of the objective picker -------------------------------------------------------------------------------------
+// Reference data of the school's curriculum (no child's data), kept in memory like everything under the root. Each list is asked
+// for when the person opens it.
+
+const BROWSE = { staleTime: 5 * 60_000, retry: false, ...MEMORY } as const;
+
+/** The versions the school may browse; the tree offers the ones in force today. */
+export function useBrowseVersions(schoolId: string, enabled: boolean) {
+  return useQuery({ queryKey: browseVersionsKey(schoolId), enabled, queryFn: () => fetchBrowseVersions(schoolId), ...BROWSE });
+}
+
+export function useBrowseSubjects(schoolId: string, versionId: string | null) {
+  return useQuery({ queryKey: browseSubjectsKey(schoolId, versionId ?? ''), enabled: !!versionId, queryFn: () => fetchBrowseSubjects(schoolId, versionId!), ...BROWSE });
+}
+
+export function useBrowseLevels(schoolId: string, versionId: string | null, enabled: boolean) {
+  return useQuery({ queryKey: browseLevelsKey(schoolId, versionId ?? ''), enabled: enabled && !!versionId, queryFn: () => fetchBrowseLevels(schoolId, versionId!), ...BROWSE });
+}
+
+/** The topics of a subject and grade (the top-level ones, or the children of `parentTopicId`), paged. */
+export function useBrowseTopics(
+  schoolId: string,
+  scope: { versionId: string | null; subjectId: string | null; levelId: string | null; parentTopicId: string | null; enabled?: boolean },
+) {
+  const ready = (scope.enabled ?? true) && !!scope.versionId && !!scope.subjectId && !!scope.levelId;
+  const query = useInfiniteQuery({
+    queryKey: browseTopicsKey(schoolId, scope.versionId ?? '', scope.subjectId ?? '', scope.levelId ?? '', scope.parentTopicId),
+    enabled: ready,
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last: BrowseTopicPage, all) => nextCurriculumPage(last, all.length),
+    queryFn: ({ pageParam }) =>
+      fetchBrowseTopics(schoolId, { versionId: scope.versionId!, subjectId: scope.subjectId!, levelId: scope.levelId!, parentTopicId: scope.parentTopicId ?? undefined }, pageParam),
+    ...BROWSE,
+  });
+  return { query, items: mergePages(query.data?.pages) };
+}
+
+/** The objectives directly under one topic, paged. */
+export function useBrowseObjectives(schoolId: string, versionId: string | null, topicId: string | null) {
+  const query = useInfiniteQuery({
+    queryKey: browseObjectivesKey(schoolId, versionId ?? '', topicId ?? ''),
+    enabled: !!versionId && !!topicId,
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last: ObjectivePage, all) => nextCurriculumPage(last, all.length),
+    queryFn: ({ pageParam }) => fetchBrowseObjectives(schoolId, versionId!, topicId!, pageParam),
+    ...BROWSE,
+  });
+  return { query, items: mergePages(query.data?.pages) };
 }
 
 /** Pull to refresh: everything of curriculum progress starts again from the server. */

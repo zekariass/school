@@ -3590,7 +3590,10 @@
         "saved": "ደረጃው ተመዝግቧል።",
         "denied": "ይህን ደረጃ መመዝገብ አይችሉም።",
         "failedTitle": "ደረጃውን መመዝገብ አልተቻለም",
-        "failedBody": "ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።"
+        "failedBody": "ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።",
+        "modeLabel": "ዓላማውን የሚያገኙበት መንገድ",
+        "modeSearch": "ፈልግ",
+        "modeBrowse": "አስስ"
       },
       "level": {
         "NOT_STARTED": "ገና አልተጀመረም",
@@ -3603,6 +3606,25 @@
         "ASSESSMENT_RESULT": "ውጤት",
         "QUIZ_ATTEMPT": "ጥያቄ",
         "PORTFOLIO_ITEM": "ፖርትፎሊዮ"
+      },
+      "browse": {
+        "back": "ተመለስ",
+        "version": "ሥርዓተ ትምህርት ይምረጡ",
+        "subject": "ትምህርት ይምረጡ",
+        "level": "የክፍል ደረጃ ይምረጡ",
+        "topics": "ርዕሶች",
+        "objectives": "ዓላማዎች",
+        "trail": "እየተመለከቱ ያሉት፦ {path}",
+        "versionRow": "{name}፣ {label}",
+        "noVersions": "ይህ ትምህርት ቤት የሚያስሱት ተግባራዊ ሥርዓተ ትምህርት የለውም።",
+        "noSubjects": "ይህ ሥርዓተ ትምህርት ትምህርቶች የሉትም።",
+        "noLevels": "ይህ ሥርዓተ ትምህርት የክፍል ደረጃዎች የሉትም።",
+        "noTopics": "እዚህ ገና ምንም የለም።",
+        "emptyTopic": "በዚህ ርዕስ ውስጥ ምንም የለም",
+        "opensTopics": "ርዕሶችን ይከፍታል",
+        "opensObjectives": "ዓላማዎችን ይከፍታል",
+        "opensBoth": "ርዕሶችንና ዓላማዎችን ይከፍታል",
+        "failedTitle": "ሥርዓተ ትምህርቱን መጫን አልተቻለም"
       }
     },
     "library": {
