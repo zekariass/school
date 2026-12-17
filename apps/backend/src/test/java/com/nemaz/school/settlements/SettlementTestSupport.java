@@ -120,8 +120,22 @@ abstract class SettlementTestSupport extends SchoolApiTestSupport {
 
 	/** The payment core reversed a payment (finance, M29): the sweep writes the reversal. */
 	protected void reversePayment(UUID paymentId) {
-		this.jdbc.update("update payments set status = 'REVERSED' where id = ?", paymentId);
+		markReversed(paymentId);
 		this.ledger.sweep();
+	}
+
+	/**
+	 * Marks a payment REVERSED in the database as the payment core does (M29): its {@code payment_reversals} row first (a REVERSED payment
+	 * needs one, a deferred constraint trigger), then the status. No event: the sweep or the test writes the ledger's reversal.
+	 */
+	protected void markReversed(UUID paymentId) {
+		this.jdbc.update("""
+				insert into payment_reversals (payment_id, school_id, payable_type, reason_code, provider_reference, amount_minor, currency_code,
+				                               reversed_by, reversed_at)
+				select id, school_id, payable_type, 'CHARGEBACK', 'TEST-REVERSAL', amount_minor, currency_code, ?, now() from payments where id = ?
+				on conflict (payment_id) do nothing""",
+				this.personas.platformAdmin().userId(), paymentId);
+		this.jdbc.update("update payments set status = 'REVERSED' where id = ?", paymentId);
 	}
 
 	protected JsonNode registerAccount(Sx s, Persona as, String number, int status) throws Exception {

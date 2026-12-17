@@ -39,6 +39,8 @@ export const P = {
   tutoringFinance: "platform.tutoring.finance",
   // D46: paying schools out of the money families paid in the app (balances, accounts, payouts), held at PLATFORM scope.
   schoolPayoutsManage: "platform.school_payouts.manage",
+  // M29: reconciling payments with the providers (discrepancies, runs, marking a payment reversed), held at PLATFORM scope.
+  paymentsReconcile: "platform.payments.reconcile",
 } as const;
 
 export type SectionId =
@@ -64,7 +66,8 @@ export type SectionId =
   | "tutoringGroupDisputes"
   | "tutoringRefunds"
   | "marketplace"
-  | "schoolPayouts";
+  | "schoolPayouts"
+  | "reconciliation";
 
 /** The navigation groups, in the order they are shown. A group without a visible section is not shown. */
 export const NAV_GROUPS = ["configuration", "safety", "operations", "billing"] as const;
@@ -123,6 +126,8 @@ export const SECTIONS: readonly Section[] = [
   { id: "marketplace", group: "billing", href: "/platform/marketplace", anyOf: [P.tutoringManage, P.tutoringFinance] },
   // D46: what the platform owes each school, the schools' payout accounts to check and the payout queue (platform finance).
   { id: "schoolPayouts", group: "billing", href: "/platform/school-payouts", anyOf: [P.schoolPayoutsManage] },
+  // M29: the discrepancies between our payments and the providers' own answers, the runs, and marking a payment reversed (platform finance).
+  { id: "reconciliation", group: "billing", href: "/platform/reconciliation", anyOf: [P.paymentsReconcile] },
 ];
 
 /** The sections a user with these permissions (held at any scope) sees. The API still checks every call. */

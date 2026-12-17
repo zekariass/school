@@ -5817,7 +5817,8 @@
       "tutoringGroupDisputes": "Group class disputes",
       "tutorRequirements": "Tutor requirements",
       "schoolPayouts": "School payouts",
-      "questionBanks": "Question banks"
+      "questionBanks": "Question banks",
+      "reconciliation": "Reconciliation"
     },
     "overview": {
       "schools": "Create schools, set their plan and choose who administers them.",
@@ -5842,7 +5843,8 @@
       "tutoringGroupDisputes": "Problems families reported with held group class sessions. Read one, then keep the session paid to the tutor or refund it.",
       "tutorRequirements": "What each country asks of a tutor before verification: which requirements are mandatory, which are needed before teaching children, and their order.",
       "schoolPayouts": "What the platform owes each school, the schools' bank accounts to check and the payouts to make and record.",
-      "questionBanks": "Question banks for schools with online exams: write, import and approve questions, and choose which country or education system a bank is meant for."
+      "questionBanks": "Question banks for schools with online exams: write, import and approve questions, and choose which country or education system a bank is meant for.",
+      "reconciliation": "Where our payments and the providers disagree, the reconciliation runs, and marking a payment reversed."
     },
     "filters": {
       "status": "Status",
@@ -8154,6 +8156,190 @@
       "problems": {
         "nameRequired": "Enter a name.",
         "nameTooLong": "The name is too long."
+      }
+    },
+    "reconciliation": {
+      "title": "Reconciliation",
+      "subtitle": "Compare our payments with what each provider says, and record money that went back.",
+      "offNote": "Reconciliation is switched off: the lists can be read, but no run starts and no payment can be marked reversed until a platform administrator switches on payments.reconciliation.enabled.",
+      "tabsLabel": "Reconciliation sections",
+      "actFailed": "That did not work.",
+      "tabs": {
+        "discrepancies": "Discrepancies",
+        "runs": "Runs",
+        "lookup": "Find a payment"
+      },
+      "overview": {
+        "open": "Open discrepancies",
+        "window": "Days compared",
+        "lastRun": "Last run",
+        "never": "No run yet",
+        "openRun": "A run is waiting or running"
+      },
+      "discrepancies": {
+        "status": "Status",
+        "kind": "Kind",
+        "all": "All",
+        "loadFailed": "We couldn't load the discrepancies.",
+        "empty": "Nothing to look at: our payments and the providers agree.",
+        "ours": "We have",
+        "theirs": "The provider says",
+        "noAnswer": "nothing reported",
+        "detected": "Found",
+        "seenCount": "Times seen",
+        "open": "Open",
+        "close": "Close",
+        "history": "Every discrepancy of this payment",
+        "resolve": "Resolve",
+        "ignore": "Ignore",
+        "reverse": "Mark payment reversed",
+        "decidedBy": "Decided",
+        "system": "by the system"
+      },
+      "kind": {
+        "MISSED_SUCCESS": "Success we had missed (applied)",
+        "AMOUNT_MISMATCH": "Another amount",
+        "CURRENCY_MISMATCH": "Another currency",
+        "REFERENCE_MISMATCH": "Another payment",
+        "STATUS_MISMATCH": "Another status",
+        "UNKNOWN_AT_PROVIDER": "Unknown to the provider"
+      },
+      "status": {
+        "OPEN": "Open",
+        "RESOLVED": "Resolved",
+        "IGNORED": "Ignored"
+      },
+      "resolution": {
+        "PROVIDER_CORRECTED": "The provider corrected its record",
+        "RETURNED_TO_PAYER": "Money returned to the payer",
+        "RECORDED_ELSEWHERE": "Settled by another record",
+        "OTHER": "Other",
+        "AUTO_APPLIED": "Applied automatically",
+        "REVERSAL_RECORDED": "Payment marked reversed"
+      },
+      "ignoreReason": {
+        "TEST_TRANSACTION": "A test transaction",
+        "KNOWN_PROVIDER_ISSUE": "A known provider issue",
+        "DUPLICATE": "A duplicate",
+        "OTHER": "Other"
+      },
+      "resolveTitle": "Resolve the discrepancy",
+      "resolveNote": "Choose what settled it. Money returned to the payer ends a payment held for review, so it can be paid again; it needs the return's reference.",
+      "ignoreTitle": "Ignore the discrepancy",
+      "ignoreNote": "Ignore only what needs no action. The reason is kept with your name.",
+      "reasonLabel": "Reason",
+      "referenceLabel": "Reference",
+      "referenceProblems": {
+        "required": "Enter the reference.",
+        "invalid": "Use letters, digits, spaces and . _ / # : - only, at most 100 characters."
+      },
+      "done": {
+        "resolve": "Discrepancy resolved.",
+        "ignore": "Discrepancy ignored.",
+        "reverse": "Payment marked reversed.",
+        "run": "Run requested. It starts within a minute."
+      },
+      "runs": {
+        "runNow": "Run now",
+        "loadFailed": "We couldn't load the runs.",
+        "empty": "No run yet.",
+        "trigger": {
+          "SCHEDULED": "Nightly",
+          "MANUAL": "Asked by finance"
+        },
+        "status": {
+          "REQUESTED": "Waiting",
+          "RUNNING": "Running",
+          "COMPLETED": "Completed",
+          "FAILED": "Failed"
+        },
+        "checked": "Checked",
+        "applied": "Applied",
+        "found": "Found",
+        "errors": "Provider errors",
+        "deferred": "Left for later",
+        "requested": "Asked",
+        "failure": "Reason"
+      },
+      "lookup": {
+        "label": "Merchant or provider reference",
+        "hint": "The exact reference from the provider's dashboard or a chargeback notice. It is not kept after you leave this page.",
+        "submit": "Find",
+        "failed": "We couldn't find that payment."
+      },
+      "payment": {
+        "title": "Payment",
+        "status": "Status",
+        "verification": "Verification",
+        "amount": "Amount",
+        "provider": "Provider",
+        "merchantReference": "Merchant reference",
+        "providerReference": "Provider reference",
+        "payable": "For",
+        "school": "School",
+        "initiated": "Started",
+        "completed": "Confirmed",
+        "lastChecked": "Last compared",
+        "reversed": "Marked reversed"
+      },
+      "paymentStatus": {
+        "INITIATED": "Started",
+        "PENDING": "Waiting",
+        "SUCCEEDED": "Succeeded",
+        "FAILED": "Failed",
+        "CANCELLED": "Cancelled",
+        "REVERSED": "Reversed",
+        "NOT_FOUND": "Not found"
+      },
+      "verification": {
+        "PENDING": "Not verified",
+        "VERIFIED": "Verified",
+        "MISMATCH": "Held for review"
+      },
+      "payable": {
+        "SCHOOL_INVOICE": "School fee invoice",
+        "SCHOOL_INVOICE_INSTALLMENT": "School fee instalment",
+        "PLATFORM_INVOICE": "Platform invoice",
+        "TUTORING_BOOKING": "Tutoring lesson",
+        "GROUP_ENROLMENT": "Group class",
+        "other": "Other payment"
+      },
+      "reversal": {
+        "title": "Mark the payment reversed",
+        "note": "Record that the money went back to the payer outside the system, or was taken back by a chargeback. Always the whole payment, and final.",
+        "effectsTitle": "What happens",
+        "noEffects": "Nothing else changes: the payment is only marked reversed.",
+        "refusedTitle": "This payment cannot be marked reversed now",
+        "loading": "Checking what this would do…",
+        "loadFailed": "We couldn't check what this would do.",
+        "reason": "Reason",
+        "reasonOptions": {
+          "REFUND_OUTSIDE": "Refund made outside the system",
+          "CHARGEBACK": "Chargeback",
+          "PROVIDER_REVERSED": "Reversed by the provider",
+          "OTHER": "Other"
+        },
+        "reference": "Refund or chargeback reference",
+        "confirm": "Mark reversed",
+        "final": "I checked that the money left (or was taken back) and that this cannot be undone."
+      },
+      "owner": {
+        "fees": "School fees",
+        "billing": "Platform invoices",
+        "tutoring": "Tutoring",
+        "settlements": "School payouts",
+        "other": "Other"
+      },
+      "effect": {
+        "FEE_ALLOCATIONS_REVERSED": "The payment's share of the invoice is taken back.",
+        "FEE_INVOICE_REOPENED": "The invoice is open again and the family can pay it.",
+        "FEE_RECEIPT_VOIDED": "The receipt is voided (money returned).",
+        "FEE_CREDIT_REVERSED": "The credit this payment left on the student's account is taken back.",
+        "BILLING_INVOICE_VOIDED": "The platform invoice is voided as refunded.",
+        "BILLING_PERIOD_TAKEN_BACK": "The subscriber loses the period this payment bought.",
+        "BILLING_SURPLUS_ONLY": "The payment was never applied to an invoice: nothing changes in billing.",
+        "TUTORING_ALREADY_REFUNDED": "Tutoring has already recorded the refund of the whole payment: nothing more changes there.",
+        "SCHOOL_SETTLEMENT_REVERSED": "The school's settlement balance is lowered by this payment at once."
       }
     }
   },

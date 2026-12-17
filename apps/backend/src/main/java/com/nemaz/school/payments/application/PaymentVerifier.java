@@ -48,7 +48,9 @@ class PaymentVerifier {
 	/** What asked for the check (stored with the transaction row and the audit). */
 	enum Trigger {
 
-		INITIATE, WEBHOOK, CONFIRM, POLL
+		INITIATE, WEBHOOK, CONFIRM, POLL,
+		/** The reconciliation (M29) asked the provider and applies its answer through the same rule. */
+		RECONCILE
 
 	}
 
@@ -93,6 +95,14 @@ class PaymentVerifier {
 		PaymentProvider adapter = this.providers.adapter(row.providerCode())
 			.orElseThrow(() -> new ProviderUnavailableException("adapter_not_configured"));
 		ProviderStatus answer = adapter.queryStatus(new StatusQuery(row.merchantReference(), row.providerReference(), row.currencyCode()));
+		return this.tx.execute((status) -> apply(paymentId, answer, trigger));
+	}
+
+	/**
+	 * Applies an answer the caller already got from the provider (the reconciliation asks once and compares, M29), through exactly the
+	 * same decision as {@link #verify}: row lock, re-read, {@link PaymentMatch}, once. Never call it inside another transaction.
+	 */
+	Result applyAnswer(UUID paymentId, ProviderStatus answer, Trigger trigger) {
 		return this.tx.execute((status) -> apply(paymentId, answer, trigger));
 	}
 

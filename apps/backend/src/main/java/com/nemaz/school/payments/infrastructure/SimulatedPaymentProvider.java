@@ -244,6 +244,22 @@ public class SimulatedPaymentProvider implements PaymentProvider {
 		checkout(merchantReference).reportedReference = otherReference;
 	}
 
+	/** The provider no longer knows the payment (its status query answers NOT_FOUND): a reconciliation case (M29). */
+	public void forget(String merchantReference) {
+		this.checkouts.remove(merchantReference);
+	}
+
+	/**
+	 * The provider holds a checkout for a payment opened elsewhere (a test fixture that inserts the payment row itself), with what its status
+	 * query reports.
+	 */
+	public void remember(String merchantReference, String providerReference, long amountMinor, String currencyCode,
+			ProviderPaymentStatus status) {
+		Checkout checkout = new Checkout(providerReference, amountMinor, currencyCode);
+		checkout.status = status;
+		this.checkouts.put(merchantReference, checkout);
+	}
+
 	/** Every call fails as an unreachable provider does, until switched back. */
 	public void outage(boolean down) {
 		this.outage = down;

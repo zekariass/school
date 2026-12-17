@@ -850,3 +850,19 @@ on conflict (key) do update
       default_value = excluded.default_value,
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
+
+-- m29 payment reconciliation (module payments; docs/as-built/M29.md). Own statement so that other lanes' additions merge cleanly. Ships OFF:
+-- while payments.reconciliation.enabled is false the nightly run asks no provider and finance cannot mark a payment reversed. Every key
+-- needs platform.payments.reconcile at platform scope, whatever endpoint carries the change (payments.application.ReconciliationSettings).
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values
+  ('payments.reconciliation.enabled', 'payments', '{"type": "boolean"}', 'false', array['PLATFORM'],
+   'Reconciling payments with the providers: the nightly comparison of our payments with each provider''s own status answers, finance''s "run now" and marking a payment reversed'),
+  ('payments.reconciliation.window_days', 'payments', '{"type": "integer", "minimum": 1, "maximum": 93}', '14', array['PLATFORM'],
+   'How many days back the reconciliation compares payments with the providers (payments that need a person are always included)')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
