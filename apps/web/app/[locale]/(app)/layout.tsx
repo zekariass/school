@@ -3,6 +3,8 @@ import { userPlaces } from "@school/validation/country";
 import { PasswordChangeRequired } from "@/components/account/password-change-required";
 import { UserPlaceProvider } from "@/components/display-place";
 import { RealtimeMount } from "@/components/notifications/realtime-mount";
+import { SecondFactorGate } from "@/components/second-factor/second-factor-gate";
+import { StepUpProvider } from "@/components/second-factor/step-up-provider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireSession } from "@/lib/server/dal";
 
@@ -25,13 +27,18 @@ async function SessionGate({ children }: { children: React.ReactNode }) {
   // An administrator chose this person's password (U-13): they choose their own before any page (the API may refuse every
   // other call until then). The page they asked for opens after the change.
   if (me.mustChangePassword) return <PasswordChangeRequired />;
+  // U-51: a role that needs a second factor sets one up first; a session of an account with one proves it first (the API refuses
+  // every other call until then).
+  if (me.secondFactor?.required && !me.secondFactor.enrolled) return <SecondFactorGate mode="enrol" />;
+  if (me.secondFactor?.enrolled && !me.secondFactor.sessionVerified) return <SecondFactorGate mode="verify" />;
   // Zone and calendars of the person and of their schools, from /me (D42): never a constant.
   const { place, schools, preference } = userPlaces(me);
   return (
     <UserPlaceProvider place={place} schools={schools} preference={preference}>
       {/* live notifications for everything signed-in under (app) */}
       <RealtimeMount />
-      {children}
+      {/* U-51: a sensitive action that needs a fresh second factor asks for a code here and is sent again */}
+      <StepUpProvider>{children}</StepUpProvider>
     </UserPlaceProvider>
   );
 }

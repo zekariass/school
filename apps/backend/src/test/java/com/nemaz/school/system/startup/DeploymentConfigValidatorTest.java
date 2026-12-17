@@ -37,6 +37,11 @@ class DeploymentConfigValidatorTest {
 	private static final String ATTENDANCE_QR_KEY = java.util.Base64.getEncoder()
 		.encodeToString("rT6!yU3#iO8$aS1&dF4*gH7^jL2@kZ9%".getBytes(java.nio.charset.StandardCharsets.UTF_8));
 
+	// u51 second factor
+	/** A valid key that seals TOTP secrets (32 bytes) and is not a key of the repository. */
+	private static final String MFA_KEY = java.util.Base64.getEncoder()
+		.encodeToString("pX3!vB8#nM2$qL7&wE4*rT9^yU1@iO6%".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
 	/** A configuration that passes in both deployed profiles. */
 	private static MockEnvironment valid(String profile) {
 		MockEnvironment env = new MockEnvironment();
@@ -51,6 +56,9 @@ class DeploymentConfigValidatorTest {
 		env.setProperty("school.web.forwarded-ip.secret", FORWARDED_SECRET);
 		env.setProperty("school.safeguarding.encryption.active-key-id", "k1");
 		env.setProperty("school.safeguarding.encryption.keys.k1", SAFEGUARDING_KEY);
+		// u51 second factor
+		env.setProperty("school.auth.mfa.encryption.active-key-id", "k1");
+		env.setProperty("school.auth.mfa.encryption.keys.k1", MFA_KEY);
 		env.setProperty("school.attendance.secrets.active-key-id", "k1");
 		env.setProperty("school.attendance.secrets.keys.k1", ATTENDANCE_KEY);
 		env.setProperty("school.attendance.secrets.qr-key", ATTENDANCE_QR_KEY);
@@ -593,6 +601,32 @@ class DeploymentConfigValidatorTest {
 		assertThat(problems("prod", (env) -> env.setProperty("school.attendance.secrets.keys.k2",
 				java.util.Base64.getEncoder().encodeToString("L6y#nB1$xC7&vM3*qZ9^wK5@eR2%tH8!".getBytes())))).isEmpty();
 		assertThat(problems("prod", (env) -> env.setProperty("school.attendance.secrets.keys.k2", ""))).isEmpty();
+	}
+
+	// ------------------------------------------------ u51 second factor
+
+	@Test
+	void aSecondFactorKeyIsRequiredInDeployedProfilesAndProductionKeepsTheEnforcementOn() {
+		for (String profile : new String[] { "staging", "prod" }) {
+			assertSingleProblem(problems(profile, (env) -> env.setProperty("school.auth.mfa.encryption.keys.k1", "")),
+					"SCHOOL_AUTH_MFA_ENCRYPTION_KEYS_K1 is not set");
+			assertSingleProblem(problems(profile, (env) -> env.setProperty("school.auth.mfa.encryption.active-key-id", "")),
+					"SCHOOL_AUTH_MFA_ENCRYPTION_ACTIVE_KEY_ID is not set");
+			assertSingleProblem(problems(profile, (env) -> env.setProperty("school.auth.mfa.encryption.active-key-id", "k9")),
+					"SCHOOL_AUTH_MFA_ENCRYPTION_ACTIVE_KEY_ID names a key that is not configured");
+		}
+		for (String key : new String[] { "HkqhgikDNBVy3rqRZjFy49zzcVsdIQadoS96EQzVamg=", "QbnSk3gsxUxdjDcmaG0FY4QSbIDb6jEWRtParbk8DBE=" }) {
+			List<String> problems = problems("prod", (env) -> env.setProperty("school.auth.mfa.encryption.keys.k1", key));
+			assertSingleProblem(problems, "SCHOOL_AUTH_MFA_ENCRYPTION_KEYS_K1 is a development or test key");
+			assertThat(problems.getFirst()).doesNotContain(key);
+		}
+		assertSingleProblem(problems("staging", (env) -> env.setProperty("school.auth.mfa.encryption.keys.k1",
+				java.util.Base64.getEncoder().encodeToString(new byte[16]))), "SCHOOL_AUTH_MFA_ENCRYPTION_KEYS_K1 must be 32 bytes");
+		// the enforcement: production refuses to switch it off, staging may (a trial)
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.auth.mfa.enforce", "false")),
+				"SCHOOL_AUTH_MFA_ENFORCE must not be false in production");
+		assertThat(problems("staging", (env) -> env.setProperty("school.auth.mfa.enforce", "false"))).isEmpty();
+		assertThat(problems("prod", (env) -> env.setProperty("school.auth.mfa.enforce", "true"))).isEmpty();
 	}
 
 	// ------------------------------------------------ safeguarding encryption keys

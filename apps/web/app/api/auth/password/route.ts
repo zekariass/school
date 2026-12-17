@@ -1,8 +1,8 @@
-import { postAuth, relay } from "@/lib/server/auth-upstream";
+import { postAuth } from "@/lib/server/auth-upstream";
 import { PASSWORD_SIGN_IN_BODY_LIMIT, parsePasswordSignInInput } from "@/lib/server/password-sign-in-input";
 import { guardOrigin, localeFromRequest, problemResponse } from "@/lib/server/responses";
-import { setSessionCookies } from "@/lib/server/session";
-import { tokensFromResponse } from "@/lib/server/session-core";
+import { deviceIdForSignIn } from "@/lib/server/session";
+import { finishFirstFactor } from "@/lib/server/sign-in-result";
 
 /**
  * Signs someone in with a password: an older student with the username and password their school set (the school's setting
@@ -16,6 +16,7 @@ import { tokensFromResponse } from "@/lib/server/session-core";
  * - The API's answer for a failure is relayed as it is: an unknown account, a wrong password, a locked account and a school
  *   that does not allow passwords are all the same 400 `auth.invalid_credentials`; a 429 keeps its `Retry-After`.
  * - On success the tokens go into httpOnly cookies and never into the response body: the browser only learns `{ ok: true }`.
+ *   An account with a second factor (U-51) gets `{ secondFactor: true }` and its challenge in an httpOnly cookie instead.
  *   The password is never logged, stored or put in a URL here.
  */
 export async function POST(request: Request) {
@@ -35,12 +36,7 @@ export async function POST(request: Request) {
   const input = parsePasswordSignInInput(body);
   if (!input) return problemResponse(request, "bff_bad_request", 400);
 
-  const upstream = await postAuth("password", input, localeFromRequest(request), request);
+  const upstream = await postAuth("password", input, localeFromRequest(request), request, await deviceIdForSignIn());
   if (!upstream) return problemResponse(request, "bff_upstream_unavailable", 502);
-  if (!upstream.ok) return relay(upstream);
-
-  const tokens = tokensFromResponse(await upstream.json().catch(() => null));
-  if (!tokens) return problemResponse(request, "bff_upstream_unavailable", 502);
-  await setSessionCookies(tokens);
-  return Response.json({ ok: true }, { headers: { "cache-control": "no-store" } });
+  return finishFirstFactor(request, upstream);
 }

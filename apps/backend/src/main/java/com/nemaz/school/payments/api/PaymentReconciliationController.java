@@ -3,6 +3,7 @@ package com.nemaz.school.payments.api;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
 import com.nemaz.school.payments.application.PaymentReconciliationReport;
@@ -38,6 +39,7 @@ public class PaymentReconciliationController {
 	}
 
 	@GetMapping("/api/v1/platform/payments/reconciliation.csv")
+	@RequiresStepUp
 	@PreAuthorize("@authz.platform('" + Permissions.PLATFORM_PAYMENTS_READ + "')")
 	@Operation(operationId = "exportPaymentReconciliation", summary = """
 			Every payment opened from..to (UTC calendar days, inclusive, at most 93) as a CSV file to compare with a provider's \

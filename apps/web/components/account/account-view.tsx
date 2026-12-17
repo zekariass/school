@@ -7,6 +7,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import type { components } from "@school/api-client";
 import { DataSaverCard } from "@/components/account/data-saver-card";
+import { SecondFactorCard } from "@/components/second-factor/second-factor-card";
 import { YourDataCard } from "@/components/account/your-data-card";
 import { useSubmit } from "@/components/console/use-submit";
 import { MediaImage } from "@/components/media/media-image";
@@ -111,6 +112,8 @@ export function AccountView({ initial }: { initial: Me }) {
           </Button>
         </CardContent>
       </Card>
+
+      <SecondFactorCard />
 
       <DataSaverCard />
 

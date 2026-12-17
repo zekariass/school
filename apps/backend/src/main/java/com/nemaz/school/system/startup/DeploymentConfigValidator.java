@@ -152,6 +152,8 @@ public final class DeploymentConfigValidator {
 				pepper();
 				webForwardedIpSecret();
 				safeguardingKeys();
+				// u51 second factor
+				secondFactor();
 				attendanceSecrets();
 				// t1 report cards (M41)
 				documentSecrets();
@@ -567,6 +569,46 @@ public final class DeploymentConfigValidator {
 			else {
 				randomKey(name, entry.getValue());
 			}
+		}
+	}
+
+	// u51 second factor
+	/** The development and test keys that seal TOTP secrets (they are in the repository): never deployed. */
+	private static final Set<String> KNOWN_MFA_KEYS = Set.of("HkqhgikDNBVy3rqRZjFy49zzcVsdIQadoS96EQzVamg=",
+			"QbnSk3gsxUxdjDcmaG0FY4QSbIDb6jEWRtParbk8DBE=", "3nCkpsiizIkW6qifIunEBkYjuQJ9uaLioJE7yE1Dw7o=");
+
+	/**
+	 * The second factor (U-51). Required in every deployed profile: at least one valid AES-256 key that seals the TOTP secrets (random,
+	 * 32 bytes, not one from the repository), the active one among them; and in production the enforcement for privileged accounts
+	 * must stay on ({@code SCHOOL_AUTH_MFA_ENFORCE}; staging may switch it off for a trial). Values are never echoed.
+	 */
+	private void secondFactor() {
+		String active = text("school.auth.mfa.encryption.active-key-id");
+		Map<String, String> keys = keyMap("school.auth.mfa.encryption.keys");
+		if (keys.isEmpty()) {
+			problem("SCHOOL_AUTH_MFA_ENCRYPTION_KEYS_K1", "is not set (base64 of 32 random bytes: openssl rand -base64 32; second factors "
+					+ "of administrators cannot be set up without a key)");
+		}
+		if (active == null) {
+			problem("SCHOOL_AUTH_MFA_ENCRYPTION_ACTIVE_KEY_ID", "is not set (the id of the key new secrets are sealed with, e.g. k1)");
+		}
+		else if (!keys.isEmpty() && !keys.containsKey(active)) {
+			problem("SCHOOL_AUTH_MFA_ENCRYPTION_ACTIVE_KEY_ID", "names a key that is not configured");
+		}
+		for (Map.Entry<String, String> entry : keys.entrySet()) {
+			String name = "SCHOOL_AUTH_MFA_ENCRYPTION_KEYS_" + entry.getKey().toUpperCase(Locale.ROOT);
+			if (!SAFEGUARDING_KEY_ID.matcher(entry.getKey()).matches()) {
+				problem("SCHOOL_AUTH_MFA_ENCRYPTION_KEYS", "has a key id that is not valid (letters, digits, _ and -)");
+			}
+			else if (KNOWN_MFA_KEYS.contains(entry.getValue())) {
+				problem(name, "is a development or test key that ships in the repository; generate a random one");
+			}
+			else {
+				randomKey(name, entry.getValue());
+			}
+		}
+		if (production() && "false".equalsIgnoreCase(text("school.auth.mfa.enforce"))) {
+			problem("SCHOOL_AUTH_MFA_ENFORCE", "must not be false in production: privileged accounts must use a second factor");
 		}
 	}
 

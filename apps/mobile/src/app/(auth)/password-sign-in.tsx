@@ -12,6 +12,7 @@ import { Button, Card, Screen, Text, TextField } from '@/components/ui';
 import { useAnnounce } from '@/lib/a11y/use-announce';
 import { passwordSignInMessageFor, type PasswordSignInMessage } from '@/lib/auth/auth-problems';
 import { signInWithPassword } from '@/lib/auth/auth-requests';
+import { holdChallenge } from '@/lib/auth/second-factor';
 import { nowMs, secondsLeft } from '@/lib/auth/otp-timer';
 import { useNow } from '@/lib/auth/use-now';
 import { usePhoneCountry } from '@/lib/country/use-phone-country';
@@ -46,10 +47,21 @@ export default function PasswordSignInScreen() {
     networkMode: 'always',
     retry: false,
     gcTime: 0,
-    mutationFn: async () => {
-      await completeSignIn(await signInWithPassword(identifier, password, phoneCountry.country?.code), 'password');
+    mutationFn: async (): Promise<'signedIn' | 'secondFactor'> => {
+      const outcome = await signInWithPassword(identifier, password, phoneCountry.country?.code);
+      // U-51: an account with a second factor is asked for it first; the challenge stays in memory only.
+      if (outcome.kind === 'secondFactor') {
+        holdChallenge(outcome.challengeToken, outcome.expiresIn);
+        return 'secondFactor';
+      }
+      await completeSignIn(outcome.tokens, 'password');
+      return 'signedIn';
     },
-    onSuccess: () => router.replace('/'),
+    onSuccess: (result) => {
+      setPassword('');
+      if (result === 'secondFactor') router.push({ pathname: '/second-factor', params: { via: 'password' } });
+      else router.replace('/');
+    },
     onError: (error) => {
       const message = passwordSignInMessageFor(error);
       const seconds = message.key === 'mobile.verify.errors.rateLimited' ? message.values?.seconds : undefined;

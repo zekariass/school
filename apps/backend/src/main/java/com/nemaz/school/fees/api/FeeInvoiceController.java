@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.fees.application.FeeInvoiceService;
@@ -87,12 +88,14 @@ public class FeeInvoiceController {
 	}
 
 	@PostMapping(BASE + "/roles")
+	@RequiresStepUp
 	@Operation(operationId = "assignFeeRole", summary = "Gives an ACTIVE staff member of the school the BURSAR or FINANCE_MANAGER role (school.staff.manage); idempotent. 400 fee.role_staff_required")
 	public List<FeeRoleView> assignRole(@PathVariable UUID schoolId, @Valid @RequestBody FeeRoleRequest request) {
 		return this.roles.assign(CurrentUser.require(), schoolId, request);
 	}
 
 	@DeleteMapping(BASE + "/roles/{userId}/{role}")
+	@RequiresStepUp
 	@Operation(operationId = "removeFeeRole", summary = "Takes a finance role away from a person (school.staff.manage); idempotent")
 	public List<FeeRoleView> removeRole(@PathVariable UUID schoolId, @PathVariable UUID userId, @PathVariable FeeRole role) {
 		return this.roles.remove(CurrentUser.require(), schoolId, userId, role);

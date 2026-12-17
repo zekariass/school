@@ -3,6 +3,7 @@ package com.nemaz.school.consent.api;
 import java.util.List;
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.web.Idempotent;
 import com.nemaz.school.consent.ConsentType;
@@ -63,6 +64,7 @@ public class ConsentController {
 	}
 
 	@PostMapping("/api/v1/schools/{schoolId}/students/{studentId}/consents")
+	@RequiresStepUp
 	@ResponseStatus(HttpStatus.CREATED)
 	@Idempotent
 	@Operation(operationId = "recordStudentConsent",
