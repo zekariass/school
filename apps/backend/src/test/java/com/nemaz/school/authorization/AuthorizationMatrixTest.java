@@ -883,6 +883,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(assignmentGroupCases()); // t1 assignment groups and extensions (M17c)
 		cases.addAll(assignmentGradebookCases()); // t1 assignment gradebook link
 		cases.addAll(examFamilyCases()); // t1 exams: a guardian's view (M42 follow-up)
+		cases.addAll(lessonPlanPrintCases()); // t2 lesson planning: the PDF of a plan (M39-pdf)
 		return cases;
 	}
 
@@ -8229,6 +8230,18 @@ class AuthorizationMatrixTest {
 				(f) -> Map.of("transferReference", "MATRIX-1"), allow(200, PLATFORM_ADMIN)));
 		cases.add(new Case("POST mark a school payout failed", HttpMethod.POST, (f) -> platform + "/payouts/" + d46PlatformPayout("PAID") + "/failed",
 				(f) -> Map.of("reasonCode", "RETURNED_BY_BANK"), allow(200, PLATFORM_ADMIN)));
+		return cases;
+	}
+
+	// ---- t2 lesson planning: the PDF of a plan (M39-pdf) -----------------------------------------------------------------
+
+	List<Case> lessonPlanPrintCases() {
+		List<Case> cases = new ArrayList<>();
+		// exactly the readers of the plan (the same people as GET lesson plan): the author and the holders of the review permission;
+		// everybody else, students, guardians and other schools included, meets the 404 of reading
+		Name[] readers = concat(SCHOOL_A_MANAGERS, new Name[] { TEACHER_LEAD_A });
+		cases.add(new Case("GET lesson plan PDF", HttpMethod.GET, (f) -> lessonPlanUrl(f, "/" + lessonPlan(f, true) + "/pdf?language=en"), null,
+				allow(200, readers), 404));
 		return cases;
 	}
 

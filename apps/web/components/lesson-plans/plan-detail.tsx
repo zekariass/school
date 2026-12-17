@@ -29,6 +29,7 @@ import { PlanHistory } from "./history";
 import { ObjectivesSection, ResourcesSection, type BeforeChange } from "./links";
 import { PlanContentView } from "./plan-content";
 import { PlanEditor } from "./plan-editor";
+import { PrintPlanButton } from "./print-button";
 import { ReviewPanel } from "./review-panel";
 import { usePeriods, usePlan } from "./use-lesson-plans";
 
@@ -119,6 +120,7 @@ export function PlanPage({ plan, onReload }: { plan: Plan; onReload: () => Promi
 
   const actions = editing ? null : (
     <>
+      <PrintPlanButton planId={planId} />
       {plan.actions.canEdit ? (
         <Button type="button" variant="outline" className="min-h-11" onClick={() => beforeChange(() => setEditing(true))} data-testid="lesson-plan-edit">
           <PencilIcon aria-hidden />
