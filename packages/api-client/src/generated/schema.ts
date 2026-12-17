@@ -11602,7 +11602,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Deferred (rule book P6): reviewers of an APPROVED item with effective visibility CLASS or SCHOOL get 422 portfolio.share_unsupported (409 portfolio.share_not_eligible otherwise); everybody else the usual 403 and 404. Sharing needs a media copy operation that does not exist yet */
+        /** Shares an APPROVED item to its class's story (the class feed) as an ACHIEVEMENT post of the sharer (rule book P6): the title as text and feed-owned copies of the images, the student and the tagged children tagged. For the item's reviewers who lead (LEAD, CO_TEACHER) or manage the class and may post to its feed, while the school switch portfolio.share_to_story.enabled is on (403 portfolio.share_disabled / portfolio.share_not_allowed; 403 portfolio.review_not_allowed and 404 as for every reviewer action). 409 portfolio.share_not_eligible (not APPROVED, taken down, no class, effective visibility below CLASS, the student no longer in the class), portfolio.share_no_images, portfolio.already_shared. Consent: 422 portfolio.media_consent_missing (property students: every shown child needs media-publication consent) or portfolio.media_confirmation_required (with no other child tagged, send confirmNoUnconsentedStudents: true). The post then follows the feed's rules, and goes away when the item is archived, deleted, taken down, narrowed below CLASS or its student leaves the class */
         post: operations["sharePortfolioItemToStory"];
         delete?: never;
         options?: never;
@@ -24396,6 +24396,8 @@ export interface components {
             reviewedAt?: string;
             /** Format: uuid */
             schoolId: string;
+            /** @description Set while the item is shared to the class story, for the student and the reviewers only (null for everybody else and while not shared) */
+            sharedToStory?: components["schemas"]["PortfolioStoryShareView"];
             showsOtherChildren?: boolean;
             /** @enum {string} */
             status: "DRAFT" | "SUBMITTED" | "CHANGES_REQUESTED" | "APPROVED" | "REJECTED" | "ARCHIVED";
@@ -24489,6 +24491,19 @@ export interface components {
             maxPoints: number;
             points: number;
             weight: number;
+        };
+        /** @description Sharing an approved item to the class story (U-26). With no other child tagged on the item, confirmNoUnconsentedStudents must be true: the sharer states that nobody without media-publication consent appears; with tagged children each of them needs consent instead */
+        PortfolioShareRequest: {
+            confirmNoUnconsentedStudents?: boolean;
+        };
+        /** @description The class story post an item was shared as (the feed post id, a class id and a time only). Shown to the student and the item's reviewers */
+        PortfolioStoryShareView: {
+            /** Format: uuid */
+            classId: string;
+            /** Format: uuid */
+            postId: string;
+            /** Format: date-time */
+            sharedAt: string;
         };
         /** @description A student as classmates and families may know them: BASIC data only (never date of birth, gender or username) */
         PortfolioStudentView: {
@@ -59942,14 +59957,20 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PortfolioShareRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PortfolioStoryShareView"];
+                };
             };
             /** @description Error (RFC 9457 problem details) */
             default: {

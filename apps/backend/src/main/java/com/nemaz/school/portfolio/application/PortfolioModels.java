@@ -122,6 +122,10 @@ public final class PortfolioModels {
 			PortfolioVisibility visibility) {
 	}
 
+	@Schema(description = "Sharing an approved item to the class story (U-26). With no other child tagged on the item, confirmNoUnconsentedStudents must be true: the sharer states that nobody without media-publication consent appears; with tagged children each of them needs consent instead")
+	public record PortfolioShareRequest(Boolean confirmNoUnconsentedStudents) {
+	}
+
 	@Schema(description = "An optional note for archive, unarchive and similar actions")
 	public record PortfolioNoteRequest(@Size(max = 2000) String note) {
 	}
@@ -135,6 +139,10 @@ public final class PortfolioModels {
 	}
 
 	// --- views ---------------------------------------------------------------------------------
+
+	@Schema(description = "The class story post an item was shared as (the feed post id, a class id and a time only). Shown to the student and the item's reviewers")
+	public record PortfolioStoryShareView(@NotNull UUID postId, @NotNull UUID classId, @NotNull Instant sharedAt) {
+	}
 
 	@Schema(description = "A student as classmates and families may know them: BASIC data only (never date of birth, gender or username)")
 	public record PortfolioStudentView(@NotNull UUID studentId, String displayName, MediaSummary avatar,
@@ -168,7 +176,8 @@ public final class PortfolioModels {
 			List<PortfolioTaggedStudent> taggedStudents, String reviewNote, int commentCount,
 			@NotNull PortfolioItemCapabilities capabilities,
 			@Schema(description = "CLASS or SCHOOL while the item is featured, null otherwise. A feature marks the item for a showcase; the showcase still lists it only to people the item's effective visibility reaches") PortfolioFeatureScope featuredScope,
-			@Schema(description = "How many PUBLISHED formal feedbacks the caller may read on this item (0 while portfolio.full.enabled is off)") int feedbackCount) {
+			@Schema(description = "How many PUBLISHED formal feedbacks the caller may read on this item (0 while portfolio.full.enabled is off)") int feedbackCount,
+			@Schema(description = "Set while the item is shared to the class story, for the student and the reviewers only (null for everybody else and while not shared)") PortfolioStoryShareView sharedToStory) {
 	}
 
 	@Schema(description = "A row of the status history (student and reviewers only). Reviewers are named, the student is not")

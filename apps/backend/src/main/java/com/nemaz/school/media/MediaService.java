@@ -50,6 +50,17 @@ public interface MediaService {
 	}
 
 	/**
+	 * Copies a READY <b>image</b> into a new, independent media row of {@code purpose} in {@code context}, owned by
+	 * {@code ownerId} (U-26: a portfolio photo shared to the class feed becomes a feed file, so the feed's own purpose policy,
+	 * consent withholding and deletion apply to it and the original is never reachable through the new owner). The stored
+	 * objects (the original and every rendition, already re-encoded without metadata) are copied inside the store: no byte
+	 * travels through the API and nothing is re-scanned or re-processed. Not an access check: the caller has authorized both the
+	 * source and the target. Runs in the caller's transaction; the copied objects are removed again when it does not commit.
+	 * Only images: anything else (or media that is not READY) is a 409 {@code media.copy_not_supported}.
+	 */
+	UUID copyImage(UUID sourceMediaId, MediaPurpose purpose, MediaContext context, UUID ownerId);
+
+	/**
 	 * Deletes media that is no longer referenced (soft delete, then its objects are removed). Unknown ids are ignored, and so is
 	 * media under {@code legal_hold} (it stays until the hold is lifted).
 	 */

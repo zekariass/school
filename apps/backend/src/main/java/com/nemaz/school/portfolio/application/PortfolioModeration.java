@@ -61,7 +61,11 @@ class PortfolioModeration implements ReportTarget, ModerationTarget {
 
 	private final Clock clock;
 
-	PortfolioModeration(JdbcClient jdbc, PortfolioAudience audience, PortfolioSettings settings, AccessControl access, Clock clock) {
+	private final PortfolioStoryShares shares;
+
+	PortfolioModeration(JdbcClient jdbc, PortfolioAudience audience, PortfolioSettings settings, AccessControl access, Clock clock,
+			PortfolioStoryShares shares) {
+		this.shares = shares;
 		this.jdbc = jdbc;
 		this.audience = audience;
 		this.settings = settings;
@@ -137,6 +141,8 @@ class PortfolioModeration implements ReportTarget, ModerationTarget {
 			.param("now", now)
 			.param("id", id)
 			.update();
+		// a hidden or removed item must not stay on the class story (rule book P6); a restore does not bring the post back, the item is shared again
+		this.shares.withdraw(id, "MODERATION");
 	}
 
 	@Override

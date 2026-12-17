@@ -243,7 +243,7 @@ from (values
    'Tell a student''s guardians (once) when a guardian-visible portfolio item is approved'),
   ('portfolio.share_to_story.enabled', 'portfolio',
    '{"type": "boolean"}', 'false',
-   'Reserved: teachers may share an approved portfolio item to the class story (not built yet: sharing answers portfolio.share_unsupported)'),
+   'Teachers who lead or manage a class may share an approved portfolio item of CLASS or SCHOOL audience to the class story (a post in the class feed with copies of the pictures; needs the feed and the media-publication consent of every child shown)'),
   ('portfolio.comments.guardians_enabled', 'portfolio',
    '{"type": "boolean"}', 'true',
    'Guardians may leave encouraging comments on their child''s approved portfolio items'),
