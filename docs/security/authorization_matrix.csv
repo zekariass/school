@@ -88,6 +88,7 @@ attendance,POST,/api/v1/schools/{schoolId}/absence-reports/{reportId}/decline,ma
 attendance,GET,/api/v1/schools/{schoolId}/attendance/credentials,main,GET school attendance credentials,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401
 attendance,GET,/api/v1/schools/{schoolId}/attendance/dashboard,main,GET attendance dashboard,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401
 attendance,GET,/api/v1/schools/{schoolId}/attendance/methods,main,GET attendance methods,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,,,,,401
+attendance,GET,/api/v1/schools/{schoolId}/attendance/my-lessons,main,GET attendance my lessons,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,,,,,401
 attendance,GET,/api/v1/schools/{schoolId}/attendance/period-report,main,GET attendance period report of a class,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
 attendance,GET,/api/v1/schools/{schoolId}/attendance/period-report,main,GET attendance period report of the school,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401
 attendance,GET,/api/v1/schools/{schoolId}/attendance/period-report.csv,main,GET attendance period report CSV of a class,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,,,401

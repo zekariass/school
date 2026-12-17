@@ -218,6 +218,8 @@ export default function ClassAttendance() {
             today={today}
             onDate={(next) => setDate(next === today ? null : next)}
             slots={roll.slots}
+            periods={roll.periods}
+            timeZone={roll.timeZone}
             slot={roll.slot}
             onSlot={(next) => setSlot(next === roll.slots[0] ? null : next)}
           />

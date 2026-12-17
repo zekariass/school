@@ -1409,6 +1409,10 @@ class AuthorizationMatrixTest {
 		// --- dashboard and reports
 		cases.add(school("GET attendance dashboard", HttpMethod.GET, (f) -> schools + f.schoolA() + "/attendance/dashboard", null,
 				200, concat(managers, SCHOOL_A_TEACHERS), SCHOOL_A_VISITING_ADMINS, SCHOOL_A_STUDENTS));
+		// my lessons (M7d with M37): about the caller only, so every member of the school (and whoever holds school.read) gets an
+		// answer (an empty list for whoever teaches nothing); guardians are not members of the school and, like everybody else, cannot find it
+		cases.add(school("GET attendance my lessons", HttpMethod.GET, (f) -> schools + f.schoolA() + "/attendance/my-lessons", null, 200,
+				concat(managers, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS)));
 		cases.add(school("GET attendance report of the school", HttpMethod.GET, (f) -> schools + f.schoolA() + "/attendance/report",
 				null, 200, managers, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
 		cases.add(school("GET attendance report of a class", HttpMethod.GET,
