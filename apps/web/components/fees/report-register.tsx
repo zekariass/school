@@ -47,7 +47,7 @@ export function RegisterReportView({ campusOnly }: { campusOnly: boolean }) {
               {t("missing", { count: first.missingNumbers })}
             </p>
           ) : null}
-          <ExportButton fetchFile={() => downloadRegisterCsv(school.id, first.year)} fileName={`fee-receipts-${first.year}.csv`} />
+          <ExportButton fetchFile={() => downloadRegisterCsv(school.id, first.year)} fileName={`fee-receipts-${first.year}.csv`} downloadsHref={`/s/${school.slug}/downloads`} />
         </>
       ) : null}
       <ListBody list={list} loadFailed={t("loadFailed")} empty={t("empty")} emptyIcon={ReceiptTextIcon}>

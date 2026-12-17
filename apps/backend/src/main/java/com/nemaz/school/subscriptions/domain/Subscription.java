@@ -34,6 +34,9 @@ public class Subscription extends BaseEntity {
 
 	private Instant cancelAt;
 
+	/** M27b/M31: until when the plan is kept after the period (the grace of a billing run); null for a plan assigned by hand. */
+	private Instant graceEndsAt;
+
 	private UUID assignedBy;
 
 	private String externalRef;

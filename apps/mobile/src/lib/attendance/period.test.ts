@@ -25,6 +25,7 @@ const period = (slot: string, overrides: Partial<RollSnapshot> = {}): RollSnapsh
   date: '2026-11-25',
   slot,
   slots: ['P1', 'P2', 'P3'],
+  periods: [],
   timeZone: ZONE,
   sessionVersion: null,
   locked: false,

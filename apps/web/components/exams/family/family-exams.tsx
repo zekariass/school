@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { ApiRequestError } from "@/lib/api-error";
 import { errorMessage } from "@/lib/console/errors";
-import { attemptNote, examResultsHref, splitExams } from "@/lib/exams/family/model";
+import { attemptNote, examResultsHref, examReviewHref, splitExams } from "@/lib/exams/family/model";
 import type { FamilyExamCard } from "@/lib/exams/family/queries";
 import { familyKeys, fetchMyChildren, type MyChild } from "@/lib/family/queries";
 import { childShortName } from "@/lib/family/names";
@@ -94,14 +94,14 @@ function ExamList({ schoolId, studentId }: { schoolId: string; studentId: string
       {upcoming.length > 0 ? (
         <Group title={t("upcoming")}>
           {upcoming.map((card) => (
-            <ExamItem key={card.sittingId} card={card} studentId={studentId} />
+            <ExamItem key={card.sittingId} card={card} studentId={studentId} schoolId={schoolId} />
           ))}
         </Group>
       ) : null}
       {past.length > 0 ? (
         <Group title={t("past")}>
           {past.map((card) => (
-            <ExamItem key={card.sittingId} card={card} studentId={studentId} />
+            <ExamItem key={card.sittingId} card={card} studentId={studentId} schoolId={schoolId} />
           ))}
         </Group>
       ) : null}
@@ -119,12 +119,13 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-function ExamItem({ card, studentId }: { card: FamilyExamCard; studentId: string }) {
+function ExamItem({ card, studentId, schoolId }: { card: FamilyExamCard; studentId: string; schoolId: string }) {
   const t = useTranslations("family.exams");
   const g = useTranslations("family.exams.guardian");
   const formatInstant = useFormatInstant(card.timeZone);
   const note = attemptNote(card);
   const results = examResultsHref(card, studentId);
+  const answers = examReviewHref(card, studentId, schoolId);
   return (
     <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm" data-testid="family-exam-card">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -142,11 +143,18 @@ function ExamItem({ card, studentId }: { card: FamilyExamCard; studentId: string
         <li>{t("closes", { time: formatInstant(card.closesAt) })}</li>
         <li>{t("duration", { minutes: card.durationMinutes })}</li>
       </ul>
-      {results ? (
+      {results || answers ? (
         <div className="flex flex-wrap gap-2">
-          <Link href={results} data-testid="family-exam-results" className="inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold hover:bg-accent">
-            {g("results")}
-          </Link>
+          {answers ? (
+            <Link href={answers} data-testid="family-exam-answers" className="inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold hover:bg-accent">
+              {g("answers")}
+            </Link>
+          ) : null}
+          {results ? (
+            <Link href={results} data-testid="family-exam-results" className="inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold hover:bg-accent">
+              {g("results")}
+            </Link>
+          ) : null}
         </div>
       ) : null}
     </li>

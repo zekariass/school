@@ -321,7 +321,7 @@ public class PortfolioQueries {
 				PortfolioItemType.DRAWING, PortfolioItemType.SCAN, PortfolioItemType.DOCUMENT));
 		boolean full = this.settings.fullEnabled(schoolId);
 		return new PortfolioCapabilities(student, !capture.isEmpty(), capture, reviewer, this.settings.maxVisibility(schoolId),
-				this.settings.guardianComments(schoolId), false, supported,
+				this.settings.guardianComments(schoolId), reviewer && this.settings.shareToStory(schoolId), supported,
 				List.of(PortfolioItemType.AUDIO, PortfolioItemType.VIDEO), full, full && student);
 	}
 

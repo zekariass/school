@@ -18,6 +18,7 @@ import type {
   PortfolioItem,
   PortfolioPage,
   PortfolioStatus,
+  PortfolioStoryShare,
   QuickCaptureRequest,
   ReviewDecision,
   PortfolioVisibility,
@@ -84,6 +85,22 @@ export const quickCapture = (schoolId: string, classId: string, body: QuickCaptu
       await api.POST('/api/v1/schools/{schoolId}/classes/{classId}/portfolio/quick-capture', {
         params: { path: { schoolId, classId } },
         body,
+        headers: { 'Idempotency-Key': idempotencyKey },
+      }),
+    ),
+  );
+
+/**
+ * Shares an approved item to the class story (U-26). `confirm` is the sharer's statement that nobody without permission appears, sent only
+ * when the API asked for it; the same share keeps its `Idempotency-Key` while it is retried. The answer is the post's id, never a copy of
+ * the item: refresh the item to see `sharedToStory`.
+ */
+export const shareItemToStory = (schoolId: string, itemId: string, confirm: boolean, { idempotencyKey }: Key): Promise<PortfolioStoryShare> =>
+  request(async () =>
+    unwrap(
+      await api.POST('/api/v1/schools/{schoolId}/portfolio/items/{itemId}/share-to-story', {
+        params: { path: { schoolId, itemId } },
+        body: confirm ? { confirmNoUnconsentedStudents: true } : {},
         headers: { 'Idempotency-Key': idempotencyKey },
       }),
     ),

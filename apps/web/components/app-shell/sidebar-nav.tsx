@@ -9,6 +9,7 @@ import {
   ClipboardCheckIcon,
   FileBadgeIcon,
   FileUpIcon,
+  FileDownIcon,
   FileTextIcon,
   HeartHandshakeIcon,
   IdCardIcon,
@@ -27,6 +28,7 @@ import {
   ShieldAlertIcon,
   ShieldCheckIcon,
   TrophyIcon,
+  CreditCardIcon,
   SettingsIcon,
   SlidersHorizontalIcon,
   SmileIcon,
@@ -36,6 +38,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useFeesAvailable } from "@/components/fees/fees-ui";
 import { useIdCardsAvailable } from "@/components/idcards/use-idcards";
+import { useSchoolBillingAvailable } from "@/components/school-billing/use-school-billing";
 import { useUnreadCount } from "@/components/messaging/use-messaging";
 import { Link, usePathname } from "@/i18n/navigation";
 import { unreadBadge } from "@/lib/messaging/inbox";
@@ -75,6 +78,8 @@ const ICONS: Record<NavId, LucideIcon> = {
   reportCards: FileBadgeIcon,
   policies: FileTextIcon,
   dataGovernance: ScaleIcon,
+  downloads: FileDownIcon,
+  billing: CreditCardIcon,
 };
 
 /** Vertical list in the desktop sidebar, horizontal scroller on small screens. Only the items the caller may use. */
@@ -94,7 +99,9 @@ export function SidebarNav({
   const feesAvailable = useFeesAvailable({ enabled: allItems.includes("fees") }).data === true;
   // ID cards ship off too: the item appears once the school has the feature (403 `idcard.feature_disabled` otherwise).
   const idcardsAvailable = useIdCardsAvailable({ enabled: allItems.includes("idcards") }).data === true;
-  const items = allItems.filter((id) => (id !== "fees" || feesAvailable) && (id !== "idcards" || idcardsAvailable));
+  // School billing ships off too (M31): the item appears once billing is on for the school (403 `school_billing.disabled` otherwise).
+  const billingAvailable = useSchoolBillingAvailable({ enabled: allItems.includes("billing") }).data === true;
+  const items = allItems.filter((id) => (id !== "fees" || feesAvailable) && (id !== "idcards" || idcardsAvailable) && (id !== "billing" || billingAvailable));
   const base = `/s/${encodeURIComponent(school)}`;
   const hasMessages = items.includes("messages");
   const unreadMessages = useUnreadCount(hasMessages).data?.unread ?? 0;

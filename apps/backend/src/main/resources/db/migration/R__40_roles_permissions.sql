@@ -138,6 +138,13 @@ on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
 
+-- t5 school billing (M31): own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('school.plan.manage', 'schoolbilling', 'See the school''s plan with the platform, its price for the school''s size, start the free trial, ask for the yearly invoice and pay it, and read the plan invoices (it commits the school to pay the platform)')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
 -- sms production delivery: own statement so that other lanes' additions merge cleanly.
 insert into permissions (code, module, description) values
   ('platform.sms.manage', 'sms', 'Configure SMS delivery of sign-in codes: providers (credentials are environment variable names, never values), per-country routing, sender id, limits and budgets; acknowledge alerts; send a test message to one''s own verified number'),
@@ -164,6 +171,13 @@ on conflict (code) do update
 -- d46 school payouts: own statement so that other lanes' additions merge cleanly.
 insert into permissions (code, module, description) values
   ('platform.school_payouts.manage', 'settlements', 'Pay schools out of the money families paid in the app: read every school''s settlement balance and payouts, verify or reject a school''s bank account (and read its number while unverified, audited), create, approve, reject and record payouts, export the balances, change the payout settings')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
+-- m29 payment reconciliation: own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('platform.payments.reconcile', 'payments', 'Reconcile payments with the providers: read and decide discrepancies, start a reconciliation run, mark a verified payment reversed (a refund made outside the system or a chargeback), change the reconciliation settings')
 on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
@@ -494,6 +508,18 @@ insert into declared_role_permissions (role_code, permission_code) values
 -- d46 school payouts: platform administrators only (money of the platform's merchant account)
 insert into declared_role_permissions (role_code, permission_code) values
   ('PLATFORM_ADMIN', 'platform.school_payouts.manage');
+-- t5 school billing (M31): every administrator who may grant SCHOOL_ADMIN (the same no-escalation rule as above). Not the finance
+-- roles by default: paying the platform is a contract of the school, not a fee of a family (a school may give it to a person
+-- through a custom role).
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'school.plan.manage'),
+  ('COUNTRY_ADMIN', 'school.plan.manage'),
+  ('ORGANIZATION_ADMIN', 'school.plan.manage'),
+  ('SCHOOL_ADMIN', 'school.plan.manage');
+
+-- m29 payment reconciliation: platform administrators only (money of the platform's merchant account)
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'platform.payments.reconcile');
 
 insert into role_permissions (role_code, permission_code)
 select role_code, permission_code from declared_role_permissions

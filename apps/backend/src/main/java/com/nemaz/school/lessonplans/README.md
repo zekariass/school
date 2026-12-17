@@ -77,7 +77,35 @@ feedback, not in a plan.
 - Data subject: export of the person's own plans, submissions, the reviews they wrote and their appointments; erasure removes
   their plans and appointments; a review they wrote on a colleague's plan stays with that plan (`LEGAL_RECORD`).
 
+## Print / PDF (M39-pdf)
+
+`GET /api/v1/schools/{schoolId}/lesson-plans/{planId}/pdf?language=` (`printLessonPlan`) lays a plan out in its template's layout
+with the print engine of report cards and receipts (`common.pdf`: PDFBox, embedded Noto Sans Ethiopic). It follows the pattern of
+the fee receipt (M31b), not the issued documents of M41: **made on demand and stored nowhere** (a plan changes until it is
+approved, so a stored file would be a stale copy to protect on its own); no `report_jobs` row, no media row.
+
+- **Who:** exactly the readers of the plan. `LessonPlanPrintService` asks `LessonPlanService.get` first (so `LessonPlanAccess.visible`
+  and the staff-only rule decide: non-staff 404 `school.not_found`, a plan the caller may not read 404 `lesson_plan.not_found`, a
+  school with the feature off 403 `lesson_plan.feature_disabled`). Never add a second rule here.
+- **Layout:** `lessonplans.infrastructure.LessonPlanRenderer` on A4: school name, kind of plan, the boxed sample notice when the
+  template is a sample ("This is a sample format, not an official one", also in the footer of every page), the title, class,
+  subject, teacher, academic year, term, week or day (in the school's calendar, Gregorian or Ethiopian), status and revision; then
+  every section of the template in order under its heading (TEXT and LONG_TEXT as written, line breaks kept; ACTIVITIES as a table
+  of number, description and minutes with the total; an empty section says "Nothing written"); then the linked library resources the
+  caller may read. Page numbers and the format name and version in the footer. Labels are `lessonplan.pdf.*` in the bundles.
+- **Language:** `language` (else the request's), limited to `SupportedLocales` (an unknown one is English). A section heading or a
+  format name takes the language, else English, else the first the template has. What the author wrote is printed as written.
+- **Text the font cannot print** (emoji, scripts outside Ethiopic and Latin) refuses the print: 422 `lesson_plan.unprintable_text`
+  with `fields` (the section keys, `title`, ...). Nothing is dropped or replaced. Review comments are never in the file.
+- **Headers:** `Cache-Control: no-store` (staff-written teaching text, one file per person and request) and
+  `Content-Disposition: attachment` with `lesson-plan-{planId}.pdf` (an id, never a title or a name).
+- **Limits and audit:** 120 prints per person per hour (`lesson-plan-print-user`, fails closed: 503 `rate_limit.unavailable` when
+  Redis is down; 429 `lesson_plan.print_rate_limited`). Audit `lesson_plan.print` carries the plan id, level, revision and language,
+  never text. `LessonPlanPrintTest` proves that nothing of the plan reaches an audit row, an event or the log.
+- Clients: the web saves the blob (`PrintPlanButton`); the phone gives it to the system share sheet and removes the temporary file
+  (`lib/lesson-plans/share.ts`).
+
 ## Not built
 
-PDF or print files (`report_jobs` does not exist yet; a client prints from the plan and its template), web and phone screens,
-a substitute's access to the plan of the lesson they take over, copying a plan.
+Background generation or a stored copy (`report_jobs`), the print of an earlier submitted revision (the PDF is the plan as it is
+now), a substitute's access to the plan of the lesson they take over, copying a plan.

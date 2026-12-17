@@ -114,7 +114,7 @@ export function RequestRow({ item }: { item: TutorQueueItem }) {
             <ToneBadge tone={item.status === "VERIFIED" ? "good" : item.status === "REJECTED" ? "bad" : "neutral"}>
               {t(`status.${knownOr(item.status, [...QUEUE_STATUSES, "DRAFT"], "DRAFT")}`)}
             </ToneBadge>
-            <span>{t(`origin.${knownOr(item.origin, ["NEW", "CHANGE"], "NEW")}`)}</span>
+            <span>{t(`origin.${knownOr(item.origin, ["NEW", "CHANGE", "EXPIRY"], "NEW")}`)}</span>
             <span>{item.countryCode}</span>
           </p>
         </div>

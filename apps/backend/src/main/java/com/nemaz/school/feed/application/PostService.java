@@ -260,6 +260,7 @@ public class PostService {
 			throw ApiException.conflict("feed.invalid_state");
 		}
 		List<UUID> tags = this.views.tagsOf(postId);
+		requireSharedSetUnchanged(postId, cmd, tags);
 		boolean mediaChanged = false;
 		if (cmd.media() != null) {
 			FeedMedia.validate(cmd.media());
@@ -316,6 +317,28 @@ public class PostService {
 			.metadata("mediaChanged", mediaChanged)
 			.metadata("tagsChanged", tagsChanged));
 		return this.views.one(user, this.views.find(schoolId, postId));
+	}
+
+	/**
+	 * A post shared from another module's content (U-26) keeps the files and the tagged children it was made with: they are the
+	 * consent decision of the source, so a changed set would be a second, silent decision (409 {@code feed.shared_post_locked}).
+	 * The text, comment switch, type and the captions of the same photos can still be edited.
+	 */
+	private void requireSharedSetUnchanged(UUID postId, UpdateCommand cmd, List<UUID> tags) {
+		boolean shared = this.jdbc.sql("select shared_from_id is not null from posts where id = :id")
+			.param("id", postId)
+			.query(Boolean.class)
+			.single();
+		if (!shared) {
+			return;
+		}
+		if (cmd.media() != null && !new LinkedHashSet<>(cmd.media().stream().map(FeedMediaRef::mediaId).toList())
+			.equals(new LinkedHashSet<>(this.media.mediaIdsOfPost(postId)))) {
+			throw ApiException.conflict("feed.shared_post_locked");
+		}
+		if (cmd.studentIds() != null && !new LinkedHashSet<>(cmd.studentIds()).equals(new LinkedHashSet<>(tags))) {
+			throw ApiException.conflict("feed.shared_post_locked");
+		}
 	}
 
 	// --- publish, schedule ----------------------------------------------------------------

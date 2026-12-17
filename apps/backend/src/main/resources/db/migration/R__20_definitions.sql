@@ -243,7 +243,7 @@ from (values
    'Tell a student''s guardians (once) when a guardian-visible portfolio item is approved'),
   ('portfolio.share_to_story.enabled', 'portfolio',
    '{"type": "boolean"}', 'false',
-   'Reserved: teachers may share an approved portfolio item to the class story (not built yet: sharing answers portfolio.share_unsupported)'),
+   'Teachers who lead or manage a class may share an approved portfolio item of CLASS or SCHOOL audience to the class story (a post in the class feed with copies of the pictures; needs the feed and the media-publication consent of every child shown)'),
   ('portfolio.comments.guardians_enabled', 'portfolio',
    '{"type": "boolean"}', 'true',
    'Guardians may leave encouraging comments on their child''s approved portfolio items'),
@@ -259,6 +259,10 @@ from (values
   ('timetable.notify_guardians', 'timetable',
    '{"type": "boolean"}', 'true',
    'Tell the guardians of a class (once per change) when one of its lessons is cancelled, given to a substitute or moved to another room for a date; the text only says that a lesson changed, never why'),
+  -- t2 timetable generator (M38): ships off
+  ('timetable.generator.enabled', 'timetable',
+   '{"type": "boolean"}', 'false',
+   'Offer the timetable generator: from the school''s weekly period requirements, bell schedule, rooms and teachers'' unavailable periods it fills a DRAFT timetable (keeping the lessons the school locked) and lists what it could not place and why. The draft is reviewed and published like a hand-made one'),
   ('classes.teachers_can_create', 'classes',
    '{"type": "boolean"}', 'true',
    'Teachers of the school may create their own classes (they become the lead teacher)'),
@@ -814,6 +818,63 @@ values
    'Days a payment collected for a school stays pending (to absorb a reversal) before it can be paid out to the school'),
   ('settlements.processing_cost_bps', 'settlements', '{"type": "integer", "minimum": 0, "maximum": 2000}', '0', array['PLATFORM'],
    'The platform''s processing cost taken from each payment collected for a school, in basis points (250 = 2.5 percent), rounded down; 0 until the owner sets it. A payment keeps the rate in force when it was credited')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
+
+-- t5 school billing (M31): what a school pays the platform for its plan. Configuration, never constants; settable at platform and
+-- country level (a country's value wins), and the switch also at school level so that one school can be piloted. Every change needs
+-- platform.billing.manage at platform scope (schoolbilling.application.SchoolBillingSettingsGuard), whatever endpoint carries it.
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values
+  ('school_billing.enabled', 'schoolbilling', '{"type": "boolean"}', 'false', array['PLATFORM', 'COUNTRY', 'SCHOOL'],
+   'Schools see their plan, a price for their size and can pay the platform for it (off by default: nothing about school billing is visible while it is off)'),
+  ('school_billing.trial_days', 'schoolbilling', '{"type": "integer", "minimum": 0, "maximum": 365}', '90', array['PLATFORM', 'COUNTRY'],
+   'Days of the free trial of a paid plan, once per school and only before it ever had a plan (0 = no trial)'),
+  ('school_billing.grace_days', 'schoolbilling', '{"type": "integer", "minimum": 1, "maximum": 120}', '30', array['PLATFORM', 'COUNTRY'],
+   'Days after a paid year ends without a payment during which the school keeps its plan; after that it falls back to the free plan (no data is deleted)'),
+  ('school_billing.renewal_reminder_days', 'schoolbilling',
+   '{"type": "array", "minItems": 0, "maxItems": 5, "items": {"type": "integer", "minimum": 1, "maximum": 120}}', '[30, 7, 1]', array['PLATFORM', 'COUNTRY'],
+   'How many days before a trial or paid year ends the school''s plan managers are reminded to renew (one reminder for the nearest offset reached)'),
+  ('school_billing.grace_reminder_days', 'schoolbilling',
+   '{"type": "array", "minItems": 0, "maxItems": 5, "items": {"type": "integer", "minimum": 1, "maximum": 120}}', '[7, 1]', array['PLATFORM', 'COUNTRY'],
+   'How many days before the grace ends the school''s plan managers are reminded that the school will fall back to the free plan'),
+  ('school_billing.invoice_valid_days', 'schoolbilling', '{"type": "integer", "minimum": 1, "maximum": 90}', '30', array['PLATFORM', 'COUNTRY'],
+   'Days an unpaid plan invoice can be paid at the price it was issued at; after that it is void and a new one is issued at the price and size then')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
+
+-- m29 payment reconciliation (module payments; docs/as-built/M29.md). Own statement so that other lanes' additions merge cleanly. Ships OFF:
+-- while payments.reconciliation.enabled is false the nightly run asks no provider and finance cannot mark a payment reversed. Every key
+-- needs platform.payments.reconcile at platform scope, whatever endpoint carries the change (payments.application.ReconciliationSettings).
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values
+  ('payments.reconciliation.enabled', 'payments', '{"type": "boolean"}', 'false', array['PLATFORM'],
+   'Reconciling payments with the providers: the nightly comparison of our payments with each provider''s own status answers, finance''s "run now" and marking a payment reversed'),
+  ('payments.reconciliation.window_days', 'payments', '{"type": "integer", "minimum": 1, "maximum": 93}', '14', array['PLATFORM'],
+   'How many days back the reconciliation compares payments with the providers (payments that need a person are always included)')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
+
+-- u62 tutor requirements clearance (docs/as-built/tutors-requirements-clearance.md). Own statement so that other lanes' additions merge cleanly.
+-- How many days before a verification document with a validity period (a police clearance) expires the tutor is reminded to renew it; the
+-- nearest offset reached wins and each offset is sent once per document and expiry date. An empty list switches the reminders off.
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values
+  ('tutor_requirements.reminder_days', 'tutors',
+   '{"type": "array", "minItems": 0, "maxItems": 5, "items": {"type": "integer", "minimum": 1, "maximum": 90}}', '[30, 7]', array['PLATFORM', 'COUNTRY'],
+   'How many days before a tutor''s verification document (one that is mandatory or needed to teach children, with a validity period) expires the tutor is reminded to upload a new one (one reminder for the nearest offset reached)')
 on conflict (key) do update
   set module = excluded.module,
       value_schema = excluded.value_schema,

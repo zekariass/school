@@ -103,7 +103,7 @@ describe("navItems", () => {
     const reader: MeLike = {
       scopes: [{ scope: { type: "SCHOOL" }, schoolSlug: "sunrise", permissions: ["school.attendance.read"] }],
     };
-    expect(navItems(schoolAccess(reader, "sunrise"))).toEqual(["dashboard", "attendance"]);
+    expect(navItems(schoolAccess(reader, "sunrise"))).toEqual(["dashboard", "attendance", "downloads"]);
     const manager: MeLike = {
       scopes: [{ scope: { type: "SCHOOL" }, schoolSlug: "sunrise", permissions: ["school.attendance.manage"] }],
     };

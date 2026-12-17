@@ -107,8 +107,9 @@ public class MediaController {
 			summary = "A signed GET link (5 minutes) for a variant; images need THUMB, SMALL or MEDIUM")
 	public ResponseEntity<UrlResponse> url(@PathVariable UUID id, @RequestParam(required = false) RequestedVariant variant) {
 		SignedUrl signed = this.reads.url(CurrentUser.require(), id, variant);
+		// a purpose whose files are private to one person (a generated report) is never kept by the browser
 		return ResponseEntity.ok()
-			.cacheControl(CacheControl.maxAge(URL_CACHE).cachePrivate())
+			.cacheControl(signed.cacheable() ? CacheControl.maxAge(URL_CACHE).cachePrivate() : CacheControl.noStore())
 			.body(new UrlResponse(signed.url(), signed.expiresAt(), (variant != null) ? variant : RequestedVariant.ORIGINAL));
 	}
 

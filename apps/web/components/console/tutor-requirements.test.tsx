@@ -19,6 +19,10 @@ vi.mock("@/i18n/navigation", () => ({
   useRouter: () => ({ replace: () => undefined, push: () => undefined }),
 }));
 
+vi.mock("@/components/calendar-preference", () => ({
+  useFormatInstant: () => (instant: string) => instant,
+}));
+
 const en = messages.en;
 const t = en.console.tutorRequirements;
 
@@ -34,6 +38,10 @@ const req = (code: string, sortOrder: number, over: Partial<Requirement> = {}): 
   requiresDocument: true,
   requiredForMinors: false,
   sortOrder,
+  validityMonths: null,
+  active: true,
+  retiredAt: null,
+  names: {},
   ...over,
 });
 
@@ -86,9 +94,37 @@ describe("the tutor requirements screen", () => {
     expect(html).toContain("3 requirements: 1 mandatory, 1 needed before teaching children.");
   });
 
-  it("says what to do for a country without requirements", () => {
+  it("says what to do for a country without requirements, and offers to add one", () => {
     const html = render(<TutorRequirementsView />, seeded([]));
-    expect(html).toContain("verification requirements. They come with");
+    expect(html).toContain("has no verification requirements yet");
+    expect(html).toContain(t.add.button);
+  });
+
+  it("offers adding a requirement and explains validity and retiring", () => {
+    const html = render(<TutorRequirementsView />, seeded([req("ID", 10, { mandatory: true })]));
+    expect(html).toContain('data-testid="requirement-add"');
+    expect(html).toContain(t.effect.validity);
+    expect(html).toContain(t.effect.retire);
+    expect(html).toContain(t.validity.label);
+    expect(html).toContain('aria-label="Retire Name of ID"');
+  });
+
+  it("shows a retired requirement apart, with Restore and without switches, and does not count it", () => {
+    const html = render(
+      <TutorRequirementsView />,
+      seeded([req("ID", 10, { mandatory: true }), req("OLD", 20, { mandatory: true, active: false, retiredAt: "2026-12-01T10:00:00Z" })]),
+    );
+    expect(html).toContain(t.retired.title);
+    expect(html).toContain('aria-label="Restore Name of OLD"');
+    expect(html).not.toContain('aria-label="Mandatory: Name of OLD"');
+    expect(html).not.toContain('aria-label="Retire Name of OLD"');
+    expect(html).toContain("1 requirements: 1 mandatory, 0 needed before teaching children.");
+    expect(html.indexOf("Name of ID")).toBeLessThan(html.indexOf("Name of OLD"));
+  });
+
+  it("shows the validity period of a requirement with a document", () => {
+    const html = render(<TutorRequirementsView />, seeded([req("POLICE", 10, { validityMonths: 12 })]));
+    expect(html).toMatch(/data-testid="requirement-POLICE-validity"[\s\S]*value="12"/);
   });
 
   it("opens only for the administrators' permission in the navigation", () => {
@@ -101,25 +137,25 @@ describe("a requirement row", () => {
   const noop = () => undefined;
 
   it("disables moving up on the first row and down on the last", () => {
-    const first = render(<ul><RequirementRow row={req("ID", 1)} position={1} count={2} busy={false} onPatch={noop} onMove={noop} /></ul>);
+    const first = render(<ul><RequirementRow row={req("ID", 1)} position={1} count={2} busy={false} onPatch={noop} onMove={noop} onRetire={noop} /></ul>);
     const up = /<button[^>]*aria-label="Move Name of ID up"[^>]*>/.exec(first)?.[0] ?? "";
     const down = /<button[^>]*aria-label="Move Name of ID down"[^>]*>/.exec(first)?.[0] ?? "";
     expect(up).toContain(`disabled=""`);
     expect(down).not.toContain(`disabled=""`);
-    const last = render(<ul><RequirementRow row={req("ID", 1)} position={2} count={2} busy={false} onPatch={noop} onMove={noop} /></ul>);
+    const last = render(<ul><RequirementRow row={req("ID", 1)} position={2} count={2} busy={false} onPatch={noop} onMove={noop} onRetire={noop} /></ul>);
     expect(/<button[^>]*aria-label="Move Name of ID down"[^>]*>/.exec(last)?.[0]).toContain(`disabled=""`);
   });
 
   it("explains why a requirement without a document cannot be needed before teaching children", () => {
-    const html = render(<ul><RequirementRow row={req("BIO", 1, { requiresDocument: false })} position={1} count={1} busy={false} onPatch={noop} onMove={noop} /></ul>);
+    const html = render(<ul><RequirementRow row={req("BIO", 1, { requiresDocument: false })} position={1} count={1} busy={false} onPatch={noop} onMove={noop} onRetire={noop} /></ul>);
     expect(html).toContain(t.minorsNoDocument);
     expect(/<button[^>]*aria-label="Needed before teaching children: Name of BIO"[^>]*>/.exec(html)?.[0]).toContain(`disabled=""`);
   });
 
   it("disables everything while a change is being saved", () => {
-    const html = render(<ul><RequirementRow row={req("ID", 1)} position={2} count={3} busy onPatch={noop} onMove={noop} /></ul>);
+    const html = render(<ul><RequirementRow row={req("ID", 1)} position={2} count={3} busy onPatch={noop} onMove={noop} onRetire={noop} /></ul>);
     const buttons = html.match(/<button[^>]*>/g) ?? [];
-    expect(buttons.length).toBe(4);
+    expect(buttons.length).toBe(5);
     expect(buttons.every((b) => b.includes(`disabled=""`))).toBe(true);
   });
 });

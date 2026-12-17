@@ -75,6 +75,23 @@ describe('curriculum progress privacy', () => {
     expect(requests.match(/'Idempotency-Key':/g)).toHaveLength(1);
   });
 
+  it('no longer probes a child\'s levels to decide whether a guardian is offered progress: it asks the on/off answer', () => {
+    const queries = read(join(SRC, 'lib', 'curriculum', 'queries.ts'));
+    const guardian = queries.slice(queries.indexOf('export function useGuardianProgressOffered'), queries.indexOf('export function useMastery'));
+    expect(guardian).toContain('fetchProgressAvailability');
+    expect(guardian).not.toMatch(/fetchMastery|fetchEvidence/);
+    expect(files.filter((file) => /probeKey/.test(read(file))).map(rel)).toEqual([]);
+  });
+
+  it('keeps the browse tree to reference data: its keys carry ids only and the lists are paged', () => {
+    const keys = read(join(SRC, 'lib', 'curriculum', 'keys.ts'));
+    for (const name of ['browseVersionsKey', 'browseSubjectsKey', 'browseLevelsKey', 'browseTopicsKey', 'browseObjectivesKey']) {
+      expect(keys, name).toMatch(new RegExp(`export const ${name} = .*\\[CURRICULUM_ROOT, 'browse'`, 's'));
+    }
+    const requests = read(join(SRC, 'lib', 'curriculum', 'requests.ts'));
+    expect(requests.match(/limit: CURRICULUM_PAGE_SIZE/g)!.length).toBeGreaterThanOrEqual(4);
+  });
+
   it('shows what teachers wrote as plain text: no link rendering, no markup', () => {
     expect(files.filter((file) => /LinkedText|Linking\.openURL|WebBrowser|dangerouslySetInnerHTML|<WebView/.test(read(file))).map(rel)).toEqual([]);
   });
@@ -87,10 +104,17 @@ describe('curriculum progress privacy', () => {
     expect(paths.sort()).toEqual(
       [
         '/api/v1/schools/{schoolId}/curriculum/capabilities',
+        '/api/v1/schools/{schoolId}/curriculum/students/{studentId}/progress-availability',
         '/api/v1/schools/{schoolId}/curriculum/students/{studentId}/mastery',
         '/api/v1/schools/{schoolId}/curriculum/students/{studentId}/evidence',
         '/api/v1/schools/{schoolId}/curriculum/objectives/search',
         '/api/v1/schools/{schoolId}/curriculum/mastery',
+        // the browse tree of the objective picker (reference data: no child in any of them)
+        '/api/v1/schools/{schoolId}/curriculum/versions',
+        '/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/subjects',
+        '/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/levels',
+        '/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/topics',
+        '/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/objectives',
       ].sort(),
     );
   });

@@ -65,12 +65,13 @@ export function verificationStage(view: Pick<TutorVerification, "profileStatus" 
   }
 }
 
-export type DocumentState = "missing" | "pending" | "accepted" | "rejected";
+export type DocumentState = "missing" | "pending" | "accepted" | "expired" | "rejected";
 
+/** An accepted document whose expiry day has come (the API says so, in the country's calendar) is `expired`: it counts for nothing. */
 export function documentState(requirement: Pick<TutorRequirement, "document">): DocumentState {
   const document = requirement.document;
   if (!document?.mediaId) return "missing";
-  if (document.status === "ACCEPTED") return "accepted";
+  if (document.status === "ACCEPTED") return document.expired ? "expired" : "accepted";
   if (document.status === "REJECTED") return "rejected";
   return "pending";
 }
@@ -245,7 +246,7 @@ export function verificationTone(status: VerificationStatus | undefined): Tone {
 }
 
 export function documentTone(state: DocumentState): Tone {
-  return state === "accepted" ? "good" : state === "rejected" ? "bad" : "neutral";
+  return state === "accepted" ? "good" : state === "rejected" || state === "expired" ? "bad" : "neutral";
 }
 
 // --- the reviewer's side -------------------------------------------------------------------------------------------
@@ -300,9 +301,18 @@ export function requestDecisionBody(
 export function itemDecisionBody(
   decision: TutorItemDecision["decision"],
   reasonCode: ReasonCode | "",
+  issuedOn?: string,
 ): { ok: true; body: TutorItemDecision } | { ok: false; problem: "reasonRequired" } {
   if (decision === "REJECTED" && !reasonCode) return { ok: false, problem: "reasonRequired" };
-  return { ok: true, body: decision === "REJECTED" ? { decision, reasonCode: reasonCode as ReasonCode } : { decision } };
+  if (decision === "REJECTED") return { ok: true, body: { decision, reasonCode: reasonCode as ReasonCode } };
+  // The issue date printed on a document of a requirement with a validity period (the API checks it again).
+  return { ok: true, body: issuedOn ? { decision, issuedOn } : { decision } };
+}
+
+/** An issue date as the date field gives it ("2026-09-01"), or null when it is not a complete date. */
+export function parseIssueDate(value: string): string | null {
+  const text = value.trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : null;
 }
 
 /** A listing decision names the revision the reviewer read (409 `tutor.listing_changed` when the tutor changed it since). */

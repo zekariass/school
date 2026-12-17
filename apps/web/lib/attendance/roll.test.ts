@@ -48,6 +48,7 @@ function rollOf(students: RollStudent[], extra: Partial<RollView> = {}): RollVie
     date: "2026-11-25",
     slot: "DAY",
     slots: ["DAY"],
+    periods: [],
     timeZone: "Africa/Addis_Ababa",
     locksAt: "2026-11-27T21:00:00Z",
     students,

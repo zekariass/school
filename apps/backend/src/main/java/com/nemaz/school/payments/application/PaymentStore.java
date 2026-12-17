@@ -59,9 +59,15 @@ class PaymentStore {
 		return this.jdbc.sql("select " + COLUMNS + " from payments where id = :id").param("id", id).query(PaymentStore::row).optional();
 	}
 
-	/** The row locked for the rest of the caller's transaction. */
+	/**
+	 * The row locked for the rest of the caller's transaction. {@code FOR NO KEY UPDATE} (M29): it serializes everybody who changes the
+	 * payment (the verifier, a reversal, a discrepancy decision) exactly like {@code FOR UPDATE}, but lets an owner's insert of a row that
+	 * references the payment (a fee allocation, a receipt, a platform invoice payment: their foreign keys take {@code FOR KEY SHARE}) go on.
+	 * With {@code FOR UPDATE} a reversal (payment, then the owner's rows) and an owner's settlement (its rows, then the payment's key share)
+	 * deadlocked.
+	 */
 	Optional<PaymentRow> lock(UUID id) {
-		return this.jdbc.sql("select " + COLUMNS + " from payments where id = :id for update")
+		return this.jdbc.sql("select " + COLUMNS + " from payments where id = :id for no key update")
 			.param("id", id)
 			.query(PaymentStore::row)
 			.optional();

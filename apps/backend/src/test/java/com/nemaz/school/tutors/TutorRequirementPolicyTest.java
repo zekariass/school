@@ -69,9 +69,8 @@ class TutorRequirementPolicyTest extends TutorTestSupport {
 			.isEqualTo("tutor.requirement_not_found");
 		change(POLICE, Map.of("sortOrder", -1), 400);
 		change(POLICE, Map.of("sortOrder", 40000), 400);
-		// nothing but these two can change, and nothing can be deleted or added
+		// nothing can be deleted (a requirement is retired, see TutorRequirementsClearanceTest)
 		assertThat(statusOf(HttpMethod.DELETE, REQUIREMENTS + "/" + POLICE, admin())).isIn(404, 405);
-		assertThat(statusOf(HttpMethod.POST, REQUIREMENTS, admin())).isIn(404, 405);
 		assertThat(this.jdbc.queryForObject("select count(*) from verification_requirements where country_code = 'ET'", Integer.class)).isEqualTo(2);
 	}
 

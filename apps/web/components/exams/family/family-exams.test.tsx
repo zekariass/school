@@ -78,6 +78,13 @@ describe.each(LOCALES)("a guardian's exam list in %s", (locale) => {
     expect(render(<FamilyExams />, locale, seeded([card({ state: "CLOSED", resultsPublished: true })]))).toContain('href="/family/grades/k1"');
   });
 
+  it("links the released answers only when the API says they are available, to the child's own review page", () => {
+    const open = render(<FamilyExams />, locale, seeded([card({ state: "CLOSED", attempt: "HANDED_IN", resultsPublished: true, reviewAvailable: true })]));
+    expect(count(open, "family-exam-answers")).toBe(1);
+    expect(open).toContain('href="/family/quizzes/k1/sch-1/q1/review"');
+    expect(count(render(<FamilyExams />, locale, seeded([card({ state: "CLOSED", attempt: "HANDED_IN", resultsPublished: true })])), "family-exam-answers")).toBe(0);
+  });
+
   it("says plainly when there is nothing, and shows a chip for each of several children", () => {
     const empty = render(<FamilyExams />, locale, seeded([]));
     expect(count(empty, "family-exam-card")).toBe(0);

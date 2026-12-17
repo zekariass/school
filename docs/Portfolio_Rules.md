@@ -229,17 +229,64 @@ Tests: `PortfolioCommentTest.onlyApprovedGuardianVisibleItemsAcceptComments`, `.
 `.reviewerHidesWithAReasonAndLeavesATombstone`, `.authorDeletesOwnCommentAndTheTextIsErased`, `.otherPeopleCannotHideOrDelete`,
 `.commentsAreRateLimited`, `.commentTextIsCleanedAndBounded`.
 
-## P6 Sharing to the class story
+## P6 Sharing to the class story (U-26)
 
-**Deferred (documented decision).** Sharing an item to the class story needs the item's files to become files of a post, and
-the media module has no copy operation (a file belongs to one owner, R-30). Adding one to `feed` and `media` is a large change to
-modules that carry the consent gate of M8a, and duplicating that gate would be worse than waiting. The endpoint exists and
-is for teachers (reviewers) of an APPROVED item whose effective visibility is at least CLASS; it answers **422
-`portfolio.share_unsupported`**. The setting `portfolio.share_to_story.enabled` (default false) is reserved for the day it is built;
-turning it on changes nothing today.
+"The class story" is the class feed (Class Story, Implementation Plan M8): an item is shared as an **ordinary class post of type
+ACHIEVEMENT** (not as one of the 24-hour `stories`: a post carries several pictures and stays). The post belongs to the feed (its
+visibility predicate, its consent gate, its media policy, its notifications); this module decides only whether an item may be shared,
+and tells the feed when the post must go. Everything below is **added by the implementer** (the earlier text said "deferred") and
+follows the rule "when silent, the most restrictive".
 
-Tests: `PortfolioShareTest.shareToStoryIsUnsupportedForTeachers`, `.studentsAndOtherPeopleCannotEvenTry`,
-`.shareRequiresAnApprovedClassVisibleItem`.
+1. **Switch.** The school setting `portfolio.share_to_story.enabled` (default **false**) and the feed feature. Off: 403
+   `portfolio.share_disabled`, `capabilities.shareToStoryAvailable` and every item's `canShareToStory` false.
+2. **Who shares.** A **reviewer of the item** (P2) who also speaks for the class: the ACTIVE LEAD or CO_TEACHER of the item's class, or a
+   class manager (a `class.manage` grant, a school administrator included), **and** who may post to that class's feed (the feed's
+   own rule, which also refuses an archived class). A subject teacher who reviews the item, an assistant and a holder of
+   `school.portfolios.review` who neither teaches nor manages the class cannot (403 `portfolio.share_not_allowed`; the others who
+   cannot review at all get the usual 403 `portfolio.review_not_allowed` and 404). **Never a student or a guardian** (they may
+   not ask either: a request path is a follow-up).
+3. **Which item.** APPROVED, not taken down by a moderation case, with a class, an **effective** visibility (the item's, lowered by the
+   school cap) of CLASS or SCHOOL, at least one READY **image** (documents and PDFs are never shared; text-only items have nothing to
+   show), whose student is still an ACTIVE student of the class and is presented (P4.9). Otherwise 409
+   `portfolio.share_not_eligible` or `portfolio.share_no_images`. An item has **one live post**: sharing it again is 409
+   `portfolio.already_shared` (the post can be deleted by its author, which frees the item to be shared again).
+4. **What is copied.** The item's **title** becomes the post's text and its **images** become the post's pictures, as **feed-owned
+   copies** (`MediaService.copyImage`: a new media row of purpose POST in the class's context, owned by the sharer, the stored
+   objects copied inside the store, nothing re-uploaded). Never the description, reflection, written text, review notes, comments,
+   documents or the names of tagged children. **Why a copy and not the same file:** a file has one owner purpose and one policy (R-30);
+   referencing it from the post would have made the portfolio's policy decide who reads a feed picture and the feed's deletion
+   discard a portfolio file. With a copy each place has its own file and its own policy, and **one consent decision**: the post tags
+   the student and every child tagged on the item, so the feed's live test and the portfolio's live test (P4) read the same
+   `ConsentService` for the same children on every request.
+5. **Consent.** Every child shown (the student and the item's tagged children) needs MEDIA_PUBLICATION consent GRANTED **now**: 422
+   `portfolio.media_consent_missing` with `students` (names only for a sharer who sees the class roster). When no other child is
+   tagged the **sharer** must send `confirmNoUnconsentedStudents: true` ("nobody without consent appears"), whatever the item's own
+   confirmation said: 422 `portfolio.media_confirmation_required`. The confirmation is stored on the post (`media_confirmed_by`) and
+   audited. The feed runs its own gate again when it publishes, and nothing is copied for a refused share.
+6. **After sharing.** The post is published at once (families are notified as for any post) and read like every post: a withdrawal or
+   refusal of consent hides its pictures from everybody but the author and the moderators **on the next request**, and they return
+   when consent is granted again. The post's pictures and tagged children cannot be changed (409 `feed.shared_post_locked`, a changed
+   set would be a second, silent consent decision); its text, comment switch and pin can.
+7. **When the post is withdrawn** (it is deleted, its copies are discarded, unless a moderation case holds the post as evidence;
+   audited as `feed.post.withdraw` with the reason code; **no history of the item changes**): the item is **archived**, **deleted** or
+   erased, **taken down by a moderation case** (HIDE or REMOVE), the school's audience cap falls **below CLASS**, or the student
+   **leaves the class** or the school. The first three happen in the same transaction as the change; the cap and the roster arrive as
+   events and apply within moments. A restore, an unarchive or a higher cap **does not bring the post back**: the item is shared
+   again (a new post, new copies). The comments and reactions of a withdrawn post go with it.
+8. **Who sees that it is shared.** The item's `sharedToStory` (post id, class id, time) is part of the view for the student and the
+   item's reviewers only, so a child can see that their work is on the class feed; guardians and classmates meet it as a post.
+9. **Audit.** `portfolio.item.share_to_story` and `feed.post.share` (ids, counts, class; never text), `feed.post.withdraw` (ids, reason
+   code), `media.copy` (ids, purpose). No text of the item is in an event, a notification, a log or an audit row
+   (`PortfolioShareTest.theItemsTextIsOnlyInThePost`; the post's own text is the feed's).
+
+Tests: `PortfolioShareTest` (`leadCoTeacherAndClassManagerShareAndTheOthersCannot`, `aSubjectTeacherWhoReviewsTheItemStillCannotSpeakForTheClass`,
+`theSwitchIsOffByDefaultAndTheCapabilityFollowsIt`, `onlyApprovedClassWideItemsWithPicturesOfAStudentWhoIsStillInTheClassCanBeShared`,
+`theItemBecomesAClassPostWithCopiedPhotosAndOnlyItsTitle`, `theItemShowsItsShareToTheStudentAndReviewersOnlyAndOffersItOnce`,
+`withNobodyElseTaggedTheSharersConfirmationIsRequiredAndIsStored`, `everyChildShownNeedsConsentAndTheTeacherSeesWhoLacksIt`,
+`aWithdrawalOfConsentHidesThePhotosOfTheStoryAtOnceAndGrantingBringsThemBack`, `theSharedPostKeepsItsPhotosAndTagsButItsTextCanBeEdited`,
+`whenTheAuthorDeletesThePostTheItemCanBeSharedAgain`, `archivingTheItemWithdrawsThePostAndItsCopiesButNotTheOriginals`,
+`deletingTheItemWithdrawsThePost`, `aModerationDecisionThatHidesTheItemWithdrawsThePost`, `aSchoolCapBelowClassWithdrawsThePostWithinMoments`,
+`aStudentWhoLeavesTheClassTakesTheirStoryOffTheClassFeed`, `theItemsTextIsOnlyInThePost`); the media copy is also covered there.
 
 ## P7 Reads and lists
 
@@ -270,7 +317,7 @@ Tests: `PortfolioListsTest.studentPortfolioForStudentGuardianAndReviewers`, `.mi
 Settings (school scope, repeatable seed `R__20`): `portfolio.full.enabled` false (M20: collections, formal feedback, objective tags,
 showcases and the school-level feature; while off, every one of those endpoints answers 403 `portfolio.full_disabled` after the 404 for strangers,
 and no item shows feedback counts or the M20 controls), `portfolio.student_create.enabled` false, `portfolio.max_visibility` GUARDIANS,
-`portfolio.assistants_can_capture` false, `portfolio.notify_guardians` true, `portfolio.share_to_story.enabled` false (reserved),
+`portfolio.assistants_can_capture` false, `portfolio.notify_guardians` true, `portfolio.share_to_story.enabled` false (P6),
 `portfolio.comments.guardians_enabled` true, `portfolio.showcase.include_withdrawn` false (P4.9). Permission `school.portfolios.review` (`R__40`, `Permissions`; PLATFORM, COUNTRY,
 ORGANIZATION and SCHOOL administrators). Feature flag **`portfolio`** (the existing key; 403 `portfolio.feature_disabled`).
 

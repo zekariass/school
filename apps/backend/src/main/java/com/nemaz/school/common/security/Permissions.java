@@ -187,6 +187,14 @@ public final class Permissions {
 	 */
 	public static final String PLATFORM_BILLING_MANAGE = "platform.billing.manage";
 
+	// t5 school billing (M31)
+
+	/**
+	 * See the school's own plan with the platform and its price for the school's size, start the free trial, ask for the yearly invoice
+	 * and pay it, and read the plan invoices. Every administrator who may grant SCHOOL_ADMIN; not the fee finance roles by default.
+	 */
+	public static final String SCHOOL_PLAN_MANAGE = "school.plan.manage";
+
 	// t0 tutor requirements
 
 	/**
@@ -306,6 +314,14 @@ public final class Permissions {
 	 */
 	public static final String PLATFORM_SCHOOL_PAYOUTS_MANAGE = "platform.school_payouts.manage";
 
+	// m29 payment reconciliation
+	/**
+	 * Platform finance's reconciliation of payments (M29): read the discrepancies between our payments and the providers' own answers,
+	 * resolve or ignore them with a reason, start a reconciliation run, mark a verified payment REVERSED (a refund made outside the system
+	 * or a chargeback) and change the {@code payments.reconciliation.*} settings. Platform administrators only.
+	 */
+	public static final String PLATFORM_PAYMENTS_RECONCILE = "platform.payments.reconcile";
+
 	// --- t3 fees (M31a, Database_Design 4.36) ---
 
 	/** Read the school's fee set-up, invoice runs, invoices and student statements. */
@@ -393,6 +409,8 @@ public final class Permissions {
 			SCHOOL_IDCARDS_MANAGE,
 			// m27b billing
 			PLATFORM_BILLING_MANAGE,
+			// t5 school billing (M31)
+			SCHOOL_PLAN_MANAGE,
 			// t0 tutor requirements
 			PLATFORM_TUTOR_REQUIREMENTS_MANAGE,
 			// t2 lesson planning (M39)
@@ -406,7 +424,9 @@ public final class Permissions {
 			// m44 tutor marketplace
 			PLATFORM_TUTORING_FINANCE, PLATFORM_TUTORING_MANAGE,
 			// d46 school payouts
-			PLATFORM_SCHOOL_PAYOUTS_MANAGE);
+			PLATFORM_SCHOOL_PAYOUTS_MANAGE,
+			// m29 payment reconciliation
+			PLATFORM_PAYMENTS_RECONCILE);
 
 	private Permissions() {
 	}
