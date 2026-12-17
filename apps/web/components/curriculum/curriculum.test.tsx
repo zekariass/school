@@ -222,7 +222,7 @@ describe("the school's curriculum page", () => {
   const adoption = (id: string, version: SchoolVersion, over: Partial<Adoption> = {}): Adoption => ({ id, version, adoptedFrom: "2026-01-01", current: true, ...over });
 
   const seedOn = (client: QueryClient) => {
-    client.setQueryData(ck.capabilities(SCHOOL.id), { enabled: true, canBrowse: true, canManage: true });
+    client.setQueryData(ck.capabilities(SCHOOL.id), { enabled: true, canBrowse: true, canManage: true, canRecordMastery: false, masteryScopes: [] });
     client.setQueryData(ck.systemChoices(SCHOOL.id), [sysChoice]);
     client.setQueryData(ck.adoptions(SCHOOL.id), [adoption("a1", schoolVersion("v1")), adoption("a0", schoolVersion("v0"), { current: false, adoptedTo: "2025-12-31" })]);
     client.setQueryData(ck.schoolVersions(SCHOOL.id), [schoolVersion("v1"), schoolVersion("v2")]);
@@ -249,7 +249,7 @@ describe("the school's curriculum page", () => {
   it("says the curriculum is off when the school has it off", () => {
     const html = render(<SchoolCurriculumView />, {
       schoolPermissions: ["school.curriculum.manage"],
-      seed: (c) => c.setQueryData(ck.capabilities(SCHOOL.id), { enabled: false, canBrowse: false, canManage: false }),
+      seed: (c) => c.setQueryData(ck.capabilities(SCHOOL.id), { enabled: false, canBrowse: false, canManage: false, canRecordMastery: false, masteryScopes: [] }),
     });
     expect(html).toContain(TS.off);
     expect(html).not.toContain('data-testid="curriculum-adopt"');

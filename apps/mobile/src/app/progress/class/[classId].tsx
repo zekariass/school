@@ -64,7 +64,7 @@ export default function ClassProgress() {
         <>
           <Text variant="heading">{selected.name}</Text>
           <Button variant="ghost" label={t('mobile.curriculum.class.another')} onPress={() => setSelected(null)} />
-          <StudentProgress key={selected.id} schoolId={cls.schoolId} studentId={selected.id} studentName={selected.name} canRecord={canOfferMastery(cls)} />
+          <StudentProgress key={selected.id} schoolId={cls.schoolId} studentId={selected.id} studentName={selected.name} canRecord={canOfferMastery(capabilities.data, classId)} />
         </>
       ) : roster.isPending ? (
         <ActivityIndicator color={colors.primary} />

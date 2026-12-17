@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTiers, parsePercent, parseSchoolId, percentText, schoolPlans, tierRange, tierStarts, type TierRow } from "./school-billing";
+import { buildTiers, parsePercent, parseSchoolId, percentText, scheduleStart, schoolPlans, tierRange, tierStarts, type TierRow } from "./school-billing";
 
 const row = (max: string, amount = "", discount = ""): TierRow => ({ max, amount, discount });
 
@@ -56,6 +56,23 @@ describe("school plan prices in the console", () => {
     expect(buildTiers("BAND", [row("10", "abc"), row("", "1")], "XXX", 2)).toEqual({ problem: "amountInvalid", row: 0 });
     expect(buildTiers("BAND", [row("", "1", "101")], "XXX", 2)).toEqual({ problem: "discountInvalid", row: 0 });
     expect(buildTiers("BAND", Array.from({ length: 21 }, () => row("1", "1")), "XXX", 2)).toEqual({ problem: "tooMany", row: 20 });
+  });
+
+  it("reads a typed start in the given zone, never the browser's, and refuses the past", () => {
+    const now = new Date("2026-12-17T10:00:00Z");
+    // blank: now (the API's default)
+    expect(scheduleStart("", "Pacific/Auckland", now)).toEqual({ ok: true });
+    expect(scheduleStart("  ", "UTC", now)).toEqual({ ok: true });
+    // the same wall-clock time is a different instant in different zones
+    expect(scheduleStart("2027-01-01T09:00", "UTC", now)).toEqual({ ok: true, effectiveFrom: "2027-01-01T09:00:00.000Z" });
+    expect(scheduleStart("2027-01-01T09:00", "Asia/Tokyo", now)).toEqual({ ok: true, effectiveFrom: "2027-01-01T00:00:00.000Z" });
+    expect(scheduleStart("2027-01-01T09:00", "America/New_York", now)).toEqual({ ok: true, effectiveFrom: "2027-01-01T14:00:00.000Z" });
+    // a past time and a time that is not a time
+    expect(scheduleStart("2026-12-01T09:00", "UTC", now)).toEqual({ ok: false, problem: "effectivePast" });
+    expect(scheduleStart("tomorrow", "UTC", now)).toEqual({ ok: false, problem: "effectiveInvalid" });
+    expect(scheduleStart("2027-02-30T09:00", "UTC", now)).toEqual({ ok: false, problem: "effectiveInvalid" });
+    // a minute of grace for a start typed as "now"
+    expect(scheduleStart("2026-12-17T09:59", "UTC", now)).toEqual({ ok: true, effectiveFrom: "2026-12-17T09:59:00.000Z" });
   });
 
   it("shows ranges and accepts only a school id, never a name", () => {

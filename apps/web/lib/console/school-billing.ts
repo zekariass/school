@@ -10,6 +10,7 @@ import type { components } from "@school/api-client";
 import { getBrowserApi } from "@/lib/api-client";
 import { unwrap } from "@/lib/api-error";
 import { parseMoney } from "@/lib/fees/money";
+import { localToInstant } from "@/lib/feed/schedule";
 
 type S = components["schemas"];
 
@@ -142,6 +143,21 @@ export function buildTiers(mode: SchoolPricingMode, rows: readonly TierRow[], cu
 /** A tier's range as people read it: "0–100", "501+". */
 export function tierRange(t: { minStudents: number; maxStudents?: number | null }): string {
   return t.maxStudents === undefined || t.maxStudents === null ? `${t.minStudents}+` : `${t.minStudents}–${t.maxStudents}`;
+}
+
+export type StartProblem = "effectiveInvalid" | "effectivePast";
+
+/**
+ * The start of a new price version as typed: a wall-clock time ("yyyy-MM-ddTHH:mm") of `timeZone` (the display place's, never the
+ * browser's) turned into an instant; blank means now (the API's default). A start in the past is refused here as the API does;
+ * whether it fits the versions around it is the API's to decide.
+ */
+export function scheduleStart(local: string, timeZone: string, now: Date): { ok: true; effectiveFrom?: string } | { ok: false; problem: StartProblem } {
+  if (local.trim() === "") return { ok: true };
+  const at = localToInstant(local, timeZone);
+  if (!at) return { ok: false, problem: "effectiveInvalid" };
+  if (at.getTime() < now.getTime() - 60_000) return { ok: false, problem: "effectivePast" };
+  return { ok: true, effectiveFrom: at.toISOString() };
 }
 
 /** A UUID as typed (a school's id: never a name). */
