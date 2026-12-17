@@ -46,6 +46,14 @@ const build = JSON.parse(readFileSync(join(next, "build-manifest.json"), "utf8")
 // `polyfillFiles` are loaded with `nomodule` (old browsers only), so they are not part of a modern first load.
 const shared = [...(build.rootMainFiles ?? [])];
 
+/**
+ * The path of an app entry below `apps/web/app/`, or null for a key that is not one. Turbopack prefixes keys with the project
+ * root, which is the repository root when a worktree sets `turbopack.root` (`[project]/.claude/worktrees/x/apps/web/app/...`),
+ * so the prefix is matched loosely: a strict match silently compared nothing.
+ */
+const APP_ENTRY = /^\[project\]\/(?:.*?\/)?apps\/web\/app\//;
+const appEntry = (key) => (APP_ENTRY.test(key) ? key.replace(APP_ENTRY, "") : null);
+
 /** Only the first (en) page of a route counts: `/en/x` and `/am/x` use the same chunks. */
 const rows = [];
 for (const manifestPath of walk(appDir)) {
@@ -55,11 +63,13 @@ for (const manifestPath of walk(appDir)) {
   const manifest = JSON.parse(body);
   const pageKey = Object.keys(manifest.entryJSFiles ?? {}).find((k) => k.endsWith("/page"));
   if (!pageKey) continue;
-  const segmentDir = pageKey.replace("[project]/apps/web/app/", "").replace(/\/page$/, "");
+  const pageEntry = appEntry(pageKey);
+  if (pageEntry === null) continue;
+  const segmentDir = pageEntry.replace(/\/page$/, "");
   const files = new Set(shared);
   for (const [key, chunks] of Object.entries(manifest.entryJSFiles)) {
-    if (!key.startsWith("[project]/apps/web/app/")) continue;
-    const entry = key.replace("[project]/apps/web/app/", "");
+    const entry = appEntry(key);
+    if (entry === null) continue;
     const kind = entry.slice(entry.lastIndexOf("/") + 1);
     if (!["layout", "template", "page"].includes(kind)) continue;
     const entryDir = entry.slice(0, Math.max(0, entry.lastIndexOf("/")));
@@ -107,6 +117,13 @@ for (const row of rows) {
   );
 }
 console.log(`\nshared files: ${shared.length}, relative to ${relative(process.cwd(), root) || "."}`);
+// A budget for a route that was not measured is a failure too: renamed routes and unrecognised build output must not pass silently.
+const measured = new Set(rows.map((r) => r.route));
+const unmeasured = Object.keys(budgets).filter((route) => !route.startsWith("_") && !measured.has(route));
+if (process.argv.includes("--check") && (rows.length === 0 || unmeasured.length > 0)) {
+  console.error(rows.length === 0 ? "No route was measured." : `Budgeted route(s) not measured: ${unmeasured.join(", ")}`);
+  process.exit(1);
+}
 if (process.argv.includes("--check") && failed > 0) {
   console.error(`${failed} route(s) over budget.`);
   process.exit(1);

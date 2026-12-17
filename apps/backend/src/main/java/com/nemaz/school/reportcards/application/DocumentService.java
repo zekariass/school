@@ -296,7 +296,7 @@ public class DocumentService {
 		String language = language(schoolId, request.language(), template);
 		if (request.replacesDocumentId() != null) {
 			DocumentStore.Row old = this.documents.find(schoolId, request.replacesDocumentId()).orElse(null);
-			if (old == null || old.type() != DocumentType.TRANSCRIPT || old.status() != DocumentStatus.ISSUED
+			if (old == null || old.type() != DocumentType.TRANSCRIPT || !DocumentRules.replaceable(old.type(), old.status())
 					|| !old.studentId().equals(studentId)) {
 				throw ApiException.badRequest("reportcards.replaces_invalid");
 			}
@@ -354,10 +354,10 @@ public class DocumentService {
 		this.access.requireSign(user, schoolId);
 		DocumentStore.Row row = this.documents.lock(schoolId, documentId)
 			.orElseThrow(() -> ApiException.notFound("reportcards.document_not_found"));
-		if (row.status() != DocumentStatus.PENDING_SIGNATURE) {
+		if (!DocumentRules.signable(row.status())) {
 			throw ApiException.conflict("reportcards.document_status");
 		}
-		if (row.preparedBy().equals(user.userId()) || row.studentId().equals(user.userId())) {
+		if (!DocumentRules.secondPerson(user.userId(), row.preparedBy(), row.studentId())) {
 			throw ApiException.conflict("reportcards.signer_same_person");
 		}
 		this.keys.requireReady();
@@ -438,6 +438,8 @@ public class DocumentService {
 			.path("/documents")
 			.school(row.schoolId())
 			.source("school_document", row.id())
+			// the child's id only (as the fee credit notices carry it): which of a guardian's children, never a name or a mark
+			.data("studentId", row.studentId().toString())
 			.build());
 	}
 
@@ -448,7 +450,7 @@ public class DocumentService {
 		this.access.requireIssueOrSign(user, schoolId);
 		DocumentStore.Row row = this.documents.lock(schoolId, documentId)
 			.orElseThrow(() -> ApiException.notFound("reportcards.document_not_found"));
-		if (row.status() != DocumentStatus.PENDING_SIGNATURE) {
+		if (!DocumentRules.cancellable(row.status())) {
 			throw ApiException.conflict("reportcards.document_status");
 		}
 		this.documents.cancel(row.id(), user.userId(), this.clock.instant());
@@ -464,7 +466,7 @@ public class DocumentService {
 		this.access.requireIssue(user, schoolId);
 		DocumentStore.Row row = this.documents.lock(schoolId, documentId)
 			.orElseThrow(() -> ApiException.notFound("reportcards.document_not_found"));
-		if (row.status() != DocumentStatus.ISSUED && row.status() != DocumentStatus.SUPERSEDED) {
+		if (!DocumentRules.revocable(row.status())) {
 			throw ApiException.conflict("reportcards.document_status");
 		}
 		this.documents.revoke(row.id(), user.userId(), this.clock.instant(), reason);
@@ -483,7 +485,7 @@ public class DocumentService {
 		this.access.requireIssueOrSign(user, schoolId);
 		DocumentStore.Row row = this.documents.find(schoolId, documentId)
 			.orElseThrow(() -> ApiException.notFound("reportcards.document_not_found"));
-		if (row.status() != DocumentStatus.PENDING_SIGNATURE && row.status() != DocumentStatus.ISSUED) {
+		if (!DocumentRules.previewable(row.status())) {
 			throw ApiException.conflict("reportcards.document_status");
 		}
 		return rendered(user, row, "reportcards.preview", new Options(Mode.PREVIEW, null, null, row.signerName(), 0, 0));
@@ -498,7 +500,7 @@ public class DocumentService {
 		}
 		DocumentStore.Row row = this.documents.find(schoolId, documentId)
 			.orElseThrow(() -> ApiException.notFound("reportcards.document_not_found"));
-		if (row.status() != DocumentStatus.ISSUED) {
+		if (!DocumentRules.printable(row.status())) {
 			throw ApiException.conflict("reportcards.document_status");
 		}
 		DocumentSnapshot snapshot = read(row);

@@ -22,6 +22,7 @@ import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.text.PlainText;
+import com.nemaz.school.common.tx.AdvisoryLocks;
 import com.nemaz.school.curriculum.CurriculumTagging;
 import com.nemaz.school.curriculum.CurriculumTargetType;
 import com.nemaz.school.grading.GradesPublished;
@@ -85,10 +86,13 @@ public class ResultService {
 	private final CurriculumTagging tagging;
 
 	private final PlanQueries plans;
+	private final PeriodResultService periodResults;
 
 	ResultService(JdbcClient jdbc, AuditLog audit, GradingAccess access, AssessmentService assessments, RubricService rubrics,
-			GradingScales scales, ResultQueries queries, ApplicationEventPublisher events, Clock clock, CurriculumTagging tagging, PlanQueries plans) {
+			GradingScales scales, ResultQueries queries, ApplicationEventPublisher events, Clock clock, CurriculumTagging tagging, PlanQueries plans,
+			PeriodResultService periodResults) {
 		this.plans = plans;
+		this.periodResults = periodResults;
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.access = access;
@@ -129,6 +133,34 @@ public class ResultService {
 				throw ApiException.badRequest("grading.duplicate_entry");
 			}
 		}
+		Applied applied = apply(user.userId(), row, request.entries(), requested, false);
+		Map<UUID, ResultView> current = new LinkedHashMap<>();
+		if (!applied.changed().isEmpty()) {
+			for (ResultView v : this.queries.results(List.of(assessmentId), applied.changed())) {
+				current.put(v.studentId(), v);
+			}
+		}
+		List<ResultOutcome> withResults = new ArrayList<>();
+		for (ResultOutcome o : applied.outcomes()) {
+			boolean carries = o.outcome() == WriteOutcome.SAVED || o.outcome() == WriteOutcome.CONFLICT || o.outcome() == WriteOutcome.UNCHANGED;
+			withResults.add(carries ? new ResultOutcome(o.studentId(), o.outcome(), o.code(), current.get(o.studentId())) : o);
+		}
+		return new ResultsWritten(withResults, applied.saved(), applied.unchanged(), applied.conflicts(), applied.rejected(),
+				this.assessments.view(this.assessments.load(schoolId, classId, assessmentId, false)));
+	}
+
+	/** What {@link #apply} did. */
+	record Applied(List<ResultOutcome> outcomes, Set<UUID> changed, int saved, int unchanged, int conflicts, int rejected) {
+	}
+
+	/**
+	 * The one write of marks. The caller has authorized the actor, locked the assessment and checked that its marks are open
+	 * ({@link #requireGradable}, the marklist); the gradebook's bulk write and the marks of a linked assignment both end here.
+	 */
+	Applied apply(UUID actorId, Row row, List<ResultEntry> entries, Set<UUID> requested, boolean fromAssignment) {
+		UUID assessmentId = row.id();
+		UUID schoolId = row.schoolId();
+		UUID classId = row.classId();
 		Set<UUID> inClass = new HashSet<>(this.jdbc.sql("""
 				select student_id from class_students where class_id = :class and status = 'ACTIVE' and student_id in (:students)""")
 			.param("class", classId)
@@ -145,7 +177,7 @@ public class ResultService {
 		int unchanged = 0;
 		int conflicts = 0;
 		int rejected = 0;
-		for (ResultEntry e : request.entries()) {
+		for (ResultEntry e : entries) {
 			if (!inClass.contains(e.studentId())) {
 				outcomes.add(new ResultOutcome(e.studentId(), WriteOutcome.REJECTED, "grading.student_not_in_class", null));
 				rejected++;
@@ -194,25 +226,33 @@ public class ResultService {
 					.param("absent", ev.absent())
 					.param("excused", ev.excused())
 					.param("feedback", feedback)
-					.param("by", user.userId())
+					.param("by", actorId)
 					.param("at", java.sql.Timestamp.from(now))
 					.update();
 			}
 			else {
-				this.jdbc.sql("""
+				int updated = this.jdbc.sql("""
 						update assessment_results set score = :score, grade_band_id = :band, grade_label = :label, is_absent = :absent,
 						       is_excused = :excused, feedback = :feedback, graded_by = :by, graded_at = :at, updated_at = now(), version = version + 1
-						where id = :id""")
+						where id = :id and version = :version and status = 'DRAFT'""")
 					.param("id", id)
+					.param("version", old.version())
 					.param("score", ev.score())
 					.param("band", (band != null) ? band.id() : null)
 					.param("label", (band != null) ? band.label() : null)
 					.param("absent", ev.absent())
 					.param("excused", ev.excused())
 					.param("feedback", feedback)
-					.param("by", user.userId())
+					.param("by", actorId)
 					.param("at", java.sql.Timestamp.from(now))
 					.update();
+				if (updated == 0) {
+					// the stored result moved on (or left DRAFT) since it was read: nothing is overwritten, the writer sees the current one
+					outcomes.add(new ResultOutcome(e.studentId(), WriteOutcome.CONFLICT, "grading.result_changed", null));
+					conflicts++;
+					changed.add(e.studentId());
+					continue;
+				}
 			}
 			if (rubric != null) {
 				this.jdbc.sql("delete from assessment_result_rubric_scores where result_id = :id").param("id", id).update();
@@ -244,25 +284,16 @@ public class ResultService {
 			this.jdbc.sql("update assessments set updated_at = now() where id = :id").param("id", assessmentId).update();
 		}
 		this.audit.record(AuditEntry.of("grading.results.write", AuditOutcome.SUCCESS)
+			.actor(actorId)
 			.target("assessment", assessmentId)
 			.school(schoolId)
 			.metadata("classId", classId.toString())
 			.metadata("saved", saved)
 			.metadata("unchanged", unchanged)
 			.metadata("conflicts", conflicts)
-			.metadata("rejected", rejected));
-		Map<UUID, ResultView> current = new LinkedHashMap<>();
-		if (!changed.isEmpty()) {
-			for (ResultView v : this.queries.results(List.of(assessmentId), changed)) {
-				current.put(v.studentId(), v);
-			}
-		}
-		List<ResultOutcome> withResults = new ArrayList<>();
-		for (ResultOutcome o : outcomes) {
-			boolean carries = o.outcome() == WriteOutcome.SAVED || o.outcome() == WriteOutcome.CONFLICT || o.outcome() == WriteOutcome.UNCHANGED;
-			withResults.add(carries ? new ResultOutcome(o.studentId(), o.outcome(), o.code(), current.get(o.studentId())) : o);
-		}
-		return new ResultsWritten(withResults, saved, unchanged, conflicts, rejected, this.assessments.view(this.assessments.load(schoolId, classId, assessmentId, false)));
+			.metadata("rejected", rejected)
+			.metadata("fromAssignment", fromAssignment));
+		return new Applied(outcomes, changed, saved, unchanged, conflicts, rejected);
 	}
 
 	/** Publishes the marks of the assessment to the child and the child's guardians. */
@@ -324,7 +355,10 @@ public class ResultService {
 			.param("id", assessmentId)
 			.update();
 		int periodGrades = 0;
-		if (row.subjectId() != null && row.periodId() != null) {
+		// a group with a counting plan has its period lines released and taken back only with its marklist (M40): this assessment is not
+		// part of them, so the lines, the marklist and the results stay as they are
+		if (row.subjectId() != null && row.periodId() != null
+				&& !hasCountingPlan(classId, row.subjectId(), row.periodId())) {
 			periodGrades = this.jdbc.sql("""
 					update period_grades set status = 'DRAFT', published_at = null, updated_at = now(), version = version + 1
 					where class_id = :class and subject_id = :subject and academic_period_id = :period and status = 'PUBLISHED'""")
@@ -332,6 +366,9 @@ public class ResultService {
 				.param("subject", row.subjectId())
 				.param("period", row.periodId())
 				.update();
+			if (periodGrades > 0) {
+				this.periodResults.recomputeIfAny(schoolId, classId, row.periodId());
+			}
 		}
 		this.audit.record(AuditEntry.of("grading.assessment.unpublish", AuditOutcome.SUCCESS)
 			.target("assessment", assessmentId)
@@ -343,6 +380,12 @@ public class ResultService {
 	}
 
 	// --- internals ----------------------------------------------------------------------------------------
+
+	/** Whether a plan computes the period grades of the group; taken under the group's lock, as the marklist and period workflows do. */
+	private boolean hasCountingPlan(UUID classId, UUID subjectId, UUID periodId) {
+		AdvisoryLocks.acquire(this.jdbc, "grading.period:" + classId + ":" + subjectId + ":" + periodId);
+		return this.plans.countingPlan(classId, subjectId, periodId).isPresent();
+	}
 
 	/** The first result of an assessment of an ACTIVE plan locks the plan: from now on a change needs a reason (M40). */
 	private void lockPlan(UUID schoolId, UUID assessmentId, Instant now) {
@@ -357,7 +400,7 @@ public class ResultService {
 		});
 	}
 
-	private static void requireGradable(Row row) {
+	static void requireGradable(Row row) {
 		if (row.status() == AssessmentStatus.PUBLISHED) {
 			throw ApiException.conflict("grading.assessment_published");
 		}

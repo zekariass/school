@@ -49,7 +49,7 @@ class PortfolioNoTextLeakTest extends PortfolioTestSupport {
 		post(p.item(id) + "/archive", p.lead(), body("note", "CANARY-NOTE archive"), 200);
 		post(p.item(id) + "/unarchive", p.lead(), body("note", "CANARY-NOTE unarchive"), 200);
 		get(p.item(id), p.admin());
-		post(p.item(id) + "/share-to-story", p.lead(), null, 422);
+		post(p.item(id) + "/share-to-story", p.lead(), null, 403);
 		UUID captured = id(post(p.classApi() + "/portfolio/quick-capture", p.lead(), body("studentId", p.s1(), "itemType", "TEXT",
 				"title", "CANARY-CAPTURE title", "textContent", "CANARY-TEXT captured", "description", "CANARY-DESC captured"), 201));
 		UUID deleted = id(create(p.student1(), p, textBody("CANARY-TITLE deleted", "CANARY-TEXT deleted", "mode", "SUBMIT"), 201));

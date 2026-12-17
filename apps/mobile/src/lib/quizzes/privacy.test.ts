@@ -56,7 +56,7 @@ describe('quiz privacy and answer secrecy', () => {
   });
 
   it('puts only ids into route params', () => {
-    const allowed = ['schoolId', 'quizId', 'attemptId'];
+    const allowed = ['schoolId', 'quizId', 'attemptId', 'studentId'];
     const offenders: string[] = [];
     for (const file of files.filter((candidate) => candidate.endsWith('.tsx'))) {
       for (const match of read(file).matchAll(/params:\s*\{([^{}]*)\}/g)) {
@@ -80,6 +80,12 @@ describe('quiz privacy and answer secrecy', () => {
     const queries = read(join(SRC, 'lib', 'quizzes', 'queries.ts'));
     expect(queries.match(/gcTime: QUIZ_SCREEN_GC_MS/g)).toHaveLength(2);
     expect(queries.match(/\.\.\.ONLINE/g)).toHaveLength(3);
+  });
+
+  it("gives a guardian's screens no way to start, save or hand in", () => {
+    const guardian = files.filter((candidate) => /guardian-quiz|app\/quizzes\/child/.test(candidate));
+    expect(guardian).toHaveLength(2);
+    for (const file of guardian) expect(read(file), rel(file)).not.toMatch(/startAttempt|saveAnswers|submitAttempt|fetchPaper|usePaper|quizzes\/attempt/);
   });
 
   it('shows quiz text as plain text', () => {

@@ -15,6 +15,7 @@ import java.util.UUID;
 import com.nemaz.school.academic.SqlFragment;
 import com.nemaz.school.assignments.application.AssignmentAccess.Relation;
 import com.nemaz.school.assignments.application.AssignmentFiles.Owner;
+import com.nemaz.school.assignments.application.AssignmentGroupModels.AssignmentDeadlineView;
 import com.nemaz.school.assignments.application.AssignmentModels.AssignmentCapabilities;
 import com.nemaz.school.assignments.application.AssignmentModels.AssignmentFileView;
 import com.nemaz.school.assignments.application.AssignmentModels.AssignmentStatus;
@@ -52,10 +53,13 @@ public class AssignmentQueries {
 
 	private final SubmissionQueries submissions;
 
+	private final AssignmentGroupSettings groupSettings;
+
 	private final Clock clock;
 
 	AssignmentQueries(JdbcClient jdbc, AssignmentAudience audience, AssignmentAccess access, AssignmentFiles files,
-			SubmissionQueries submissions, Clock clock) {
+			SubmissionQueries submissions, AssignmentGroupSettings groupSettings, Clock clock) {
+		this.groupSettings = groupSettings;
 		this.jdbc = jdbc;
 		this.audience = audience;
 		this.access = access;
@@ -171,14 +175,17 @@ public class AssignmentQueries {
 		CursorPage<AssignmentRow> page = CursorPage.fromOverfetch(rows, size, (r) -> Cursors.encode(r.id().toString()));
 		List<AssignmentView> views = views(user, page.items());
 		Map<UUID, List<SubmissionRow>> attempts = this.submissions.attemptsOf(studentId, page.items().stream().map(AssignmentRow::id).toList());
-		Instant now = this.clock.instant();
 		List<StudentAssignmentEntry> entries = new ArrayList<>();
 		for (int i = 0; i < views.size(); i++) {
 			AssignmentRow row = page.items().get(i);
 			List<SubmissionRow> mine = attempts.getOrDefault(row.id(), List.of());
 			SubmissionRow latest = mine.isEmpty() ? null : mine.getLast();
 			SubmissionView latestView = (latest == null) ? null : this.submissions.view(user, row, latest);
-			entries.add(new StudentAssignmentEntry(views.get(i), latestView, mine.size(), canStartAttempt(row, latest, now)));
+			// the student's own deadline (their extension or their group's) is the one the view carries for them
+			// a group's work is started by the member themself, never by a guardian
+			boolean acceptingForStudent = (!row.groupWork() || studentId.equals(user.userId())) && views.get(i).myDeadlines() != null
+					&& views.get(i).myDeadlines().stream().anyMatch((d) -> d.studentId().equals(studentId) && d.accepting());
+			entries.add(new StudentAssignmentEntry(views.get(i), latestView, mine.size(), canStartAttempt(row, acceptingForStudent, latest)));
 		}
 		return new CursorPage<>(entries, page.nextCursor());
 	}
@@ -189,19 +196,17 @@ public class AssignmentQueries {
 
 	// --- views ---------------------------------------------------------------------------------
 
+	/** Whether the assignment takes work at {@code now} by its own deadline (what a reviewing teacher reads); a student's is {@link EffectiveDeadlines}. */
 	static boolean accepting(AssignmentRow a, Instant now) {
-		if (a.status() != AssignmentStatus.PUBLISHED) {
-			return false;
-		}
-		if (a.dueAt() == null || !now.isAfter(a.dueAt())) {
-			return true;
-		}
-		return a.allowLate() && (a.lateUntil() == null || !now.isAfter(a.lateUntil()));
+		return EffectiveDeadlines.accepting(a, EffectiveDeadlines.ofAssignment(a), now);
 	}
 
-	/** Whether a new attempt can start: nothing started yet, or the teacher asked for a resubmission and attempts are left. */
-	static boolean canStartAttempt(AssignmentRow a, SubmissionRow latest, Instant now) {
-		if (!accepting(a, now)) {
+	/**
+	 * Whether a new attempt can start: work is accepted for the student (their own deadline applies, and in a group assignment they
+	 * have a group), and nothing started yet or the teacher asked for a resubmission and attempts are left.
+	 */
+	static boolean canStartAttempt(AssignmentRow a, boolean acceptingForStudent, SubmissionRow latest) {
+		if (!acceptingForStudent) {
 			return false;
 		}
 		return latest == null || (latest.status() == SubmissionStatus.RESUBMIT_REQUESTED && latest.attemptNumber() < a.maxAttempts());
@@ -240,24 +245,63 @@ public class AssignmentQueries {
 				.list();
 		}
 		Instant now = this.clock.instant();
+		Map<UUID, List<AssignmentDeadlineView>> mine = deadlinesOfActors(user, rows, addressed, now);
 		List<AssignmentView> views = new ArrayList<>();
 		for (AssignmentRow a : rows) {
 			boolean reviewer = reviewing.contains(a.id());
-			boolean accepting = accepting(a, now);
+			// a student or guardian is told whether work is taken with THEIR child's deadline; everybody else by the assignment's own
+			List<AssignmentDeadlineView> own = mine.get(a.id());
+			boolean accepting = (own != null) ? own.stream().anyMatch(AssignmentDeadlineView::accepting) : accepting(a, now);
 			AssignmentStatus s = a.status();
+			// who may hand in: a child's own deadline must still take work, and in group work only the member themself writes
+			boolean maySubmit = own != null && own.stream()
+				.anyMatch((d) -> d.accepting() && (!a.groupWork() || d.studentId().equals(user.userId())));
 			AssignmentCapabilities caps = new AssignmentCapabilities(reviewer && s != AssignmentStatus.ARCHIVED,
 					reviewer && (s == AssignmentStatus.DRAFT || s == AssignmentStatus.SCHEDULED), reviewer && s == AssignmentStatus.PUBLISHED,
 					reviewer && (s == AssignmentStatus.PUBLISHED || s == AssignmentStatus.CLOSED),
 					reviewer && (s == AssignmentStatus.DRAFT || s == AssignmentStatus.SCHEDULED),
-					reviewer && s != AssignmentStatus.DRAFT && s != AssignmentStatus.SCHEDULED, addressed.contains(a.id()) && accepting);
+					reviewer && s != AssignmentStatus.DRAFT && s != AssignmentStatus.SCHEDULED, maySubmit);
 			String[] n = names.getOrDefault(a.id(), new String[2]);
 			views.add(new AssignmentView(a.id(), a.schoolId(), a.classId(), n[0], a.subjectId(), n[1], a.academicPeriodId(), a.type(),
 					a.title(), a.instructions(), a.submissionTypes().stream().sorted().toList(), a.publishAt(), a.dueAt(), a.allowLate(),
 					a.lateUntil(), a.maxAttempts(), a.assignedToAll(), a.status(), a.publishedAt(), a.closedAt(), a.createdBy(),
 					a.createdAt(), fileViews.getOrDefault(a.id(), List.of()), reviewer ? targets.getOrDefault(a.id(), List.of()) : null,
-					accepting, caps));
+					a.groupWork(), (reviewer && a.groupWork()) ? this.groupSettings.maxSize(a.schoolId()) : null, own, accepting, caps));
 		}
 		return views;
+	}
+
+	/**
+	 * The deadline of each child the caller acts for (themself as a student, their children as a guardian) at each assignment that is
+	 * addressed to them, through the one effective-deadline definition (the SQL functions): the assignment's own, or the extension
+	 * of the child or their group. An assignment the caller has no child in is absent.
+	 */
+	private Map<UUID, List<AssignmentDeadlineView>> deadlinesOfActors(CurrentUser user, List<AssignmentRow> rows, Set<UUID> addressed,
+			Instant now) {
+		Map<UUID, List<AssignmentDeadlineView>> result = new HashMap<>();
+		if (addressed.isEmpty()) {
+			return result;
+		}
+		Map<UUID, AssignmentRow> byId = new HashMap<>();
+		rows.forEach((r) -> byId.put(r.id(), r));
+		this.jdbc.sql("select a.id as assignment_id, x.student_id, assignment_effective_due(a.id, x.student_id) as due,"
+				+ " assignment_effective_late_until(a.id, x.student_id) as late, assignment_extension_id(a.id, x.student_id) is not null as ext,"
+				+ " (not a.group_work or assignment_group_of(a.id, x.student_id) is not null) as has_group"
+				+ " from assignments a cross join lateral (" + this.audience.actors("a") + ") x where a.id in (:ids) order by a.id, x.student_id")
+			.param("ids", new ArrayList<>(addressed))
+			.param("au_user", user.userId())
+			.query((rs, i) -> {
+				AssignmentRow a = byId.get(Rows.uuid(rs, "assignment_id"));
+				EffectiveDeadlines.Deadline deadline = new EffectiveDeadlines.Deadline(Rows.instant(rs, "due"), Rows.instant(rs, "late"),
+						rs.getBoolean("ext"));
+				boolean accepting = rs.getBoolean("has_group") && EffectiveDeadlines.accepting(a, deadline, now);
+				result.computeIfAbsent(a.id(), (k) -> new ArrayList<>())
+					.add(new AssignmentDeadlineView(Rows.uuid(rs, "student_id"), deadline.dueAt(), deadline.lateUntil(), deadline.extended(),
+							accepting));
+				return 0;
+			})
+			.list();
+		return result;
 	}
 
 	private Set<UUID> idsWhere(List<UUID> ids, SqlFragment fragment) {

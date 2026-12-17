@@ -46,10 +46,13 @@ public class TutorAccess {
 
 	private final Clock clock;
 
-	TutorAccess(SettingsService settings, JdbcClient jdbc, Clock clock) {
+	private final TutorBanMarkers bans;
+
+	TutorAccess(SettingsService settings, JdbcClient jdbc, Clock clock, TutorBanMarkers bans) {
 		this.settings = settings;
 		this.jdbc = jdbc;
 		this.clock = clock;
+		this.bans = bans;
 	}
 
 	/** One row of {@code tutor_profiles} as the services need it. */
@@ -133,7 +136,8 @@ public class TutorAccess {
 	}
 
 	void requireEligible(UUID userId) {
-		if (!eligible(userId)) {
+		// M27a: a phone of a tutor removed by a confirmed moderation case cannot start a fresh profile (the same generic refusal)
+		if (!eligible(userId) || this.bans.phoneBanned(userId)) {
 			throw ApiException.forbidden("tutor.not_eligible");
 		}
 	}

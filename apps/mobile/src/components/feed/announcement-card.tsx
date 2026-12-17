@@ -14,7 +14,8 @@ import { Text } from '../ui';
 import { Tint } from './tint';
 
 /**
- * The newest announcement the API lists for the person, as a tinted card on top of the feed that opens the announcement. Its
+ * The newest announcement the API lists for the person, as a slim tinted banner on top of the feed (the title on one line, the
+ * kind, author and day under it) that opens the announcement. Its
  * title is shown as plain text (React escapes it; nothing is parsed) and never leaves memory. No announcement, no card.
  * `schoolId` narrows it to the school of a class feed; a parent's home feed asks across schools.
  */
@@ -41,7 +42,9 @@ export function FeedAnnouncementCard({ schoolId }: { schoolId: string | null }) 
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing[3],
-        padding: spacing[4],
+        minHeight: minTouchTarget + 12,
+        paddingVertical: spacing[2],
+        paddingHorizontal: spacing[3],
         borderRadius: radii.xl,
         overflow: 'hidden',
         backgroundColor: colors.card,
@@ -53,30 +56,20 @@ export function FeedAnnouncementCard({ schoolId }: { schoolId: string | null }) 
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={{ width: minTouchTarget, height: minTouchTarget, borderRadius: radii.full, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-        <SymbolView name={{ ios: 'megaphone.fill', android: 'campaign', web: 'campaign' }} size={22} tintColor={colors.primaryForeground} />
+        style={{ width: 32, height: 32, borderRadius: radii.full, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+        <SymbolView name={{ ios: 'megaphone.fill', android: 'campaign', web: 'campaign' }} size={16} tintColor={colors.primaryForeground} />
       </View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-          <Text variant="label" numberOfLines={1} style={{ color: colors.foreground, letterSpacing: 0.5, flexShrink: 1 }}>
-            {type.toUpperCase()}
-          </Text>
-          {unread ? (
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.destructive }} />
-          ) : null}
-        </View>
-        <Text variant="heading" numberOfLines={2}>
+      <View style={{ flex: 1 }}>
+        <Text variant="label" numberOfLines={1}>
           {card.title}
         </Text>
         <Text variant="caption" numberOfLines={1}>
-          {details}
+          {[type, details].filter(Boolean).join(' · ')}
         </Text>
       </View>
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' }}>
-        <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={16} tintColor={colors.primary} />
+      {unread ? <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.destructive }} /> : null}
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={14} tintColor={colors.primary} />
       </View>
     </Pressable>
   );

@@ -17,10 +17,6 @@ import { cn } from "@/lib/utils";
 import { CategoryIcon } from "./category-icon";
 import { PointsDonut } from "./donut-chart";
 import { HomeAwardButton } from "./home-award-sheet";
-import { AttendanceHistory } from "@/components/attendance/attendance-history";
-import { StudentFeed } from "@/components/feed/family-feed";
-import { FeedBanner } from "@/components/feed/feed-banner";
-import { StudentTiles } from "@/components/student/student-tiles";
 
 /**
  * A child's points: School points and Home points as two separate sections, never added together. Used by the
@@ -33,6 +29,7 @@ export function StudentPointsView({
   audience,
   canAwardHome = false,
   heading,
+  only,
 }: {
   schoolId: string;
   studentId: string;
@@ -41,6 +38,8 @@ export function StudentPointsView({
   canAwardHome?: boolean;
   /** Shown above the sections, e.g. the school's name. */
   heading?: string;
+  /** Show just this part (a tab of the student's points page); everything when absent. */
+  only?: "school" | "home" | "badges";
 }) {
   const t = useTranslations("family.points");
   const points = useQuery({
@@ -63,19 +62,24 @@ export function StudentPointsView({
         </h2>
       ) : null}
 
-      <Section
-        schoolId={schoolId}
-        studentId={studentId}
-        kind="SCHOOL"
-        section={school}
-        title={t("school.title")}
-        description={t(audience === "student" ? "school.descriptionStudent" : "school.descriptionGuardian")}
-        testId="school-points-section"
-      />
+      {!only || only === "school" ? (
+        <Section
+          schoolId={schoolId}
+          studentId={studentId}
+          kind="SCHOOL"
+          section={school}
+          title={t("school.title")}
+          description={t(audience === "student" ? "school.descriptionStudent" : "school.descriptionGuardian")}
+          testId="school-points-section"
+        />
+      ) : null}
 
-      {data.badges.length > 0 ? <BadgesEarned badges={data.badges} /> : null}
+      {!only ? (data.badges.length > 0 ? <BadgesEarned badges={data.badges} /> : null) : only === "badges" ? (
+        data.badges.length > 0 ? <BadgesEarned badges={data.badges} /> : <EmptyNotice>{t("badgesEmpty")}</EmptyNotice>
+      ) : null}
 
-      {home ? (
+      {only === "home" && !home ? <EmptyNotice>{t("noPoints")}</EmptyNotice> : null}
+      {(!only || only === "home") && home ? (
         <Section
           schoolId={schoolId}
           studentId={studentId}
@@ -300,44 +304,5 @@ function BadgesEarned({ badges }: { badges: StudentPoints["badges"] }) {
         </ul>
       </CardContent>
     </Card>
-  );
-}
-
-/** The student's own page: a welcome banner and tiles on top of the class feed, then one points view per school the student belongs to. */
-export function StudentHome({ schools, name }: { schools: { schoolId: string; schoolName: string; studentId: string }[]; name: string }) {
-  const t = useTranslations("family.points");
-  const hero = (
-    <>
-      <FeedBanner as="h1" titleId="student-feed-title" icon="👋" title={t("studentHello", { name })} subtitle={t("studentLead")} />
-      <StudentTiles showPortfolio={schools.length > 0} />
-    </>
-  );
-  return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      {schools.length === 0 ? (
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-          {hero}
-          <EmptyNotice>{t("noSchool")}</EmptyNotice>
-        </div>
-      ) : (
-        <StudentFeed intro={hero} />
-      )}
-      {/* the same left edge and width as the feed above */}
-      <div className="grid gap-x-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="flex min-w-0 flex-col gap-6">
-          {schools.map((school) => (
-            <div key={school.studentId} className="flex flex-col gap-6">
-              <StudentPointsView
-                schoolId={school.schoolId}
-                studentId={school.studentId}
-                audience="student"
-                heading={schools.length > 1 ? school.schoolName : undefined}
-              />
-              <AttendanceHistory schoolId={school.schoolId} studentId={school.studentId} audience="student" heading={schools.length > 1 ? school.schoolName : undefined} />
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
   );
 }

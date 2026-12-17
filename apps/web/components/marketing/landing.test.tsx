@@ -54,7 +54,8 @@ describe.each(["en", "am"] as const)("landing page (%s)", (locale) => {
   it("sends each kind of person to the right place, students to their class code", () => {
     const picker = html.slice(html.indexOf('id="role-picker"'), html.indexOf("</ul>", html.indexOf('id="role-picker"')));
     const hrefs = [...picker.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-    expect(hrefs).toEqual(["/sign-in", "/sign-in", "/student-code", "/sign-in"]);
+    // The class-code sign-in is a whole document load (a plain anchor with the language): its camera policy is its own response's.
+    expect(hrefs).toEqual(["/sign-in", "/sign-in", `/${locale}/student-code`, "/sign-in"]);
     expect(html).toContain('href="/connect"');
   });
 

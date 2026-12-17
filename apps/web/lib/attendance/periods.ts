@@ -72,8 +72,40 @@ export interface RollLike {
   groupId?: string | null;
 }
 
-/** The subject can be chosen only on a period roll nobody has taken yet: once the roll exists its subject never changes. */
-export const subjectEditable = (roll: Pick<RollLike, "slot" | "sessionId">): boolean => isPeriodSlot(roll.slot) && !roll.sessionId;
+/**
+ * The subject can be chosen only on a period roll nobody has taken yet, and only when the period is not a lesson of the
+ * class's published timetable (then the lesson's subject is the roll's): once the roll exists its subject never changes.
+ */
+export const subjectEditable = (roll: Pick<RollLike, "slot" | "sessionId">, lesson?: PeriodLesson | null): boolean =>
+  isPeriodSlot(roll.slot) && !roll.sessionId && !lesson;
+
+/**
+ * One lesson of the class's published timetable on the roll's date, as the API answers it (`periods` of the roll): the
+ * slot it leads to, its subject and its times (instants; shown in the roll's own time zone).
+ */
+export interface PeriodLesson {
+  slot: string;
+  subjectId: string;
+  subjectName?: string | null;
+  startsAt: string;
+  endsAt: string;
+  state?: string;
+  mine?: boolean;
+  taken?: boolean;
+}
+
+/** The lesson behind a period slot (undefined: the school's own slots, or nothing is taught in that period). */
+export const lessonOf = <T extends Pick<PeriodLesson, "slot">>(periods: readonly T[] | undefined, slot: string): T | undefined =>
+  periods?.find((p) => p.slot === slot);
+
+/** "08:00 – 08:45" in the zone of the roll, never the browser's. */
+export function formatLessonTimes(startsAt: string, endsAt: string, timeZone: string, locale: string): string {
+  const format = new Intl.DateTimeFormat(locale, { timeStyle: "short", timeZone });
+  const from = new Date(startsAt);
+  const to = new Date(endsAt);
+  if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return "";
+  return `${format.format(from)} – ${format.format(to)}`;
+}
 
 /**
  * The subject a write names. Never on a slot that is not a period (the API answers 400

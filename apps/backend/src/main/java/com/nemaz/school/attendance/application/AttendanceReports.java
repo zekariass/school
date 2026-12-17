@@ -1,8 +1,6 @@
 package com.nemaz.school.attendance.application;
 
-import java.io.IOException;
-import java.io.StringWriter;
-import java.nio.charset.StandardCharsets;
+import java.io.ByteArrayOutputStream;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -19,14 +17,17 @@ import com.nemaz.school.common.pagination.Cursors;
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.text.CsvCells;
+import com.nemaz.school.reports.CsvReportWriter;
+import com.nemaz.school.reports.ReportCaps;
+import com.nemaz.school.reports.ReportSource;
+import com.nemaz.school.reports.ReportWriter;
 import com.nemaz.school.system.RateLimiter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
-import org.apache.commons.csv.CSVFormat;
-import org.apache.commons.csv.CSVPrinter;
 
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,7 +43,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class AttendanceReports {
 
-	static final int MAX_EXPORT_ROWS = 50_000;
+	/** Rows a query fetches per page while a file is written. */
+	private static final int PAGE = 2_000;
 
 	static final int MAX_RANGE_DAYS = 400;
 
@@ -58,8 +60,11 @@ public class AttendanceReports {
 
 	private final MessageSource messages;
 
+	private final ReportCaps caps;
+
 	AttendanceReports(AttendanceAccess access, SchoolTime time, JdbcClient jdbc, RateLimiter limiter, AuditLog audit,
-			MessageSource messages) {
+			MessageSource messages, ReportCaps caps) {
+		this.caps = caps;
 		this.access = access;
 		this.time = time;
 		this.jdbc = jdbc;
@@ -87,7 +92,16 @@ public class AttendanceReports {
 				throw ApiException.badRequest("invalid_cursor");
 			}
 		}
-		List<Sorted> rows = this.jdbc.sql("select * from (" + REPORT_SELECT + """
+		List<Sorted> rows = summaryPage(schoolId, classId, studentId, range, afterName, afterStudent, afterClass, pageSize + 1);
+		return CursorPage
+			.fromOverfetch(rows, pageSize,
+					(r) -> Cursors.encode(r.sortName(), r.row().studentId().toString(), r.row().classId().toString()))
+			.map(Sorted::row);
+	}
+
+	private List<Sorted> summaryPage(UUID schoolId, UUID classId, UUID studentId, Range range, String afterName, UUID afterStudent,
+			UUID afterClass, int size) {
+		return this.jdbc.sql("select * from (" + REPORT_SELECT + """
 				) x where (cast(:as_an as text) is null
 				           or (x.sort_name, x.student_id, x.class_id) > (cast(:as_an as text), cast(:as_as as uuid), cast(:as_ac as uuid)))
 				order by x.sort_name, x.student_id, x.class_id limit :as_n""")
@@ -99,46 +113,136 @@ public class AttendanceReports {
 			.param("as_an", afterName)
 			.param("as_as", afterStudent)
 			.param("as_ac", afterClass)
-			.param("as_n", pageSize + 1)
+			.param("as_n", size)
 			.query(AttendanceReports::row)
 			.list();
-		return CursorPage
-			.fromOverfetch(rows, pageSize,
-					(r) -> Cursors.encode(r.sortName(), r.row().studentId().toString(), r.row().classId().toString()))
-			.map(Sorted::row);
 	}
 
-	/** The whole report as a CSV file (at most {@value #MAX_EXPORT_ROWS} rows: narrow the range or the class beyond that). */
+	/**
+	 * The whole report as a CSV file (at most {@code school.reports.sync-row-cap} rows, 50,000 by default: above that 413 {@code attendance.export_too_large},
+	 * which names the background report {@code ATTENDANCE_SUMMARY} that makes the same file without the cap, U-34).
+	 */
 	@Transactional
 	public ExportFile export(CurrentUser user, UUID schoolId, UUID classId, UUID studentId, LocalDate from, LocalDate to) {
 		authorize(user, schoolId, classId);
 		this.limiter.consume("attendance-export", user.userId().toString(), 10, Duration.ofMinutes(10),
 				"attendance.export_rate_limited", RateLimiter.FailureMode.OPEN);
 		Range range = range(schoolId, from, to);
+		ExportFile file = file("attendance-report.csv", AttendanceReportSources.SUMMARY,
+				(writer) -> writeSummary(schoolId, classId, studentId, range, writer));
+		auditSummary(schoolId, classId, studentId, range, file.rows(), false);
+		return file;
+	}
+
+	/** The summary rows in keyset pages, in student name order: the one place they are made. */
+	private void writeSummary(UUID schoolId, UUID classId, UUID studentId, Range range, ReportWriter writer) {
 		Locale locale = LocaleContextHolder.getLocale();
-		List<Sorted> rows = this.jdbc.sql("select * from (" + REPORT_SELECT + ") x order by x.sort_name, x.student_id, x.class_id limit :as_n")
-			.param("as_school", schoolId)
-			.param("as_class", classId)
-			.param("as_student", studentId)
-			.param("as_from", java.sql.Date.valueOf(range.from()))
-			.param("as_to", java.sql.Date.valueOf(range.to()))
-			.param("as_n", MAX_EXPORT_ROWS + 1)
-			.query(AttendanceReports::row)
-			.list();
-		if (rows.size() > MAX_EXPORT_ROWS) {
-			throw ApiException.unprocessable("attendance.export_too_large");
+		writer.header(List.of(text("student", locale), text("class", locale), text("marked", locale), text("present", locale),
+				text("absent", locale), text("late", locale), text("excused", locale), text("left_early", locale),
+				text("minutes_late", locale)));
+		String afterName = null;
+		UUID afterStudent = null;
+		UUID afterClass = null;
+		List<Sorted> page;
+		do {
+			page = summaryPage(schoolId, classId, studentId, range, afterName, afterStudent, afterClass, PAGE);
+			for (Sorted s : page) {
+				AttendanceReportRow r = s.row();
+				writer.row(CsvCells.safe(r.studentName()), CsvCells.safe(r.className()), r.marked(), r.present(), r.absent(), r.late(),
+						r.excused(), r.leftEarly(), r.minutesLate());
+			}
+			if (!page.isEmpty()) {
+				Sorted last = page.getLast();
+				afterName = last.sortName();
+				afterStudent = last.row().studentId();
+				afterClass = last.row().classId();
+			}
 		}
-		this.audit.record(AuditEntry.of("attendance.report.export", AuditOutcome.SUCCESS)
+		while (page.size() == PAGE);
+	}
+
+	private void auditSummary(UUID schoolId, UUID classId, UUID studentId, Range range, long rows, boolean background) {
+		AuditEntry entry = AuditEntry.of("attendance.report.export", AuditOutcome.SUCCESS)
 			.target("school", schoolId)
 			.school(schoolId)
 			.metadata("classId", (classId != null) ? classId.toString() : null)
 			.metadata("studentId", (studentId != null) ? studentId.toString() : null)
 			.metadata("from", range.from().toString())
 			.metadata("to", range.to().toString())
-			.metadata("rows", rows.size()));
-		return new ExportFile(csv(rows, locale), "attendance-report.csv");
+			.metadata("rows", rows);
+		this.audit.record(background ? entry.metadata("background", true) : entry);
 	}
 
+	/** The synchronous download: the rows go to memory through the writer a background job uses; the row after the cap is refused. */
+	private ExportFile file(String filename, String backgroundType, java.util.function.Consumer<ReportWriter> body) {
+		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+		int cap = this.caps.syncRows();
+		long rows;
+		try (CsvReportWriter csv = new CsvReportWriter(bytes)) {
+			body.accept(new ReportWriter() {
+				@Override
+				public void header(List<String> columns) {
+					csv.header(columns);
+				}
+
+				@Override
+				public void row(Object... cells) {
+					if (csv.rows() >= cap) {
+						throw new ApiException(HttpStatus.CONTENT_TOO_LARGE, "attendance.export_too_large")
+							.with(ReportSource.TOO_LARGE_MEMBER, backgroundType);
+					}
+					csv.row(cells);
+				}
+
+				@Override
+				public long rows() {
+					return csv.rows();
+				}
+			});
+			rows = csv.rows();
+		}
+		return new ExportFile(bytes.toByteArray(), filename, rows);
+	}
+
+	// --- the background reports (U-34) --------------------------------------------------------
+
+	/** The same checks as the synchronous export: the teachers of the class, or {@code school.attendance.read} and the module on. */
+	public void requireReportAccess(CurrentUser user, UUID schoolId, UUID classId) {
+		authorize(user, schoolId, classId);
+	}
+
+	/** The range of a background report, completed with explicit dates (the last 30 days by default), and the slot checked. */
+	public java.util.Map<String, String> normalizeParameters(UUID schoolId, java.util.Map<String, String> given) {
+		checkSlot(given.get("slot"));
+		Range range = range(schoolId, (given.get("from") != null) ? LocalDate.parse(given.get("from")) : null,
+				(given.get("to") != null) ? LocalDate.parse(given.get("to")) : null);
+		java.util.Map<String, String> normalized = new java.util.LinkedHashMap<>(given);
+		normalized.put("from", range.from().toString());
+		normalized.put("to", range.to().toString());
+		return normalized;
+	}
+
+	/** Writes the summary report (type {@code ATTENDANCE_SUMMARY}) for a job. */
+	public void generateSummary(UUID schoolId, java.util.Map<String, String> p, ReportWriter writer) {
+		Range range = new Range(LocalDate.parse(p.get("from")), LocalDate.parse(p.get("to")));
+		UUID classId = id(p.get("classId"));
+		UUID studentId = id(p.get("studentId"));
+		writeSummary(schoolId, classId, studentId, range, writer);
+		auditSummary(schoolId, classId, studentId, range, writer.rows(), true);
+	}
+
+	/** Writes the per-period report (type {@code PERIOD_ATTENDANCE}) for a job. */
+	public void generatePeriod(UUID schoolId, java.util.Map<String, String> p, ReportWriter writer) {
+		Range range = new Range(LocalDate.parse(p.get("from")), LocalDate.parse(p.get("to")));
+		UUID classId = id(p.get("classId"));
+		UUID subjectId = id(p.get("subjectId"));
+		writePeriod(schoolId, classId, p.get("slot"), subjectId, range, writer);
+		auditPeriod(schoolId, classId, p.get("slot"), subjectId, range, writer.rows(), true);
+	}
+
+	private static UUID id(String value) {
+		return (value != null) ? UUID.fromString(value) : null;
+	}
 
 	// --- per-period summary -------------------------------------------------------------------
 
@@ -169,7 +273,17 @@ public class AttendanceReports {
 				throw ApiException.badRequest("invalid_cursor");
 			}
 		}
-		List<SortedPeriod> rows = this.jdbc.sql("select * from (" + PERIOD_SELECT + """
+		List<SortedPeriod> rows = periodPage(schoolId, classId, slot, subjectId, range, afterName, afterClass, afterSlot, afterSubject,
+				pageSize + 1);
+		return CursorPage
+			.fromOverfetch(rows, pageSize,
+					(r) -> Cursors.encode(r.sortName(), r.row().classId().toString(), r.row().slot(), r.subjectKey().toString()))
+			.map(SortedPeriod::row);
+	}
+
+	private List<SortedPeriod> periodPage(UUID schoolId, UUID classId, String slot, UUID subjectId, Range range, String afterName,
+			UUID afterClass, String afterSlot, UUID afterSubject, int size) {
+		return this.jdbc.sql("select * from (" + PERIOD_SELECT + """
 				) x where (cast(:as_an as text) is null
 				           or (x.sort_name, x.class_id, x.slot, x.subject_key)
 				              > (cast(:as_an as text), cast(:as_ac as uuid), cast(:as_asl as text), cast(:as_asub as uuid)))
@@ -184,16 +298,15 @@ public class AttendanceReports {
 			.param("as_ac", afterClass)
 			.param("as_asl", afterSlot)
 			.param("as_asub", afterSubject)
-			.param("as_n", pageSize + 1)
+			.param("as_n", size)
 			.query(AttendanceReports::periodRow)
 			.list();
-		return CursorPage
-			.fromOverfetch(rows, pageSize,
-					(r) -> Cursors.encode(r.sortName(), r.row().classId().toString(), r.row().slot(), r.subjectKey().toString()))
-			.map(SortedPeriod::row);
 	}
 
-	/** The per-period summary as a CSV file: same rules and limits as {@link #export}, audited as {@code attendance.period_report.export}. */
+	/**
+	 * The per-period summary as a CSV file: same rules and limits as {@link #export}, audited as {@code attendance.period_report.export}
+	 * (above the cap: 413 naming the background report {@code PERIOD_ATTENDANCE}).
+	 */
 	@Transactional
 	public ExportFile exportPeriodReport(CurrentUser user, UUID schoolId, UUID classId, String slot, UUID subjectId,
 			LocalDate from, LocalDate to) {
@@ -202,22 +315,43 @@ public class AttendanceReports {
 				"attendance.export_rate_limited", RateLimiter.FailureMode.OPEN);
 		checkSlot(slot);
 		Range range = range(schoolId, from, to);
+		ExportFile file = file("attendance-period-report.csv", AttendanceReportSources.PERIOD,
+				(writer) -> writePeriod(schoolId, classId, slot, subjectId, range, writer));
+		auditPeriod(schoolId, classId, slot, subjectId, range, file.rows(), false);
+		return file;
+	}
+
+	/** The per-period rows in keyset pages: the one place they are made. */
+	private void writePeriod(UUID schoolId, UUID classId, String slot, UUID subjectId, Range range, ReportWriter writer) {
 		Locale locale = LocaleContextHolder.getLocale();
-		List<SortedPeriod> rows = this.jdbc.sql("select * from (" + PERIOD_SELECT
-				+ ") x order by x.sort_name, x.class_id, x.slot, x.subject_key limit :as_n")
-			.param("as_school", schoolId)
-			.param("as_class", classId)
-			.param("as_slot", slot)
-			.param("as_subject", subjectId)
-			.param("as_from", java.sql.Date.valueOf(range.from()))
-			.param("as_to", java.sql.Date.valueOf(range.to()))
-			.param("as_n", MAX_EXPORT_ROWS + 1)
-			.query(AttendanceReports::periodRow)
-			.list();
-		if (rows.size() > MAX_EXPORT_ROWS) {
-			throw ApiException.unprocessable("attendance.export_too_large");
+		writer.header(List.of(text("class", locale), text("slot", locale), text("subject", locale), text("rolls", locale),
+				text("students", locale), text("marked", locale), text("present", locale), text("absent", locale), text("late", locale),
+				text("excused", locale), text("left_early", locale), text("minutes_late", locale)));
+		String afterName = null;
+		UUID afterClass = null;
+		String afterSlot = null;
+		UUID afterSubject = null;
+		List<SortedPeriod> page;
+		do {
+			page = periodPage(schoolId, classId, slot, subjectId, range, afterName, afterClass, afterSlot, afterSubject, PAGE);
+			for (SortedPeriod s : page) {
+				PeriodReportRow r = s.row();
+				writer.row(CsvCells.safe(r.className()), r.slot(), CsvCells.safe(r.subjectName()), r.rolls(), r.students(), r.marked(),
+						r.present(), r.absent(), r.late(), r.excused(), r.leftEarly(), r.minutesLate());
+			}
+			if (!page.isEmpty()) {
+				SortedPeriod last = page.getLast();
+				afterName = last.sortName();
+				afterClass = last.row().classId();
+				afterSlot = last.row().slot();
+				afterSubject = last.subjectKey();
+			}
 		}
-		this.audit.record(AuditEntry.of("attendance.period_report.export", AuditOutcome.SUCCESS)
+		while (page.size() == PAGE);
+	}
+
+	private void auditPeriod(UUID schoolId, UUID classId, String slot, UUID subjectId, Range range, long rows, boolean background) {
+		AuditEntry entry = AuditEntry.of("attendance.period_report.export", AuditOutcome.SUCCESS)
 			.target("school", schoolId)
 			.school(schoolId)
 			.metadata("classId", (classId != null) ? classId.toString() : null)
@@ -225,8 +359,8 @@ public class AttendanceReports {
 			.metadata("subjectId", (subjectId != null) ? subjectId.toString() : null)
 			.metadata("from", range.from().toString())
 			.metadata("to", range.to().toString())
-			.metadata("rows", rows.size()));
-		return new ExportFile(periodCsv(rows, locale), "attendance-period-report.csv");
+			.metadata("rows", rows);
+		this.audit.record(background ? entry.metadata("background", true) : entry);
 	}
 
 	private static void checkSlot(String slot) {
@@ -266,25 +400,6 @@ public class AttendanceReports {
 	}
 
 	private record SortedPeriod(PeriodReportRow row, String sortName, UUID subjectKey) {
-	}
-
-	private byte[] periodCsv(List<SortedPeriod> rows, Locale locale) {
-		StringWriter out = new StringWriter();
-		out.write('\ufeff');
-		try (CSVPrinter printer = new CSVPrinter(out, CSVFormat.DEFAULT)) {
-			printer.printRecord(text("class", locale), text("slot", locale), text("subject", locale), text("rolls", locale),
-					text("students", locale), text("marked", locale), text("present", locale), text("absent", locale),
-					text("late", locale), text("excused", locale), text("left_early", locale), text("minutes_late", locale));
-			for (SortedPeriod s : rows) {
-				PeriodReportRow r = s.row();
-				printer.printRecord(CsvCells.safe(r.className()), r.slot(), CsvCells.safe(r.subjectName()), r.rolls(),
-						r.students(), r.marked(), r.present(), r.absent(), r.late(), r.excused(), r.leftEarly(), r.minutesLate());
-			}
-		}
-		catch (IOException ex) {
-			throw new IllegalStateException(ex);
-		}
-		return out.toString().getBytes(StandardCharsets.UTF_8);
 	}
 
 	private void authorize(CurrentUser user, UUID schoolId, UUID classId) {
@@ -340,27 +455,6 @@ public class AttendanceReports {
 	private record Sorted(AttendanceReportRow row, String sortName) {
 	}
 
-	// --- CSV --------------------------------------------------------------------------------
-
-	private byte[] csv(List<Sorted> rows, Locale locale) {
-		StringWriter out = new StringWriter();
-		out.write('﻿');
-		try (CSVPrinter printer = new CSVPrinter(out, CSVFormat.DEFAULT)) {
-			printer.printRecord(text("student", locale), text("class", locale), text("marked", locale), text("present", locale),
-					text("absent", locale), text("late", locale), text("excused", locale), text("left_early", locale),
-					text("minutes_late", locale));
-			for (Sorted s : rows) {
-				AttendanceReportRow r = s.row();
-				printer.printRecord(CsvCells.safe(r.studentName()), CsvCells.safe(r.className()), r.marked(), r.present(),
-						r.absent(), r.late(), r.excused(), r.leftEarly(), r.minutesLate());
-			}
-		}
-		catch (IOException ex) {
-			throw new IllegalStateException(ex);
-		}
-		return out.toString().getBytes(StandardCharsets.UTF_8);
-	}
-
 	private String text(String column, Locale locale) {
 		return this.messages.getMessage("attendance.report.csv." + column, null, locale);
 	}
@@ -380,7 +474,13 @@ public class AttendanceReports {
 			int excused, int leftEarly, long minutesLate) {
 	}
 
-	public record ExportFile(byte[] content, String filename) {
+	/** A downloadable file; {@code rows} is the number of data rows when the report counts them (0 otherwise). */
+	public record ExportFile(byte[] content, String filename, long rows) {
+
+		public ExportFile(byte[] content, String filename) {
+			this(content, filename, 0);
+		}
+
 	}
 
 }

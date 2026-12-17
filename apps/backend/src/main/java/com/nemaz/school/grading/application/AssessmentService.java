@@ -72,19 +72,20 @@ public class AssessmentService {
 	/** An assessment as the rules need it. */
 	record Row(UUID id, UUID schoolId, UUID classId, UUID subjectId, UUID periodId, AssessmentType type, String title, UUID schemeId,
 			UUID rubricId, BigDecimal maxScore, BigDecimal weight, LocalDate assessedOn, AssessmentStatus status, Instant publishedAt,
-			int version, UUID componentId) {
+			int version, UUID componentId, UUID assignmentId) {
 	}
 
 	static final String COLUMNS = """
 			a.id, a.school_id, a.class_id, a.subject_id, a.academic_period_id, a.assessment_type, a.title, a.grading_scheme_id, a.rubric_id,
-			a.max_score, a.weight, a.assessed_on, a.status, a.results_published_at, a.version, a.assessment_plan_component_id""";
+			a.max_score, a.weight, a.assessed_on, a.status, a.results_published_at, a.version, a.assessment_plan_component_id, a.assignment_id""";
 
 	static Row row(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
 		return new Row(Rows.uuid(rs, "id"), Rows.uuid(rs, "school_id"), Rows.uuid(rs, "class_id"), Rows.uuid(rs, "subject_id"),
 				Rows.uuid(rs, "academic_period_id"), AssessmentType.valueOf(rs.getString("assessment_type")), rs.getString("title"),
 				Rows.uuid(rs, "grading_scheme_id"), Rows.uuid(rs, "rubric_id"), rs.getBigDecimal("max_score"), rs.getBigDecimal("weight"),
 				Rows.date(rs, "assessed_on"), AssessmentStatus.valueOf(rs.getString("status")), Rows.instant(rs, "results_published_at"),
-				rs.getInt("version"), Rows.uuid(rs, "assessment_plan_component_id"));
+				rs.getInt("version"), Rows.uuid(rs, "assessment_plan_component_id"),
+				Rows.uuid(rs, "assignment_id"));
 	}
 
 	/** The assessment of the class, locked when asked; 404 {@code grading.assessment_not_found} when it is not in this class. */
@@ -234,6 +235,9 @@ public class AssessmentService {
 				throw ApiException.conflict("grading.assessment_in_plan");
 			}
 		}
+		if (row.assignmentId() != null && r.rubricId() != null) {
+			throw ApiException.conflict("grading.assignment_assessment_rubric"); // its marks come in as plain scores
+		}
 		boolean structural = r.maxScore() != null || r.gradingSchemeId() != null || r.rubricId() != null;
 		if (structural && hasResults(assessmentId)) {
 			throw ApiException.conflict("grading.assessment_has_results");
@@ -297,12 +301,42 @@ public class AssessmentService {
 		if (row.componentId() != null) {
 			requireMarksOpen(assessmentId);
 		}
-		this.tagging.removeAllTags(CurriculumTargetType.ASSESSMENT, assessmentId);
-		this.jdbc.sql("delete from assessments where id = :id").param("id", assessmentId).update();
+		remove(assessmentId);
 		this.audit.record(AuditEntry.of("grading.assessment.delete", AuditOutcome.SUCCESS)
 			.target("assessment", assessmentId)
 			.school(schoolId)
 			.metadata("classId", classId.toString()));
+	}
+
+	/**
+	 * The assessment made for an assignment that counts in the gradebook (type ASSIGNMENT, refused by {@link #create}). The caller
+	 * ({@link AssignmentLinkService}) has checked the rights, the class, the subject and the period.
+	 */
+	UUID insertForAssignment(UUID actorId, UUID schoolId, UUID classId, UUID assignmentId, UUID subjectId, UUID periodId, String title,
+			BigDecimal maxScore, BigDecimal weight) {
+		UUID id = Ids.newId();
+		this.jdbc.sql("""
+				insert into assessments (id, school_id, class_id, subject_id, academic_period_id, assessment_type, title, assignment_id,
+				                         created_from_assignment, max_score, weight, created_by)
+				values (:id, :school, :class, :subject, :period, 'ASSIGNMENT', :title, :assignment, true, :max, :weight, :by)""")
+			.param("id", id)
+			.param("school", schoolId)
+			.param("class", classId)
+			.param("subject", subjectId)
+			.param("period", periodId)
+			.param("title", title)
+			.param("assignment", assignmentId)
+			.param("max", maxScore)
+			.param("weight", weight)
+			.param("by", actorId)
+			.update();
+		return id;
+	}
+
+	/** Removes an assessment that holds no mark, with its objective tags. The caller has checked that. */
+	void remove(UUID assessmentId) {
+		this.tagging.removeAllTags(CurriculumTargetType.ASSESSMENT, assessmentId);
+		this.jdbc.sql("delete from assessments where id = :id").param("id", assessmentId).update();
 	}
 
 	/** An assessment of a plan whose marklist is submitted, approved or published cannot change (M40): reopen the marklist first. */
@@ -341,7 +375,7 @@ public class AssessmentService {
 
 	static AssessmentView view(Row r, Counts counts) {
 		return new AssessmentView(r.id(), r.classId(), r.subjectId(), r.periodId(), r.type(), r.title(), r.schemeId(), r.rubricId(),
-				r.maxScore(), r.weight(), r.assessedOn(), r.status(), r.publishedAt(), counts, r.version(), r.componentId());
+				r.maxScore(), r.weight(), r.assessedOn(), r.status(), r.publishedAt(), counts, r.version(), r.componentId(), r.assignmentId());
 	}
 
 	// --- checks -----------------------------------------------------------------------------------------------
@@ -373,7 +407,7 @@ public class AssessmentService {
 	}
 
 	/** True when a result row carries a mark, an absence, an exemption or feedback. */
-	private boolean hasMarks(UUID assessmentId) {
+	boolean hasMarks(UUID assessmentId) {
 		return this.jdbc.sql("""
 				select exists (select 1 from assessment_results where assessment_id = :id
 				  and (score is not null or is_absent or is_excused or feedback is not null))""")

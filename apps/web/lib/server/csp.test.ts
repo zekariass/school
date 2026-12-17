@@ -9,6 +9,7 @@ import {
   buildContentSecurityPolicy,
   createNonce,
   cspConfigFor,
+  isClassroomPath,
   parseOrigins,
   scriptHash,
   websocketOrigin,
@@ -77,6 +78,50 @@ describe("the production policy", () => {
     expect([...d].filter(([, sources]) => sources.includes("'unsafe-inline'")).map(([name]) => name)).toEqual([
       "style-src",
     ]);
+  });
+});
+
+describe("the online classroom page (M46)", () => {
+  const withClassroom = directives(buildContentSecurityPolicy({ ...PRODUCTION, classroom: true }));
+  const without = directives(buildContentSecurityPolicy(PRODUCTION));
+
+  it("recognises the page of a lesson's classroom, with or without a language prefix, and no other page", () => {
+    const id = "6b2e1d63-2222-4333-8444-555566667777";
+    expect(isClassroomPath(`/en/tutoring/classroom/${id}`)).toBe(true);
+    expect(isClassroomPath(`/am/tutoring/classroom/${id}/`)).toBe(true);
+    expect(isClassroomPath(`/tutoring/classroom/${id}`)).toBe(true);
+    expect(isClassroomPath(`/en/tutoring/lessons/${id}`)).toBe(false);
+    expect(isClassroomPath(`/en/tutoring/classroom/${id}/extra`)).toBe(false);
+    expect(isClassroomPath("/en/tutoring/classroom/not-an-id")).toBe(false);
+    expect(isClassroomPath("/en/tutor")).toBe(false);
+  });
+
+  it("adds the provider's origins to the classroom page only, in the narrowest directives", () => {
+    const base = cspConfigFor({ nodeEnv: "production", mediaOrigins: "https://acct.r2.cloudflarestorage.com", realtimeUrl: "wss://api.example.org/ws", appOrigin: "https://app.example.org" }, "https://app.example.org/en", "n");
+    const room = cspConfigFor({ nodeEnv: "production", mediaOrigins: "https://acct.r2.cloudflarestorage.com", realtimeUrl: "wss://api.example.org/ws", appOrigin: "https://app.example.org" }, "https://app.example.org/en", "n", "/en/tutoring/classroom/6b2e1d63-2222-4333-8444-555566667777");
+    expect(base.classroom).toBe(false);
+    expect(room.classroom).toBe(true);
+    expect(withClassroom.get("connect-src")).toEqual(expect.arrayContaining(["https://api.realtime.cloudflare.com", "https://rtk-assets.realtime.cloudflare.com", "wss://realtime.cloudflare.com", "wss://*.realtime.cloudflare.com"]));
+    expect(withClassroom.get("img-src")).toContain("https://rtk-assets.realtime.cloudflare.com");
+    expect(withClassroom.get("media-src")).toContain("https://rtk-assets.realtime.cloudflare.com");
+    expect(withClassroom.get("worker-src")).toEqual(["'self'", "blob:"]);
+    for (const name of ["connect-src", "img-src", "media-src", "worker-src"]) {
+      expect(without.get(name)!.join(" "), name).not.toContain("realtime.cloudflare.com");
+    }
+    expect(without.get("worker-src")).toEqual(["'self'"]);
+  });
+
+  it("changes nothing else: no script, style, font, frame or form origin, and no wildcard outside connect-src", () => {
+    for (const name of ["default-src", "script-src", "style-src", "font-src", "frame-src", "object-src", "base-uri", "form-action", "frame-ancestors", "manifest-src"]) {
+      expect(withClassroom.get(name), name).toEqual(without.get(name));
+    }
+    for (const [name, sources] of withClassroom) {
+      if (name === "connect-src") continue;
+      for (const source of sources) expect(source, name).not.toContain("*");
+    }
+    // The one wildcard is a subdomain of the provider's own name, as a WebSocket.
+    expect(withClassroom.get("connect-src")!.filter((s) => s.includes("*"))).toEqual(["wss://*.realtime.cloudflare.com"]);
+    expect(withClassroom.get("script-src")!.join(" ")).not.toContain("cloudflare");
   });
 });
 

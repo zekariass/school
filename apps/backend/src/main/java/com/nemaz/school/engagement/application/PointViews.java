@@ -278,7 +278,7 @@ public class PointViews {
 					classes.add(classId);
 				}
 			}
-			if (classes.isEmpty() && !this.access.memberships().teachesStudent(user.userId(), studentId)) {
+			if (classes.isEmpty() && !this.access.memberships().teachesStudent(schoolId, user.userId(), studentId)) {
 				throw this.access.studentDenied(user, schoolId, studentId);
 			}
 		}

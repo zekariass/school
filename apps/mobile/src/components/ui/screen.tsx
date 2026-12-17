@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View, type RefreshControlProps, type StyleProp,
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 export interface ScreenProps {
   children: ReactNode;
@@ -17,7 +18,7 @@ export interface ScreenProps {
 /** Background + safe area + the app's standard horizontal padding. */
 export function Screen({ children, scroll = false, refreshControl, edges = ['top'], contentStyle }: ScreenProps) {
   const { colors, spacing } = useAppTheme();
-  const padding = { paddingHorizontal: spacing[5], paddingVertical: spacing[4], gap: spacing[4] };
+  const padding = { paddingHorizontal: SCREEN_INSET, paddingVertical: spacing[4], gap: spacing[4] };
 
   return (
     <SafeAreaView edges={edges} style={[styles.fill, { backgroundColor: colors.background }]}>

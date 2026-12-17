@@ -76,6 +76,10 @@ class ExamSecrecyTest extends ExamTestSupport {
 			clean(who2 + " grading queue", raw(HttpMethod.GET, sitting(g, quiz) + "/grading-queue", who, null, 403, 404), false);
 			clean(who2 + " attempts", raw(HttpMethod.GET, quizzes(g, g.class1A()) + "/" + quiz + "/attempts", who, null, 403, 404), false);
 			clean(who2 + " banks", raw(HttpMethod.GET, banks(g), who, null, 403, 404), false);
+			// M42 follow-up: the guardian's list of the child's exams and the calendar's exam source carry no paper and no key either
+			clean(who2 + " family exams", raw(HttpMethod.GET, exams(g) + "/family?studentId=" + g.a1(), who, null, 200, 400, 404), false);
+			clean(who2 + " calendar", raw(HttpMethod.GET, "/api/v1/calendar?from=" + this.clock.instant().minus(Duration.ofDays(1)) + "&to="
+					+ this.clock.instant().plus(Duration.ofDays(3)) + "&sources=EXAM_SITTING", who, null, 200, 404), false);
 			clean(who2 + " grades", raw(HttpMethod.GET, g.grading() + "/results?studentId=" + g.a1(), who, null, 200, 400, 404), false);
 		}
 		for (Persona who : List.of(g.gA1(), g.studentB1(), g.studentA2())) {

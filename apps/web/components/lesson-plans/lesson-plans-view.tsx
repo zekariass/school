@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarPlusIcon, ChevronRightIcon, ClipboardCheckIcon, NotebookPenIcon, PlusIcon } from "lucide-react";
+import { CalendarPlusIcon, ChevronRightIcon, ClipboardCheckIcon, NotebookPenIcon, PlusIcon, SettingsIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useFormatDate, useFormatInstant } from "@/components/calendar-preference";
@@ -13,8 +13,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
 import { plansTabs, TAB_SCOPE, type PlansTab } from "@/lib/lesson-plans/access";
-import { lessonPlanPath } from "@/lib/lesson-plans/paths";
-import { planWhen } from "@/lib/lesson-plans/plan";
+import { lessonPlanPath, lessonPlanSetupPath } from "@/lib/lesson-plans/paths";
+import { classFilterOptions, planWhen, seenClasses } from "@/lib/lesson-plans/plan";
 import { LEVELS, STATUSES, type Capabilities, type Level, type PlanSummary, type Status } from "@/lib/lesson-plans/types";
 import { LevelBadge, StatusBadge } from "./badges";
 import { LessonPlansGate } from "./gate";
@@ -40,19 +40,30 @@ function Actions() {
   const t = useTranslations("school.lessonPlans.page");
   const caps = useCapabilities().data;
   const [dialog, setDialog] = useState<"new" | "week" | null>(null);
-  if (!caps?.enabled || !caps.canCreate) return null;
+  const { school } = useSchool();
+  if (!caps?.enabled || !(caps.canCreate || caps.canManage)) return null;
   return (
     <>
-      {caps.timetableAvailable ? (
+      {caps.canManage ? (
+        <Button asChild variant="outline" className="min-h-11">
+          <Link href={lessonPlanSetupPath(school.slug)} data-testid="lesson-plans-setup-link">
+            <SettingsIcon aria-hidden />
+            {t("setup")}
+          </Link>
+        </Button>
+      ) : null}
+      {caps.canCreate && caps.timetableAvailable ? (
         <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("week")} data-testid="lesson-plans-week">
           <CalendarPlusIcon aria-hidden />
           {t("planWeek")}
         </Button>
       ) : null}
-      <Button type="button" className="min-h-11" onClick={() => setDialog("new")} data-testid="lesson-plans-new">
-        <PlusIcon aria-hidden />
-        {t("newPlan")}
-      </Button>
+      {caps.canCreate ? (
+        <Button type="button" className="min-h-11" onClick={() => setDialog("new")} data-testid="lesson-plans-new">
+          <PlusIcon aria-hidden />
+          {t("newPlan")}
+        </Button>
+      ) : null}
       {dialog === "new" ? <NewPlanDialog onClose={() => setDialog(null)} /> : null}
       {dialog === "week" ? <WeekDialog onClose={() => setDialog(null)} /> : null}
     </>
@@ -92,12 +103,17 @@ function PlanList({ tab, caps }: { tab: PlansTab; caps: Capabilities }) {
   const [classId, setClassId] = useState("");
   const classes = useClassChoices(!caps.canReadAll);
   const queue = tab === "review";
+  // A reviewer who is not allowed to read everything may be appointed over classes they do not teach: the classes of the plans
+  // the API lists to them are offered too (only what the API named; nothing is guessed).
+  const [seen, setSeen] = useState<ReadonlyMap<string, string>>(() => new Map());
   const { query, items } = usePlans({
     scope: TAB_SCOPE[tab],
     ...(level ? { planLevel: level as Level } : {}),
     ...(status && !queue ? { status: status as Status } : {}),
     ...(classId ? { classId } : {}),
   });
+  const nextSeen = tab === "mine" ? seen : seenClasses(seen, items);
+  if (nextSeen !== seen) setSeen(nextSeen);
   const filtered = !!(level || (status && !queue) || classId);
 
   return (
@@ -107,7 +123,7 @@ function PlanList({ tab, caps }: { tab: PlansTab; caps: Capabilities }) {
         {queue ? null : (
           <SelectField label={t("status")} value={status} onChange={setStatus} noneLabel={t("anyStatus")} options={STATUSES.map((value) => ({ value, label: ts(value) }))} />
         )}
-        <SelectField label={t("class")} value={classId} onChange={setClassId} noneLabel={t("anyClass")} options={(classes.data ?? []).map((c) => ({ value: c.id, label: c.name }))} />
+        <SelectField label={t("class")} value={classId} onChange={setClassId} noneLabel={t("anyClass")} options={classFilterOptions(classes.data ?? [], tab === "mine" ? new Map() : seen)} />
       </div>
       {query.isPending ? (
         <LoadingRows rows={4} />

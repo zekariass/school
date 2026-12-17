@@ -100,6 +100,8 @@ class CurriculumAdoptionApiTest extends CurriculumApiSupport {
 		UUID international = system(null);
 		String otherCountry = this.jdbc.queryForObject("select code from countries where code <> ? order by code limit 1", String.class, countryOf(s.school));
 		UUID foreign = system(otherCountry);
+		// the list is ordered by name and capped at 200, and every test names its systems alike in one shared database: ours sort first
+		this.jdbc.update("update education_systems set name = '0 ' || name where id in (?, ?, ?)", own, international, foreign);
 		JsonNode choices = get(api(s.school) + "/education-systems", s.teacher).body();
 		assertThat(choices.toString()).contains(own.toString(), international.toString()).doesNotContain(foreign.toString());
 

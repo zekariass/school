@@ -23,11 +23,11 @@ public interface ClassMemberships {
 	/** Ends every live class_teachers row of the teacher in the school (status FORMER); returns how many. */
 	int endTeacherMemberships(UUID schoolId, UUID teacherId, UUID actorId);
 
-	/** True when the teacher is ACTIVE in a class in which the student is ACTIVE. */
-	boolean teachesStudent(UUID teacherId, UUID studentId);
+	/** True when the teacher is ACTIVE in a class of the school in which the student is ACTIVE. */
+	boolean teachesStudent(UUID schoolId, UUID teacherId, UUID studentId);
 
-	/** True when both users are ACTIVE in one class, as students or teachers. */
-	boolean shareActiveClass(UUID userA, UUID userB);
+	/** True when both users are ACTIVE in one class of the school, as students or teachers. */
+	boolean shareActiveClass(UUID schoolId, UUID userA, UUID userB);
 
 	/** ACTIVE student ids of one class. */
 	Set<UUID> activeStudentIds(UUID classId);
@@ -35,11 +35,11 @@ public interface ClassMemberships {
 	/** ACTIVE students of the school's classes of one grade level (any status of class). */
 	Set<UUID> activeStudentIdsInGrade(UUID schoolId, UUID gradeLevelId);
 
-	/** ACTIVE students of the classes the teacher is ACTIVE in. */
-	Set<UUID> activeStudentIdsOfTeacher(UUID teacherId);
+	/** ACTIVE students of the classes of the school the teacher is ACTIVE in. */
+	Set<UUID> activeStudentIdsOfTeacher(UUID schoolId, UUID teacherId);
 
-	/** For each student, the ACTIVE classes. */
-	Map<UUID, List<StudentClass>> activeClassesOf(Collection<UUID> studentIds);
+	/** For each student, the ACTIVE classes of the school. */
+	Map<UUID, List<StudentClass>> activeClassesOf(UUID schoolId, Collection<UUID> studentIds);
 
 	/**
 	 * The students who belonged to the class at any moment of [{@code dayStart}, {@code dayEnd}): enrolled before the day

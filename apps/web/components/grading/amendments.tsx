@@ -104,9 +104,12 @@ export function Amendments({ schoolId, classId, sheet, assessments }: { schoolId
                   ? t("proposed", { score: formatScore(a.newScore) })
                   : t("changed", { from: formatScore(a.oldScore), to: formatScore(a.newScore) })}
                 {a.newLabel ? (
-                  <Badge variant="secondary" className="ms-2">
-                    {a.newLabel}
-                  </Badge>
+                  <>
+                    {" "}
+                    <Badge variant="secondary" className="ms-1">
+                      {a.newLabel}
+                    </Badge>
+                  </>
                 ) : null}
               </p>
               <p className="text-muted-foreground">{tr(a.reasonCode)}</p>

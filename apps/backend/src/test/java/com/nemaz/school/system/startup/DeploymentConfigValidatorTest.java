@@ -67,10 +67,10 @@ class DeploymentConfigValidatorTest {
 		return env;
 	}
 
-	/** Valid production configuration (a real SMS provider is not built yet, so a name stands in). */
+	/** Valid production configuration (SMS goes through the providers configured in the database). */
 	private static MockEnvironment validProd() {
 		MockEnvironment env = valid("prod");
-		env.setProperty("school.sms.provider", "africastalking");
+		env.setProperty("school.sms.provider", "routed");
 		env.setProperty("school.sms.allow-console", "false");
 		return env;
 	}
@@ -345,6 +345,18 @@ class DeploymentConfigValidatorTest {
 	}
 
 	// --------------------------------------------------------------- providers
+
+	@Test
+	void routedSmsIsTheDeployedProviderAndRefusesInsecureUrls() {
+		assertThat(problems("prod", (env) -> env.setProperty("school.sms.provider", "routed"))).isEmpty();
+		assertThat(problems("staging", (env) -> env.setProperty("school.sms.provider", "routed"))).isEmpty();
+		assertSingleProblem(problems("prod", (env) -> {
+			env.setProperty("school.sms.provider", "routed");
+			env.setProperty("school.sms.allow-insecure-urls", "true");
+		}), "SCHOOL_SMS_ALLOW_INSECURE_URLS");
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.sms.provider", "africastalking")),
+				"SCHOOL_SMS_PROVIDER must be 'routed'");
+	}
 
 	@Test
 	void consoleSmsIsRefusedInProductionAndNeedsAnExplicitFlagInStaging() {
@@ -623,6 +635,73 @@ class DeploymentConfigValidatorTest {
 		assertThat(problems(local)).isEmpty();
 	}
 
+	// ------------------------------------------------ school payout account keys (D46)
+
+	@Test
+	void theSchoolPayoutAccountKeysAreOptionalButWhenSetMustBeRandomAndNotTheRepositorys() {
+		String valid = java.util.Base64.getEncoder().encodeToString("Q7r#pX2$wB9&kM4*zT1^eV8@nJ5%sH3!".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		for (String profile : new String[] { "staging", "prod" }) {
+			assertThat(problems(profile, (env) -> {
+				env.setProperty("school.settlements.encryption.active-key-id", "k1");
+				env.setProperty("school.settlements.encryption.keys.k1", valid);
+			})).isEmpty();
+			assertSingleProblem(problems(profile, (env) -> env.setProperty("school.settlements.encryption.keys.k1", valid)),
+					"SCHOOL_SETTLEMENTS_ENCRYPTION_ACTIVE_KEY_ID");
+		}
+		for (String key : new String[] { "oprVis6BiPfXwV62gu1X75Oo4KkPpil/hgzvsfjiLPM=", "NIgE2ESWVlKdEgwfD24sRHpq3gRSvCk+QB6ro8UvCN4=",
+				"5SWFJ9CMm9cQCqoJ7DyL68J4o74yrEIXOgVVbZII3xs=" }) {
+			List<String> problems = problems("prod", (env) -> {
+				env.setProperty("school.settlements.encryption.active-key-id", "k1");
+				env.setProperty("school.settlements.encryption.keys.k1", key);
+			});
+			assertSingleProblem(problems, "SCHOOL_SETTLEMENTS_ENCRYPTION_KEYS_K1 is a development or test key");
+			assertThat(problems.getFirst()).doesNotContain(key);
+		}
+	}
+
+	// ------------------------------------------------ home tutorial address keys (M48)
+
+	@Test
+	void theHomeTutorialAddressKeysAreOptionalButWhenSetMustBeRandomAndNotTheRepositorysAndNeverPrinted() {
+		String valid = java.util.Base64.getEncoder().encodeToString("N4y#hB8$qC2&vM6*wZ1^eK9@tR5%uL3!".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		for (String profile : new String[] { "staging", "prod" }) {
+			// nothing configured: home tutorials ship switched off, so no key is demanded
+			assertThat(problems(profile, (env) -> { })).isEmpty();
+			// a valid key with its active id passes
+			assertThat(problems(profile, (env) -> {
+				env.setProperty("school.tutoring.encryption.active-key-id", "k1");
+				env.setProperty("school.tutoring.encryption.keys.k1", valid);
+			})).isEmpty();
+			// a key without an active id, and an active id that names nothing, are refused
+			assertSingleProblem(problems(profile, (env) -> env.setProperty("school.tutoring.encryption.keys.k1", valid)), "SCHOOL_TUTORING_ENCRYPTION_ACTIVE_KEY_ID");
+			assertSingleProblem(problems(profile, (env) -> {
+				env.setProperty("school.tutoring.encryption.active-key-id", "k9");
+				env.setProperty("school.tutoring.encryption.keys.k1", valid);
+			}), "SCHOOL_TUTORING_ENCRYPTION_ACTIVE_KEY_ID must name one of");
+		}
+		for (String key : new String[] { "ZBXqL25LK7uOfKma/GUCohTUa0MXgTIU4bvQ8aGcgmU=", "urQai1TcwjLmK0x6UAUTTZ4n0gN46Fbx9usZewqzBAk=",
+				"qM3g+rWGIc6NvJ/gXTwzcnbjZKioMjAVkH/HU1Voh7o=" }) {
+			List<String> problems = problems("prod", (env) -> {
+				env.setProperty("school.tutoring.encryption.active-key-id", "k1");
+				env.setProperty("school.tutoring.encryption.keys.k1", key);
+			});
+			assertSingleProblem(problems, "SCHOOL_TUTORING_ENCRYPTION_KEYS_K1 is a development or test key");
+			assertThat(problems.getFirst()).doesNotContain(key);
+		}
+		assertSingleProblem(problems("staging", (env) -> {
+			env.setProperty("school.tutoring.encryption.active-key-id", "k1");
+			env.setProperty("school.tutoring.encryption.keys.k1", "not base64!");
+		}), "SCHOOL_TUTORING_ENCRYPTION_KEYS_K1 is not valid base64");
+		assertSingleProblem(problems("staging", (env) -> {
+			env.setProperty("school.tutoring.encryption.active-key-id", "k1");
+			env.setProperty("school.tutoring.encryption.keys.k1", java.util.Base64.getEncoder().encodeToString(new byte[16]));
+		}), "SCHOOL_TUTORING_ENCRYPTION_KEYS_K1 must be 32 bytes");
+		assertSingleProblem(problems("staging", (env) -> {
+			env.setProperty("school.tutoring.encryption.active-key-id", "k1");
+			env.setProperty("school.tutoring.encryption.keys.k1", java.util.Base64.getEncoder().encodeToString(new byte[32]));
+		}), "SCHOOL_TUTORING_ENCRYPTION_KEYS_K1 has too little variety");
+	}
+
 	@Test
 	void exceptionMessageListsEveryProblem() {
 		DeploymentConfigurationException ex = new DeploymentConfigurationException("staging", List.of("A is bad", "B is bad"));
@@ -839,6 +918,66 @@ class DeploymentConfigValidatorTest {
 
 	private static String newJwkSet(boolean withPrivate) {
 		return new JWKSet(newKey(withPrivate)).toString(false);
+	}
+
+	// M45 online classroom ---------------------------------------------------------------------------------
+
+	@Test
+	void theSimulatedVideoProviderIsRefusedInEveryProfileButLocalAndTest() {
+		assertSingleProblem(problems("staging", (env) -> env.setProperty("school.classroom.simulated.enabled", "true")),
+				"SCHOOL_CLASSROOM_SIMULATED_ENABLED must be false");
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.classroom.simulated.enabled", "on")),
+				"SCHOOL_CLASSROOM_SIMULATED_ENABLED must be false");
+		MockEnvironment bare = new MockEnvironment();
+		bare.setProperty("spring.datasource.url", "jdbc:postgresql://db:5432/school");
+		bare.setProperty("spring.datasource.username", "u");
+		bare.setProperty("spring.datasource.password", "p");
+		bare.setProperty("spring.data.redis.url", "redis://redis:6379");
+		bare.setProperty("school.classroom.simulated.enabled", "true");
+		assertSingleProblem(problems(bare), "SCHOOL_CLASSROOM_SIMULATED_ENABLED");
+		assertSingleProblem(problems("staging", (env) -> env.setProperty("school.classroom.realtimekit.allow-insecure-urls", "true")),
+				"SCHOOL_CLASSROOM_REALTIMEKIT_ALLOW_INSECURE_URLS");
+		MockEnvironment test = new MockEnvironment();
+		test.setActiveProfiles("test");
+		test.setProperty("school.classroom.simulated.enabled", "true");
+		assertThat(problems(test)).isEmpty();
+	}
+
+	@Test
+	void realtimeKitNeedsItsAccountAppAndANamedTokenOnTheProvidersHosts() {
+		Consumer<MockEnvironment> on = (env) -> {
+			env.setProperty("school.classroom.realtimekit.enabled", "true");
+			env.setProperty("school.classroom.realtimekit.account-id", "4f1c2b9a7e3d4c8b9a1f2e3d4c5b6a7f");
+			env.setProperty("school.classroom.realtimekit.app-id", "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d");
+			env.setProperty("school.classroom.realtimekit.api-token-ref", "SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN");
+			env.setProperty("SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN", "Kq8wR2vT5yU1iO4pA7sD0fG3hJ6kL9zX");
+		};
+		assertThat(problems("prod", on)).isEmpty();
+		assertSingleProblem(problems("prod", on.andThen((env) -> env.setProperty("school.classroom.realtimekit.account-id", ""))),
+				"SCHOOL_CLASSROOM_REALTIMEKIT_ACCOUNT_ID");
+		assertSingleProblem(problems("prod", on.andThen((env) -> env.setProperty("school.classroom.realtimekit.app-id", "../x"))),
+				"SCHOOL_CLASSROOM_REALTIMEKIT_APP_ID");
+		assertSingleProblem(problems("prod", on.andThen((env) -> env.setProperty("school.classroom.realtimekit.api-token-ref", ""))),
+				"SCHOOL_CLASSROOM_REALTIMEKIT_API_TOKEN_REF");
+		// the reference may only name a classroom secret, never another variable of the deployment
+		assertSingleProblem(problems("prod", on.andThen((env) -> env.setProperty("school.classroom.realtimekit.api-token-ref", "DB_PASSWORD"))),
+				"SCHOOL_CLASSROOM_REALTIMEKIT_API_TOKEN_REF");
+		assertSingleProblem(problems("prod", on.andThen((env) -> env.setProperty("SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN", ""))),
+				"SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN is not set");
+		assertSingleProblem(problems("prod", on.andThen((env) -> env.setProperty("SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN", "change-me-token-value-1"))),
+				"SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN is a documented sample");
+		assertSingleProblem(problems("staging", on.andThen((env) -> env.setProperty("school.classroom.realtimekit.base-url",
+				"https://api.evil.example/client/v4"))), "SCHOOL_CLASSROOM_REALTIMEKIT_BASE_URL");
+		assertSingleProblem(problems("staging", on.andThen((env) -> env.setProperty("school.classroom.realtimekit.webhook-key-url",
+				"http://api.realtime.cloudflare.com/.well-known/webhooks.json"))), "SCHOOL_CLASSROOM_REALTIMEKIT_WEBHOOK_KEY_URL");
+		assertSingleProblem(problems("staging", on.andThen((env) -> env.setProperty("school.classroom.realtimekit.webhook-public-key",
+				"not a key"))), "SCHOOL_CLASSROOM_REALTIMEKIT_WEBHOOK_PUBLIC_KEY");
+		// values are never echoed
+		List<String> problems = problems("prod", on.andThen((env) -> env.setProperty("SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN", "Qz9Wx7")));
+		assertSingleProblem(problems, "SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN");
+		assertThat(String.join("\n", problems)).doesNotContain("Qz9Wx7");
+		// switched off, nothing is required
+		assertThat(problems("prod", (env) -> env.setProperty("school.classroom.realtimekit.enabled", "false"))).isEmpty();
 	}
 
 }

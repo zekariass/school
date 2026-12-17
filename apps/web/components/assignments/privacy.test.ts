@@ -82,7 +82,7 @@ describe("what the screens never do with children's work", () => {
         expect(call, `${name(path)}: ${call}`).toMatch(/^router\.push\(`\/s\/\$\{encodeURIComponent\(school\.slug\)\}\/classes\/\$\{[A-Za-z.]*[cC]lassId\}\?tab=assignments`\)$/);
       }
       for (const match of source.matchAll(/href=\{`([^`]*)`\}/g)) {
-        expect(match[1], `${name(path)}: ${match[0]}`).toMatch(/^\/s\/\$\{encodeURIComponent\(school\.slug\)\}\/classes\/\$\{[A-Za-z.]*[cC]lassId\}\?tab=assignments$/);
+        expect(match[1], `${name(path)}: ${match[0]}`).toMatch(/^\/s\/\$\{encodeURIComponent\(school\.slug\)\}\/classes\/\$\{[A-Za-z.]*[cC]lassId\}\?tab=(assignments|grades)$/);
       }
     }
   });

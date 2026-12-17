@@ -32,6 +32,7 @@ import { buildTimeline, type TimelineItem } from '@/lib/messaging/timeline';
 import type { ConversationDetail, MessageItem } from '@/lib/messaging/types';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * One conversation. The messages, the names and the images are in memory only. What the screen offers comes from the API's flags
@@ -54,7 +55,7 @@ export default function ConversationScreen() {
   if (conversation.isError || !conversation.data) {
     const gone = conversation.error instanceof ApiRequestError && (conversation.error.status === 404 || conversation.error.status === 403);
     return (
-      <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], justifyContent: 'center' }}>
+      <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' }}>
         {gone ? (
           <EmptyState icon={{ ios: 'bubble.left.and.exclamationmark.bubble.right', android: 'speaker_notes_off' }} title={t('mobile.messaging.conversation.notFoundTitle')} body={t('mobile.messaging.conversation.notFoundBody')}>
             <Button label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />

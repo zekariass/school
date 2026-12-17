@@ -79,7 +79,7 @@ describe("what the screens never do with the school's material", () => {
         expect(call, `${name(path)}: ${call}`).toMatch(/^router\.push\((libraryPath|resourcePath|collectionPath)\(school\.slug(, [A-Za-z.]*[iI]d)?\)\)$/);
       }
       for (const match of source.matchAll(/href=\{([^}]*)\}/g)) {
-        expect(match[1], `${name(path)}: ${match[0]}`).toMatch(/^(href|href\(\)|(libraryPath|resourcePath|collectionPath)\(school\.slug(, [A-Za-z.]*[iI]d)?\))$/);
+        expect(match[1], `${name(path)}: ${match[0]}`).toMatch(/^(href|href\(\)|(libraryPath|resourcePath|collectionPath)\(school\.slug(, [A-Za-z.]*[iI]d)?\)|familyResourcePath\(audience, schoolId, resource\.id\)|familyLibraryBase\(audience\))$/);
       }
     }
   });

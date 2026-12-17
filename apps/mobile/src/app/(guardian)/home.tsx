@@ -3,12 +3,17 @@ import { useState } from 'react';
 import { RefreshControl, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { ChildCard, PendingCard } from '@/components/family/child-card';
+import { ChildCard, NeedsAnswer, PendingCard } from '@/components/family/child-card';
+import { FeeReminderCard } from '@/components/fees/entries';
 import { PlaceholderScreen } from '@/components/placeholder-screen';
 import { ProblemBanner } from '@/components/problem-banner';
 import { PushPromptCard } from '@/components/push-prompt-card';
 import { TabHeader } from '@/components/tab-header';
-import { Button, EmptyState, Screen, Text } from '@/components/ui';
+import { TutorDirectoryEntry } from '@/components/tutor-directory/entry';
+import { TutorInquiriesEntry } from '@/components/tutor-inquiries/entry';
+import { TutorServicesEntry } from '@/components/tutor-services/entry';
+import { Button, EmptyState, Screen } from '@/components/ui';
+import { useRefreshFees } from '@/lib/fees/queries';
 import { useMyChildren, useMyConsents } from '@/lib/family/queries';
 import { useSession } from '@/lib/session/session-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -26,11 +31,12 @@ function MyChildren() {
   const { spacing } = useAppTheme();
   const children = useMyChildren();
   const consents = useMyConsents();
+  const refreshFees = useRefreshFees();
   const [refreshing, setRefreshing] = useState(false);
 
   async function refresh() {
     setRefreshing(true);
-    await Promise.all([children.refetch(), consents.refetch()]);
+    await Promise.all([children.refetch(), consents.refetch(), refreshFees()]);
     setRefreshing(false);
   }
 
@@ -46,12 +52,9 @@ function MyChildren() {
       <TabHeader title={t('family.title')} subtitle={t('family.subtitle')} icon={{ ios: 'person.2.fill', android: 'groups' }} />
       <PushPromptCard />
 
-      {open > 0 ? (
-        <View style={{ gap: spacing[2] }} accessibilityRole="alert">
-          <Text variant="label">{t('family.consentNeeded')}</Text>
-          <Button variant="secondary" label={t('family.consentReview')} onPress={() => router.push('/consent')} />
-        </View>
-      ) : null}
+      {open > 0 ? <NeedsAnswer title={t('family.consentNeeded')} action={t('family.consentReview')} onPress={() => router.push('/consent')} /> : null}
+
+      <FeeReminderCard />
 
       {children.isPending ? null : children.isError ? (
         <ProblemBanner
@@ -80,6 +83,12 @@ function MyChildren() {
           {data?.pending.map((link) => <PendingCard key={link.linkId} link={link} />)}
         </>
       )}
+
+      <View style={{ gap: spacing[2] }}>
+        <TutorDirectoryEntry />
+        <TutorInquiriesEntry />
+        <TutorServicesEntry quiet />
+      </View>
 
       <Button variant={empty ? 'primary' : 'ghost'} label={t('family.connect.open')} onPress={() => router.push('/parent-code')} />
     </Screen>

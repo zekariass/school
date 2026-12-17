@@ -256,6 +256,22 @@ class PlatformSchoolApiTest extends ApiTestSupport {
 	}
 
 	@Test
+	void listSearchesNameShortNameAndSlugWithinTheCallersScope() throws Exception {
+		UUID org = newOrganization("ET");
+		String token = "hv" + uniqueSlug("q").replace("-", "");
+		Map<String, Object> hill = with(schoolBody(uniqueSlug("hill")), "organizationId", org.toString());
+		hill.put("name", "Hillview " + token);
+		String hillId = read(httpPost(URL, SCHOOLS, hill).andExpect(status().isCreated())).get("id").asString();
+		httpPost(URL, SCHOOLS, with(schoolBody(uniqueSlug("other")), "organizationId", org.toString()))
+			.andExpect(status().isCreated());
+		httpGet(URL + "?organizationId=" + org + "&q=" + token.toUpperCase(), SCHOOLS)
+			.andExpect(jsonPath("$.items", hasSize(1))).andExpect(jsonPath("$.items[0].id").value(hillId));
+		httpGet(URL + "?organizationId=" + org + "&q=_", SCHOOLS).andExpect(jsonPath("$.items", hasSize(0)));
+		httpGet(URL + "?organizationId=" + org + "&q=nomatch" + token, SCHOOLS).andExpect(jsonPath("$.items", hasSize(0)));
+		httpGet(URL + "?organizationId=" + org + "&q=", SCHOOLS).andExpect(jsonPath("$.items", hasSize(2)));
+	}
+
+	@Test
 	void campuses() throws Exception {
 		String school = createSchool();
 		String other = createSchool();

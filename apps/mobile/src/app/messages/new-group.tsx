@@ -20,6 +20,7 @@ import { createGroup } from '@/lib/messaging/requests';
 import type { GroupKind } from '@/lib/messaging/types';
 import { useMyClasses, useRoster } from '@/lib/people/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /** The kinds a phone can create: the class-bound ones. Staff groups need a list of colleagues and are made on the web. */
 const PHONE_KINDS = ['CLASS_STUDENTS', 'CLASS_PARENTS', 'STUDENT_GROUP'] as const satisfies readonly GroupKind[];
@@ -52,8 +53,8 @@ export default function NewGroup() {
   const key = useRef<string | null>(null);
 
   if (classes.isPending) return <View style={{ padding: spacing[8] }}><ActivityIndicator color={colors.primary} /></View>;
-  if (classes.isError) return <View style={{ padding: spacing[5] }}><ProblemBanner error={classes.error} fallbackTitle={t('mobile.messaging.start.loadFailedTitle')} fallbackBody={t('mobile.messaging.start.loadFailedBody')} onRetry={() => void classes.refetch()} /></View>;
-  if (!cls) return <View style={{ flex: 1, padding: spacing[5], justifyContent: 'center' }}><EmptyState icon={{ ios: 'person.3', android: 'groups' }} title={t('mobile.messaging.start.noClassTitle')} body={t('mobile.messaging.start.noClassBody')} /></View>;
+  if (classes.isError) return <View style={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET }}><ProblemBanner error={classes.error} fallbackTitle={t('mobile.messaging.start.loadFailedTitle')} fallbackBody={t('mobile.messaging.start.loadFailedBody')} onRetry={() => void classes.refetch()} /></View>;
+  if (!cls) return <View style={{ flex: 1, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' }}><EmptyState icon={{ ios: 'person.3', android: 'groups' }} title={t('mobile.messaging.start.noClassTitle')} body={t('mobile.messaging.start.noClassBody')} /></View>;
 
   const studentGroup = kind === 'STUDENT_GROUP';
   const enough = !studentGroup || chosen.size >= MIN_STUDENTS;
@@ -80,7 +81,7 @@ export default function NewGroup() {
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }} keyboardShouldPersistTaps="handled">
         <ScreenBand title={t('mobile.messaging.newGroup.title')} icon={{ ios: 'person.3.fill', android: 'groups' }} />
         {mine.length > 1 ? <Chips accessibilityLabel={t('mobile.messaging.start.pickClass')} value={cls.id} onChange={(value) => { setClassId(value); setChosen(new Set()); }} chips={mine.map((item) => ({ value: item.id, label: item.name }))} /> : null}
         {caps.isPending ? <ActivityIndicator color={colors.primary} /> : null}

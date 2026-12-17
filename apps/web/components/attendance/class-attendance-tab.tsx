@@ -14,7 +14,7 @@ import { canOpenClassCode, classAttendanceAbilities, type ClassAttendanceAbiliti
 import { ShowClassCodeButton } from "./qr/show-code-buttons";
 import { isIsoDate } from "@/lib/attendance/dates";
 import { ak, fetchRoll, putRoll } from "@/lib/attendance/queries";
-import { periodRefusal, periodScope, refusalNeedsReload, withCreatedSubject } from "@/lib/attendance/periods";
+import { lessonOf, periodRefusal, periodScope, refusalNeedsReload, withCreatedSubject } from "@/lib/attendance/periods";
 import { isKnownSlot } from "@/lib/attendance/slots";
 import {
   applyResult,
@@ -239,6 +239,7 @@ function Roll({ cls, abilities, initialDate, initialSlot }: { cls: ClassView; ab
         timeZone={base.timeZone}
         slot={base.slot}
         slots={base.slots}
+        periods={base.periods}
         busy={busy}
         onDate={(next) => changeDay(next)}
         onToday={() => changeDay(null)}
@@ -249,6 +250,8 @@ function Roll({ cls, abilities, initialDate, initialSlot }: { cls: ClassView; ab
         slot={base.slot}
         sessionId={base.sessionId}
         rollSubjectName={base.subjectName}
+        lesson={lessonOf(base.periods, base.slot)}
+        timeZone={base.timeZone}
         choices={choices}
         subjectId={subjectId}
         groupId={groupId}

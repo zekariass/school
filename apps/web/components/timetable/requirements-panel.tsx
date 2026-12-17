@@ -40,7 +40,7 @@ export function RequirementsPanel({ lookups }: { lookups: Lookups }) {
   const [removing, setRemoving] = useState<Requirement | null>(null);
   const remove = useSubmit({
     mutationFn: async (r: Requirement) => deleteRequirement(school.id, r.id),
-    invalidate: [tk.requirements(school.id, current), tk.versions(school.id)],
+    invalidate: [tk.requirements(school.id, current), tk.versions(school.id), tk.allVersionDetails(school.id)],
     successMessage: t("removed"),
     errorFallback: t("saveFailed"),
     toastOnError: false,
@@ -142,7 +142,7 @@ function RequirementDialog({
   const set = (patch: Partial<RequirementForm>) => setForm((f) => ({ ...f, ...patch }));
   const save = useSubmit({
     mutationFn: async () => setRequirement(school.id, requirementRequest(classId, subjectId, form)),
-    invalidate: [tk.requirements(school.id, classId)],
+    invalidate: [tk.requirements(school.id, classId), tk.allVersionDetails(school.id)],
     successMessage: t("saved"),
     errorFallback: t("saveFailed"),
     toastOnError: false,

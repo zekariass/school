@@ -1,7 +1,9 @@
 package com.nemaz.school.tutors.application;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -10,6 +12,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -46,11 +49,14 @@ public final class TutorModels {
 
 	}
 
-	/** NEW: the first review (or a new one after a rejection); CHANGE: a verified tutor changed a qualification or a document. */
+	/**
+	 * NEW: the first review (or a new one after a rejection); CHANGE: a verified tutor changed a qualification or a document; EXPIRY: the
+	 * system asked for a renewal because a mandatory document expired (U-62).
+	 */
 	@Schema(name = "TutorRequestOrigin")
 	public enum RequestOrigin {
 
-		NEW, CHANGE
+		NEW, CHANGE, EXPIRY
 
 	}
 
@@ -178,12 +184,18 @@ public final class TutorModels {
 
 	// --- tutor: verification ---------------------------------------------------------------------
 
-	@Schema(name = "TutorVerificationDocumentView")
-	public record DocumentView(UUID mediaId, DocumentStatus status, String reasonCode) {
+	@Schema(name = "TutorVerificationDocumentView", description = """
+			The tutor's document for one requirement. issuedOn and expiresOn are the dates the reviewer recorded when accepting a document of a \
+			requirement with a validity period (expiresOn is the first day it no longer counts; both absent otherwise); expired says it no longer \
+			counts today (the tutor must upload a new one)""")
+	public record DocumentView(UUID mediaId, DocumentStatus status, String reasonCode, LocalDate issuedOn, LocalDate expiresOn, boolean expired) {
 	}
 
-	@Schema(name = "TutorRequirementView", description = "One thing the country asks for, with the tutor's document for it")
-	public record RequirementView(String code, String name, boolean mandatory, boolean requiresDocument, DocumentView document) {
+	@Schema(name = "TutorRequirementView", description = """
+			One thing the country asks for, with the tutor's document for it. validityMonths: how long an accepted document counts (absent: it \
+			never expires); requiredForMinors: needed before the tutor can be offered for teaching children""")
+	public record RequirementView(String code, String name, boolean mandatory, boolean requiresDocument, DocumentView document, Integer validityMonths,
+			boolean requiredForMinors) {
 	}
 
 	@Schema(name = "TutorVerificationView", description = "The tutor's verification: the country's requirements, the open or last request and what is left to do")
@@ -202,9 +214,12 @@ public final class TutorModels {
 			Instant submittedAt, int documentCount) {
 	}
 
-	@Schema(name = "TutorReviewDocumentView")
+	@Schema(name = "TutorReviewDocumentView", description = """
+			A document of a request. validityMonths is set when the requirement has a validity period: accepting then needs the issue date \
+			printed on the document (issuedOn). expiresOn is the first day an accepted document no longer counts; retired says the requirement was \
+			retired meanwhile (the document stays on record)""")
 	public record ReviewDocument(String requirementCode, String requirementName, boolean mandatory, UUID mediaId, String mimeType, DocumentStatus status,
-			String reasonCode) {
+			String reasonCode, Integer validityMonths, LocalDate issuedOn, LocalDate expiresOn, boolean retired) {
 	}
 
 	@Schema(name = "TutorReviewQualificationView")
@@ -218,8 +233,11 @@ public final class TutorModels {
 			ListingStatus listingStatus, String headline, List<ReviewDocument> documents, List<ReviewQualification> qualifications) {
 	}
 
-	@Schema(name = "TutorItemDecisionRequest", description = "Accept or reject one document or qualification; a rejection needs a reason code")
-	public record ItemDecisionRequest(@NotNull(message = "validation.required") ItemDecision decision, ReasonCode reasonCode) {
+	@Schema(name = "TutorItemDecisionRequest", description = """
+			Accept or reject one document or qualification; a rejection needs a reason code. issuedOn is the issue date printed on a document, \
+			needed (400 tutor.issue_date_required) to accept a document of a requirement with a validity period, never in the future and never \
+			so old that the document has already expired (409 tutor.document_expired); it is ignored for other documents and qualifications""")
+	public record ItemDecisionRequest(@NotNull(message = "validation.required") ItemDecision decision, ReasonCode reasonCode, LocalDate issuedOn) {
 	}
 
 	@Schema(name = "TutorRequestDecisionRequest", description = "Decide a request. VERIFY needs every mandatory document accepted; NEEDS_INFO and REJECT need a reason code. The note (at most 500 characters) is internal: the tutor never sees it")
@@ -227,9 +245,12 @@ public final class TutorModels {
 			@Size(max = 500, message = "validation.tooLong") String note) {
 	}
 
-	@Schema(name = "TutorListingReviewItem", description = "A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name")
+	@Schema(name = "TutorListingReviewItem", description = """
+			A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name. serviceTexts are \
+			the descriptions and travel descriptions of all the tutor's services, paused ones included (M44), read by families like the bio. \
+			A group class is reviewed on its own (D67), not here""")
 	public record ListingReviewItem(UUID tutorId, String displayName, String countryCode, String headline, String bio, Integer yearsExperience,
-			UUID photoMediaId, List<String> subjects, List<String> neighbourhoods, Instant submittedAt, int contentRev,
+			UUID photoMediaId, List<String> subjects, List<String> neighbourhoods, List<String> serviceTexts, Instant submittedAt, int contentRev,
 			VerificationStatus verificationStatus) {
 	}
 
@@ -244,12 +265,35 @@ public final class TutorModels {
 
 	// --- what a country asks of a tutor (platform configuration) -------------------------------------
 
-	@Schema(name = "TutorRequirementPolicyView", description = "One verification requirement of a country as the platform configures it")
-	public record RequirementPolicyView(String code, String name, boolean mandatory, boolean requiresDocument, int sortOrder) {
+	@Schema(name = "TutorRequirementPolicyView", description = """
+			One verification requirement of a country as the platform configures it. requiredForMinors: a tutor teaches children (online or at \
+			home) only when every such requirement is accepted. validityMonths: how long an accepted document counts (absent: it never expires). \
+			active=false: the requirement was retired (it applies to no new submission; documents already accepted stay on record), retiredAt \
+			says when. names are the requirement's names per language code""")
+	public record RequirementPolicyView(String code, String name, boolean mandatory, boolean requiresDocument, int sortOrder, boolean requiredForMinors,
+			Integer validityMonths, boolean active, Instant retiredAt, Map<String, String> names) {
 	}
 
-	@Schema(name = "TutorRequirementPolicyUpdate", description = "Change whether a requirement is mandatory and where it is listed; a value left out stays")
+	@Schema(name = "TutorRequirementPolicyUpdate", description = """
+			Change whether a requirement is mandatory, where it is listed, whether it is required before teaching children and how long an \
+			accepted document counts (validityMonths 1 to 120, clearValidity removes the period); a value left out stays. Not for a retired \
+			requirement (409 tutor.requirement_retired). A new period applies to documents accepted from then on; none is changed""")
 	public record RequirementPolicyUpdate(Boolean mandatory,
+			@Min(value = 0, message = "validation.invalid") @Max(value = 32767, message = "validation.invalid") Integer sortOrder,
+			Boolean requiredForMinors, @Min(value = 1, message = "validation.invalid") @Max(value = 120, message = "validation.invalid") Integer validityMonths,
+			Boolean clearValidity) {
+	}
+
+	@Schema(name = "TutorRequirementCreateRequest", description = """
+			Adds a verification requirement to a country. code: capital letters, digits and underscores (2 to 40, starting with a letter), unique \
+			in the country for ever (a retired requirement keeps its code). names: the name per language code, English required (at most 120 \
+			characters each). sortOrder defaults to after the last one. A requirement required for minors, or with a validity period, needs a \
+			document""")
+	public record RequirementCreateRequest(
+			@NotBlank(message = "validation.required") @Pattern(regexp = "^[A-Z][A-Z0-9_]{1,39}$", message = "validation.invalid") String code,
+			@NotNull(message = "validation.required") @Size(min = 1, max = 12, message = "validation.invalid") Map<@NotBlank @Size(max = 12) String, @NotBlank @Size(max = 120, message = "validation.tooLong") String> names,
+			Boolean requiresDocument, Boolean mandatory, Boolean requiredForMinors,
+			@Min(value = 1, message = "validation.invalid") @Max(value = 120, message = "validation.invalid") Integer validityMonths,
 			@Min(value = 0, message = "validation.invalid") @Max(value = 32767, message = "validation.invalid") Integer sortOrder) {
 	}
 

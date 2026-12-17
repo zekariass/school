@@ -122,3 +122,21 @@ describe('signed-in session without an app role', () => {
     expect(sessionReducer(INITIAL_SESSION, { type: 'unreachable' })).toMatchObject({ status: 'unreachable', profile: null });
   });
 });
+
+describe('a password the school chose (U-13)', () => {
+  const profile = { displayName: 'Abebe', accessKind: 'app' as const, mustChangePassword: true };
+
+  it('keeps the flag from /me until the person chose their own password', () => {
+    const signedIn = sessionReducer(INITIAL_SESSION, { type: 'signedIn', roles: ['student'], profile, signInMethod: 'password' });
+    expect(signedIn.profile?.mustChangePassword).toBe(true);
+    expect(signedOutRoute(signedIn.signInMethod)).toBe('/(auth)/password-sign-in');
+    const changed = sessionReducer(signedIn, { type: 'passwordChanged' });
+    expect(changed.profile?.mustChangePassword).toBe(false);
+    expect(changed).toMatchObject({ status: 'signedIn', activeRole: 'student' });
+  });
+
+  it('changes nothing when no change was required', () => {
+    const signedIn = sessionReducer(INITIAL_SESSION, { type: 'signedIn', roles: ['student'], profile: { ...profile, mustChangePassword: false } });
+    expect(sessionReducer(signedIn, { type: 'passwordChanged' })).toBe(signedIn);
+  });
+});

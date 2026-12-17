@@ -18,6 +18,15 @@ export function clockFrom(value: { serverTime: string; deadlineAt?: string }, re
 /** The answer that arrived last wins (a refetched attempt and a save both bring the server's clock). */
 export const newerClock = (a: ServerClock, b: ServerClock): ServerClock => (b.at >= a.at ? b : a);
 
+/**
+ * The clock after a later answer `next`: its deadline stands (extra time, an earlier closing), but the server's time as estimated
+ * only moves forward, because an answer that was slow to arrive carries a time that is already past.
+ */
+export const advanceClock = (previous: ServerClock, next: ServerClock): ServerClock => ({
+  ...next,
+  server: Math.max(next.server, previous.server + (next.at - previous.at)),
+});
+
 /** Milliseconds left (never below zero), or `null` without a deadline. */
 export function remainingMs(clock: ServerClock, now: number): number | null {
   if (clock.deadline === null) return null;

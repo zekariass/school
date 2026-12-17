@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, RefreshControl } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -19,9 +20,11 @@ export default function MyQuizzes() {
   const me = useMe();
   const queryClient = useQueryClient();
   const refs = useMemo(() => studentRefs(me.data?.memberships), [me.data?.memberships]);
+  // A notification names the school; the chips still switch.
+  const { schoolId } = useLocalSearchParams<{ schoolId?: string }>();
   const [picked, setPicked] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const school = refs.find((ref) => ref.schoolId === picked) ?? refs[0];
+  const school = refs.find((ref) => ref.schoolId === (picked ?? schoolId)) ?? refs[0];
 
   async function refresh() {
     if (!school) return;

@@ -23,6 +23,7 @@ import {
   type SupportOversight,
 } from "@/lib/console/platform-admin";
 import { EMPTY_OVERSIGHT, oversightFromDraft, type OversightDraft, type OversightProblems } from "@/lib/console/support";
+import { shortId } from "@/lib/short-id";
 import { useCan } from "./console-context";
 import { FormField } from "./form-field";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "./states";
@@ -205,11 +206,11 @@ function OversightRow({ row, zone }: { row: SupportOversight; zone: string }) {
       <TableCell className="align-top">
         <div>{row.agentDisplayName ?? "—"}</div>
         <div className="font-mono text-xs text-muted-foreground" title={row.agentId}>
-          {row.agentId.slice(0, 8)}
+          {shortId(row.agentId)}
         </div>
       </TableCell>
       <TableCell className="align-top font-mono text-xs" title={row.targetUserId}>
-        {row.targetUserId.slice(0, 8)}
+        {shortId(row.targetUserId)}
       </TableCell>
       <TableCell className="align-top">
         <div className="font-semibold">{t(`support.reasonCode.${row.reasonCode}`)}</div>

@@ -33,6 +33,7 @@ export function QuestionEditor({
   onChange,
   onMove,
   onRemove,
+  standalone = false,
 }: {
   draft: QuestionDraft;
   index: number;
@@ -41,6 +42,8 @@ export function QuestionEditor({
   onChange: (draft: QuestionDraft) => void;
   onMove: (delta: -1 | 1) => void;
   onRemove: () => void;
+  /** One question on its own (a question bank): no number, order or remove buttons, and no list item. */
+  standalone?: boolean;
 }) {
   const t = useTranslations("school.quizzes.question");
   const number = index + 1;
@@ -52,9 +55,11 @@ export function QuestionEditor({
   const set = (patch: Partial<QuestionDraft>) => onChange({ ...draft, ...patch });
   const keyProblem = problem("optionsTooFew", "optionRequired", "optionTooLong", "correctMissing", "truthMissing", "targetsTooFew", "matchMissing");
 
+  const Wrapper = standalone ? "div" : "li";
+
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="question-editor">
-      <div className="flex flex-wrap items-center gap-2">
+    <Wrapper className={standalone ? "flex flex-col gap-3" : "flex flex-col gap-3 rounded-2xl border bg-card p-4"} data-testid="question-editor">
+      <div className={standalone ? "hidden" : "flex flex-wrap items-center gap-2"}>
         <h4 className="me-auto font-bold">{t("number", { number })}</h4>
         <Button type="button" variant="outline" size="icon" className={iconButton} disabled={index === 0} aria-label={t("up", { number })} onClick={() => onMove(-1)}>
           <ArrowUpIcon aria-hidden />
@@ -110,7 +115,7 @@ export function QuestionEditor({
       <FormField label={t("explanation")} hint={t("explanationHint")} error={problem("explanationTooLong")}>
         {(props) => <Textarea {...props} rows={2} maxLength={MAX_PROMPT} value={draft.explanation} onChange={(e) => set({ explanation: e.target.value })} />}
       </FormField>
-    </li>
+    </Wrapper>
   );
 }
 

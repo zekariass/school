@@ -20,6 +20,7 @@ import com.nemaz.school.common.security.Permissions;
 import com.nemaz.school.common.text.PlainText;
 import com.nemaz.school.identity.AccountLocks;
 import com.nemaz.school.moderation.CaseDecided;
+import com.nemaz.school.moderation.CaseSuspensionLifted;
 import com.nemaz.school.moderation.ModerationTarget;
 import com.nemaz.school.moderation.ReasonCodes;
 import com.nemaz.school.moderation.ReviewContent;
@@ -335,6 +336,11 @@ public class CaseService {
 			.list();
 		this.jdbc.sql("update content_reports set status = 'CLOSED' where case_id = :c and status = 'OPEN'").param("c", row.id()).update();
 		for (R report : reports) {
+			if (report.reporter().equals(row.subjectUserId())) {
+				// a person who reported a case in which they are the subject (a tutor who reported their own session first, then a family's
+				// report named them) keeps their report as evidence but is not told "reviewed" about their own case
+				continue;
+			}
 			this.notifier.reviewed(report.reporter(), row.schoolId(), report.id());
 		}
 	}
@@ -462,6 +468,7 @@ public class CaseService {
 		}
 		record(caseId, user.userId(), action, level, reason);
 		touch(caseId);
+		this.events.publishEvent(new CaseSuspensionLifted(caseId, row.schoolId(), row.targetType(), row.targetId(), level));
 		this.audit.record(AuditEntry.of("moderation.case.lift_suspension", AuditOutcome.SUCCESS)
 			.target("moderation_case", caseId)
 			.school(row.schoolId())

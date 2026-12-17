@@ -35,10 +35,18 @@ describe("what the directory screens never do", () => {
     ["log", /console\.(log|info|warn|error|debug)|\bdebugger\b/],
     ["use an unsafe HTML sink or make links out of text", /dangerouslySetInnerHTML|innerHTML|linkify|PlainText/],
     ["write anything to the API", /\.(POST|PUT|PATCH|DELETE)\(|useMutation/],
-    ["offer a way to contact somebody", /mailto:|tel:|\/messages|inquir/i],
+    // M27c: contact goes only through the one component of the inquiry screens (tested below), never a link or a detail of the tutor.
+    ["offer a way around the platform", /mailto:|tel:|\/messages/i],
     ["name a country, currency or zone", /["'](ET|ETB|\+251|Africa\/[A-Za-z_]+)["']/],
   ])("does not %s", (_what, pattern) => {
     for (const path of SCREENS) expect(read(path), name(path)).not.toMatch(pattern);
+  });
+
+  it("reaches the inquiry screens only through their two components, which decide from the API's capabilities", () => {
+    for (const path of SCREENS) {
+      const source = read(path);
+      for (const match of source.matchAll(/from "@\/components\/tutor-inquiries\/([^"]*)"/g)) expect(["contact-tutor", "entry-card"], name(path)).toContain(match[1]);
+    }
   });
 
   it("links only to the search and to a tutor by id", () => {

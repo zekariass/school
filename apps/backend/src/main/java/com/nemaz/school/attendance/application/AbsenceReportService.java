@@ -141,7 +141,7 @@ public class AbsenceReportService {
 			}
 			decider = this.access.mayDecideFor(user, schoolId, studentId);
 			if (!decider) {
-				throw (this.access.reader(user, schoolId) || this.access.memberships().teachesStudent(user.userId(), studentId))
+				throw (this.access.reader(user, schoolId) || this.access.memberships().teachesStudent(schoolId, user.userId(), studentId))
 						? ApiException.forbidden("absence.access_denied") : ApiException.notFound("student.not_found");
 			}
 		}
@@ -302,7 +302,7 @@ public class AbsenceReportService {
 		ReportRow report = load(reportId).filter((r) -> r.schoolId().equals(schoolId))
 			.orElseThrow(() -> ApiException.notFound("absence.not_found"));
 		if (!report.reportedBy().equals(user.userId()) && !this.access.mayDecideFor(user, schoolId, report.studentId())
-				&& !this.access.memberships().teachesStudent(user.userId(), report.studentId())
+				&& !this.access.memberships().teachesStudent(schoolId, user.userId(), report.studentId())
 				&& !this.access.reader(user, schoolId)) {
 			throw ApiException.notFound("absence.not_found");
 		}

@@ -88,10 +88,17 @@ public class TutorProfileService {
 
 	private final ListingRevision revisions;
 
+	private final TutorTermsService terms;
+
+	private final TutorServices services;
+
 	TutorProfileService(JdbcClient jdbc, TutorAccess access, TutorVerificationService verification, MediaService media, RateLimiter limiter,
-			CountryResolver countries, AuditLog audit, Clock clock, TutorDirectoryData directory, ListingRevision revisions) {
+			CountryResolver countries, AuditLog audit, Clock clock, TutorDirectoryData directory, ListingRevision revisions,
+			TutorTermsService terms, TutorServices services) {
+		this.services = services;
 		this.directory = directory;
 		this.revisions = revisions;
+		this.terms = terms;
 		this.jdbc = jdbc;
 		this.access = access;
 		this.verification = verification;
@@ -275,6 +282,8 @@ public class TutorProfileService {
 		if (wordsChanged) {
 			this.revisions.textChanged(p.userId(), this.clock.instant());
 		}
+		// a service that lost every subject is paused (the subject rows it pointed at are gone)
+		this.services.reconcile(p.userId());
 		this.audit.record(AuditEntry.of("tutor.subjects.update", AuditOutcome.SUCCESS).target("tutor", p.userId()).metadata("count", names.size()));
 		return view(this.access.require(p.userId(), false), false);
 	}
@@ -432,6 +441,8 @@ public class TutorProfileService {
 		if (p.headline() == null || p.headline().isBlank() || p.bio() == null || p.bio().isBlank()) {
 			throw ApiException.conflict("tutor.listing_incomplete");
 		}
+		// M27a: the tutor terms in force are accepted before anything is listed
+		this.terms.requireAccepted(user);
 		Instant now = this.clock.instant();
 		this.jdbc.sql("""
 				update tutor_profiles set listing_status = 'PENDING_REVIEW', listing_submitted_at = :now, listing_reason_code = null,
@@ -486,7 +497,7 @@ public class TutorProfileService {
 	private void requireCountry(String country) {
 		boolean usable = this.jdbc.sql("""
 				select exists (select 1 from countries c where c.code = :c and c.status = 'ENABLED')
-				   and exists (select 1 from verification_requirements r where r.country_code = :c)""")
+				   and exists (select 1 from verification_requirements r where r.country_code = :c and r.active)""")
 			.param("c", country)
 			.query(Boolean.class)
 			.single();

@@ -28,6 +28,6 @@ export const RATE_UNITS: readonly RateUnit[] = ["HOUR", "SESSION", "WEEK", "MONT
 export const AGE_GROUPS: readonly AgeGroup[] = ["PRIMARY", "LOWER_SECONDARY", "UPPER_SECONDARY", "ADULT"];
 export const DELIVERY_MODES: readonly DeliveryMode[] = ["IN_PERSON", "ONLINE"];
 export const ORDERING_FACTORS: readonly OrderingFactor[] = ["RELEVANCE", "RECENT_ACTIVITY", "DAILY_ROTATION"];
-export const HIDDEN_REASONS: readonly HiddenReason[] = ["DIRECTORY_OFF", "NOT_VERIFIED", "SUSPENDED", "LISTING_NOT_APPROVED", "ACCOUNT_INACTIVE"];
+export const HIDDEN_REASONS: readonly HiddenReason[] = ["DIRECTORY_OFF", "NOT_VERIFIED", "SUSPENDED", "LISTING_NOT_APPROVED", "ACCOUNT_INACTIVE", "NO_SUBSCRIPTION", "SUBSCRIPTION_ENDED"];
 /** ISO days: 1 is Monday. */
 export const DAYS: readonly number[] = [1, 2, 3, 4, 5, 6, 7];

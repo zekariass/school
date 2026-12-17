@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  BULK_MAX_CLASSES,
   earliestExpiry,
   formatTextCode,
   paginate,
   qrPayload,
   sheetForClass,
+  sheetsFromBulk,
   splitPrintable,
   type CodeEntry,
   type CodeSheet,
@@ -87,3 +89,27 @@ describe("earliestExpiry", () => {
     expect(earliestExpiry([])).toBeNull();
   });
 });
+
+describe("bulk sheets", () => {
+  const code = (studentId: string) => ({ studentId, displayName: studentId, expiresAt: "2027-07-01T00:00:00Z", textCode: "ab3cd9ef2k" });
+
+  it("keeps the chosen order and drops classes without codes", () => {
+    const sheets = sheetsFromBulk(
+      [
+        { classId: "b", className: "9B", codes: [code("s2")] },
+        { classId: "a", className: "9A", codes: [code("s1")] },
+        { classId: "c", className: "9C", codes: [] },
+      ],
+      ["a", "c", "b", "missing"],
+      "TEXT",
+      42,
+    );
+    expect(sheets.map((s) => s.className)).toEqual(["9A", "9B"]);
+    expect(sheets[0]).toMatchObject({ classId: "a", kind: "TEXT", issuedAt: 42 });
+  });
+
+  it("caps a bulk issue at forty classes like the API", () => {
+    expect(BULK_MAX_CLASSES).toBe(40);
+  });
+});
+

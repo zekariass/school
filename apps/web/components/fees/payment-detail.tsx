@@ -81,6 +81,7 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
 
       {data.status === "PENDING" ? <p className="rounded-2xl bg-muted p-4 text-sm">{t("pendingNote")}</p> : null}
       {data.singlePerson ? <p className="rounded-2xl border border-dashed p-4 text-sm">{t("singlePerson")}</p> : null}
+      {data.verificationMode === "CASH_SESSION" ? <p className="rounded-2xl border border-dashed p-4 text-sm">{t("acceptedInSession")}</p> : null}
 
       <Card className="shadow-none">
         <CardContent>
@@ -100,15 +101,22 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
             <Fact label={t("recordedBy")}>
               {data.recordedByName} · {formatInstant(data.recordedAt)}
             </Fact>
-            {data.verifiedAt ? <Fact label={t("verifiedAt")}>{formatInstant(data.verifiedAt)}</Fact> : null}
+            {data.verifiedAt ? (
+              <Fact label={t("verifiedAt")}>
+                {data.verifiedByName ? `${data.verifiedByName} · ` : ""}
+                {formatInstant(data.verifiedAt)}
+              </Fact>
+            ) : null}
             {data.rejectedAt ? (
               <Fact label={t("rejectedAt")}>
+                {data.rejectedByName ? `${data.rejectedByName} · ` : ""}
                 {formatInstant(data.rejectedAt)}
                 {data.rejectionCode ? ` · ${t(`rejectionReasons.${data.rejectionCode}`)}` : ""}
               </Fact>
             ) : null}
             {data.voidedAt ? (
               <Fact label={t("voidedAt")}>
+                {data.voidedByName ? `${data.voidedByName} · ` : ""}
                 {formatInstant(data.voidedAt)}
                 {data.voidReasonCode ? ` · ${t(`voidReasons.${data.voidReasonCode}`)}` : ""}
               </Fact>
@@ -121,6 +129,11 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
         {data.receiptId ? (
           <Button asChild variant="outline">
             <Link href={`${base}/receipts/${data.receiptId}`}>{t("seeReceipt")}</Link>
+          </Button>
+        ) : null}
+        {data.cashSessionId ? (
+          <Button asChild variant="outline">
+            <Link href={`${base}/cash/${data.cashSessionId}`}>{t("seeCashSession")}</Link>
           </Button>
         ) : null}
         {allowed.includes("verify") ? (

@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 
 import com.nemaz.school.payments.Payable;
 import com.nemaz.school.payments.PayableSource;
@@ -24,6 +25,8 @@ public class FakePayableSource implements PayableSource {
 
 	private final Map<UUID, Entry> payables = new ConcurrentHashMap<>();
 
+	private final AtomicReference<Runnable> onNextResolve = new AtomicReference<>();
+
 	/** A payable of {@code amountMinor} that only {@code payer} may pay; {@code schoolId} null is a platform charge. */
 	public UUID payable(UUID payer, UUID schoolId, String countryCode, long amountMinor, String currencyCode) {
 		UUID id = UUID.randomUUID();
@@ -38,6 +41,11 @@ public class FakePayableSource implements PayableSource {
 		this.payables.get(payableId).payers().add(payer);
 	}
 
+	/** Runs {@code hook} once, while the next payer's attempt is asking this owner (something that happens meanwhile). */
+	public void onNextResolve(Runnable hook) {
+		this.onNextResolve.set(hook);
+	}
+
 	@Override
 	public Set<String> payableTypes() {
 		return Set.of(TYPE);
@@ -45,6 +53,10 @@ public class FakePayableSource implements PayableSource {
 
 	@Override
 	public Optional<Payable> resolveForPayer(UUID payerId, String payableType, UUID payableId) {
+		Runnable hook = this.onNextResolve.getAndSet(null);
+		if (hook != null) {
+			hook.run();
+		}
 		Entry entry = this.payables.get(payableId);
 		return (entry != null && entry.payers().contains(payerId)) ? Optional.of(entry.payable()) : Optional.empty();
 	}

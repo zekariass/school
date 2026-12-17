@@ -3,7 +3,7 @@ import { ApiRequestError } from '@/lib/api-error';
 
 import { draftsFrom, entryFor, isAnswered, matchLeft, numericDraft, shownOrder, toggleOption } from './answers';
 import { Autosave, RETRY_BASE_MS, SAVE_DELAY_MS, type SaveFailure, type SaveStatus } from './autosave';
-import { clockFrom, formatRemaining, newerClock, remainingMs, warningFor } from './clock';
+import { advanceClock, clockFrom, formatRemaining, newerClock, remainingMs, warningFor } from './clock';
 import { classifySaveFailure } from './errors';
 import type { SaveRequest } from './types';
 
@@ -66,6 +66,16 @@ describe('the countdown', () => {
     const later = clockFrom({ serverTime: '2026-03-01T08:01:00Z', deadlineAt: '2026-03-01T08:02:00Z' }, 61_000);
     expect(newerClock(clock, later)).toBe(later);
     expect(newerClock(later, clock)).toBe(later);
+  });
+
+  it('never winds back for an answer that was slow to arrive, while its deadline stands', () => {
+    // Made 20 seconds after the first, it arrives 50 seconds later still.
+    const slow = clockFrom({ serverTime: '2026-03-01T08:00:20Z', deadlineAt: '2026-03-01T08:15:00Z' }, 71_000);
+    const after = advanceClock(clock, slow);
+    expect(remainingMs(after, 71_000)).toBe(15 * 60_000 - 70_000);
+    // An answer whose time is ahead of the estimate (the monotonic clock stood still) moves it forward.
+    const woke = advanceClock(after, clockFrom({ serverTime: '2026-03-01T08:05:00Z', deadlineAt: '2026-03-01T08:06:00Z' }, 72_000));
+    expect(remainingMs(woke, 72_000)).toBe(60_000);
   });
 
   it('is written in whole seconds and warns at five minutes, one minute and zero', () => {

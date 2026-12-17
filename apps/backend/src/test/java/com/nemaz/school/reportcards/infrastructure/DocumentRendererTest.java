@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import javax.imageio.ImageIO;
 
+import com.nemaz.school.common.pdf.DocumentFonts;
 import com.nemaz.school.reportcards.infrastructure.DocumentRenderer.Mode;
 import com.nemaz.school.reportcards.infrastructure.DocumentRenderer.Options;
 import com.nemaz.school.reportcards.infrastructure.DocumentSnapshot.Area;

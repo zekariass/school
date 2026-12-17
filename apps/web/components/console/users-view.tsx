@@ -40,6 +40,7 @@ import {
 } from "@/lib/console/platform-admin";
 import { NOTE_MAX, REASON_MAX, REASON_MIN, noteProblem, reasonProblem } from "@/lib/console/support";
 import { SEARCH_KINDS, parseUserSearch, type SearchKind, type SearchProblem } from "@/lib/console/user-search";
+import { shortId } from "@/lib/short-id";
 import { useCan } from "./console-context";
 import { FormField } from "./form-field";
 import { ProblemNotice } from "./problem-notice";
@@ -391,8 +392,8 @@ function LockHistory({ userId }: { userId: string }) {
                   <span className="text-sm text-muted-foreground">{formatInstant(row.occurredAt)}</span>
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {t("users.history.by", { name: row.actorDisplayName ?? row.actorId.slice(0, 8) })}
-                  {row.moderationCaseId ? ` · ${t("users.history.case", { id: row.moderationCaseId.slice(0, 8) })}` : ""}
+                  {t("users.history.by", { name: row.actorDisplayName ?? shortId(row.actorId) })}
+                  {row.moderationCaseId ? ` · ${t("users.history.case", { id: shortId(row.moderationCaseId) })}` : ""}
                 </p>
                 {row.note ? <p className="mt-2 whitespace-pre-wrap break-words text-sm">{row.note}</p> : null}
               </li>

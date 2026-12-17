@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { GripVerticalIcon, PlusIcon } from "lucide-react";
+import { GripVerticalIcon, LockIcon, LockOpenIcon, PlusIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -13,7 +13,7 @@ import { clashesOfError } from "@/lib/timetable/clash";
 import { buildGrid, filterEntries, gridWeekdays, isSameSlot, movedRequest, type GridMode } from "@/lib/timetable/grid";
 import { hhmm, periodLabel } from "@/lib/timetable/lessons";
 import type { Lookups, NameIndex } from "@/lib/timetable/lookups";
-import { checkEntry, replaceEntry, tk, type BellPeriod, type Clash, type Entry, type Version } from "@/lib/timetable/queries";
+import { checkEntry, refreshAfterLessonChange, replaceEntry, setEntryLocked, type BellPeriod, type Clash, type Entry, type Version } from "@/lib/timetable/queries";
 import { weekdayName } from "@/lib/timetable/week";
 import { cn } from "@/lib/utils";
 import { ClashNotice } from "./clash-notice";
@@ -31,6 +31,7 @@ export function GridEditor({
   lookups,
   names,
   editable,
+  lockable = false,
 }: {
   version: Version;
   periods: readonly BellPeriod[];
@@ -38,6 +39,8 @@ export function GridEditor({
   lookups: Lookups;
   names: NameIndex;
   editable: boolean;
+  /** Offer the lock of a lesson (the generator keeps a locked lesson where it is): only where the generator is switched on. */
+  lockable?: boolean;
 }) {
   const t = useTranslations("school.timetable.grid");
   const locale = useLocale();
@@ -72,13 +75,22 @@ export function GridEditor({
     onSuccess: async (clashes) => {
       setMoveClashes(clashes);
       if (clashes.length === 0) toast.success(t("moved"));
-      await Promise.all([tk.entries(school.id, version.id), tk.coverage(school.id, version.id)].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+      await refreshAfterLessonChange(queryClient, school.id, version.id);
     },
     onError: (error) => {
       // A race the index caught, or any other refusal: the API's own words.
       setMoveClashes(clashesOfError(error));
       toast.error(errorMessage(error, t("moveFailed")));
     },
+  });
+
+  const lock = useMutation({
+    mutationFn: (target: { entry: Entry; locked: boolean }) => setEntryLocked(school.id, version.id, target.entry.id, target.locked),
+    onSuccess: async (_, target) => {
+      toast.success(target.locked ? t("locked") : t("unlocked"));
+      await refreshAfterLessonChange(queryClient, school.id, version.id);
+    },
+    onError: (error) => toast.error(errorMessage(error, t("lockFailed"))),
   });
 
   function drop(weekday: number, periodId: string) {
@@ -186,6 +198,9 @@ export function GridEditor({
                             mode={mode}
                             names={names}
                             canEdit={canEdit}
+                            lockable={lockable && editable}
+                            lockPending={lock.isPending}
+                            onToggleLock={() => lock.mutate({ entry, locked: !entry.locked })}
                             onOpen={() => setDialog({ entry })}
                             onDragStart={() => setDragging(entry.id)}
                             onDragEnd={() => setDragging(null)}
@@ -221,6 +236,9 @@ function LessonTile({
   mode,
   names,
   canEdit,
+  lockable,
+  lockPending,
+  onToggleLock,
   onOpen,
   onDragStart,
   onDragEnd,
@@ -229,6 +247,9 @@ function LessonTile({
   mode: GridMode;
   names: NameIndex;
   canEdit: boolean;
+  lockable: boolean;
+  lockPending: boolean;
+  onToggleLock: () => void;
   onOpen: () => void;
   onDragStart: () => void;
   onDragEnd: () => void;
@@ -244,30 +265,53 @@ function LessonTile({
       {detail ? <span className="block text-xs text-muted-foreground">{detail}</span> : null}
     </>
   );
+  const lockButton = lockable && canEdit ? (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      className="absolute end-1 top-1 size-9"
+      aria-pressed={entry.locked}
+      aria-label={t(entry.locked ? "unlock" : "lock", { subject })}
+      disabled={lockPending}
+      onClick={onToggleLock}
+    >
+      {entry.locked ? <LockIcon className="size-4" aria-hidden /> : <LockOpenIcon className="size-4 text-muted-foreground" aria-hidden />}
+    </Button>
+  ) : null;
+  const lockMark = entry.locked && !lockButton ? <LockIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-label={t("lockedMark")} role="img" /> : null;
   if (!canEdit) {
     return (
-      <div className="rounded-xl bg-accent/50 p-2 text-start" data-testid="grid-lesson">
-        {content}
+      <div className="flex gap-1 rounded-xl bg-accent/50 p-2 text-start" data-testid="grid-lesson">
+        <span className="min-w-0 flex-1">{content}</span>
+        {lockMark}
       </div>
     );
   }
   return (
-    <button
-      type="button"
-      draggable
-      onDragStart={(e) => {
-        e.dataTransfer.setData("text/plain", entry.id);
-        e.dataTransfer.effectAllowed = "move";
-        onDragStart();
-      }}
-      onDragEnd={onDragEnd}
-      onClick={onOpen}
-      aria-label={t("open", { subject, detail })}
-      className="relative flex min-h-11 w-full items-start gap-1 rounded-xl bg-accent/50 p-2 text-start outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
-      data-testid="grid-lesson"
-    >
-      <GripVerticalIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-      <span className="min-w-0">{content}</span>
-    </button>
+    <div className="relative">
+      <button
+        type="button"
+        draggable
+        onDragStart={(e) => {
+          e.dataTransfer.setData("text/plain", entry.id);
+          e.dataTransfer.effectAllowed = "move";
+          onDragStart();
+        }}
+        onDragEnd={onDragEnd}
+        onClick={onOpen}
+        aria-label={t("open", { subject, detail })}
+        className={cn(
+          "relative flex min-h-11 w-full items-start gap-1 rounded-xl bg-accent/50 p-2 text-start outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          lockable && "pe-11",
+          entry.locked && "ring-2 ring-primary/40",
+        )}
+        data-testid="grid-lesson"
+      >
+        <GripVerticalIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+        <span className="min-w-0">{content}</span>
+      </button>
+      {lockButton}
+    </div>
   );
 }

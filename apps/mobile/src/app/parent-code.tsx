@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
+import { AuthHero } from '@/components/auth/auth-hero';
 import { InviteFlow } from '@/components/family/invite-flow';
-import { Button, Screen, Text, TextField } from '@/components/ui';
+import { Button, Card, Screen, TextField } from '@/components/ui';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 import { formatParentCode, isCompleteParentCode, normalizeParentCode } from '@school/validation/guardians';
 
@@ -28,28 +29,34 @@ export default function ParentCodeScreen() {
   }
 
   return (
-    <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[5] }}>
-      <Text tone="muted">{t('family.connect.body')}</Text>
-      <TextField
-        label={t('family.connect.codeLabel')}
-        hint={t('family.connect.codeHint')}
-        error={incomplete ? t('family.connect.incomplete') : undefined}
-        value={value}
-        onChangeText={(next) => {
-          setValue(formatParentCode(next));
-          if (incomplete) setIncomplete(false);
-        }}
-        autoCapitalize="characters"
-        autoCorrect={false}
-        autoComplete="off"
-        spellCheck={false}
-        autoFocus
-        maxLength={12}
-        returnKeyType="go"
-        onSubmitEditing={submit}
-        style={{ fontSize: 24, letterSpacing: 4, textAlign: 'center' }}
+    <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[4] }}>
+      <AuthHero
+        title={t('family.connect.codeLabel')}
+        subtitle={t('family.connect.body')}
+        icon={{ ios: 'person.2.fill', android: 'family_restroom', web: 'family_restroom' }}
       />
-      <Button label={t('family.connect.continue')} onPress={submit} />
+      <Card style={{ gap: spacing[4] }}>
+        <TextField
+          label={t('family.connect.codeLabel')}
+          hint={t('family.connect.codeHint')}
+          error={incomplete ? t('family.connect.incomplete') : undefined}
+          value={value}
+          onChangeText={(next) => {
+            setValue(formatParentCode(next));
+            if (incomplete) setIncomplete(false);
+          }}
+          autoCapitalize="characters"
+          autoCorrect={false}
+          autoComplete="off"
+          spellCheck={false}
+          autoFocus
+          maxLength={12}
+          returnKeyType="go"
+          onSubmitEditing={submit}
+          style={{ fontSize: 24, letterSpacing: 4, textAlign: 'center' }}
+        />
+        <Button label={t('family.connect.continue')} onPress={submit} />
+      </Card>
     </Screen>
   );
 }

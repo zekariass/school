@@ -37,6 +37,9 @@ public interface ObjectStorage {
 
 	void put(String key, byte[] content, String contentType);
 
+	/** Writes the file's bytes (streamed, never read into memory): for generated exports that can be large. */
+	void put(String key, java.nio.file.Path file, String contentType);
+
 	/**
 	 * Copies the object inside the store (content type and other metadata are kept), replacing {@code toKey}. The malware
 	 * scan uses it to move an upload from the key the client could write to into a key only the server writes, and scans the copy.
