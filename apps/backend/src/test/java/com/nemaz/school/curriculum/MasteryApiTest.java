@@ -239,6 +239,42 @@ class MasteryApiTest extends CurriculumApiSupport {
 	}
 
 	@Test
+	void onlyAGuardianWhoMayViewAcademicsReadsTheProgressSwitchAndItSaysNothingElse() throws Exception {
+		World w = world("ms-switch");
+		record(w, w.lead, "DEVELOPING");
+		String url = api(w) + "/students/" + w.studentId + "/progress-availability";
+		Call on = get(url, w.guardian);
+		assertThat(on.status()).isEqualTo(200);
+		assertThat(on.body().get("progressAvailable").asBoolean()).isTrue();
+		assertThat(on.body().size()).as("on or off, nothing else").isEqualTo(1);
+		// it is not a read of the child's levels: nothing is audited
+		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where school_id = ? and action = 'curriculum.progress.read'", Integer.class,
+				w.school)).isZero();
+		// everybody else gets the 404 of an unknown student, the child and the teachers included
+		Persona otherSchoolTeacher = persona("ms-switch-t2", this.personas.newTeacher(curriculumSchool("ms-switch-other"), "ms-switch-t2"));
+		for (Persona refused : List.of(w.student, w.lead, w.assistant, w.classmate, w.classmateGuardian, w.restrictedGuardian, w.pendingGuardian,
+				w.admin, w.outsider, otherSchoolTeacher)) {
+			Call call = get(url, refused);
+			assertThat(call.status()).as(refused.name()).isEqualTo(404);
+			assertThat(call.code()).as(refused.name()).isEqualTo("curriculum.student_not_found");
+		}
+		assertThat(get(api(w) + "/students/" + UUID.randomUUID() + "/progress-availability", w.guardian).code()).isEqualTo("curriculum.student_not_found");
+		// the link is read at every request: a guardian without academics and a revoked one lose it at once
+		this.jdbc.update("update student_guardians set can_view_academics = false where guardian_id = ?", w.guardian.userId());
+		assertThat(get(url, w.guardian).status()).isEqualTo(404);
+		this.jdbc.update("update student_guardians set can_view_academics = true where guardian_id = ?", w.guardian.userId());
+		assertThat(get(url, w.guardian).status()).isEqualTo(200);
+		// the feature off: still a plain answer, false
+		setFeature(w.school, false);
+		Call off = get(url, w.guardian);
+		assertThat(off.status()).isEqualTo(200);
+		assertThat(off.body().get("progressAvailable").asBoolean()).isFalse();
+		// a student who left the school
+		this.jdbc.update("update school_students set status = 'WITHDRAWN' where student_id = ? and school_id = ?", w.studentId, w.school);
+		assertThat(get(url, w.guardian).status()).isEqualTo(404);
+	}
+
+	@Test
 	void evidenceIsListedNewestFirstWithItsSourceAndNeverMakesMastery() throws Exception {
 		World w = world("ms-evidence");
 		UUID attempt = Ids.newId();

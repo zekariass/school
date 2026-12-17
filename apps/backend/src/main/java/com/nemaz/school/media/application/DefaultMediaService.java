@@ -3,6 +3,7 @@ package com.nemaz.school.media.application;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HexFormat;
@@ -12,6 +13,9 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import com.nemaz.school.audit.AuditEntry;
+import com.nemaz.school.audit.AuditLog;
+import com.nemaz.school.audit.AuditOutcome;
 import com.nemaz.school.common.error.ApiException;
 import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.common.security.CurrentUser;
@@ -56,8 +60,11 @@ class DefaultMediaService implements MediaService {
 
 	private final Clock clock;
 
+	private final AuditLog audit;
+
 	DefaultMediaService(MediaRepository media, MediaVariantRepository variants, PurposePolicies policies,
-			MediaReads reads, ObjectStorage storage, StorageProperties storageProperties, Clock clock) {
+			MediaReads reads, ObjectStorage storage, StorageProperties storageProperties, Clock clock, AuditLog audit) {
+		this.audit = audit;
 		this.storageProperties = storageProperties;
 		this.clock = clock;
 		this.storage = storage;
@@ -151,6 +158,97 @@ class DefaultMediaService implements MediaService {
 				public void afterCompletion(int status) {
 					if (status != STATUS_COMMITTED) {
 						DefaultMediaService.this.storage.delete(key);
+					}
+				}
+			});
+		}
+		return row.getId();
+	}
+
+	@Override
+	public UUID storeGeneratedFile(GeneratedFile file) {
+		// U-34 report exports: server-generated CSV only; never a way around the upload checks and the scan for client files
+		boolean schoolContext = file.context().type() == ContextType.SCHOOL;
+		if (file.purpose() != MediaPurpose.REPORT_EXPORT || !MimeCatalog.CSV.equals(file.mimeType())
+				|| (!schoolContext && file.context().type() != ContextType.USER)) {
+			throw new IllegalArgumentException("Only generated report CSV files may be stored without an upload");
+		}
+		long size;
+		String digest;
+		try (java.io.InputStream in = java.nio.file.Files.newInputStream(file.path())) {
+			MessageDigest sha = MessageDigest.getInstance("SHA-256");
+			byte[] buffer = new byte[64 * 1024];
+			long total = 0;
+			for (int n = in.read(buffer); n >= 0; n = in.read(buffer)) {
+				sha.update(buffer, 0, n);
+				total += n;
+			}
+			size = total;
+			digest = HexFormat.of().formatHex(sha.digest());
+		}
+		catch (java.io.IOException | NoSuchAlgorithmException ex) {
+			throw new IllegalStateException("Could not read the generated file", ex);
+		}
+		if (size > PurposeRules.REPORT_EXPORT_MAX) {
+			throw ApiException.unprocessable("media.too_large", PurposeRules.REPORT_EXPORT_MAX / PurposeRules.MB);
+		}
+		Media row = this.media.saveAndFlush(Media.pending(file.ownerId(), file.purpose(), file.context(),
+				schoolContext ? file.context().id() : null, this.storageProperties.bucket(), "pending/" + Ids.newId(),
+				MediaUploads.sanitizeFilename(file.filename()), file.mimeType(), MimeCatalog.kind(file.mimeType()), size, digest));
+		String key = MediaUploads.objectKey(file.context(), file.purpose(), row.getId());
+		row.relocate(key);
+		row.generated(this.clock.instant());
+		this.media.saveAndFlush(row);
+		this.storage.put(key, file.path(), file.mimeType());
+		if (TransactionSynchronizationManager.isSynchronizationActive()) {
+			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+				@Override
+				public void afterCompletion(int status) {
+					if (status != STATUS_COMMITTED) {
+						DefaultMediaService.this.storage.delete(key);
+					}
+				}
+			});
+		}
+		return row.getId();
+	}
+
+	@Override
+	public UUID copyImage(UUID sourceMediaId, MediaPurpose purpose, MediaContext context, UUID ownerId) {
+		Media source = this.media.findById(sourceMediaId)
+			.filter((m) -> m.getStatus() == MediaStatus.READY && m.getMediaKind() == MediaKind.IMAGE)
+			.orElseThrow(() -> ApiException.conflict("media.copy_not_supported"));
+		MediaPurposePolicy policy = this.policies.require(purpose);
+		Media row = this.media.saveAndFlush(Media.pending(ownerId, purpose, context, policy.schoolOf(context),
+				this.storageProperties.bucket(), "pending/" + Ids.newId(), source.getOriginalFilename(), source.getMimeType(),
+				MediaKind.IMAGE, source.getSizeBytes(), source.getChecksumSha256()));
+		String key = MediaUploads.objectKey(context, purpose, row.getId());
+		row.relocate(key);
+		List<String> copied = new ArrayList<>();
+		this.storage.copy(source.getObjectKey(), key);
+		copied.add(key);
+		for (MediaVariantRow variant : this.variants.findByMediaIdOrderByVariant(sourceMediaId)) {
+			String variantKey = MediaProcessor.variantKey(key, variant.getVariant());
+			this.storage.copy(variant.getObjectKey(), variantKey);
+			copied.add(variantKey);
+			this.variants.save(new MediaVariantRow(row.getId(), variant.getVariant(), variantKey, variant.getMimeType(),
+					variant.getWidth(), variant.getHeight(), variant.getSizeBytes()));
+		}
+		row.uploaded(this.clock.instant());
+		row.processing();
+		row.ready(source.getWidth(), source.getHeight(), null, null);
+		this.media.saveAndFlush(row);
+		this.audit.record(AuditEntry.of("media.copy", AuditOutcome.SUCCESS)
+			.target("media", row.getId())
+			.school(row.getSchoolId())
+			.metadata("purpose", purpose.name())
+			.metadata("from", sourceMediaId.toString()));
+		if (TransactionSynchronizationManager.isSynchronizationActive()) {
+			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+				@Override
+				public void afterCompletion(int status) {
+					if (status != STATUS_COMMITTED) {
+						copied.forEach(DefaultMediaService.this.storage::delete);
 					}
 				}
 			});

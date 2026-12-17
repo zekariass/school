@@ -146,8 +146,12 @@ function RootNavigator() {
           <Stack.Screen name="quizzes" />
           {/* Report cards and transcripts (M41): a student's or a child's issued documents and transcript requests. */}
           <Stack.Screen name="documents" />
+          {/* Curriculum progress (M16): the levels a teacher recorded for a student (own or a guardian's child) and a teacher's class view; entries appear only where the API answered. */}
+          <Stack.Screen name="progress" />
           {/* Online exams (M42): a student's exam list and one exam (the paper, one page at a time). */}
           <Stack.Screen name="exams" />
+          {/* A guardian's view of a child's online exams (M42 follow-up): when they are, whether the child sat them, where the published results are. */}
+          <Stack.Screen name="family-exams" />
           {/* The communications centre (M10): the announcements inbox, one announcement, the composer, my announcements, the report. */}
           <Stack.Screen name="announcements" />
           {/* Messaging (M9): one conversation, its people, starting a conversation or a group, scheduled messages, blocked people. */}
@@ -162,6 +166,8 @@ function RootNavigator() {
           <Stack.Screen name="events" />
           {/* The timetable (M37a): "my lessons" and one class's week, read-only; shown only for schools that switched it on. */}
           <Stack.Screen name="timetable" />
+          {/* Lesson plans (M39): a teacher's plans and the review queue, one plan with quick edit; only for schools that switched them on. */}
+          <Stack.Screen name="lesson-plans" />
           {/* QR check-in outside a class (M7e): a student or staff member scanning the code, a manager's staff code and staff cards. */}
           <Stack.Screen name="attendance-qr" />
           {/* The manager's staff roll (M7d): online only; who sees an entry point comes from /me, the API checks again. */}

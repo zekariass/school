@@ -35,7 +35,7 @@ export function ArrearsReportView() {
           ))}
         </div>
       ))}
-      <ExportButton fetchFile={() => downloadArrearsCsv(school.id)} fileName="fee-arrears.csv" />
+      <ExportButton fetchFile={() => downloadArrearsCsv(school.id)} fileName="fee-arrears.csv" downloadsHref={`/s/${school.slug}/downloads`} />
       <ListBody list={list} loadFailed={t("loadFailed")} empty={t("empty")} emptyIcon={ClockIcon}>
         {(rows: ArrearsReport["items"]) => (
           <div className="overflow-x-auto rounded-2xl border">

@@ -338,3 +338,27 @@ Error codes: `fee.cash_session_open`, `fee.cash_session_not_found`, `fee.cash_se
 
 `FeeCashSessionTest`, `AppendOnlyTablesTest#cashSessionsRefuseEditsAndDeletesButTheRetentionHatchDeletes`, the
 `feeCashSessionCases` of `AuthorizationMatrixTest`.
+
+## Data governance (M21b)
+
+`application/FeesDataSubject` is the module's `PersonalDataHook`. Export: a student's fee assignment and discounts, invoices with lines
+and instalments, manual payments, receipts and credit movements; a guardian's invoices billed to them (never the child's id) and the
+receipts of their online payments. Erasure **keeps the ledger** (invoices, manual payments, allocations, receipts, credit movements,
+credit applications and returns, cash sessions: `LEGAL_RECORD`, they name nobody once the accounts are anonymized) and removes what
+is not the ledger: the student's discounts (the reason code is family data), their billing exceptions, their open fee assignment
+(ended) and a guardian's `bill_to_guardian_id` on invoices.
+
+## A reversed in-app payment (M29)
+
+Platform finance may mark a verified in-app fee payment REVERSED (a refund made outside the system, or a chargeback; the payment core's
+`PaymentReversals`, Runbook 20.4). The fee side is `FeePaymentReversals` (a `payments.PayableReversal`), run **inside the reversal's
+transaction**, with the manual-payment void's rule (`FeeLedger.reverseOnline`, the same code as `reverseManual`):
+
+- only a payment whose receipt exists (the fees settled its success): before that 409 `fee.reversal_not_settled` (the settlement reads the
+  payment before it locks the invoice, so a reversal must not overtake it);
+- locks: the payment (the core), the payment's invoices (id order), the credit account, then the receipt row;
+- a negative allocation per allocation of the payment and a REVERSAL of the overpayment credit it left, each once; refused with 409
+  `fee.credit_in_use` while that credit was used for another invoice or returned to the family since (void that use or return first);
+- the invoices settled again from their totals (open again; a cancelled invoice is 409 `fee.invoice_not_payable`), the receipt VOIDED
+  (`RETURNED`, by the finance person); no notification; audit `fees.payment.reverse` (ids, counts, the reason code, never an amount);
+- a second call writes nothing. Tests: `FeePaymentReversalTest`.

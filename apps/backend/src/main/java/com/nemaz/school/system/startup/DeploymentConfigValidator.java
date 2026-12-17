@@ -159,6 +159,8 @@ public final class DeploymentConfigValidator {
 				tutorBanMarkerKeys();
 				// M48 home tutorials
 				tutoringEncryptionKeys();
+				// d46 school payouts
+				settlementEncryptionKeys();
 				providers();
 				invitations();
 				storage();
@@ -527,6 +529,39 @@ public final class DeploymentConfigValidator {
 				problem("SCHOOL_TUTORING_ENCRYPTION_KEYS", "has a key id that is not valid (letters, digits, _ and -)");
 			}
 			else if (KNOWN_TUTORING_KEYS.contains(entry.getValue())) {
+				problem(name, "is a development or test key that ships in the repository; generate a random one");
+			}
+			else {
+				randomKey(name, entry.getValue());
+			}
+		}
+	}
+
+	// d46 school payouts
+	/** The development and test keys that seal a school's payout account number (they are in the repository): never deployed. */
+	private static final Set<String> KNOWN_SETTLEMENT_KEYS = Set.of("oprVis6BiPfXwV62gu1X75Oo4KkPpil/hgzvsfjiLPM=",
+			"NIgE2ESWVlKdEgwfD24sRHpq3gRSvCk+QB6ro8UvCN4=", "5SWFJ9CMm9cQCqoJ7DyL68J4o74yrEIXOgVVbZII3xs=");
+
+	/**
+	 * The keys that seal a school's payout account number (D46). School payouts ship switched off, so none is required (without a key an
+	 * account can neither be registered nor read: 503); a configured key must be random, 32 bytes and not one from the repository, and the
+	 * active one among them. Values are never echoed.
+	 */
+	private void settlementEncryptionKeys() {
+		String active = text("school.settlements.encryption.active-key-id");
+		Map<String, String> keys = keyMap("school.settlements.encryption.keys");
+		if (active == null && keys.isEmpty()) {
+			return;
+		}
+		if (active == null || !keys.containsKey(active)) {
+			problem("SCHOOL_SETTLEMENTS_ENCRYPTION_ACTIVE_KEY_ID", "must name one of the configured SCHOOL_SETTLEMENTS_ENCRYPTION_KEYS_*");
+		}
+		for (Map.Entry<String, String> entry : keys.entrySet()) {
+			String name = "SCHOOL_SETTLEMENTS_ENCRYPTION_KEYS_" + entry.getKey().toUpperCase(Locale.ROOT);
+			if (!SAFEGUARDING_KEY_ID.matcher(entry.getKey()).matches()) {
+				problem("SCHOOL_SETTLEMENTS_ENCRYPTION_KEYS", "has a key id that is not valid (letters, digits, _ and -)");
+			}
+			else if (KNOWN_SETTLEMENT_KEYS.contains(entry.getValue())) {
 				problem(name, "is a development or test key that ships in the repository; generate a random one");
 			}
 			else {

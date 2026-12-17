@@ -18,6 +18,7 @@ const server = (date: string, slot = 'DAY'): RollSnapshot => ({
   date,
   slot,
   slots: ['DAY', 'PM'],
+  periods: [],
   timeZone: ZONE,
   sessionVersion: 4,
   locked: false,
@@ -62,7 +63,7 @@ describe('loadRoll', () => {
     expect(result).toMatchObject({ fromCache: false, fetchedAt: NOW, data: { date: '2026-11-25' } });
     await Promise.resolve();
     expect(m.rows.has(m.key('roll', CLASS, rollEntryKey('2026-11-25', 'DAY')))).toBe(true);
-    expect(m.rows.get(m.key('rollmeta', CLASS))?.data).toEqual({ timeZone: ZONE, slots: ['DAY', 'PM'] });
+    expect(m.rows.get(m.key('rollmeta', CLASS))?.data).toEqual({ timeZone: ZONE, slots: ['DAY', 'PM'], date: '2026-11-25', timetabled: false });
   });
 
   it('airplane mode: shows the cached roll of today with its age', async () => {
@@ -93,6 +94,24 @@ describe('loadRoll', () => {
     expect(today.data.students).toEqual([{ studentId: u(101), name: 'Abel Kebede', avatarMediaId: u(300), avatarColor: null, record: null, suggestedStatus: null, absence: null }]);
     // Yesterday was never loaded: not invented.
     await expect(loadRoll(deps(m, offline), { ...request, date: '2026-11-24' })).rejects.toBeInstanceOf(ApiRequestError);
+  });
+
+  it('with a timetable the slots belong to the day they were read for: another day offers the whole-day slots only', async () => {
+    const m = memory();
+    const lessons = [{ slot: 'P1', periodNo: 1, subjectId: u(700), subjectName: 'Maths', startsAt: '2026-11-25T05:00:00Z', endsAt: '2026-11-25T05:45:00Z', state: 'SCHEDULED' }];
+    const day = (date: string): RollSnapshot => ({ ...server(date, 'DAY'), slots: ['DAY', 'P1'], periods: lessons });
+    await loadRoll(deps(m, async () => day('2026-11-25')), request);
+    expect(m.rows.get(m.key('rollmeta', CLASS))?.data).toEqual({ timeZone: ZONE, slots: ['DAY', 'P1'], date: '2026-11-25', timetabled: true });
+    await m.cache.put('roster', CLASS, '', rosterToCache([{ id: u(101), name: 'Abel', firstName: 'Abel', avatarMediaId: null, avatarConfig: null, accessLevel: 'FULL' }]), NOW);
+    const offline = async () => { throw new ApiRequestError(undefined); };
+    // the school's next day, offline, with no roll loaded: the lessons of that day are unknown, so no period is offered
+    const tomorrow = Date.UTC(2026, 10, 26, 9, 0);
+    const next = await loadRoll(deps(m, offline, tomorrow), request);
+    expect(next.data).toMatchObject({ synthetic: true, date: '2026-11-26', slot: 'DAY', slots: ['DAY'] });
+    await expect(loadRoll(deps(m, offline, tomorrow), { ...request, slot: 'P1' })).rejects.toBeInstanceOf(ApiRequestError);
+    // the same day keeps its lessons' slots
+    const same = await loadRoll(deps(m, offline), { ...request, slot: 'P1' });
+    expect(same.data).toMatchObject({ synthetic: true, date: '2026-11-25', slot: 'P1', slots: ['DAY', 'P1'] });
   });
 
   it('is unavailable when there is nothing to show (never opened this class)', async () => {

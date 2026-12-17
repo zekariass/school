@@ -322,3 +322,103 @@ on conflict (code) do update
       description = excluded.description,
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+-- t1 exams (M42 follow-up): to the students who sit the exam (not their guardians, as for QUIZ_GIVEN); the exam's title and a time in the
+-- class's zone only: never a question, an access code, a network, a mark or a name. Each is sent once per source (alreadyNotified).
+-- EXAM_OPENED is not deferred in quiet hours: the window is short.
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('EXAM_SCHEDULED',   'LEARNING', '{IN_APP,PUSH}', false, true, 'An online exam was scheduled for the student''s class (to its students; the exam''s title and the start time only)', true, false),
+  ('EXAM_RESCHEDULED', 'LEARNING', '{IN_APP,PUSH}', false, true, 'The time of an online exam changed (to the class''s students; the exam''s title and the new start time only)', true, false),
+  ('EXAM_CANCELLED',   'LEARNING', '{IN_APP,PUSH}', false, true, 'An online exam was cancelled before anybody started it (to the class''s students; the exam''s title and the time it had only)', true, false),
+  ('EXAM_OPENED',      'LEARNING', '{IN_APP,PUSH}', false, true, 'An online exam is open now (to the class''s students; the exam''s title and the start time only, never an access code)', false, false),
+  ('EXAM_CLOSED',      'LEARNING', '{IN_APP,PUSH}', false, true, 'An online exam has closed (to the class''s students; the exam''s title and the closing time only, never a mark)', true, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+-- d46 school payouts: GENERIC texts to the school's finance people (holders of school.fees.manage at the school), the school's name only:
+-- never an amount, an account number, a bank, a transfer reference or a reason. Each once per recipient and source (alreadyNotified).
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('SCHOOL_PAYOUT_PAID',             'SCHOOL', '{IN_APP,PUSH}', false, true, 'Platform finance recorded a transfer to the school''s bank account (to the school''s finance people; the school''s name only: never the amount or the reference)', true, false),
+  ('SCHOOL_PAYOUT_FAILED',           'SCHOOL', '{IN_APP,PUSH}', false, true, 'A recorded transfer to the school came back; the amount is owed again (to the school''s finance people; the school''s name only)', true, false),
+  ('SCHOOL_PAYOUT_ACCOUNT_VERIFIED', 'SCHOOL', '{IN_APP,PUSH}', false, true, 'Platform finance checked the school''s payout bank account (to the school''s finance people; never the number or the bank)', true, false),
+  ('SCHOOL_PAYOUT_ACCOUNT_REJECTED', 'SCHOOL', '{IN_APP,PUSH}', false, true, 'Platform finance did not accept the school''s payout bank account (to the school''s finance people; never the reason)', true, false),
+  ('SCHOOL_PAYOUT_ACCOUNT_CHANGED',  'SCHOOL', '{IN_APP,PUSH}', false, false, 'Somebody registered a new payout bank account for the school; it is checked again before money goes to it (to the school''s finance people; never the number or who; cannot be switched off)', false, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+-- t5 school billing (M31): to the school's plan managers (school.plan.manage at the school); the school's name only: never an amount,
+-- a price, a plan, a student count, a date or a discount. Each is sent once per run, period end and offset (alreadyNotified).
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('SCHOOL_PLAN_ENDING',  'SCHOOL', '{IN_APP,PUSH}', false, true, 'The school''s trial or paid year ends soon (to its plan managers; the school''s name only, never an amount or a date)', true, false),
+  ('SCHOOL_PLAN_GRACE',   'SCHOOL', '{IN_APP,PUSH}', false, true, 'The school''s paid year ended without a payment; it keeps its plan for a few days (to its plan managers; the school''s name only)', true, false),
+  ('SCHOOL_PLAN_EXPIRED', 'SCHOOL', '{IN_APP,PUSH}', false, true, 'The school fell back to the free plan because the plan was not renewed; no data was deleted (to its plan managers; the school''s name only)', true, false),
+  ('SCHOOL_PLAN_PAID',    'SCHOOL', '{IN_APP,PUSH}', false, true, 'A payment for the school''s plan was received and the plan is renewed (to its plan managers; the school''s name only, never an amount)', true, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+
+-- t1 exams (M42 follow-up 2): the reminder to the guardians of the students who sit an online exam, from 24 hours before it opens (once per
+-- guardian, exam and opening time: a reschedule sends a new one, a cancellation takes it back). The exam title and the start time in the
+-- class zone only: never a child name, a question, an access code, a network or a mark. Deferred in quiet hours, switchable by the guardian.
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('EXAM_GUARDIAN_REMINDER', 'LEARNING', '{IN_APP,PUSH}', false, true, 'A reminder, from a day before, that an online exam of the guardian''s child opens (to guardians; the exam title and the start time only)', true, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+-- u62 tutor document expiry: to the tutor; GENERIC texts, never which document, the date or a reviewer. Each once per document and expiry date
+-- (alreadyNotified); the reminder once per offset.
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('TUTOR_DOCUMENT_EXPIRING', 'ACCOUNT', '{IN_APP,PUSH}', false, false, 'A verification document of the tutor expires soon (to the tutor; generic text: never which document or the date; cannot be switched off)', true, false),
+  ('TUTOR_DOCUMENT_EXPIRED',  'ACCOUNT', '{IN_APP,PUSH}', false, false, 'A verification document of the tutor has expired and a new one is needed (to the tutor; generic text: never which document; cannot be switched off)', false, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+-- u34 background reports: GENERIC texts to the person who asked for a report (no argument at all: never a figure, a name, a school, the report's
+-- title or its parameters). The page to open is the person's Downloads. Each once per job (alreadyNotified).
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('REPORT_READY',  'SCHOOL', '{IN_APP}', false, true, 'A report prepared in the background is ready to download (to the person who asked for it; generic text: nothing about the report)', false, false),
+  ('REPORT_FAILED', 'SCHOOL', '{IN_APP}', false, true, 'A report prepared in the background could not be finished (to the person who asked for it; generic text: nothing about the report)', false, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;

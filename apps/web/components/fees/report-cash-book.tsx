@@ -37,7 +37,7 @@ export function CashBookView() {
           if (isValidPeriod(next)) setAsked(next);
         }}
       />
-      <ExportButton fetchFile={() => downloadCashBookCsv(school.id, period)} fileName="fee-cash-book.csv" disabled={!valid} />
+      <ExportButton fetchFile={() => downloadCashBookCsv(school.id, period)} fileName="fee-cash-book.csv" disabled={!valid} downloadsHref={`/s/${school.slug}/downloads`} />
       {first ? <p className="text-sm font-semibold">{t("period", { from: format(first.from), to: format(first.to) })}</p> : null}
       {(first?.totals ?? []).map((totals) => (
         <div key={totals.currencyCode} className="grid gap-3 sm:grid-cols-3">
