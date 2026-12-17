@@ -36,6 +36,8 @@ export function itemStyle(item: Pick<CalendarItem, 'source' | 'kind'>): ItemStyl
       return { labelKey: ACADEMIC_KINDS[item.kind] ?? 'mobile.calendar.kind.academic', icon: { ios: 'graduationcap', android: 'school' }, tone: 'info' };
     case 'PERSONAL_EVENT':
       return { labelKey: 'mobile.calendar.kind.personal', icon: { ios: 'person.crop.circle', android: 'person' }, tone: 'accentForeground' };
+    case 'EXAM_SITTING':
+      return EVENT_KINDS.EXAM!;
     case 'EVENT':
       return EVENT_KINDS[item.kind] ?? EVENT_KINDS.OTHER!;
     default:
@@ -60,4 +62,5 @@ export const SOURCE_CHIPS: readonly { source: CalendarSource; labelKey: string; 
   { source: 'HOLIDAY', labelKey: 'mobile.calendar.source.holidays', icon: { ios: 'sun.max', android: 'beach_access' } },
   { source: 'ACADEMIC_PERIOD', labelKey: 'mobile.calendar.source.academic', icon: { ios: 'graduationcap', android: 'school' } },
   { source: 'PERSONAL_EVENT', labelKey: 'mobile.calendar.source.personal', icon: { ios: 'person.crop.circle', android: 'person' } },
+  { source: 'EXAM_SITTING', labelKey: 'mobile.calendar.source.exams', icon: { ios: 'pencil.and.list.clipboard', android: 'edit_note' } },
 ];

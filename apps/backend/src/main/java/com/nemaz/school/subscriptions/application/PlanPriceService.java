@@ -18,13 +18,18 @@ import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.subscriptions.PriceCurrencyPolicy;
+import com.nemaz.school.subscriptions.SchoolPriceCalculator;
+import com.nemaz.school.subscriptions.SchoolPriceCalculator.Mode;
+import com.nemaz.school.subscriptions.SchoolPriceCalculator.Tier;
 import com.nemaz.school.subscriptions.application.PlanPriceModels.CreatePlanPriceRequest;
 import com.nemaz.school.subscriptions.application.PlanPriceModels.PlanPriceList;
+import com.nemaz.school.subscriptions.application.PlanPriceModels.PlanPriceTier;
 import com.nemaz.school.subscriptions.application.PlanPriceModels.PlanPriceView;
 import com.nemaz.school.subscriptions.application.PlanPriceModels.PlanSummary;
 import com.nemaz.school.subscriptions.application.PlanPriceModels.PlanUpdateRequest;
 import com.nemaz.school.subscriptions.application.PlanPriceModels.PriceKind;
 import com.nemaz.school.subscriptions.application.PlanPriceModels.PriceState;
+import com.nemaz.school.subscriptions.application.PlanPriceModels.PricingMode;
 import com.nemaz.school.subscriptions.application.PlanPriceModels.RetirePlanPriceRequest;
 
 import org.springframework.beans.factory.ObjectProvider;
@@ -61,6 +66,9 @@ public class PlanPriceService {
 
 	/** An amount above this is a typo, not a price (also keeps the arithmetic far from overflow). */
 	private static final long MAX_AMOUNT_MINOR = 1_000_000_000_000L;
+
+	/** At most this many size bands or tiers per version (a screen of them, not a table). */
+	private static final int MAX_TIERS = 20;
 
 	private final JdbcClient jdbc;
 
@@ -101,6 +109,10 @@ public class PlanPriceService {
 		if ("TUTOR".equals(plan.audience()) && !("MONTHLY".equals(period) || "HALF_YEARLY".equals(period) || "YEARLY".equals(period))) {
 			throw ApiException.badRequest("billing.period_not_supported");
 		}
+		if ("SCHOOL".equals(plan.audience()) && r.billingPeriod() != null && !"YEARLY".equals(r.billingPeriod())) {
+			// M31: schools pay yearly (owner, 16 December 2026)
+			throw ApiException.badRequest("billing.period_not_supported");
+		}
 		if (!"TUTOR".equals(plan.audience()) && r.billingPeriod() != null && plan.period() == null) {
 			// a free plan has no period: giving it one would make it billable by accident
 			throw ApiException.badRequest("billing.period_not_supported");
@@ -126,17 +138,48 @@ public class PlanPriceService {
 		Plan plan = plan(planCode, false);
 		Instant now = now();
 		List<Row> rows = rows(plan.id(), countryCode);
-		return new PlanPriceList(plan.code(), rows.stream().map((r) -> view(plan.code(), r, rows, now)).toList());
+		java.util.Map<UUID, List<PlanPriceTier>> tiers = tiersOf(rows);
+		return new PlanPriceList(plan.code(), rows.stream().map((r) -> view(plan.code(), r, rows, now, tiers.getOrDefault(r.id(), List.of()))).toList());
 	}
 
 	public PlanPriceView create(CurrentUser user, String planCode, CreatePlanPriceRequest r) {
 		Plan plan = lockPlan(planCode);
 		Instant now = now();
-		long amount = r.amountMinor();
-		long floor = "TUTOR".equals(plan.audience()) ? 1 : 0;
+		PricingMode mode = (r.pricingMode() != null) ? r.pricingMode() : PricingMode.FLAT;
+		boolean school = "SCHOOL".equals(plan.audience());
+		if (mode != PricingMode.FLAT && (!school || r.kind() != PriceKind.STANDARD)) {
+			// size pricing is for a school plan's standard price only
+			throw ApiException.badRequest("billing.pricing_mode_not_supported");
+		}
+		if (school && r.kind() == PriceKind.PROMOTION) {
+			// a school's quote never reads promotions (M31): one would be offered and never charged
+			throw ApiException.conflict("billing.promotion_not_supported");
+		}
+		List<Tier> tiers = r.tiers().stream()
+			.map((t) -> new Tier(t.minStudents(), t.maxStudents(), t.amountMinor(), (t.discountBasisPoints() != null) ? t.discountBasisPoints() : 0))
+			.toList();
+		if (SchoolPriceCalculator.validate(Mode.valueOf(mode.name()), tiers, MAX_TIERS, MAX_AMOUNT_MINOR) != null) {
+			throw ApiException.badRequest("billing.tiers_invalid");
+		}
+		long amount;
+		if (mode == PricingMode.BAND) {
+			if (r.amountMinor() != null && r.amountMinor() != 0) {
+				throw ApiException.badRequest("billing.amount_invalid");
+			}
+			amount = 0;
+		}
+		else {
+			if (r.amountMinor() == null) {
+				throw ApiException.badRequest("billing.amount_invalid");
+			}
+			amount = r.amountMinor();
+		}
+		long floor = ("TUTOR".equals(plan.audience()) || mode == PricingMode.PER_STUDENT) ? 1 : 0;
 		if (amount < floor || amount > MAX_AMOUNT_MINOR) {
 			throw ApiException.badRequest("billing.amount_invalid");
 		}
+		// what a school could be charged at most: the dearest band, or one student (what must be collectable)
+		long chargeable = (mode == PricingMode.BAND) ? tiers.stream().mapToLong(Tier::amountMinor).max().orElse(0) : amount;
 		if (!exists("select exists (select 1 from countries where code = :v)", r.countryCode())) {
 			throw ApiException.badRequest("billing.country_invalid");
 		}
@@ -145,7 +188,7 @@ public class PlanPriceService {
 		}
 		// a price nobody can pay would make a trial unconvertible: the country must have an enabled provider that collects the currency
 		PriceCurrencyPolicy collectable = this.currencies.getIfAvailable();
-		if (amount > 0 && collectable != null && !collectable.collectable(r.countryCode(), r.currencyCode())) {
+		if (chargeable > 0 && collectable != null && !collectable.collectable(r.countryCode(), r.currencyCode())) {
 			throw ApiException.unprocessable("billing.currency_not_collectable");
 		}
 		Instant from = (r.effectiveFrom() != null) ? micros(r.effectiveFrom()) : now;
@@ -202,8 +245,9 @@ public class PlanPriceService {
 		}
 		UUID id = Ids.newId();
 		this.jdbc.sql("""
-				insert into plan_prices (id, plan_id, country_code, currency_code, amount_minor, kind, effective_from, effective_until, created_by, billing_period)
-				values (:id, :plan, :c, :cur, :amount, :kind, :from, :until, :by, :period)""")
+				insert into plan_prices (id, plan_id, country_code, currency_code, amount_minor, kind, effective_from, effective_until, created_by, billing_period,
+				                         pricing_mode)
+				values (:id, :plan, :c, :cur, :amount, :kind, :from, :until, :by, :period, :mode)""")
 			.param("id", id)
 			.param("plan", plan.id())
 			.param("c", r.countryCode())
@@ -214,7 +258,17 @@ public class PlanPriceService {
 			.param("until", (until != null) ? Timestamp.from(until) : null)
 			.param("by", user.userId())
 			.param("period", plan.period())
+			.param("mode", mode.name())
 			.update();
+		for (Tier t : tiers) {
+			this.jdbc.sql("insert into plan_price_tiers (price_id, min_students, max_students, amount_minor, discount_bp) values (:p, :min, :max, :amount, :bp)")
+				.param("p", id)
+				.param("min", t.minStudents())
+				.param("max", t.maxStudents())
+				.param("amount", t.amountMinor())
+				.param("bp", t.discountBp())
+				.update();
+		}
 		this.audit.record(AuditEntry.of("billing.price.create", AuditOutcome.SUCCESS)
 			.target("plan_price", id)
 			.metadata("plan", plan.code())
@@ -222,6 +276,8 @@ public class PlanPriceService {
 			.metadata("currency", r.currencyCode())
 			.metadata("amountMinor", amount)
 			.metadata("kind", r.kind().name())
+			.metadata("pricingMode", mode.name())
+			.metadata("tiers", tiers.size())
 			.metadata("billingPeriod", plan.period())
 			.metadata("effectiveFrom", from.toString())
 			.metadata("effectiveUntil", (until != null) ? until.toString() : null));
@@ -272,19 +328,37 @@ public class PlanPriceService {
 	}
 
 	private record Row(UUID id, String country, String currency, long amount, PriceKind kind, Instant from, Instant until, Instant retiredAt,
-			Instant createdAt, String period) {
+			Instant createdAt, String period, PricingMode mode) {
 	}
 
 	private static Row row(ResultSet rs, int i) throws SQLException {
 		return new Row(Rows.uuid(rs, "id"), rs.getString("country_code").trim(), rs.getString("currency_code").trim(), rs.getLong("amount_minor"),
 				PriceKind.valueOf(rs.getString("kind")), Rows.instant(rs, "effective_from"), Rows.instant(rs, "effective_until"),
-				Rows.instant(rs, "retired_at"), Rows.instant(rs, "created_at"), rs.getString("billing_period"));
+				Rows.instant(rs, "retired_at"), Rows.instant(rs, "created_at"), rs.getString("billing_period"), PricingMode.valueOf(rs.getString("pricing_mode")));
+	}
+
+	/** The tiers of the versions, by version id (ordered by their start). */
+	private java.util.Map<UUID, List<PlanPriceTier>> tiersOf(List<Row> rows) {
+		java.util.Map<UUID, List<PlanPriceTier>> byPrice = new java.util.HashMap<>();
+		if (rows.isEmpty()) {
+			return byPrice;
+		}
+		this.jdbc.sql("select price_id, min_students, max_students, amount_minor, discount_bp from plan_price_tiers where price_id in (:ids) order by price_id, min_students")
+			.param("ids", rows.stream().map(Row::id).toList())
+			.query((rs, n) -> {
+				byPrice.computeIfAbsent(Rows.uuid(rs, "price_id"), (k) -> new java.util.ArrayList<>())
+					.add(new PlanPriceTier(rs.getInt("min_students"), rs.getObject("max_students", Integer.class), rs.getObject("amount_minor", Long.class),
+							rs.getInt("discount_bp")));
+				return null;
+			})
+			.list();
+		return byPrice;
 	}
 
 	/** The plan's price rows, newest standard first within a country (so the first started standard row is the one in force). */
 	private List<Row> rows(UUID planId, String country) {
 		return this.jdbc.sql("""
-				select id, country_code, currency_code, amount_minor, kind, effective_from, effective_until, retired_at, created_at, billing_period
+				select id, country_code, currency_code, amount_minor, kind, effective_from, effective_until, retired_at, created_at, billing_period, pricing_mode
 				  from plan_prices where plan_id = :plan and (cast(:country as text) is null or country_code = :country)
 				 order by country_code, kind desc, effective_from desc, id""")
 			.param("plan", planId)
@@ -296,10 +370,10 @@ public class PlanPriceService {
 	private PlanPriceView one(Plan plan, UUID id, Instant now) {
 		List<Row> rows = rows(plan.id(), null);
 		Row row = rows.stream().filter((x) -> x.id().equals(id)).findFirst().orElseThrow();
-		return view(plan.code(), row, rows, now);
+		return view(plan.code(), row, rows, now, tiersOf(List.of(row)).getOrDefault(id, List.of()));
 	}
 
-	private static PlanPriceView view(String planCode, Row r, List<Row> all, Instant now) {
+	private static PlanPriceView view(String planCode, Row r, List<Row> all, Instant now, List<PlanPriceTier> tiers) {
 		PriceState state;
 		if (r.retiredAt() != null && !r.retiredAt().isAfter(now)) {
 			state = PriceState.RETIRED;
@@ -316,7 +390,7 @@ public class PlanPriceService {
 			state = newer ? PriceState.SUPERSEDED : PriceState.CURRENT;
 		}
 		return new PlanPriceView(r.id(), planCode, r.period(), r.country(), r.currency(), r.amount(), r.kind(), r.from(), r.until(), r.retiredAt(), state,
-				r.createdAt());
+				r.createdAt(), r.mode(), tiers);
 	}
 
 	private Plan plan(String code, boolean lock) {

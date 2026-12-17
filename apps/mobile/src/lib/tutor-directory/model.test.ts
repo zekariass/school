@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ApiRequestError } from '@/lib/api-error';
 
-import { EMPTY_FILTERS, TIME_MARKS, activeFilterCount, dayShort, directoryGate, filterProblems, lessonLengths, parseAmount, showsDirectoryEntry, toSearchParams } from './model';
+import { EMPTY_FILTERS, TIME_MARKS, activeFilterCount, dayShort, directoryGate, filterProblems, lessonLengths, levelAfterSubjectChange, parseAmount, showsDirectoryEntry, toSearchParams } from './model';
 import type { DirectoryCapabilities } from './types';
 
 const caps = (over: Partial<DirectoryCapabilities> = {}): DirectoryCapabilities => ({ enabled: true, mayUse: true, ...over });
@@ -70,7 +70,9 @@ describe('the search', () => {
 
   it('counts the filters set, the search words not among them', () => {
     expect(activeFilterCount(EMPTY_FILTERS, false)).toBe(0);
-    expect(activeFilterCount({ ...EMPTY_FILTERS, q: 'maths', subjectId: 's', acceptingOnly: true }, true)).toBe(3);
+    expect(activeFilterCount({ ...EMPTY_FILTERS, q: 'maths', subjectId: 's', acceptingOnly: true, deliveryMode: 'HOME' }, true)).toBe(4);
+    // a price range and a time window count once; an area counts for home lessons only
+    expect(activeFilterCount({ ...EMPTY_FILTERS, minPrice: '1', maxPrice: '2', timeFrom: '08:00', timeTo: '09:00' }, true)).toBe(2);
   });
 
   it('offers the half hours of a day', () => {
@@ -96,5 +98,19 @@ describe('the lesson lengths of the filter', () => {
 
   it('writes a short day name', () => {
     expect(dayShort(1, 'en')).toBe('Mon');
+  });
+});
+
+describe('choosing a subject', () => {
+  it('keeps the chosen level when the subject still offers it', () => {
+    const levels = [
+      { id: 'a', versionId: 'v1' },
+      { id: 'c', versionId: 'v2' },
+    ];
+    expect(levelAfterSubjectChange(levels, 'a', 'v1')).toBe('a');
+    expect(levelAfterSubjectChange(levels, 'c', 'v1')).toBe('');
+    expect(levelAfterSubjectChange(levels, 'c', undefined)).toBe('c');
+    expect(levelAfterSubjectChange(levels, '', 'v1')).toBe('');
+    expect(levelAfterSubjectChange(undefined, 'a', 'v1')).toBe('');
   });
 });

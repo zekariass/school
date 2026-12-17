@@ -7,7 +7,10 @@ import { toast } from "sonner";
 import { ErrorNotice } from "@/components/console/states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Link } from "@/i18n/navigation";
+import { ApiRequestError } from "@/lib/api-error";
 import { errorMessage } from "@/lib/console/errors";
+import { backgroundReportOf } from "@/lib/reports/view";
 import { isValidPeriod, type Period } from "@/lib/fees/reports";
 import { saveBlob } from "@/lib/points/queries";
 
@@ -15,7 +18,18 @@ import { saveBlob } from "@/lib/points/queries";
  * Downloads one report as a CSV file. The file is made and recorded by the API; nothing of it is kept here (`gcTime: 0`) and
  * the file name never carries a name. A refusal (also 429) is shown in the API's own words.
  */
-export function ExportButton({ fetchFile, fileName, disabled = false }: { fetchFile: () => Promise<Blob>; fileName: string; disabled?: boolean }) {
+export function ExportButton({
+  fetchFile,
+  fileName,
+  disabled = false,
+  downloadsHref,
+}: {
+  fetchFile: () => Promise<Blob>;
+  fileName: string;
+  disabled?: boolean;
+  /** The school's Downloads page: offered when the API says the report is too large for a download and names its background twin (413). */
+  downloadsHref?: string;
+}) {
   const t = useTranslations("school.fees.reports");
   const download = useMutation({
     gcTime: 0,
@@ -32,6 +46,11 @@ export function ExportButton({ fetchFile, fileName, disabled = false }: { fetchF
         <p className="text-sm text-muted-foreground">{t("exportNote")}</p>
       </div>
       {download.isError ? <ErrorNotice message={errorMessage(download.error, t("exportFailed"))} /> : null}
+      {download.isError && downloadsHref && download.error instanceof ApiRequestError && backgroundReportOf(download.error.problem) ? (
+        <Link href={downloadsHref} className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4">
+          {t("openDownloads")}
+        </Link>
+      ) : null}
     </div>
   );
 }

@@ -129,6 +129,7 @@ All application secrets live in the server's `/opt/school/.env` (mode 600, owner
 | `SCHOOL_ATTENDANCE_SECRETS_KEYS_K1` (and `_K2`, `_K3` for rotation) with `SCHOOL_ATTENDANCE_SECRETS_ACTIVE_KEY_ID`, and `SCHOOL_ATTENDANCE_SECRETS_QR_KEY` | The **pepper keys of the attendance credentials** (the QR on a student's or staff member's card; only `HMAC(key, token)` is stored) and the **server key of the rotating codes** (`HMAC(qr key, session \| window)`) | `openssl rand -base64 32` per key (32 random bytes, base64). The deployed profiles **refuse to start** without valid values and refuse the development and test keys of the repository. One pepper per purpose: not the OTP pepper | **Credential keys, overlap rotation (no card is reprinted):** (1) generate a new key, add it as `..._KEYS_K2`; (2) set `..._ACTIVE_KEY_ID=k2` and deploy: new cards use `k2`, cards made under `k1` still scan, and each is re-hashed under `k2` on its first successful scan; (3) when `select key_id, count(*) from attendance_credentials where revoked_at is null and expires_at > now() group by 1` shows no live card under `k1` (or after the school year, when every card has been reissued or expired), remove `k1`. **Removing a key while live cards still use it makes them look unknown to every scanner (refused as invalid): reissue those cards.** If a credential key leaks: add a new key, make it active, and reissue the cards (a leaked pepper plus a database dump lets an attacker test guesses, but a token has 128 random bits, so this is not a way to forge a card; still, rotate). **QR key:** rotating it makes every code in flight invalid at once (a teacher's display and the codes already handed to it stop working): do it in a quiet window; students and teachers only need a new code (open a new session). Back the keys up with the other secrets, separately from database backups. |
 | `SCHOOL_TUTORING_ENCRYPTION_KEYS_K1` (and `_K2` for rotation) with `SCHOOL_TUTORING_ENCRYPTION_ACTIVE_KEY_ID` (optional until home tutorials are opened: the marketplace ships switched off) | AES-256-GCM key(s) that seal the **address a family gives a home tutor** (M48: a child's home; the envelope is bound to the request, so it cannot be moved to another row) | `openssl rand -base64 32` per key (32 bytes, base64); ids are lower case (`k1`, `k2`); the active id seals new addresses, every listed key still opens what it sealed. Without an active key an address can be neither given nor read (503 `tutoring.encryption_unavailable`) and nothing is stored in the clear; a configured key that is malformed, not 32 bytes, low-entropy or one of the repository's stops a staging or production start | Add `_K2`, switch the active id, deploy; **there is no re-encryption**: keep every old key configured until every envelope it sealed is erased. An address is erased when its arrangement ends and at the latest `tutoring.home_address_retention_days` (default 30) after the last agreed lesson, so an old key can be removed once that period (plus the longest agreed series) has passed since the active id was switched; check with `select distinct split_part(address_envelope, '.', 2) from tutoring_home_requests where address_envelope is not null union select distinct split_part(venue_envelope, '.', 2) from tutoring_group_sections where venue_envelope is not null` before removing a key (M47d: the venue of a HOME group class is sealed with the same keys and erased when its weekly time ends). A lost key makes the sealed addresses unreadable (the families give them again); it never exposes them. Before opening home tutorials in a country set the key, then `tutoring.home_enabled` (the switch is refused, 409 `tutoring.home_key_required`, while no active key is configured) |
 | `SCHOOL_DOCUMENTS_SECRETS_KEYS_K1` (and `_K2` for rotation) with `SCHOOL_DOCUMENTS_SECRETS_ACTIVE_KEY_ID` (optional: report cards and fees ship switched off) | HMAC keys of the **verification tokens** printed on report cards, transcripts and **fee receipts** (only `HMAC(key, token)` is stored; without a key and the verification address no receipt can be printed either) | `openssl rand -base64 32` per key. The deployed profiles refuse the keys of the repository | Add the new key as `..._KEYS_K2`, set `..._ACTIVE_KEY_ID=k2` and deploy. **Keep every old key as long as documents made under it should verify**: a removed key turns their codes into UNKNOWN (and a receipt first printed under it can no longer be printed), and a printed document cannot be re-hashed (the token is not stored). Back the keys up with the other secrets, separately from database backups. |
+| `SCHOOL_SETTLEMENTS_ENCRYPTION_KEYS_K1` (and `_K2` for rotation) with `SCHOOL_SETTLEMENTS_ENCRYPTION_ACTIVE_KEY_ID` (optional until school payouts are switched on, D46) | AES-256-GCM key(s) that seal a **school's payout bank account number** (bound to the account's id) | `openssl rand -base64 32` per key; the deployed profiles refuse the repository's keys, a malformed or low-entropy key and an active id that is not listed. Without an active key no account can be registered or read (503) | Add `_K2`, switch the active id, deploy; **no re-encryption**: keep every old key while a live account uses it (query in 20.3). A lost key makes the numbers unreadable (schools register again), never exposes them |
 | `SCHOOL_WEB_FORWARDED_IP_SECRET` (the **same value** in the backend and the web service) | Lets the web server name the real client address of a browser to the API (`X-School-Web-Secret` + `X-School-Client-Ip`, accepted only when the secret matches, constant-time comparison), so web sign-ins and every other per-address rate limit count each browser instead of one address for the whole web server (U-40). **Required:** the backend refuses to start without it in `prod`, and in `staging` unless `SCHOOL_WEB_FORWARDED_IP_ALLOW_UNSET=true` (a staging without real users only). Set the web service's copy at the same time: a web server without it forwards nothing, and its sign-ins then count as one address | `openssl rand -base64 48 \| tr -d '\n'` (at least 32 characters; deployed profiles refuse a shorter one, a sample value and a repetitive one). Set `SCHOOL_WEB_TRUST_PROXY=true` (the stack's default) only while the web container is reachable **only** through the proxy service, and keep `SCHOOL_WEB_CLIENT_IP_HEADER` on the header that proxy overwrites (`x-forwarded-for`, or `cf-connecting-ip` behind Cloudflare alone) | Put the new value in `.env` and **deploy both services** (`./deploy.sh`; they restart together). While one has the old value and the other the new, the API ignores the web server's headers and counts the web server's own address (nothing breaks, the buckets are shared for a few minutes). If it leaks, an attacker who can also reach the API directly could name any address and so dodge per-address limits: rotate, then look at the audit log for sign-ins from unexpected addresses. It never reaches a browser. |
 | `DB_PASSWORD` | database role | random 24+ characters | Change it in Postgres (`ALTER ROLE ... PASSWORD`), update `.env` (and `REDIS`/migrate use the same), run `docker compose up -d backend`. Managed DB: use the provider's rotation. |
 | `REDIS_PASSWORD` / `REDIS_URL` | Redis | random | Update `.env`, restart `redis` and `backend`. |
@@ -340,7 +341,7 @@ Keep an on-call sheet outside the system (who, how to reach them, where the pass
 ## 13. Data-subject requests and retention (pointers)
 
 - Spec: `docs/Education_Platform.md` (data protection and consent sections) and `docs/Spec_Review.md` (decisions D1-D7); schema in `docs/Database_Design.md`. Consent and policy records live in the `consent` module tables; guardian relationships in `guardians`; student personal data (date of birth, gender, username) is only shown at full data-access level.
-- **Since M21a** a data-subject request (export or erasure) can be filed through `/api/v1/me/data-requests` and decided by the schools and the platform (`apps/backend/src/main/java/com/nemaz/school/governance/README.md`), but it ships switched off: `governance.requests.enabled` and `governance.retention.enabled` stay `false` until counsel has reviewed the process and the periods. Once on, a request that ends PARTIALLY_COMPLETED lists the modules that cannot erase yet (`NOT_SUPPORTED`, the M21b pending list): finish those by the manual procedure below. A HELD request waits for a platform administrator (`RESUME` once no legal hold applies, or `REFUSE`).
+- **Since M21a** a data-subject request (export or erasure) can be filed through `/api/v1/me/data-requests` and decided by the schools and the platform (`apps/backend/src/main/java/com/nemaz/school/governance/README.md`), but it ships switched off: `governance.requests.enabled` and `governance.retention.enabled` stay `false` until counsel has reviewed the process and the periods. Since M21b every module that holds personal data has a hook (`docs/as-built/M21b.md` lists what each exports, erases and keeps), so no module is `NOT_SUPPORTED` any more; a request that ends PARTIALLY_COMPLETED did so because of a legal hold or an active administrative role (revoke the roles, lift the hold and `RESUME`), and what an erasure keeps (financial records, moderation evidence, safeguarding records, staff records) is by rule, not an unfinished step. The manual procedure below is only for a data the hooks cannot find (free text about a child in other people's messages or posts). A HELD request waits for a platform administrator (`RESUME` once no legal hold applies, or `REFUSE`).
 - Access and correction: the platform's own screens first; for exports and deletion of the modules without a hook (and everything while the switch is off), handle requests as an operator task: identify the person through the school, query by user id, export the rows of the user across modules, delete or anonymise through a reviewed script, and write an `audit_logs` entry; never edit audit rows. Document each request (date, requester, decision) outside the application database.
 - Media of students needs media-publication consent; deleting a media row also clears its R2 objects (`MediaDeleted`); a quarantined upload (malware scan) keeps its object for `school.media.scanner.quarantine-retention` (7 days) and is never deliverable; backups still contain deleted data until they expire (14 days): say so in the privacy notice and honour deletions again after a restore.
 - Import files and raw import rows (children's data) are purged automatically (30 days after creation, 7 after commit). Audit logs are partitioned monthly; the retention period for audit data is a counsel decision (open).
@@ -791,3 +792,118 @@ payout API. Everything is in the console's **Marketplace** section (`/platform/m
 7. **Listing administration** (Marketplace → Subscriptions, `platform.tutoring.manage`): extend a live run (1 to 366 days, no charge),
    suspend it (hidden at once and frozen; paid lessons are not cancelled; use the reviewers' suspension of the profile for safety) or reinstate
    it, always with a reason code and, if useful, a short note (kept only with the action). You cannot act on your own listing.
+
+### 20.3 School payouts: paying schools the money families paid in the app (finance, D46)
+
+The platform's merchant account collects in-app fee payments for schools; each school is paid out by a **bank transfer you make outside the
+system and record here** (no provider payout or split-settlement API; D46 and the pattern of 20.2). Everything is in the console's
+**School payouts** section (`/platform/school-payouts`) or under `/api/v1/platform/school-payouts` (`platform.school_payouts.manage`,
+platform administrators). Rules: `apps/backend/src/main/java/com/nemaz/school/settlements/README.md`.
+
+0. **Before switching on** (owner and counsel, not code): confirm that the provider's merchant terms and the law allow the platform to collect
+   on behalf of schools (D46). Then set the keys (below), review the settings and switch `settlements.enabled` on for a country (or the
+   platform). The settlement ledger is kept even while it is off, so nothing collected before is lost.
+1. **Keys.** `SCHOOL_SETTLEMENTS_ENCRYPTION_KEYS_K1` (and `_K2` for rotation) with `SCHOOL_SETTLEMENTS_ENCRYPTION_ACTIVE_KEY_ID`:
+   `openssl rand -base64 32` per key. Without an active key no account can be registered or read (503 `settlement.encryption_unavailable`);
+   a repository key or a malformed one stops a staging or production start. There is **no re-encryption**: keep every old key configured
+   while a live account uses it (`select distinct split_part(account_envelope, '.', 2) from school_payout_accounts where account_envelope is not
+   null`). A lost key makes those numbers unreadable (the schools register their accounts again); it never exposes them.
+2. **Check accounts** (tab Accounts to check). Press **Show the full number** only when you are about to check it with the bank; compare the
+   holder with the school's registration documents (a school account, not a person's, unless the school's contract says otherwise). Never copy
+   the number into a ticket, chat or spreadsheet. **Mark as checked** or **Do not accept** with a reason code. You cannot check an account you
+   registered. Every change of account by a school starts unchecked again and is told to the school's other finance people: if a change looks
+   unexpected, call the school on a number you already have before you check it.
+3. **Prepare a payout** (tab Balances, "Only schools owed money"). **Prepare a payout** covers every entry past the hold period
+   (`settlements.hold_days`, default 7) not yet paid out, minus the platform's processing cost (`settlements.processing_cost_bps`, default 0)
+   and any reversals. One open payout per school. 409 `settlement.nothing_to_pay` means reversals took more than was collected since: wait for
+   new collections.
+4. **Approve, transfer, record** (tab Payouts). **Every payout needs two approvals by two people, whatever the amount** (owner decision,
+   16 December 2026): **Approve** (anyone in platform finance, also who prepared it), then the **second approval** by somebody who neither
+   prepared nor first approved it (409 `settlement.payout_second_person`; so a team of two works when the one who prepares it also gives the
+   first approval, and needs a third person when somebody else gave it); make the bank transfer; **Record the transfer** with the bank's reference (only after the money left):
+   this writes the `PAYOUT` entry and tells the school's finance people (school name only). 409 `settlement.payout_exceeds_balance` at an
+   approval means money was reversed since the payout was prepared: **Reject** it (`BALANCE_CHANGED`) and prepare a new one. An APPROVED payout
+   can be rejected **only** as `NOT_TRANSFERRED`, and only when you are sure no money left. Nobody who registered the school's account acts on
+   a payout to it (409 `settlement.payout_own`).
+5. **A transfer came back**: **Record that it came back** with the reason. The amount is owed again (`PAYOUT_RETURNED`) and covered by the next
+   payout; `WRONG_ACCOUNT` or `ACCOUNT_CLOSED` sends the account back to unchecked.
+6. **Reversals** (refunds, chargebacks): mark the payment reversed in the console's **Reconciliation** section (20.4), never in the database
+   (a REVERSED payment without its reversal row is refused at commit). The school's ledger writes the reversal at once; the sweep
+   (`settlements.sweep`, every five minutes) stays the safety net. If the money was already paid out, the school's balance goes negative and is
+   recovered from its next collections; tell the school.
+7. **Reconcile** each payout against the bank statement with its lines (payment id, receipt number, amount) and the balances CSV (audited,
+   20 an hour, totals per school and currency, never added across currencies). The school sees the same statement and can download it.
+
+### 20.4 Payment reconciliation and reversals (finance, M29)
+
+The reconciliation compares our payments with each provider's own status answers (the providers' settlement report files are not imported
+yet: owner decision of 16 December 2026). Everything is in the console's **Reconciliation** section (`/platform/reconciliation`) or under
+`/api/v1/platform/payments` (`platform.payments.reconcile`, platform administrators). Rules: `apps/backend/src/main/java/com/nemaz/school/
+payments/README.md` ("Reconciliation and reversals").
+
+0. **Switch on** (platform settings): `payments.reconciliation.enabled` (default off) and, if needed, `payments.reconciliation.window_days`
+   (default 14, at most 93). While off, the nightly run asks nothing and nobody can mark a payment reversed. The provider limits are
+   properties (`SCHOOL_PAYMENTS_RECONCILIATION_*`, defaults in the README): at most 500 status queries a run and 60 a minute per provider.
+1. **The nightly run** starts after 02:30 UTC (job `payments.reconcile`, ShedLock, every minute); **Run now** asks for one at once (it starts
+   within a minute; one at a time). Each run lists how many payments it checked, what it applied, what it found, the provider errors and what
+   it left for the next run. A FAILED run with `RATE_LIMIT_UNAVAILABLE` means Redis was down (it stops rather than ask without limits);
+   `ABANDONED` means an instance stopped while it ran.
+2. **Discrepancies** (tab Discrepancies, OPEN first). For each, compare with the provider's dashboard (merchant reference and provider
+   reference are on the detail):
+   - **MISSED_SUCCESS** is already applied (the provider confirmed a success the platform had missed; the payable's owner settled it once):
+     nothing to do; it is listed RESOLVED by the system for the record.
+   - **STATUS_MISMATCH** or **UNKNOWN_AT_PROVIDER** on a SUCCEEDED payment: the provider no longer shows the money (a refund, a chargeback, a
+     provider correction). If the money really went back, **Mark the payment reversed** (step 3); if the provider was wrong, **Resolve** as
+     PROVIDER_CORRECTED once it shows the payment again.
+   - **AMOUNT_, CURRENCY_ or REFERENCE_MISMATCH** on a payment held for review (MISMATCH): never accepted as a success. Return the money to the
+     payer outside the system, then **Resolve** as RETURNED_TO_PAYER with the return's reference: the payment ends (FAILED) and the family can
+     pay again. On a SUCCEEDED payment the same kinds mean the provider now reports another amount: investigate with the provider first.
+   - **Ignore** only test transactions, a known provider issue or a duplicate, with the reason.
+3. **Mark a payment reversed** (from a discrepancy, or **Find a payment** by its merchant or provider reference): the confirmation lists what
+   each owner will do. Always the whole payment; enter the refund's or chargeback's reference and the reason. The owners:
+   - **School fees**: the payment's allocations are reversed, the invoice is open again, the receipt VOIDED (RETURNED) and the credit it left
+     reversed. Refused (`fee.credit_in_use`) while that credit was used for another invoice or returned to the family: ask the school's finance
+     manager to void that use or return first. Refused (`fee.reversal_not_settled`) for a minute after the payment while the fees settle it.
+   - **School settlement ledger**: the reversal is written at once; a payout already prepared for that money can no longer be approved
+     (`settlement.payout_exceeds_balance`): reject it and prepare a new one.
+   - **Platform invoices** (tutor listings): the invoice is voided as REFUNDED and the tutor loses the period it bought, as a billing void.
+     An invoice billing voided already needs nothing more. Refused (`billing.reversal_not_settled`) until billing recorded the payment.
+   - **Tutoring lessons and group classes**: record the refund through **Tutoring refunds** first (20, step 4: approve, then record with the
+     reference; the tutor's earning is taken back there). Only once the whole payment is RECORDED there may it be marked reversed
+     (`tutoring.reversal_refund_first` before).
+   A reversal is final (no undo): a mistaken one needs a new payment from the payer. One person records it (no second approval yet; see the
+   open questions in `docs/as-built/M29.md`).
+4. **Settlement report files** cannot be imported yet. When a provider sends one, keep it outside the system with the period; once the owner
+   has a sample file of each provider, its parser is built (`payments.domain.SettlementReportParser`).
+
+## 21. Background reports (U-34)
+
+Large reports (the fee arrears, cash book and receipts register above 50,000 rows, the attendance summaries, the payment reconciliation
+report) are prepared by a worker and downloaded from the "Downloads" page of the school workspace and the platform console. Nothing is
+sent by e-mail; the person gets a generic in-app notice ("Your report is ready"). Rules: `apps/backend/.../reports/README.md`.
+
+1. **Nothing to deploy.** The facility needs the object store (the same bucket as every other file), Redis (its rate limit) and a
+   writable temporary directory. The file is written to `java.io.tmpdir` first (owner-only, deleted when the job ends) and then streamed to
+   the object store, so a worker needs disk for the largest report (about 100 bytes a row: 100 MB for a million rows) and almost no memory.
+2. **Settings** (environment names follow Spring's binding: `SCHOOL_REPORTS_RETENTION` and so on): `school.reports.retention` (how long a
+   file is kept, default `P7D`), `history-retention` (`P90D`), `max-rows` (`1000000`; beyond it the job fails with `report.too_large`),
+   `starts-per-hour` (`20`), `lease-duration` (`PT3M`), `stuck-after` (`PT5M`), `max-attempts` (`3`), `signed-url-lifetime` (`PT2M`),
+   `sync-row-cap` (`50000`: above it the CSV download answers 413 and the person is sent to Downloads). Lowering `retention` only
+   affects files made afterwards.
+3. **Looking at jobs.** `select id, report_type, status, rows_written, attempts, failure_code, created_at, finished_at, expires_at from
+   report_jobs order by created_at desc limit 50;` shows what is running or failed. There are no figures, names or parameters worth
+   reading in a failed row: the code (`report.failed`, `report.too_large`, `report.access_lost`, `report.worker_lost`, or the report's own
+   code such as `fee.report_range_invalid`) says why. Never read a file from the bucket to "see what went wrong": it holds the school's
+   data.
+4. **A stuck job.** A job whose instance died is queued again within about five minutes (`reports.resubmit-stuck`, every minute) and ends
+   `report.worker_lost` after three starts. A QUEUED job that never starts means the two worker threads are busy with long reports; wait,
+   or restart the instance (the jobs start again).
+5. **Expiry.** `reports.expire-files` runs every ten minutes and deletes the files whose time is up (the job becomes EXPIRED, the
+   media module removes the object); `reports.purge-history` removes the rows of finished jobs after 90 days. If the object store is
+   unreachable the job stays COMPLETED and the file stays readable by its owner only until the next run succeeds; nobody else can read it
+   at any time.
+6. **Removing a person's reports at once** (an erasure request does it by itself): the person's DELETE of the job, or `delete from
+   report_jobs` after `update media set status = 'DELETED' where id = ...` is not needed: use the data-subject request of the governance
+   module, which also covers legal holds.
+7. **A new report** is code (a `ReportSource` bean in the module that owns it): nothing to configure; it appears in the Downloads page of
+   the people whose synchronous export it matches.

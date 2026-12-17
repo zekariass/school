@@ -50,6 +50,7 @@ export const SP = {
   lessonPlansRead: "school.lesson_plans.read",
   lessonPlansReview: "school.lesson_plans.review",
   lessonPlansManage: "school.lesson_plans.manage",
+  planManage: "school.plan.manage",
 } as const;
 
 export interface ScopeLike {
@@ -127,7 +128,9 @@ export type NavId =
   | "questionBanks"
   | "reportCards"
   | "policies"
-  | "dataGovernance";
+  | "dataGovernance"
+  | "downloads"
+  | "billing";
 
 /** What the menu needs to know beyond `/me`: whether the school has the timetable on (its capabilities say so; the feature ships off). */
 export interface NavOptions {
@@ -202,8 +205,14 @@ export function navItems(access: SchoolAccess, options: NavOptions = {}): NavId[
   if (options.reportCardsEnabled && canOpenReportCards(access)) items.push("reportCards");
   if (can(SP.policies)) items.push("policies");
   if (can(SP.settings)) items.push("settings");
+  // The school's plan with the platform (M31): holders of `school.plan.manage`. The menu hides the item while school billing is off
+  // for the school (`useSchoolBillingAvailable`): the API answers 403 `school_billing.disabled` then.
+  if (can(SP.planManage)) items.push("billing");
   // Retention periods, legal holds and the erasure requests that need the school's approval: holders of `school.data_governance.manage`.
   if (can(SP.dataGovernance)) items.push("dataGovernance");
+  // Reports prepared in the background (U-34): the people who hold a report permission the Downloads page can serve (fee reports, attendance
+  // reports of the school). What each may ask for is the API's list; a teacher's class report stays on the class page.
+  if (can(SP.feesReport) || can(SP.attendanceManage) || can(SP.attendanceRead)) items.push("downloads");
   if (can(SP.read)) items.push("features");
   return items;
 }
@@ -345,4 +354,6 @@ export const NAV_PATH: Record<NavId, string> = {
   reportCards: "report-cards",
   policies: "policies",
   dataGovernance: "data-governance",
+  downloads: "downloads",
+  billing: "billing",
 };

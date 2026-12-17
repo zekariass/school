@@ -126,7 +126,7 @@ export function PrintSheetView({ classId }: { classId: string }) {
   );
 }
 
-function LoginCard({
+export function LoginCard({
   entry,
   kind,
   schoolName,
@@ -183,3 +183,116 @@ function LoginCard({
     </article>
   );
 }
+
+/**
+ * The printable sheets of several classes issued at once (a year-end rollover's new classes): each class starts on a new page
+ * with its name, then its cards, eight per A4 page. Like the single sheet it renders from memory only and offers to issue again
+ * after a reload.
+ */
+export function BulkPrintView() {
+  const t = useTranslations("school.print");
+  const tb = useTranslations("school.print.bulk");
+  const { school } = useSchool();
+  const { sheets, clearMany } = useIssuedCodes();
+  const locale = useLocale() as Locale;
+  const [language, setLanguage] = useState<Locale>(locale);
+  const messages = usePrintMessages(language);
+  const formatInstant = useFormatInstant();
+  const back = `/s/${encodeURIComponent(school.slug)}/academic`;
+
+  if (sheets.length === 0) {
+    return (
+      <Card className="mx-auto max-w-lg">
+        <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
+          <span className="grid size-14 place-items-center rounded-2xl bg-muted text-muted-foreground">
+            <RefreshCwIcon className="size-7" aria-hidden />
+          </span>
+          <h1 className="text-xl font-bold">{t("lostTitle")}</h1>
+          <p className="max-w-sm text-muted-foreground">{tb("lostBody")}</p>
+          <Button asChild>
+            <Link href={back}>{tb("issueAgain")}</Link>
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const copy = messages.school.print;
+  const classes = sheets.map((sheet) => {
+    const { printable, missing } = splitPrintable(sheet.codes, sheet.kind);
+    return { sheet, printable, missing, pages: paginate(printable, CARDS_PER_PAGE) };
+  });
+  const cardCount = classes.reduce((n, c) => n + c.printable.length, 0);
+  const pageCount = classes.reduce((n, c) => n + c.pages.length, 0);
+  const missing = classes.flatMap((c) => c.missing);
+
+  return (
+    <div className="mx-auto flex max-w-[210mm] flex-col gap-4 print:max-w-none print:gap-0">
+      <style>{`@page { size: A4; margin: 8mm; } @media print { html, body { background: #fff !important; } }`}</style>
+
+      <div className="flex flex-col gap-4 print:hidden">
+        <Link href={back} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline">
+          <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
+          {tb("back")}
+        </Link>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold">{tb("heading", { classes: classes.length })}</h1>
+            <p className="text-muted-foreground">{t("summary", { count: cardCount, pages: pageCount })}</p>
+          </div>
+          <div className="flex flex-wrap items-end gap-3">
+            <SelectField
+              className="w-44"
+              label={t("language")}
+              value={language}
+              onChange={(v) => setLanguage(v as Locale)}
+              options={SUPPORTED_LOCALES.map((l) => ({ value: l.code, label: l.nativeName }))}
+            />
+            <Button size="lg" onClick={() => window.print()}>
+              <PrinterIcon className="size-4" aria-hidden />
+              {t("print")}
+            </Button>
+            <Button size="lg" variant="outline" onClick={clearMany} asChild>
+              <Link href={back}>{t("done")}</Link>
+            </Button>
+          </div>
+        </div>
+        <p role="note" className="flex items-start gap-2 rounded-xl bg-warning/15 p-3 text-sm font-medium">
+          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {t("warning")}
+        </p>
+        {missing.length > 0 ? (
+          <p role="status" className="rounded-xl bg-muted p-3 text-sm">
+            {t("missing", { names: missing.map((m) => m.displayName).join(", ") })}
+          </p>
+        ) : null}
+      </div>
+
+      <div data-testid="print-pages" className="flex flex-col gap-6 print:gap-0">
+        {classes.flatMap(({ sheet, pages }) =>
+          pages.map((page, pageIndex) => (
+            <section
+              key={`${sheet.classId}-${pageIndex}`}
+              aria-label={tb("page", { class: sheet.className, number: pageIndex + 1 })}
+              className="grid grid-cols-2 gap-0 border border-dashed border-neutral-400 bg-white text-black print:h-[281mm] print:break-after-page print:border-0 [&:last-child]:print:break-after-auto"
+              style={{ gridTemplateRows: "repeat(4, minmax(0, 1fr))" }}
+            >
+              {page.map((entry) => (
+                <LoginCard
+                  key={entry.studentId}
+                  entry={entry}
+                  kind={sheet.kind}
+                  schoolName={school.name}
+                  className={sheet.className}
+                  copy={copy}
+                  expires={formatInstant(entry.expiresAt)}
+                />
+              ))}
+            </section>
+          )),
+        )}
+      </div>
+    </div>
+  );
+}
+

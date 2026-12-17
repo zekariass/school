@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { EMPTY_GROUP_FILTERS, activeGroupFilters, isGroupsDisabled, toGroupParams, type GroupFilterDraft } from '@/lib/groups/rules';
@@ -15,7 +14,8 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Failure, NeedsConnection } from '../tutor-directory/states';
 import { ChipSelect } from '../tutoring/chips';
-import { Button, EmptyState, Text } from '../ui';
+import { ActiveFilters, RemovableChip } from '../tutoring/removable-chip';
+import { Button, EmptyState } from '../ui';
 
 import { GroupClassCard } from './group-class-card';
 import { GroupFilters } from './group-filters';
@@ -74,13 +74,13 @@ export function GroupClassesView({ capabilities }: { capabilities: DirectoryCapa
         </ScrollView>
       ) : null}
       {activeGroupFilters(draft) > 0 && filtered ? (
-        <View accessibilityLabel={t('mobile.groups.list.activeFilters')} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
-          {draft.subjectId && subjectName ? <Removable label={subjectName} onRemove={() => apply({ subjectId: '', levelId: '' })} /> : null}
-          {draft.tutorId ? <Removable label={t('mobile.groups.list.tutorChip', { name: draft.tutorName })} onRemove={() => apply({ tutorId: '', tutorName: '' })} /> : null}
-          {draft.ageGroup ? <Removable label={t(AGE_LABEL[draft.ageGroup as AgeGroup])} onRemove={() => apply({ ageGroup: '' })} /> : null}
-          {draft.atHome ? <Removable label={t('mobile.groups.home.filter.chip')} onRemove={() => apply({ atHome: false })} /> : null}
-          {draft.seatsAvailable ? <Removable label={t('mobile.groups.filters.seats')} onRemove={() => apply({ seatsAvailable: false })} /> : null}
-        </View>
+        <ActiveFilters label={t('mobile.groups.list.activeFilters')}>
+          {draft.subjectId && subjectName ? <RemovableChip label={subjectName} onRemove={() => apply({ subjectId: '', levelId: '' })} /> : null}
+          {draft.tutorId ? <RemovableChip label={t('mobile.groups.list.tutorChip', { name: draft.tutorName })} onRemove={() => apply({ tutorId: '', tutorName: '' })} /> : null}
+          {draft.ageGroup ? <RemovableChip label={t(AGE_LABEL[draft.ageGroup as AgeGroup])} onRemove={() => apply({ ageGroup: '' })} /> : null}
+          {draft.atHome ? <RemovableChip label={t('mobile.groups.home.filter.chip')} onRemove={() => apply({ atHome: false })} /> : null}
+          {draft.seatsAvailable ? <RemovableChip label={t('mobile.groups.filters.seats')} onRemove={() => apply({ seatsAvailable: false })} /> : null}
+        </ActiveFilters>
       ) : null}
       <View accessibilityLabel={t('mobile.groups.list.results')} style={{ gap: spacing[3] }}>
         {cards.map((card) => (
@@ -97,25 +97,5 @@ export function GroupClassesView({ capabilities }: { capabilities: DirectoryCapa
         {results.hasNextPage && !results.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={results.isFetchingNextPage} onPress={() => void results.fetchNextPage()} /> : null}
       </View>
     </View>
-  );
-}
-
-/** An active filter as a chip that removes itself (and asks again). */
-function Removable({ label, onRemove }: { label: string; onRemove: () => void }) {
-  const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('mobile.groups.list.remove', { name: label })}
-      onPress={onRemove}
-      style={{ minHeight: minTouchTarget, flexDirection: 'row', alignItems: 'center', gap: spacing[2], paddingHorizontal: spacing[3], borderRadius: radii.full, backgroundColor: colors.accent }}>
-      <Text dense variant="label" style={{ color: colors.accentForeground }}>
-        {label}
-      </Text>
-      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} size={12} tintColor={colors.accentForeground} />
-      </View>
-    </Pressable>
   );
 }

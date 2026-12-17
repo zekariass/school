@@ -25,6 +25,8 @@ export function ItemIcon({ item, className }: { item: Pick<CalendarItem, "source
       return <FlagIcon className={className} aria-hidden />;
     case "ACADEMIC_PERIOD":
       return <GraduationCapIcon className={className} aria-hidden />;
+    case "EXAM_SITTING":
+      return <ClipboardListIcon className={className} aria-hidden />;
     case "EVENT":
       if (item.kind === "CLASS_EVENT") return <BookOpenIcon className={className} aria-hidden />;
       if (item.kind === "EXAM") return <ClipboardListIcon className={className} aria-hidden />;
@@ -44,6 +46,8 @@ export function itemTone(item: Pick<CalendarItem, "source">): string {
       return "border-success bg-success/15";
     case "ACADEMIC_PERIOD":
       return "border-info bg-info/15";
+    case "EXAM_SITTING":
+      return "border-warning bg-warning/15";
     case "EVENT":
       return "border-primary bg-primary/10";
     default:
@@ -66,7 +70,7 @@ const KINDS = [
   "PERIOD_START",
   "PERIOD_END",
 ] as const;
-const SOURCES = ["EVENT", "PERSONAL_EVENT", "HOLIDAY", "ACADEMIC_PERIOD"] as const;
+const SOURCES = ["EVENT", "PERSONAL_EVENT", "HOLIDAY", "ACADEMIC_PERIOD", "EXAM_SITTING"] as const;
 const isKind = (value: string): value is (typeof KINDS)[number] => (KINDS as readonly string[]).includes(value);
 const isSource = (value: string): value is (typeof SOURCES)[number] => (SOURCES as readonly string[]).includes(value);
 

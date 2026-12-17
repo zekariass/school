@@ -83,3 +83,10 @@ export const BLOCK_LABEL = {
   SERVICE_PAUSED: 'mobile.tutoring.book.reason.SERVICE_PAUSED',
   PAYMENTS_OFF: 'mobile.tutoring.book.reason.PAYMENTS_OFF',
 } as const satisfies Record<BookingBlock, string>;
+
+/** The parts of a day the booking sheet lists times under. */
+export const PART_LABEL = {
+  MORNING: 'mobile.tutoring.book.part.MORNING',
+  AFTERNOON: 'mobile.tutoring.book.part.AFTERNOON',
+  EVENING: 'mobile.tutoring.book.part.EVENING',
+} as const;

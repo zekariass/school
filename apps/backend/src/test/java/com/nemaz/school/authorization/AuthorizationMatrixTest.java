@@ -138,11 +138,17 @@ class AuthorizationMatrixTest {
 		// t4 tutors (M25): the cases give profiles to people; nothing of it outlives the run
 		this.jdbc.update("delete from tutor_verification_requests");
 		this.jdbc.update("delete from tutor_profiles");
+		// u62 tutor requirements: the requirements the cases added go, the seeded ones are as the seed has them
+		this.jdbc.update("delete from tutor_verification_documents where requirement_id in (select id from verification_requirements where code like 'MX\\_%')");
+		this.jdbc.update("delete from verification_requirements where code like 'MX\\_%'");
+		this.jdbc.update("update verification_requirements set active = true, retired_at = null, validity_months = null where not active or validity_months is not null");
 		// t4 tutors (M27 part B): the accounting rows of the billing cases (they refuse deletes, so in a test's own transaction without triggers)
 		this.tx.executeWithoutResult((status) -> {
 			this.jdbc.execute("set local session_replication_role = replica");
 			this.jdbc.update("delete from platform_invoice_payments");
 			this.jdbc.update("delete from platform_invoices");
+			// t5 school billing (M31): the discounts of the platform cases
+			this.jdbc.update("delete from school_billing_discounts");
 			this.jdbc.update("delete from subscriptions where subscriber_type = 'TUTOR'");
 			this.jdbc.update("delete from plan_prices where plan_id = (select id from subscription_plans where code = 'TUTOR_PRO')");
 			this.jdbc.update("update subscription_plans set billing_period = 'MONTHLY', is_active = true where code = 'TUTOR_PRO'");
@@ -471,6 +477,14 @@ class AuthorizationMatrixTest {
 		cases.addAll(feeCashSessionCases());
 		// t3 fees (M31d): the fee reports
 		cases.addAll(feeReportCases());
+		// d46 school payouts
+		cases.addAll(schoolPayoutCases());
+		// u34 background reports
+		cases.addAll(reportJobCases());
+		// u62 tutor requirements: adding, retiring and restoring (platform administrators only)
+		cases.addAll(tutorRequirementCases());
+		// m29 payment reconciliation
+		cases.addAll(paymentReconciliationCases());
 		return cases;
 	}
 
@@ -880,6 +894,11 @@ class AuthorizationMatrixTest {
 		cases.addAll(reportCardCases()); // t1 report cards (M41)
 		cases.addAll(assignmentGroupCases()); // t1 assignment groups and extensions (M17c)
 		cases.addAll(assignmentGradebookCases()); // t1 assignment gradebook link
+		cases.addAll(examFamilyCases()); // t1 exams: a guardian's view (M42 follow-up)
+		cases.addAll(lessonPlanPrintCases()); // t2 lesson planning: the PDF of a plan (M39-pdf)
+		cases.addAll(schoolBillingCases()); // t5 school billing (M31)
+		cases.addAll(examFollowups2Cases()); // t1 exams: the education systems of the platform banks' picker (M42 follow-up 2)
+		cases.addAll(timetableGeneratorCases()); // t2 timetable generator (M38)
 		return cases;
 	}
 
@@ -1405,6 +1424,10 @@ class AuthorizationMatrixTest {
 		// --- dashboard and reports
 		cases.add(school("GET attendance dashboard", HttpMethod.GET, (f) -> schools + f.schoolA() + "/attendance/dashboard", null,
 				200, concat(managers, SCHOOL_A_TEACHERS), SCHOOL_A_VISITING_ADMINS, SCHOOL_A_STUDENTS));
+		// my lessons (M7d with M37): about the caller only, so every member of the school (and whoever holds school.read) gets an
+		// answer (an empty list for whoever teaches nothing); guardians are not members of the school and, like everybody else, cannot find it
+		cases.add(school("GET attendance my lessons", HttpMethod.GET, (f) -> schools + f.schoolA() + "/attendance/my-lessons", null, 200,
+				concat(managers, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS)));
 		cases.add(school("GET attendance report of the school", HttpMethod.GET, (f) -> schools + f.schoolA() + "/attendance/report",
 				null, 200, managers, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
 		cases.add(school("GET attendance report of a class", HttpMethod.GET,
@@ -1937,9 +1960,14 @@ class AuthorizationMatrixTest {
 		cases.add(school("DELETE the featured mark (reviewers)", HttpMethod.DELETE,
 				(f) -> items + f.schoolA() + "/portfolio/items/" + pfItem(f, "APPROVED", "GUARDIANS") + "/featured", null, 200, reviewers,
 				new Name[] { STUDENT_A1, GUARDIAN_A1 }));
-		cases.add(school("POST share to the class story (deferred: reviewers are told it is not eligible, nobody else is)", HttpMethod.POST,
-				(f) -> items + f.schoolA() + "/portfolio/items/" + pfItem(f, "APPROVED", "GUARDIANS") + "/share-to-story", null, 409, reviewers,
-				new Name[] { STUDENT_A1, GUARDIAN_A1 }));
+		// U-26: with the school switch on, whoever leads or manages the class reaches the eligibility check (the item is a text-only one, so 409
+		// portfolio.share_no_images: a real share is in PortfolioShareTest); the other reviewers are 403 portfolio.share_not_allowed
+		cases.add(school("POST share to the class story (the class's lead and managers; other reviewers and the student 403)", HttpMethod.POST, (f) -> {
+			this.settingsService.set("portfolio.share_to_story.enabled", com.nemaz.school.tenancy.SettingScope.school(f.schoolA()),
+					this.json.valueToTree(true), this.personas.platformAdmin().userId());
+			return items + f.schoolA() + "/portfolio/items/" + pfItem(f, "APPROVED", "CLASS") + "/share-to-story";
+		}, null, 409, new Name[] { TEACHER_LEAD_A, SCHOOL_ADMIN_A, ORG_ADMIN, COUNTRY_ADMIN_ET, PLATFORM_ADMIN },
+				new Name[] { TEACHER_SUBJECT_A, STUDENT_A1, GUARDIAN_A1 }));
 		cases.add(school("GET the history of an item (the student and reviewers)", HttpMethod.GET,
 				(f) -> items + f.schoolA() + "/portfolio/items/" + pfItem(f, "SUBMITTED", "GUARDIANS") + "/history", null, 200, writer));
 
@@ -2704,7 +2732,7 @@ class AuthorizationMatrixTest {
 		// do what once it is on (rows about the setting being off are in the messaging tests).
 		this.personas.ensureSafeguardingLead(f.schoolA());
 		this.messagingSettings.set("messaging.student.enabled", com.nemaz.school.tenancy.SettingScope.school(f.schoolA()),
-				this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+				this.json.valueToTree(true), this.personas.platformAdmin().userId());
 		this.jdbc.update("delete from messages where school_id = ?", f.schoolA());
 		this.jdbc.update("delete from user_blocks where school_id = ?", f.schoolA());
 		this.jdbc.update("delete from conversation_members where school_id = ?", f.schoolA());
@@ -2808,7 +2836,7 @@ class AuthorizationMatrixTest {
 		this.msgMessage = msgMessageRow(f, this.msgThread, lead, userOf(TEACHER_LEAD_A), "matrix reviewed message", "SENT");
 		this.personas.ensureSafeguardingLead(f.schoolA());
 		this.messagingSettings.set("messaging.student.teacher_direct.enabled", com.nemaz.school.tenancy.SettingScope.school(f.schoolA()),
-				this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+				this.json.valueToTree(true), this.personas.platformAdmin().userId());
 		return suffix;
 	}
 
@@ -2840,7 +2868,7 @@ class AuthorizationMatrixTest {
 			resetMessaging(f);
 			this.personas.ensureSafeguardingLead(f.schoolA());
 		this.messagingSettings.set("messaging.student.teacher_direct.enabled", com.nemaz.school.tenancy.SettingScope.school(f.schoolA()),
-					this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+					this.json.valueToTree(true), this.personas.platformAdmin().userId());
 			return SCHOOLS + f.schoolA() + m + "/conversations/direct";
 		}, (f) -> Map.of("recipientUserId", userOf(STUDENT_A1)), 201, new Name[] { TEACHER_LEAD_A, TEACHER_SUBJECT_A },
 				minus(sees, TEACHER_LEAD_A, TEACHER_SUBJECT_A)));
@@ -3532,7 +3560,7 @@ class AuthorizationMatrixTest {
 	/** The marketplace is open and the platform takes no commission (so no price floor and no exchange rate are in the way of a service). */
 	private void m44On() {
 		tutorsOn();
-		this.settingsService.set("tutoring.enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+		this.settingsService.set("tutoring.enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), this.personas.platformAdmin().userId());
 		this.settingsService.set("tutoring.commission_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(false), userOf(PLATFORM_ADMIN));
 	}
 
@@ -3578,7 +3606,7 @@ class AuthorizationMatrixTest {
 	/** The marketplace, its payments and the simulated payment provider of the tutor country are on. */
 	private void m46On() {
 		m44On();
-		this.settingsService.set("tutoring.payments_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+		this.settingsService.set("tutoring.payments_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), this.personas.platformAdmin().userId());
 		this.jdbc.update("""
 				insert into country_payment_providers (country_code, provider_code, is_enabled, sort_order) values ('ET', 'SIMULATED', true, 0)
 				on conflict (country_code, provider_code) do update set is_enabled = true""");
@@ -3892,7 +3920,7 @@ class AuthorizationMatrixTest {
 
 	private void m50On() {
 		m47On();
-		this.settingsService.set("tutoring.reviews_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+		this.settingsService.set("tutoring.reviews_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), this.personas.platformAdmin().userId());
 	}
 
 	/** A COMPLETED lesson of the matrix's verified adult with the tutor: the booking. */
@@ -4514,7 +4542,7 @@ class AuthorizationMatrixTest {
 	/** The marketplace and home tutorials are open (and the platform takes no commission). */
 	private void m48On() {
 		m44On();
-		this.settingsService.set("tutoring.home_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+		this.settingsService.set("tutoring.home_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), this.personas.platformAdmin().userId());
 	}
 
 	/** A seeded region of the tutor country (the matrix adds no row to the reference data: other tests count them). */
@@ -5832,6 +5860,11 @@ class AuthorizationMatrixTest {
 			mxMastery(f);
 			return curriculumUrl(f, "/students/" + this.personas.get(STUDENT_A1).userId() + "/mastery");
 		}, null, allow(200, readers), 404));
+		// the on/off switch for a guardian (M16 follow-up): the child's ACTIVE, unrestricted, view_academics guardians only; 404 for
+		// everybody else (the student, teachers, administrators, other guardians, other schools)
+		cases.add(new Case("GET student curriculum progress availability", HttpMethod.GET,
+				(f) -> curriculumUrl(f, "/students/" + this.personas.get(STUDENT_A1).userId() + "/progress-availability"), null,
+				allow(200, new Name[] { GUARDIAN_A1 }), 404));
 		cases.add(new Case("GET student curriculum evidence", HttpMethod.GET, (f) -> {
 			mxMastery(f);
 			return curriculumUrl(f, "/students/" + this.personas.get(STUDENT_A1).userId() + "/evidence");
@@ -8029,6 +8062,527 @@ class AuthorizationMatrixTest {
 					userOf(TEACHER_LEAD_A));
 			return api + f.schoolA() + "/assignments/" + a + "/gradebook";
 		}, null, 204, teachers, seeOnly));
+		return cases;
+	}
+
+	// ---- t1 exams: a guardian's view of a child's exams (M42 follow-up) --------------------------------------
+
+	List<Case> examFamilyCases() {
+		List<Case> cases = new ArrayList<>();
+		// only a guardian whose link is ACTIVE, not custody-restricted and allows academics (GUARDIAN_A1); the student reads their own exams at
+		// GET /exams, so even the child is "no such child" here; every other persona, another school's administrator included, is 404
+		cases.add(new Case("GET a child's exams (a guardian's view)", HttpMethod.GET, (f) -> {
+			mxExam(f, "OPEN", "NONE");
+			return SCHOOLS + f.schoolA() + "/exams/family?studentId=" + userOf(STUDENT_A1);
+		}, null, allow(200, GUARDIAN_A1), 404));
+		return cases;
+	}
+
+	// ---- d46 school payouts -----------------------------------------------------------------------------------
+
+	/** School payouts are switched on for the platform (the matrix's settings are removed after the run). */
+	private void d46On() {
+		this.settingsService.set("settlements.enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), this.personas.platformAdmin().userId());
+	}
+
+	private String d46Currency(UUID school) {
+		return this.jdbc.queryForObject("select c.default_currency_code from schools s join countries c on c.code = s.country_code where s.id = ?", String.class,
+				school).trim();
+	}
+
+	/** A verified in-app payment of the school, credited and past the hold period; the entry id. */
+	private UUID d46Credit(UUID school, long amount) {
+		UUID payment = Ids.newId();
+		String currency = d46Currency(school);
+		this.jdbc.update("""
+				insert into payments (id, payable_type, payable_id, school_id, country_code, payer_id, provider_code, amount_minor, currency_code, status,
+				                      verification_status, merchant_reference, idempotency_key, initiated_at, expires_at, completed_at)
+				values (?, 'TEST_CHARGE', ?, ?, (select country_code from schools where id = ?), ?, 'SIMULATED', ?, ?, 'SUCCEEDED', 'VERIFIED', ?, ?,
+				        now() - interval '40 days', now() - interval '39 days', now() - interval '30 days')""", payment, Ids.newId(), school, school,
+				this.personas.createUser("d46-payer", "ACTIVE"), amount, currency, "d46_" + payment.toString().replace("-", ""), "d46-" + payment);
+		UUID entry = Ids.newId();
+		this.jdbc.update("""
+				insert into school_settlement_entries (id, school_id, entry_type, amount_minor, currency_code, payment_id, occurred_at, available_at)
+				values (?, ?, 'PAYMENT', ?, ?, ?, now() - interval '30 days', now() - interval '23 days')""", entry, school, amount, currency, payment);
+		return entry;
+	}
+
+	/**
+	 * An account of the school registered by a fresh user (never a matrix persona, so nobody of the matrix registered it): VERIFIED or
+	 * UNVERIFIED and live, or replaced. The sealed column holds a placeholder: the matrix never reads it back.
+	 */
+	private UUID d46Account(UUID school, String status, boolean replaced) {
+		UUID id = Ids.newId();
+		UUID registrar = this.personas.createUser("d46-registrar", "ACTIVE");
+		UUID verifier = "VERIFIED".equals(status) ? this.personas.createUser("d46-verifier", "ACTIVE") : null;
+		this.jdbc.update("""
+				insert into school_payout_accounts (id, school_id, bank_name, holder_name, account_envelope, account_last4, status, created_by, verified_by,
+				                                    verified_at, replaced_at)
+				values (?, ?, 'Matrix bank', ?, ?, '1234', ?, ?, ?, case when ? then now() end, case when ? then now() end)""", id, school,
+				replaced ? null : "Matrix holder", replaced ? null : "v1.matrix.nonce.sealed-number-placeholder", status, registrar, verifier, verifier != null,
+				replaced);
+		return id;
+	}
+
+	/** A fresh school with a verified account and money available: what the platform payout cases act on. */
+	private UUID d46School() {
+		d46On();
+		UUID school = this.personas.newSchool("Matrix payout school");
+		d46Account(school, "VERIFIED", false);
+		d46Credit(school, 10_000);
+		return school;
+	}
+
+	/**
+	 * A payout of {@code school} in the given state (SECOND: the first approval was given and the second is awaited; APPROVED and PAID carry
+	 * both, by two people other than the creator), covering one credit.
+	 */
+	private UUID d46Payout(UUID school, UUID account, String state) {
+		UUID entry = d46Credit(school, 10_000);
+		UUID registrar = this.jdbc.queryForObject("select created_by from school_payout_accounts where id = ?", UUID.class, account);
+		UUID creator = this.personas.createUser("d46-creator", "ACTIVE");
+		UUID approver = this.personas.createUser("d46-approver", "ACTIVE");
+		UUID secondApprover = this.personas.createUser("d46-second-approver", "ACTIVE");
+		boolean second = "SECOND".equals(state);
+		boolean bothApprovals = "APPROVED".equals(state) || "PAID".equals(state);
+		boolean approved = second || bothApprovals;
+		String status = second ? "UNDER_REVIEW" : bothApprovals ? "APPROVED" : "CREATED";
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into school_payouts (id, school_id, account_id, account_registered_by, country_code, currency_code, amount_minor, cutoff_at, line_count,
+				                            status, created_by, created_at, approved_by, approved_at, second_approved_by, second_approved_at)
+				values (?, ?, ?, ?, (select country_code from schools where id = ?), ?, 10000, now(), 1, ?, ?, now(), ?, case when ? then now() end, ?,
+				        case when ? then now() end)""",
+				id, school, account, registrar, school, d46Currency(school), status, creator, approved ? approver : null, approved,
+				bothApprovals ? secondApprover : null, bothApprovals);
+		this.jdbc.update("insert into school_payout_lines (payout_id, entry_id, school_id) values (?, ?, ?)", id, entry, school);
+		if ("PAID".equals(state)) {
+			this.jdbc.update("update school_payouts set status = 'PAID', paid_by = ?, paid_at = now(), transfer_reference = 'MATRIX-T' where id = ?", approver, id);
+			this.jdbc.update("""
+					insert into school_settlement_entries (school_id, entry_type, amount_minor, currency_code, payout_id, occurred_at, available_at)
+					values (?, 'PAYOUT', -10000, ?, ?, now(), now())""", school, d46Currency(school), id);
+		}
+		return id;
+	}
+
+	private UUID d46PlatformPayout(String state) {
+		UUID school = d46School();
+		UUID account = this.jdbc.queryForObject("select id from school_payout_accounts where school_id = ? and replaced_at is null", UUID.class, school);
+		return d46Payout(school, account, state);
+	}
+
+	/** A PAID payout of school A to a replaced account (so school A's own account registration is never blocked). */
+	private UUID d46SchoolAPayout(Fixture f) {
+		d46On();
+		return d46Payout(f.schoolA(), d46Account(f.schoolA(), "VERIFIED", true), "PAID");
+	}
+
+	/** An UNVERIFIED account of a fresh school, registered through the API by its own administrator (so the number is really sealed). */
+	private UUID d46SealedAccount() {
+		d46On();
+		UUID school = this.personas.newSchool("Matrix sealed account school");
+		Persona admin = this.personas.schoolAdmin(school, "d46-school-admin");
+		try {
+			MvcResult result = this.mvc.perform(request(HttpMethod.POST, SCHOOLS + school + "/payouts/account").with(admin.bearer())
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(this.json.writeValueAsString(Map.of("bankName", "Matrix bank", "holderName", "Matrix School",
+						"accountNumber", String.valueOf(1_000_000_000L + (long) (Math.random() * 8_000_000_000L))))))
+				.andReturn();
+			return UUID.fromString(this.json.readTree(result.getResponse().getContentAsString()).get("id").asString());
+		}
+		catch (Exception ex) {
+			throw new IllegalStateException(ex);
+		}
+	}
+
+	List<Case> schoolPayoutCases() {
+		List<Case> cases = new ArrayList<>();
+		// the school's side: school.fees.manage at school A (its administrators and every administrator above it); the campus administrator,
+		// teachers and students see the school (403); the administrator of school B and everybody else find no school (404)
+		Name[] seeOnly = concat(SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		Function<Fixture, String> base = (f) -> {
+			d46On();
+			return SCHOOLS + f.schoolA() + "/payouts";
+		};
+		cases.add(school("GET a school's payout overview", HttpMethod.GET, (f) -> base.apply(f) + "/overview", null, 200, SCHOOL_A_MANAGERS, seeOnly));
+		cases.add(school("POST register a school's payout account", HttpMethod.POST, (f) -> base.apply(f) + "/account",
+				(f) -> Map.of("bankName", "Matrix bank", "holderName", "Matrix School A",
+						"accountNumber", String.valueOf(1_000_000_000L + (long) (Math.random() * 8_000_000_000L))),
+				201, SCHOOL_A_MANAGERS, seeOnly));
+		cases.add(school("GET a school's settlement entries", HttpMethod.GET, (f) -> base.apply(f) + "/entries", null, 200, SCHOOL_A_MANAGERS, seeOnly));
+		cases.add(school("GET a school's payouts", HttpMethod.GET, base, null, 200, SCHOOL_A_MANAGERS, seeOnly));
+		cases.add(school("GET one of a school's payouts", HttpMethod.GET, (f) -> base.apply(f) + "/" + d46SchoolAPayout(f), null, 200, SCHOOL_A_MANAGERS,
+				seeOnly));
+		cases.add(school("GET the statement lines of a school's payout", HttpMethod.GET, (f) -> base.apply(f) + "/" + d46SchoolAPayout(f) + "/lines", null, 200,
+				SCHOOL_A_MANAGERS, seeOnly));
+		cases.add(school("GET the statement of a school's payout as CSV", HttpMethod.GET, (f) -> base.apply(f) + "/" + d46SchoolAPayout(f) + "/statement.csv",
+				null, 200, SCHOOL_A_MANAGERS, seeOnly));
+		// platform finance: platform.school_payouts.manage at platform scope (platform administrators); everybody else 403
+		String platform = PLATFORM + "/school-payouts";
+		cases.add(new Case("GET school settlement balances", HttpMethod.GET, (f) -> {
+			d46On();
+			return platform + "/balances?owing=true";
+		}, null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET school settlement balances as CSV", HttpMethod.GET, (f) -> platform + "/balances.csv", null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET school payout accounts", HttpMethod.GET, (f) -> platform + "/accounts?status=UNVERIFIED", null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET a school payout account number", HttpMethod.GET, (f) -> platform + "/accounts/" + d46SealedAccount() + "/number", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST verify a school payout account", HttpMethod.POST,
+				(f) -> platform + "/accounts/" + d46Account(this.personas.newSchool("Matrix verify school"), "UNVERIFIED", false) + "/verify", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST reject a school payout account", HttpMethod.POST,
+				(f) -> platform + "/accounts/" + d46Account(this.personas.newSchool("Matrix reject school"), "UNVERIFIED", false) + "/reject",
+				(f) -> Map.of("reasonCode", "NAME_MISMATCH"), allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET platform school payouts", HttpMethod.GET, (f) -> platform + "/payouts?status=CREATED", null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST create a school payout", HttpMethod.POST, (f) -> platform + "/payouts", (f) -> Map.of("schoolId", d46School()),
+				allow(201, PLATFORM_ADMIN)));
+		cases.add(new Case("GET a platform school payout", HttpMethod.GET, (f) -> platform + "/payouts/" + d46PlatformPayout("CREATED"), null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET the lines of a platform school payout", HttpMethod.GET, (f) -> platform + "/payouts/" + d46PlatformPayout("CREATED") + "/lines",
+				null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST approve a school payout", HttpMethod.POST, (f) -> platform + "/payouts/" + d46PlatformPayout("CREATED") + "/approve", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST second-approve a school payout", HttpMethod.POST,
+				(f) -> platform + "/payouts/" + d46PlatformPayout("SECOND") + "/second-approve", null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST reject a school payout", HttpMethod.POST, (f) -> platform + "/payouts/" + d46PlatformPayout("CREATED") + "/reject",
+				(f) -> Map.of("reasonCode", "OTHER"), allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST mark a school payout paid", HttpMethod.POST, (f) -> platform + "/payouts/" + d46PlatformPayout("APPROVED") + "/paid",
+				(f) -> Map.of("transferReference", "MATRIX-1"), allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST mark a school payout failed", HttpMethod.POST, (f) -> platform + "/payouts/" + d46PlatformPayout("PAID") + "/failed",
+				(f) -> Map.of("reasonCode", "RETURNED_BY_BANK"), allow(200, PLATFORM_ADMIN)));
+		return cases;
+	}
+
+	// ---- t2 lesson planning: the PDF of a plan (M39-pdf) -----------------------------------------------------------------
+
+	List<Case> lessonPlanPrintCases() {
+		List<Case> cases = new ArrayList<>();
+		// exactly the readers of the plan (the same people as GET lesson plan): the author and the holders of the review permission;
+		// everybody else, students, guardians and other schools included, meets the 404 of reading
+		Name[] readers = concat(SCHOOL_A_MANAGERS, new Name[] { TEACHER_LEAD_A });
+		cases.add(new Case("GET lesson plan PDF", HttpMethod.GET, (f) -> lessonPlanUrl(f, "/" + lessonPlan(f, true) + "/pdf?language=en"), null,
+				allow(200, readers), 404));
+		return cases;
+	}
+
+
+	// ---- t5 school billing (M31) -------------------------------------------------------------------------------------------
+
+	/** School billing switched on for school A (the switch ships off), and no trial on offer, so the trial case answers the same to all. */
+	private String m31On(Fixture f) {
+		this.settingsService.set("school_billing.enabled", com.nemaz.school.tenancy.SettingScope.school(f.schoolA()), this.json.valueToTree(true),
+				userOf(PLATFORM_ADMIN));
+		this.settingsService.set("school_billing.trial_days", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(0),
+				userOf(PLATFORM_ADMIN));
+		return SCHOOLS + f.schoolA() + "/billing";
+	}
+
+	/** A void plan invoice of school A (priced at the seeded placeholder version of SCHOOL_BASIC; the matrix removes it after the run). */
+	private UUID m31Invoice(Fixture f) {
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into platform_invoices (id, invoice_no, subscriber_type, school_id, plan_id, price_id, country_code, billing_period, description,
+				                               period_start, period_end, currency_code, amount_minor, standard_amount_minor, status, issued_at, due_date,
+				                               void_reason_code, voided_at, student_count, pricing_mode)
+				select ?, ?, 'SCHOOL', ?, p.id, x.id, x.country_code, 'YEARLY', 'SCHOOL_BASIC YEARLY', current_date, current_date + 365, x.currency_code,
+				       100000, 100000, 'VOID', now(), current_date + 30, 'OTHER', now(), 10, 'FLAT'
+				  from subscription_plans p join plan_prices x on x.plan_id = p.id and x.kind = 'STANDARD'
+				 where p.code = 'SCHOOL_BASIC' order by x.effective_from limit 1""", id, "PI-9998-" + id.toString().substring(24), f.schoolA());
+		return id;
+	}
+
+	List<Case> schoolBillingCases() {
+		List<Case> cases = new ArrayList<>();
+		// school.plan.manage: the administrators of school A (platform, country, organization, school); teachers, students and the campus
+		// administrator see the school but not its plan (403); everybody else (guardians, another school's staff, another country) 404
+		Name[] managers = SCHOOL_A_MANAGERS;
+		Name[] visible = concat(SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		cases.add(school("GET the school's plan and billing", HttpMethod.GET, this::m31On, null, 200, managers, visible));
+		cases.add(school("GET what each plan costs the school", HttpMethod.GET, (f) -> m31On(f) + "/quotes", null, 200, managers, visible));
+		// no trial on offer in the matrix: 409 to every manager
+		cases.add(school("POST start the school's plan trial", HttpMethod.POST, (f) -> m31On(f) + "/trial", (f) -> Map.of("planCode", "SCHOOL_BASIC"), 409,
+				managers, visible));
+		// no school plan has a sellable price in the matrix: 422 to every manager
+		cases.add(school("POST ask for the school's plan invoice", HttpMethod.POST, (f) -> m31On(f) + "/invoices", (f) -> Map.of("planCode", "SCHOOL_BASIC"),
+				422, managers, visible));
+		cases.add(school("GET the school's plan invoices", HttpMethod.GET, (f) -> m31On(f) + "/invoices", null, 200, managers, visible));
+		cases.add(school("GET one plan invoice of the school", HttpMethod.GET, (f) -> m31On(f) + "/invoices/" + m31Invoice(f), null, 200, managers, visible));
+		// the platform's side: platform billing people only (country and school administrators included in the refusals)
+		String platform = "/api/v1/platform/billing";
+		cases.add(new Case("GET the school discounts in force", HttpMethod.GET, (f) -> platform + "/school-discounts", null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET a school's discounts", HttpMethod.GET, (f) -> platform + "/schools/" + f.schoolA() + "/discounts", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST a school discount", HttpMethod.POST, (f) -> platform + "/schools/" + this.personas.newSchool("m31-discount") + "/discounts",
+				(f) -> Map.of("percentBasisPoints", 1000, "reasonCode", "PILOT"), allow(201, PLATFORM_ADMIN)));
+		cases.add(new Case("POST revoke a school discount", HttpMethod.POST, (f) -> {
+			UUID school = this.personas.newSchool("m31-revoke");
+			UUID id = Ids.newId();
+			this.jdbc.update("insert into school_billing_discounts (id, school_id, percent_bp, reason_code, starts_on, created_by) values (?, ?, 1000, 'PILOT', current_date, ?)",
+					id, school, userOf(PLATFORM_ADMIN));
+			return platform + "/schools/" + school + "/discounts/" + id + "/revoke";
+		}, null, allow(200, PLATFORM_ADMIN)));
+		return cases;
+	}
+
+	// ---- t1 exams: platform question bank pickers (M42 follow-up 2) --------------------------------------
+
+	List<Case> examFollowups2Cases() {
+		List<Case> cases = new ArrayList<>();
+		// platform.questionbank.manage (platform administrators only); every school persona is 403
+		cases.add(new Case("GET platform question bank education systems", HttpMethod.GET, (f) -> PLATFORM + "/question-banks/education-systems", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET platform question bank", HttpMethod.GET, (f) -> PLATFORM + "/question-banks/" + mxBank(f, true, "DRAFT").bank(), null,
+				allow(200, PLATFORM_ADMIN)));
+		return cases;
+	}
+
+	// ---- t2 timetable generator (M38) -------------------------------------------------------------------------
+
+	/** The generator is a setting of the school on top of the timetable (removed after the run with the other settings). */
+	private void ensureGenerator(Fixture f) {
+		ensureTimetable(f);
+		this.settingsService.set("timetable.generator.enabled", com.nemaz.school.tenancy.SettingScope.school(f.schoolA()), this.json.valueToTree(true),
+				this.personas.platformAdmin().userId());
+	}
+
+	/** A generation job row of school A on a fresh draft: the cases only read or cancel it, no worker owns it. */
+	private UUID ttJob(Fixture f, String status) {
+		TtFixture t = tt(f, "DRAFT", false);
+		UUID id = Ids.newId();
+		this.jdbc.update("delete from timetable_generation_jobs where school_id = ?", f.schoolA());
+		this.jdbc.update("""
+				insert into timetable_generation_jobs (id, school_id, timetable_version_id, status, options, requested_by)
+				values (?, ?, ?, ?, cast('{"existing":"KEEP_LOCKED","timeLimitSeconds":5,"seed":1,"weekdays":[1,2,3,4,5]}' as jsonb), ?)""", id,
+				f.schoolA(), t.version(), status, userOf(SCHOOL_ADMIN_A));
+		return id;
+	}
+
+	List<Case> timetableGeneratorCases() {
+		List<Case> cases = new ArrayList<>();
+		String base = "/timetable";
+		Name[] notManagers = concat(SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		cases.add(school("PUT lock a timetable lesson", HttpMethod.PUT, (f) -> {
+			ensureGenerator(f);
+			TtFixture t = tt(f, "DRAFT", true);
+			return SCHOOLS + f.schoolA() + base + "/versions/" + t.version() + "/entries/" + t.entry() + "/locked";
+		}, (f) -> Map.of("locked", true), 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET timetable teacher availability", HttpMethod.GET, (f) -> {
+			ensureGenerator(f);
+			return SCHOOLS + f.schoolA() + base + "/teacher-availability";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("PUT timetable teacher availability", HttpMethod.PUT, (f) -> {
+			ensureGenerator(f);
+			return SCHOOLS + f.schoolA() + base + "/teacher-availability/" + userOf(TEACHER_LEAD_A);
+		}, (f) -> Map.of("unavailable", List.of(Map.of("weekday", 1, "periodNo", 1))), 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST generate a timetable (the setting is on)", HttpMethod.POST, (f) -> {
+			ensureGenerator(f);
+			this.jdbc.update("delete from timetable_generation_jobs where school_id = ?", f.schoolA());
+			return SCHOOLS + f.schoolA() + base + "/versions/" + tt(f, "DRAFT", false).version() + "/generate";
+		}, (f) -> Map.of("timeLimitSeconds", 5), 202, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET the generation runs of a version", HttpMethod.GET, (f) -> {
+			ensureGenerator(f);
+			UUID job = ttJob(f, "COMPLETED");
+			return SCHOOLS + f.schoolA() + base + "/versions/" + this.jdbc.queryForObject("select timetable_version_id from timetable_generation_jobs where id = ?",
+					UUID.class, job) + "/generation-jobs";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET a generation run", HttpMethod.GET, (f) -> {
+			ensureGenerator(f);
+			return SCHOOLS + f.schoolA() + base + "/generation-jobs/" + ttJob(f, "FAILED");
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST cancel a generation run", HttpMethod.POST, (f) -> {
+			ensureGenerator(f);
+			return SCHOOLS + f.schoolA() + base + "/generation-jobs/" + ttJob(f, "QUEUED") + "/cancel";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		return cases;
+	}
+
+	// --- m29 payment reconciliation ----------------------------------------------------------------------------------------------
+
+	/** The reconciliation switched on, with no run waiting or running (a run requested by an earlier case is closed). */
+	private void m29On() {
+		this.settingsService.set("payments.reconciliation.enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true),
+				userOf(PLATFORM_ADMIN));
+		this.jdbc.update("update payment_reconciliation_runs set status = 'FAILED', failure_code = 'TEST', started_at = coalesce(started_at, now()), "
+				+ "finished_at = now() where status in ('REQUESTED', 'RUNNING')");
+	}
+
+	/** A verified successful payment of the test payable (its owner is the test's reversal bean, which allows it), in school A's currency. */
+	private UUID m29Payment(Fixture f) {
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into payments (id, payable_type, payable_id, country_code, payer_id, provider_code, amount_minor, currency_code, status,
+				                      verification_status, merchant_reference, idempotency_key, initiated_at, expires_at, completed_at)
+				values (?, 'TEST_CHARGE', ?, (select country_code from schools where id = ?), ?, 'SIMULATED', 2500, ?, 'SUCCEEDED', 'VERIFIED', ?, ?,
+				        now() - interval '1 hour', now(), now() - interval '50 minutes')""",
+				id, Ids.newId(), f.schoolA(), userOf(PLAIN_USER), d46Currency(f.schoolA()), "m29_" + id.toString().replace("-", ""), "m29-" + id);
+		return id;
+	}
+
+	/** An OPEN discrepancy of a fresh payment. */
+	private UUID m29Discrepancy(Fixture f) {
+		UUID payment = m29Payment(f);
+		return this.jdbc.queryForObject("""
+				insert into payment_discrepancies (payment_id, provider_code, kind, source, our_status, our_verification, our_amount_minor, our_currency_code,
+				                                   provider_status, detected_at, last_seen_at)
+				select id, provider_code, 'UNKNOWN_AT_PROVIDER', 'STATUS_QUERY', status, verification_status, amount_minor, currency_code, 'NOT_FOUND', now(), now()
+				  from payments where id = ? returning id""", UUID.class, payment);
+	}
+
+	private String m29Reference;
+
+	private String m29LookupReference(Fixture f) {
+		if (this.m29Reference == null) {
+			this.m29Reference = this.jdbc.queryForObject("select merchant_reference from payments where id = ?", String.class, m29Payment(f));
+		}
+		return this.m29Reference;
+	}
+
+	List<Case> paymentReconciliationCases() {
+		List<Case> cases = new ArrayList<>();
+		// platform finance only: platform.payments.reconcile at platform scope (platform administrators); everybody else 403
+		String api = PLATFORM + "/payments";
+		cases.add(new Case("GET the payment reconciliation overview", HttpMethod.GET, (f) -> api + "/reconciliation", null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET payment reconciliation runs", HttpMethod.GET, (f) -> api + "/reconciliation/runs", null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST request a payment reconciliation run", HttpMethod.POST, (f) -> {
+			m29On();
+			return api + "/reconciliation/runs";
+		}, null, allow(201, PLATFORM_ADMIN)));
+		cases.add(new Case("GET payment discrepancies", HttpMethod.GET, (f) -> api + "/discrepancies?status=OPEN", null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET a payment discrepancy", HttpMethod.GET, (f) -> api + "/discrepancies/" + m29Discrepancy(f), null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST resolve a payment discrepancy", HttpMethod.POST, (f) -> api + "/discrepancies/" + m29Discrepancy(f) + "/resolve",
+				(f) -> Map.of("resolutionCode", "PROVIDER_CORRECTED"), allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST ignore a payment discrepancy", HttpMethod.POST, (f) -> api + "/discrepancies/" + m29Discrepancy(f) + "/ignore",
+				(f) -> Map.of("reasonCode", "OTHER"), allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST look a payment up by reference", HttpMethod.POST, (f) -> api + "/lookup",
+				(f) -> Map.of("reference", m29LookupReference(f)), allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET the reversal preview of a payment", HttpMethod.GET, (f) -> api + "/" + m29Payment(f) + "/reversal", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST reverse a payment", HttpMethod.POST, (f) -> {
+			m29On();
+			return api + "/" + m29Payment(f) + "/reversal";
+		}, (f) -> Map.of("reasonCode", "REFUND_OUTSIDE", "providerReference", "MATRIX-RF-1"), allow(201, PLATFORM_ADMIN)));
+		return cases;
+	}
+
+	/** u62: a requirement of a country in the shape the cases need (a code of its own, optional, with a document). */
+	private String u62Requirement(boolean active) {
+		String code = "MX_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase();
+		this.jdbc.update("""
+				insert into verification_requirements (country_code, code, name_i18n, is_mandatory, requires_document, sort_order, active, retired_at)
+				values ('ET', ?, '{"en": "Matrix requirement"}'::jsonb, false, true, 900, ?, case when ? then null else now() end)""", code, active, active);
+		return code;
+	}
+
+	List<Case> tutorRequirementCases() {
+		List<Case> cases = new ArrayList<>();
+		String base = TUTOR_REVIEW + "/requirements/ET";
+		cases.add(new Case("POST add a tutor requirement to a country", HttpMethod.POST, (f) -> base,
+				(f) -> Map.of("code", "MX_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase(),
+						"names", Map.of("en", "Matrix requirement"), "validityMonths", 12),
+				allow(201, PLATFORM_ADMIN)));
+		cases.add(new Case("POST retire a tutor requirement", HttpMethod.POST, (f) -> base + "/" + u62Requirement(true) + "/retire", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST restore a tutor requirement", HttpMethod.POST, (f) -> base + "/" + u62Requirement(false) + "/restore", null,
+				allow(200, PLATFORM_ADMIN)));
+		return cases;
+	}
+
+	// ---- u34 background reports ----------------------------------------------------------------------------
+
+	/** A job row of {@code owner} (SCHOOL_ADMIN_A) in school A, with a type of its own so that no two rows ever meet the one-active-job rule. */
+	private UUID reportJobOf(Fixture f, String status) {
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into report_jobs (id, scope, school_id, requested_by, report_type, parameters, locale, status, finished_at, created_at, updated_at)
+				values (?, 'SCHOOL', ?, ?, ?, '{}'::jsonb, 'en', ?, case when ? in ('FAILED', 'CANCELLED') then now() end, now(), now())""", id,
+				f.schoolA(), userOf(SCHOOL_ADMIN_A), "MATRIX_" + id.toString().replace("-", "").substring(0, 12).toUpperCase(), status, status);
+		return id;
+	}
+
+	/** A COMPLETED job of SCHOOL_ADMIN_A whose file is READY report media: the id of the media. */
+	private UUID reportFileOf(Fixture f) {
+		UUID media = Ids.newId();
+		this.jdbc.update("""
+				insert into media (id, owner_id, school_id, purpose, context_type, context_id, bucket, object_key, mime_type,
+				                   media_kind, size_bytes, status, original_filename)
+				values (?, ?, ?, 'REPORT_EXPORT', 'SCHOOL', ?, 'school-media-test', ?, 'text/csv', 'OTHER', 10, 'READY', 'matrix.csv')""", media,
+				userOf(SCHOOL_ADMIN_A), f.schoolA(), f.schoolA(), "schools/" + f.schoolA() + "/report-export/" + media + "/original");
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into report_jobs (id, scope, school_id, requested_by, report_type, parameters, locale, status, result_media_id, file_name,
+				                         size_bytes, finished_at, expires_at, created_at, updated_at)
+				values (?, 'SCHOOL', ?, ?, 'FEE_ARREARS', '{}'::jsonb, 'en', 'COMPLETED', ?, 'matrix.csv', 10, now(), now() + interval '7 days', now(), now())""",
+				id, f.schoolA(), userOf(SCHOOL_ADMIN_A), media);
+		return media;
+	}
+
+	/** Ends the jobs of this report type that are still active, so that the next start of it is not a conflict. */
+	private void clearActiveReportJobs(String type) {
+		this.jdbc.update("update report_jobs set status = 'FAILED', failure_code = 'report.failed', finished_at = now() where report_type = ? and status in ('QUEUED', 'RUNNING')",
+				type);
+	}
+
+	List<Case> reportJobCases() {
+		List<Case> cases = new ArrayList<>();
+		Name[] managers = SCHOOL_A_MANAGERS;
+		Name[] classTeachers = { TEACHER_LEAD_A, TEACHER_SUBJECT_A };
+		// a guardian is no member of the school: the list and the start answer 404 (the synchronous class report says 403 to the guardian of a child of the class)
+		Name[] classBystanders = { STUDENT_A1 };
+		// what may be asked is what the synchronous exports allow: anybody who sees the school may ask for the list (it holds only what they may
+		// run), a person who cannot see the school finds none (404)
+		Name[] seeTheSchool = concat(managers, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		String base = SCHOOLS;
+		cases.add(new Case("GET report job types of school A", HttpMethod.GET, (f) -> base + f.schoolA() + "/report-jobs/types", null,
+				allow(200, seeTheSchool), 404));
+		cases.add(new Case("GET own report jobs of school A", HttpMethod.GET, (f) -> base + f.schoolA() + "/report-jobs", null, allow(200, seeTheSchool),
+				404));
+		// start: the report's own rights (the fee reports: school.fees.report at the school or a campus; attendance: the same people as the CSV)
+		cases.add(school("POST start the fee arrears report in the background", HttpMethod.POST, (f) -> {
+			ensureFees(f);
+			clearActiveReportJobs("FEE_ARREARS");
+			return base + f.schoolA() + "/report-jobs";
+		}, (f) -> Map.of("type", "FEE_ARREARS"), 202, concat(SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS), SCHOOL_A_MEMBERS));
+		cases.add(school("POST start the attendance report of the school in the background", HttpMethod.POST, (f) -> {
+			clearActiveReportJobs("ATTENDANCE_SUMMARY");
+			return base + f.schoolA() + "/report-jobs";
+		}, (f) -> Map.of("type", "ATTENDANCE_SUMMARY"), 202, managers, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("POST start the attendance report of a class in the background", HttpMethod.POST, (f) -> {
+			clearActiveReportJobs("PERIOD_ATTENDANCE");
+			return base + f.schoolA() + "/report-jobs";
+		}, (f) -> Map.of("type", "PERIOD_ATTENDANCE", "parameters", Map.of("classId", freshClass(f).toString())), 202, concat(managers, classTeachers),
+				classBystanders));
+		cases.add(new Case("POST start an unknown report", HttpMethod.POST, (f) -> base + f.schoolA() + "/report-jobs",
+				(f) -> Map.of("type", "NO_SUCH_REPORT"), allow(400, seeTheSchool), 404));
+		// a job is its requester's alone: the administrator of the same school, the platform and everybody else find nothing (404)
+		cases.add(new Case("GET a report job (its requester only)", HttpMethod.GET, (f) -> "/api/v1/report-jobs/" + reportJobOf(f, "FAILED"), null,
+				allow(200, SCHOOL_ADMIN_A), 404));
+		cases.add(new Case("POST cancel a report job (its requester only)", HttpMethod.POST,
+				(f) -> "/api/v1/report-jobs/" + reportJobOf(f, "QUEUED") + "/cancel", null, allow(200, SCHOOL_ADMIN_A), 404));
+		cases.add(new Case("DELETE a report job (its requester only)", HttpMethod.DELETE, (f) -> "/api/v1/report-jobs/" + reportJobOf(f, "FAILED"), null,
+				allow(204, SCHOOL_ADMIN_A), 404));
+		// the file: the requester only, and only while they hold the report's permission (the fee report permission here)
+		cases.add(new Case("GET the signed link of a report file (its requester only)", HttpMethod.GET, (f) -> {
+			ensureFees(f);
+			return "/api/v1/media/" + reportFileOf(f) + "/url";
+		}, null, allow(200, SCHOOL_ADMIN_A), 404));
+		cases.add(new Case("GET the metadata of a report file (its requester only)", HttpMethod.GET, (f) -> {
+			ensureFees(f);
+			return "/api/v1/media/" + reportFileOf(f);
+		}, null, allow(200, SCHOOL_ADMIN_A), 404));
+		cases.add(new Case("DELETE a report file through the media API (nobody)", HttpMethod.DELETE, (f) -> {
+			ensureFees(f);
+			return "/api/v1/media/" + reportFileOf(f);
+		}, null, allow(403, SCHOOL_ADMIN_A), 404));
+		// the platform's reports: the report's own platform permission (platform.payments.read); the lists show only the caller's own
+		cases.add(new Case("GET platform report job types", HttpMethod.GET, (f) -> PLATFORM + "/report-jobs/types", null, allow(200, EVERY_ACTIVE_PERSONA)));
+		cases.add(new Case("GET own platform report jobs", HttpMethod.GET, (f) -> PLATFORM + "/report-jobs", null, allow(200, EVERY_ACTIVE_PERSONA)));
+		cases.add(new Case("POST start the payment reconciliation report in the background", HttpMethod.POST, (f) -> {
+			clearActiveReportJobs("PAYMENT_RECONCILIATION");
+			return PLATFORM + "/report-jobs";
+		}, (f) -> Map.of("type", "PAYMENT_RECONCILIATION", "parameters", Map.of("from", "2026-12-01", "to", "2026-12-01")), allow(202, PLATFORM_ADMIN)));
+		cases.add(new Case("POST start a school report as a platform report", HttpMethod.POST, (f) -> PLATFORM + "/report-jobs",
+				(f) -> Map.of("type", "FEE_ARREARS"), allow(400, EVERY_ACTIVE_PERSONA)));
 		return cases;
 	}
 

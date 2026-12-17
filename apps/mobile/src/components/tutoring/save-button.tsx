@@ -11,7 +11,7 @@ import { Text } from '../ui';
 
 /**
  * The heart that saves a tutor (and takes the tutor off again). It starts from the API's `saved` flag of the card in hand and
- * toggles at once; a refusal (the list is full: 409) is announced in the API's own words, under the heart when `withMessage`.
+ * toggles at once (a filled heart when saved, an outline when not, so the state never rests on colour alone); a refusal (the list is full: 409) is announced in the API's own words, under the heart when `withMessage`.
  */
 export function SaveButton({ tutorId, name, saved: initial, withMessage = false }: { tutorId: string | undefined; name: string; saved: boolean | undefined; withMessage?: boolean }) {
   const t = useTranslations();
@@ -31,9 +31,9 @@ export function SaveButton({ tutorId, name, saved: initial, withMessage = false 
         onPress={toggle}
         style={{ width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center' }}>
         <SymbolView
-          name={{ ios: saved ? 'heart.fill' : 'heart', android: 'favorite', web: 'favorite' } as SymbolViewProps['name']}
+          name={{ ios: saved ? 'heart.fill' : 'heart', android: saved ? 'favorite' : 'favorite_border', web: saved ? 'favorite' : 'favorite_border' } as SymbolViewProps['name']}
           size={26}
-          tintColor={saved ? colors.destructive : colors.mutedForeground}
+          tintColor={saved ? colors.primary : colors.mutedForeground}
         />
       </Pressable>
       {withMessage && error ? (

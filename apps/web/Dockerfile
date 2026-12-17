@@ -40,6 +40,14 @@ RUN mkdir -p apps/web/public \
 
 # ---- runtime: Next.js standalone server only ----
 FROM node:${NODE_VERSION}-slim AS runtime
+# Security fixes of Debian packages (glibc, zstd, ...) reach the distribution before a new node image does, so the runtime takes
+# them at build time (image-scan.yml fails on a HIGH or CRITICAL finding with a fix). The server never runs npm, so the copy of
+# npm that ships with the base image (and its own tar and other packages) is removed: less to patch, less to attack.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+              /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \

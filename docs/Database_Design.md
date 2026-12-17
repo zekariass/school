@@ -1919,6 +1919,8 @@ create table data_subject_requests (             -- export / deletion (§131)
 - `users`: the contact check became `users_contact_check` and also allows an erased account (`deleted_at` set) without phone or e-mail; erasure keeps the row (every module refers to it) with no personal value.
 - `portfolio_approvals`: the append-only trigger now lets a DELETE through the transaction-local `school.retention_purge` hatch (the portfolio retention and erasure); UPDATE is still refused.
 
+*As built (M21b, migration `governance_hooks`; the hooks of the remaining modules, `docs/as-built/M21b.md`):* no new table and no new column. `attendance_checkins` and `attendance_checkin_removals` (the append-only QR check-in ledger of M7e, U-38 (1)) now let a DELETE through the transaction-local `school.retention_purge` hatch, like `moderation_actions`; only `AttendanceLedgerErasure` (the erasure of a student's check-ins by a data-subject request) opens it, and an UPDATE is still always refused. `point_transactions` already had the hatch (M15d) and is deleted for an erased student only by `EngagementLedgerErasure`. Every other module's hook works on the tables it already owns: what an erasure deletes, anonymizes or keeps (and why) is the table in `docs/as-built/M21b.md`. `PersonalDataHooksGuardTest` now also fails when a table with a column that references a person (an account, a student, teacher or guardian profile) is not named by the source of a hook or retention purge and not listed with its reason.
+
 ### 4.19 Audit & platform infrastructure (P1)
 
 ```sql
@@ -1968,18 +1970,26 @@ create table shedlock (                          -- cluster-wide locks for @Sche
   locked_by  varchar(255) not null
 );
 
-create table report_jobs (                       -- async report generation (§91)
+create table report_jobs (                       -- background reports (§91, U-34): see "As built (U-34)" below for the real columns
   id                  uuid primary key default uuidv7(),
-  school_id           uuid references schools,
+  scope               text not null,             -- SCHOOL|PLATFORM
+  school_id           uuid references schools,   -- null for a platform report
   requested_by        uuid not null references users,
-  report_type         text not null,             -- ATTENDANCE_SUMMARY|POINTS_SUMMARY|REPORT_CARDS|ANNOUNCEMENT_REACH ...
-  parameters          jsonb not null,
-  status              text not null default 'QUEUED', -- QUEUED|RUNNING|SUCCEEDED|FAILED
-  result_media_id     uuid references media,
+  report_type         text not null,             -- a code registered by the owning module: FEE_ARREARS|ATTENDANCE_SUMMARY|...
+  parameters          jsonb not null,            -- ids, ISO dates, years and short codes only
+  status              text not null default 'QUEUED', -- QUEUED|RUNNING|COMPLETED|FAILED|CANCELLED|EXPIRED
+  result_media_id     uuid references media,     -- purpose REPORT_EXPORT
   created_at          timestamptz not null default now(),
-  completed_at        timestamptz
+  finished_at         timestamptz
+  -- ... progress, lease, cancel_requested, expires_at (U-34)
 );
 ```
+
+*As built (U-34, `V82_01__report_jobs.sql`): background reports (module `reports`).* The table of the design above, built as follows; the file is media purpose `REPORT_EXPORT` (the `media_purpose_check` gains it). Rules: `BE/reports/README.md`.
+- **`report_jobs`**: `scope` (SCHOOL needs `school_id`, PLATFORM has none: a CHECK), `requested_by` (the only person who sees or downloads the job), `report_type` (a code `^[A-Z][A-Z0-9_]{1,63}$` registered by the owning module's `ReportSource`, no CHECK against a list), `parameters jsonb` (ids, ISO dates, years and short codes only, validated before it is stored), `locale` (the language of the file's headers), `status` QUEUED, RUNNING, COMPLETED, FAILED, CANCELLED or EXPIRED, `rows_written` and `rows_total` (progress; the total only when the report knows it), `cancel_requested`, `attempts` (workers that started it, at most 3), `lease_owner` and `lease_until` (the roster import's lease), `result_media_id` (`on delete set null`; null again once expired), `file_name`, `size_bytes`, `failure_code` (a stable code, never a message), `created_at`, `started_at`, `finished_at`, `expires_at` (a COMPLETED job needs a file and an expiry: a CHECK).
+- **Indexes:** a partial unique index on `(requested_by, report_type)` for QUEUED and RUNNING (one active job per person and type), the person's list `(requested_by, created_at desc, id desc)` and the school's, the worker's `(status, lease_until)`, the expiry `(expires_at)` of COMPLETED jobs.
+- **Rows are not content.** A job holds no figure and no name; the file holds the report and is deleted at `expires_at` (default 7 days, `school.reports.retention`); the row of a finished job without a file is removed after 90 days. The governance hook of the module (`ReportDataSubject`) exports the person's own jobs and erases them with their files.
+- **Types wired:** `FEE_ARREARS`, `FEE_CASH_BOOK`, `FEE_RECEIPT_REGISTER` (fees), `ATTENDANCE_SUMMARY`, `PERIOD_ATTENDANCE` (attendance), `PAYMENT_RECONCILIATION` (payments, PLATFORM scope). The names listed in the M18a, M31d and M35 sections (`MARKLIST`, `REPORT_CARDS`, `ID_CARDS`, `COLLECTION_SUMMARY`, `CLAIMS_LOG` and so on) are for the modules that need them to register: each adds one `ReportSource`.
 
 *As built (M1b, `V1_07`):* `audit_logs` has monthly partitions `audit_logs_yYYYYmMM` (current month and three ahead, kept by a daily ShedLock job) plus a default partition `audit_logs_default` so a row outside every month never fails a business transaction; it should stay empty. `outcome` has a CHECK. No code path updates or deletes rows, and since M15d the database refuses it (below).
 
@@ -2053,6 +2063,13 @@ create table subscriptions (
 -- subscription per school and per organization. Assigning a plan cancels the previous one first.
 -- A school with no live subscription gets the SCHOOL_FREE plan's entitlements.
 ```
+
+**As built (M31, migration `school_billing`, 16 December 2026).** School subscription billing; rules in `schoolbilling/README.md`, `docs/as-built/M31.md`.
+- **`plan_prices.pricing_mode`** `FLAT|BAND|PER_STUDENT` (default `FLAT`; not FLAT only for `STANDARD`; `BAND` keeps `amount_minor = 0`); the guard trigger now also refuses a change of the mode.
+- **New `plan_price_tiers`** (`price_id` → `plan_prices`, `min_students`, `max_students` null = open, `amount_minor` (BAND only), `discount_bp` 0..10000; primary key `(price_id, min_students)`): the size bands or volume tiers of a version, written with it, append-only by trigger (retention hatch only) and no TRUNCATE.
+- **New `school_billing_discounts`** (`id`, `school_id` → schools, `percent_bp` 1..10000, `reason_code` `PILOT|PARTNERSHIP|NON_PROFIT|HARDSHIP|LOYALTY|OTHER`, `note` ≤ 500, `starts_on`, `ends_on` inclusive, `created_by`, `created_at`, `revoked_at`, `revoked_by`): never edited (trigger: only the revocation is written, once), never deleted (retention hatch only); exclusion constraint `ex_school_billing_discounts_overlap` keeps two discounts of a school that are not revoked off the same day.
+- **`platform_invoices`** gains `student_count`, `pricing_mode`, `size_discount_minor`, `school_discount_minor` (default 0), `school_discount_bp`, `school_discount_id` (→ `school_billing_discounts`); CHECKs `ck_platform_invoices_school_size` (a school's invoice has a count and a mode), `ck_platform_invoices_breakdown` (`amount = standard − size discount − school discount` for schools), `ck_platform_invoices_school_discount`; unique index `ux_platform_invoices_open_school` (one open invoice per school); the guard trigger also freezes the new columns. `standard_amount_minor` is the list amount of a school's invoice; `promotional` is always false for schools.
+- **`subscriptions`**: `billing_managed` (a run that school billing manages: needs `grace_ends_at`, start and end); `ux_subscriptions_live_school` now covers `TRIALING, ACTIVE, PAST_DUE` (one live run per school, the grace included); `ix_subscriptions_school_lapse` for the lifecycle job. **Entitlements** come from a live run whose period covers now **or whose `grace_ends_at` is still ahead** (PAST_DUE keeps the plan through the grace); afterwards the school falls back to `SCHOOL_FREE` as before, with no data touched.
 
 ### 4.21 Curriculum & learning standards (P2)
 
@@ -2630,6 +2647,38 @@ create table payment_webhook_events (            -- idempotent webhook intake
 - **`payment_providers`** gains `CHAPA` and `ARIFPAY` (`AGGREGATOR`). **`country_payment_providers`** stays empty: an operator enables a provider for a country (Runbook §16); the enabled row with the lowest `sort_order` is the country's default, so a country switches providers by data. Its `config` stays unused (non-secret); the currencies a provider collects are the merchant account's, in the adapter's configuration.
 - **New `payment_provider_methods`** (`provider_code` → `payment_providers`, `method_code` → `payment_methods`, `is_enabled` default **false**, `sort_order`; primary key the pair; index on `method_code`): which methods of a country a provider collects, like `verification_provider_methods` for the verification service. Created empty, and no `payment_methods` row is seeded here (the hosted checkouts show the merchant account's methods themselves; M31c seeds the shared method codes).
 
+**As built (M29, migration `reconciliation`, 16 December 2026).** Reconciliation of payments with the providers, without the providers'
+settlement report files (owner decision of 16 December 2026); `docs/as-built/M29.md`. Ships off (setting `payments.reconciliation.enabled`).
+- **`payments`** gains `reconciled_at`, `next_reconcile_at`, `reconcile_failures` (int ≥ 0, default 0): when the reconciliation last asked the
+  provider, when it asks next (`recheck-after`, or a doubling back-off after a provider error) and the errors in a row; indexes on
+  `next_reconcile_at` and `completed_at`. A **deferred constraint trigger** `tr_payments_reversal_recorded` refuses, at commit, a payment that
+  becomes REVERSED without its `payment_reversals` row.
+- **`payment_transactions`**: `triggered_by` adds `RECONCILE` (a status the reconciliation applied through the verified path), `provider_status`
+  adds `REVERSED` (finance's REVERSAL row, `triggered_by` FINANCE, `provider_transaction_ref` = the refund's or chargeback's reference). The
+  checks are renamed `ck_payment_transactions_triggered_by` and `ck_payment_transactions_provider_status`.
+- **New `payment_reversals`** (append-only: trigger refuses UPDATE and DELETE except through the retention hatch, and TRUNCATE): one row per
+  payment (`payment_id` unique), `school_id` (null for a platform charge), `payable_type`, `reason_code` (`REFUND_OUTSIDE`, `CHARGEBACK`,
+  `PROVIDER_REVERSED`, `OTHER`), `provider_reference` (`^[A-Za-z0-9 ._/#:-]{1,100}$`), `amount_minor` and `currency_code` (always the whole
+  payment), `discrepancy_id`, `reversed_by` (not null), `reversed_at`.
+- **New `payment_reconciliation_runs`**: `run_trigger` (`SCHEDULED`, `MANUAL`; `requested_by` set exactly for MANUAL), `window_from` <
+  `window_to`, `status` (`REQUESTED`, `RUNNING`, `COMPLETED`, `FAILED`), `failure_code`, counts (`checked`, `applied`, `discrepancies`,
+  `provider_errors`, `deferred`), `requested_at`, `started_at`, `finished_at`. A partial unique index on `(true) where status in ('REQUESTED',
+  'RUNNING')` allows one open run.
+- **New `payment_discrepancies`**: `payment_id`, `provider_code`, `school_id`, `kind` (`MISSED_SUCCESS`, `AMOUNT_MISMATCH`, `CURRENCY_MISMATCH`,
+  `REFERENCE_MISMATCH`, `STATUS_MISMATCH`, `UNKNOWN_AT_PROVIDER`), `source` (`STATUS_QUERY`, or `SETTLEMENT_REPORT` with `settlement_line_id`),
+  what we had (`our_status`, `our_verification`, `our_amount_minor`, `our_currency_code`) and what the provider said (`provider_status`,
+  `provider_amount_minor`, `provider_currency_code`, null when not reported), `run_id`, `detected_at`, `last_seen_at`, `seen_count`, `status`
+  (`OPEN`, `RESOLVED`, `IGNORED`), `resolution_code`, `resolution_reference`, `resolved_by` (null only for the system's `AUTO_APPLIED` of a
+  `MISSED_SUCCESS`), `resolved_at`. One OPEN row per payment and kind (partial unique index). A guard trigger keeps what was found immutable,
+  lets an OPEN row count sightings and be decided once, and refuses DELETE except through the retention hatch (TRUNCATE refused).
+- **New `payment_settlement_reports`** and **`payment_settlement_lines`** (the import point for the providers' files; **nothing writes them
+  yet**, no parser exists): a report per provider and file (`file_sha256` unique per provider, period, `line_count`, `imported_by`); a line
+  (`line_no`, `line_type` `PAYMENT|REFUND|CHARGEBACK|FEE|ADJUSTMENT|OTHER`, our `merchant_reference`, the provider's references, signed
+  `amount_minor`, `fee_minor`, `currency_code`, `settled_at`, the matched `payment_id`, `match_status` `UNMATCHED|MATCHED|DISCREPANCY`). Both are
+  append-only; a line's match is set once.
+- No `school_id` composite foreign keys on the new tables: they are the platform's finance records, read only by platform finance (school
+  pages never read them); `school_id` is a filter copied from the payment.
+
 ### 4.27 Tutor directory (P4)
 
 *Replaces the tutor marketplace, 26 November 2026 (D32, D35, D36).* Tutors **list** themselves: subjects, levels, languages, area and a weekly availability pattern. Families **find** a tutor and **message** them through the platform. There are no services, bookings, sessions, payments for lessons, reviews, commissions, payouts, matching or video; lessons are arranged between the tutor and the family, outside the platform. A tutor **pays a listing subscription** (`TUTOR` subscriptions, §4.20) to stay listed. `tutor_profiles` is defined in §4.4.
@@ -2796,6 +2845,13 @@ create index ix_tutor_inquiry_inquirer on tutor_inquiries (inquirer_id, created_
 - **`tutoring_home_request_times`**: `id` (unique), `kind` PREFERRED (the family's one to five), PROPOSED (the tutor's) or AGREED (the lessons), `position` 1 to 5, `starts_at`, `duration_minutes`; cascade with the request. **Each AGREED row is the source of a block of `tutor_time_blocks`** (M46; the migration adds `HOME_LESSON` to its `source_type` CHECK): the lesson widened by the service's buffer, so the exclusion constraint of the blocks refuses an overlap with an online lesson, a group session or another home lesson; a trigger (`trg_tutoring_home_request_times_release`) deletes the block whenever the AGREED row is deleted (cascade from the request, the learner, the tutor or an erasure), and the service removes them when a request is declined, cancelled, completed or retained.
 - **Settings:** `tutoring.home_request_expiry_hours` (default 72, 1 to 720, platform scope) joins the existing `tutoring.home_address_retention_days` (default 30, 1 to 365). **Notification types** `TUTORING_HOME_REQUEST_RECEIVED|ACCEPTED|DECLINED|PROPOSED|CANCELLED|EXPIRED` and `TUTORING_HOME_ADDRESS_SHARED` (generic texts). **Jobs** `tutoring.home-request-expiry` (every ten minutes) and `tutoring.home-address-retention` (hourly): ShedLock, both return `Integer`.
 - **Governance:** `TutoringDataSubject` also exports the requesting adult's own requests (with the requirements they wrote and, while it can still be read, the address they gave) and a tutor's received requests as ids, state, area and times only (never the family, the learner, the text or the address); erasure deletes the requests of both sides with their envelopes.
+
+**As built (U-62, the tutor requirements migration `V79_01__tutor_requirements_expiry.sql`; module `tutors`).** Adding and retiring verification requirements per country, and the validity of a document (police clearance expiry and renewal). Differences from the DDL above:
+
+- **`verification_requirements`** gains `active` (default true), `retired_at` (set exactly when `active` is false, a CHECK), `validity_months` (null: a document never expires; 1 to 120) and `created_at`. A requirement is retired, never deleted: it applies to no new submission, is not asked of a tutor, is not counted as missing or as required for minors, and the documents already accepted for it stay on record. The code stays unique per country for ever.
+- **`tutor_verification_documents`** gains `issued_on` and `expires_on` (dates; both null for a requirement without a validity period and for a document not accepted; a CHECK keeps `expires_on` after `issued_on`). `expires_on` is the reviewer's recorded issue date plus `validity_months` (calendar months) at the moment of acceptance and is the first day the document no longer counts, in the tutor's country's time zone (`countries.default_timezone`). A replaced, rejected or newly attached document has both cleared; a change request copies them. Partial index on `expires_on`.
+- **`tutor_verification_requests.origin`** accepts `EXPIRY` besides `NEW` and `CHANGE`: the request the system opens in NEEDS_INFO (reason code EXPIRED) when a mandatory document expired.
+- Setting `tutor_requirements.reminder_days` (platform and country; default `[30, 7]`), notification types `TUTOR_DOCUMENT_EXPIRING` and `TUTOR_DOCUMENT_EXPIRED` (generic texts).
 
 ### 4.28 School fee base tables (P3; extended by §4.36)
 
@@ -3026,7 +3082,7 @@ create table academic_plan_items (
 - Named constraints (the services map them to error codes): `ux_timetable_entry_class_slot`, `ux_timetable_entry_room_slot`, `ux_timetable_entry_teacher_slot`, `ux_timetable_version_no`, `ux_timetable_override_entry_date`, `ux_bell_period_no`. Added indexes: `ux_bell_schedule_default` (one default schedule per school and campus), `ux_rooms_name` (an active room's name is unique, case-insensitive), `ux_timetable_one_published` (one PUBLISHED version per school, academic year and campus).
 - **Immutability is enforced by triggers**, not only by the service: `tr_timetable_entries_guard` and `tr_timetable_entry_teachers_guard` refuse insert, update and delete once the version is not a DRAFT (`timetable.published_immutable`); `tr_timetable_versions_guard` allows a non-DRAFT version only the status moves PUBLISHED to SUPERSEDED or ARCHIVED and SUPERSEDED to ARCHIVED, and a change of `effective_to`, and refuses its deletion; `tr_bell_periods_guard` freezes the periods of a bell schedule that a non-DRAFT version uses (`timetable.bell_schedule_in_use`).
 - `effective_to` is filled at publishing: the end of the academic year for the new version, the day before the new version's `effective_from` for the one it supersedes. A version applies on a date when its status is PUBLISHED or SUPERSEDED and `effective_from <= date <= effective_to`. A weekday is ISO (1 = Monday).
-- `is_pinned` is kept for a later generator and not used. `timetable_overrides` has no foreign key to a version: an override belongs to a lesson (`entry_id`) and is only read while the lesson's version applies on its date.
+- `is_pinned` was kept for a later generator (used since M38 as "locked"). `timetable_overrides` has no foreign key to a version: an override belongs to a lesson (`entry_id`) and is only read while the lesson's version applies on its date.
 - The module keeps `school.timetable.manage` (administrators), the feature flag `timetable` (default off, entitled from SCHOOL_BASIC), the setting `timetable.notify_guardians` and the notification types `TIMETABLE_PUBLISHED` and `TIMETABLE_LESSON_CHANGED`; see `docs/as-built/M37a.md`.
 
 **As built (M37b, backend, migration `…__academic_plan.sql`).** Built: `academic_plans` and `academic_plan_items`, and one column on `events`. Differences from the DDL above:
@@ -3036,6 +3092,38 @@ create table academic_plan_items (
 - Rules the service keeps (`PlanService`): dates are inclusive Gregorian dates in the zone of the plan's campus (else the school), inside the plan's academic year, at most 366 days; `TERM_START`, `TERM_END` and `DEADLINE` are one day; `academic_period_id` must be a period of the plan's year; `grade_level_id` only in a school-wide plan (a grade-level item is a GRADE_LEVEL event, which cannot also carry a campus); at most 500 items. Event type: `EXAM_WINDOW` is `EXAM`, `HOLIDAY` and `DEADLINE` are `OTHER`, the rest `SCHOOL_EVENT`; scope SCHOOL, CAMPUS (the plan's campus) or GRADE_LEVEL. Status moves: DRAFT to PUBLISHED (publish), PUBLISHED to DRAFT (unpublish: the events are removed), DRAFT or PUBLISHED to ARCHIVED (frozen; its events stay as the record of the year).
 - Personal data: none beyond the ids of the people who acted (`created_by`, `published_by`); titles and descriptions are the school's own dates.
 - See `docs/as-built/M37b.md`.
+
+**As built (M38, timetable generator, migration `…__timetable_generator.sql`).** The owner asked for the generator that D40 deferred (16 December 2026, "if it is easy to implement and run"). It writes ordinary DRAFT lessons, so the unique indexes, the immutability triggers and `is_pinned` are those of M37a; two tables are new and nothing existing changes:
+
+```sql
+create table teacher_unavailability (            -- the periods a teacher cannot teach
+  id uuid primary key default uuidv7(),
+  school_id uuid not null references schools,
+  teacher_id uuid not null references users,
+  weekday smallint not null check (weekday between 1 and 7),   -- ISO, 1 = Monday
+  period_no smallint check (period_no between 1 and 20),       -- a bell period number; null = the whole day
+  created_by uuid references users
+  -- + std
+);                                                -- unique (school_id, teacher_id, weekday, coalesce(period_no, 0))
+
+create table timetable_generation_jobs (          -- one row per run of the generator on a DRAFT version
+  id uuid primary key default uuidv7(),
+  school_id uuid not null references schools,
+  timetable_version_id uuid not null,             -- composite foreign key to timetable_versions, on delete cascade
+  status text not null default 'QUEUED',          -- QUEUED|RUNNING|COMPLETED|FAILED|CANCELLED
+  options jsonb not null,                         -- existing (KEEP_LOCKED|KEEP_ALL|KEEP_NONE), timeLimitSeconds, seed, weekdays
+  phase text, progress smallint not null default 0, cancel_requested boolean not null default false,
+  lease_until timestamptz,                        -- a RUNNING job whose lease passed lost its worker
+  summary jsonb,                                  -- counts, the penalty and the unplaced lessons with reason codes (ids, no names)
+  failure_code text,                              -- no_lesson_periods|no_requirements|draft_changed|version_not_draft|interrupted|internal
+  requested_by uuid not null references users,
+  queued_at timestamptz not null default now(), started_at timestamptz, finished_at timestamptz
+  -- + std
+);                                                -- unique (school_id) where status in ('QUEUED','RUNNING'): one live run per school
+```
+
+- "Locked" is the existing `timetable_entries.is_pinned` (API name `locked`); a copy of a version keeps it. Rooms, requirements (`max_per_day`, `needs_double`, `room_type`, the teacher) and the bell schedule are read as they are; only LESSON periods are slots, and two periods form a double only when their numbers are consecutive.
+- The job and unavailability tables hold ids and counts only: no names, no notes, no child data (a teacher's unavailable period carries no reason). A run never writes while it works: the lessons are replaced in one transaction at the end, after the version is locked and re-checked as a DRAFT and unchanged (`draft_changed` otherwise), so a failed, cancelled or interrupted run leaves the draft as it was. The setting `timetable.generator.enabled` (default off) and the feature `timetable` switch it on. See `docs/as-built/M38.md`.
 
 ### 4.31 Lesson planning (P2)
 
@@ -3302,7 +3390,7 @@ create table transcripts (                       -- cumulative record across yea
 - **New:** `result_amendment_requests` (a proposal, mutable: PENDING, APPROVED or REJECTED; `decided_by <> requested_by` is a CHECK; one PENDING per result or period grade by partial unique indexes) because an append-only ledger cannot hold a proposal that waits for a second person.
 - `period_results`: `status` DRAFT or PUBLISHED are used (FINAL is allowed, unused); computed from the PUBLISHED period grades only; `class_rank` and `class_size` are both set or both null and `class_rank <= class_size`; `class_size` is the number of **ranked** students of the computation (not the roll); a rank is null unless the school's visibility is not NONE and the student qualifies; `grade_rank` and `grade_size` likewise (homeroom classes of one grade level and academic year, only while `grading.rank.grade_enabled`).
 - `grading_schemes.rounding_places` (0 to 2, default 2) and `rounding_mode` (`HALF_UP`, `HALF_EVEN`, `CEILING`, `FLOOR`, default `HALF_UP`): applied once at the end of a plan's computation of a period score and of a period average.
-- Settings (module `grading`): `grading.marklist_approval_required` (false), `grading.rank.visibility` (`NONE`; a COUNTRY row for the seeded Ethiopia says `OWN`), `grading.rank.requires_all_subjects` (true), `grading.rank.grade_enabled` (false), `grading.pass_percent` (50). Permission `school.grading.approve`. Notification type `RESULT_AMENDED`. The `report_jobs` types of this section are not built (U-34 is open): the CSV exports are synchronous.
+- Settings (module `grading`): `grading.marklist_approval_required` (false), `grading.rank.visibility` (`NONE`; a COUNTRY row for the seeded Ethiopia says `OWN`), `grading.rank.requires_all_subjects` (true), `grading.rank.grade_enabled` (false), `grading.pass_percent` (50). Permission `school.grading.approve`. Notification type `RESULT_AMENDED`. The `report_jobs` facility exists since U-34; the report types of this section are not registered yet (each grading report adds one `ReportSource` when it needs one): the CSV exports are synchronous.
 
 **As built (M41, backend, the report cards migration and the seed `R__85_document_templates.sql`).** Built: `report_card_templates`, `school_documents`, `transcript_counters`, `transcript_requests`. Differences from the DDL above:
 - `report_cards` and `transcripts` are **one table**, `school_documents` (`document_type` REPORT_CARD or TRANSCRIPT, with CHECKs for the columns of each kind): the verification lookup, the media policy, the immutability trigger, erasure and retention are then written once. `transcripts.scope`, `from_year_id` and `to_year_id` are not columns (the years are in the snapshot); `requested_by` lives in `transcript_requests`; `transcript_no` is `serial_no`, numbered per school by `transcript_counters` (numbers of cancelled preparations are not reused).
@@ -3310,7 +3398,7 @@ create table transcripts (                       -- cumulative record across yea
 - `verification_hash` is `HMAC-SHA256` of the token under a configured key and is null until issue.
 - The trigger `tr_school_documents_immutable` refuses every change of what a document says, writes the issue values once, moves the status only forward and refuses DELETE outside a retention or erasure transaction.
 - `report_card_templates` has no `school_id` (schools do not write templates yet); it has `code`, `document_type`, `country_code` (null: generic).
-- Not built: `report_jobs` types (U-34), `fees.hold_records_on_arrears`, school contact columns for P.O. box and fax (they are school settings, `reportcards.contact_*`).
+- Not built: the remaining `report_jobs` types (the facility is U-34; arrears, cash book and receipt register are registered), `fees.hold_records_on_arrears`, school contact columns for P.O. box and fax (they are school settings, `reportcards.contact_*`).
 
 ### 4.33 Question banks & secure online exams (P2)
 
@@ -3412,6 +3500,7 @@ create table quiz_attempt_events (               -- integrity SIGNALS; never con
 - `exam_accommodations`: composite foreign key to the sitting, `extra_time_pct` 1 to 100, `reason_code` NOT NULL in LEARNING_SUPPORT, LANGUAGE_SUPPORT, ACCESS_NEED, OTHER.
 - `quiz_attempts` adds `exam_sitting_id`, `device_hash` and `last_save_seq` (`shuffle_seed` and `deadline_at` existed). `quiz_attempt_events` adds `school_id` and has **no `meta` column**.
 - Retention category `EXAM_INTEGRITY_RECORDS` (platform placeholder 365 days) for signals and accommodations; see `docs/as-built/M42.md`.
+- *M42 follow-up (`V71_01__exam_notices.sql`, provisional number):* `exam_sittings` adds `opened_notified_at` and `closed_notified_at` (timestamptz, null until the grading module's minute job has told the class's students that the exam opened or closed; two partial indexes on the not-yet-told SCHEDULED sittings). They change nothing of the sitting's version. See `docs/as-built/M42-followups.md`.
 
 ### 4.34 Attendance methods & staff attendance (P1 extension)
 
@@ -3612,7 +3701,7 @@ create unique index ux_id_card_active on id_cards (student_id) where student_id 
 - `attendance_credentials.id_card_id` (§4.34) is added here with `foreign key (id_card_id, school_id) references id_cards ... on delete set null (id_card_id)`: a purged card leaves its (revoked) credential standing.
 - The media purpose `ID_PHOTO` is added to the `media.purpose` CHECK (context SCHOOL, images only).
 - `retention_policies` gets the platform default `ID_CARDS` (DELETE, 1095 days, a placeholder, `legally_reviewed = false`).
-- Not built: `report_jobs` (so no `ID_CARDS` print job: the batch endpoint returns the cards with their tokens once and the client prints), no change to `school_students` (the number column and its unique index are the ones of §4.4; the status TRANSFERRED was already in its CHECK).
+- Not built: an `ID_CARDS` `ReportSource` (the facility exists since U-34, so no print job yet: the batch endpoint returns the cards with their tokens once and the client prints), no change to `school_students` (the number column and its unique index are the ones of §4.4; the status TRANSFERRED was already in its CHECK).
 
 ### 4.36 School fees: schedules, online payment, verified transfers, cash & receipts (P3)
 
@@ -4510,6 +4599,58 @@ analytics_marketplace_daily (          -- D44 rules: a country-local day, a coun
 - **Authorization:** a tutor their own accounts and requests (anything else 404); `platform.tutoring.finance` the methods, accounts,
   payouts and reports; `platform.tutoring.manage` the listing runs' acts and the home requests' list; platform scope only.
 
+### 4.44 School payouts: settlement ledger, payout accounts and payouts (P3, D46)
+
+**As built (D46, migration `…__school_payouts.sql`).** Module `settlements` (rules: its README). The platform's merchant account collects
+what families pay in the app for a school; platform finance pays each school out by a bank transfer made outside the system and recorded
+here (the pattern of §4.43). Ships off (`settlements.enabled`); nothing moves money automatically. No country, currency or bank is a literal.
+
+```sql
+school_payout_accounts (                -- one live bank account per school; checked by platform finance
+  id uuid pk, school_id fk, bank_name (2..80), holder_name null (2..100; erased when replaced),
+  account_envelope null,               -- AES-GCM v1.<keyId>.<nonce>.<ct> bound to school-payout-account:<id>:number; erased when replaced
+  account_last4 (^[A-Z0-9]{1,4}$), status UNVERIFIED|VERIFIED|REJECTED, reject_reason_code, created_by fk users (not null),
+  verified_by/at, rejected_by/at, replaced_at, std, unique (id, school_id),
+  CHECKs: VERIFIED <=> verified_*; REJECTED <=> rejected_* and reason; verifier and rejecter differ from created_by;
+          live (replaced_at null) <=> envelope and holder present)
+  unique (school_id) where replaced_at is null
+
+school_payouts (                       -- a recorded transfer: CREATED -> UNDER_REVIEW -> APPROVED -> PAID -> FAILED; REJECTED
+  id uuid pk, school_id fk, account_id + school_id fk (composite), account_registered_by fk users (copied),
+  country_code fk, currency_code fk, amount_minor (1..10^12), cutoff_at (<= created_at), line_count (>= 1),
+  status, created_by/at, approved_by/at, second_approved_by/at, paid_by/at, transfer_reference (^[A-Za-z0-9 ._/#:-]{1,100}$),
+  rejected_by/at + reason, failed_by/at + reason, updated_at, version, unique (id, school_id),
+  CHECKs: two approvals always (owner decision, 16 Dec 2026; no amount threshold): CREATED has none, UNDER_REVIEW the first,
+          APPROVED/PAID/FAILED both; second approver <> first approver and <> created_by (the creator may give the first);
+          each *_by with its *_at; account_registered_by is none of the actors;
+          PAID/FAILED <=> paid_*; REJECTED <=> rejected_*; FAILED <=> failed_*)
+  unique (school_id) where status in (CREATED, UNDER_REVIEW, APPROVED)          -- one open payout per school
+  triggers: transitions CREATED -> UNDER_REVIEW|REJECTED, UNDER_REVIEW -> APPROVED|REJECTED, APPROVED -> PAID|REJECTED, PAID -> FAILED
+            (no CREATED -> APPROVED); school_id, account, registrar, currency, amount, cut-off, line count and creator never change
+
+school_settlement_entries (            -- APPEND-ONLY (trigger; retention hatch; no TRUNCATE)
+  id uuid pk, school_id fk, entry_type PAYMENT|PROCESSING_COST|REVERSAL|PROCESSING_COST_REVERSAL|PAYOUT|PAYOUT_RETURNED,
+  amount_minor signed (<> 0, |x| <= 10^12; sign fixed per type by CHECK), currency_code fk,
+  payment_id + school_id fk payments (id, school_id)  -- the four payment-side types
+  payout_id + school_id fk school_payouts              -- PAYOUT, PAYOUT_RETURNED
+  cost_bps (PROCESSING_COST only), occurred_at, available_at, created_at, unique (id, school_id))
+  unique (payment_id, entry_type) where payment_id is not null; unique (payout_id, entry_type) where payout_id is not null
+
+school_payout_lines (                  -- the statement of a payout
+  payout_id + school_id fk school_payouts, entry_id + school_id fk school_settlement_entries, released_at null,
+  pk (payout_id, entry_id))
+  unique (entry_id) where released_at is null                                  -- an entry is covered by one live payout at most
+  trigger: only a one-time release; DELETE only through the retention hatch; no TRUNCATE
+```
+
+- **Balances** are computed: pending = entries with `available_at` in the future, available = the rest (a payout in progress included),
+  payable now = available payment-side entries no live line covers, paid out = −(PAYOUT + PAYOUT_RETURNED). Per currency, never summed across.
+- **Reads of other modules' tables** (read-only SQL): `payments` (a credit re-reads its payment), `receipts.receipt_no` (the statement shows
+  the school's own receipt number), `schools.name`, `role_assignments`/`role_permissions` (the finance people to notify).
+- **Retention:** accounting records of the school (`LEGAL_RECORD`); the governance hook exports what a person registered and acted on and
+  erases nothing. No retention job yet (the hatch is wired into both append-only tables).
+- **Authorization:** `school.fees.manage` at the school for the school's side; `platform.school_payouts.manage` at platform scope for the rest.
+
 ---
 
 ## 5. Authorization paths (server-side, §82, §99–§103)
@@ -4609,5 +4750,7 @@ Historical access (§12): FORMER members keep read access to content from their 
 | D40 timetable: manual builder, no generator | §4.30 |
 
 *As built: U-27 report hooks (1 December 2026, `V20_01__report_hooks.sql`).* `portfolio_items` and `announcements` each gain `moderation_case_id uuid` (some case concerns this content: an evidence hold, never cleared by moderation) and `moderation_hidden_at timestamptz` (a HIDE or REMOVE took it down: only the creator or author reads it, only the case shows it again), both nullable and without a foreign key, with a partial index on `moderation_case_id`, exactly like `posts` (V13_01). `moderation_cases.target_type` accepts `ANNOUNCEMENT` (`PORTFOLIO_ITEM` was already there); `content_reports.target_type` has no check. No other table changed: the status and the append-only history of a portfolio item are not touched by moderation, and the text of an announcement stays in `announcements`, its revisions and the recipient snapshot.
+
+*As built: U-26 portfolio item shared to the class story (`V80_01__portfolio_share_story.sql`, renumbered at merge).* `posts` gains `shared_from_type text` and `shared_from_id uuid` (both null, or both set with the type `PORTFOLIO_ITEM`; no foreign key, because `portfolio_items` belongs to another module, which tells the feed to withdraw the post), a check that a shared post is a class post and not a contribution, and the partial unique index `uq_posts_shared_from (shared_from_type, shared_from_id) where shared_from_id is not null and deleted_at is null`: one live post per shared item (a withdrawn post is soft-deleted and frees the item). The post's pictures are ordinary `media` rows of purpose `POST` (context `CLASS`) made by `MediaService.copyImage` (copied objects and `media_variants` rows; no new table or column in `media`); its tagged children are the student and the item's tagged children in `post_student_tags`. Nothing else changes: the item's history (`portfolio_approvals`) records no share, the audit log does (`portfolio.item.share_to_story`, `feed.post.share`, `feed.post.withdraw`, `media.copy`).
 
 *As built: scope-revision cleanup (27 November 2026, `V14_01__scope_cleanup.sql`).* The migration deletes the unused feature flags (`courses`, `marketplace`, `tutoring`, `ai_copilot`, `ai_student_tutor`) with their `plan_entitlements` and `feature_overrides` rows, and narrows these checks: `moderation_cases.target_type` loses `COURSE`, `TUTOR_REVIEW` and `AI_OUTPUT` (`content_reports.target_type` has no check and follows its case); `events.scope_type` loses `COURSE` and the column `events.course_id` is dropped; `policy_documents.policy_type` and `consent_records.consent_type` lose `RECORDING` and `TRANSCRIPTION` (`AI_PROCESSING` stays). Before narrowing, the migration raises an exception naming the table if any row still holds a removed value, so nothing is deleted silently. Not changed: the `media.purpose` values `COURSE`, `RECORDING` and `TRANSCRIPT`, and `consent_records.scope_ref_type` (`TUTORING_RELATIONSHIP`, `COURSE`, `VIDEO_ROOM`).

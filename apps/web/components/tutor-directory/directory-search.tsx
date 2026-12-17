@@ -9,14 +9,18 @@ import { EmptyNotice, ErrorNotice, LoadMore, LoadingRows } from "@/components/co
 import { InquiriesLink } from "@/components/tutor-inquiries/entry-card";
 import { PageHeader } from "@/components/school/page-header";
 import { TutoringArea } from "@/components/tutoring/tutoring-area";
+import { useResultsAnnouncement } from "@/components/tutoring/use-results-announcement";
 import { useProblemText } from "@/components/tutors/shared";
 import { metaQuery } from "@/lib/meta-query";
+import { clearsArea, draftWithout, paramsWithout, type ChipId } from "@/lib/tutor-directory/chips";
 import { COUNTED_READ, dk, searchTutors } from "@/lib/tutor-directory/queries";
 import type { DirectoryCapabilities } from "@/lib/tutor-directory/types";
 import type { SearchParams } from "@/lib/tutor-directory/view";
 import { OrderingNote } from "./ordering-note";
+import { SearchChips } from "./search-chips";
 import { SearchFilters } from "./search-filters";
 import { TutorCard } from "./tutor-card";
+import { useDirectoryFilters } from "./use-filters";
 
 /** "Find a tutor": the filters on the left, the verified, listed tutors the API lets this person see on the right. */
 export function DirectorySearch() {
@@ -29,7 +33,10 @@ function SearchArea({ capabilities }: { capabilities: DirectoryCapabilities }) {
   const meta = useQuery(metaQuery);
   // The currency of the visitor's directory country, from the API (D42).
   const currency = findCountry(meta.data?.countries ?? [], capabilities.countryCode)?.currencyCode;
+  const filters = useDirectoryFilters();
   const [params, setParams] = useState<SearchParams>({});
+  // The name of the place the last search was sent with (its chip), as it was chosen then.
+  const [areaName, setAreaName] = useState("");
   const results = useInfiniteQuery({
     queryKey: dk.search(params),
     queryFn: ({ pageParam }) => searchTutors(params, pageParam, capabilities.maxPageSize),
@@ -39,25 +46,38 @@ function SearchArea({ capabilities }: { capabilities: DirectoryCapabilities }) {
   });
   const pages = results.data?.pages ?? [];
   const cards = pages.flatMap((page) => page.items ?? []);
+  const { headingRef, settled, ask } = useResultsAnnouncement(results.isFetching && !results.isFetchingNextPage);
+
+  const run = (next: SearchParams, area: string, focus: boolean) => {
+    ask({ focus });
+    setAreaName(area);
+    // The same search again asks again only when the last try failed: searches are counted.
+    if (JSON.stringify(next) === JSON.stringify(params)) {
+      if (results.isError) void results.refetch();
+    } else setParams(next);
+  };
+  // A chip is a button: removing it is a search the person asked for, the same one without that filter.
+  const removeChip = (id: ChipId) => {
+    filters.setDraft(draftWithout(filters.draft, id));
+    if (clearsArea(id)) filters.setAreaPath([]);
+    run(paramsWithout(params, id), clearsArea(id) ? "" : areaName, true);
+  };
 
   return (
     <div className="flex flex-col gap-6" data-testid="directory-search">
       <PageHeader icon={SearchIcon} title={t("title")} description={t("subtitle")} actions={<InquiriesLink />} />
       <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <SearchFilters
-          currency={currency}
-          durations={capabilities.lessonDurations}
-          onSearch={(next) => {
-            // The same search again asks again only when the last try failed: searches are counted.
-            if (JSON.stringify(next) === JSON.stringify(params)) {
-              if (results.isError) void results.refetch();
-            } else setParams(next);
-          }}
-        />
+        <SearchFilters currency={currency} durations={capabilities.lessonDurations} filters={filters} onSearch={(next) => run(next, filters.areaPath.at(-1)?.label ?? "", false)} />
         <div className="flex min-w-0 flex-col gap-4">
           <OrderingNote ordering={pages[0]?.ordering ?? capabilities.ordering} />
           <section aria-label={t("results")} className="flex flex-col gap-3">
-            <h2 className="text-lg font-semibold">{t("resultsHeading")}</h2>
+            <SearchChips params={params} areaName={areaName} onRemove={removeChip} />
+            <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
+              {t("resultsHeading")}
+            </h2>
+            <p role="status" className="sr-only" data-testid="directory-results-status">
+              {settled && cards.length > 0 ? t("resultsShown", { count: cards.length }) : ""}
+            </p>
             {results.isPending && !results.isError ? <LoadingRows rows={4} /> : null}
             {results.isError ? <ErrorNotice message={problemText(results.error, t("searchFailed"))} onRetry={() => void results.refetch()} /> : null}
             {results.data && cards.length === 0 ? <EmptyNotice icon={SearchIcon}>{t("empty")}</EmptyNotice> : null}
@@ -65,7 +85,7 @@ function SearchArea({ capabilities }: { capabilities: DirectoryCapabilities }) {
               <ul className="flex flex-col gap-3">
                 {cards.map((card) => (
                   <li key={card.tutorId}>
-                    <TutorCard card={card} />
+                    <TutorCard card={card} headingLevel="h3" />
                   </li>
                 ))}
               </ul>

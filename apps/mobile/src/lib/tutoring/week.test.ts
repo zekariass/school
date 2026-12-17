@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { dayParts, firstDayWithSlots, groupByDay, offsetText, previousStart, showsTutorZone, slotClock, weekDays, weekLimits, weekWindow, zoneNote } from './week';
+import { dayParts, firstDayWithSlots, groupByDay, groupByPartOfDay, partOfDay, offsetText, previousStart, showsTutorZone, slotClock, weekDays, weekLimits, weekWindow, zoneNote } from './week';
 
 describe('the strip', () => {
   it('has seven days from its start', () => {
@@ -94,5 +94,26 @@ describe('the zone shown', () => {
     expect(showsTutorZone('Africa/Nairobi', 'Africa/Nairobi', winter)).toBe(false);
     expect(showsTutorZone('Africa/Nairobi', 'Africa/Addis_Ababa', winter)).toBe(false);
     expect(showsTutorZone('Africa/Nairobi', 'Europe/London', winter)).toBe(true);
+  });
+});
+
+describe('the parts of a day', () => {
+  it('splits at noon and at five in the afternoon, on the viewer\'s clock', () => {
+    expect(partOfDay('2026-12-12T08:59:00Z', 'UTC')).toBe('MORNING');
+    expect(partOfDay('2026-12-12T11:59:00Z', 'UTC')).toBe('MORNING');
+    expect(partOfDay('2026-12-12T12:00:00Z', 'UTC')).toBe('AFTERNOON');
+    expect(partOfDay('2026-12-12T16:59:00Z', 'UTC')).toBe('AFTERNOON');
+    expect(partOfDay('2026-12-12T17:00:00Z', 'UTC')).toBe('EVENING');
+    // 09:30 UTC is 12:30 in Nairobi: the same instant is an afternoon time there
+    expect(partOfDay('2026-12-12T09:30:00Z', 'Africa/Nairobi')).toBe('AFTERNOON');
+    expect(partOfDay('2026-12-12T09:30:00Z', 'UTC')).toBe('MORNING');
+  });
+
+  it('groups a day\'s times in order, leaves a part with none out and keeps the times as they were sent', () => {
+    const slots = [{ startsAt: '2026-12-12T08:00:00Z' }, { startsAt: '2026-12-12T13:00:00Z' }, { startsAt: '2026-12-12T14:00:00Z' }, { startsAt: '2026-12-12T18:30:00Z' }];
+    expect(groupByPartOfDay(slots, 'UTC').map((group) => [group.part, group.slots.length])).toEqual([['MORNING', 1], ['AFTERNOON', 2], ['EVENING', 1]]);
+    expect(groupByPartOfDay(slots.slice(1, 3), 'UTC').map((group) => group.part)).toEqual(['AFTERNOON']);
+    expect(groupByPartOfDay([], 'UTC')).toEqual([]);
+    expect(groupByPartOfDay(slots, 'UTC')[1]?.slots).toEqual([slots[1], slots[2]]);
   });
 });

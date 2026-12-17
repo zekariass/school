@@ -39,6 +39,13 @@ school:
       keys:
         t1: urQai1TcwjLmK0x6UAUTTZ4n0gN46Fbx9usZewqzBAk=
         t0: qM3g+rWGIc6NvJ/gXTwzcnbjZKioMjAVkH/HU1Voh7o=
+  settlements:
+    encryption:
+      # Test-only keys (two, so the tests can rotate): never used outside the test profile.
+      active-key-id: t1
+      keys:
+        t1: NIgE2ESWVlKdEgwfD24sRHpq3gRSvCk+QB6ro8UvCN4=
+        t0: 5SWFJ9CMm9cQCqoJ7DyL68J4o74yrEIXOgVVbZII3xs=
   documents:
     secrets:
       # Test-only keys (two, so the tests can rotate): never used outside the test profile.

@@ -17,6 +17,7 @@ export type PortfolioItemCreate = S["PortfolioItemRequest"];
 export type PortfolioItemUpdate = S["PortfolioItemUpdateRequest"];
 export type PortfolioQuickCapture = S["PortfolioQuickCaptureRequest"];
 export type PortfolioReview = S["PortfolioReviewRequest"];
+export type PortfolioStoryShare = S["PortfolioStoryShareView"];
 export type PortfolioDecision = PortfolioReview["decision"];
 export type PortfolioFeatureScope = NonNullable<PortfolioItem["featuredScope"]>;
 export type PortfolioCollection = S["PortfolioCollectionView"];
@@ -164,6 +165,19 @@ export const unarchiveItem = async (schoolId: string, itemId: string, note?: str
     await api().POST("/api/v1/schools/{schoolId}/portfolio/items/{itemId}/unarchive", {
       params: { path: { schoolId, itemId } },
       body: { note },
+    }),
+  );
+
+/**
+ * Shares an approved item to the class story (U-26). `confirm` is the sharer's statement that nobody without media consent appears,
+ * sent only when the API asked for it; the same share keeps its `Idempotency-Key` while it is retried.
+ */
+export const shareItemToStory = async (schoolId: string, itemId: string, confirm: boolean, key: string) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/portfolio/items/{itemId}/share-to-story", {
+      params: { path: { schoolId, itemId } },
+      headers: { "Idempotency-Key": key },
+      body: { confirmNoUnconsentedStudents: confirm || undefined },
     }),
   );
 

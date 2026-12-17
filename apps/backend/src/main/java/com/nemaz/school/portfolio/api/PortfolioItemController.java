@@ -14,6 +14,8 @@ import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioItemView;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioNoteRequest;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioQuickCaptureRequest;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioReviewRequest;
+import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioShareRequest;
+import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioStoryShareView;
 import com.nemaz.school.portfolio.application.PortfolioQueries;
 import com.nemaz.school.portfolio.application.PortfolioReviewService;
 
@@ -145,10 +147,13 @@ public class PortfolioItemController {
 	}
 
 	@PostMapping(BASE + "/{itemId}/share-to-story")
+	@Idempotent
 	@Operation(operationId = "sharePortfolioItemToStory",
-			summary = "Deferred (rule book P6): reviewers of an APPROVED item with effective visibility CLASS or SCHOOL get 422 portfolio.share_unsupported (409 portfolio.share_not_eligible otherwise); everybody else the usual 403 and 404. Sharing needs a media copy operation that does not exist yet")
-	public void shareToStory(@PathVariable UUID schoolId, @PathVariable UUID itemId) {
-		this.reviews.shareToStory(CurrentUser.require(), schoolId, itemId);
+			summary = "Shares an APPROVED item to its class's story (the class feed) as an ACHIEVEMENT post of the sharer (rule book P6): the title as text and feed-owned copies of the images, the student and the tagged children tagged. For the item's reviewers who lead (LEAD, CO_TEACHER) or manage the class and may post to its feed, while the school switch portfolio.share_to_story.enabled is on (403 portfolio.share_disabled / portfolio.share_not_allowed; 403 portfolio.review_not_allowed and 404 as for every reviewer action). 409 portfolio.share_not_eligible (not APPROVED, taken down, no class, effective visibility below CLASS, the student no longer in the class), portfolio.share_no_images, portfolio.already_shared. Consent: 422 portfolio.media_consent_missing (property students: every shown child needs media-publication consent) or portfolio.media_confirmation_required (with no other child tagged, send confirmNoUnconsentedStudents: true). The post then follows the feed's rules, and goes away when the item is archived, deleted, taken down, narrowed below CLASS or its student leaves the class")
+	public PortfolioStoryShareView shareToStory(@PathVariable UUID schoolId, @PathVariable UUID itemId,
+			@Valid @RequestBody(required = false) PortfolioShareRequest request) {
+		boolean confirmed = request != null && Boolean.TRUE.equals(request.confirmNoUnconsentedStudents());
+		return this.reviews.shareToStory(CurrentUser.require(), schoolId, itemId, confirmed);
 	}
 
 	@GetMapping(BASE + "/{itemId}/history")

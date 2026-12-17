@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeftIcon, FlagIcon, Loader2Icon, StarIcon } from "lucide-react";
+import { ArrowLeftIcon, FlagIcon, Loader2Icon, MegaphoneIcon, StarIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { lazy, Suspense, useState } from "react";
 import { toast } from "sonner";
@@ -33,6 +33,7 @@ import { HistoryPanel } from "./history-panel";
 import { ItemFormDialog } from "./item-form";
 import { ItemMedia } from "./media-view";
 import { ReviewDialog } from "./review-dialog";
+import { ShareDialog } from "./share-dialog";
 import { GateNotice } from "./gate-notice";
 import { parseGateError, type PortfolioGateError } from "@/lib/portfolio/consent-error";
 
@@ -94,6 +95,7 @@ function ItemBody({ item, selfStudentId }: { item: PortfolioItem; selfStudentId?
   const actions = itemActions(item);
   const [editing, setEditing] = useState(false);
   const [reviewing, setReviewing] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [confirm, setConfirm] = useState<"delete" | "archive" | null>(null);
   const [reporting, setReporting] = useState(false);
   // Subjects are listed to the school's members; the student and the reviewers are the ones this page can name them for.
@@ -157,7 +159,14 @@ function ItemBody({ item, selfStudentId }: { item: PortfolioItem; selfStudentId?
         onReview={() => setReviewing(true)}
         onDelete={() => setConfirm("delete")}
         onArchive={() => setConfirm("archive")}
+        onShare={() => setSharing(true)}
       />
+      {item.sharedToStory ? (
+        <p className="flex items-center gap-2 text-sm font-medium" data-testid="portfolio-shared">
+          <MegaphoneIcon className="size-4 shrink-0" aria-hidden />
+          {t("sharedToStory", { when: formatInstant(item.sharedToStory.sharedAt) })}
+        </p>
+      ) : null}
 
       {actions.report ? (
         <div>
@@ -211,6 +220,7 @@ function ItemBody({ item, selfStudentId }: { item: PortfolioItem; selfStudentId?
 
       {editing ? <ItemFormDialog schoolId={schoolId} mode={{ kind: "edit", item, selfStudentId: selfStudentId ?? item.student.studentId }} onClose={() => setEditing(false)} /> : null}
       {reviewing ? <ReviewDialog schoolId={schoolId} item={item} onClose={() => setReviewing(false)} /> : null}
+      {sharing ? <ShareDialog item={item} onClose={() => setSharing(false)} /> : null}
       {confirm ? <ConfirmItemDialog item={item} kind={confirm} onClose={() => setConfirm(null)} /> : null}
       {reporting ? <ReportDialog target={{ type: "PORTFOLIO_ITEM", id: item.id }} onClose={() => setReporting(false)} /> : null}
     </>
@@ -225,12 +235,14 @@ function ActionBar({
   onReview,
   onDelete,
   onArchive,
+  onShare,
 }: {
   item: PortfolioItem;
   onEdit: () => void;
   onReview: () => void;
   onDelete: () => void;
   onArchive: () => void;
+  onShare: () => void;
 }) {
   const t = useTranslations("school.portfolio.actions");
   const queryClient = useQueryClient();
@@ -268,7 +280,7 @@ function ActionBar({
     },
   });
 
-  const any = actions.edit || actions.submit || actions.delete || actions.review || actions.archive || actions.unarchive || actions.feature || actions.unfeature || actions.featureSchool || actions.featureClass;
+  const any = actions.edit || actions.submit || actions.delete || actions.review || actions.archive || actions.unarchive || actions.feature || actions.unfeature || actions.featureSchool || actions.featureClass || actions.shareToStory;
   if (!any) return null;
   const pending = run.isPending;
   const go = (action: Move) => {
@@ -313,6 +325,11 @@ function ActionBar({
         {actions.unfeature ? (
           <Button type="button" variant="outline" onClick={() => go("unfeature")} disabled={pending} data-testid="portfolio-action-unfeature">
             {t("unfeature")}
+          </Button>
+        ) : null}
+        {actions.shareToStory ? (
+          <Button type="button" variant="outline" onClick={onShare} disabled={pending} data-testid="portfolio-action-share">
+            {t("shareToStory")}
           </Button>
         ) : null}
         {actions.archive ? (

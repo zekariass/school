@@ -8,7 +8,7 @@ import type { PortfolioGateError } from "@/lib/portfolio/consent-error";
 
 /**
  * The consent gate (R-09) explained inline. The text is the API's own localized `detail`; this adds what the person
- * can do. An author can remove the tag of a child without media consent or confirm that no such child appears; a
+ * can do. A teacher sharing an item to the class story (`sharer`) can confirm for the post, or wait for the family's consent. An author can remove the tag of a child without media consent or confirm that no such child appears; a
  * reviewer cannot confirm for the author, so the notice points at the narrower audience, a note to the student, or
  * the school. Nothing the person typed or uploaded is lost: the refused request created nothing.
  */
@@ -21,7 +21,7 @@ export function GateNotice({
   disabled,
 }: {
   error: PortfolioGateError;
-  audience: "author" | "reviewer";
+  audience: "author" | "reviewer" | "sharer";
   onUntag?: (studentIds: string[]) => void;
   confirmed?: boolean;
   onConfirmChange?: (value: boolean) => void;
@@ -50,7 +50,9 @@ export function GateNotice({
               {unnamed > 0 ? <li className="rounded-full bg-background px-3 py-1 font-medium">{t("unnamed", { count: unnamed })}</li> : null}
             </ul>
           ) : null}
-          <p className="text-muted-foreground">{audience === "author" ? t("missingAdviceAuthor") : t("missingAdviceReviewer")}</p>
+          <p className="text-muted-foreground">
+            {audience === "author" ? t("missingAdviceAuthor") : audience === "sharer" ? t("missingAdviceSharer") : t("missingAdviceReviewer")}
+          </p>
           {audience === "author" && onUntag ? (
             <Button
               type="button"
@@ -65,7 +67,7 @@ export function GateNotice({
             </Button>
           ) : null}
         </>
-      ) : audience === "author" ? (
+      ) : audience === "author" || audience === "sharer" ? (
         <label htmlFor={checkId} className="flex cursor-pointer items-start gap-3">
           <input
             id={checkId}
@@ -76,7 +78,7 @@ export function GateNotice({
             onChange={(event) => onConfirmChange?.(event.target.checked)}
             data-testid="portfolio-gate-confirm"
           />
-          <span className="font-medium">{t("confirmLabel")}</span>
+          <span className="font-medium">{t(audience === "sharer" ? "confirmLabelSharer" : "confirmLabel")}</span>
         </label>
       ) : (
         <p className="text-muted-foreground">{t("confirmAdviceReviewer")}</p>

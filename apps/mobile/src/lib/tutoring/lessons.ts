@@ -111,6 +111,21 @@ export function cardSubjects(card: { subjectLevels?: readonly SubjectLike[] | un
   return linked.length > 0 ? linked : (card.subjects ?? []).map((name) => ({ name, from: '', to: '' }));
 }
 
+/** A bio longer than this many characters (or with this many line breaks) is folded to a few lines with "Read more". */
+export const BIO_FOLD_CHARS = 240;
+export const BIO_FOLD_BREAKS = 4;
+
+/** Whether a text is long enough to fold. Display only: the whole text is always one tap away and is read in full by a screen reader. */
+export function isLongText(text: string | undefined, maxChars: number = BIO_FOLD_CHARS, maxBreaks: number = BIO_FOLD_BREAKS): boolean {
+  if (!text) return false;
+  return text.length > maxChars || text.split('\n').length - 1 >= maxBreaks;
+}
+
+/** The first `max` items of a list for a compact card and how many were left out (the "+N"). */
+export function firstWithMore<T>(items: readonly T[], max: number): { shown: T[]; more: number } {
+  return { shown: items.slice(0, Math.max(0, max)), more: Math.max(0, items.length - max) };
+}
+
 /** The ISO days (1 = Monday) of a card's `availableDays` that are real, once each, in week order; `all` when every day is there. */
 export function availableDaysSummary(days: readonly number[] | undefined): { all: boolean; days: number[] } {
   const list = [...new Set((days ?? []).filter((day) => Number.isInteger(day) && day >= 1 && day <= 7))].sort((a, b) => a - b);

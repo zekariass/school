@@ -224,7 +224,8 @@ public final class TimetableModels {
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID subjectId, UUID roomId,
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) int weekday,
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID periodId,
-			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<EntryTeacherView> teachers) {
+			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<EntryTeacherView> teachers,
+			@Schema(description = "A locked lesson: the generator keeps it where it is (M38). Copying a version keeps the lock", requiredMode = Schema.RequiredMode.REQUIRED) boolean locked) {
 	}
 
 	@Schema(name = "TimetableClash", description = "What a lesson would collide with: another lesson of the class, a teacher or the room in the same weekday and period")
@@ -323,7 +324,8 @@ public final class TimetableModels {
 	@Schema(name = "TimetableCapabilities")
 	public record Capabilities(@Schema(description = "The school has the timetable switched on", requiredMode = Schema.RequiredMode.REQUIRED) boolean enabled,
 			@Schema(description = "The caller builds, publishes and overrides (school.timetable.manage)", requiredMode = Schema.RequiredMode.REQUIRED) boolean canManage,
-			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) String timeZone) {
+			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) String timeZone,
+			@Schema(description = "The generator is offered: the timetable is on, the caller manages it and the school's setting timetable.generator.enabled is on", requiredMode = Schema.RequiredMode.REQUIRED) boolean generatorEnabled) {
 	}
 
 }

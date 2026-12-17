@@ -32,6 +32,11 @@ RUN mvn -B -ntp -o -DskipTests package \
 
 # ---- runtime: JRE only, non-root ----
 FROM eclipse-temurin:25-jre AS runtime
+# Security fixes of Ubuntu packages (glibc, ...) reach the distribution before a new Temurin image does, so the runtime takes
+# them at build time (image-scan.yml fails on a HIGH or CRITICAL finding with a fix).
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10001 app \
     && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
 WORKDIR /app

@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import type { IsoDate } from '@/lib/calendar/civil';
+import { useFormatCivilDate } from '@/lib/calendar/use-format-instant';
 import { dayParts, type WeekLimits } from '@/lib/tutoring/week';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
@@ -11,7 +12,8 @@ import { Text } from '../ui';
 
 /**
  * The week strip of the booking sheet: seven days with arrows to the week before and after. A day is chosen by tapping it (the
- * chosen one is filled, the ones with nothing free are dimmed and cannot be chosen, the past ones are dimmed too).
+ * chosen one is filled, the ones with nothing free are dimmed and cannot be chosen, the past ones are dimmed too). A day is named for
+ * screen readers by its whole date (weekday, number and month, in the person's calendar), not only the two numbers on screen.
  */
 export function WeekStrip({
   days,
@@ -36,6 +38,7 @@ export function WeekStrip({
   const t = useTranslations();
   const { locale, calendar } = usePreferences();
   const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const formatDay = useFormatCivilDate();
 
   const arrow = (ios: string, android: string, label: string, enabled: boolean, onPress: () => void) => (
     <Pressable
@@ -44,6 +47,7 @@ export function WeekStrip({
       accessibilityState={{ disabled: !enabled }}
       disabled={!enabled}
       onPress={onPress}
+      hitSlop={4}
       style={{ width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center', opacity: enabled ? 1 : 0.3 }}>
       <SymbolView name={{ ios, android, web: android } as SymbolViewProps['name']} size={20} tintColor={colors.primary} />
     </Pressable>
@@ -61,10 +65,11 @@ export function WeekStrip({
             <Pressable
               key={day}
               accessibilityRole="button"
-              accessibilityLabel={`${weekday} ${number}`}
+              accessibilityLabel={formatDay(day)}
               accessibilityState={{ selected: on, disabled: !enabled }}
               disabled={!enabled}
               onPress={() => onSelect(day)}
+              hitSlop={{ top: 6, bottom: 6 }}
               style={{ flex: 1, alignItems: 'center', gap: 2, paddingVertical: 2, opacity: enabled ? 1 : 0.4 }}>
               <Text dense variant="caption">
                 {weekday}

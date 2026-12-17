@@ -10,7 +10,6 @@ import { ErrorNotice, LoadingRows } from "@/components/console/states";
 import { QuestionEditor } from "@/components/quizzes/staff/question-editor";
 import { QuestionsList } from "@/components/quizzes/staff/questions-list";
 import { SelectField } from "@/components/school/fields";
-import { useSchool } from "@/components/school/school-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogIcon, DialogTitle } from "@/components/ui/dialog";
@@ -28,6 +27,8 @@ interface Props {
   bankId: string;
   /** Absent for a new question. */
   questionId?: string;
+  /** The languages a question may be written in (the school's, or the enabled countries' in the platform console). */
+  languageCodes: readonly string[];
   onClose: () => void;
 }
 
@@ -72,10 +73,9 @@ function Shell({ title, description, onClose, footer, children }: { title: strin
   );
 }
 
-function QuestionForm({ schoolId, bankId, questionId, detail, onClose }: Props & { detail?: BankQuestionDetail }) {
+function QuestionForm({ schoolId, bankId, questionId, detail, languageCodes, onClose }: Props & { detail?: BankQuestionDetail }) {
   const t = useTranslations("school.questionBanks");
   const locale = useLocale();
-  const { school } = useSchool();
   const queryClient = useQueryClient();
   const keys = useKeyTracker();
   const [initial] = useState<BankQuestionState>(() => (detail ? bankQuestionFrom(detail) : emptyBankQuestion()));
@@ -87,7 +87,7 @@ function QuestionForm({ schoolId, bankId, questionId, detail, onClose }: Props &
   const [error, setError] = useState<string | null>(null);
   const dirty = state !== initial && JSON.stringify(state) !== JSON.stringify(initial);
   const editable = detail ? detail.canEdit : true;
-  const languages = [...new Set([...school.country.languageCodes, ...(state.language ? [state.language] : [])])];
+  const languages = [...new Set([...languageCodes, ...(state.language ? [state.language] : [])])];
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: exk.banks(schoolId) });

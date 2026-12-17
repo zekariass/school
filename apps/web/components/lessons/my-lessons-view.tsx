@@ -14,6 +14,7 @@ import { useProblemText } from "@/components/tutors/shared";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { LESSONS_GC_MS, fetchBookings, lk, type LessonScope } from "@/lib/lessons/queries";
+import { GROUP_LIST_HREF } from "@/lib/groups/rules";
 import { learnerFilterOptions, lessonHref, referenceOf } from "@/lib/lessons/rules";
 import type { Booking } from "@/lib/lessons/types";
 import { LEARNERS_GC_MS, OWN_STALE_MS, fetchLearners, tgk } from "@/lib/tutoring/queries";
@@ -82,9 +83,14 @@ function Lessons({ now: nowOverride }: { now?: number }) {
           icon={CalendarCheckIcon}
           action={
             scope === "UPCOMING" ? (
-              <Button asChild className="min-h-11">
-                <Link href="/tutor-directory">{t("find")}</Link>
-              </Button>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button asChild className="min-h-11">
+                  <Link href="/tutor-directory">{t("find")}</Link>
+                </Button>
+                <Button asChild variant="outline" className="min-h-11">
+                  <Link href={GROUP_LIST_HREF}>{t("findGroup")}</Link>
+                </Button>
+              </div>
             ) : undefined
           }
         >

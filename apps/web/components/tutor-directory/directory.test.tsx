@@ -122,7 +122,13 @@ describe("the search page follows the capabilities", () => {
     expect(html).toContain("North Ward");
     expect(html).toContain('data-variant="THUMB"');
     expect(html).toContain("KES");
-    expect(html).toContain("2026-11-30");
+    // The listing's last change is for the order, not for the card.
+    expect(html).not.toContain("2026-11-30");
+    // The tutor's name is an h3 under the results' h2, and the results heading is a landing point for focus.
+    expect(html).toMatch(/<h3[^>]*>.*Amina W\./);
+    expect(html).toMatch(/<h2[^>]*tabindex="-1"[^>]*>/);
+    expect(html).toContain('data-testid="directory-results-status"');
+    expect(html).toContain('data-testid="filter-footer"');
     expect(html).toContain(en.ordering.factor.RELEVANCE.replace(/'/g, "&#x27;"));
     expect(html).toContain(en.ordering.noPaidPlacement);
     // No contact, message or booking action on a result.

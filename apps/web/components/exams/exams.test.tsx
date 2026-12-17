@@ -114,7 +114,7 @@ describe.each(LOCALES)("the exam screens in %s", (locale) => {
   it("offer in a bank what its flags allow", () => {
     const bank: Bank = { id: "b1", platform: false, name: "Algebra", visibility: "PRIVATE", status: "ACTIVE", owned: true, canContribute: true, canManage: true, questionCount: 1, approvedCount: 0, createdAt: "2026-01-01T00:00:00Z" };
     const view = (value: Bank) =>
-      render(<BankPanel schoolId="sch-1" bankId="b1" bank={value} onBack={() => undefined} onOpenBank={() => undefined} />, locale, (c) =>
+      render(<BankPanel schoolId="sch-1" bankId="b1" bank={value} languageCodes={["en"]} onBack={() => undefined} onOpenBank={() => undefined} />, locale, (c) =>
         c.setQueryData(exk.questions("sch-1", "b1", "", ""), pages([{ id: "q", type: "ESSAY", prompt: "Why?", points: 2, status: "DRAFT", questionVersion: 1, difficulty: 2, canEdit: value.canContribute, canApprove: value.canContribute }])),
       );
     const owner = view(bank);

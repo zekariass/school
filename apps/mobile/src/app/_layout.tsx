@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
+import { PasswordRequired } from '@/components/account/password-required';
 import { HeaderBack } from '@/components/header-back';
 import { NotificationsRuntime } from '@/components/notifications-runtime';
 import { RestoreOfflineScreen } from '@/components/restore-offline-screen';
@@ -51,7 +52,7 @@ export default function RootLayout() {
 function RootNavigator() {
   const t = useTranslations();
   const { colors, scheme, text } = useAppTheme();
-  const { status, activeRole } = useSession();
+  const { status, activeRole, profile } = useSession();
   const previousStatus = useRef(status);
 
   useEffect(() => {
@@ -145,8 +146,12 @@ function RootNavigator() {
           <Stack.Screen name="quizzes" />
           {/* Report cards and transcripts (M41): a student's or a child's issued documents and transcript requests. */}
           <Stack.Screen name="documents" />
+          {/* Curriculum progress (M16): the levels a teacher recorded for a student (own or a guardian's child) and a teacher's class view; entries appear only where the API answered. */}
+          <Stack.Screen name="progress" />
           {/* Online exams (M42): a student's exam list and one exam (the paper, one page at a time). */}
           <Stack.Screen name="exams" />
+          {/* A guardian's view of a child's online exams (M42 follow-up): when they are, whether the child sat them, where the published results are. */}
+          <Stack.Screen name="family-exams" />
           {/* The communications centre (M10): the announcements inbox, one announcement, the composer, my announcements, the report. */}
           <Stack.Screen name="announcements" />
           {/* Messaging (M9): one conversation, its people, starting a conversation or a group, scheduled messages, blocked people. */}
@@ -161,6 +166,8 @@ function RootNavigator() {
           <Stack.Screen name="events" />
           {/* The timetable (M37a): "my lessons" and one class's week, read-only; shown only for schools that switched it on. */}
           <Stack.Screen name="timetable" />
+          {/* Lesson plans (M39): a teacher's plans and the review queue, one plan with quick edit; only for schools that switched them on. */}
+          <Stack.Screen name="lesson-plans" />
           {/* QR check-in outside a class (M7e): a student or staff member scanning the code, a manager's staff code and staff cards. */}
           <Stack.Screen name="attendance-qr" />
           {/* The manager's staff roll (M7d): online only; who sees an entry point comes from /me, the API checks again. */}
@@ -168,6 +175,8 @@ function RootNavigator() {
           <Stack.Screen name="notifications" options={{ ...header, title: t('mobile.notifications.title') }} />
           {/* Guardians decide on consent requests. */}
           <Stack.Screen name="consent" options={{ ...header, title: t('consent.title') }} />
+          {/* Settings → Password: set or change the account's password. */}
+          <Stack.Screen name="change-password" options={{ ...header, title: t('account.password.title') }} />
         </Stack.Protected>
         {/* An invitation link (`school://invite/{token}`) and "Have a parent code?": open to anyone, signed in or not. */}
         <Stack.Screen name="invite/[token]" options={{ ...header, title: t('invite.pageTitle') }} />
@@ -179,6 +188,8 @@ function RootNavigator() {
           <Stack.Screen name="dev" options={{ ...header, title: t('mobile.dev.title') }} />
         </Stack.Protected>
       </Stack>
+      {/* An administrator chose this person's password (U-13): their own comes first, over every screen. */}
+      <PasswordRequired visible={signedIn && profile?.mustChangePassword === true} />
     </ThemeProvider>
   );
 }
