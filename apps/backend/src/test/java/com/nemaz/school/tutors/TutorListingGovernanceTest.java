@@ -119,9 +119,8 @@ class TutorListingGovernanceTest extends TutorListingTestSupport {
 		this.settings.set("governance.retention.enabled", SettingScope.platform(), this.json.valueToTree(true), this.personas.platformAdmin().userId());
 		this.caches.getCache("school-configuration").clear();
 		// the accounting tables refuse edits: age the rows the way a purge would meet them, through the test hatch
-		this.tx.executeWithoutResult((status) -> {
-			this.jdbc.execute("set local session_replication_role = replica");
-			this.jdbc.update("update platform_invoices set issued_at = now() - interval '5000 days' where tutor_id = ?", tutor.userId());
+		this.databaseAdmin.withoutTriggers((admin) -> {
+			admin.update("update platform_invoices set issued_at = now() - interval '5000 days' where tutor_id = ?", tutor.userId());
 		});
 		this.retention.purgeExpired();
 		assertThat(count("select count(*) from platform_invoices where tutor_id = ?", tutor.userId())).isEqualTo(1);

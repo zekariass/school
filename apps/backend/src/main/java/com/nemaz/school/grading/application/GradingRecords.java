@@ -104,14 +104,16 @@ class GradingRecords {
 	}
 
 	/**
-	 * Deletes the student's applied amendments in one school. The ledger refuses every delete outside a retention job's own
-	 * transaction: only {@link GradingRetention} calls this, inside the transaction in which it opened the escape hatch.
+	 * Deletes the student's applied amendments in one school. The ledger ({@code result_amendments}) refuses every delete of the
+	 * runtime role: the SECURITY DEFINER function {@code purge_result_amendments} (U-52) deletes them; only {@link GradingRetention}
+	 * calls this.
 	 */
 	void purgeAmendments(UUID studentId, UUID schoolId) {
-		this.jdbc.sql("delete from result_amendments where student_id = :student and school_id = :school")
+		this.jdbc.sql("select purge_result_amendments(:student, :school)")
 			.param("student", studentId)
 			.param("school", schoolId)
-			.update();
+			.query(Integer.class)
+			.single();
 	}
 
 }

@@ -51,6 +51,10 @@ abstract class PaymentTestSupport {
 	@Autowired
 	JdbcTemplate jdbc;
 
+	/** The owner (U-52): the append-only triggers also stop it, which is what these tests prove. */
+	@Autowired
+	com.nemaz.school.support.DatabaseAdmin databaseAdmin;
+
 	@Autowired
 	Personas personas;
 

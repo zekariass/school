@@ -27,6 +27,10 @@ abstract class HookTestSupport {
 	@Autowired
 	protected JdbcTemplate jdbc;
 
+	/** The owner (U-52): the append-only triggers also stop it, which is what these tests prove. */
+	@Autowired
+	protected com.nemaz.school.support.DatabaseAdmin databaseAdmin;
+
 	@Autowired
 	protected TransactionTemplate tx;
 

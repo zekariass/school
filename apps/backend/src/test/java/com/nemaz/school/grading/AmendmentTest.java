@@ -142,7 +142,7 @@ class AmendmentTest extends MarklistTestSupport {
 		assertThat(failure(HttpMethod.POST, amendments(g, p.marklist()) + "/" + id + "/reject", g.admin(), null, 409)).isEqualTo("grading.approver_same_person");
 		assertThat(dec(get(g.grading() + "/results", g.studentA1()).get("items").get(0).get("score"))).isEqualByComparingTo("70");
 		// the database refuses it too
-		assertThat(catchThrowable(() -> this.jdbc.update("update result_amendment_requests set status = 'APPROVED', decided_by = requested_by, decided_at = now() where id = ?", id))).isNotNull();
+		assertThat(catchThrowable(() -> this.databaseAdmin.jdbc().update("update result_amendment_requests set status = 'APPROVED', decided_by = requested_by, decided_at = now() where id = ?", id))).isNotNull();
 		Persona second = this.personas.schoolAdmin(g.schoolId(), "am-same-admin2");
 		call(HttpMethod.POST, amendments(g, p.marklist()) + "/" + id + "/approve", second, null, 200);
 	}
@@ -202,8 +202,8 @@ class AmendmentTest extends MarklistTestSupport {
 		UUID id = id(propose(g, p, g.lead(), g.a1(), 95, 201));
 		call(HttpMethod.POST, amendments(g, p.marklist()) + "/" + id + "/approve", g.admin(), null, 200);
 		UUID row = this.jdbc.queryForObject("select id from result_amendments where request_id = ?", UUID.class, id);
-		assertThat(catchThrowable(() -> this.jdbc.update("update result_amendments set new_score = 1 where id = ?", row))).hasMessageContaining("result_amendments is append-only");
-		assertThat(catchThrowable(() -> this.jdbc.update("delete from result_amendments where id = ?", row))).hasMessageContaining("result_amendments is append-only");
+		assertThat(catchThrowable(() -> this.databaseAdmin.jdbc().update("update result_amendments set new_score = 1 where id = ?", row))).hasMessageContaining("result_amendments is append-only");
+		assertThat(catchThrowable(() -> this.databaseAdmin.jdbc().update("delete from result_amendments where id = ?", row))).hasMessageContaining("result_amendments is append-only");
 		// the audit trail has ids and codes: no note, no mark
 		List<String> audit = this.jdbc.queryForList("select action || ' ' || coalesce(metadata::text, '') || coalesce(changes::text, '') from audit_logs where school_id = ? and action like 'grading.amendment.%'",
 				String.class, g.schoolId());

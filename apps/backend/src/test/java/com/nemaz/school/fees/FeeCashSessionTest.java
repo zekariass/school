@@ -113,11 +113,11 @@ class FeeCashSessionTest extends FeePaymentsTestSupport {
 			.doesNotContain("34000", "35000", "5000", "1000");
 
 		// the database refuses what the service would never do
-		assertThatThrownBy(() -> this.jdbc.update("update cash_sessions set opening_float_minor = 1 where id = ?", session))
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update cash_sessions set opening_float_minor = 1 where id = ?", session))
 			.hasMessageContaining("append-only");
-		assertThatThrownBy(() -> this.jdbc.update("update cash_session_counts set counted_minor = 1 where id = ?", countId))
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update cash_session_counts set counted_minor = 1 where id = ?", countId))
 			.hasMessageContaining("append-only");
-		assertThatThrownBy(() -> this.jdbc.update("update manual_payments set cash_session_id = null where id = ?", second))
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update manual_payments set cash_session_id = null where id = ?", second))
 			.hasMessageContaining("append-only");
 	}
 
@@ -156,7 +156,7 @@ class FeeCashSessionTest extends FeePaymentsTestSupport {
 		assertThat(signOff(p, p.manager2(), session, firstCount, 409).get("code").asString()).isEqualTo("fee.cash_session_state");
 		assertThat(signOff(p, p.manager2(), session, id(recounted.get("counts").get(1)), 200).get("status").asString())
 			.isEqualTo("SIGNED_OFF");
-		assertThatThrownBy(() -> this.jdbc.update("update cash_sessions set status = 'OPEN' where id = ?", session))
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update cash_sessions set status = 'OPEN' where id = ?", session))
 			.hasMessageContaining("append-only");
 
 		// another school's finance manager does not find the school, and a session is not found under another school

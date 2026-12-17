@@ -1,5 +1,10 @@
 # Test profile (activated by @IntegrationTest). Development-only secrets.
 school:
+  database:
+    # U-52: the runtime login Flyway prepares after migrating; the datasource connects with it (TestcontainersConfiguration, same values)
+    runtime:
+      username: school_test_runtime
+      password: test-runtime-password
   cors:
     allowed-origins: http://localhost:3100
   auth:

@@ -297,9 +297,9 @@ class PortfolioCollectionTest extends PortfolioFullTestSupport {
 		assertThat(get(collection(p, id) + "/history", p.lead())).hasSize(2);
 		assertThat(code(call(HttpMethod.GET, collection(p, id) + "/history", p.guardian1(), null, 403))).isEqualTo("portfolio.history_not_allowed");
 		assertThat(statusOf(HttpMethod.GET, collection(p, id) + "/history", p.student2(), null)).isEqualTo(404);
-		org.assertj.core.api.Assertions.assertThatThrownBy(() -> this.jdbc.update("update portfolio_collection_approvals set note = 'x' where collection_id = ?", id))
+		org.assertj.core.api.Assertions.assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update portfolio_collection_approvals set note = 'x' where collection_id = ?", id))
 			.hasMessageContaining("append-only");
-		org.assertj.core.api.Assertions.assertThatThrownBy(() -> this.jdbc.update("delete from portfolio_collection_approvals where collection_id = ?", id))
+		org.assertj.core.api.Assertions.assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("delete from portfolio_collection_approvals where collection_id = ?", id))
 			.hasMessageContaining("append-only");
 	}
 
