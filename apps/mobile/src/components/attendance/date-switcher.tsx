@@ -4,6 +4,9 @@ import { useTranslations } from 'use-intl';
 
 import { Text } from '@/components/ui';
 import { addDays, canGoEarlier, canGoLater } from '@/lib/attendance/dates';
+import { formatTimes } from '@/lib/attendance/period-time';
+import type { RollPeriod } from '@/lib/attendance/roll-model';
+import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { useFormatCivilDate } from '@/lib/calendar/use-format-instant';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
@@ -17,13 +20,17 @@ export interface DateSwitcherProps {
   slots?: readonly string[];
   slot?: string;
   onSlot?: (slot: string) => void;
+  /** The day's lessons of a published timetable: a period chip then names its subject and times (in `timeZone`). */
+  periods?: readonly RollPeriod[];
+  timeZone?: string;
   /** How far the day arrows go (default: the student roll's window). */
   window?: { canGoEarlier: (date: string, today: string) => boolean; canGoLater: (date: string, today: string) => boolean };
 }
 
 /** "Wednesday 25 November, today": the day arrows stop at what the API allows (never the future). */
-export function DateSwitcher({ date, today, onDate, slots = [], slot, onSlot, window: bounds }: DateSwitcherProps) {
+export function DateSwitcher({ date, today, onDate, slots = [], slot, onSlot, periods = [], timeZone, window: bounds }: DateSwitcherProps) {
   const t = useTranslations();
+  const { locale } = usePreferences();
   const { colors, radii, spacing, minTouchTarget } = useAppTheme();
   const format = useFormatCivilDate();
   const slotLabel = useSlotLabel();
@@ -54,24 +61,35 @@ export function DateSwitcher({ date, today, onDate, slots = [], slot, onSlot, wi
       ) : null}
       {slots.length > 1 && slot !== undefined && onSlot ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing[2] }} accessibilityRole="radiogroup" accessibilityLabel={t('mobile.attendance.slot.label')}>
-          {slots.map((value) => (
-            <Pressable
-              key={value}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: value === slot }}
-              onPress={() => onSlot(value)}
-              style={{
-                minHeight: minTouchTarget,
-                justifyContent: 'center',
-                paddingHorizontal: spacing[4],
-                borderRadius: radii.full,
-                backgroundColor: value === slot ? colors.primary : colors.muted,
-              }}>
-              <Text variant="label" style={{ color: value === slot ? colors.primaryForeground : colors.foreground }}>
-                {slotLabel(value)}
-              </Text>
-            </Pressable>
-          ))}
+          {slots.map((value) => {
+            const lesson = periods.find((period) => period.slot === value);
+            const on = value === slot;
+            const detail = lesson ? [lesson.subjectName, timeZone ? formatTimes(lesson.startsAt, lesson.endsAt, timeZone, locale) : ''].filter(Boolean).join(' · ') : '';
+            return (
+              <Pressable
+                key={value}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={detail ? t('mobile.attendance.slot.withLesson', { slot: slotLabel(value), detail }) : slotLabel(value)}
+                onPress={() => onSlot(value)}
+                style={{
+                  minHeight: minTouchTarget,
+                  justifyContent: 'center',
+                  paddingHorizontal: spacing[4],
+                  borderRadius: radii.full,
+                  backgroundColor: on ? colors.primary : colors.muted,
+                }}>
+                <Text variant="label" style={{ color: on ? colors.primaryForeground : colors.foreground }}>
+                  {slotLabel(value)}
+                </Text>
+                {detail ? (
+                  <Text dense variant="caption" style={{ color: on ? colors.primaryForeground : colors.mutedForeground }}>
+                    {detail}
+                  </Text>
+                ) : null}
+              </Pressable>
+            );
+          })}
         </ScrollView>
       ) : null}
     </View>

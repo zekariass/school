@@ -18515,6 +18515,52 @@
         "tags" : [ "attendance-checkin" ]
       }
     },
+    "/api/v1/schools/{schoolId}/attendance/my-lessons" : {
+      "get" : {
+        "operationId" : "getMyAttendanceLessons",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyLessons"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The lessons the caller teaches on a school-local date (default today) from the school's published timetable, each with the slot (P1..P8) of its period roll, its subject and times, whether the roll was taken (and how many students are marked) and whether the caller may take it (canTake: the usual rule, so a substitute who is not a teacher of the class sees the lesson but cannot take it). A cancelled lesson is not listed; a substituted one is listed for the substitute and no longer for its usual teachers. Empty without a published timetable (or with the timetable off) or when the caller teaches nothing. Any member of the school who can see it (404 for everybody else); the answer is about the caller only. 409 attendance.date_in_future for a date after tomorrow's start tolerance, 400 attendance.date_too_old for one older than 400 days",
+        "tags" : [ "attendance" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/attendance/period-report" : {
       "get" : {
         "operationId" : "getAttendancePeriodReport",
@@ -59909,6 +59955,46 @@
         },
         "required" : [ "status", "studentId" ]
       },
+      "AttendancePeriod" : {
+        "type" : "object",
+        "description" : "One lesson of the class's published timetable as a period roll: slot is P1..P8 (the period number); the subject of the lesson is the subject of a roll created for it (still fixed once the roll exists). Cancelled lessons are not listed; a substituted or moved one is, with its state",
+        "properties" : {
+          "endsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "mine" : {
+            "type" : "boolean",
+            "description" : "The caller teaches this lesson on this date (as its teacher or as the substitute)"
+          },
+          "periodNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "slot" : {
+            "type" : "string"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "state" : {
+            "type" : "string"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "taken" : {
+            "type" : "boolean",
+            "description" : "A roll already exists for this period"
+          }
+        },
+        "required" : [ "endsAt", "slot", "startsAt", "state", "subjectId" ]
+      },
       "AttendanceRecordOutcome" : {
         "type" : "object",
         "description" : "What happened to one submitted mark: APPLIED (written, record has the new version), UNCHANGED (the record already held exactly this) or CONFLICT (the record changed since you read it: nothing was overwritten, record is what is stored now and submitted is what you sent)",
@@ -60133,6 +60219,13 @@
           "mayEditLocked" : {
             "type" : "boolean"
           },
+          "periods" : {
+            "type" : "array",
+            "description" : "The periods of the class's published timetable on this date (empty without one): slots already lists their slot codes, this adds the lesson behind each. A class that is not in a published timetable that day gets an empty list and the school's own slots",
+            "items" : {
+              "$ref" : "#/components/schemas/AttendancePeriod"
+            }
+          },
           "sessionId" : {
             "type" : "string",
             "format" : "uuid"
@@ -60159,7 +60252,8 @@
           },
           "subjectId" : {
             "type" : "string",
-            "format" : "uuid"
+            "format" : "uuid",
+            "description" : "The roll's subject; before a roll exists, the subject of the period's lesson when the timetable names one"
           },
           "subjectName" : {
             "type" : "string"
@@ -60176,7 +60270,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "classId", "counts", "date", "locksAt", "slot", "slots", "students", "timeZone" ]
+        "required" : [ "classId", "counts", "date", "locksAt", "periods", "slot", "slots", "students", "timeZone" ]
       },
       "AttendanceSubmittedMark" : {
         "type" : "object",
@@ -76016,6 +76110,79 @@
           }
         },
         "required" : [ "decidedAt", "decision", "policyVersionId" ]
+      },
+      "MyLesson" : {
+        "type" : "object",
+        "description" : "One lesson the caller teaches on the date, as the period roll it leads to",
+        "properties" : {
+          "canTake" : {
+            "type" : "boolean",
+            "description" : "The caller may take this class's roll (the usual rule: its teachers, class managers, attendance managers)"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "className" : {
+            "type" : "string"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "marked" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Students marked on that roll (0 while there is none)"
+          },
+          "periodNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "slot" : {
+            "type" : "string"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "SCHEDULED, SUBSTITUTED (the caller covers it) or ROOM_CHANGED"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "taken" : {
+            "type" : "boolean",
+            "description" : "A roll already exists for this class, date and slot"
+          }
+        },
+        "required" : [ "classId", "className", "endsAt", "slot", "startsAt", "state", "subjectId" ]
+      },
+      "MyLessons" : {
+        "type" : "object",
+        "description" : "The lessons the caller teaches on a school-local date, in period order, for taking attendance. Empty when the school has no published timetable that day, the timetable is off or the caller teaches nothing. Periods beyond the eighth have no roll slot and are not listed; cancelled lessons are not listed",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lessons" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MyLesson"
+            }
+          },
+          "timeZone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "date", "lessons", "timeZone" ]
       },
       "MySchoolDocument" : {
         "type" : "object",

@@ -865,7 +865,8 @@
         "DAY": "ሙሉ ቀን",
         "AM": "ጠዋት",
         "PM": "ከሰዓት",
-        "period": "ክፍለ ጊዜ {number}"
+        "period": "ክፍለ ጊዜ {number}",
+        "withLesson": "{slot}፣ {detail}"
       },
       "period": {
         "subject": "የትምህርት ዓይነት",
@@ -1017,6 +1018,14 @@
         "historyErrorTitle": "ክትትሉን መጫን አልቻልንም",
         "historyErrorBody": "ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።",
         "noAccess": "ትምህርት ቤቱ የዚህን ልጅ ክትትል እንዲያዩ አልፈቀደልዎትም።"
+      },
+      "today": {
+        "title": "የዛሬ ትምህርቶች",
+        "body": "የክፍለ ጊዜውን ተገኝነት ለመውሰድ ትምህርቱን ይንኩ።",
+        "take": "ተገኝነት ይውሰዱ",
+        "taken": "ተገኝነት ተወስዷል",
+        "covering": "ተክተው እያስተማሩ ነው",
+        "lessonLabel": "{slot}፣ {lesson}፣ {times}። {state}"
       }
     },
     "attendanceQr": {
@@ -10795,7 +10804,8 @@
         "P5": "ክፍለ ጊዜ 5",
         "P6": "ክፍለ ጊዜ 6",
         "P7": "ክፍለ ጊዜ 7",
-        "P8": "ክፍለ ጊዜ 8"
+        "P8": "ክፍለ ጊዜ 8",
+        "withLesson": "{slot} · {subject} · {times}"
       },
       "date": {
         "label": "ቀን",
@@ -10986,7 +10996,8 @@
         "groupOption": "{name} ({count})",
         "subjectFilter": "ትምህርት",
         "anySubject": "ማንኛውም ትምህርት",
-        "reloadHint": "ተገኝነቱን ያድሱና እንደገና ይሞክሩ።"
+        "reloadHint": "ተገኝነቱን ያድሱና እንደገና ይሞክሩ።",
+        "fromTimetable": "በጊዜ ሰሌዳው ውስጥ የዚህ ክፍለ ጊዜ ትምህርት፣ {times}። ለተገኝነቱ የተወሰነ ነው።"
       },
       "periodReport": {
         "class": "ክፍል",
