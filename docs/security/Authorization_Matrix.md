@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 1155 |
-| Endpoints with at least one matrix case | 1142 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 1156 |
+| Endpoints with at least one matrix case | 1143 |
 | Endpoints outside the matrix on the justified allow-list | 13 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 32 |
-| Matrix cases | 1229 (965 in the main suite, 264 in the moderation and safeguarding suite) |
+| Matrix cases | 1230 (966 in the main suite, 264 in the moderation and safeguarding suite) |
 | Personas | 31 (22 fixture personas, 9 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -858,7 +858,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### lessonplans
 
-23 of 23 endpoints have a matrix case; 23 cases.
+24 of 24 endpoints have a matrix case; 24 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -881,6 +881,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `POST /api/v1/schools/{schoolId}/lesson-plans/{planId}/archive` | POST archive lesson plan | **200**: `TEACHER_LEAD_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/lesson-plans/{planId}/objectives` | GET lesson plan objectives | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `PUT /api/v1/schools/{schoolId}/lesson-plans/{planId}/objectives` | PUT lesson plan objectives | **200**: `TEACHER_LEAD_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/lesson-plans/{planId}/pdf` | GET lesson plan PDF | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `PUT /api/v1/schools/{schoolId}/lesson-plans/{planId}/resources` | PUT lesson plan resources | **200**: `TEACHER_LEAD_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/lesson-plans/{planId}/review` | POST review lesson plan | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_LEAD_A`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/lesson-plans/{planId}/revisions/{revision}` | GET lesson plan revision | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
