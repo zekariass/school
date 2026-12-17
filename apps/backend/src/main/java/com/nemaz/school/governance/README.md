@@ -71,7 +71,7 @@ enough. Recorded as `verification_method = RECENT_SIGN_IN`.
 
 **Export.** READY at once, without a school's approval: it is the person's own data, which they or their guardian can already
 see. It is **assembled at each download and never stored**, downloadable for `available_days` and at most `max_downloads` times,
-every download audited. The archive is JSON: one section per module with a hook, plus `notYetIncluded` (the pending modules).
+every download audited. The archive is JSON: one section per module with a hook, plus `notYetIncluded` (the pending modules: empty since M21b).
 
 **Erasure.** Needs the approval of **every school that holds a school record of the person** (`SchoolRecordHolders`: staff or
 student membership in any status, a guardian link the school verified), or of the platform when none does. One refusal (with a
@@ -89,7 +89,7 @@ more is erased. A failed hook is FAILED and retried on the next run (hooks are i
 | The data-subject request records themselves | the record that the request was handled; `DATA_SUBJECT_REQUESTS` retention | `LEGAL_RECORD` |
 | Anything of a person or school under a legal hold | the hold | `LEGAL_HOLD` (and the request waits HELD) |
 | The account row of a person who holds an ACTIVE administrative role | never remove the last administrator; revoke the roles first | `ACTIVE_ROLE` |
-| Data of modules without a hook yet (pending list) | not supported until M21b; the operator finishes by hand (Runbook 13) | outcome `NOT_SUPPORTED` |
+| Data of a module on the pending list (empty since M21b) | not supported; the operator finishes by hand (Runbook 13) | outcome `NOT_SUPPORTED` |
 
 The account row itself is never deleted (every module refers to it): it is anonymized (no name, contact detail, birth date,
 gender, preference or avatar; `—` in the two required name columns), DEACTIVATED and marked `deleted_at`; all sessions end at once.
@@ -108,7 +108,7 @@ their reason codes; no counts are kept (a count of kept items would reveal a cas
 ## Checklist for a module that holds personal data
 
 Every module built after M21a does this in its own milestone and says so in its as-built note
-(`PersonalDataHooksGuardTest` fails the build otherwise; the pending list is frozen):
+(`PersonalDataHooksGuardTest` fails the build otherwise; the pending list is empty and stays empty):
 
 1. **One `PersonalDataHook` bean** in the module's `application` package, `module()` = the module name.
    - `export`: the person's own data only. Never another child's name, id, tag or text, never another person's comment, never a
@@ -123,13 +123,36 @@ Every module built after M21a does this in its own milestone and says so in its 
 4. **A `LegalHoldSource` bean** if the module has its own holds.
 5. Tests: export contains only the person's own data (and never a classmate's); erasure leaves no personal data in the module's
    tables for a seeded person; a held person's or school's data survives the purge.
-6. Remove the module from `PendingModules` (M21b) in the same change.
+6. Name every table of the module that references a person in the hook (or a helper it calls); the guard checks it.
 
-## Pending modules (M21b)
+## Every module is hooked (M21b)
 
-`academic`, `attendance`, `audit`, `authorization`, `calendar`, `communications`, `engagement`, `feed`, `imports`, `media`,
-`messaging`, `moderation`, `people`, `platformadmin`, `safeguarding`, `sync`, `system` (what each holds is in
-`application/PendingModules.java`).
+`PendingModules.PENDING` is **empty**: every module that holds personal data registers one `PersonalDataHook`, and the others are
+classified in `PersonalDataHooksGuardTest.NO_PERSONAL_DATA` with the reason. The guard now also works **per table**: a table with
+a column that references a person (`users`, `student_profiles`, `teacher_profiles`, `guardian_profiles`) must be named by the source
+of a hook, a retention purge or an erasure helper (any file that mentions `PersonalDataHook`, `RetentionPurge`, `ErasureContext`, an
+`erase(...)` or `purge...(...)` method or the retention hatch), or be listed in `PERSON_TABLES_COVERED_ELSEWHERE` with the reason. A new
+table with a person in it therefore fails the build until its module says what an export shows and an erasure does.
+
+What each module exports, erases and keeps is the table in `docs/as-built/M21b.md`. The rules the hooks of M21b follow, on top of
+the standing exemptions above:
+
+- **Children's data is erased, adults' records of their work are kept unlinked.** A student's rows (marks, points, check-ins, tags,
+  comments, staged import rows, group memberships, fee discounts) are deleted or ended; a staff member's rows that the school needs to
+  answer for what it did (a published post, an announcement, a timetable lesson, a roll taken, a staff attendance record, the points
+  they gave) stay with an id whose account is anonymized and whose staff record is stripped (`LEGAL_RECORD`).
+- **Money is kept** (`LEGAL_RECORD`): invoices, payments, allocations, receipts, credit movements, cash sessions and manual payments
+  are the school's and the platform's financial records (the period is counsel's, U-59). What identifies a family inside them and is
+  not the ledger goes: discounts with a reason code, billing exceptions, a guardian's billing link.
+- **Append-only ledgers** are deleted only through a named class that opens the transaction-local hatch (`AttendanceLedgerErasure`,
+  `EngagementLedgerErasure`, listed in `AppendOnlyTablesTest`) and only for a **student's** rows; a ledger of adults (audit,
+  locks, support sessions, staff attendance corrections, the points an awarder gave, moderation actions) is kept.
+- **Never a hint:** the export of the person reported, warned, locked or concerned shows nothing of a case, a lock, a warning or an
+  incident (the moderation, platform administration and safeguarding hooks export only what the person filed or did themself); the
+  erasure reason (`MODERATION_EVIDENCE`, `SAFEGUARDING_RECORD`) is visible to the platform only.
+- A hook that cannot find a thing to delete, or whose rows are in a school under a hold, says so with `LEGAL_HOLD`; the rows stay.
+- **Three hooks live here** because their module is below this one in the dependency graph (`governance -> audit`, `governance -> tenancy -> media -> system`) and cannot depend on it without a cycle: `AuditLogDataSubject` (module `audit`), `MediaFilesDataSubject` (`media`) and `SystemRecordsDataSubject` (`system`); they read their module's tables directly. `PersonalDataHooksGuardTest.HOOKS_HOSTED_BY_GOVERNANCE` lists each with the reason; a module reachable from this one that gets personal data later does the same.
+- `ExportRows` (this package) turns a module's own SQL into the plain values of an `ExportSection`; the query decides what is exported.
 
 ## API
 

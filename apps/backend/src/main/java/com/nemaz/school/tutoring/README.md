@@ -137,7 +137,9 @@ Rules every change must keep:
    `tutoring.cancel_window_passed` later); the tutor a paid lesson at any time (counted: operations see `tutorCancellations`); the platform with a reason code. Each is a
    full refund. A hold is not cancelled: it runs out. The platform also cancels (`LessonCancellations`; quietly during an erasure) when the tutor is suspended or erased
    (`TutorListingChanged`), a linked learner's link ends (`LearnerLinkEvents`, before the learner row goes) or a person is erased.
-9. **Refunds** are records (D60; the payment core has no refunds): REQUESTED → APPROVED (finance) → RECORDED (finance, with the reference of the return made outside the
+9. **Refunds** are records (D60; the payment core has no refunds; M29: a lesson or enrolment payment can be marked REVERSED in the payment core
+   only once its RECORDED refunds add up to the whole payment, `TutoringPaymentReversals`, else 409 `tutoring.reversal_refund_first`; nothing more
+   changes here then): REQUESTED → APPROVED (finance) → RECORDED (finance, with the reference of the return made outside the
    system). Above `tutoring.refund_second_approval_minor` the person who records it is not the one who approved it (409 `tutoring.refund_second_person`); nobody decides a
    refund of a lesson they booked, paid or taught (409 `tutoring.refund_own`). One refund per payment. Recording one of a CANCELLED booking makes it REFUNDED and tells the
    payer.

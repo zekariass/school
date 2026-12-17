@@ -341,7 +341,7 @@ Keep an on-call sheet outside the system (who, how to reach them, where the pass
 ## 13. Data-subject requests and retention (pointers)
 
 - Spec: `docs/Education_Platform.md` (data protection and consent sections) and `docs/Spec_Review.md` (decisions D1-D7); schema in `docs/Database_Design.md`. Consent and policy records live in the `consent` module tables; guardian relationships in `guardians`; student personal data (date of birth, gender, username) is only shown at full data-access level.
-- **Since M21a** a data-subject request (export or erasure) can be filed through `/api/v1/me/data-requests` and decided by the schools and the platform (`apps/backend/src/main/java/com/nemaz/school/governance/README.md`), but it ships switched off: `governance.requests.enabled` and `governance.retention.enabled` stay `false` until counsel has reviewed the process and the periods. Once on, a request that ends PARTIALLY_COMPLETED lists the modules that cannot erase yet (`NOT_SUPPORTED`, the M21b pending list): finish those by the manual procedure below. A HELD request waits for a platform administrator (`RESUME` once no legal hold applies, or `REFUSE`).
+- **Since M21a** a data-subject request (export or erasure) can be filed through `/api/v1/me/data-requests` and decided by the schools and the platform (`apps/backend/src/main/java/com/nemaz/school/governance/README.md`), but it ships switched off: `governance.requests.enabled` and `governance.retention.enabled` stay `false` until counsel has reviewed the process and the periods. Since M21b every module that holds personal data has a hook (`docs/as-built/M21b.md` lists what each exports, erases and keeps), so no module is `NOT_SUPPORTED` any more; a request that ends PARTIALLY_COMPLETED did so because of a legal hold or an active administrative role (revoke the roles, lift the hold and `RESUME`), and what an erasure keeps (financial records, moderation evidence, safeguarding records, staff records) is by rule, not an unfinished step. The manual procedure below is only for a data the hooks cannot find (free text about a child in other people's messages or posts). A HELD request waits for a platform administrator (`RESUME` once no legal hold applies, or `REFUSE`).
 - Access and correction: the platform's own screens first; for exports and deletion of the modules without a hook (and everything while the switch is off), handle requests as an operator task: identify the person through the school, query by user id, export the rows of the user across modules, delete or anonymise through a reviewed script, and write an `audit_logs` entry; never edit audit rows. Document each request (date, requester, decision) outside the application database.
 - Media of students needs media-publication consent; deleting a media row also clears its R2 objects (`MediaDeleted`); a quarantined upload (malware scan) keeps its object for `school.media.scanner.quarantine-retention` (7 days) and is never deliverable; backups still contain deleted data until they expire (14 days): say so in the privacy notice and honour deletions again after a restore.
 - Import files and raw import rows (children's data) are purged automatically (30 days after creation, 7 after commit). Audit logs are partitioned monthly; the retention period for audit data is a counsel decision (open).
@@ -827,12 +827,54 @@ platform administrators). Rules: `apps/backend/src/main/java/com/nemaz/school/se
    a payout to it (409 `settlement.payout_own`).
 5. **A transfer came back**: **Record that it came back** with the reason. The amount is owed again (`PAYOUT_RETURNED`) and covered by the next
    payout; `WRONG_ACCOUNT` or `ACCOUNT_CLOSED` sends the account back to unchecked.
-6. **Reversals** (refunds, chargebacks): until M29 is built, a reversal is marked by setting the payment's status to `REVERSED` in the payment
-   core (a person with database access, recorded in the incident log); the sweep (`settlements.sweep`, every five minutes) writes the reversal
-   into the school's ledger. If the money was already paid out, the school's balance goes negative and is recovered from its next collections;
-   tell the school.
+6. **Reversals** (refunds, chargebacks): mark the payment reversed in the console's **Reconciliation** section (20.4), never in the database
+   (a REVERSED payment without its reversal row is refused at commit). The school's ledger writes the reversal at once; the sweep
+   (`settlements.sweep`, every five minutes) stays the safety net. If the money was already paid out, the school's balance goes negative and is
+   recovered from its next collections; tell the school.
 7. **Reconcile** each payout against the bank statement with its lines (payment id, receipt number, amount) and the balances CSV (audited,
    20 an hour, totals per school and currency, never added across currencies). The school sees the same statement and can download it.
+
+### 20.4 Payment reconciliation and reversals (finance, M29)
+
+The reconciliation compares our payments with each provider's own status answers (the providers' settlement report files are not imported
+yet: owner decision of 16 December 2026). Everything is in the console's **Reconciliation** section (`/platform/reconciliation`) or under
+`/api/v1/platform/payments` (`platform.payments.reconcile`, platform administrators). Rules: `apps/backend/src/main/java/com/nemaz/school/
+payments/README.md` ("Reconciliation and reversals").
+
+0. **Switch on** (platform settings): `payments.reconciliation.enabled` (default off) and, if needed, `payments.reconciliation.window_days`
+   (default 14, at most 93). While off, the nightly run asks nothing and nobody can mark a payment reversed. The provider limits are
+   properties (`SCHOOL_PAYMENTS_RECONCILIATION_*`, defaults in the README): at most 500 status queries a run and 60 a minute per provider.
+1. **The nightly run** starts after 02:30 UTC (job `payments.reconcile`, ShedLock, every minute); **Run now** asks for one at once (it starts
+   within a minute; one at a time). Each run lists how many payments it checked, what it applied, what it found, the provider errors and what
+   it left for the next run. A FAILED run with `RATE_LIMIT_UNAVAILABLE` means Redis was down (it stops rather than ask without limits);
+   `ABANDONED` means an instance stopped while it ran.
+2. **Discrepancies** (tab Discrepancies, OPEN first). For each, compare with the provider's dashboard (merchant reference and provider
+   reference are on the detail):
+   - **MISSED_SUCCESS** is already applied (the provider confirmed a success the platform had missed; the payable's owner settled it once):
+     nothing to do; it is listed RESOLVED by the system for the record.
+   - **STATUS_MISMATCH** or **UNKNOWN_AT_PROVIDER** on a SUCCEEDED payment: the provider no longer shows the money (a refund, a chargeback, a
+     provider correction). If the money really went back, **Mark the payment reversed** (step 3); if the provider was wrong, **Resolve** as
+     PROVIDER_CORRECTED once it shows the payment again.
+   - **AMOUNT_, CURRENCY_ or REFERENCE_MISMATCH** on a payment held for review (MISMATCH): never accepted as a success. Return the money to the
+     payer outside the system, then **Resolve** as RETURNED_TO_PAYER with the return's reference: the payment ends (FAILED) and the family can
+     pay again. On a SUCCEEDED payment the same kinds mean the provider now reports another amount: investigate with the provider first.
+   - **Ignore** only test transactions, a known provider issue or a duplicate, with the reason.
+3. **Mark a payment reversed** (from a discrepancy, or **Find a payment** by its merchant or provider reference): the confirmation lists what
+   each owner will do. Always the whole payment; enter the refund's or chargeback's reference and the reason. The owners:
+   - **School fees**: the payment's allocations are reversed, the invoice is open again, the receipt VOIDED (RETURNED) and the credit it left
+     reversed. Refused (`fee.credit_in_use`) while that credit was used for another invoice or returned to the family: ask the school's finance
+     manager to void that use or return first. Refused (`fee.reversal_not_settled`) for a minute after the payment while the fees settle it.
+   - **School settlement ledger**: the reversal is written at once; a payout already prepared for that money can no longer be approved
+     (`settlement.payout_exceeds_balance`): reject it and prepare a new one.
+   - **Platform invoices** (tutor listings): the invoice is voided as REFUNDED and the tutor loses the period it bought, as a billing void.
+     An invoice billing voided already needs nothing more. Refused (`billing.reversal_not_settled`) until billing recorded the payment.
+   - **Tutoring lessons and group classes**: record the refund through **Tutoring refunds** first (20, step 4: approve, then record with the
+     reference; the tutor's earning is taken back there). Only once the whole payment is RECORDED there may it be marked reversed
+     (`tutoring.reversal_refund_first` before).
+   A reversal is final (no undo): a mistaken one needs a new payment from the payer. One person records it (no second approval yet; see the
+   open questions in `docs/as-built/M29.md`).
+4. **Settlement report files** cannot be imported yet. When a provider sends one, keep it outside the system with the period; once the owner
+   has a sample file of each provider, its parser is built (`payments.domain.SettlementReportParser`).
 
 ## 21. Background reports (U-34)
 

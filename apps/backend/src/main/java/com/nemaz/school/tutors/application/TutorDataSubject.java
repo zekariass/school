@@ -250,7 +250,7 @@ class TutorDataSubject implements PersonalDataHook {
 				})
 				.single();
 			row.put("documents", this.jdbc.sql("""
-					select q.code, d.media_id, d.status, d.reason_code from tutor_verification_documents d
+					select q.code, d.media_id, d.status, d.reason_code, d.issued_on, d.expires_on from tutor_verification_documents d
 					  join verification_requirements q on q.id = d.requirement_id where d.request_id = :id order by q.code""")
 				.param("id", request)
 				.query((rs, i) -> {
@@ -259,6 +259,8 @@ class TutorDataSubject implements PersonalDataHook {
 					d.put("mediaId", rs.getObject("media_id").toString());
 					d.put("status", rs.getString("status"));
 					put(d, "reasonCode", rs.getString("reason_code"));
+					put(d, "issuedOn", (rs.getDate("issued_on") != null) ? rs.getDate("issued_on").toLocalDate().toString() : null);
+					put(d, "expiresOn", (rs.getDate("expires_on") != null) ? rs.getDate("expires_on").toLocalDate().toString() : null);
 					return d;
 				})
 				.list());

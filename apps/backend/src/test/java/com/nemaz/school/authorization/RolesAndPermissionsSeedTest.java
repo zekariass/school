@@ -75,7 +75,9 @@ class RolesAndPermissionsSeedTest {
 			// t1 exams (M42)
 			Permissions.SCHOOL_EXAMS_MANAGE,
 			// t1 report cards (M41)
-			Permissions.SCHOOL_REPORTCARDS_ISSUE, Permissions.SCHOOL_REPORTCARDS_SIGN);
+			Permissions.SCHOOL_REPORTCARDS_ISSUE, Permissions.SCHOOL_REPORTCARDS_SIGN,
+			// t5 school billing (M31)
+			Permissions.SCHOOL_PLAN_MANAGE);
 		// A campus administrator reads the school and manages the classes of its own campus (M3a), and reads the fee reports of
 		// that campus's students (M31d, Database_Design 4.36).
 		assertThat(permissionsOf("CAMPUS_ADMIN")).containsExactlyInAnyOrder(Permissions.SCHOOL_READ,

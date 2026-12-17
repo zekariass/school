@@ -292,6 +292,7 @@
     "exams": "Exams",
     "reportCards": "Report cards",
     "progress": "Progress",
+    "billing": "Plan and billing",
     "downloads": "Downloads"
   },
   "locale": {
@@ -865,7 +866,8 @@
         "DAY": "Whole day",
         "AM": "Morning",
         "PM": "Afternoon",
-        "period": "Period {number}"
+        "period": "Period {number}",
+        "withLesson": "{slot}, {detail}"
       },
       "period": {
         "subject": "Subject",
@@ -1017,6 +1019,14 @@
         "historyErrorTitle": "We couldn't load the attendance",
         "historyErrorBody": "Check your connection and try again.",
         "noAccess": "The school has not given you access to this child's attendance."
+      },
+      "today": {
+        "title": "Today's lessons",
+        "body": "Tap a lesson to take its roll.",
+        "take": "Take attendance",
+        "taken": "Roll taken",
+        "covering": "You are covering",
+        "lessonLabel": "{slot}, {lesson}, {times}. {state}"
       }
     },
     "attendanceQr": {
@@ -2565,7 +2575,9 @@
         "waysOwn": "You can take those children out of the work, or ask the school to record their permission and try again. Nothing you wrote is lost.",
         "waysReview": "The work stays as it is. You can ask for changes, lower who can see it, or ask the school to record the permission, then try again.",
         "removeTags": "Take those children out",
-        "confirmationReview": "The pictures show no named child and the writer has not said that nobody without permission appears. Ask for changes, or lower who can see the work to the family."
+        "confirmationReview": "The pictures show no named child and the writer has not said that nobody without permission appears. Ask for changes, or lower who can see the work to the family.",
+        "waysShare": "Nothing was shared. Ask the school to record the permission, then try again.",
+        "confirmationShare": "Nobody else is named on this work. Confirm below that no child without permission appears in the pictures, then share again."
       },
       "confirm": {
         "title": "Who is in the pictures?",
@@ -2674,7 +2686,11 @@
         "deleteTitle": "Delete this work?",
         "deleteBody": "Its words and pictures are removed for good.",
         "actionFailedTitle": "That did not work",
-        "actionFailedBody": "Nothing was changed. Please try again."
+        "actionFailedBody": "Nothing was changed. Please try again.",
+        "share": "Share to class story",
+        "shareTitle": "Share to the class story?",
+        "shareBody": "The title and the pictures of this work are put on the class story, where the families of the class see them. Nothing else is shared.",
+        "shared": "On the class story since {when}"
       },
       "review": {
         "open": "Review this work",
@@ -3591,7 +3607,10 @@
         "saved": "Level recorded.",
         "denied": "You cannot record this level.",
         "failedTitle": "The level could not be recorded",
-        "failedBody": "Check your connection and try again."
+        "failedBody": "Check your connection and try again.",
+        "modeLabel": "Find the objective by",
+        "modeSearch": "Search",
+        "modeBrowse": "Browse"
       },
       "level": {
         "NOT_STARTED": "Not started",
@@ -3604,6 +3623,25 @@
         "ASSESSMENT_RESULT": "Result",
         "QUIZ_ATTEMPT": "Quiz",
         "PORTFOLIO_ITEM": "Portfolio"
+      },
+      "browse": {
+        "back": "Back",
+        "version": "Choose a curriculum",
+        "subject": "Choose a subject",
+        "level": "Choose a grade",
+        "topics": "Topics",
+        "objectives": "Objectives",
+        "trail": "Browsing: {path}",
+        "versionRow": "{name}, {label}",
+        "noVersions": "This school has no curriculum in force to browse.",
+        "noSubjects": "This curriculum has no subjects.",
+        "noLevels": "This curriculum has no grades.",
+        "noTopics": "There is nothing here yet.",
+        "emptyTopic": "Nothing in this topic",
+        "opensTopics": "Opens topics",
+        "opensObjectives": "Opens objectives",
+        "opensBoth": "Opens topics and objectives",
+        "failedTitle": "The curriculum could not be loaded"
       }
     },
     "library": {
@@ -3696,7 +3734,7 @@
       },
       "empty": {
         "title": "No plans here",
-        "mine": "You have no plans yet. Make them on the web: a plan for the week, or this week’s daily plans from your timetable.",
+        "mine": "You have no plans yet. Tap “New plan” to make one, or make the whole week’s daily plans from your timetable on the web.",
         "review": "Nothing is waiting for your review.",
         "all": "There are no plans you can read yet."
       },
@@ -3779,6 +3817,64 @@
       },
       "history": {
         "title": "Decisions"
+      },
+      "newPlan": {
+        "action": "New plan",
+        "title": "New plan",
+        "help": "Choose the class, the subject and the day or week. You write the sections on the next screen.",
+        "level": "Kind of plan",
+        "class": "Class",
+        "subject": "Subject",
+        "planTitle": "Title",
+        "term": "Term",
+        "week": "Week",
+        "weekRange": "{from} to {to}",
+        "date": "Day",
+        "parent": "Part of this {level} plan (optional)",
+        "noParent": "None",
+        "template": "Format",
+        "templateLoading": "Loading formats…",
+        "noTemplate": "There is no format for this kind of plan yet. Ask your school administrator.",
+        "sampleOption": "{name} (sample)",
+        "noClasses": "You teach no class where you can write plans.",
+        "noSubjects": "This class has no subject to plan.",
+        "create": "Create plan",
+        "failed": "We couldn’t create the plan.",
+        "backDay": "Previous day",
+        "forwardDay": "Next day",
+        "backWeek": "Previous week",
+        "forwardWeek": "Next week",
+        "problems": {
+          "classRequired": "Choose a class.",
+          "subjectRequired": "Choose a subject.",
+          "titleRequired": "Give the plan a title.",
+          "titleTooLong": "A title may have at most {max} characters.",
+          "periodRequired": "Choose a term.",
+          "weekRequired": "Choose a week.",
+          "dateRequired": "Choose a day."
+        },
+        "discardBody": "What you wrote for this plan has not been saved.",
+        "noTerms": "This class has no term to plan."
+      },
+      "archive": {
+        "action": "Archive",
+        "title": "Archive this plan?",
+        "body": "An archived plan can no longer be changed. This cannot be undone.",
+        "confirm": "Archive",
+        "failed": "We couldn’t archive the plan."
+      },
+      "delete": {
+        "action": "Delete",
+        "title": "Delete this plan?",
+        "body": "This plan was never submitted. It is removed for good.",
+        "confirm": "Delete",
+        "failed": "We couldn’t delete the plan."
+      },
+      "print": {
+        "action": "Print or save as PDF",
+        "shareTitle": "Lesson plan",
+        "unavailable": "This phone cannot share files.",
+        "failed": "We couldn’t make the PDF of this plan."
       }
     },
     "tutorDirectory": {
@@ -4464,7 +4560,8 @@
           "wallet": "Wallet",
           "home": "Home requests",
           "groups": "Group classes",
-          "reviews": "Reviews"
+          "reviews": "Reviews",
+          "verification": "Verification"
         },
         "lessonsSubtitle": "Your paid lessons.",
         "loadFailed": "We couldn't load your lessons.",
@@ -5673,6 +5770,54 @@
       "errors": {
         "invalid": "Those sign-in details are not right. Check them and try again."
       }
+    },
+    "tutorVerification": {
+      "subtitle": "Your documents and when they expire",
+      "hint": "Upload a photo of each document the country asks for. A document that expires, such as a police clearance, has to be renewed before the date shown.",
+      "loadFailed": "We couldn't load your verification. Please try again.",
+      "emptyTitle": "Nothing is asked yet",
+      "empty": "This country has no verification requirements at the moment.",
+      "locked": "Your documents are being reviewed. You can change them when the review is done.",
+      "stage": {
+        "collecting": "Add your documents",
+        "waiting": "Waiting for review",
+        "needsInfo": "More is needed",
+        "verified": "Verified",
+        "rejected": "Not verified",
+        "suspended": "Suspended"
+      },
+      "reason": {
+        "INCOMPLETE": "The document was incomplete.",
+        "UNREADABLE": "The document could not be read.",
+        "MISMATCH": "The document did not match your details.",
+        "EXPIRED": "The document has expired.",
+        "NOT_ACCEPTED": "That kind of document is not accepted.",
+        "NOT_ELIGIBLE": "You are not eligible to be verified.",
+        "OTHER": "The document was not accepted."
+      },
+      "mandatory": "Required",
+      "optional": "Optional",
+      "minorsRequired": "Needed before you can teach children",
+      "validity": "Valid {months} months from the date on it",
+      "document": {
+        "missing": "No document yet",
+        "pending": "Waiting for review",
+        "accepted": "Accepted",
+        "expired": "Expired",
+        "rejected": "Not accepted"
+      },
+      "expiresOn": "Expires {date}",
+      "expiredOn": "Expired {date}",
+      "expiredHint": "This document has expired. Upload a new one to renew it.",
+      "choose": "Choose a photo",
+      "replace": "Replace with another photo",
+      "renew": "Upload a new one",
+      "takePhoto": "Take a photo",
+      "uploadFailed": "We couldn't upload that photo. Please try again.",
+      "submit": "Send for review",
+      "submitHint": "A reviewer will check your documents. You can change them again once it is decided.",
+      "submitFailedTitle": "We couldn't send it",
+      "submitFailed": "Please check your documents and try again."
     }
   },
   "schoolPicker": {
@@ -5728,6 +5873,8 @@
       "tutoringGroupDisputes": "Group class disputes",
       "tutorRequirements": "Tutor requirements",
       "schoolPayouts": "School payouts",
+      "questionBanks": "Question banks",
+      "reconciliation": "Reconciliation",
       "downloads": "Downloads"
     },
     "overview": {
@@ -5753,6 +5900,8 @@
       "tutoringGroupDisputes": "Problems families reported with held group class sessions. Read one, then keep the session paid to the tutor or refund it.",
       "tutorRequirements": "What each country asks of a tutor before verification: which requirements are mandatory, which are needed before teaching children, and their order.",
       "schoolPayouts": "What the platform owes each school, the schools' bank accounts to check and the payouts to make and record.",
+      "questionBanks": "Question banks for schools with online exams: write, import and approve questions, and choose which country or education system a bank is meant for.",
+      "reconciliation": "Where our payments and the providers disagree, the reconciliation runs, and marking a payment reversed.",
       "downloads": "Reports of the platform that are prepared in the background, and their files."
     },
     "filters": {
@@ -6259,7 +6408,8 @@
       },
       "origin": {
         "NEW": "New request",
-        "CHANGE": "Change by a verified tutor"
+        "CHANGE": "Change by a verified tutor",
+        "EXPIRY": "Renewal: a document expired"
       },
       "reason": {
         "INCOMPLETE": "Incomplete",
@@ -6313,7 +6463,10 @@
         "mandatoryOpen": "Required documents not accepted yet: {count}",
         "notWaiting": "This request is not waiting for a decision, so it can't be changed here.",
         "noFile": "No file",
-        "year": "Year {year}"
+        "year": "Year {year}",
+        "validity": "Valid {months} months",
+        "expiresOn": "Expires {date}",
+        "retiredRequirement": "Retired requirement"
       },
       "document": {
         "open": "Open file",
@@ -6326,7 +6479,12 @@
         "reject": "Reject",
         "rejectTitle": "Reject this item",
         "rejectBody": "The tutor sees the reason code, never a note.",
-        "rejectConfirm": "Reject"
+        "rejectConfirm": "Reject",
+        "issueTitle": "Issue date",
+        "issueBody": "Enter the issue date printed on the document. It counts for {months} months from that date.",
+        "issueLabel": "Issue date",
+        "issueAccept": "Accept",
+        "issueRequired": "Enter the issue date."
       },
       "decide": {
         "title": "Decision",
@@ -6949,7 +7107,12 @@
           "tutor_listing__invoice_valid_days": "Days an invoice can be paid",
           "tutor_directory__search_per_hour": "Searches per person per hour",
           "tutor_directory__search_per_day": "Searches per person per day",
-          "tutor_directory__profile_reads_per_hour": "Profiles opened per person per hour"
+          "tutor_directory__profile_reads_per_hour": "Profiles opened per person per hour",
+          "school_billing__trial_days": "School plans: free trial (days)",
+          "school_billing__grace_days": "School plans: grace after a missed payment (days)",
+          "school_billing__renewal_reminder_days": "School plans: renewal reminders (days before the end)",
+          "school_billing__grace_reminder_days": "School plans: reminder before the free plan (days before the grace ends)",
+          "school_billing__invoice_valid_days": "School plans: days an invoice can be paid"
         },
         "problems": {
           "notNumber": "Enter whole numbers only.",
@@ -7831,13 +7994,59 @@
       "saved": "Saved.",
       "saveFailed": "We couldn't save this change. Please try again.",
       "loadFailed": "We couldn't load the requirements. Please try again.",
-      "empty": "This country has no verification requirements. They come with the country's reference data and cannot be added here.",
+      "empty": "This country has no verification requirements yet. Add the first one: a country needs at least one mandatory requirement that asks for a document.",
       "effect": {
         "title": "What a change does",
         "verified": "Tutors who are already verified stay verified and listed. Nobody is revoked or notified.",
         "next": "A change applies to the next submission and the next verification, including a request that is already waiting. A reviewer may then ask the tutor for the missing document.",
         "minors": "A requirement needed before teaching children is checked when a tutor offers lessons to children, online or at home.",
-        "lastMandatory": "A country always keeps at least one mandatory requirement that asks for a document."
+        "lastMandatory": "A country always keeps at least one mandatory requirement that asks for a document.",
+        "validity": "A validity period applies to documents accepted from now on. When a document expires, a tutor who needs it to teach children is no longer offered for children (what is arranged for children ends), and a tutor whose mandatory document expires is asked for a new one and is not verified until it is accepted.",
+        "retire": "A retired requirement is asked of nobody and is never deleted: documents already accepted stay on record, and you can restore it."
+      },
+      "add": {
+        "button": "Add requirement",
+        "title": "Add a requirement",
+        "description": "Tutors of this country are asked for it from their next submission. Verified tutors are not affected.",
+        "nameIn": "Name in {language}",
+        "code": "Code",
+        "codeHint": "Capital letters, digits and underscores, starting with a letter. It cannot be changed or reused later.",
+        "documentNeeded": "Asks for a document",
+        "submit": "Add requirement",
+        "done": "Requirement added.",
+        "problem": {
+          "codeInvalid": "Use 2 to 40 capital letters, digits or underscores, starting with a letter.",
+          "codeTaken": "This country already has a requirement with that code.",
+          "nameRequired": "Enter the name in the first language.",
+          "nameTooLong": "Names are at most 120 characters.",
+          "validityInvalid": "Enter a whole number of months from 1 to 120, or leave it empty.",
+          "needsDocument": "This needs a requirement that asks for a document."
+        }
+      },
+      "validity": {
+        "label": "Valid for (months)",
+        "hint": "An accepted document stops counting this many months after the issue date the reviewer enters. Empty: it never expires. Applies to documents accepted from now on.",
+        "never": "Never expires",
+        "save": "Save",
+        "invalid": "Enter a whole number of months from 1 to 120, or leave it empty."
+      },
+      "retire": {
+        "button": "Retire",
+        "for": "Retire {name}",
+        "title": "Retire {name}?",
+        "body": "Tutors will no longer be asked for it, and it no longer counts before teaching children. Documents already accepted stay on record and verified tutors stay verified. You can restore it later.",
+        "confirm": "Retire",
+        "done": "Requirement retired."
+      },
+      "restore": {
+        "button": "Restore",
+        "for": "Restore {name}",
+        "done": "Requirement restored."
+      },
+      "retired": {
+        "title": "Retired requirements",
+        "badge": "Retired",
+        "on": "Retired {date}"
       }
     },
     "schoolPayouts": {
@@ -7921,6 +8130,329 @@
           "verify": "The account is checked.",
           "reject": "The account was not accepted."
         }
+      }
+    },
+    "schoolBilling": {
+      "loadFailed": "We couldn't load the school plans right now.",
+      "amountInvalid": "Enter an amount above zero.",
+      "tabs": {
+        "prices": "School plan prices",
+        "discounts": "School discounts"
+      },
+      "state": {
+        "SCHEDULED": "Starts later",
+        "CURRENT": "In force",
+        "SUPERSEDED": "Replaced",
+        "EXPIRED": "Ended",
+        "RETIRED": "Withdrawn"
+      },
+      "mode": {
+        "FLAT": "One price",
+        "BAND": "Size bands",
+        "PER_STUDENT": "Per student"
+      },
+      "modeHint": {
+        "FLAT": "Every school pays the same for a year, whatever its size.",
+        "BAND": "The band a school's number of active students falls in gives its yearly price, less the band's discount.",
+        "PER_STUDENT": "Each active student costs the same; each tier's discount applies to the students in it, so bigger schools pay less per student."
+      },
+      "tierProblem": {
+        "empty": "Add at least one row.",
+        "tooMany": "Use at most 20 rows.",
+        "maxInvalid": "Row {row}: enter the last number of students as a whole number.",
+        "maxNotAfter": "Row {row}: the last number must not be below where the row starts.",
+        "amountInvalid": "Row {row}: enter the band's price.",
+        "discountInvalid": "Row {row}: enter a discount from 0 to 100."
+      },
+      "prices": {
+        "noPlans": "No school plan is sold by the year.",
+        "intro": "A school's yearly price depends on its active students when its invoice is made. A new price is a new version: what was already invoiced keeps its price.",
+        "add": "Add a price",
+        "none": "No price in force: schools cannot buy this plan.",
+        "perStudent": "{amount} per student",
+        "flat": "{amount} per year",
+        "tiersCaption": "Size tiers of this price",
+        "students": "Students",
+        "bandAmount": "Yearly price",
+        "discount": "Discount",
+        "saved": "Price saved.",
+        "saveFailed": "We couldn't save the price.",
+        "addTitle": "New price for {plan}",
+        "addBody": "It applies from now to new invoices only.",
+        "save": "Save the price",
+        "country": "Country",
+        "mode": "How the price is set",
+        "unitAmount": "Price of one student per year ({currency})",
+        "flatAmount": "Price per year ({currency})",
+        "savedAs": "It will be saved as {amount}",
+        "bands": "Size bands",
+        "tiers": "Volume tiers",
+        "from": "From {from}",
+        "to": "Up to (students)",
+        "noEnd": "and more",
+        "bandAmountIn": "Yearly price ({currency})",
+        "discountPercent": "Discount (%)",
+        "removeRow": "Remove row {row}",
+        "addRow": "Add a row"
+      },
+      "discounts": {
+        "intro": "Give one school a percentage off its plan, for example for a pilot or a partnership. It applies to invoices made while it is in force, never to one already made.",
+        "schoolId": "School id",
+        "schoolIdHint": "Copy it from the school's page in the console.",
+        "schoolIdInvalid": "Enter a school id.",
+        "open": "Show its discounts",
+        "percent": "{percent}% off",
+        "window": "{from} to {to}",
+        "from": "From {from}",
+        "openSchool": "Show",
+        "revoke": "Revoke",
+        "ofSchool": "Discounts of this school",
+        "add": "Add a discount",
+        "loadFailed": "We couldn't load the discounts.",
+        "none": "This school has no discount.",
+        "revoked": "Discount revoked.",
+        "revokeFailed": "We couldn't revoke the discount.",
+        "revokeTitle": "Revoke this discount?",
+        "revokeBody": "New invoices of the school will not get it. Invoices already made keep it.",
+        "saved": "Discount saved.",
+        "saveFailed": "We couldn't save the discount.",
+        "addTitle": "New discount",
+        "addBody": "A percentage off the school's plan.",
+        "save": "Save the discount",
+        "percentLabel": "Discount (%)",
+        "percentInvalid": "Enter a percentage from 0.01 to 100.",
+        "reasonLabel": "Reason",
+        "startsOn": "Starts on",
+        "startsOnHint": "Leave empty to start today (in the school's time zone).",
+        "endsOn": "Ends on",
+        "endsOnHint": "Leave empty to keep it until it is revoked.",
+        "noteLabel": "Note (optional)",
+        "noteHint": "For the platform team only, at most {max} characters. Never shown to the school.",
+        "current": "Discounts in force or starting later",
+        "noneCurrent": "No school has a discount.",
+        "reason": {
+          "PILOT": "Pilot",
+          "PARTNERSHIP": "Partnership",
+          "NON_PROFIT": "Non-profit",
+          "HARDSHIP": "Hardship",
+          "LOYALTY": "Loyalty",
+          "OTHER": "Other"
+        },
+        "state": {
+          "SCHEDULED": "Starts later",
+          "ACTIVE": "In force",
+          "ENDED": "Ended",
+          "REVOKED": "Revoked"
+        }
+      }
+    },
+    "questionBanks": {
+      "title": "Question banks",
+      "subtitle": "The platform banks that schools with online exams can browse and copy. A school sees a bank only when its country and education system match the ones set here.",
+      "new": "New platform bank",
+      "newTitle": "New platform bank",
+      "editTitle": "Platform bank settings",
+      "audienceHelp": "Leave the country and the education system empty to offer the bank to every school.",
+      "empty": "No platform banks yet.",
+      "loadFailed": "The question banks could not be loaded.",
+      "failed": "That did not work. Try again.",
+      "saved": "Saved",
+      "name": "Name",
+      "country": "Country",
+      "anyCountry": "Every country",
+      "educationSystem": "Education system",
+      "anySystem": "Every education system",
+      "educationSystemHint": "Only schools that follow this education system will see the bank.",
+      "offered": "Offered to schools",
+      "ofSystem": "One education system",
+      "detailHelp": "Schools can read and copy this bank but never change it. Questions: {total}, approved: {approved}. A platform bank needs no second person to approve a question.",
+      "problems": {
+        "nameRequired": "Enter a name.",
+        "nameTooLong": "The name is too long."
+      }
+    },
+    "reconciliation": {
+      "title": "Reconciliation",
+      "subtitle": "Compare our payments with what each provider says, and record money that went back.",
+      "offNote": "Reconciliation is switched off: the lists can be read, but no run starts and no payment can be marked reversed until a platform administrator switches on payments.reconciliation.enabled.",
+      "tabsLabel": "Reconciliation sections",
+      "actFailed": "That did not work.",
+      "tabs": {
+        "discrepancies": "Discrepancies",
+        "runs": "Runs",
+        "lookup": "Find a payment"
+      },
+      "overview": {
+        "open": "Open discrepancies",
+        "window": "Days compared",
+        "lastRun": "Last run",
+        "never": "No run yet",
+        "openRun": "A run is waiting or running"
+      },
+      "discrepancies": {
+        "status": "Status",
+        "kind": "Kind",
+        "all": "All",
+        "loadFailed": "We couldn't load the discrepancies.",
+        "empty": "Nothing to look at: our payments and the providers agree.",
+        "ours": "We have",
+        "theirs": "The provider says",
+        "noAnswer": "nothing reported",
+        "detected": "Found",
+        "seenCount": "Times seen",
+        "open": "Open",
+        "close": "Close",
+        "history": "Every discrepancy of this payment",
+        "resolve": "Resolve",
+        "ignore": "Ignore",
+        "reverse": "Mark payment reversed",
+        "decidedBy": "Decided",
+        "system": "by the system"
+      },
+      "kind": {
+        "MISSED_SUCCESS": "Success we had missed (applied)",
+        "AMOUNT_MISMATCH": "Another amount",
+        "CURRENCY_MISMATCH": "Another currency",
+        "REFERENCE_MISMATCH": "Another payment",
+        "STATUS_MISMATCH": "Another status",
+        "UNKNOWN_AT_PROVIDER": "Unknown to the provider"
+      },
+      "status": {
+        "OPEN": "Open",
+        "RESOLVED": "Resolved",
+        "IGNORED": "Ignored"
+      },
+      "resolution": {
+        "PROVIDER_CORRECTED": "The provider corrected its record",
+        "RETURNED_TO_PAYER": "Money returned to the payer",
+        "RECORDED_ELSEWHERE": "Settled by another record",
+        "OTHER": "Other",
+        "AUTO_APPLIED": "Applied automatically",
+        "REVERSAL_RECORDED": "Payment marked reversed"
+      },
+      "ignoreReason": {
+        "TEST_TRANSACTION": "A test transaction",
+        "KNOWN_PROVIDER_ISSUE": "A known provider issue",
+        "DUPLICATE": "A duplicate",
+        "OTHER": "Other"
+      },
+      "resolveTitle": "Resolve the discrepancy",
+      "resolveNote": "Choose what settled it. Money returned to the payer ends a payment held for review, so it can be paid again; it needs the return's reference.",
+      "ignoreTitle": "Ignore the discrepancy",
+      "ignoreNote": "Ignore only what needs no action. The reason is kept with your name.",
+      "reasonLabel": "Reason",
+      "referenceLabel": "Reference",
+      "referenceProblems": {
+        "required": "Enter the reference.",
+        "invalid": "Use letters, digits, spaces and . _ / # : - only, at most 100 characters."
+      },
+      "done": {
+        "resolve": "Discrepancy resolved.",
+        "ignore": "Discrepancy ignored.",
+        "reverse": "Payment marked reversed.",
+        "run": "Run requested. It starts within a minute."
+      },
+      "runs": {
+        "runNow": "Run now",
+        "loadFailed": "We couldn't load the runs.",
+        "empty": "No run yet.",
+        "trigger": {
+          "SCHEDULED": "Nightly",
+          "MANUAL": "Asked by finance"
+        },
+        "status": {
+          "REQUESTED": "Waiting",
+          "RUNNING": "Running",
+          "COMPLETED": "Completed",
+          "FAILED": "Failed"
+        },
+        "checked": "Checked",
+        "applied": "Applied",
+        "found": "Found",
+        "errors": "Provider errors",
+        "deferred": "Left for later",
+        "requested": "Asked",
+        "failure": "Reason"
+      },
+      "lookup": {
+        "label": "Merchant or provider reference",
+        "hint": "The exact reference from the provider's dashboard or a chargeback notice. It is not kept after you leave this page.",
+        "submit": "Find",
+        "failed": "We couldn't find that payment."
+      },
+      "payment": {
+        "title": "Payment",
+        "status": "Status",
+        "verification": "Verification",
+        "amount": "Amount",
+        "provider": "Provider",
+        "merchantReference": "Merchant reference",
+        "providerReference": "Provider reference",
+        "payable": "For",
+        "school": "School",
+        "initiated": "Started",
+        "completed": "Confirmed",
+        "lastChecked": "Last compared",
+        "reversed": "Marked reversed"
+      },
+      "paymentStatus": {
+        "INITIATED": "Started",
+        "PENDING": "Waiting",
+        "SUCCEEDED": "Succeeded",
+        "FAILED": "Failed",
+        "CANCELLED": "Cancelled",
+        "REVERSED": "Reversed",
+        "NOT_FOUND": "Not found"
+      },
+      "verification": {
+        "PENDING": "Not verified",
+        "VERIFIED": "Verified",
+        "MISMATCH": "Held for review"
+      },
+      "payable": {
+        "SCHOOL_INVOICE": "School fee invoice",
+        "SCHOOL_INVOICE_INSTALLMENT": "School fee instalment",
+        "PLATFORM_INVOICE": "Platform invoice",
+        "TUTORING_BOOKING": "Tutoring lesson",
+        "GROUP_ENROLMENT": "Group class",
+        "other": "Other payment"
+      },
+      "reversal": {
+        "title": "Mark the payment reversed",
+        "note": "Record that the money went back to the payer outside the system, or was taken back by a chargeback. Always the whole payment, and final.",
+        "effectsTitle": "What happens",
+        "noEffects": "Nothing else changes: the payment is only marked reversed.",
+        "refusedTitle": "This payment cannot be marked reversed now",
+        "loading": "Checking what this would do…",
+        "loadFailed": "We couldn't check what this would do.",
+        "reason": "Reason",
+        "reasonOptions": {
+          "REFUND_OUTSIDE": "Refund made outside the system",
+          "CHARGEBACK": "Chargeback",
+          "PROVIDER_REVERSED": "Reversed by the provider",
+          "OTHER": "Other"
+        },
+        "reference": "Refund or chargeback reference",
+        "confirm": "Mark reversed",
+        "final": "I checked that the money left (or was taken back) and that this cannot be undone."
+      },
+      "owner": {
+        "fees": "School fees",
+        "billing": "Platform invoices",
+        "tutoring": "Tutoring",
+        "settlements": "School payouts",
+        "other": "Other"
+      },
+      "effect": {
+        "FEE_ALLOCATIONS_REVERSED": "The payment's share of the invoice is taken back.",
+        "FEE_INVOICE_REOPENED": "The invoice is open again and the family can pay it.",
+        "FEE_RECEIPT_VOIDED": "The receipt is voided (money returned).",
+        "FEE_CREDIT_REVERSED": "The credit this payment left on the student's account is taken back.",
+        "BILLING_INVOICE_VOIDED": "The platform invoice is voided as refunded.",
+        "BILLING_PERIOD_TAKEN_BACK": "The subscriber loses the period this payment bought.",
+        "BILLING_SURPLUS_ONLY": "The payment was never applied to an invoice: nothing changes in billing.",
+        "TUTORING_ALREADY_REFUNDED": "Tutoring has already recorded the refund of the whole payment: nothing more changes there.",
+        "SCHOOL_SETTLEMENT_REVERSED": "The school's settlement balance is lowered by this payment at once."
       }
     }
   },
@@ -10598,7 +11130,8 @@
         "P5": "Period 5",
         "P6": "Period 6",
         "P7": "Period 7",
-        "P8": "Period 8"
+        "P8": "Period 8",
+        "withLesson": "{slot} · {subject} · {times}"
       },
       "date": {
         "label": "Date",
@@ -10789,7 +11322,8 @@
         "groupOption": "{name} ({count})",
         "subjectFilter": "Subject",
         "anySubject": "Any subject",
-        "reloadHint": "Refresh the roll and try again."
+        "reloadHint": "Refresh the roll and try again.",
+        "fromTimetable": "Subject of this lesson in the timetable, {times}. It is fixed for the roll."
       },
       "periodReport": {
         "class": "Class",
@@ -12542,7 +13076,9 @@
         "missingAdviceReviewer": "You can approve it for a narrower audience, ask for changes, or ask the school to record consent. Nothing was changed.",
         "untag": "Remove these tags",
         "confirmLabel": "I confirm that no child without media consent appears in these files.",
-        "confirmAdviceReviewer": "The student has not confirmed who appears in the files. Ask for changes so they can confirm or tag the children. Nothing was changed."
+        "confirmAdviceReviewer": "The student has not confirmed who appears in the files. Ask for changes so they can confirm or tag the children. Nothing was changed.",
+        "missingAdviceSharer": "Nothing was shared. Ask the school to record the consent of these children, then try again.",
+        "confirmLabelSharer": "I confirm that no child without media consent appears in these pictures."
       },
       "media": {
         "withheldTitle": "The files are hidden",
@@ -12573,7 +13109,8 @@
         "reflection": "What was learned",
         "tagged": "Other children in the files",
         "taggedUnnamed": "A child",
-        "featuredSchool": "Featured for the school"
+        "featuredSchool": "Featured for the school",
+        "sharedToStory": "Shared to the class story on {when}. It leaves the story if this item is archived, deleted or hidden, or if the student leaves the class."
       },
       "actions": {
         "label": "Actions for this item",
@@ -12610,7 +13147,8 @@
         "report": "Report",
         "featureSchool": "Feature for the whole school",
         "featureClass": "Feature for the class only",
-        "featureHelp": "Featuring never changes who can see a piece of work. The school showcase lists it only when the whole school may see it."
+        "featureHelp": "Featuring never changes who can see a piece of work. The school showcase lists it only when the whole school may see it.",
+        "shareToStory": "Share to class story"
       },
       "review": {
         "title": "Review this work",
@@ -12938,6 +13476,17 @@
           "title": "Keep the work of students who left in galleries and showcases",
           "description": "Applies to approved work shared with the class or the school by students who are no longer enrolled (withdrawn, transferred, graduated or suspended). When off, it is hidden from classmates, other students and staff who do not review it."
         }
+      },
+      "share": {
+        "title": "Share to the class story?",
+        "body": "This work is put on the class story, where the families of the class see it.",
+        "whatTitle": "Shared: the title of the work.",
+        "whatPictures": "Shared: its pictures, as copies on the class story.",
+        "whatNot": "Not shared: the description, the reflection, the written text, notes and comments.",
+        "submit": "Share",
+        "done": "Shared to the class story.",
+        "failed": "That did not work. Nothing was shared.",
+        "confirmFirst": "Please confirm first, so the work can be shared."
       }
     },
     "attendanceQr": {
@@ -13301,7 +13850,8 @@
         "bell": "Bell schedules",
         "rooms": "Rooms",
         "requirements": "Periods per week",
-        "loadFailed": "We couldn't load the classes and subjects. Please try again."
+        "loadFailed": "We couldn't load the classes and subjects. Please try again.",
+        "availability": "Teacher availability"
       },
       "bell": {
         "intro": "A bell schedule says when each period of the school day starts and ends. A timetable uses one schedule.",
@@ -13477,8 +14027,10 @@
         "noPeriods": "The bell schedule of this timetable has no periods.",
         "tabs": {
           "grid": "Grid",
-          "coverage": "Coverage"
-        }
+          "coverage": "Coverage",
+          "generation": "Generation"
+        },
+        "generate": "Generate"
       },
       "grid": {
         "view": "Show by",
@@ -13514,7 +14066,13 @@
         "open": "Change the lesson {subject} {detail}",
         "moved": "Lesson moved.",
         "moveFailed": "We couldn't move the lesson.",
-        "moveClash": "The lesson wasn't moved, because it would clash:"
+        "moveClash": "The lesson wasn't moved, because it would clash:",
+        "lock": "Lock the {subject} lesson in place",
+        "unlock": "Unlock the {subject} lesson",
+        "locked": "Lesson locked: the generator keeps it here.",
+        "unlocked": "Lesson unlocked.",
+        "lockFailed": "We couldn't change the lock. Please try again.",
+        "lockedMark": "Locked lesson"
       },
       "entry": {
         "placeTitle": "Add a lesson",
@@ -13652,6 +14210,113 @@
         "school": "School",
         "off": "Your school has not switched on the timetable yet.",
         "loadFailed": "We couldn't load your timetable. Please try again."
+      },
+      "generator": {
+        "dialog": {
+          "title": "Generate the timetable",
+          "hint": "The generator fills this draft from the periods per week, the bell schedule, the rooms and the periods teachers cannot teach. It runs in the background; you can keep working.",
+          "existing": "Lessons already in this draft",
+          "existingChoices": {
+            "KEEP_LOCKED": "Keep locked lessons, generate the rest",
+            "KEEP_ALL": "Keep every lesson, add only what is missing",
+            "KEEP_NONE": "Start from nothing"
+          },
+          "existingHints": {
+            "KEEP_LOCKED": "Locked lessons stay where they are. Every other lesson is removed and generated again.",
+            "KEEP_ALL": "Nothing is moved or removed. Lessons the requirements still ask for are added where they fit.",
+            "KEEP_NONE": "Every lesson of this draft is removed first, locked ones too."
+          },
+          "timeLimit": "Longest search (seconds)",
+          "timeLimitHint": "From {min} to {max}. The search stops earlier when it cannot improve the timetable any more.",
+          "sixDays": "Saturday is a working day",
+          "start": "Start generating",
+          "started": "Generating. The result appears on the Generation tab.",
+          "startFailed": "We couldn't start the generator. Please try again."
+        },
+        "validation": {
+          "required": "Enter the number of seconds.",
+          "timeLimit": "Enter a whole number of seconds from 1 to 120."
+        },
+        "panel": {
+          "intro": "The latest run on this draft. Check the result, adjust the requirements or the teachers' availability if lessons were left out, and run it again; then publish the draft like any other.",
+          "empty": "The generator has not been run on this draft yet.",
+          "emptyNotDraft": "The generator only works on a draft. Copy this timetable to start a new one.",
+          "generate": "Generate the timetable",
+          "again": "Generate again",
+          "cancel": "Cancel",
+          "cancelling": "Stopping…",
+          "cancelRequested": "Cancel requested. Nothing will be written to the draft.",
+          "cancelFailed": "We couldn't cancel the generation.",
+          "loadFailed": "We couldn't load the generation. Please try again.",
+          "progress": "Generation progress",
+          "percent": "{value}% done",
+          "status": {
+            "QUEUED": "Waiting to start",
+            "RUNNING": "Generating",
+            "COMPLETED": "Finished",
+            "FAILED": "Failed",
+            "CANCELLED": "Cancelled"
+          },
+          "phase": {
+            "load": "Reading the school's data",
+            "construct": "Placing lessons",
+            "improve": "Improving the timetable",
+            "save": "Saving the lessons"
+          },
+          "failures": {
+            "no_lesson_periods": "The bell schedule of this timetable has no lesson periods.",
+            "no_requirements": "There are no periods-per-week requirements for the classes of this timetable. Set them under Setup first.",
+            "draft_changed": "The draft was changed while the generator was working, so nothing was written. Run it again.",
+            "version_not_draft": "This timetable is no longer a draft, so nothing was written.",
+            "interrupted": "The generation was interrupted before it finished. The draft was not changed. Run it again.",
+            "internal": "The generation failed. The draft was not changed. Please try again."
+          }
+        },
+        "result": {
+          "placed": "Lessons placed",
+          "unplaced": "Lessons left out",
+          "kept": "Lessons kept",
+          "score": "Penalty {penalty} (lower is better; 0 means no gaps, an even spread and balanced days). The improvement pass removed {improved}% of the first penalty.",
+          "complete": "Every lesson the requirements ask for was placed.",
+          "splitDoubles": "{count, plural, one {# double period was placed as two single lessons.} other {# double periods were placed as two single lessons.}}",
+          "withoutTeacher": "{count, plural, one {# lesson has no teacher in its requirement} other {# lessons have no teacher in their requirement}}, so no teacher was reserved for them.",
+          "skipped": "{count, plural, one {# requirement was ignored (its class is not active in this year or the subject was removed).} other {# requirements were ignored (their class is not active in this year or the subject was removed).}}",
+          "timeLimitReached": "The search stopped at the time limit. A longer limit may find a better timetable.",
+          "unplacedTitle": "Lessons that could not be placed",
+          "unplacedHint": "Fix the cause (the teacher, the room, the limit) and generate again, or place these lessons by hand in the grid.",
+          "row": "{class} · {subject}: {count, plural, one {# lesson} other {# lessons}}",
+          "unknown": "Unknown",
+          "noTeacher": "No teacher"
+        },
+        "reasons": {
+          "TEACHER_OVERLOADED": "{teacher} has {a} lessons a week but is available for only {b} periods.",
+          "CLASS_OVERLOADED": "{class} has {a} lessons a week but only {b} lesson periods.",
+          "NO_ROOM": "No room of the needed type fits this class, or those rooms are full all week ({a} lessons want {b} room periods).",
+          "MAX_PER_DAY": "{subject} needs {a} lessons a week, but its daily limit allows only {b}.",
+          "NO_COMMON_SLOT": "The class is free in {a} periods and {teacher} in {b}, but never at the same time.",
+          "ROOM_BUSY": "The class and {teacher} are free together in {a} periods, but every suitable room is taken then.",
+          "NOT_FOUND": "No arrangement was found in the time allowed. The class and {teacher} are free together in {a} periods; try a longer limit or place it by hand."
+        },
+        "availability": {
+          "intro": "Mark the periods a teacher cannot teach. The generator never places their lessons there. Hand-made lessons are not checked against this.",
+          "teacher": "Teacher",
+          "noTeachers": "There are no teachers yet.",
+          "noPeriods": "The default bell schedule has no lesson periods.",
+          "loadFailed": "We couldn't load the availability. Please try again.",
+          "caption": "Periods the teacher cannot teach",
+          "period": "Period",
+          "periodNo": "Period {n}",
+          "wholeDay": "Whole day",
+          "free": "Free",
+          "off": "Not available",
+          "toggleDay": "{day}: the whole day",
+          "togglePeriod": "{day}, {period}",
+          "save": "Save",
+          "saved": "Availability saved.",
+          "saveFailed": "We couldn't save the availability. Please try again.",
+          "clear": "Clear all",
+          "count": "{count, plural, =0 {Available all week} one {# mark} other {# marks}}"
+        }
       }
     },
     "fees": {
@@ -17431,7 +18096,10 @@
         "archiveTitle": "Archive this plan?",
         "archiveBody": "An archived plan can no longer be changed. This cannot be undone.",
         "deleteTitle": "Delete this plan?",
-        "deleteBody": "This plan was never submitted. It is removed for good."
+        "deleteBody": "This plan was never submitted. It is removed for good.",
+        "print": "Print / PDF",
+        "preparingPdf": "Preparing the PDF…",
+        "pdfFailed": "We couldn’t make the PDF of this plan."
       },
       "review": {
         "title": "Review",
@@ -18879,7 +19547,10 @@
         "feedback": "Your teacher's feedback",
         "points": "Points: {awarded} of {max}",
         "checkRight": "Automatic check: right",
-        "checkWrong": "Automatic check: not right"
+        "checkWrong": "Automatic check: not right",
+        "childAnswer": "Your child's answer",
+        "childFeedback": "The teacher's feedback",
+        "backToExams": "Back to exams"
       }
     },
     "exams": {
@@ -18907,7 +19578,8 @@
           "STARTED": "Started",
           "HANDED_IN": "Handed in",
           "MISSED": "Not taken"
-        }
+        },
+        "answers": "See the answers"
       },
       "refresh": "Refresh",
       "back": "All exams",
@@ -19305,7 +19977,8 @@
         "missing": "Not uploaded",
         "pending": "Waiting for review",
         "accepted": "Accepted",
-        "rejected": "Needs replacing"
+        "rejected": "Needs replacing",
+        "expired": "Expired"
       },
       "attached": "A file is attached.",
       "choose": "Choose a file",
@@ -19316,7 +19989,13 @@
       "submit": "Send for review",
       "submitHint": "Once sent, your documents are locked until a reviewer has decided.",
       "submitted": "Sent for review.",
-      "noRequirements": "Your country has no requirements set up yet, so verification isn't available."
+      "noRequirements": "Your country has no requirements set up yet, so verification isn't available.",
+      "validity": "Valid {months} months from the date on it",
+      "expiresOn": "Expires {date}",
+      "expiredOn": "Expired {date}",
+      "expiredHint": "This document has expired. Upload a new one to renew it.",
+      "minorsRequired": "Needed before you can teach children",
+      "renew": "Upload a new one"
     },
     "listing": {
       "title": "Listing",
@@ -22233,6 +22912,154 @@
         "statement": "Statement ({count, plural, one {# line} other {# lines}})",
         "noLines": "This payout covers no lines."
       }
+    }
+  },
+  "schoolBilling": {
+    "off": "Plan and billing is not available for this school yet.",
+    "loadFailed": "We couldn't load the plan right now.",
+    "title": "Plan and billing",
+    "subtitle": "Your school's plan with the platform, what it costs for your number of students, and your invoices.",
+    "state": {
+      "NONE": "Free plan",
+      "MANUAL": "Set by the platform",
+      "TRIALING": "Free trial",
+      "ACTIVE": "Paid",
+      "GRACE": "Not renewed",
+      "EXPIRED": "Ended"
+    },
+    "headline": {
+      "NONE": "Your school is on the free plan. Choose a plan below to get more features.",
+      "MANUAL": "The platform set up your plan. It runs until {date}.",
+      "TRIALING": "Your free trial runs until {date}.",
+      "ACTIVE": "Your plan is paid until {date}.",
+      "GRACE": "Your paid year ended. Your school keeps its plan until {date}; renew before then.",
+      "EXPIRED": "Your plan ended, so your school is on the free plan again. No data was deleted."
+    },
+    "blocked": {
+      "MANAGED_BY_PLATFORM": "The platform manages this plan. Contact the platform to change it.",
+      "PAID_AHEAD": "The next year is already paid.",
+      "NO_PRICE": "No plan has a price in your country yet."
+    },
+    "current": {
+      "title": "Your plan",
+      "freePlan": "Free plan",
+      "students": "Active students counted",
+      "discountValue": "{percent}% off",
+      "discountUntil": "Your school's discount, until {date}",
+      "discount": "Your school's discount",
+      "trialDays": "{days} days",
+      "trialOffered": "Free trial available",
+      "countRule": "The price is for the students who are active when the invoice is made. If a year ends without a payment, your school keeps its plan for {graceDays} more days, then moves to the free plan. Nothing is deleted."
+    },
+    "open": {
+      "title": "Invoice {number} is waiting",
+      "due": "Pay by {date}",
+      "pay": "Pay now"
+    },
+    "plans": {
+      "title": "Plans for your school",
+      "intro": "Prices are for one year and depend on how many active students your school has.",
+      "empty": "No plan can be bought in your country yet.",
+      "current": "Your plan",
+      "perYear": "per year",
+      "list": "List price for {students} students",
+      "sizeDiscount": "Discount for your school's size",
+      "schoolDiscount": "Your school's discount ({percent}%)",
+      "tooSmall": "Your school has more students than this plan allows ({max}).",
+      "linesCaption": "How the price of {plan} is made",
+      "lineRange": "Students",
+      "lineStudents": "Counted",
+      "lineDiscount": "Discount",
+      "lineAmount": "Amount",
+      "renew": "Renew for a year",
+      "choose": "Choose this plan",
+      "try": "Try free for {days} days",
+      "hideDetails": "Hide the details",
+      "showDetails": "How is this priced?",
+      "issueFailed": "We couldn't make the invoice."
+    },
+    "mode": {
+      "FLAT": "One price",
+      "BAND": "By school size",
+      "PER_STUDENT": "Per student"
+    },
+    "trial": {
+      "title": "Start a free trial of {plan}?",
+      "body": "Your school gets this plan free for {days} days. A school can have one free trial. Nothing is charged.",
+      "start": "Start the trial",
+      "failed": "We couldn't start the trial."
+    },
+    "invoices": {
+      "title": "Invoices and receipts",
+      "empty": "No invoices yet.",
+      "period": "{from} to {to}",
+      "kind": {
+        "open": "Waiting for payment",
+        "paid": "Paid",
+        "expired": "Expired",
+        "void": "Cancelled"
+      }
+    },
+    "receipt": {
+      "title": "Receipt",
+      "invoiceTitle": "Invoice",
+      "plan": "Plan",
+      "period": "Period",
+      "students": "Students counted",
+      "list": "List price",
+      "total": "Total",
+      "status": "Status",
+      "paidAt": "Paid on",
+      "due": "Pay by",
+      "provider": "Paid through",
+      "close": "Close"
+    },
+    "pay": {
+      "confirmTitle": "Pay the invoice?",
+      "confirmBody": "You will go to the payment service to pay invoice {number} ({amount}). Come back here when you are done.",
+      "continue": "Go to payment",
+      "opening": "Opening the payment page…",
+      "failed": "We couldn't start the payment.",
+      "notAvailableHelp": "This invoice cannot be paid any more. Open the plan page again.",
+      "unsafeLink": "The payment page could not be opened safely. Try again in a moment.",
+      "cannotOpen": "A payment for this invoice was already started.",
+      "checkStarted": "Check that payment"
+    },
+    "return": {
+      "checking": "Checking with the payment service",
+      "amountOfPayment": "Amount of this payment:",
+      "checkAgain": "Check again",
+      "toInvoice": "Back to the plan",
+      "toWorkspace": "Back to my schools",
+      "succeeded": {
+        "title": "Payment confirmed",
+        "body": "The payment service confirmed it. The invoice is now your receipt, and your school's plan shows its new year."
+      },
+      "pending": {
+        "title": "Not confirmed yet",
+        "body": "We are still waiting for the payment service. We keep checking, so you can leave this page. If you did not finish paying, you can continue from the plan page. If you did pay, do not pay again."
+      },
+      "review": {
+        "title": "This payment is being checked",
+        "body": "What the payment service reported does not match, so a person has to look at it. Do not pay again. Your plan is not changed until it is checked."
+      },
+      "cancelled": {
+        "title": "The payment was not completed",
+        "body": "It was cancelled or ran out of time. You can try again from the plan page. If money left your account, do not pay again: it is recorded once the payment service confirms it."
+      },
+      "failed": {
+        "title": "The payment did not go through",
+        "body": "If money left your account anyway, it is recorded once the payment service confirms it. Check the plan page in a few minutes."
+      },
+      "reversed": {
+        "title": "This payment was reversed",
+        "body": "The plan page shows where things stand."
+      },
+      "unknown": {
+        "title": "We can't tell which payment this was",
+        "body": "The plan page shows what has been confirmed, and every paid invoice is a receipt. If you paid and it does not appear, wait a few minutes, and do not pay again."
+      },
+      "loadFailed": "We couldn't check the payment right now."
     }
   },
   "reports": {

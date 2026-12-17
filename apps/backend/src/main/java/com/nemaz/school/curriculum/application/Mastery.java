@@ -18,6 +18,7 @@ import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.curriculum.application.CurriculumSchools.SchoolInfo;
 import com.nemaz.school.curriculum.application.SchoolModels.EvidenceView;
 import com.nemaz.school.curriculum.application.SchoolModels.MasteryView;
+import com.nemaz.school.curriculum.application.SchoolModels.ProgressAvailability;
 import com.nemaz.school.curriculum.application.SchoolModels.RecordMastery;
 import com.nemaz.school.guardians.GuardianAccess;
 import com.nemaz.school.guardians.GuardianPermission;
@@ -194,6 +195,24 @@ public class Mastery {
 			return java.util.Optional.of(Viewer.GUARDIAN);
 		}
 		return java.util.Optional.empty();
+	}
+
+	/**
+	 * The one fact a guardian may read before asking for a child's levels: whether the school has the curriculum on. Only an
+	 * ACTIVE, unrestricted guardian link with {@code view_academics} to an ACTIVE student of the school (read now, per request) gets
+	 * an answer; <b>everybody else gets the same 404 as for a student that does not exist</b>. It reveals nothing but on or off, so
+	 * it is not audited like a read of levels.
+	 */
+	public ProgressAvailability progressAvailability(CurrentUser user, UUID schoolId, UUID studentId) {
+		boolean enrolled = this.jdbc.sql("select exists (select 1 from school_students where school_id = :school and student_id = :student and status = 'ACTIVE')")
+			.param("school", schoolId)
+			.param("student", studentId)
+			.query(Boolean.class)
+			.single();
+		if (!enrolled || !this.guardians.can(user.userId(), studentId, GuardianPermission.VIEW_ACADEMICS)) {
+			throw ApiException.notFound("curriculum.student_not_found");
+		}
+		return new ProgressAvailability(this.settings.featureEnabled(schoolId));
 	}
 
 	/** The current level per objective (the newest decision), in objective id order; optional subject filter. */

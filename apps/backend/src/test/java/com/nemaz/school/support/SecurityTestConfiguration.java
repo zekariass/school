@@ -105,4 +105,11 @@ public class SecurityTestConfiguration {
 		return new ControllableReportSource(gate);
 	}
 
+	// m29 payment reconciliation
+	/** The reversal side of the test payable (see its Javadoc). */
+	@Bean
+	FakePayableReversal fakePayableReversal() {
+		return new FakePayableReversal();
+	}
+
 }

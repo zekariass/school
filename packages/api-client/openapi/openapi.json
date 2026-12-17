@@ -5379,6 +5379,184 @@
         "tags" : [ "platform-billing" ]
       }
     },
+    "/api/v1/platform/billing/school-discounts" : {
+      "get" : {
+        "operationId" : "listCurrentSchoolDiscounts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageSchoolDiscount"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Every school discount that is in force or starts later, newest first (keyset). platform.billing.manage",
+        "tags" : [ "platform-billing" ]
+      }
+    },
+    "/api/v1/platform/billing/schools/{schoolId}/discounts" : {
+      "get" : {
+        "operationId" : "listSchoolDiscounts",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SchoolDiscount"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A school's discounts, the history included, newest first. 404 school.not_found. platform.billing.manage",
+        "tags" : [ "platform-billing" ]
+      },
+      "post" : {
+        "operationId" : "createSchoolDiscount",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSchoolDiscountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolDiscount"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Gives a school a percentage off its plan from a day (default today in the school's zone) until a day or until revoked. It applies to invoices issued while it is in force, never to one already issued. 400 school_billing.discount_in_past|discount_window_invalid, 404 school.not_found, 409 school_billing.discount_overlaps. Audited (the note is not). platform.billing.manage",
+        "tags" : [ "platform-billing" ]
+      }
+    },
+    "/api/v1/platform/billing/schools/{schoolId}/discounts/{discountId}/revoke" : {
+      "post" : {
+        "operationId" : "revokeSchoolDiscount",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "discountId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolDiscount"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Revokes a school discount: from now on no new invoice gets it (invoices issued with it keep it). 404 school_billing.discount_not_found, 409 school_billing.discount_revoked. Audited. platform.billing.manage",
+        "tags" : [ "platform-billing" ]
+      }
+    },
     "/api/v1/platform/curriculum/levels/{levelId}" : {
       "delete" : {
         "operationId" : "deleteCurriculumLevel",
@@ -7663,6 +7841,293 @@
         "tags" : [ "platform-organizations" ]
       }
     },
+    "/api/v1/platform/payments/discrepancies" : {
+      "get" : {
+        "operationId" : "listPaymentDiscrepancies",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "RESOLVED", "IGNORED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "kind",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "MISSED_SUCCESS: the provider confirmed a success we had not recorded (applied through the verified path); AMOUNT_MISMATCH, CURRENCY_MISMATCH, REFERENCE_MISMATCH: the provider reports another amount, currency or payment; STATUS_MISMATCH: the provider reports another status (for example FAILED for a payment we hold as SUCCEEDED); UNKNOWN_AT_PROVIDER: the provider does not know a payment we hold as SUCCEEDED",
+            "enum" : [ "MISSED_SUCCESS", "AMOUNT_MISMATCH", "CURRENCY_MISMATCH", "REFERENCE_MISMATCH", "STATUS_MISMATCH", "UNKNOWN_AT_PROVIDER" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "providerCode",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "schoolId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "paymentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPagePaymentDiscrepancy"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Discrepancies newest first, keyset paging, narrowed by status, kind, provider, school or payment",
+        "tags" : [ "platform-payments" ]
+      }
+    },
+    "/api/v1/platform/payments/discrepancies/{discrepancyId}" : {
+      "get" : {
+        "operationId" : "getPaymentDiscrepancy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "discrepancyId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentDiscrepancyDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One discrepancy with its payment (ids, codes, amounts, references; no payer) and every discrepancy of that payment. 404 payment.discrepancy_not_found",
+        "tags" : [ "platform-payments" ]
+      }
+    },
+    "/api/v1/platform/payments/discrepancies/{discrepancyId}/ignore" : {
+      "post" : {
+        "operationId" : "ignorePaymentDiscrepancy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "discrepancyId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/IgnorePaymentDiscrepancyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentDiscrepancy"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Close an OPEN discrepancy as ignored with a reason code. 409 payment.discrepancy_decided; audited",
+        "tags" : [ "platform-payments" ]
+      }
+    },
+    "/api/v1/platform/payments/discrepancies/{discrepancyId}/resolve" : {
+      "post" : {
+        "operationId" : "resolvePaymentDiscrepancy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "discrepancyId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ResolvePaymentDiscrepancyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentDiscrepancy"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Close an OPEN discrepancy as resolved with a code. RETURNED_TO_PAYER (a mismatched payment whose money was returned outside the system; needs the return's reference) also ends the payment so its payable can be paid again; on any other kind 409 payment.discrepancy_resolution_invalid. 409 payment.discrepancy_decided; audited",
+        "tags" : [ "platform-payments" ]
+      }
+    },
+    "/api/v1/platform/payments/lookup" : {
+      "post" : {
+        "operationId" : "lookupReconciledPayment",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PaymentLookupRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReconciledPayment"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Find a payment by our merchant reference or the provider's reference, exactly (in the body, never a URL). 404 payment.not_found; rate limited; audited without the value",
+        "tags" : [ "platform-payments" ]
+      }
+    },
+    "/api/v1/platform/payments/reconciliation" : {
+      "get" : {
+        "operationId" : "getPaymentReconciliationOverview",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentReconciliationOverview"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Whether the reconciliation is on, its window, the open discrepancies per kind, the last finished run and the run that waits or runs now",
+        "tags" : [ "platform-payments" ]
+      }
+    },
     "/api/v1/platform/payments/reconciliation.csv" : {
       "get" : {
         "operationId" : "exportPaymentReconciliation",
@@ -7713,6 +8178,162 @@
           }
         },
         "summary" : "Every payment opened from..to (UTC calendar days, inclusive, at most 93) as a CSV file to compare with a provider's settlement report by hand: references, status, verification, amount, currency, payable and school ids; no payer, name or checkout link. providerCode narrows it. platform.payments.read; audited; rate limited (10 per 10 minutes, 429 payment.export_rate_limited, 503 rate_limit.unavailable); at most 50000 rows (422 payment.export_too_large); 400 payment.reconciliation_range_invalid, payment.reconciliation_range_too_long",
+        "tags" : [ "platform-payments" ]
+      }
+    },
+    "/api/v1/platform/payments/reconciliation/runs" : {
+      "get" : {
+        "operationId" : "listPaymentReconciliationRuns",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPagePaymentReconciliationRun"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Reconciliation runs, newest first, keyset paging",
+        "tags" : [ "platform-payments" ]
+      },
+      "post" : {
+        "operationId" : "requestPaymentReconciliationRun",
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentReconciliationRun"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Ask for a reconciliation run over the window now (the job starts it within a minute). 403 payment.reconciliation_disabled while off; 409 payment.reconciliation_running while one waits or runs; rate limited (10 an hour, 429 payment.reconciliation_rate_limited, 503 rate_limit.unavailable); audited",
+        "tags" : [ "platform-payments" ]
+      }
+    },
+    "/api/v1/platform/payments/{paymentId}/reversal" : {
+      "get" : {
+        "operationId" : "previewPaymentReversal",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "paymentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentReversalPreview"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "What marking the payment reversed would do now, per owner (effects), or why it may not (refusalCode). 404 payment.not_found",
+        "tags" : [ "platform-payments" ]
+      },
+      "post" : {
+        "operationId" : "reversePayment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "paymentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReversePaymentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentReversal"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Mark a SUCCEEDED, VERIFIED payment REVERSED (a refund made outside the system or a chargeback; always the whole payment), with a reason code and the provider's or bank's reference; the payable's owner reverses its effects in the same transaction. 403 payment.reconciliation_disabled; 400 payment.reversal_reference_invalid; 409 payment.already_reversed, payment.reversal_state, payment.reversal_unsupported or the owner's code (fee.credit_in_use, fee.reversal_not_settled, billing.reversal_not_settled, tutoring.reversal_refund_first ...); rate limited; audited",
         "tags" : [ "platform-payments" ]
       }
     },
@@ -7828,7 +8449,74 @@
         "tags" : [ "question-banks" ]
       }
     },
+    "/api/v1/platform/question-banks/education-systems" : {
+      "get" : {
+        "operationId" : "listPlatformQuestionBankEducationSystems",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/QuestionBankEducationSystem"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The active education systems a platform bank may be meant for (with the countries from /reference/countries, the picker of the console)",
+        "tags" : [ "question-banks" ]
+      }
+    },
     "/api/v1/platform/question-banks/{bankId}" : {
+      "get" : {
+        "operationId" : "getPlatformQuestionBank",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuestionBank"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "tags" : [ "question-banks" ]
+      },
       "patch" : {
         "operationId" : "updatePlatformQuestionBank",
         "parameters" : [ {
@@ -13100,6 +13788,51 @@
         },
         "summary" : "The verification requirements of a country in the order tutors see them (empty for a country without any), with the name in the caller's language. platform.tutors.requirements.manage",
         "tags" : [ "platform-tutors" ]
+      },
+      "post" : {
+        "operationId" : "createTutorRequirement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "countryCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutorRequirementCreateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorRequirementPolicyView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Adds a verification requirement to a country (code, names per language with English required, document needed, mandatory, required for minors, validity period, sort order; audited). It applies to the next submission and verification: no tutor is touched. 400 tutor.country_not_available|requirement_needs_document; 409 tutor.requirement_exists (a retired requirement keeps its code), tutor.requirement_last_mandatory (a country without a mandatory document needs the new one to be). platform.tutor_requirements.manage",
+        "tags" : [ "platform-tutors" ]
       }
     },
     "/api/v1/platform/tutors/requirements/{countryCode}/{requirementCode}" : {
@@ -13152,7 +13885,95 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Changes whether a requirement is mandatory and its sort order (a value left out stays; audited). It changes the rule only: no profile or request is touched, a VERIFIED tutor stays verified, and the new rule applies to the next submission and the next verification, a request already waiting included. 404 tutor.requirement_not_found; 409 tutor.requirement_last_mandatory (a country keeps at least one mandatory document). platform.tutors.requirements.manage",
+        "summary" : "Changes whether a requirement is mandatory, its sort order, whether it is required for minors and its validity period (a value left out stays; audited). It changes the rule only: no profile, request or document is touched, a VERIFIED tutor stays verified, and the new rule applies to the next submission and the next verification, a request already waiting included. 404 tutor.requirement_not_found; 409 tutor.requirement_last_mandatory (a country keeps at least one mandatory document), tutor.requirement_retired; 400 tutor.requirement_needs_document. platform.tutor_requirements.manage",
+        "tags" : [ "platform-tutors" ]
+      }
+    },
+    "/api/v1/platform/tutors/requirements/{countryCode}/{requirementCode}/restore" : {
+      "post" : {
+        "operationId" : "restoreTutorRequirement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "countryCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "requirementCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorRequirementPolicyView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Brings a retired requirement back with the settings it had; restoring an active one changes nothing. 404 tutor.requirement_not_found. platform.tutor_requirements.manage",
+        "tags" : [ "platform-tutors" ]
+      }
+    },
+    "/api/v1/platform/tutors/requirements/{countryCode}/{requirementCode}/retire" : {
+      "post" : {
+        "operationId" : "retireTutorRequirement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "countryCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "requirementCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorRequirementPolicyView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Retires a requirement (never deleted): it is asked of nobody from now on and the documents already accepted stay on record; verified tutors stay verified. Retiring a retired requirement changes nothing. 404 tutor.requirement_not_found; 409 tutor.requirement_last_mandatory. platform.tutor_requirements.manage",
         "tags" : [ "platform-tutors" ]
       }
     },
@@ -18556,6 +19377,52 @@
         "tags" : [ "attendance-checkin" ]
       }
     },
+    "/api/v1/schools/{schoolId}/attendance/my-lessons" : {
+      "get" : {
+        "operationId" : "getMyAttendanceLessons",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyLessons"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The lessons the caller teaches on a school-local date (default today) from the school's published timetable, each with the slot (P1..P8) of its period roll, its subject and times, whether the roll was taken (and how many students are marked) and whether the caller may take it (canTake: the usual rule, so a substitute who is not a teacher of the class sees the lesson but cannot take it). A cancelled lesson is not listed; a substituted one is listed for the substitute and no longer for its usual teachers. Empty without a published timetable (or with the timetable off) or when the caller teaches nothing. Any member of the school who can see it (404 for everybody else); the answer is about the caller only. 409 attendance.date_in_future for a date after tomorrow's start tolerance, 400 attendance.date_too_old for one older than 400 days",
+        "tags" : [ "attendance" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/attendance/period-report" : {
       "get" : {
         "operationId" : "getAttendancePeriodReport",
@@ -19277,6 +20144,275 @@
         },
         "summary" : "Rename, change the rule's parameters or (de)activate a badge (school.points.manage); badges already granted stay",
         "tags" : [ "badges" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/billing" : {
+      "get" : {
+        "operationId" : "getSchoolBilling",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolBillingView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's plan with the platform (state, plan, dates), its ACTIVE students counted now, the trial, its own discount, the open invoice and whether it can ask for one (blocked: MANAGED_BY_PLATFORM, PAID_AHEAD, NO_PRICE). school.plan.manage; 403 school_billing.disabled",
+        "tags" : [ "school-billing" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/billing/invoices" : {
+      "get" : {
+        "operationId" : "listSchoolPlanInvoices",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPagePlatformInvoice"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's plan invoices, newest first (keyset). school.plan.manage",
+        "tags" : [ "school-billing" ]
+      },
+      "post" : {
+        "operationId" : "createSchoolPlanInvoice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SchoolPlanChoice"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformInvoice"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The invoice for the next year of the plan at today's price for the school's size (201), or the one already open for that plan at the price it was issued at (200); an open invoice of another plan is replaced. Pay it with POST /payments {payableType: PLATFORM_INVOICE, payableId}. A year ahead at most. 409 school_billing.managed_by_platform|paid_ahead|plan_change_unsupported|plan_too_small|nothing_to_pay, billing.payment_in_progress, 422 school_billing.no_price, 429 school_billing.rate_limited. school.plan.manage",
+        "tags" : [ "school-billing" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/billing/invoices/{invoiceId}" : {
+      "get" : {
+        "operationId" : "getSchoolPlanInvoice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "invoiceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformInvoice"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One plan invoice of the school (once PAID it is the receipt: number, period, students counted, amounts, paid date, provider). 404 billing.invoice_not_found. school.plan.manage",
+        "tags" : [ "school-billing" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/billing/quotes" : {
+      "get" : {
+        "operationId" : "getSchoolPlanQuotes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolPlanQuotes"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "What one year of each plan with a price in the school's country costs this school today: its ACTIVE students, the list amount, the volume discount of its size, its own discount and what would be charged, with the lines. school.plan.manage",
+        "tags" : [ "school-billing" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/billing/trial" : {
+      "post" : {
+        "operationId" : "startSchoolPlanTrial",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SchoolPlanChoice"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolBillingView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Starts the free trial of a plan (once per school, only for a school that never had a plan; school_billing.trial_days). 409 school_billing.trial_unavailable|trial_used|plan_too_small, 422 school_billing.no_price, 429 school_billing.rate_limited. Audited. school.plan.manage",
+        "tags" : [ "school-billing" ]
       }
     },
     "/api/v1/schools/{schoolId}/classes" : {
@@ -27139,6 +28275,52 @@
           }
         },
         "summary" : "The student's current level on each objective (the newest decision), a page at a time; subjectId narrows it. The student, their teachers and their guardians (an active, unrestricted link with view_academics) only: 404 curriculum.student_not_found for everybody else, classmates and administrators included. The teacher's basis note and who decided are given to staff only",
+        "tags" : [ "curriculum" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/curriculum/students/{studentId}/progress-availability" : {
+      "get" : {
+        "operationId" : "getStudentCurriculumProgressAvailability",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "studentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CurriculumProgressAvailability"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Whether this school shows curriculum progress for the child: progressAvailable is true while the school has the curriculum feature on. For the child's guardians only (an ACTIVE, unrestricted link with view_academics, read per request); 404 curriculum.student_not_found for everybody else, the same as for an unknown student. Says nothing about the child's levels",
         "tags" : [ "curriculum" ]
       }
     },
@@ -36852,6 +38034,60 @@
         "tags" : [ "lessonPlans" ]
       }
     },
+    "/api/v1/schools/{schoolId}/lesson-plans/{planId}/pdf" : {
+      "get" : {
+        "operationId" : "printLessonPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The plan as a PDF in its template's layout (made now, stored nowhere), for exactly those who may read the plan. language is optional (else the request's; the section headings fall back to English). A sample format says so on every page. Never cached. 404 lesson_plan.not_found; 422 lesson_plan.unprintable_text (fields); 429 lesson_plan.print_rate_limited",
+        "tags" : [ "lessonPlans" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/lesson-plans/{planId}/resources" : {
       "put" : {
         "operationId" : "setLessonPlanResources",
@@ -41862,8 +43098,24 @@
             "format" : "uuid"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PortfolioShareRequest"
+              }
+            }
+          }
+        },
         "responses" : {
           "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioStoryShareView"
+                }
+              }
+            },
             "description" : "OK"
           },
           "default" : {
@@ -41877,7 +43129,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Deferred (rule book P6): reviewers of an APPROVED item with effective visibility CLASS or SCHOOL get 422 portfolio.share_unsupported (409 portfolio.share_not_eligible otherwise); everybody else the usual 403 and 404. Sharing needs a media copy operation that does not exist yet",
+        "summary" : "Shares an APPROVED item to its class's story (the class feed) as an ACHIEVEMENT post of the sharer (rule book P6): the title as text and feed-owned copies of the images, the student and the tagged children tagged. For the item's reviewers who lead (LEAD, CO_TEACHER) or manage the class and may post to its feed, while the school switch portfolio.share_to_story.enabled is on (403 portfolio.share_disabled / portfolio.share_not_allowed; 403 portfolio.review_not_allowed and 404 as for every reviewer action). 409 portfolio.share_not_eligible (not APPROVED, taken down, no class, effective visibility below CLASS, the student no longer in the class), portfolio.share_no_images, portfolio.already_shared. Consent: 422 portfolio.media_consent_missing (property students: every shown child needs media-publication consent) or portfolio.media_confirmation_required (with no other child tagged, send confirmNoUnconsentedStudents: true). The post then follows the feed's rules, and goes away when the item is archived, deleted, taken down, narrowed below CLASS or its student leaves the class",
         "tags" : [ "portfolio" ]
       }
     },
@@ -49980,6 +51232,98 @@
         "tags" : [ "timetable" ]
       }
     },
+    "/api/v1/schools/{schoolId}/timetable/generation-jobs/{jobId}" : {
+      "get" : {
+        "operationId" : "getTimetableGenerationJob",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableGenerationJob"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A generation run: status, progress, and when finished the summary (placed and unplaced lessons with reasons, the score). 404 timetable.generation_job_not_found",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/generation-jobs/{jobId}/cancel" : {
+      "post" : {
+        "operationId" : "cancelTimetableGeneration",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableGenerationJob"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Cancel a queued or running generation: nothing is written to the draft. 409 timetable.generation_not_cancellable once it has ended",
+        "tags" : [ "timetable" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/timetable/my" : {
       "get" : {
         "operationId" : "getMyTimetable",
@@ -50528,6 +51872,111 @@
           }
         },
         "summary" : "The lessons held in one room between two dates (default: the next 7 days; at most 42), room changes included: timetable managers",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/teacher-availability" : {
+      "get" : {
+        "operationId" : "listTimetableTeacherAvailability",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "teacherId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TimetableTeacherAvailability"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The periods teachers cannot teach (teachers without any are not listed; with teacherId the teacher is always returned). 404 timetable.teacher_not_found",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/teacher-availability/{teacherId}" : {
+      "put" : {
+        "operationId" : "setTimetableTeacherAvailability",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "teacherId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableAvailabilityRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableTeacherAvailability"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Replace the periods a teacher cannot teach (weekday 1 = Monday plus a bell period number, or the whole day). The generator never places the teacher there. 400 timetable.teacher_invalid",
         "tags" : [ "timetable" ]
       }
     },
@@ -51294,6 +52743,174 @@
           }
         },
         "summary" : "Replace a lesson of a DRAFT version: move it to another weekday or period, change its subject, room or teachers (same rules and clashes as placing one)",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/entries/{entryId}/locked" : {
+      "put" : {
+        "operationId" : "lockTimetableEntry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "entryId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableLockRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableEntry"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Lock or unlock a lesson of a DRAFT version: the generator keeps a locked lesson where it is. 409 timetable.version_not_draft; 404 timetable.entry_not_found",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/generate" : {
+      "post" : {
+        "operationId" : "generateTimetable",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableGenerateRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableGenerationJob"
+                }
+              }
+            },
+            "description" : "Accepted"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Start the generator on a DRAFT version: it fills the draft from the school's weekly requirements, bell schedule, rooms and teachers' unavailable periods in the background (poll the job). Locked lessons are kept (see existing). One run per school at a time. 403 timetable.generator_disabled; 409 timetable.version_not_draft / generator_running; 400 timetable.generator_options_invalid; 429 timetable.generator_rate_limited",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/generation-jobs" : {
+      "get" : {
+        "operationId" : "listTimetableGenerationJobs",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TimetableGenerationJob"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The latest generation runs on a version, newest first",
         "tags" : [ "timetable" ]
       }
     },
@@ -59721,6 +61338,46 @@
         },
         "required" : [ "status", "studentId" ]
       },
+      "AttendancePeriod" : {
+        "type" : "object",
+        "description" : "One lesson of the class's published timetable as a period roll: slot is P1..P8 (the period number); the subject of the lesson is the subject of a roll created for it (still fixed once the roll exists). Cancelled lessons are not listed; a substituted or moved one is, with its state",
+        "properties" : {
+          "endsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "mine" : {
+            "type" : "boolean",
+            "description" : "The caller teaches this lesson on this date (as its teacher or as the substitute)"
+          },
+          "periodNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "slot" : {
+            "type" : "string"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "state" : {
+            "type" : "string"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "taken" : {
+            "type" : "boolean",
+            "description" : "A roll already exists for this period"
+          }
+        },
+        "required" : [ "endsAt", "slot", "startsAt", "state", "subjectId" ]
+      },
       "AttendanceRecordOutcome" : {
         "type" : "object",
         "description" : "What happened to one submitted mark: APPLIED (written, record has the new version), UNCHANGED (the record already held exactly this) or CONFLICT (the record changed since you read it: nothing was overwritten, record is what is stored now and submitted is what you sent)",
@@ -59945,6 +61602,13 @@
           "mayEditLocked" : {
             "type" : "boolean"
           },
+          "periods" : {
+            "type" : "array",
+            "description" : "The periods of the class's published timetable on this date (empty without one): slots already lists their slot codes, this adds the lesson behind each. A class that is not in a published timetable that day gets an empty list and the school's own slots",
+            "items" : {
+              "$ref" : "#/components/schemas/AttendancePeriod"
+            }
+          },
           "sessionId" : {
             "type" : "string",
             "format" : "uuid"
@@ -59971,7 +61635,8 @@
           },
           "subjectId" : {
             "type" : "string",
-            "format" : "uuid"
+            "format" : "uuid",
+            "description" : "The roll's subject; before a roll exists, the subject of the period's lesson when the timetable names one"
           },
           "subjectName" : {
             "type" : "string"
@@ -59988,7 +61653,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "classId", "counts", "date", "locksAt", "slot", "slots", "students", "timeZone" ]
+        "required" : [ "classId", "counts", "date", "locksAt", "periods", "slot", "slots", "students", "timeZone" ]
       },
       "AttendanceSubmittedMark" : {
         "type" : "object",
@@ -63142,7 +64807,7 @@
       },
       "CreatePlanPriceRequest" : {
         "type" : "object",
-        "description" : "A new price version for a plan in a country. effectiveFrom defaults to now and may not be in the past or more than two years ahead; a STANDARD price must start after the plan's latest standard price of that country and takes effect for quotes from then on (invoices already issued keep their price). A PROMOTION needs effectiveUntil, the same currency as the standard price, an amount not above it and no overlap with another promotion",
+        "description" : "A new price version for a plan in a country. effectiveFrom defaults to now and may not be in the past or more than two years ahead; a STANDARD price must start after the plan's latest standard price of that country and takes effect for quotes from then on (invoices already issued keep their price). A PROMOTION needs effectiveUntil, the same currency as the standard price, an amount not above it and no overlap with another promotion (never for a school plan). pricingMode (default FLAT): a school plan may be priced by size, BAND (amountMinor 0 or left out, the amounts are the tiers') or PER_STUDENT (amountMinor per student, the tiers carry the volume discounts); tiers start at 0, follow each other without a gap and the last has no maxStudents",
         "properties" : {
           "amountMinor" : {
             "type" : "integer",
@@ -63169,9 +64834,22 @@
           "kind" : {
             "type" : "string",
             "enum" : [ "STANDARD", "PROMOTION" ]
+          },
+          "pricingMode" : {
+            "type" : "string",
+            "description" : "FLAT: amountMinor whatever the size. BAND (school plans): the size band the school's ACTIVE student count falls in gives the amount, less the band's discount. PER_STUDENT (school plans): amountMinor per student, each tier's discount applies to the students in it (graduated)",
+            "enum" : [ "FLAT", "BAND", "PER_STUDENT" ]
+          },
+          "tiers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanPriceTier"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
           }
         },
-        "required" : [ "amountMinor", "countryCode", "currencyCode", "kind" ]
+        "required" : [ "countryCode", "currencyCode", "kind" ]
       },
       "CreatePolicyRequest" : {
         "type" : "object",
@@ -63240,6 +64918,36 @@
           }
         },
         "required" : [ "roleCode", "scope", "userId" ]
+      },
+      "CreateSchoolDiscountRequest" : {
+        "type" : "object",
+        "description" : "A percentage off (basis points, 1 to 10000) with a reason code and an optional note (at most 500 characters; kept in the discount only, never in audit rows or notifications), from startsOn (default today in the school's zone, never in the past) until endsOn (inclusive, optional). It may not overlap another discount of the school that is not revoked",
+        "properties" : {
+          "endsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "percentBasisPoints" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 1
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "PILOT", "PARTNERSHIP", "NON_PROFIT", "HARDSHIP", "LOYALTY", "OTHER" ]
+          },
+          "startsOn" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "percentBasisPoints", "reasonCode" ]
       },
       "CreateSchoolRequest" : {
         "type" : "object",
@@ -64194,6 +65902,16 @@
           }
         },
         "required" : [ "educationSystem", "effectiveFrom", "id", "levelCount", "name", "objectiveCount", "rowVersion", "status", "subjectCount", "topicCount", "versionLabel" ]
+      },
+      "CurriculumProgressAvailability" : {
+        "type" : "object",
+        "description" : "Whether the child's school shows curriculum progress: true while the school has the curriculum feature on. Only that on/off fact, nothing about the child's levels",
+        "properties" : {
+          "progressAvailable" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "progressAvailable" ]
       },
       "CurriculumSubject" : {
         "type" : "object",
@@ -65206,6 +66924,22 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPagePaymentDiscrepancy" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PaymentDiscrepancy"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPagePaymentPlanView" : {
         "type" : "object",
         "properties" : {
@@ -65213,6 +66947,22 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/PaymentPlanView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPagePaymentReconciliationRun" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PaymentReconciliationRun"
             }
           },
           "nextCursor" : {
@@ -65533,6 +67283,22 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SchoolDataRequest"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageSchoolDiscount" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SchoolDiscount"
             }
           },
           "nextCursor" : {
@@ -72549,6 +74315,16 @@
         },
         "required" : [ "cardNo", "classNames", "displayName", "hasQr", "id", "issuedAt", "schoolId", "schoolName", "state", "subjectType", "templateId" ]
       },
+      "IgnorePaymentDiscrepancyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "TEST_TRANSACTION", "KNOWN_PROVIDER_ISSUE", "DUPLICATE", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
+      },
       "ImportJobView" : {
         "type" : "object",
         "properties" : {
@@ -75776,6 +77552,79 @@
         },
         "required" : [ "decidedAt", "decision", "policyVersionId" ]
       },
+      "MyLesson" : {
+        "type" : "object",
+        "description" : "One lesson the caller teaches on the date, as the period roll it leads to",
+        "properties" : {
+          "canTake" : {
+            "type" : "boolean",
+            "description" : "The caller may take this class's roll (the usual rule: its teachers, class managers, attendance managers)"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "className" : {
+            "type" : "string"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "marked" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Students marked on that roll (0 while there is none)"
+          },
+          "periodNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "slot" : {
+            "type" : "string"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "SCHEDULED, SUBSTITUTED (the caller covers it) or ROOM_CHANGED"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "taken" : {
+            "type" : "boolean",
+            "description" : "A roll already exists for this class, date and slot"
+          }
+        },
+        "required" : [ "classId", "className", "endsAt", "slot", "startsAt", "state", "subjectId" ]
+      },
+      "MyLessons" : {
+        "type" : "object",
+        "description" : "The lessons the caller teaches on a school-local date, in period order, for taking attendance. Empty when the school has no published timetable that day, the timetable is off or the caller teaches nothing. Periods beyond the eighth have no roll slot and are not listed; cancelled lessons are not listed",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lessons" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MyLesson"
+            }
+          },
+          "timeZone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "date", "lessons", "timeZone" ]
+      },
       "MySchoolDocument" : {
         "type" : "object",
         "properties" : {
@@ -76135,6 +77984,144 @@
         },
         "required" : [ "identifier", "password" ]
       },
+      "PaymentDiscrepancy" : {
+        "type" : "object",
+        "description" : "A difference between our payment and the provider's own answer",
+        "properties" : {
+          "detectedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "description" : "MISSED_SUCCESS: the provider confirmed a success we had not recorded (applied through the verified path); AMOUNT_MISMATCH, CURRENCY_MISMATCH, REFERENCE_MISMATCH: the provider reports another amount, currency or payment; STATUS_MISMATCH: the provider reports another status (for example FAILED for a payment we hold as SUCCEEDED); UNKNOWN_AT_PROVIDER: the provider does not know a payment we hold as SUCCEEDED",
+            "enum" : [ "MISSED_SUCCESS", "AMOUNT_MISMATCH", "CURRENCY_MISMATCH", "REFERENCE_MISMATCH", "STATUS_MISMATCH", "UNKNOWN_AT_PROVIDER" ]
+          },
+          "lastSeenAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "ourAmountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ourCurrencyCode" : {
+            "type" : "string"
+          },
+          "ourStatus" : {
+            "type" : "string",
+            "description" : "Our payment status when it was found"
+          },
+          "ourVerification" : {
+            "type" : "string"
+          },
+          "paymentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "providerAmountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "providerCode" : {
+            "type" : "string"
+          },
+          "providerCurrencyCode" : {
+            "type" : "string"
+          },
+          "providerStatus" : {
+            "type" : "string",
+            "description" : "PENDING, SUCCEEDED, FAILED, CANCELLED or NOT_FOUND; null when the provider reported none"
+          },
+          "resolutionCode" : {
+            "type" : "string",
+            "description" : "A resolution or ignore code; AUTO_APPLIED and REVERSAL_RECORDED are the system's"
+          },
+          "resolutionReference" : {
+            "type" : "string"
+          },
+          "resolvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "resolvedBy" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Who decided; null for AUTO_APPLIED"
+          },
+          "runId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "seenCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "source" : {
+            "type" : "string",
+            "description" : "STATUS_QUERY or SETTLEMENT_REPORT"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "RESOLVED", "IGNORED" ]
+          }
+        },
+        "required" : [ "detectedAt", "id", "kind", "lastSeenAt", "ourCurrencyCode", "ourStatus", "ourVerification", "paymentId", "providerCode", "source", "status" ]
+      },
+      "PaymentDiscrepancyCount" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "description" : "MISSED_SUCCESS: the provider confirmed a success we had not recorded (applied through the verified path); AMOUNT_MISMATCH, CURRENCY_MISMATCH, REFERENCE_MISMATCH: the provider reports another amount, currency or payment; STATUS_MISMATCH: the provider reports another status (for example FAILED for a payment we hold as SUCCEEDED); UNKNOWN_AT_PROVIDER: the provider does not know a payment we hold as SUCCEEDED",
+            "enum" : [ "MISSED_SUCCESS", "AMOUNT_MISMATCH", "CURRENCY_MISMATCH", "REFERENCE_MISMATCH", "STATUS_MISMATCH", "UNKNOWN_AT_PROVIDER" ]
+          },
+          "open" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "kind" ]
+      },
+      "PaymentDiscrepancyDetail" : {
+        "type" : "object",
+        "properties" : {
+          "discrepancy" : {
+            "$ref" : "#/components/schemas/PaymentDiscrepancy"
+          },
+          "history" : {
+            "type" : "array",
+            "description" : "Every discrepancy of the same payment, newest first (this one included)",
+            "items" : {
+              "$ref" : "#/components/schemas/PaymentDiscrepancy"
+            }
+          },
+          "payment" : {
+            "$ref" : "#/components/schemas/ReconciledPayment"
+          }
+        },
+        "required" : [ "discrepancy", "history", "payment" ]
+      },
+      "PaymentLookupRequest" : {
+        "type" : "object",
+        "description" : "Find a payment by our merchant reference or the provider's reference (in the body, never a URL)",
+        "properties" : {
+          "reference" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "reference" ]
+      },
       "PaymentPlanRequest" : {
         "type" : "object",
         "description" : "A plan splits an invoice into 1 to 12 instalments; the shares add up to 10,000 basis points and the due offsets do not go back",
@@ -76189,6 +78176,169 @@
           }
         },
         "required" : [ "active", "id", "installments", "name" ]
+      },
+      "PaymentReconciliationOverview" : {
+        "type" : "object",
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "lastRun" : {
+            "$ref" : "#/components/schemas/PaymentReconciliationRun"
+          },
+          "openByKind" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PaymentDiscrepancyCount"
+            }
+          },
+          "openDiscrepancies" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "openRun" : {
+            "$ref" : "#/components/schemas/PaymentReconciliationRun",
+            "description" : "The run that waits or runs now, if any"
+          },
+          "windowDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "openByKind" ]
+      },
+      "PaymentReconciliationRun" : {
+        "type" : "object",
+        "properties" : {
+          "applied" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "checked" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "deferred" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "discrepancies" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "failureCode" : {
+            "type" : "string"
+          },
+          "finishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "providerErrors" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "requestedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "requestedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "REQUESTED", "RUNNING", "COMPLETED", "FAILED" ]
+          },
+          "trigger" : {
+            "type" : "string",
+            "enum" : [ "SCHEDULED", "MANUAL" ]
+          },
+          "windowFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "windowTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "id", "requestedAt", "status", "trigger", "windowFrom", "windowTo" ]
+      },
+      "PaymentReversal" : {
+        "type" : "object",
+        "description" : "Finance's record that a payment was reversed (always the whole payment)",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "discrepancyId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "paymentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "providerReference" : {
+            "type" : "string"
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "description" : "REFUND_OUTSIDE: finance returned the money outside the system; CHARGEBACK: the payer's bank or wallet took it back; PROVIDER_REVERSED: the provider reversed it; OTHER",
+            "enum" : [ "REFUND_OUTSIDE", "CHARGEBACK", "PROVIDER_REVERSED", "OTHER" ]
+          },
+          "reversedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reversedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "currencyCode", "id", "paymentId", "providerReference", "reasonCode", "reversedAt", "reversedBy" ]
+      },
+      "PaymentReversalPreview" : {
+        "type" : "object",
+        "description" : "What marking the payment reversed would do now. effects are codes per owner (FEE_ALLOCATIONS_REVERSED, FEE_RECEIPT_VOIDED, FEE_INVOICE_REOPENED, FEE_CREDIT_REVERSED, BILLING_INVOICE_VOIDED, BILLING_PERIOD_TAKEN_BACK, BILLING_SURPLUS_ONLY, TUTORING_ALREADY_REFUNDED, SCHOOL_SETTLEMENT_REVERSED); refusalCode is the error code when it may not happen",
+        "properties" : {
+          "allowed" : {
+            "type" : "boolean"
+          },
+          "effects" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "payment" : {
+            "$ref" : "#/components/schemas/ReconciledPayment"
+          },
+          "refusalCode" : {
+            "type" : "string"
+          },
+          "refusalMessage" : {
+            "type" : "string",
+            "description" : "The refusal in the caller's language (the same sentence the reversal would answer)"
+          }
+        },
+        "required" : [ "effects", "payment" ]
       },
       "PaymentView" : {
         "type" : "object",
@@ -76430,6 +78580,11 @@
           "planCode" : {
             "type" : "string"
           },
+          "pricingMode" : {
+            "type" : "string",
+            "description" : "FLAT: amountMinor whatever the size. BAND (school plans): the size band the school's ACTIVE student count falls in gives the amount, less the band's discount. PER_STUDENT (school plans): amountMinor per student, each tier's discount applies to the students in it (graduated)",
+            "enum" : [ "FLAT", "BAND", "PER_STUDENT" ]
+          },
           "retiredAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -76438,9 +78593,15 @@
             "type" : "string",
             "description" : "SCHEDULED: not started yet. CURRENT: in force. SUPERSEDED: a newer standard price started. EXPIRED: a promotion that ended. RETIRED: withdrawn",
             "enum" : [ "SCHEDULED", "CURRENT", "SUPERSEDED", "EXPIRED", "RETIRED" ]
+          },
+          "tiers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanPriceTier"
+            }
           }
         },
-        "required" : [ "countryCode", "createdAt", "currencyCode", "effectiveFrom", "id", "kind", "planCode", "state" ]
+        "required" : [ "countryCode", "createdAt", "currencyCode", "effectiveFrom", "id", "kind", "planCode", "pricingMode", "state", "tiers" ]
       },
       "PlanPriceList" : {
         "type" : "object",
@@ -76456,6 +78617,34 @@
           }
         },
         "required" : [ "planCode", "prices" ]
+      },
+      "PlanPriceTier" : {
+        "type" : "object",
+        "description" : "Students [minStudents, maxStudents] (maxStudents null = no upper bound). BAND: amountMinor is the band's yearly price; PER_STUDENT: no amount. discountBasisPoints is the percent off in basis points (1000 = 10 percent) for the band, or for the students in the tier",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 0
+          },
+          "discountBasisPoints" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0
+          },
+          "maxStudents" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "minStudents" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "discountBasisPoints", "minStudents" ]
       },
       "PlanSummary" : {
         "type" : "object",
@@ -76798,11 +78987,26 @@
           "planCode" : {
             "type" : "string"
           },
+          "pricingMode" : {
+            "type" : "string"
+          },
           "promotional" : {
             "type" : "boolean"
           },
           "providerCode" : {
             "type" : "string"
+          },
+          "schoolDiscountBasisPoints" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "schoolDiscountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sizeDiscountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
           },
           "standardAmountMinor" : {
             "type" : "integer",
@@ -76810,6 +79014,10 @@
           },
           "status" : {
             "type" : "string"
+          },
+          "studentCount" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "subscriberId" : {
             "type" : "string",
@@ -77840,6 +80048,10 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "sharedToStory" : {
+            "$ref" : "#/components/schemas/PortfolioStoryShareView",
+            "description" : "Set while the item is shared to the class story, for the student and the reviewers only (null for everybody else and while not shared)"
+          },
           "showsOtherChildren" : {
             "type" : "boolean"
           },
@@ -78092,6 +80304,34 @@
           }
         },
         "required" : [ "criterionId", "criterionTitle", "levelId", "levelLabel", "maxPoints", "points", "weight" ]
+      },
+      "PortfolioShareRequest" : {
+        "type" : "object",
+        "description" : "Sharing an approved item to the class story (U-26). With no other child tagged on the item, confirmNoUnconsentedStudents must be true: the sharer states that nobody without media-publication consent appears; with tagged children each of them needs consent instead",
+        "properties" : {
+          "confirmNoUnconsentedStudents" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PortfolioStoryShareView" : {
+        "type" : "object",
+        "description" : "The class story post an item was shared as (the feed post id, a class id and a time only). Shown to the student and the item's reviewers",
+        "properties" : {
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "postId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sharedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "classId", "postId", "sharedAt" ]
       },
       "PortfolioStudentView" : {
         "type" : "object",
@@ -78896,9 +81136,18 @@
             "type" : "boolean",
             "description" : "The caller may rename, share or archive the bank"
           },
+          "countryCode" : {
+            "type" : "string",
+            "description" : "A platform bank: the country it is meant for (null = every country)"
+          },
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "educationSystemId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "A platform bank: the education system it is meant for (null = every system)"
           },
           "gradeLevelId" : {
             "type" : "string",
@@ -78947,10 +81196,38 @@
           }
         }
       },
+      "QuestionBankEducationSystem" : {
+        "type" : "object",
+        "description" : "An active education system a platform bank may be meant for (countryCode null = international)",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "countryCode" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "id", "name" ]
+      },
       "QuestionBankRequest" : {
         "type" : "object",
-        "description" : "A new bank, owned by the caller. SUBJECT_TEAM needs subjectId. A platform bank has no subject, grade or visibility",
+        "description" : "A new bank, owned by the caller. SUBJECT_TEAM needs subjectId. A platform bank has no subject, grade or visibility; it may name the country and/or education system it is meant for (schools elsewhere do not see it), and a school's bank ignores both",
         "properties" : {
+          "countryCode" : {
+            "type" : "string",
+            "pattern" : "^[A-Z]{2}$"
+          },
+          "educationSystemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "gradeLevelId" : {
             "type" : "string",
             "format" : "uuid"
@@ -78974,8 +81251,22 @@
       },
       "QuestionBankUpdateRequest" : {
         "type" : "object",
-        "description" : "Absent fields stay",
+        "description" : "Absent fields stay. Only a platform bank takes a country or education system (clearCountry / clearEducationSystem make it open to every school again)",
         "properties" : {
+          "clearCountry" : {
+            "type" : "boolean"
+          },
+          "clearEducationSystem" : {
+            "type" : "boolean"
+          },
+          "countryCode" : {
+            "type" : "string",
+            "pattern" : "^[A-Z]{2}$"
+          },
+          "educationSystemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "name" : {
             "type" : "string",
             "maxLength" : 200,
@@ -80184,6 +82475,73 @@
         },
         "required" : [ "count", "emoji", "mine" ]
       },
+      "ReconciledPayment" : {
+        "type" : "object",
+        "description" : "A payment as platform finance sees it: ids, codes, amounts and references; no payer",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "completedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "countryCode" : {
+            "type" : "string"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "failureReason" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "initiatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "merchantReference" : {
+            "type" : "string"
+          },
+          "payableId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "payableType" : {
+            "type" : "string"
+          },
+          "providerCode" : {
+            "type" : "string"
+          },
+          "providerReference" : {
+            "type" : "string"
+          },
+          "reconciledAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reversal" : {
+            "$ref" : "#/components/schemas/PaymentReversal"
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "INITIATED, PENDING, SUCCEEDED, FAILED, CANCELLED or REVERSED"
+          },
+          "verificationStatus" : {
+            "type" : "string",
+            "description" : "PENDING, VERIFIED or MISMATCH"
+          }
+        },
+        "required" : [ "countryCode", "currencyCode", "id", "initiatedAt", "merchantReference", "payableId", "payableType", "providerCode", "status", "verificationStatus" ]
+      },
       "RecordMasteryRequest" : {
         "type" : "object",
         "description" : "A teacher's decision: where the student stands on an objective. The basis note is the teacher's reason (at most 500 characters); it is read by staff only",
@@ -80745,6 +83103,23 @@
         },
         "required" : [ "conversationId", "createdAt", "id", "messageId", "reason", "status" ]
       },
+      "ResolvePaymentDiscrepancyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reference" : {
+            "type" : "string",
+            "description" : "Required for RETURNED_TO_PAYER: the return's reference",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "resolutionCode" : {
+            "type" : "string",
+            "description" : "PROVIDER_CORRECTED: the provider corrected its own record; RETURNED_TO_PAYER: the money of a mismatched payment was returned outside the system (ends the payment so it can be paid again; needs the return's reference); RECORDED_ELSEWHERE: settled by another record; OTHER",
+            "enum" : [ "PROVIDER_CORRECTED", "RETURNED_TO_PAYER", "RECORDED_ELSEWHERE", "OTHER" ]
+          }
+        },
+        "required" : [ "resolutionCode" ]
+      },
       "ResolveRequest" : {
         "type" : "object",
         "properties" : {
@@ -80857,6 +83232,28 @@
             "format" : "date-time"
           }
         }
+      },
+      "ReversePaymentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "discrepancyId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The discrepancy this answers, if any (it is resolved as REVERSAL_RECORDED)"
+          },
+          "providerReference" : {
+            "type" : "string",
+            "description" : "The provider's or the bank's reference of the refund or chargeback (letters, digits, space and ._/#:-)",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "description" : "REFUND_OUTSIDE: finance returned the money outside the system; CHARGEBACK: the payer's bank or wallet took it back; PROVIDER_REVERSED: the provider reversed it; OTHER",
+            "enum" : [ "REFUND_OUTSIDE", "CHARGEBACK", "PROVIDER_REVERSED", "OTHER" ]
+          }
+        },
+        "required" : [ "providerReference", "reasonCode" ]
       },
       "ReverseRequest" : {
         "type" : "object",
@@ -82102,6 +84499,98 @@
         },
         "required" : [ "countryCode", "levels" ]
       },
+      "SchoolBillingDiscount" : {
+        "type" : "object",
+        "description" : "The school's own discount in force today (a percentage set by the platform)",
+        "properties" : {
+          "endsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "percentBasisPoints" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reasonCode" : {
+            "type" : "string"
+          },
+          "startsOn" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "reasonCode", "startsOn" ]
+      },
+      "SchoolBillingView" : {
+        "type" : "object",
+        "description" : "The school's plan with the platform, what it is counted as, and what it can do now",
+        "properties" : {
+          "blocked" : {
+            "type" : "string",
+            "description" : "MANAGED_BY_PLATFORM: a plan assigned by hand is in force. PAID_AHEAD: the next year is already paid. NO_PRICE: no plan has a price in the school's country",
+            "enum" : [ "MANAGED_BY_PLATFORM", "PAID_AHEAD", "NO_PRICE" ]
+          },
+          "canIssueInvoice" : {
+            "type" : "boolean"
+          },
+          "discount" : {
+            "$ref" : "#/components/schemas/SchoolBillingDiscount"
+          },
+          "graceDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "graceEndsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "invoiceValidDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "openInvoice" : {
+            "$ref" : "#/components/schemas/PlatformInvoice"
+          },
+          "periodEnd" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "periodStart" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "planCode" : {
+            "type" : "string"
+          },
+          "planName" : {
+            "type" : "string"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "NONE: no plan was ever bought or tried (the free plan). MANUAL: a platform administrator assigned the plan by hand (billing does not apply while it lasts). TRIALING: the free trial. ACTIVE: a paid year. GRACE: the paid year ended without a payment, the plan is kept until graceEndsAt. EXPIRED: the plan ended; the school is on the free plan again (no data was deleted)",
+            "enum" : [ "NONE", "MANUAL", "TRIALING", "ACTIVE", "GRACE", "EXPIRED" ]
+          },
+          "studentCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "trialAvailable" : {
+            "type" : "boolean"
+          },
+          "trialDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "trialEndsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "state", "timeZone" ]
+      },
       "SchoolConfigurationResponse" : {
         "type" : "object",
         "properties" : {
@@ -82218,6 +84707,56 @@
           }
         },
         "required" : [ "actingAs", "createdAt", "decision", "id", "requestedBy", "status", "subjectUserId", "type" ]
+      },
+      "SchoolDiscount" : {
+        "type" : "object",
+        "description" : "A percentage off a school's plan set by a platform billing person; applies to invoices issued while it is in force",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "endsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "percentBasisPoints" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "PILOT", "PARTNERSHIP", "NON_PROFIT", "HARDSHIP", "LOYALTY", "OTHER" ]
+          },
+          "revokedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "schoolName" : {
+            "type" : "string"
+          },
+          "startsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "SCHEDULED: starts later. ACTIVE: in force today. ENDED: past its last day. REVOKED",
+            "enum" : [ "SCHEDULED", "ACTIVE", "ENDED", "REVOKED" ]
+          }
+        },
+        "required" : [ "createdAt", "id", "reasonCode", "schoolId", "startsOn", "state" ]
       },
       "SchoolDocument" : {
         "type" : "object",
@@ -82711,6 +85250,96 @@
         },
         "required" : [ "reasonCode" ]
       },
+      "SchoolPlanChoice" : {
+        "type" : "object",
+        "description" : "The plan of the trial or of the invoice (a school plan with a price in the school's country)",
+        "properties" : {
+          "planCode" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^[A-Z][A-Z0-9_]{1,39}$"
+          }
+        },
+        "required" : [ "planCode" ]
+      },
+      "SchoolPlanQuote" : {
+        "type" : "object",
+        "description" : "What one year of a plan costs this school today: list amount, the volume discount of its size, the school's own discount and what would be charged (amountMinor = listAmountMinor - sizeDiscountMinor - schoolDiscountMinor). fits is false when the school has more students than the plan allows (maxStudents)",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "billingPeriod" : {
+            "type" : "string"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "current" : {
+            "type" : "boolean"
+          },
+          "fits" : {
+            "type" : "boolean"
+          },
+          "lines" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SchoolPriceLine"
+            }
+          },
+          "listAmountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "maxStudents" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "planCode" : {
+            "type" : "string"
+          },
+          "planName" : {
+            "type" : "string"
+          },
+          "pricingMode" : {
+            "type" : "string"
+          },
+          "schoolDiscountBasisPoints" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "schoolDiscountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sizeDiscountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "studentCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "billingPeriod", "currencyCode", "lines", "planCode", "planName", "pricingMode" ]
+      },
+      "SchoolPlanQuotes" : {
+        "type" : "object",
+        "properties" : {
+          "plans" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SchoolPlanQuote"
+            }
+          },
+          "studentCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "plans" ]
+      },
       "SchoolPolicy" : {
         "type" : "object",
         "properties" : {
@@ -82726,6 +85355,40 @@
           }
         },
         "required" : [ "document", "versions" ]
+      },
+      "SchoolPriceLine" : {
+        "type" : "object",
+        "description" : "One line of a price: students [minStudents, maxStudents] (maxStudents null = no upper bound), how many students it priced, the unit amount (one student, or the band, or the flat price), the discount in basis points and the amounts",
+        "properties" : {
+          "discountBasisPoints" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "discountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "maxStudents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minStudents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "students" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "subtotalMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "unitAmountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
       },
       "SchoolResponse" : {
         "type" : "object",
@@ -85986,6 +88649,21 @@
         },
         "required" : [ "awarderRole", "categoryId", "categoryName", "context", "createdAt", "id", "polarity", "type" ]
       },
+      "TimetableAvailabilityRequest" : {
+        "type" : "object",
+        "description" : "Replaces the periods the teacher cannot teach (an empty list clears them)",
+        "properties" : {
+          "unavailable" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TimetableUnavailableSlotRequest"
+            },
+            "maxItems" : 140,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "unavailable" ]
+      },
       "TimetableBellPeriod" : {
         "type" : "object",
         "properties" : {
@@ -86177,11 +88855,15 @@
             "type" : "boolean",
             "description" : "The school has the timetable switched on"
           },
+          "generatorEnabled" : {
+            "type" : "boolean",
+            "description" : "The generator is offered: the timetable is on, the caller manages it and the school's setting timetable.generator.enabled is on"
+          },
           "timeZone" : {
             "type" : "string"
           }
         },
-        "required" : [ "canManage", "enabled", "timeZone" ]
+        "required" : [ "canManage", "enabled", "generatorEnabled", "timeZone" ]
       },
       "TimetableClash" : {
         "type" : "object",
@@ -86295,6 +88977,10 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "locked" : {
+            "type" : "boolean",
+            "description" : "A locked lesson: the generator keeps it where it is (M38). Copying a version keeps the lock"
+          },
           "periodId" : {
             "type" : "string",
             "format" : "uuid"
@@ -86322,7 +89008,7 @@
             "format" : "int32"
           }
         },
-        "required" : [ "classId", "id", "periodId", "subjectId", "teachers", "versionId", "weekday" ]
+        "required" : [ "classId", "id", "locked", "periodId", "subjectId", "teachers", "versionId", "weekday" ]
       },
       "TimetableEntryCheck" : {
         "type" : "object",
@@ -86448,6 +89134,206 @@
         },
         "required" : [ "teacherId" ]
       },
+      "TimetableGenerateRequest" : {
+        "type" : "object",
+        "description" : "Starts the generator on a DRAFT version. existing says what happens to the lessons already there (default KEEP_LOCKED). timeLimitSeconds is the longest the search may run (default and maximum are the server's); seed makes a run repeatable (default: derived from the version, so the same draft and the same data give the same result). weekdays are the working days to fill, 1 = Monday (default 1 to 5).",
+        "properties" : {
+          "existing" : {
+            "type" : "string",
+            "enum" : [ "KEEP_LOCKED", "KEEP_ALL", "KEEP_NONE" ]
+          },
+          "seed" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "timeLimitSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 600,
+            "minimum" : 1
+          },
+          "weekdays" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32",
+              "maximum" : 7,
+              "minimum" : 1
+            },
+            "maxItems" : 7,
+            "minItems" : 1
+          }
+        }
+      },
+      "TimetableGenerationJob" : {
+        "type" : "object",
+        "properties" : {
+          "cancelRequested" : {
+            "type" : "boolean"
+          },
+          "existing" : {
+            "type" : "string",
+            "enum" : [ "KEEP_LOCKED", "KEEP_ALL", "KEEP_NONE" ]
+          },
+          "failureCode" : {
+            "type" : "string",
+            "description" : "A code when FAILED: no_lesson_periods, no_requirements, draft_changed, version_not_draft, interrupted, internal"
+          },
+          "finishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "phase" : {
+            "type" : "string",
+            "description" : "load, construct, improve or save while running"
+          },
+          "progress" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "0 to 100"
+          },
+          "queuedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "requestedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "seed" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "QUEUED", "RUNNING", "COMPLETED", "FAILED", "CANCELLED" ]
+          },
+          "summary" : {
+            "$ref" : "#/components/schemas/TimetableGenerationSummary",
+            "description" : "Present when COMPLETED"
+          },
+          "timeLimitSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "versionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "weekdays" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        },
+        "required" : [ "cancelRequested", "existing", "id", "progress", "queuedAt", "seed", "status", "timeLimitSeconds", "versionId", "weekdays" ]
+      },
+      "TimetableGenerationPenalty" : {
+        "type" : "object",
+        "description" : "The soft-constraint score: every part is the excess over the best possible, so 0 is perfect",
+        "properties" : {
+          "classGaps" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Free periods inside a class's day"
+          },
+          "spread" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Lessons of a subject beyond an even spread over the days"
+          },
+          "teacherBalance" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Teachers' days that are uneven"
+          },
+          "teacherGaps" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Free periods inside a teacher's day"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "classGaps", "spread", "teacherBalance", "teacherGaps", "total" ]
+      },
+      "TimetableGenerationSummary" : {
+        "type" : "object",
+        "properties" : {
+          "elapsedMillis" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "initialPenalty" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The total penalty before the improvement pass"
+          },
+          "keptLessons" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Lessons kept as they were (locked, or all of them)"
+          },
+          "lessonsWithoutTeacher" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Lessons whose requirement names no usable teacher (no teacher was reserved for them)"
+          },
+          "penalty" : {
+            "$ref" : "#/components/schemas/TimetableGenerationPenalty"
+          },
+          "placedLessons" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "requiredLessons" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Lessons the requirements ask for in the classes taken into account"
+          },
+          "seed" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "skippedRequirements" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Requirements ignored: a class that is not active in the version's year or campus, or a subject the class no longer has"
+          },
+          "splitDoubles" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Double periods that had to become two single lessons"
+          },
+          "timeLimitReached" : {
+            "type" : "boolean",
+            "description" : "The time limit ended the search"
+          },
+          "unplaced" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TimetableUnplacedLessons"
+            }
+          },
+          "unplacedLessons" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "elapsedMillis", "initialPenalty", "keptLessons", "lessonsWithoutTeacher", "penalty", "placedLessons", "requiredLessons", "seed", "skippedRequirements", "splitDoubles", "timeLimitReached", "unplaced", "unplacedLessons" ]
+      },
       "TimetableLesson" : {
         "type" : "object",
         "description" : "One lesson on one date, after the date's override (if any). Times are in the school's (or campus's) zone",
@@ -86548,6 +89434,15 @@
           }
         },
         "required" : [ "classId", "date", "endAt", "endsAt", "entryId", "id", "periodId", "periodLabels", "periodNo", "startAt", "startsAt", "status", "subjectId", "teachers", "timeZone", "versionId", "weekday" ]
+      },
+      "TimetableLockRequest" : {
+        "type" : "object",
+        "properties" : {
+          "locked" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "locked" ]
       },
       "TimetableOverride" : {
         "type" : "object",
@@ -86792,6 +89687,104 @@
             "enum" : [ "CLASSROOM", "LAB", "LIBRARY", "HALL", "SPORTS", "OTHER" ]
           }
         }
+      },
+      "TimetableTeacherAvailability" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "teacherId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unavailable" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TimetableUnavailableSlot"
+            }
+          }
+        },
+        "required" : [ "teacherId", "unavailable" ]
+      },
+      "TimetableUnavailableSlot" : {
+        "type" : "object",
+        "properties" : {
+          "periodNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "weekday" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "weekday" ]
+      },
+      "TimetableUnavailableSlotRequest" : {
+        "type" : "object",
+        "description" : "A weekday (1 = Monday) and a bell period number; no period number means the whole day",
+        "properties" : {
+          "periodNo" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 1
+          },
+          "weekday" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "weekday" ]
+      },
+      "TimetableUnplacedLessons" : {
+        "type" : "object",
+        "description" : "Lessons of one class and subject (and teacher) that could not be placed, with the reason",
+        "properties" : {
+          "a" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "First number of the reason (see UnplacedReason)"
+          },
+          "b" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Second number of the reason"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "className" : {
+            "type" : "string"
+          },
+          "lessons" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reason" : {
+            "type" : "string",
+            "enum" : [ "CLASS_OVERLOADED", "TEACHER_OVERLOADED", "NO_ROOM", "MAX_PER_DAY", "NO_COMMON_SLOT", "ROOM_BUSY", "NOT_FOUND" ]
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "teacherId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "teacherName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "a", "b", "classId", "lessons", "reason", "subjectId" ]
       },
       "TimetableVersion" : {
         "type" : "object",
@@ -88401,11 +91394,15 @@
       },
       "TutorItemDecisionRequest" : {
         "type" : "object",
-        "description" : "Accept or reject one document or qualification; a rejection needs a reason code",
+        "description" : "Accept or reject one document or qualification; a rejection needs a reason code. issuedOn is the issue date printed on a document, needed (400 tutor.issue_date_required) to accept a document of a requirement with a validity period, never in the future and never so old that the document has already expired (409 tutor.document_expired); it is ignored for other documents and qualifications",
         "properties" : {
           "decision" : {
             "type" : "string",
             "enum" : [ "ACCEPTED", "REJECTED" ]
+          },
+          "issuedOn" : {
+            "type" : "string",
+            "format" : "date"
           },
           "reasonCode" : {
             "type" : "string",
@@ -89477,10 +92474,52 @@
         },
         "required" : [ "decision" ]
       },
+      "TutorRequirementCreateRequest" : {
+        "type" : "object",
+        "description" : "Adds a verification requirement to a country. code: capital letters, digits and underscores (2 to 40, starting with a letter), unique in the country for ever (a retired requirement keeps its code). names: the name per language code, English required (at most 120 characters each). sortOrder defaults to after the last one. A requirement required for minors, or with a validity period, needs a document",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^[A-Z][A-Z0-9_]{1,39}$"
+          },
+          "mandatory" : {
+            "type" : "boolean"
+          },
+          "names" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "requiredForMinors" : {
+            "type" : "boolean"
+          },
+          "requiresDocument" : {
+            "type" : "boolean"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 32767,
+            "minimum" : 0
+          },
+          "validityMonths" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 120,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "code", "names" ]
+      },
       "TutorRequirementPolicyUpdate" : {
         "type" : "object",
-        "description" : "Change whether a requirement is mandatory, where it is listed and whether it is required before teaching children; a value left out stays",
+        "description" : "Change whether a requirement is mandatory, where it is listed, whether it is required before teaching children and how long an accepted document counts (validityMonths 1 to 120, clearValidity removes the period); a value left out stays. Not for a retired requirement (409 tutor.requirement_retired). A new period applies to documents accepted from then on; none is changed",
         "properties" : {
+          "clearValidity" : {
+            "type" : "boolean"
+          },
           "mandatory" : {
             "type" : "boolean"
           },
@@ -89492,13 +92531,22 @@
             "format" : "int32",
             "maximum" : 32767,
             "minimum" : 0
+          },
+          "validityMonths" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 120,
+            "minimum" : 1
           }
         }
       },
       "TutorRequirementPolicyView" : {
         "type" : "object",
-        "description" : "One verification requirement of a country as the platform configures it. requiredForMinors: a tutor teaches children (online or at home) only when every such requirement is accepted",
+        "description" : "One verification requirement of a country as the platform configures it. requiredForMinors: a tutor teaches children (online or at home) only when every such requirement is accepted. validityMonths: how long an accepted document counts (absent: it never expires). active=false: the requirement was retired (it applies to no new submission; documents already accepted stay on record), retiredAt says when. names are the requirement's names per language code",
         "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
           "code" : {
             "type" : "string"
           },
@@ -89508,13 +92556,27 @@
           "name" : {
             "type" : "string"
           },
+          "names" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
           "requiredForMinors" : {
             "type" : "boolean"
           },
           "requiresDocument" : {
             "type" : "boolean"
           },
+          "retiredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
           "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "validityMonths" : {
             "type" : "integer",
             "format" : "int32"
           }
@@ -89522,7 +92584,7 @@
       },
       "TutorRequirementView" : {
         "type" : "object",
-        "description" : "One thing the country asks for, with the tutor's document for it",
+        "description" : "One thing the country asks for, with the tutor's document for it. validityMonths: how long an accepted document counts (absent: it never expires); requiredForMinors: needed before the tutor can be offered for teaching children",
         "properties" : {
           "code" : {
             "type" : "string"
@@ -89536,8 +92598,15 @@
           "name" : {
             "type" : "string"
           },
+          "requiredForMinors" : {
+            "type" : "boolean"
+          },
           "requiresDocument" : {
             "type" : "boolean"
+          },
+          "validityMonths" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -89569,7 +92638,7 @@
           },
           "origin" : {
             "type" : "string",
-            "enum" : [ "NEW", "CHANGE" ]
+            "enum" : [ "NEW", "CHANGE", "EXPIRY" ]
           },
           "profileStatus" : {
             "type" : "string",
@@ -89611,7 +92680,16 @@
       },
       "TutorReviewDocumentView" : {
         "type" : "object",
+        "description" : "A document of a request. validityMonths is set when the requirement has a validity period: accepting then needs the issue date printed on the document (issuedOn). expiresOn is the first day an accepted document no longer counts; retired says the requirement was retired meanwhile (the document stays on record)",
         "properties" : {
+          "expiresOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "issuedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
           "mandatory" : {
             "type" : "boolean"
           },
@@ -89631,9 +92709,16 @@
           "requirementName" : {
             "type" : "string"
           },
+          "retired" : {
+            "type" : "boolean"
+          },
           "status" : {
             "type" : "string",
             "enum" : [ "PENDING", "ACCEPTED", "REJECTED" ]
+          },
+          "validityMonths" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -89689,7 +92774,7 @@
           },
           "origin" : {
             "type" : "string",
-            "enum" : [ "NEW", "CHANGE" ]
+            "enum" : [ "NEW", "CHANGE", "EXPIRY" ]
           },
           "requestId" : {
             "type" : "string",
@@ -90227,7 +93312,19 @@
       },
       "TutorVerificationDocumentView" : {
         "type" : "object",
+        "description" : "The tutor's document for one requirement. issuedOn and expiresOn are the dates the reviewer recorded when accepting a document of a requirement with a validity period (expiresOn is the first day it no longer counts; both absent otherwise); expired says it no longer counts today (the tutor must upload a new one)",
         "properties" : {
+          "expired" : {
+            "type" : "boolean"
+          },
+          "expiresOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "issuedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
           "mediaId" : {
             "type" : "string",
             "format" : "uuid"
@@ -90253,7 +93350,7 @@
           },
           "origin" : {
             "type" : "string",
-            "enum" : [ "NEW", "CHANGE" ]
+            "enum" : [ "NEW", "CHANGE", "EXPIRY" ]
           },
           "profileStatus" : {
             "type" : "string",

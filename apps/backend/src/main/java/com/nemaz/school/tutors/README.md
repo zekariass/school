@@ -14,6 +14,7 @@ search and the public profile. It ships **switched off**.
 | Permission `platform.tutors.review` (platform administrators and platform moderators; never a school, campus, organization or country role) | `Permissions.PLATFORM_TUTORS_REVIEW`, `R__40_roles_permissions.sql` |
 | Notification types `TUTOR_VERIFICATION_UPDATED`, `TUTOR_LISTING_REVIEWED` (generic texts) | `R__50_notification_types.sql`, both message bundles |
 | Verification requirements per country | `verification_requirements`, seeded in `R__10_reference_data.sql` (`-- t4 tutors`); a country without rows cannot onboard tutors. Whether each is mandatory, and its order, is edited by the platform (rule 8) |
+| Setting `tutor_requirements.reminder_days` (platform or country; default `[30, 7]`), notification types `TUTOR_DOCUMENT_EXPIRING`, `TUTOR_DOCUMENT_EXPIRED` | `R__20_definitions.sql`, `R__50_notification_types.sql` (`-- u62`), `application.TutorDocumentExpiry` |
 | Permission `platform.tutor_requirements.manage` (platform administrators only) | `Permissions.PLATFORM_TUTOR_REQUIREMENTS_MANAGE`, `R__40_roles_permissions.sql` (`-- t0 tutor requirements`) |
 | Media purpose `VERIFICATION_DOC` and its policy | `application.TutorMediaPolicy` |
 
@@ -51,14 +52,38 @@ while it was on.
 6. Text is plain text (`PlainText.clean`); audit rows carry ids, codes, counts and field names only. Rate limits (`RateLimiter`, all fail closed):
    `tutor-profile-create` (3 a day), `tutor-document-attach` (60 a day), `tutor-verification-submit` (5 a day), `tutor-review-read` (300 an hour).
 7. A new endpoint needs its cases in `AuthorizationMatrixTest.tutorCases()`; a new text field needs a marker in `TutorNoTextLeakTest`.
-8. **The requirements are configuration** (D51; `TutorRequirementService`, `GET|PATCH /platform/tutors/requirements/{country}[/{code}]`). Only
-   `is_mandatory` and `sort_order` change; nothing is added or deleted. An edit **changes the rule and nothing else**: no profile, request or
-   document is touched and nobody is notified, so a VERIFIED tutor stays VERIFIED. The rule is read live: the next submission needs every mandatory
-   document (409 `tutor.documents_missing`), and the next verification does too, a request already waiting included (409
-   `tutor.documents_not_accepted`; the reviewer asks for more with NEEDS_INFO), as does the CHANGE request of a verified tutor. A country keeps at
-   least one mandatory requirement with a document (409 `tutor.requirement_last_mandatory`). Every change is audited (`tutor.requirement.update`:
-   ids, codes, the old and new values). Since M44 a requirement can also be **required for minors** (`requiredForMinors`, only for a requirement that needs a
-   document): it changes who may be booked for children (rule 7 of the services section), never who is VERIFIED.
+8. **The requirements are configuration** (D51, U-62; `TutorRequirementService`, `GET|POST /platform/tutors/requirements/{country}`,
+   `PATCH|POST .../{country}/{code}[/retire|/restore]`). A platform administrator **adds** a requirement to a country (code, names per language with
+   English required, document needed, mandatory, required for minors, validity, sort order), changes `is_mandatory`, `sort_order`,
+   `required_for_minors` and `validity_months`, and **retires** one (`active = false`, never deleted: the code stays taken, the documents already accepted
+   stay on record, restore brings it back). An edit **changes the rule and nothing else**: no profile, request or document is touched and nobody is
+   notified, so a VERIFIED tutor stays VERIFIED. The rule is read live: the next submission needs every active mandatory document (409
+   `tutor.documents_missing`), and the next verification does too, a request already waiting included (409 `tutor.documents_not_accepted`; the reviewer
+   asks for more with NEEDS_INFO), as does the CHANGE request of a verified tutor. A retired requirement is asked of nobody (not listed for tutors, not
+   missing, not mandatory, not required for minors, 404 on attach) and a country keeps at least one **active** mandatory requirement with a document (409
+   `tutor.requirement_last_mandatory`, for an edit, a retirement and the first requirement of a country). Every change is audited
+   (`tutor.requirement.create|update|retire|restore`: ids, codes, the old and new values, never the names). A requirement required for minors, or with a
+   validity period, needs a document. Since M44 a requirement can also be **required for minors**: it changes who may be booked for children (rule 7 of
+   the services section), never who is VERIFIED.
+9. **Validity and expiry of a document (U-62, D58; `DocumentDates`, `TutorDocumentExpiry`).** A requirement may carry `validity_months` (null: never
+   expires; a period set later applies to documents accepted from then on and changes none already accepted). Accepting such a document needs the **issue
+   date the reviewer read on it** (`issuedOn`; 400 `tutor.issue_date_required|issue_date_invalid`, 409 `tutor.document_expired`: reject it with the reason
+   EXPIRED); `expires_on = issued_on + validity_months` in calendar months and is **the first day the document no longer counts**, in the tutor's
+   country's time zone. Rejecting, replacing or newly attaching a document clears the dates; a change request copies them. A document that has expired
+   no longer counts anywhere: not for `TutorSafeguardingChecks` (the SQL compares with the clock on every call, so the rule holds the first day whether or
+   not the job has run), not when a reviewer verifies a request (`tutor.documents_not_accepted`). **Effect at expiry (the most restrictive reasonable one):**
+   a requirement **required for minors**: the tutor is no longer offered for children at once (`mayTeachMinors` false), stays VERIFIED and listed for
+   adults, and the job publishes `VERIFICATION_CHANGED` so that what is arranged for children ends (the weekly group times and home requests are cancelled
+   with the families refunded and told, an online lesson cannot be joined and is settled as the tutor's absence: the same response as when a document
+   the minors rule needs is withdrawn); a requirement that is **mandatory**: the job opens a request with origin `EXPIRY` in NEEDS_INFO (reason code
+   EXPIRED, the expired document REJECTED with reason EXPIRED) and the profile leaves VERIFIED (not found, teaches nobody) until the tutor uploads a new
+   document, submits and a reviewer accepts it; a requirement that is neither: nothing depends on it, so nothing happens. **Renewal** is the ordinary route
+   (the tutor replaces the document in their verification, web and phone; a reviewer accepts it with the new issue date through the review queue); a
+   replaced document sends a VERIFIED tutor through review as any change does. **Reminders:** `TutorDocumentExpiry` (daily, ShedLock
+   `tutors.document-expiry`, returns `Integer`, one transaction per tutor with the profile locked) sends `TUTOR_DOCUMENT_EXPIRING` at the offsets of the
+   setting `tutor_requirements.reminder_days` (default 30 and 7 days; the nearest offset reached, once per document and expiry date through
+   `alreadyNotified`) and `TUTOR_DOCUMENT_EXPIRED` once; both are generic (never the document or the date) and only for a requirement that matters
+   (mandatory or required for minors) and a country with the directory on.
 
 ## The directory (M26)
 

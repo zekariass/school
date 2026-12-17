@@ -28,7 +28,8 @@ import org.springframework.stereotype.Component;
  * <li>In a school, banks are for its teachers (ACTIVE, with a lead, co-teacher or subject-teacher role on an ACTIVE class; an
  * assistant is not one) and for holders of {@code school.exams.manage}.</li>
  * <li><b>Read:</b> the owner; SCHOOL banks every such person; SUBJECT_TEAM banks the teachers of the subject and exam managers;
- * PRIVATE banks the owner only, whatever permission someone else holds. Platform banks that are ACTIVE: everyone above, read only.</li>
+ * PRIVATE banks the owner only, whatever permission someone else holds. Platform banks that are ACTIVE: everyone above, read only, and only when the bank's country and
+ * education system (each optional) are the school's own (follow-up 6).</li>
  * <li><b>Contribute</b> (add, approve): the owner; a SUBJECT_TEAM bank's subject teachers; exam managers for a bank that is not
  * private.</li>
  * <li><b>Manage</b> (rename, share, archive): the owner; exam managers for a bank that is not private.</li>
@@ -39,7 +40,7 @@ import org.springframework.stereotype.Component;
 class BankAccess {
 
 	/** The person asking: in a school, or (schoolId null) a platform writer of platform banks. */
-	record Caller(UUID userId, UUID schoolId, boolean manager, Set<UUID> subjects) {
+	record Caller(UUID userId, UUID schoolId, boolean manager, Set<UUID> subjects, String countryCode, UUID educationSystemId) {
 
 		boolean platform() {
 			return this.schoolId == null;
@@ -48,7 +49,7 @@ class BankAccess {
 	}
 
 	record BankRow(UUID id, UUID schoolId, UUID ownerId, String name, UUID subjectId, UUID gradeLevelId, Visibility visibility, BankStatus status,
-			Instant createdAt) {
+			Instant createdAt, String countryCode, UUID educationSystemId) {
 
 		boolean platform() {
 			return this.schoolId == null;
@@ -56,7 +57,8 @@ class BankAccess {
 
 	}
 
-	static final String COLUMNS = "b.id, b.school_id, b.owner_id, b.name, b.subject_id, b.grade_level_id, b.visibility, b.status, b.created_at";
+	static final String COLUMNS = "b.id, b.school_id, b.owner_id, b.name, b.subject_id, b.grade_level_id, b.visibility, b.status, b.created_at, "
+			+ "b.country_code, b.education_system_id";
 
 	private final SchoolGate gate;
 
@@ -79,7 +81,7 @@ class BankAccess {
 	static BankRow row(ResultSet rs, int i) throws SQLException {
 		return new BankRow(Rows.uuid(rs, "id"), Rows.uuid(rs, "school_id"), Rows.uuid(rs, "owner_id"), rs.getString("name"), Rows.uuid(rs, "subject_id"),
 				Rows.uuid(rs, "grade_level_id"), Visibility.valueOf(rs.getString("visibility")), BankStatus.valueOf(rs.getString("status")),
-				Rows.instant(rs, "created_at"));
+				Rows.instant(rs, "created_at"), rs.getString("country_code"), Rows.uuid(rs, "education_system_id"));
 	}
 
 	/** The caller as a user of the school's banks: 404 for a school they cannot see, 403 for a member who is no teacher, then the switches. */
@@ -91,7 +93,7 @@ class BankAccess {
 			throw ApiException.forbidden("exam.not_allowed");
 		}
 		this.exams.requireEnabled(schoolId);
-		return new Caller(user.userId(), schoolId, manager, teacher ? subjects(user, schoolId) : Set.of());
+		return caller(user, schoolId, manager, teacher);
 	}
 
 	/** Like {@link #school} without exceptions, for the curriculum tagging policy. */
@@ -101,13 +103,22 @@ class BankAccess {
 		}
 		boolean manager = this.exams.canManageExams(user, schoolId);
 		boolean teacher = teacher(user, schoolId);
-		return (manager || teacher) ? Optional.of(new Caller(user.userId(), schoolId, manager, teacher ? subjects(user, schoolId) : Set.of())) : Optional.empty();
+		return (manager || teacher) ? Optional.of(caller(user, schoolId, manager, teacher)) : Optional.empty();
 	}
 
 	/** A writer of platform banks (the endpoints also check the permission). */
 	Caller platform(CurrentUser user) {
 		this.access.require(user, Permissions.PLATFORM_QUESTIONBANK_MANAGE, AccessScope.platform());
-		return new Caller(user.userId(), null, true, Set.of());
+		return new Caller(user.userId(), null, true, Set.of(), null, null);
+	}
+
+	/** The school's own country and education system decide which platform banks it may browse (M42 follow-up 6). */
+	private Caller caller(CurrentUser user, UUID schoolId, boolean manager, boolean teacher) {
+		Set<UUID> subjects = teacher ? subjects(user, schoolId) : Set.of();
+		return this.jdbc.sql("select country_code, education_system_id from schools where id = :id")
+			.param("id", schoolId)
+			.query((rs, i) -> new Caller(user.userId(), schoolId, manager, subjects, rs.getString("country_code"), Rows.uuid(rs, "education_system_id")))
+			.single();
 	}
 
 	boolean writesPlatformBanks(CurrentUser user) {
@@ -150,7 +161,10 @@ class BankAccess {
 			team = new StringBuilder("b.subject_id in (:subjects)");
 			params.put("subjects", caller.subjects());
 		}
-		return "((b.school_id is null and b.status = 'ACTIVE') or (b.school_id = :school and (b.owner_id = :me or b.visibility = 'SCHOOL' "
+		params.put("country", caller.countryCode());
+		params.put("system", caller.educationSystemId());
+		return "((b.school_id is null and b.status = 'ACTIVE' and (b.country_code is null or b.country_code = cast(:country as char(2))) "
+				+ "and (b.education_system_id is null or b.education_system_id = cast(:system as uuid))) or (b.school_id = :school and (b.owner_id = :me or b.visibility = 'SCHOOL' "
 				+ "or (b.visibility = 'SUBJECT_TEAM' and " + team + "))))";
 	}
 
@@ -159,7 +173,8 @@ class BankAccess {
 			return bank.platform();
 		}
 		if (bank.platform()) {
-			return bank.status() == BankStatus.ACTIVE;
+			return bank.status() == BankStatus.ACTIVE && (bank.countryCode() == null || bank.countryCode().equals(caller.countryCode()))
+					&& (bank.educationSystemId() == null || bank.educationSystemId().equals(caller.educationSystemId()));
 		}
 		if (!bank.schoolId().equals(caller.schoolId())) {
 			return false;

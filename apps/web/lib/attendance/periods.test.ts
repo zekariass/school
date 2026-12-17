@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { ApiRequestError } from "@/lib/api-error";
 import {
   activeSubjects,
+  formatLessonTimes,
   groupChoices,
   isPeriodSlot,
+  lessonOf,
   periodRefusal,
   periodScope,
   periodSlotsOf,
@@ -94,6 +96,32 @@ describe("the subject of a write", () => {
     expect(subjectEditable({ slot: "P1" })).toBe(true);
     expect(subjectEditable({ slot: "P1", sessionId: "s" })).toBe(false);
     expect(subjectEditable({ slot: "DAY" })).toBe(false);
+  });
+
+  it("is the lesson's, not a choice, when the period is a lesson of the published timetable", () => {
+    const lesson = { slot: "P1", subjectId: "m", subjectName: "Mathematics", startsAt: "2027-01-04T05:00:00Z", endsAt: "2027-01-04T05:45:00Z" };
+    expect(subjectEditable({ slot: "P1" }, lesson)).toBe(false);
+    expect(subjectEditable({ slot: "P1" }, null)).toBe(true);
+    // nothing is chosen on the screen for such a roll, so the write names no subject and the API gives it the lesson's
+    expect(subjectForWrite({ slot: "P1", subjectId: "m" }, null, choices)).toBeUndefined();
+  });
+
+  it("finds the lesson behind a slot, and none for the school's own slots", () => {
+    const periods = [
+      { slot: "P1", subjectId: "m", startsAt: "a", endsAt: "b" },
+      { slot: "P3", subjectId: "a", startsAt: "c", endsAt: "d" },
+    ];
+    expect(lessonOf(periods, "P3")?.subjectId).toBe("a");
+    expect(lessonOf(periods, "P2")).toBeUndefined();
+    expect(lessonOf(periods, "DAY")).toBeUndefined();
+    expect(lessonOf(undefined, "P1")).toBeUndefined();
+  });
+
+  it("shows the times of a lesson in the school's zone, never the browser's", () => {
+    // 05:00Z is 08:00 in Addis Ababa (UTC+3) and 06:00 in Berlin in winter
+    expect(formatLessonTimes("2027-01-04T05:00:00Z", "2027-01-04T05:45:00Z", "Europe/Berlin", "de")).toBe("06:00 – 06:45");
+    expect(formatLessonTimes("2027-01-04T05:00:00Z", "2027-01-04T05:45:00Z", "Africa/Addis_Ababa", "en")).toMatch(/^8:00\s?AM – 8:45\s?AM$/);
+    expect(formatLessonTimes("nonsense", "2027-01-04T05:45:00Z", "UTC", "en")).toBe("");
   });
 
   it("keeps the group of the roll on screen in the scope", () => {

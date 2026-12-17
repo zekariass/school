@@ -14,6 +14,11 @@ describe("resolveDeepLink", () => {
     expect(resolveDeepLink({ path: "/children/other" })).toBe("/children/other");
   });
 
+  it("opens the tutor's Verification tab when a document expires soon or has expired (U-62)", () => {
+    expect(resolveDeepLink({ path: "/tutors/me/verification" })).toBe("/tutor/verification");
+    expect(resolveDeepLink({ path: "/tutors/me/verification?x=1" })).toBe("/tutor/verification");
+  });
+
   it("opens a home request: the family's path as it is, the tutor's API path as the tutor's own page", () => {
     const id = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f70";
     expect(resolveDeepLink({ path: `/tutoring/home-requests/${id}` })).toBe(`/tutoring/home-requests/${id}`);

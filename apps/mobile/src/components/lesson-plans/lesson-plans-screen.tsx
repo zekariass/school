@@ -20,7 +20,8 @@ import { PlanStatusBadge } from './status-badge';
 /**
  * The teacher's lesson plans: their own, and the queue of submitted plans they may decide, each exactly as the API lists it
  * (nothing is filtered here). Only schools whose capabilities say lesson planning is on and useful to this person are offered.
- * The phone does not make plans (the web editor does); it opens, edits, submits and decides them. Kept in memory only.
+ * The phone makes one plan at a time ("New plan", only when the capabilities say the person writes plans); "plan this week" from the
+ * timetable is the web's. It opens, edits, submits, decides, archives, deletes and prints them. Kept in memory only.
  */
 export function LessonPlansScreen() {
   const t = useTranslations();
@@ -80,6 +81,9 @@ export function LessonPlansScreen() {
               value={scope}
               onChange={setPickedScope}
             />
+          ) : null}
+          {school.capabilities.canCreate ? (
+            <Button label={t('mobile.lessonPlans.newPlan.action')} onPress={() => router.push({ pathname: '/lesson-plans/new', params: { schoolId: school.id } })} />
           ) : null}
           <PlanList scope={scope} schoolId={school.id} plans={plans} query={query} />
         </>

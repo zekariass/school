@@ -359,6 +359,16 @@ class QuizSecrecyArchitectureTest {
 		}
 	}
 
+	/** The guardian's reminder (follow-up 2) says a title and a time: it reads no question, key, answer, bank, code, device, signal or mark. */
+	@Test
+	void theGuardianReminderReadsNothingButTheExamsTitleAndTime() throws IOException {
+		String text = code("application/ExamReminders.java");
+		assertThat(KEY_COLUMNS.matcher(text).find()).as("ExamReminders must not name the key, a verdict or a grade").isFalse();
+		assertThat(text).doesNotContain("KeyedQueries").doesNotContain("QuizAnswerKey").doesNotContain("BankModels").doesNotContain("bank_questions")
+			.doesNotContain("quiz_questions").doesNotContain("quiz_attempt_answers").doesNotContain("quiz_attempt_events").doesNotContain("exam_accommodations")
+			.doesNotContain("access_code_hash").doesNotContain("ip_allowlist").doesNotContain("device").doesNotContain("assessment_results");
+	}
+
 	/** Signals are evidence for a conversation, never a penalty: nothing that gives points or marks reads them. */
 	@Test
 	void noScoringClassReadsTheIntegritySignals() throws IOException {
