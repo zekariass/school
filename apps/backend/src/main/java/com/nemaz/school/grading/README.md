@@ -82,10 +82,22 @@ A school without the flag answers 403 `grading.feature_disabled` (after the perm
 14. Quiz text of children (answers, essay text, teacher feedback) and the keys never go to logs, events, audit metadata or notifications
     (`QuizNoTextLeakTest`); a question is tagged through `CurriculumTagging` (`QuizQuestionTargetPolicy`).
 
+## Assignments that count in the gradebook (`docs/as-built/M18-assignment-link.md`)
+
+A. **The choice** (`AssignmentLinkService`, `GET|PUT|DELETE /schools/{id}/assignments/{a}/gradebook`): a reviewing teacher of the
+   assignment who may write the subject's marks makes an ASSIGNMENT assessment (or takes an existing, unpublished one of the same
+   subject without a rubric). An assignment counts in at most one assessment. A subject and period that are finished (marklist
+   submitted or published, period grades or period results published) take no new one.
+B. **The flow** (`AssignmentGradeFlow`, the `assignments.AssignmentGradebook` SPI): group marks (per member), MISSING (absent) and
+   EXCUSED become results through `ResultService.apply`, in the assignment change's own transaction, as drafts. Published or
+   finalised marks are never changed from there: **409, and the assignment's change is rolled back**. A value the gradebook already
+   holds is no change. Families read only what the gradebook published (rule 2): nothing here shows a mark to anybody new.
+C. **Marks are never destroyed** by unlinking or deleting the assignment; only an empty assessment made from it goes with it.
+
 ## Not here (yet)
 
-Web and phone screens of banks and exams (M42 is backend only, below), the removal of evidence of results that were taken back (M16b), the link from a
-graded assignment (M17), and every web and phone screen (M41 report cards are backend only, below). (Assessment plans, marklists, period results,
+Web and phone screens of banks and exams (M42 is backend only, below), the removal of evidence of results that were taken back (M16b),
+and every web and phone screen (M41 report cards are backend only, below). (Assessment plans, marklists, period results,
 ranking and amendments are M40, below, rules 15 to 20.)
 
 ## M40: assessment plans, marklists, period results, ranking and amendments
@@ -106,7 +118,14 @@ Nothing here changes a school that creates no plan: M18a's weights path stays as
     `school.grading.approve` and is never the submitter (also a CHECK); publishing makes the plan's assessments, marks and lines PUBLISHED in
     one transaction and tells the family once (`GradesPublished` PERIOD; the per-assessment events are `MARKLIST_ASSESSMENT`, which feed
     the evidence and tell nobody). **An assessment of a plan is published only with its marklist**, and M18a's period publish and take-back
-    refuse a group that has a plan (`grading.marklist_required`).
+    refuse a group that has a plan (`grading.marklist_required`); taking back an assessment that is not part of the plan
+    (`ResultService.unpublish`) leaves the period lines, the marklist and the results alone, because the plan computes those lines. A mark is
+    written under its assessment's row lock and `ResultService.apply` updates a stored result only while it still has the version and the
+    DRAFT status it was read with (otherwise the entry is a CONFLICT `grading.result_changed`); `MarklistService.submit` takes the plan's
+    assessment locks before it recomputes, so a write in flight finishes first and is part of the submitted results, and a later one finds
+    the marklist locked.
+    A marklist take-back returns every non-draft result and line of the group to DRAFT, and a submission that finds the plan's assessments changed
+    once it holds the plan row refuses with `grading.plan_changed`.
 17. **Amendments** (`AmendmentService`, `result_amendment_requests`, append-only `result_amendments`): after PUBLISHED a change is proposed by
     a writer of the subject with a reason code and decided by another person with `school.grading.approve` (never the requester, also a CHECK);
     approval applies the change, recomputes the line and the class's period results, writes the ledger row and publishes `ResultAmended`
@@ -149,10 +168,14 @@ Rule sources: `docs/Database_Design.md` §4.33 ("As built (M42)"), `docs/Spec_Re
     (each needing the gradebook's right); closing it early and releasing its answers are theirs too. **Until `opens_at` the quiz exists only for them** (`ExamAccess.paperHidden`, used by
     `QuizLocator`, the quiz list and the question tag policy). Changed only before it opens; cancelled only without attempts (the quiz is
     a DRAFT again). **The quiz endpoints of a student refuse a quiz that has a sitting**, whatever the switches say.
+    Capability reads and per-item flags (`canEdit`, `canApprove`, `canRemove`, `canSchedule`) come from the methods the actions use;
+    clients never probe an endpoint or derive them from a role.
 25. **Taking it** (`ExamAttemptService`): the student only; the deadline is the server's (`min(start + duration + extra time, closing)`);
     late is 409 `exam.attempt_closed` and recorded; the paper comes one page at a time in the attempt's own order; saves carry a growing
     sequence; the access code (digest only, returned once, guesses limited failing closed) is needed to start and to move; with
     `singleDevice` the last device holds the attempt; the optional network allowlist is checked on every paper read and write.
+    Start, save, hand in and signals take an optional `attemptId` (the attempt the screen shows): when it is not the caller's
+    attempt at this sitting the request is 409 `exam.attempt_changed`, checked before anything is written.
 26. **Signals** are evidence for a conversation: six kinds with times, shown to the class's graders, read by no scoring code. Extra time
     and its reason code are read and written by the sitting's managers only and never reach audit metadata, events or notifications.
 27. Grading, closing, releasing answers, transfer to the gradebook and publication are the quiz engine's and the gradebook's (rules 11 to
@@ -167,3 +190,40 @@ Rule sources: `docs/Database_Design.md` §4.33 ("As built (M42)"), `docs/Spec_Re
     rows, one student at a time. Its standing answers the student's own competition rank by the rules of rule 18 **whatever the
     school's rank visibility is** (owner decision D50 prints it on the transcript); a caller without such a decision asks
     `familiesSeeRank` first. It is not an access check and must never feed a list.
+
+30. **Exam notices and the exam calendar (M42 follow-up).** `ExamNotifications` tells the class's ACTIVE students (never guardians, as `QUIZ_GIVEN`) that
+    an exam was scheduled, moved or cancelled (from `ExamSittingChanged`, ids only, published by `ExamSittingService` in its transaction; a move
+    that changes neither the opening nor the closing publishes nothing) and, from the ShedLock job `grading.exam-notices` (`announce()`, returns
+    `Integer`), that it opened and that it closed (the end is the closing time or an earlier early close). Text is the exam's title and a time in
+    the class's zone, nothing else. Idempotent per person and source (`alreadyNotified`); the job writes `opened_notified_at` and
+    `closed_notified_at` on the sitting and ignores moments older than six hours; both stop while `grading` or `exams` is off. Types
+    `EXAM_SCHEDULED|RESCHEDULED|CANCELLED|OPENED|CLOSED`. `ExamCalendarSource` (key `EXAM_SITTING`, kind `EXAM`) is one timed item per scheduled
+    sitting, filtered in SQL: students and the guardians of those students (link allowing academics; with a child filter that child only),
+    the quiz's creator, the class's LEAD and `school.exams.manage` holders, and, **once the exam is open**, the class's CO_TEACHERs and the
+    SUBJECT_TEACHER of its subject. Title and class name only.
+31. **A guardian's list** (`ExamFamilyViews`, `GET /schools/{id}/exams/family?studentId=`): only through `GradingAccess.familyStudent` (the student's own
+    id is 404; this is the guardian's list, the student has `GET /exams`), then the `exams` feature. `ExamFamilyModels` carries facts (title, time,
+    state, whether the child sat it, the school's standard minutes) and two flags (`resultsPublished`, `reviewAvailable`) that only say the quiz
+    engine's own released views are open; never a question, solution, code, device, signal, allowance or mark. An upcoming or open exam is listed
+    only while the child is ACTIVE in the class, a past one also after they left. New fields need `QuizSecrecyArchitectureTest` and the family
+    cases of `ExamSecrecyTest` to still pass.
+
+32. **The guardian's reminder (M42 follow-up 2).** `ExamReminders` (ShedLock job `grading.exam-reminders`, `remindJob()` returns `Integer`, every minute;
+    `remind()` is one pass) sends `EXAM_GUARDIAN_REMINDER` from 24 hours before an exam opens to the guardians of the class's ACTIVE students
+    (ACTIVE link, not custody-restricted, `can_view_academics` and `can_receive_notifications`, read when the pass runs). Text: the exam's title and the
+    opening time in the class's zone, nothing else (never a child's name). Once per guardian, exam **and opening time**: the notification source is
+    a name-based id of (sitting, opening time) checked with `alreadyNotified`, and `exam_sittings.guardian_reminded_for` holds the opening time the
+    sitting was last handled for, so a reschedule re-arms it; the job takes the old reminder back (`archiveForSource`, `cancelHeldBackPushes`) before it
+    sends the new one, and `ExamSittingChanged` (RESCHEDULED, CANCELLED) takes it back at once. A cancelled, opened or early-closed sitting is never
+    reminded; a sitting whose school has `exams` or `grading` off is left unmarked and handled when they return. Quiet hours and the guardian's choice
+    to switch the type off are the type's flags (`defer_in_quiet_hours`, `user_can_disable`). Opening times are compared with
+    `ExamSittingService.sameMoment` (one microsecond, the database's precision), never with `equals`.
+33. **Platform banks and who browses them (follow-up 6).** A platform bank (`school_id` null) may carry `country_code` and/or `education_system_id`
+    (both null = every school; a school's own banks never carry either, CHECK). A school browses, reads and copies a platform bank only when each
+    non-null value equals the school's own `country_code` / `education_system_id` (`BankAccess.readableSql` and `canRead`, one rule written twice: change
+    both); the platform door sees every bank. Only `platform.questionbank.manage` writes the audience (`countryCode`, `educationSystemId`,
+    `clearCountry`, `clearEducationSystem`; a country or system the platform does not have, or a system of another country, is 400
+    `exam.bank_scope_invalid`). `GET /platform/question-banks/{bankId}` and `/education-systems` serve the console's screens.
+34. **A guardian's page for released answers** uses the quiz engine's own `GET /schools/{id}/quizzes/{quizId}/review?studentId=` and nothing new:
+    the release rules of rule 21 and M18b (answers released after close, marks published, the child handed in; one 403 `quiz.review_unavailable`)
+    are the only gate, and the family exam list's `reviewAvailable` is a pointer to it, never a second rule.

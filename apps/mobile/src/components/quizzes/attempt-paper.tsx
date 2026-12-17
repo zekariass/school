@@ -24,6 +24,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 import { Button, Card, Text } from '../ui';
 
 import { QuestionInput } from './question-input';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 export interface AttemptIds {
   schoolId: string;
@@ -181,7 +182,7 @@ export function AttemptPaper({ schoolId, quizId, attemptId, attempt, receivedAt,
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 96 : 0}>
       {/* The time, how much is answered and whether it is saved stay in view while the paper scrolls. */}
-      <View style={{ gap: spacing[1], paddingHorizontal: spacing[5], paddingVertical: spacing[3], borderBottomWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+      <View style={{ gap: spacing[1], paddingHorizontal: SCREEN_INSET, paddingVertical: spacing[3], borderBottomWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
         <Text variant="heading" accessibilityRole="timer" tone={left !== null && left <= 60_000 ? 'destructive' : 'default'}>
           {left === null ? t('family.quizzes.attempt.noLimit') : t('family.quizzes.attempt.timeLeft', { time: formatRemaining(left) })}
         </Text>
@@ -197,7 +198,7 @@ export function AttemptPaper({ schoolId, quizId, attemptId, attempt, receivedAt,
           </Text>
         ) : null}
       </View>
-      <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }}>
+      <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }}>
         <Text variant="heading">{attempt.title}</Text>
         <Text variant="caption">{t('family.quizzes.attempt.attemptNumber', { number: attempt.attemptNumber })}</Text>
         {attempt.deadlineAt ? <Text variant="caption">{t('family.quizzes.attempt.ends', { time: format(attempt.deadlineAt) })}</Text> : null}

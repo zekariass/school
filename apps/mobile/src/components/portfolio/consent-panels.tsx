@@ -13,6 +13,7 @@ type Consent = Extract<GateProblem, { kind: 'consent_missing' }>;
  * The consent gate, explained, and nothing the author typed or chose is lost when the API says no.
  * - `own`: the writer (a student, or a teacher capturing) can change the item: remove tags, or ask the school to record consent.
  * - `review`: a reviewer cannot change the pictures: the way out is to ask for changes or to lower the audience.
+ * - `share`: a teacher sharing the work to the class story cannot change it either: the way out is the school recording the permission.
  */
 export function ConsentPanel({
   gate,
@@ -22,7 +23,7 @@ export function ConsentPanel({
 }: {
   gate: Consent | null;
   known: ReadonlyMap<string, string>;
-  mode: 'own' | 'review';
+  mode: 'own' | 'review' | 'share';
   onRemoveTags?: () => void;
 }) {
   const t = useTranslations();
@@ -42,7 +43,7 @@ export function ConsentPanel({
         </Text>
       </View>
       <Text>{who ? t('mobile.portfolio.gate.body', { names: who }) : t('mobile.portfolio.gate.bodyNoNames')}</Text>
-      <Text variant="caption">{mode === 'review' ? t('mobile.portfolio.gate.waysReview') : t('mobile.portfolio.gate.waysOwn')}</Text>
+      <Text variant="caption">{mode === 'review' ? t('mobile.portfolio.gate.waysReview') : mode === 'share' ? t('mobile.portfolio.gate.waysShare') : t('mobile.portfolio.gate.waysOwn')}</Text>
       {mode === 'own' && onRemoveTags && gate.students.length > 0 ? <Button label={t('mobile.portfolio.gate.removeTags')} variant="secondary" onPress={onRemoveTags} /> : null}
     </View>
   );

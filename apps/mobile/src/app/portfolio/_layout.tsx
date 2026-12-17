@@ -16,6 +16,10 @@ export default function PortfolioStack() {
     <Stack screenOptions={{ ...header, title: '', headerLeft: () => <HeaderBack /> }}>
       <Stack.Screen name="mine" options={{ title: t('mobile.portfolio.mine.title') }} />
       <Stack.Screen name="item/[itemId]" options={{ title: t('mobile.portfolio.item.title') }} />
+      <Stack.Screen name="collections" options={{ title: t('mobile.portfolio.collections.title') }} />
+      <Stack.Screen name="collection/[collectionId]" options={{ title: t('mobile.portfolio.collections.one') }} />
+      <Stack.Screen name="collection-form" options={{ title: t('mobile.portfolio.collections.form.title'), presentation: 'modal' }} />
+      <Stack.Screen name="showcase" options={{ title: t('mobile.portfolio.showcase.title') }} />
       <Stack.Screen name="compose" options={{ title: t('mobile.portfolio.compose.title'), presentation: 'modal', headerLeft: undefined }} />
       <Stack.Screen name="capture" options={{ title: t('mobile.portfolio.capture.title') }} />
       <Stack.Screen name="queue/[classId]" options={{ title: t('mobile.portfolio.queue.title') }} />

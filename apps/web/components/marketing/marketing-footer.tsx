@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Brand } from "@/components/brand";
+import { DocumentLink } from "@/components/document-link";
 import { Link } from "@/i18n/navigation";
 
 const linkClass = "block rounded-md py-1 text-sm text-muted-foreground transition-colors hover:text-foreground hover:underline";
@@ -37,9 +38,10 @@ export function MarketingFooter() {
           <Link href="/connect" className={linkClass}>
             {t("marketing.hero.parentCodeLink")}
           </Link>
-          <Link href="/student-code" className={linkClass}>
+          {/* A whole document load: the camera is allowed on this page's own response, not after a client-side navigation. */}
+          <DocumentLink href="/student-code" className={linkClass}>
             {t("marketing.footer.studentCode")}
-          </Link>
+          </DocumentLink>
         </nav>
         <nav aria-label={t("marketing.footer.service")}>
           <h2 className="mb-2 text-sm font-bold">{t("marketing.footer.service")}</h2>

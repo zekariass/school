@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppState, Linking, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { AuthHero } from '@/components/auth/auth-hero';
 import { SignInSafetyLine } from '@/components/moderation/sign-in-safety-line';
 import { Button, Card, Screen, Text, TextField } from '@/components/ui';
 import { studentCodeMessageFor, studentCodeRetryAfter, type StudentCodeMessage } from '@/lib/auth/auth-problems';
@@ -140,14 +141,18 @@ export default function StudentCodeScreen() {
         </View>
       ) : null}
 
-      <Text variant="heading" style={{ textAlign: 'center' }}>
-        {t('mobile.studentCode.subtitle')}
-      </Text>
+      <AuthHero
+        title={t('auth.scanClassCode')}
+        subtitle={t('mobile.studentCode.subtitle')}
+        icon={{ ios: 'qrcode.viewfinder', android: 'qr_code_scanner', web: 'qr_code_scanner' }}
+        background={colors.secondary}
+        foreground={colors.secondaryForeground}
+      />
 
       {showCamera ? (
         <View style={{ gap: spacing[3] }}>
           <View
-            style={{ aspectRatio: 1, borderRadius: radii['2xl'], overflow: 'hidden', backgroundColor: colors.muted }}
+            style={{ aspectRatio: 1.2, borderRadius: radii['2xl'], overflow: 'hidden', backgroundColor: colors.muted }}
             accessibilityLabel={t('auth.scanClassCode')}>
             <CameraView
               style={{ flex: 1 }}
@@ -156,19 +161,31 @@ export default function StudentCodeScreen() {
               onBarcodeScanned={({ data }) => onScanned(data)}
               onMountError={() => setCameraError(true)}
             />
-            <View
-              pointerEvents="none"
-              style={{
-                position: 'absolute',
-                top: '14%',
-                left: '14%',
-                right: '14%',
-                bottom: '14%',
-                borderRadius: radii['2xl'],
-                borderWidth: 5,
-                borderColor: frameColor,
-              }}
-            />
+            <View pointerEvents="none" style={{ position: 'absolute', top: '14%', left: '14%', right: '14%', bottom: '14%' }}>
+              {(['topLeft', 'topRight', 'bottomLeft', 'bottomRight'] as const).map((corner) => (
+                <View
+                  key={corner}
+                  style={{
+                    position: 'absolute',
+                    width: 44,
+                    height: 44,
+                    top: corner.startsWith('top') ? 0 : undefined,
+                    bottom: corner.startsWith('bottom') ? 0 : undefined,
+                    left: corner.endsWith('Left') ? 0 : undefined,
+                    right: corner.endsWith('Right') ? 0 : undefined,
+                    borderColor: frameColor,
+                    borderTopWidth: corner.startsWith('top') ? 5 : 0,
+                    borderBottomWidth: corner.startsWith('bottom') ? 5 : 0,
+                    borderLeftWidth: corner.endsWith('Left') ? 5 : 0,
+                    borderRightWidth: corner.endsWith('Right') ? 5 : 0,
+                    borderTopLeftRadius: corner === 'topLeft' ? radii.xl : 0,
+                    borderTopRightRadius: corner === 'topRight' ? radii.xl : 0,
+                    borderBottomLeftRadius: corner === 'bottomLeft' ? radii.xl : 0,
+                    borderBottomRightRadius: corner === 'bottomRight' ? radii.xl : 0,
+                  }}
+                />
+              ))}
+            </View>
           </View>
           <Text
             accessibilityLiveRegion="polite"
@@ -198,10 +215,15 @@ export default function StudentCodeScreen() {
         </Card>
       )}
 
-      <View style={{ gap: spacing[3] }}>
-        <Text variant="heading" style={{ textAlign: 'center' }}>
+      <View accessibilityElementsHidden={false} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
+        <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+        <Text variant="label" tone="muted">
           {t('mobile.studentCode.typeInstead')}
         </Text>
+        <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+      </View>
+
+      <Card style={{ gap: spacing[3] }}>
         <TextField
           label={t('mobile.studentCode.manualLabel')}
           hint={t('mobile.studentCode.manualHint')}
@@ -228,7 +250,7 @@ export default function StudentCodeScreen() {
           loading={login.isPending}
           disabled={!ready || blockedFor > 0}
         />
-      </View>
+      </Card>
 
       <Button
         variant="ghost"

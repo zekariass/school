@@ -15,6 +15,11 @@ describe("rsvpMode", () => {
     expect(rsvpMode({ ...base, rsvpEnabled: true, rsvp: { enabled: true, mine: "YES", canAnswer: true } })).toBe("answerable");
   });
 
+  it("asks somebody who has not answered yet: the API then sends no answer of theirs", () => {
+    expect(rsvpMode({ ...base, rsvpEnabled: true, rsvp: { enabled: true, canAnswer: true } })).toBe("answerable");
+    expect(rsvpMode({ ...base, rsvpEnabled: true, rsvp: { enabled: true, canAnswer: false } })).toBe("closed");
+  });
+
   it("closes the buttons after the start or a cancellation, keeping the answer visible", () => {
     expect(rsvpMode({ ...base, rsvpEnabled: true, rsvp: { enabled: true, mine: "YES", canAnswer: false } })).toBe("closed");
     expect(rsvpMode({ ...base, status: "CANCELLED", rsvpEnabled: true, rsvp: { enabled: true, mine: "YES", canAnswer: true } })).toBe("closed");

@@ -12,6 +12,7 @@ import { ProblemBanner } from '../problem-banner';
 import { Button, EmptyState, Text } from '../ui';
 
 import { AnnouncementRow } from './announcement-row';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 export function openAnnouncement(card: Pick<AnnouncementCard, 'id' | 'schoolId'>) {
   router.push({ pathname: '/announcements/[announcementId]', params: { announcementId: card.id, schoolId: card.schoolId } });
@@ -47,7 +48,7 @@ export function AnnouncementList({
         keyExtractor={(card) => card.id}
         renderItem={({ item }) => <AnnouncementRow card={item} showSchool={showSchool} authorView={authorView} onPress={() => openAnnouncement(item)} />}
         ListHeaderComponent={header ?? undefined}
-        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: spacing[5], paddingVertical: spacing[4], gap: spacing[3] }}
+        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: SCREEN_INSET, paddingVertical: spacing[4], gap: spacing[3] }}
         refreshControl={
           <RefreshControl
             refreshing={query.isRefetching && !query.isFetchingNextPage}

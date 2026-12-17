@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { userPlaces } from "@school/validation/country";
+import { PasswordChangeRequired } from "@/components/account/password-change-required";
 import { UserPlaceProvider } from "@/components/display-place";
 import { RealtimeMount } from "@/components/notifications/realtime-mount";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -8,7 +9,8 @@ import { requireSession } from "@/lib/server/dal";
 /**
  * Everything under (app) needs a valid session. The proxy only checks that a
  * cookie exists; this asks the API (`GET /me`) and sends invalid sessions to
- * sign-in. The check sits inside Suspense because it reads cookies (cacheComponents).
+ * sign-in, or shows the change-password step first while `mustChangePassword` is set. The check sits inside Suspense
+ * because it reads cookies (cacheComponents).
  */
 export default function AppLayout({ children }: LayoutProps<"/[locale]">) {
   return (
@@ -20,6 +22,9 @@ export default function AppLayout({ children }: LayoutProps<"/[locale]">) {
 
 async function SessionGate({ children }: { children: React.ReactNode }) {
   const me = await requireSession();
+  // An administrator chose this person's password (U-13): they choose their own before any page (the API may refuse every
+  // other call until then). The page they asked for opens after the change.
+  if (me.mustChangePassword) return <PasswordChangeRequired />;
   // Zone and calendars of the person and of their schools, from /me (D42): never a constant.
   const { place, schools, preference } = userPlaces(me);
   return (

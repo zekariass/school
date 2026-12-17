@@ -5,6 +5,7 @@ import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -31,6 +32,7 @@ import com.nemaz.school.tutors.application.TutorModels.RequirementView;
 import com.nemaz.school.tutors.application.TutorModels.VerificationStatus;
 import com.nemaz.school.tutors.application.TutorModels.VerificationView;
 
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -81,7 +83,17 @@ public class TutorVerificationService {
 
 	private final Clock clock;
 
-	TutorVerificationService(JdbcClient jdbc, TutorAccess access, MediaService media, RateLimiter limiter, AuditLog audit, Clock clock) {
+	private final ListingEvents listingEvents;
+
+	private final TutorBanMarkers bans;
+
+	private final DocumentDates dates;
+
+	TutorVerificationService(JdbcClient jdbc, TutorAccess access, MediaService media, RateLimiter limiter, AuditLog audit, Clock clock,
+			ListingEvents listingEvents, TutorBanMarkers bans, DocumentDates dates) {
+		this.dates = dates;
+		this.listingEvents = listingEvents;
+		this.bans = bans;
 		this.jdbc = jdbc;
 		this.access = access;
 		this.media = media;
@@ -128,7 +140,7 @@ public class TutorVerificationService {
 		if (shown.isEmpty()) {
 			shown = latestRequest(p.userId());
 		}
-		List<RequirementView> requirements = requirements(p.countryCode(), language(user), shown.map(Request::id).orElse(null));
+		List<RequirementView> requirements = requirements(p.countryCode(), language(), shown.map(Request::id).orElse(null));
 		boolean editable = p.verification() != VerificationStatus.SUSPENDED
 				&& !(shown.isPresent() && shown.get().status() == RequestStatus.PENDING_REVIEW);
 		boolean submittable = shown.isPresent() && (shown.get().status() == RequestStatus.DRAFT || shown.get().status() == RequestStatus.NEEDS_INFO)
@@ -138,22 +150,27 @@ public class TutorVerificationService {
 				shown.map(Request::reasonCode).orElse(null), requirements, editable, submittable);
 	}
 
+	/** The active requirements of the country with the tutor's document in the given request (a retired requirement is asked of nobody). */
 	private List<RequirementView> requirements(String country, String language, UUID requestId) {
+		LocalDate today = this.dates.today(country);
 		return this.jdbc.sql("""
 				select r.code, coalesce(r.name_i18n ->> :lang, r.name_i18n ->> 'en', r.code) as name, r.is_mandatory, r.requires_document,
-				       d.media_id, d.status, d.reason_code
+				       r.validity_months, r.required_for_minors, d.media_id, d.status, d.reason_code, d.issued_on, d.expires_on
 				  from verification_requirements r
 				  left join tutor_verification_documents d on d.requirement_id = r.id and d.request_id = :request
-				 where r.country_code = :country
+				 where r.country_code = :country and r.active
 				 order by r.sort_order, r.code""")
 			.param("lang", language)
 			.param("request", requestId)
 			.param("country", country)
 			.query((rs, row) -> {
 				UUID mediaId = Rows.uuid(rs, "media_id");
+				LocalDate expiresOn = Rows.date(rs, "expires_on");
 				DocumentView document = (mediaId == null) ? null
-						: new DocumentView(mediaId, DocumentStatus.valueOf(rs.getString("status")), rs.getString("reason_code"));
-				return new RequirementView(rs.getString("code"), rs.getString("name"), rs.getBoolean("is_mandatory"), rs.getBoolean("requires_document"), document);
+						: new DocumentView(mediaId, DocumentStatus.valueOf(rs.getString("status")), rs.getString("reason_code"), Rows.date(rs, "issued_on"),
+								expiresOn, DocumentDates.expired(today, expiresOn));
+				return new RequirementView(rs.getString("code"), rs.getString("name"), rs.getBoolean("is_mandatory"), rs.getBoolean("requires_document"), document,
+						Rows.integer(rs, "validity_months"), rs.getBoolean("required_for_minors"));
 			})
 			.list();
 	}
@@ -169,8 +186,9 @@ public class TutorVerificationService {
 		return missing;
 	}
 
-	private static String language(CurrentUser user) {
-		return (user.locale() != null) ? user.locale().getLanguage().toLowerCase(Locale.ROOT) : "en";
+	/** The language of the request (the app's), like every other text of the server. */
+	private static String language() {
+		return LocaleContextHolder.getLocale().getLanguage().toLowerCase(Locale.ROOT);
 	}
 
 	// --- documents ---------------------------------------------------------------------------------
@@ -202,7 +220,7 @@ public class TutorVerificationService {
 		this.jdbc.sql("""
 				insert into tutor_verification_documents (request_id, requirement_id, media_id) values (:r, :q, :m)
 				on conflict (request_id, requirement_id) do update
-				  set media_id = excluded.media_id, status = 'PENDING', reason_code = null, updated_at = :now""")
+				  set media_id = excluded.media_id, status = 'PENDING', reason_code = null, issued_on = null, expires_on = null, updated_at = :now""")
 			.param("r", request.id())
 			.param("q", requirement)
 			.param("m", mediaId)
@@ -250,6 +268,10 @@ public class TutorVerificationService {
 		if (!missing(requirements).isEmpty()) {
 			throw ApiException.conflict("tutor.documents_missing");
 		}
+		// M27a: a document of a tutor removed by a confirmed moderation case cannot be verified again
+		if (this.bans.documentsBanned(p.userId())) {
+			throw ApiException.forbidden("tutor.not_eligible");
+		}
 		if (requirements.stream().anyMatch((r) -> r.document() != null && r.document().status() == DocumentStatus.REJECTED)) {
 			throw ApiException.conflict("tutor.documents_rejected");
 		}
@@ -282,6 +304,47 @@ public class TutorVerificationService {
 		return true;
 	}
 
+	/**
+	 * U-62: called, with the profile locked, when an accepted <b>mandatory</b> document of a VERIFIED tutor has expired. The system opens a
+	 * request with origin EXPIRY in NEEDS_INFO (reason code EXPIRED) that carries the documents of the last verified request, every expired
+	 * one marked REJECTED with reason EXPIRED, and the profile leaves VERIFIED: the tutor is not found and teaches nobody until they upload a
+	 * new document, submit and a reviewer accepts it (the ordinary NEEDS_INFO way). Returns whether the tutor was sent back (not when they
+	 * are not VERIFIED any more or already have an open request: that review decides).
+	 */
+	boolean askForRenewal(Profile locked, LocalDate today) {
+		if (locked.verification() != VerificationStatus.VERIFIED || openRequest(locked.userId()).isPresent()) {
+			return false;
+		}
+		Instant now = this.clock.instant();
+		UUID id = Ids.newId();
+		this.jdbc.sql("""
+				insert into tutor_verification_requests (id, tutor_id, country_code, status, origin, submitted_at, reason_code)
+				values (:id, :tutor, :country, 'NEEDS_INFO', 'EXPIRY', :now, 'EXPIRED')""")
+			.param("id", id)
+			.param("tutor", locked.userId())
+			.param("country", locked.countryCode())
+			.param("now", java.sql.Timestamp.from(now))
+			.update();
+		int expired = this.jdbc.sql("""
+				insert into tutor_verification_documents (request_id, requirement_id, media_id, status, reason_code, issued_on, expires_on)
+				select :id, d.requirement_id, d.media_id,
+				       case when d.status = 'ACCEPTED' and q.active and d.expires_on is not null and d.expires_on <= :today then 'REJECTED' else d.status end,
+				       case when d.status = 'ACCEPTED' and q.active and d.expires_on is not null and d.expires_on <= :today then 'EXPIRED' else d.reason_code end,
+				       d.issued_on, d.expires_on
+				  from tutor_verification_documents d join verification_requirements q on q.id = d.requirement_id
+				 where d.request_id = (select r.id from tutor_verification_requests r where r.tutor_id = :tutor and r.status = 'VERIFIED'
+				                        order by r.reviewed_at desc, r.id desc limit 1)""")
+			.param("id", id)
+			.param("tutor", locked.userId())
+			.param("today", today)
+			.update();
+		setProfileStatus(locked.userId(), VerificationStatus.PENDING_REVIEW, now);
+		this.audit.record(AuditEntry.of("tutor.verification.expired", AuditOutcome.SUCCESS)
+			.target("tutor_verification_request", id)
+			.metadata("documents", expired));
+		return true;
+	}
+
 	/** A new request in PENDING_REVIEW with the documents of the last verified one; the profile leaves VERIFIED. */
 	private Request openChangeRequest(Profile p, Instant now) {
 		UUID id = Ids.newId();
@@ -294,8 +357,8 @@ public class TutorVerificationService {
 			.param("now", java.sql.Timestamp.from(now))
 			.update();
 		this.jdbc.sql("""
-				insert into tutor_verification_documents (request_id, requirement_id, media_id, status, reason_code)
-				select :id, d.requirement_id, d.media_id, d.status, d.reason_code
+				insert into tutor_verification_documents (request_id, requirement_id, media_id, status, reason_code, issued_on, expires_on)
+				select :id, d.requirement_id, d.media_id, d.status, d.reason_code, d.issued_on, d.expires_on
 				  from tutor_verification_documents d
 				 where d.request_id = (select r.id from tutor_verification_requests r where r.tutor_id = :tutor and r.status = 'VERIFIED'
 				                        order by r.reviewed_at desc, r.id desc limit 1)""")
@@ -325,6 +388,7 @@ public class TutorVerificationService {
 			.param("now", java.sql.Timestamp.from(now))
 			.param("id", tutorId)
 			.update();
+		this.listingEvents.changed(tutorId, com.nemaz.school.tutors.TutorListingChanged.Reason.VERIFICATION_CHANGED);
 	}
 
 	// --- helpers -----------------------------------------------------------------------------------
@@ -338,7 +402,7 @@ public class TutorVerificationService {
 	private UUID requirement(String country, String code) {
 		record Found(UUID id, boolean requiresDocument) {
 		}
-		Found found = this.jdbc.sql("select id, requires_document from verification_requirements where country_code = :c and code = :code")
+		Found found = this.jdbc.sql("select id, requires_document from verification_requirements where country_code = :c and code = :code and active")
 			.param("c", country)
 			.param("code", code)
 			.query((rs, row) -> new Found(Rows.uuid(rs, "id"), rs.getBoolean("requires_document")))

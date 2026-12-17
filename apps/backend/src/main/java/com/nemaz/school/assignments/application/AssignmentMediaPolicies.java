@@ -24,7 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
  * its uploader alone.</li>
  * <li><b>SUBMISSION</b> (a child's work, context SCHOOL): <i>create</i> by an ACTIVE student of the school or a guardian of one of its
  * students; <i>read</i> by whoever may read the submission it is attached to (the student, their guardians, the assignment's
- * reviewers once it is no longer a draft, <b>never classmates</b>); until it is attached, by its uploader alone, and once attached the
+ * reviewers once it is no longer a draft, <b>never classmates</b>; the files of a group's shared hand-in only by the members
+ * themselves and the reviewers, never a member's guardian); until it is attached, by its uploader alone, and once attached the
  * uploader is not special any more (a guardian whose link was revoked loses the picture they took too).</li>
  * </ul>
  * Both need the feature on and the school ACTIVE. A file still being scanned or quarantined is never read: the media module answers
@@ -150,7 +151,7 @@ final class AssignmentMediaPolicies {
 			if (media.schoolId() == null || !this.access.enabled(media.schoolId())) {
 				return false;
 			}
-			SqlFragment visible = this.audience.submissionReadable(user, "a", "s");
+			SqlFragment visible = this.audience.submissionContentReadable(user, "a", "s");
 			return this.jdbc.sql("select exists (select 1 from submission_attachments sa join assignment_submissions s on s.id = sa.submission_id"
 					+ " join assignments a on a.id = s.assignment_id where sa.media_id = :m and (" + visible.sql() + "))")
 				.param("m", media.id())

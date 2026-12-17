@@ -104,7 +104,76 @@ class AssignmentDataSubject implements PersonalDataHook {
 				return row;
 			})
 			.list();
+		// group work (M17c): the person's own membership, their own result and contributions, and their own extended deadlines; never the
+		// work of the group (it holds teammates' words), the names of teammates or the reason of anybody else's extension
+		List<Map<String, Object>> groups = this.jdbc.sql("""
+				select gm.assignment_id, gm.group_id, g.name, gm.added_at,
+				       coalesce(adj.score, m.score) as score, adj.score is not null as adjusted
+				from assignment_group_members gm join assignment_groups g on g.id = gm.group_id
+				left join assignment_group_marks m on m.group_id = gm.group_id
+				left join assignment_group_mark_adjustments adj on adj.group_id = gm.group_id and adj.student_id = gm.student_id
+				where gm.student_id = :id order by gm.added_at, gm.group_id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("assignmentId", Rows.uuid(rs, "assignment_id").toString());
+				row.put("groupId", Rows.uuid(rs, "group_id").toString());
+				row.put("label", rs.getString("name"));
+				row.put("joinedAt", instant(rs.getTimestamp("added_at")));
+				if (rs.getBigDecimal("score") != null) {
+					row.put("result", rs.getBigDecimal("score").toPlainString());
+					row.put("resultAdjusted", rs.getBoolean("adjusted"));
+				}
+				return row;
+			})
+			.list();
+		List<Map<String, Object>> contributions = this.jdbc.sql("""
+				select s.assignment_id, c.submission_id, c.action, c.version, c.on_behalf, c.at
+				from submission_contributions c join assignment_submissions s on s.id = c.submission_id
+				where c.student_id = :id order by c.at, c.id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("assignmentId", Rows.uuid(rs, "assignment_id").toString());
+				row.put("submissionId", Rows.uuid(rs, "submission_id").toString());
+				row.put("action", rs.getString("action"));
+				row.put("version", rs.getInt("version"));
+				row.put("byAdult", rs.getBoolean("on_behalf"));
+				row.put("at", instant(rs.getTimestamp("at")));
+				return row;
+			})
+			.list();
+		List<Map<String, Object>> extensions = this.jdbc.sql("""
+				select h.assignment_id, h.action, h.old_due_at, h.new_due_at, h.old_late_until, h.new_late_until, h.at,
+				       case when h.student_id = :id then h.reason_code end as reason_code
+				from assignment_extension_history h
+				where h.student_id = :id
+				   or h.group_id in (select group_id from assignment_group_members where student_id = :id)
+				order by h.at, h.id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("assignmentId", Rows.uuid(rs, "assignment_id").toString());
+				row.put("action", rs.getString("action"));
+				put(row, "oldDueAt", instant(rs.getTimestamp("old_due_at")));
+				put(row, "newDueAt", instant(rs.getTimestamp("new_due_at")));
+				put(row, "oldLateUntil", instant(rs.getTimestamp("old_late_until")));
+				put(row, "newLateUntil", instant(rs.getTimestamp("new_late_until")));
+				put(row, "reason", rs.getString("reason_code"));
+				row.put("at", instant(rs.getTimestamp("at")));
+				return row;
+			})
+			.list();
 		Map<String, Object> data = new LinkedHashMap<>();
+		if (!groups.isEmpty()) {
+			data.put("groups", groups);
+		}
+		if (!contributions.isEmpty()) {
+			data.put("groupContributions", contributions);
+		}
+		if (!extensions.isEmpty()) {
+			data.put("extendedDeadlines", extensions);
+		}
 		if (!attempts.isEmpty()) {
 			data.put("submissions", attempts);
 		}
@@ -146,11 +215,45 @@ class AssignmentDataSubject implements PersonalDataHook {
 			.param("id", id)
 			.param("held", held)
 			.update() > 0;
+		// group work (M17c): the person's membership, contributions, adjusted mark and extended deadlines go; the group's shared work
+		// stays with the other members (it holds their words too), and a group left with nobody takes its work with it
+		List<UUID> groups = this.jdbc.sql("select group_id from assignment_group_members where student_id = :id and not (school_id = any(:held))")
+			.param("id", id)
+			.param("held", held)
+			.query(UUID.class)
+			.list();
+		for (String table : List.of("submission_contributions", "assignment_extension_history", "assignment_extensions", "assignment_group_history")) {
+			any |= this.jdbc.sql("delete from " + table + " where student_id = :id and not (school_id = any(:held))")
+				.param("id", id)
+				.param("held", held)
+				.update() > 0;
+		}
+		any |= this.jdbc.sql("delete from assignment_group_members where student_id = :id and not (school_id = any(:held))")
+			.param("id", id)
+			.param("held", held)
+			.update() > 0;
+		for (UUID group : groups) {
+			boolean empty = !this.jdbc.sql("select exists (select 1 from assignment_group_members where group_id = :g)")
+				.param("g", group)
+				.query(Boolean.class)
+				.single();
+			if (empty) {
+				List<UUID> work = this.jdbc.sql("select id from assignment_submissions where group_id = :g").param("g", group).query(UUID.class).list();
+				for (UUID submission : work) {
+					this.files.discardAll(Owner.SUBMISSION, submission);
+				}
+				this.jdbc.sql("delete from assignment_submissions where group_id = :g").param("g", group).update();
+				this.jdbc.sql("delete from assignment_groups where id = :g").param("g", group).update();
+			}
+		}
 		Set<RetainedReason> kept = EnumSet.noneOf(RetainedReason.class);
 		boolean heldRows = this.jdbc.sql("""
 				select exists (select 1 from assignment_submissions where school_id = any(:held)
 				  and (student_id = :id or created_by = :id or submitted_by = :id or returned_by = :id))
-				  or exists (select 1 from assignment_targets where student_id = :id and school_id = any(:held))""")
+				  or exists (select 1 from assignment_targets where student_id = :id and school_id = any(:held))
+				  or exists (select 1 from assignment_group_members where student_id = :id and school_id = any(:held))
+				  or exists (select 1 from submission_contributions where student_id = :id and school_id = any(:held))
+				  or exists (select 1 from assignment_extensions where student_id = :id and school_id = any(:held))""")
 			.param("id", id)
 			.param("held", held)
 			.query(Boolean.class)

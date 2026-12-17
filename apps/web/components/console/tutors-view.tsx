@@ -24,10 +24,11 @@ import { ErrorNotice, EmptyNotice, LoadMore, LoadingRows } from "./states";
 import { SECTION_ICONS } from "./section-icons";
 import { ReasonDialog } from "./tutor-dialogs";
 import { SuspendControls } from "./tutor-parts";
+import { ClassReviewList } from "./tutor-class-reviews";
 
 /**
- * `/platform/tutors`: the verification requests (one status at a time, oldest first) and the listings waiting for
- * review. A row holds a display name, a country, a status and counts, never a document; the request page is where one
+ * `/platform/tutors`: the verification requests (one status at a time, oldest first), the listings waiting for
+ * review and, on their own (D67), the group classes waiting for review. A row holds a display name, a country, a status and counts, never a document; the request page is where one
  * is opened (one audited read). Lists are kept in memory for a minute after the screen is left.
  */
 export function TutorsView() {
@@ -45,12 +46,18 @@ export function TutorsView() {
           <TabsTrigger value="listings" className="min-h-11 px-4">
             {t("tabs.listings")}
           </TabsTrigger>
+          <TabsTrigger value="classes" className="min-h-11 px-4">
+            {t("tabs.classes")}
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="requests">
           <RequestsList />
         </TabsContent>
         <TabsContent value="listings">
           <ListingsList />
+        </TabsContent>
+        <TabsContent value="classes">
+          <ClassReviewList />
         </TabsContent>
       </Tabs>
     </div>
@@ -107,7 +114,7 @@ export function RequestRow({ item }: { item: TutorQueueItem }) {
             <ToneBadge tone={item.status === "VERIFIED" ? "good" : item.status === "REJECTED" ? "bad" : "neutral"}>
               {t(`status.${knownOr(item.status, [...QUEUE_STATUSES, "DRAFT"], "DRAFT")}`)}
             </ToneBadge>
-            <span>{t(`origin.${knownOr(item.origin, ["NEW", "CHANGE"], "NEW")}`)}</span>
+            <span>{t(`origin.${knownOr(item.origin, ["NEW", "CHANGE", "EXPIRY"], "NEW")}`)}</span>
             <span>{item.countryCode}</span>
           </p>
         </div>
@@ -210,6 +217,18 @@ export function ListingCard({ item }: { item: TutorListingReviewItem }) {
             <p className="mt-1 text-sm text-muted-foreground">
               {t("listing.subjects")}: {(item.subjects ?? []).join(", ")}
             </p>
+          ) : null}
+          {(item.serviceTexts ?? []).length > 0 ? (
+            <div className="mt-2 flex flex-col gap-1" data-testid="tutor-listing-service-texts">
+              <p className="text-sm font-semibold">{t("listing.serviceTexts")}</p>
+              <ul className="flex list-disc flex-col gap-1 ps-5 text-sm">
+                {(item.serviceTexts ?? []).map((text, index) => (
+                  <li key={index} className="break-words whitespace-pre-wrap">
+                    {text}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : null}
         </div>
       </div>

@@ -10,7 +10,7 @@ import {
 import { isUnreachable, statusOf, type Cached, type CacheLike } from '@/lib/offline/cached-fetch';
 
 import { localDateIn } from './dates';
-import { groupMembers, restrictToGroup } from './period';
+import { groupMembers, isPeriodSlot, restrictToGroup } from './period';
 import { syntheticRoll, type RollSnapshot } from './roll-model';
 
 /**
@@ -41,6 +41,14 @@ export interface RollRequest {
 
 export type LoadedRoll = Cached<RollSnapshot>;
 
+/**
+ * The slots the offline copy can vouch for on a date. With a published timetable the slots of a day are that day's
+ * lessons, so the periods of another day's roll are not known: only the whole-day slots (DAY, AM, PM) are offered then.
+ */
+export function slotsKnownFor(meta: RollMeta, date: string): readonly string[] {
+  return meta.timetabled && meta.date !== date ? meta.slots.filter((slot) => !isPeriodSlot(slot)) : meta.slots;
+}
+
 export async function cachedRollMeta(cache: CacheLike, classId: string): Promise<RollMeta | null> {
   const hit = await cache.get('rollmeta', classId, '');
   return hit ? rollMetaFromCache(hit.data) : null;
@@ -49,10 +57,11 @@ export async function cachedRollMeta(cache: CacheLike, classId: string): Promise
 /** The roll as far as the cache can tell, without asking the server (null: nothing usable). */
 export async function rollFromOfflineCache(deps: Pick<RollDeps, 'cache' | 'now'>, request: RollRequest): Promise<LoadedRoll | null> {
   const meta = await cachedRollMeta(deps.cache, request.classId);
-  const slot = request.slot ?? meta?.slots[0] ?? 'DAY';
   const today = meta ? localDateIn(meta.timeZone, deps.now()) : null;
   const date = request.date ?? today;
   if (date === null) return null;
+  const slots = meta ? slotsKnownFor(meta, date) : [];
+  const slot = request.slot ?? slots[0] ?? 'DAY';
 
   const groupId = request.groupId ?? null;
   const groupHit = groupId ? await deps.cache.get('groups', request.classId, '') : null;
@@ -65,7 +74,7 @@ export async function rollFromOfflineCache(deps: Pick<RollDeps, 'cache' | 'now'>
   if (hit && cached) return { data: group ? restrictToGroup(cached, group) : cached, fetchedAt: hit.fetchedAt, fromCache: true };
 
   // No roll was loaded for today yet: the class list is enough to take it (the server settles clashes later).
-  if (meta && date === today && (request.slot === null || meta.slots.includes(slot))) {
+  if (meta && date === today && slots.length > 0 && (request.slot === null || slots.includes(slot))) {
     const rosterHit = await deps.cache.get('roster', request.classId, '');
     const everybody = rosterHit ? cachedStudents(rosterHit.data) : [];
     const roster = group ? groupMembers(everybody, group) : everybody;
@@ -75,7 +84,7 @@ export async function rollFromOfflineCache(deps: Pick<RollDeps, 'cache' | 'now'>
         classId: request.classId,
         date,
         slot,
-        slots: meta.slots,
+        slots,
         timeZone: meta.timeZone,
         roster,
       });
@@ -94,7 +103,9 @@ export async function loadRoll(deps: RollDeps, request: RollRequest): Promise<Lo
     if (groupId === null) {
       void deps.cache.put('roll', request.classId, rollEntryKey(roll.date, roll.slot), rollToCache(roll), fetchedAt).catch(() => {});
     }
-    void deps.cache.put('rollmeta', request.classId, '', { timeZone: roll.timeZone, slots: roll.slots }, fetchedAt).catch(() => {});
+    void deps.cache
+      .put('rollmeta', request.classId, '', { timeZone: roll.timeZone, slots: roll.slots, date: roll.date, timetabled: roll.periods.length > 0 }, fetchedAt)
+      .catch(() => {});
     return { data: roll, fetchedAt, fromCache: false };
   } catch (error) {
     const status = statusOf(error);

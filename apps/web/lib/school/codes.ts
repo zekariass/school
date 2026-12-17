@@ -77,3 +77,25 @@ export function earliestExpiry(codes: readonly CodeEntry[]): string | null {
   }
   return best;
 }
+
+/** One class of a bulk issue, as the API answers it (`POST .../login-codes/bulk`). */
+export interface IssuedClassSheet {
+  classId: string;
+  className: string;
+  codes: readonly CodeEntry[];
+}
+
+/** The most classes one bulk issue may name (the API refuses more: `login_code.too_many_classes`). */
+export const BULK_MAX_CLASSES = 40;
+
+/** The bulk answer as print sheets: one per class that has codes, in the order the classes were chosen. */
+export function sheetsFromBulk(answer: readonly IssuedClassSheet[], order: readonly string[], kind: CodeKind, issuedAt: number): CodeSheet[] {
+  const byId = new Map(answer.map((sheet) => [sheet.classId, sheet]));
+  return order.flatMap((classId) => {
+    const sheet = byId.get(classId);
+    return sheet && sheet.codes.length > 0
+      ? [{ classId, className: sheet.className, kind, issuedAt, codes: [...sheet.codes] }]
+      : [];
+  });
+}
+

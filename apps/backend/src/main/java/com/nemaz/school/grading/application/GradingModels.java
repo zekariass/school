@@ -225,7 +225,8 @@ public final class GradingModels {
 			BigDecimal weight, LocalDate assessedOn, @Schema(requiredMode = Schema.RequiredMode.REQUIRED) AssessmentStatus status,
 			Instant resultsPublishedAt, @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Counts counts,
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) int version,
-			@Schema(description = "The component of the subject's assessment plan the assessment belongs to (M40)") UUID assessmentPlanComponentId) {
+			@Schema(description = "The component of the subject's assessment plan the assessment belongs to (M40)") UUID assessmentPlanComponentId,
+			@Schema(description = "The assignment whose marks come into this assessment") UUID assignmentId) {
 	}
 
 	@Schema(name = "GradingUnpublishRequest", description = "Takes published results back (school.grading.manage): the reason is a code, kept in the audit log")

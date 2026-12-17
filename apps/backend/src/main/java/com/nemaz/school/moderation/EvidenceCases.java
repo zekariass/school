@@ -14,4 +14,13 @@ public interface EvidenceCases {
 	/** The ids among {@code caseIds} whose case still exists (its evidence hold stays). */
 	Set<UUID> stillHeld(Collection<UUID> caseIds);
 
+	/** Whether a case about this target is still standing (open, assigned or escalated to safeguarding): its evidence must stay. */
+	boolean standingCaseAbout(String targetType, UUID targetId);
+
+	/** The ids among {@code caseIds} whose case is still standing (open, assigned or escalated to safeguarding). */
+	Set<UUID> standing(Collection<UUID> caseIds);
+
+	/** Whether a standing case has this person as its subject (their content or their conduct). */
+	boolean standingCaseWithSubject(UUID userId);
+
 }

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import com.nemaz.school.support.RandomIds;
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.support.Persona;
 import org.junit.jupiter.api.Test;
@@ -47,7 +48,7 @@ class StaticScanApiTest extends QrTestSupport {
 		Set<String> names = new HashSet<>();
 		person.propertyNames().forEach(names::add);
 		assertThat(names).isSubsetOf("personId", "firstName", "avatar", "avatarConfig");
-		assertThat(response.getContentAsString()).doesNotContain(token).doesNotContain("Secretfamily").doesNotContain("2014").doesNotContain("dateOfBirth");
+		assertThat(RandomIds.removed(response.getContentAsString())).doesNotContain(token).doesNotContain("Secretfamily").doesNotContain("2014").doesNotContain("dateOfBirth");
 
 		assertThat(this.jdbc.queryForMap("select source, recorded_by, status from attendance_records where student_id = ?", s.s1()))
 			.containsEntry("source", "QR_STATIC")

@@ -6,6 +6,9 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+import com.nemaz.school.audit.AuditEntry;
+import com.nemaz.school.audit.AuditLog;
+import com.nemaz.school.audit.AuditOutcome;
 import com.nemaz.school.common.error.ApiException;
 import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.identity.SignInMethodChanged;
@@ -22,7 +25,10 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** {@link UserAccounts}: account creation and changes for other modules (people), with account-level invariants. */
 @Service
@@ -52,9 +58,21 @@ class DefaultUserAccounts implements UserAccounts {
 
 	private final ApplicationEventPublisher events;
 
+	private final AuthRateLimits limits;
+
+	private final AuditLog audit;
+
+	/** Writes the audit row of a refused username in its own transaction (the caller's rolls back with the refusal). */
+	private final TransactionTemplate independent;
+
 	DefaultUserAccounts(UserRepository users, PasswordCredentialRepository credentials, PasswordEncoder encoder,
 			ReferenceData reference, TokenService tokens, UserSnapshotCache snapshots, Clock clock, PhoneInputs phones,
-			PasswordPolicy passwordPolicy, ApplicationEventPublisher events) {
+			PasswordPolicy passwordPolicy, ApplicationEventPublisher events, AuthRateLimits limits, AuditLog audit,
+			PlatformTransactionManager transactions) {
+		this.limits = limits;
+		this.audit = audit;
+		this.independent = new TransactionTemplate(transactions);
+		this.independent.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
 		this.phones = phones;
 		this.passwordPolicy = passwordPolicy;
 		this.events = events;
@@ -67,8 +85,34 @@ class DefaultUserAccounts implements UserAccounts {
 		this.clock = clock;
 	}
 
+	/**
+	 * The refusal to attach an account that is not active to a school. The answer is the same neutral 409 whatever the account's
+	 * state; the refusal is audited (ids only, in its own transaction so the row survives the rollback) and counted against the
+	 * administrator, and past the limit the answer is 429 instead.
+	 */
+	private ApiException attachRefused(ProvisionRequest p) {
+		this.independent.executeWithoutResult((status) -> {
+			AuditEntry entry = AuditEntry.of("user.attach_refused", AuditOutcome.DENIED);
+			if (p.actorId() != null) {
+				entry.actor(p.actorId());
+			}
+			if (p.schoolId() != null) {
+				entry.school(p.schoolId());
+			}
+			this.audit.record(entry);
+		});
+		if (p.actorId() != null) {
+			this.limits.attachRefused(p.actorId());
+		}
+		return ApiException.conflict("user.contact_unavailable");
+	}
+
 	@Override
 	public ProvisionedUser findOrCreateVerified(ProvisionRequest p) {
+		if (p.actorId() != null) {
+			// once the refusal limit is reached every add answers the same 429, whatever the contact is
+			this.limits.attachRefusedCheck(p.actorId());
+		}
 		boolean hasPhone = notBlank(p.phone());
 		boolean hasEmail = notBlank(p.email());
 		if (!hasPhone && !hasEmail) {
@@ -86,9 +130,9 @@ class DefaultUserAccounts implements UserAccounts {
 		User existing = byPhone.or(() -> byEmail).orElse(null);
 		if (existing != null) {
 			if (!existing.isActive()) {
-				throw ApiException.conflict("user.not_active");
+				throw attachRefused(p);
 			}
-			return view(existing, false);
+			return view(existing, false, phone, email);
 		}
 		String givenName = p.givenName().trim();
 		String familyName = notBlank(p.familyName()) ? p.familyName().trim() : null;
@@ -113,9 +157,31 @@ class DefaultUserAccounts implements UserAccounts {
 			// A concurrent request created the same user: use theirs.
 			User winner = ((phone != null) ? this.users.findByPhoneE164(phone) : this.users.findByEmail(email))
 				.orElseThrow(() -> ex);
-			return view(winner, false);
+			return view(winner, false, phone, email);
 		}
-		return view(user, true);
+		return view(user, true, phone, email);
+	}
+
+	/**
+	 * The refusal of a username that is already taken. Usernames are unique across all schools, so a refusal tells the caller
+	 * that the name exists somewhere: every refusal is audited (in its own transaction, so the row survives the rollback) and
+	 * counted against the caller, and past the limit the answer is 429 instead.
+	 */
+	private ApiException usernameTaken(UUID actorId, UUID schoolId) {
+		this.independent.executeWithoutResult((status) -> {
+			AuditEntry entry = AuditEntry.of("user.username_conflict", AuditOutcome.DENIED);
+			if (actorId != null) {
+				entry.actor(actorId);
+			}
+			if (schoolId != null) {
+				entry.school(schoolId);
+			}
+			this.audit.record(entry);
+		});
+		if (actorId != null) {
+			this.limits.usernameConflict(actorId);
+		}
+		return ApiException.conflict("user.username_taken");
 	}
 
 	@Override
@@ -127,8 +193,11 @@ class DefaultUserAccounts implements UserAccounts {
 		if (r.preferredLanguageCode() != null && !this.reference.languageExists(r.preferredLanguageCode())) {
 			throw ApiException.badRequest("language.unknown");
 		}
+		if (username != null && r.actorId() != null) {
+			this.limits.usernameConflictCheck(r.actorId());
+		}
 		if (username != null && this.users.findByUsername(username).isPresent()) {
-			throw ApiException.conflict("user.username_taken");
+			throw usernameTaken(r.actorId(), r.schoolId());
 		}
 		User user = User.createManaged(givenName, middle, family, displayName(givenName, middle, family),
 				r.dateOfBirth(), blankToNull(r.gender()), username, r.preferredLanguageCode());
@@ -136,7 +205,7 @@ class DefaultUserAccounts implements UserAccounts {
 			return this.users.saveAndFlush(user).getId();
 		}
 		catch (DataIntegrityViolationException ex) {
-			throw ApiException.conflict("user.username_taken");
+			throw usernameTaken(r.actorId(), r.schoolId());
 		}
 	}
 
@@ -149,9 +218,13 @@ class DefaultUserAccounts implements UserAccounts {
 		String username = user.getUsername();
 		if (c.username() != null) {
 			username = normalizeUsername(c.username());
-			if (username != null && !username.equalsIgnoreCase(user.getUsername())
-					&& this.users.findByUsername(username).isPresent()) {
-				throw ApiException.conflict("user.username_taken");
+			if (username != null && !username.equalsIgnoreCase(user.getUsername())) {
+				if (c.actorId() != null) {
+					this.limits.usernameConflictCheck(c.actorId());
+				}
+				if (this.users.findByUsername(username).isPresent()) {
+					throw usernameTaken(c.actorId(), c.schoolId());
+				}
 			}
 		}
 		user.updateManaged(givenName, middle, family, displayName(givenName, middle, family),
@@ -161,7 +234,7 @@ class DefaultUserAccounts implements UserAccounts {
 			this.users.saveAndFlush(user);
 		}
 		catch (DataIntegrityViolationException ex) {
-			throw ApiException.conflict("user.username_taken");
+			throw usernameTaken(c.actorId(), c.schoolId());
 		}
 	}
 
@@ -249,9 +322,9 @@ class DefaultUserAccounts implements UserAccounts {
 		return name.toString();
 	}
 
-	private static ProvisionedUser view(User u, boolean created) {
+	private static ProvisionedUser view(User u, boolean created, String typedPhone, String typedEmail) {
 		return new ProvisionedUser(u.getId(), created, u.getDisplayName(), u.getPreferredLanguageCode(),
-				u.getPhoneE164(), u.getEmail());
+				u.getPhoneE164(), u.getEmail(), typedPhone, typedEmail);
 	}
 
 	private static boolean notBlank(String value) {

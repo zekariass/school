@@ -15,6 +15,9 @@ import com.nemaz.school.tutors.application.TutorModels.SubjectsRequest;
 import com.nemaz.school.tutors.application.TutorModels.UpdateProfileRequest;
 import com.nemaz.school.tutors.application.TutorModels.VerificationView;
 import com.nemaz.school.tutors.application.TutorProfileService;
+import com.nemaz.school.tutors.application.TutorTermsService;
+import com.nemaz.school.tutors.application.TutorTermsService.AcceptRequest;
+import com.nemaz.school.tutors.application.TutorTermsService.TermsView;
 import com.nemaz.school.tutors.application.TutorVerificationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -47,9 +50,12 @@ public class TutorController {
 
 	private final TutorVerificationService verification;
 
-	TutorController(TutorProfileService profiles, TutorVerificationService verification) {
+	private final TutorTermsService terms;
+
+	TutorController(TutorProfileService profiles, TutorVerificationService verification, TutorTermsService terms) {
 		this.profiles = profiles;
 		this.verification = verification;
+		this.terms = terms;
 	}
 
 	@GetMapping("/capabilities")
@@ -151,10 +157,27 @@ public class TutorController {
 
 	@PostMapping("/me/listing/submit")
 	@Operation(operationId = "submitMyTutorListing", summary = """
-			Send the listing text and photo for review (verified tutors only, headline and bio filled). 409 tutor.not_verified / \
-			tutor.listing_incomplete / tutor.listing_already_submitted / tutor.listing_not_draft""")
+			Send the listing text and photo for review (verified tutors only, headline and bio filled, the tutor terms in force accepted). \
+			409 tutor.not_verified / tutor.listing_incomplete / tutor.listing_already_submitted / tutor.listing_not_draft / \
+			tutor.terms_not_accepted / tutor.terms_unavailable""")
 	public ProfileView submitListing() {
 		return this.profiles.submitListing(CurrentUser.require());
+	}
+
+	@GetMapping("/me/terms")
+	@Operation(operationId = "getMyTutorTerms", summary = """
+			The tutor terms of the tutor's country in force (DRAFT text pending legal review) and whether the tutor accepted them. The \
+			platform does not run, supervise, guarantee or take payment for lessons. 404 tutor.profile_not_found, 409 tutor.terms_unavailable""")
+	public TermsView myTerms() {
+		return this.terms.view(CurrentUser.require());
+	}
+
+	@PostMapping("/me/terms/accept")
+	@Operation(operationId = "acceptMyTutorTerms", summary = """
+			Accept the tutor terms in force (the versionId the tutor was shown). Needed before the listing can be submitted and while the \
+			tutor is contactable. Idempotent. 409 consent.version_outdated when it is not the version in force, 409 tutor.terms_unavailable""")
+	public TermsView acceptTerms(@Valid @RequestBody AcceptRequest request) {
+		return this.terms.accept(CurrentUser.require(), request.versionId());
 	}
 
 }

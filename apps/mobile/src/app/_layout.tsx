@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
+import { PasswordRequired } from '@/components/account/password-required';
 import { HeaderBack } from '@/components/header-back';
 import { NotificationsRuntime } from '@/components/notifications-runtime';
 import { RestoreOfflineScreen } from '@/components/restore-offline-screen';
@@ -51,7 +52,7 @@ export default function RootLayout() {
 function RootNavigator() {
   const t = useTranslations();
   const { colors, scheme, text } = useAppTheme();
-  const { status, activeRole } = useSession();
+  const { status, activeRole, profile } = useSession();
   const previousStatus = useRef(status);
 
   useEffect(() => {
@@ -121,6 +122,8 @@ function RootNavigator() {
           <Stack.Screen name="child/[studentId]" options={{ ...header, title: t('mobile.points.child.title') }} />
           {/* A child's attendance: absence reports to the school and the history. */}
           <Stack.Screen name="child/[studentId]/attendance" options={{ ...header, title: t('mobile.attendance.guardian.title'), headerLeft: () => <HeaderBack /> }} />
+          {/* The tutor directory (M26): parents only; the entry appears only where the API says it is on. */}
+          <Stack.Screen name="tutor-directory" />
         </Stack.Protected>
         <Stack.Protected guard={signedIn && activeRole === 'student'}>
           <Stack.Screen name="(student)" />
@@ -131,20 +134,40 @@ function RootNavigator() {
           <Stack.Screen name="feed" />
           {/* The portfolio (M12): a student's own work, one item, the composer, a teacher's quick capture and review queue, a guardian's child page. */}
           <Stack.Screen name="portfolio" />
+          {/* The digital library (M19): browse and open; the entry appears only where a school's library answered. */}
+          <Stack.Screen name="library" />
           {/* Assignments (M17a): a student's work, a guardian's page for a child, a teacher's class list and review, one assignment. */}
           <Stack.Screen name="assignments" />
           {/* Grading (M18): published results; entry points appear only for schools that switched it on. */}
           <Stack.Screen name="grading" />
+          {/* Fees (M31b): a guardian's balances, invoices, paying (the provider's page in the in-app browser, then the server confirms) and receipts. */}
+          <Stack.Screen name="fees" />
           {/* Quizzes (M18): a student's quizzes, one attempt and the released review. */}
           <Stack.Screen name="quizzes" />
+          {/* Report cards and transcripts (M41): a student's or a child's issued documents and transcript requests. */}
+          <Stack.Screen name="documents" />
+          {/* Curriculum progress (M16): the levels a teacher recorded for a student (own or a guardian's child) and a teacher's class view; entries appear only where the API answered. */}
+          <Stack.Screen name="progress" />
+          {/* Online exams (M42): a student's exam list and one exam (the paper, one page at a time). */}
+          <Stack.Screen name="exams" />
+          {/* A guardian's view of a child's online exams (M42 follow-up): when they are, whether the child sat them, where the published results are. */}
+          <Stack.Screen name="family-exams" />
           {/* The communications centre (M10): the announcements inbox, one announcement, the composer, my announcements, the report. */}
           <Stack.Screen name="announcements" />
           {/* Messaging (M9): one conversation, its people, starting a conversation or a group, scheduled messages, blocked people. */}
           <Stack.Screen name="messages" />
+          {/* Contacting a tutor (M27c): signed in, not guardian-only: a push opens a conversation from any role shell; the API answers who may. */}
+          <Stack.Screen name="tutor-inquiries" />
+          {/* A tutor's own services and time off (M44): signed in, any role shell; the API's tutor capabilities decide who sees anything. */}
+          <Stack.Screen name="tutor-services" />
+          {/* The online classroom of an individual lesson (M46): signed in, any role shell (the tutor's seat and the family's); the API gives the seat. */}
+          <Stack.Screen name="tutor-classroom" />
           {/* The calendar (M11): the calendar for roles without a tab, one event (a notification opens it), the create/edit form. */}
           <Stack.Screen name="events" />
           {/* The timetable (M37a): "my lessons" and one class's week, read-only; shown only for schools that switched it on. */}
           <Stack.Screen name="timetable" />
+          {/* Lesson plans (M39): a teacher's plans and the review queue, one plan with quick edit; only for schools that switched them on. */}
+          <Stack.Screen name="lesson-plans" />
           {/* QR check-in outside a class (M7e): a student or staff member scanning the code, a manager's staff code and staff cards. */}
           <Stack.Screen name="attendance-qr" />
           {/* The manager's staff roll (M7d): online only; who sees an entry point comes from /me, the API checks again. */}
@@ -152,6 +175,8 @@ function RootNavigator() {
           <Stack.Screen name="notifications" options={{ ...header, title: t('mobile.notifications.title') }} />
           {/* Guardians decide on consent requests. */}
           <Stack.Screen name="consent" options={{ ...header, title: t('consent.title') }} />
+          {/* Settings → Password: set or change the account's password. */}
+          <Stack.Screen name="change-password" options={{ ...header, title: t('account.password.title') }} />
         </Stack.Protected>
         {/* An invitation link (`school://invite/{token}`) and "Have a parent code?": open to anyone, signed in or not. */}
         <Stack.Screen name="invite/[token]" options={{ ...header, title: t('invite.pageTitle') }} />
@@ -163,6 +188,8 @@ function RootNavigator() {
           <Stack.Screen name="dev" options={{ ...header, title: t('mobile.dev.title') }} />
         </Stack.Protected>
       </Stack>
+      {/* An administrator chose this person's password (U-13): their own comes first, over every screen. */}
+      <PasswordRequired visible={signedIn && profile?.mustChangePassword === true} />
     </ThemeProvider>
   );
 }

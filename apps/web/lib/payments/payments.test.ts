@@ -67,9 +67,16 @@ describe("what the tab remembers across checkout", () => {
     vi.stubGlobal("window", { sessionStorage: storage });
     rememberPayment({ paymentId: PAYMENT, invoiceId: INVOICE });
     expect([...store.entries()]).toEqual([[RETURN_MEMORY_KEY, `${PAYMENT}|${INVOICE}`]]);
-    expect(parseRemembered(readRememberedRaw())).toEqual({ paymentId: PAYMENT, invoiceId: INVOICE });
+    expect(parseRemembered(readRememberedRaw())).toEqual({ paymentId: PAYMENT, invoiceId: INVOICE, kind: "fees" });
     forgetPayment();
     expect(store.size).toBe(0);
+  });
+
+  it("is the same two ids and the word tutor for a tutor's listing invoice", () => {
+    vi.stubGlobal("window", { sessionStorage: storage });
+    rememberPayment({ paymentId: PAYMENT, invoiceId: INVOICE, kind: "tutor" });
+    expect([...store.entries()]).toEqual([[RETURN_MEMORY_KEY, `${PAYMENT}|${INVOICE}|tutor`]]);
+    expect(parseRemembered(readRememberedRaw())).toEqual({ paymentId: PAYMENT, invoiceId: INVOICE, kind: "tutor" });
   });
 
   it("stores nothing that is not an id", () => {
@@ -97,7 +104,7 @@ describe("what the tab remembers across checkout", () => {
     expect(() => forgetPayment()).not.toThrow();
   });
 
-  it.each([null, "", "x|y", PAYMENT, `${PAYMENT}|${INVOICE}|more`])("reads nothing from %s", (raw) => {
+  it.each([null, "", "x|y", PAYMENT, `${PAYMENT}|${INVOICE}|more`, `${PAYMENT}|${INVOICE}|tutor|more`, `${PAYMENT}|${INVOICE}|`])("reads nothing from %s", (raw) => {
     expect(parseRemembered(raw)).toBeNull();
   });
 });

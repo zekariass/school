@@ -130,15 +130,28 @@ public class AssignmentRetention implements RetentionPurge {
 
 	private boolean purge(UUID id, UUID school, Timestamp cutoff) {
 		LegalHolds.Snapshot held = this.holds.inForce();
-		UUID student = this.jdbc.sql("""
-				select s.student_id from assignment_submissions s join assignments a on a.id = s.assignment_id
+		// the owners of the work: the student, or every member of the group (and every contributor) for a group's shared work
+		boolean expired = this.jdbc.sql("""
+				select s.id from assignment_submissions s join assignments a on a.id = s.assignment_id
 				where s.id = :id and s.created_at < :cutoff and a.status in ('CLOSED', 'ARCHIVED') for update of s""")
 			.param("id", id)
 			.param("cutoff", cutoff)
 			.query(UUID.class)
 			.optional()
-			.orElse(null);
-		if (student == null || held.schoolHeld(school) || held.userHeld(student)) {
+			.isPresent();
+		if (!expired || held.schoolHeld(school)) {
+			return false;
+		}
+		List<UUID> owners = this.jdbc.sql("""
+				select s.student_id from assignment_submissions s where s.id = :id and s.student_id is not null
+				union
+				select gm.student_id from assignment_submissions s join assignment_group_members gm on gm.group_id = s.group_id where s.id = :id
+				union
+				select c.student_id from submission_contributions c where c.submission_id = :id""")
+			.param("id", id)
+			.query(UUID.class)
+			.list();
+		if (owners.stream().anyMatch(held::userHeld)) {
 			return false;
 		}
 		this.files.discardAll(Owner.SUBMISSION, id);

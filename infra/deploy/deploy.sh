@@ -105,6 +105,17 @@ proxy_port="$(env_value PROXY_HTTP_PORT)"; proxy_port="${proxy_port:-8080}"
 proxy_bind="$(env_value PROXY_BIND)"; proxy_bind="${proxy_bind:-127.0.0.1}"
 [ "$proxy_bind" = "0.0.0.0" ] && proxy_bind="127.0.0.1"
 local_url="http://${proxy_bind}:${proxy_port}"
+# CADDYFILE=Caddyfile.origin-tls has no plain-HTTP site: the proxy answers only on its TLS port, with the Cloudflare Origin CA
+# certificate, which nothing on this host trusts. The smoke test then goes to that port on this host's own loopback address
+# (-k is acceptable there; Cloudflare's "Full (strict)" checks the certificate for visitors).
+tls_mode=""
+if [ "$(env_value CADDYFILE)" = "Caddyfile.origin-tls" ]; then
+  tls_mode=1
+  tls_port="$(env_value PROXY_HTTPS_PORT)"; tls_port="${tls_port:-8443}"
+  tls_bind="$(env_value PROXY_BIND_TLS)"; tls_bind="${tls_bind:-127.0.0.1}"
+  [ "$tls_bind" = "0.0.0.0" ] && tls_bind="127.0.0.1"
+  local_url="https://${tls_bind}:${tls_port}"
+fi
 
 ghcr_user="$(env_value GHCR_USER)"
 ghcr_token="$(env_value GHCR_TOKEN)"
@@ -179,7 +190,15 @@ smoke() { # smoke <description> <command...>
   local description="$1"; shift
   if "$@" >/dev/null 2>&1; then log "PASS  $description"; else log "FAIL  $description"; smoke_failed=1; fi
 }
-curl_host() { curl -fsS --max-time 10 -H "Host: $1" "${local_url}$2"; }
+curl_host() { # curl_host <host> <path> [more curl options]
+  local host="$1" path="$2"
+  shift 2
+  if [ -n "$tls_mode" ]; then
+    curl -fsSk --max-time 10 --resolve "${host}:${tls_port}:${tls_bind}" "$@" "https://${host}:${tls_port}${path}"
+  else
+    curl -fsS --max-time 10 -H "Host: ${host}" "$@" "${local_url}${path}"
+  fi
+}
 
 log "smoke test (${local_url}, hosts ${api_host} / ${app_host})"
 ok=""
@@ -200,7 +219,7 @@ if [ -n "$expect_commit" ]; then
   fi
 fi
 # metrics must not be public through the proxy
-code="$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $api_host" "${local_url}/actuator/prometheus" || true)"
+code="$(curl_host "$api_host" /actuator/prometheus -o /dev/null -w '%{http_code}' 2>/dev/null || true)"
 if [ "$code" = "404" ]; then log "PASS  /actuator/prometheus is not exposed by the proxy"; else log "FAIL  /actuator/prometheus answered ${code} through the proxy"; smoke_failed=1; fi
 
 public_api="$(env_value PUBLIC_API_URL)"

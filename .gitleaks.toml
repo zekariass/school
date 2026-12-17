@@ -48,3 +48,18 @@ paths = [
   '''(^|/)apps/mobile/src/lib/attendance-qr/e2e\.test\.ts$''',
   '''(^|/)apps/mobile/src/lib/auth/login-code\.test\.ts$''',
 ]
+
+[[allowlists]]
+description = "A made-up seat token in the classroom no-leak test: it only proves that a join request's toString hides the token; no RealtimeKit room or server ever issued it."
+targetRules = ["generic-api-key"]
+paths = ['''(^|/)apps/backend/src/test/java/com/nemaz/school/classroom/ClassroomNoSecretLeakTest\.java$''']
+
+[[allowlists]]
+description = "A made-up document verification token in a web unit test: fetch is stubbed, so it never reaches an API and no printed document carries it."
+targetRules = ["generic-api-key"]
+paths = ['''(^|/)apps/web/lib/server/verify-document\.test\.ts$''']
+
+[[allowlists]]
+description = "Prose, not a value: the M22b as-built note lists test cases (\"missing/forged/other payment's/other key's token\") and the rule reads the words after \"key\" as a key."
+targetRules = ["generic-api-key"]
+paths = ['''(^|/)docs/as-built/M22b\.md$''']

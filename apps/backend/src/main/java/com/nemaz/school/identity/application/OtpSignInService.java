@@ -102,6 +102,10 @@ public class OtpSignInService {
 	public void request(Destination destination) {
 		String ip = ClientRequests.ip();
 		this.limits.otpRequest(destination.value(), ip);
+		if (destination.channel() == Channel.SMS && !this.limits.smsRequest(destination.value(), ip, AuthRateLimits.SmsFlow.SIGN_IN)) {
+			// within the resend cooldown of this number: the same answer, no new code (the earlier one stays valid)
+			return;
+		}
 		Locale requestLocale = LocaleContextHolder.getLocale();
 		this.tx.executeWithoutResult((status) -> {
 			Instant now = this.clock.instant();
@@ -194,7 +198,8 @@ public class OtpSignInService {
 		try {
 			if (destination.channel() == Channel.SMS) {
 				this.sms.send(destination.value(),
-						this.messages.getMessage("auth.otp.sms", new Object[] { code, minutes }, locale));
+						this.messages.getMessage("auth.otp.sms", new Object[] { code, minutes }, locale),
+						SmsSender.Purpose.SIGN_IN_CODE);
 			}
 			else {
 				this.email.send(destination.value(), this.messages.getMessage("auth.otp.email.subject", null, locale),

@@ -203,7 +203,7 @@ public class BadgeService {
 			this.access.gate().requireVisible(user, schoolId);
 			throw ApiException.notFound("student.not_found");
 		}
-		if (!manager && !this.access.memberships().teachesStudent(user.userId(), studentId)) {
+		if (!manager && !this.access.memberships().teachesStudent(schoolId, user.userId(), studentId)) {
 			throw this.access.studentDenied(user, schoolId, studentId);
 		}
 		this.access.requireFeature(schoolId);

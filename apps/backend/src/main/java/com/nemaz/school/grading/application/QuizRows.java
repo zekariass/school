@@ -125,6 +125,15 @@ class QuizRows {
 			.optional();
 	}
 
+	/** The quiz of one school: a quiz of another school is never read and its row is never locked. */
+	Optional<QuizRow> quiz(UUID schoolId, UUID quizId, boolean lock) {
+		return this.jdbc.sql("select " + QUIZ_COLUMNS + " from quizzes q where q.id = :id and q.school_id = :school" + (lock ? " for update" : ""))
+			.param("id", quizId)
+			.param("school", schoolId)
+			.query(QuizRows::quiz)
+			.optional();
+	}
+
 	Optional<AttemptRow> attempt(UUID attemptId, boolean lock) {
 		return this.jdbc.sql("select " + ATTEMPT_COLUMNS + " from quiz_attempts t where t.id = :id" + (lock ? " for update" : ""))
 			.param("id", attemptId)

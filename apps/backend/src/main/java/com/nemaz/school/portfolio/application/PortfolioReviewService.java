@@ -18,6 +18,7 @@ import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioFeatureSc
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioItemView;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioReviewRequest;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioStatus;
+import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioStoryShareView;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioVisibility;
 import com.nemaz.school.portfolio.application.PortfolioWorkflow.Move;
 
@@ -27,8 +28,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * What reviewers do (rule book P2, P6): decide on submitted items, archive and unarchive, feature, and the (deferred) share to the
- * class story. Becoming visible (approval, unarchive) runs the consent gate. Every step is audited with ids and statuses only and
+ * What reviewers do (rule book P2, P6): decide on submitted items, archive and unarchive, feature, and the share to the
+ * class story (rule book P6). Becoming visible (approval, unarchive) runs the consent gate. Every step is audited with ids and statuses only and
  * appends to the history; the reviewer's note is stored in the history and never in the audit log, events or notifications.
  */
 @Service
@@ -50,6 +51,8 @@ public class PortfolioReviewService {
 
 	private final PortfolioLedger ledger;
 
+	private final PortfolioStoryShares shares;
+
 	private final AuditLog audit;
 
 	private final ApplicationEventPublisher events;
@@ -57,7 +60,7 @@ public class PortfolioReviewService {
 	private final Clock clock;
 
 	PortfolioReviewService(JdbcClient jdbc, PortfolioAccess access, PortfolioAudience audience, PortfolioConsent consent,
-			PortfolioMedia media, PortfolioViews views, PortfolioSettings settings, PortfolioLedger ledger, AuditLog audit,
+			PortfolioMedia media, PortfolioViews views, PortfolioSettings settings, PortfolioLedger ledger, PortfolioStoryShares shares, AuditLog audit,
 			ApplicationEventPublisher events, Clock clock) {
 		this.jdbc = jdbc;
 		this.access = access;
@@ -67,6 +70,7 @@ public class PortfolioReviewService {
 		this.views = views;
 		this.settings = settings;
 		this.ledger = ledger;
+		this.shares = shares;
 		this.audit = audit;
 		this.events = events;
 		this.clock = clock;
@@ -137,6 +141,8 @@ public class PortfolioReviewService {
 			.param("id", itemId)
 			.update();
 		this.ledger.append(itemId, "ARCHIVED", item.status(), to, user.userId(), PortfolioText.optional(rawNote, PortfolioText.NOTE_MAX, "note"));
+		// an archived item is no longer shown to anybody beyond the student and the reviewers: its class story post goes with it (rule book P6)
+		this.shares.withdraw(itemId, "ITEM_ARCHIVED");
 		this.audit.record(AuditEntry.of("portfolio.item.archive", AuditOutcome.SUCCESS)
 			.target("portfolio_item", itemId)
 			.school(schoolId)
@@ -199,17 +205,16 @@ public class PortfolioReviewService {
 	}
 
 	/**
-	 * Sharing to the class story is deferred (rule book P6): it needs the item's files to become files of a post, and the media
-	 * module has no copy operation. The checks run so the answer is the right one for the right person; then 422.
+	 * Shares an APPROVED item to the class story (rule book P6): reviewers of the item only (404 for people who cannot see it, 403
+	 * {@code portfolio.review_not_allowed} for people who can but do not review it); {@link PortfolioStoryShares} decides the rest
+	 * (403 {@code portfolio.share_disabled} / {@code portfolio.share_not_allowed}, 409 {@code portfolio.share_not_eligible} /
+	 * {@code portfolio.share_no_images} / {@code portfolio.already_shared}, 422 for the consent gate) and the feed publishes.
 	 */
-	@Transactional(readOnly = true)
-	public void shareToStory(CurrentUser user, UUID schoolId, UUID itemId) {
-		ItemRow item = reviewable(user, schoolId, itemId);
-		if (item.status() != PortfolioStatus.APPROVED
-				|| this.settings.effective(item.visibility(), schoolId).rank() < PortfolioVisibility.CLASS.rank()) {
-			throw ApiException.conflict("portfolio.share_not_eligible");
-		}
-		throw ApiException.unprocessable("portfolio.share_unsupported");
+	@Transactional
+	public PortfolioStoryShareView shareToStory(CurrentUser user, UUID schoolId, UUID itemId, boolean confirmNoUnconsentedStudents) {
+		reviewable(user, schoolId, itemId);
+		ItemRow item = lock(itemId);
+		return this.shares.share(user, item, confirmNoUnconsentedStudents);
 	}
 
 	// --- helpers -----------------------------------------------------------------------------------

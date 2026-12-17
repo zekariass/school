@@ -26,6 +26,7 @@ import { shouldLookUpSchools } from '@/lib/feed/notification-school';
 import { canReportAnnouncement } from '@/lib/moderation/visibility';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 function leave() {
   if (router.canGoBack()) router.back();
@@ -62,7 +63,7 @@ export default function AnnouncementScreen() {
     const failure = lookup ? anywhere.error : direct.error;
     const missing = failure instanceof ApiRequestError && (failure.status === 404 || failure.status === 403);
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], justifyContent: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' }}>
         {pending && !failure ? (
           <ActivityIndicator color={colors.primary} />
         ) : failure && !missing ? (

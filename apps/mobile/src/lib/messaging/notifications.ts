@@ -4,6 +4,8 @@
  * (`GROUP_APPROVAL_REQUESTED`). Pure: the path mapper (`lib/notifications/routes.ts`) and the foreground handler use these.
  */
 
+import { inquiryIdFromPath } from '@/lib/tutor-inquiries/notifications';
+
 const UUID = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
 export const CONVERSATION_PATH = new RegExp(`^/messages/(${UUID})$`);
 export const GROUPS_PATH = '/messages/groups';
@@ -26,5 +28,6 @@ export function isForOpenConversation(data: unknown, openConversationId: string 
   const record = data as Record<string, unknown>;
   const nested = typeof record.body === 'object' && record.body !== null ? (record.body as Record<string, unknown>) : undefined;
   const path = record.path ?? nested?.path;
-  return conversationIdFromPath(path)?.toLowerCase() === openConversationId.toLowerCase();
+  const id = conversationIdFromPath(path) ?? inquiryIdFromPath(path);
+  return id?.toLowerCase() === openConversationId.toLowerCase();
 }

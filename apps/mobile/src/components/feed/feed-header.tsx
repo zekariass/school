@@ -14,6 +14,7 @@ import { Avatar } from '../avatar';
 import { BandShapes } from '../band';
 import { NotificationBell } from '../notification-bell';
 import { Sheet, Text } from '../ui';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 export interface HeaderSwitcher {
   /** Names the choice for screen readers and the sheet ("Show posts about", "Which feed"). */
@@ -54,7 +55,7 @@ export function FeedHeader({ eyebrow, title, schoolName, switcher, insetTop = fa
 
   const titleText = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
-      <Text variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ color: onBand, flexShrink: 1 }}>
+      <Text variant="heading" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: onBand, flexShrink: 1, fontSize: 22, lineHeight: 28 }}>
         {title}
       </Text>
       {switchable ? <SymbolView name={{ ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} size={18} tintColor={onBand} /> : null}
@@ -70,16 +71,16 @@ export function FeedHeader({ eyebrow, title, schoolName, switcher, insetTop = fa
         style={{
           backgroundColor: colors.primary,
           overflow: 'hidden',
-          paddingTop: (insetTop ? insets.top : 0) + spacing[3],
-          paddingBottom: spacing[10],
-          paddingHorizontal: spacing[5],
+          paddingTop: (insetTop ? insets.top : 0) + spacing[2],
+          paddingBottom: spacing[8],
+          paddingHorizontal: SCREEN_INSET,
           borderBottomLeftRadius: radii['2xl'],
           borderBottomRightRadius: radii['2xl'],
         }}>
         <BandShapes color={onBand} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ borderRadius: radii.lg, overflow: 'hidden' }}>
-            <Avatar name={schoolName ?? title} seed={schoolName ?? title} size={44} maxInitials={2} />
+            <Avatar name={schoolName ?? title} seed={schoolName ?? title} size={40} maxInitials={2} />
           </View>
           <View style={{ flex: 1 }}>
             {eyebrow ? (

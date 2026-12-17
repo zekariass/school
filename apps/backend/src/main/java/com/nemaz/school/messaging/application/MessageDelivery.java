@@ -95,8 +95,8 @@ class MessageDelivery {
 			.query((rs, i) -> new Msg(Rows.instant(rs, "sent_at"), ActingAs.valueOf(rs.getString("acting_as"))))
 			.optional()
 			.orElse(null);
-		if (conv == null || msg == null) {
-			return 0;
+		if (conv == null || msg == null || conv.schoolId() == null) {
+			return 0; // a tutor conversation is delivered by TutorInquiryDelivery
 		}
 		record Recipient(UUID userId, boolean observer, ActingAs acting, Instant mutedUntil, Instant lastReadAt, boolean blockedSender) {
 		}

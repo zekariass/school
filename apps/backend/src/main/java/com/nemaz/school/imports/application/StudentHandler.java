@@ -260,7 +260,7 @@ class StudentHandler implements RowHandler {
 					.toList();
 				if (!candidates.isEmpty()) {
 					Map<UUID, List<StudentClass>> classes = StudentHandler.this.memberships
-						.activeClassesOf(candidates.stream().map(StudentCandidate::studentId).toList());
+						.activeClassesOf(schoolId, candidates.stream().map(StudentCandidate::studentId).toList());
 					StudentCandidate auto = null;
 					for (StudentCandidate c : candidates) {
 						if (c.similarity() >= StudentHandler.this.properties.autoMatchSimilarity() && dob.equals(c.dateOfBirth())

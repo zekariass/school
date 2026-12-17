@@ -17,6 +17,7 @@ import { useMarkStaffDay, useStaffDay, useStaffSchool } from '@/lib/attendance/s
 import { problemOf } from '@/lib/api-error';
 import { useMe } from '@/lib/auth/use-me';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * The manager's staff roll (M7d): the school's staff for a school day, marked PRESENT, ABSENT, LATE, HALF_DAY or EXCUSED,
@@ -51,7 +52,7 @@ export default function StaffAttendanceScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       {schools.length > 1 ? (
-        <View style={{ paddingHorizontal: spacing[5], paddingTop: spacing[3] }}>
+        <View style={{ paddingHorizontal: SCREEN_INSET, paddingTop: spacing[3] }}>
           <SegmentedControl
             accessibilityLabel={t('mobile.attendance.staff.school')}
             options={schools.map((entry) => ({ value: entry.schoolId, label: entry.schoolName }))}

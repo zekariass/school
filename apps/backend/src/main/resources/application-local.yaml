@@ -50,6 +50,24 @@ school:
       keys:
         dev: Hf9wPtZqZ8P5OV7B9Mok7tIpN72WnK1OVDcjtLwgMRA=
       qr-key: 6hFNRriTkGy3V2iYiHYqwAjOttPd7WiG+Iymfduxxlg=
+  tutors:
+    ban-markers:
+      # DEVELOPMENT KEY, not a secret: it is in the repository, so a deployed profile refuses it (DeploymentConfigValidator).
+      active-key-id: dev
+      keys:
+        dev: 9iTsYeIHtVb1T1yQe2nX7kFq3m4xPzRw8cLdA5uJb0s=
+  tutoring:
+    encryption:
+      # DEVELOPMENT KEY, not a secret: it is in the repository, so a deployed profile refuses it (DeploymentConfigValidator).
+      active-key-id: dev
+      keys:
+        dev: ZBXqL25LK7uOfKma/GUCohTUa0MXgTIU4bvQ8aGcgmU=
+  settlements:
+    encryption:
+      # DEVELOPMENT KEY, not a secret: it is in the repository, so a deployed profile refuses it (DeploymentConfigValidator).
+      active-key-id: dev
+      keys:
+        dev: oprVis6BiPfXwV62gu1X75Oo4KkPpil/hgzvsfjiLPM=
   documents:
     secrets:
       # DEVELOPMENT KEY, not a secret: it is in the repository, so a deployed profile refuses it (DeploymentConfigValidator).
@@ -66,7 +84,8 @@ school:
         host: localhost
         port: ${SCHOOL_MEDIA_SCANNER_CLAMAV_PORT:3350}
   sms:
-    provider: console             # one-time codes are printed in the backend log
+    provider: ${SCHOOL_SMS_PROVIDER:console}   # console: one-time codes are printed in the backend log; routed: the database configuration
+    allow-insecure-urls: true     # a provider may be a mock server on this machine
   guardians:
     invite-base-url: ${SCHOOL_GUARDIANS_INVITE_BASE_URL:http://localhost:3100}
   push:
@@ -82,6 +101,11 @@ school:
       # country_payment_providers says so.
       enabled: true
       webhook-secret: local-simulated-payments-webhook-key-not-a-secret
+  classroom:
+    simulated:
+      # DEVELOPMENT ONLY: the in-memory simulated video provider (M45). A deployed profile refuses to start with it on
+      # (DeploymentConfigValidator); classroom.provider defaults to SIMULATED, which a deployed instance does not have.
+      enabled: true
   security:
     public-api-docs: true
     public-metrics: true

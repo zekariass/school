@@ -60,7 +60,8 @@ public class TimetableViews {
 			throw ApiException.notFound("school.not_found");
 		}
 		boolean enabled = this.access.enabled(schoolId);
-		return new Capabilities(enabled, enabled && this.access.canManage(user, schoolId), this.access.zone(schoolId, null).getId());
+		boolean manage = enabled && this.access.canManage(user, schoolId);
+		return new Capabilities(enabled, manage, this.access.zone(schoolId, null).getId(), manage && this.access.generatorEnabled(schoolId));
 	}
 
 	/** The week (Monday to Sunday) of {@code date} (default: today in the class's zone) for a class. */

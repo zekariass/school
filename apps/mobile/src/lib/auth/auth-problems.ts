@@ -82,3 +82,27 @@ export function studentCodeRetryAfter(error: unknown): number | undefined {
   const message = studentCodeMessageFor(error);
   return message.key === 'mobile.studentCode.errors.rateLimited' ? message.values?.seconds : undefined;
 }
+
+/** A message of the password sign-in screen. */
+export interface PasswordSignInMessage {
+  key:
+    | 'mobile.passwordSignIn.errors.invalid'
+    | 'mobile.verify.errors.rateLimited'
+    | 'mobile.verify.errors.inactive'
+    | 'mobile.verify.errors.network'
+    | 'mobile.verify.errors.generic';
+  values?: { seconds: number };
+}
+
+/**
+ * Maps a failed password sign-in to app copy. The API answers an unknown account, a wrong password, a locked account and a school
+ * that does not allow passwords with one 400 `auth.invalid_credentials`; the screen says no more than that.
+ */
+export function passwordSignInMessageFor(error: unknown): PasswordSignInMessage {
+  if (error instanceof ApiRequestError && error.problem?.code === 'auth.invalid_credentials') {
+    return { key: 'mobile.passwordSignIn.errors.invalid' };
+  }
+  const { key, values } = authMessageFor(error);
+  if (key === 'mobile.verify.errors.invalidCode') return { key: 'mobile.verify.errors.generic' };
+  return values ? { key, values } : { key };
+}

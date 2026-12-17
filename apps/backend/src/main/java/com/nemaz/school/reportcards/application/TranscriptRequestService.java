@@ -21,6 +21,8 @@ import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.tx.AdvisoryLocks;
 import com.nemaz.school.reportcards.application.DocumentModels.DeclineReason;
+import com.nemaz.school.reportcards.application.DocumentModels.FamilyCapabilities;
+import com.nemaz.school.reportcards.application.DocumentModels.FamilyStudent;
 import com.nemaz.school.reportcards.application.DocumentModels.RequestStatus;
 import com.nemaz.school.reportcards.application.DocumentModels.TranscriptPurpose;
 import com.nemaz.school.reportcards.application.DocumentModels.TranscriptRequestCreate;
@@ -62,13 +64,7 @@ public class TranscriptRequestService {
 	public TranscriptRequestView request(CurrentUser user, UUID schoolId, TranscriptRequestCreate r) {
 		UUID student = this.access.familyStudent(user, schoolId, r.studentId());
 		AdvisoryLocks.acquire(this.jdbc, "reportcards.request:" + schoolId + ":" + student);
-		boolean open = this.jdbc.sql("""
-				select exists (select 1 from transcript_requests where school_id = :school and student_id = :student and status = 'OPEN')""")
-			.param("school", schoolId)
-			.param("student", student)
-			.query(Boolean.class)
-			.single();
-		if (open) {
+		if (hasOpen(schoolId, student)) {
 			throw ApiException.conflict("reportcards.request_exists");
 		}
 		UUID id = Ids.newId();
@@ -87,6 +83,24 @@ public class TranscriptRequestService {
 			.school(schoolId)
 			.metadata("purpose", r.purpose().name()));
 		return one(schoolId, id);
+	}
+
+	/** Where the caller has a documents page, for the menu. */
+	@Transactional(readOnly = true)
+	public FamilyCapabilities capabilities(CurrentUser user) {
+		return new FamilyCapabilities(this.access.familyEnrolments(user.userId())
+			.stream()
+			.map((e) -> new FamilyStudent(e.schoolId(), e.studentId(), !hasOpen(e.schoolId(), e.studentId())))
+			.toList());
+	}
+
+	private boolean hasOpen(UUID schoolId, UUID studentId) {
+		return this.jdbc.sql("""
+				select exists (select 1 from transcript_requests where school_id = :school and student_id = :student and status = 'OPEN')""")
+			.param("school", schoolId)
+			.param("student", studentId)
+			.query(Boolean.class)
+			.single();
 	}
 
 	/** The requests of the caller's own record, or of a child they guard (newest first). */

@@ -111,7 +111,7 @@ class AttendanceNotifications {
 
 	@ApplicationModuleListener
 	void on(AbsenceReported event) {
-		List<UUID> classIds = this.memberships.activeClassesOf(List.of(event.studentId()))
+		List<UUID> classIds = this.memberships.activeClassesOf(event.schoolId(), List.of(event.studentId()))
 			.getOrDefault(event.studentId(), List.of())
 			.stream()
 			.map(StudentClass::classId)

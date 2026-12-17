@@ -9,7 +9,9 @@ import { scaleInterval } from "@/lib/data-saver";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Link } from "@/i18n/navigation";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { alertKind } from "@/lib/console/sms";
 import { HEALTH_POLL_MS, formatDuration, jobHealth, needsAttention, sortJobs } from "@/lib/console/health";
 import { PLATFORM_GC_MS, fetchHealth, pak, type HealthOverview } from "@/lib/console/platform-admin";
 import { ProblemNotice } from "./problem-notice";
@@ -121,6 +123,52 @@ export function HealthPanel({ health }: { health: HealthOverview }) {
             </TableBody>
           </Table>
         </div>
+      </section>
+
+      <section className="flex flex-col gap-3" aria-label={t("health.sms.title")} data-testid="health-sms">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold">{t("health.sms.title")}</h2>
+          <Link href="/platform/sms" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline">
+            {t("health.sms.manage")}
+          </Link>
+        </div>
+        {health.sms.openAlerts.length > 0 ? (
+          <ul className="flex flex-col gap-2" aria-label={t("health.sms.alerts")}>
+            {health.sms.openAlerts.map((a) => (
+              <li key={a.kind} className="flex flex-wrap items-center gap-2 rounded-2xl border border-destructive/40 bg-destructive/5 p-3 text-sm">
+                <Badge variant="destructive">{a.count}</Badge>
+                <span className="font-medium">{t(`sms.alerts.kind.${alertKind(a.kind)}`)}</span>
+                <span className="text-muted-foreground">{when(a.lastSeenAt)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {health.sms.last24Hours.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t("health.sms.empty")}</p>
+        ) : (
+          <div className="rounded-2xl border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("health.sms.provider")}</TableHead>
+                  <TableHead>{t("health.sms.country")}</TableHead>
+                  <TableHead>{t("health.sms.status")}</TableHead>
+                  <TableHead className="text-end">{t("health.sms.count")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {health.sms.last24Hours.map((c) => (
+                  <TableRow key={`${c.providerId}|${c.countryCode}|${c.status}`}>
+                    <TableCell className="font-mono text-sm">{c.providerId || "—"}</TableCell>
+                    <TableCell className="font-mono text-sm">{c.countryCode || "—"}</TableCell>
+                    <TableCell className="font-mono text-xs">{c.status}</TableCell>
+                    <TableCell className="text-end tabular-nums">{c.count}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
       </section>
 
       <section className="flex flex-col gap-3">

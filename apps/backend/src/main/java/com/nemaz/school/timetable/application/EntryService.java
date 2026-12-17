@@ -82,7 +82,7 @@ public class EntryService {
 		this.lookups.version(schoolId, versionId, false);
 		Map<UUID, List<EntryTeacherView>> teachers = teachers(versionId, null);
 		return this.jdbc.sql("""
-				select e.id, e.timetable_version_id, e.class_id, e.subject_id, e.room_id, e.weekday, e.period_id
+				select e.id, e.timetable_version_id, e.class_id, e.subject_id, e.room_id, e.weekday, e.period_id, e.is_pinned
 				from timetable_entries e join bell_periods p on p.id = e.period_id
 				where e.timetable_version_id = :version
 				  and (cast(:class as uuid) is null or e.class_id = cast(:class as uuid))
@@ -109,7 +109,7 @@ public class EntryService {
 	private EntryView load(UUID versionId, UUID entryId) {
 		Map<UUID, List<EntryTeacherView>> teachers = teachers(versionId, entryId);
 		return this.jdbc.sql("""
-				select id, timetable_version_id, class_id, subject_id, room_id, weekday, period_id from timetable_entries
+				select id, timetable_version_id, class_id, subject_id, room_id, weekday, period_id, is_pinned from timetable_entries
 				where id = :id and timetable_version_id = :version""")
 			.param("id", entryId)
 			.param("version", versionId)
@@ -137,7 +137,8 @@ public class EntryService {
 	private static EntryView entry(java.sql.ResultSet rs, Map<UUID, List<EntryTeacherView>> teachers) throws java.sql.SQLException {
 		UUID id = Rows.uuid(rs, "id");
 		return new EntryView(id, Rows.uuid(rs, "timetable_version_id"), Rows.uuid(rs, "class_id"), Rows.uuid(rs, "subject_id"),
-				Rows.uuid(rs, "room_id"), rs.getInt("weekday"), Rows.uuid(rs, "period_id"), teachers.getOrDefault(id, List.of()));
+				Rows.uuid(rs, "room_id"), rs.getInt("weekday"), Rows.uuid(rs, "period_id"), teachers.getOrDefault(id, List.of()),
+				rs.getBoolean("is_pinned"));
 	}
 
 	// --- writes ---------------------------------------------------------------------------------
@@ -187,6 +188,21 @@ public class EntryService {
 			throw clashFrom(ex);
 		}
 		this.audit.record(AuditEntry.of("timetable.entry.update", AuditOutcome.SUCCESS)
+			.target("timetable_entry", entryId)
+			.school(schoolId)
+			.metadata("versionId", versionId.toString()));
+		return load(versionId, entryId);
+	}
+
+	/** Locks or unlocks a lesson of a DRAFT: the generator (M38) keeps a locked lesson where it is. */
+	public EntryView setLocked(UUID schoolId, UUID versionId, UUID entryId, boolean locked) {
+		this.lookups.draft(schoolId, versionId);
+		load(versionId, entryId);
+		this.jdbc.sql("update timetable_entries set is_pinned = :locked, updated_at = now(), version = version + 1 where id = :id")
+			.param("locked", locked)
+			.param("id", entryId)
+			.update();
+		this.audit.record(AuditEntry.of(locked ? "timetable.entry.lock" : "timetable.entry.unlock", AuditOutcome.SUCCESS)
 			.target("timetable_entry", entryId)
 			.school(schoolId)
 			.metadata("versionId", versionId.toString()));

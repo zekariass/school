@@ -241,7 +241,7 @@ function AssignOneDialog({ onClose }: { onClose: () => void }) {
       onSubmit={submit}
       onClose={onClose}
     >
-      <StudentSelect label={t("fields.student")} value={student} onChange={setStudent} error={message("studentId")} />
+      <StudentSelect label={t("fields.student")} value={student} onChange={setStudent} error={message("studentId")} from="fees" />
       <SelectField
         label={t("fields.structure")}
         value={structureId}
@@ -325,6 +325,7 @@ function AssignManyDialog({ onClose }: { onClose: () => void }) {
         description={t("bulkDone", { assigned: result.assigned, already: result.alreadyAssigned, considered: result.considered })}
         confirmLabel={t("done")}
         destructive={false}
+        hideCancel
         onConfirm={onClose}
         onClose={onClose}
       />

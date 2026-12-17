@@ -9,6 +9,8 @@ import com.nemaz.school.attendance.application.AttendanceModels.AttendanceWriteR
 import com.nemaz.school.attendance.application.RollService;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
+import com.nemaz.school.attendance.application.AttendanceLessons;
+import com.nemaz.school.attendance.application.AttendanceLessons.MyLessons;
 import com.nemaz.school.attendance.application.AttendanceViews;
 import com.nemaz.school.attendance.application.AttendanceViews.AttendanceDashboard;
 import com.nemaz.school.attendance.application.AttendanceViews.AttendanceHistoryItem;
@@ -35,9 +37,12 @@ public class RollController {
 
 	private final AttendanceViews views;
 
-	RollController(RollService rolls, AttendanceViews views) {
+	private final AttendanceLessons lessons;
+
+	RollController(RollService rolls, AttendanceViews views, AttendanceLessons lessons) {
 		this.rolls = rolls;
 		this.views = views;
+		this.lessons = lessons;
 	}
 
 	@GetMapping("/api/v1/schools/{schoolId}/classes/{classId}/attendance")
@@ -77,6 +82,14 @@ public class RollController {
 			@RequestParam(required = false) String slot, @RequestParam(required = false) UUID subjectId,
 			@RequestParam(required = false) String cursor, @RequestParam(required = false) Integer limit) {
 		return this.views.dashboard(CurrentUser.require(), schoolId, date, slot, subjectId, cursor, limit);
+	}
+
+	@GetMapping("/api/v1/schools/{schoolId}/attendance/my-lessons")
+	@Operation(operationId = "getMyAttendanceLessons",
+			summary = "The lessons the caller teaches on a school-local date (default today) from the school's published timetable, each with the slot (P1..P8) of its period roll, its subject and times, whether the roll was taken (and how many students are marked) and whether the caller may take it (canTake: the usual rule, so a substitute who is not a teacher of the class sees the lesson but cannot take it). A cancelled lesson is not listed; a substituted one is listed for the substitute and no longer for its usual teachers. Empty without a published timetable (or with the timetable off) or when the caller teaches nothing. Any member of the school who can see it (404 for everybody else); the answer is about the caller only. 409 attendance.date_in_future for a date after tomorrow's start tolerance, 400 attendance.date_too_old for one older than 400 days")
+	public MyLessons myLessons(@PathVariable UUID schoolId,
+			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+		return this.lessons.mine(CurrentUser.require(), schoolId, date);
 	}
 
 }

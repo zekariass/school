@@ -8,12 +8,14 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.regex.Pattern;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
 import com.nemaz.school.common.error.ApiException;
+import com.nemaz.school.reportcards.ReceiptCodes;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -22,11 +24,19 @@ import org.springframework.stereotype.Component;
  * The verification token of a document: 128 random bits as 22 base64url characters, printed once in the document's QR code and
  * stored only as {@code HMAC-SHA256(key, "school-document:" + token)}. A copy of the database alone reveals no usable token.
  * The keys never leave this class; nothing here logs a token or a hash.
+ * <p>
+ * Fee receipts ({@link ReceiptCodes}) use the same keys under their own purposes: their token is 128 bits of
+ * {@code HMAC-SHA256(key, "school-receipt-token:" + receiptId)} (a receipt is printed on demand, again and again, and its token is
+ * stored nowhere) and its stored form {@code HMAC-SHA256(key, "school-receipt:" + token)}.
  */
 @Component
-public class DocumentKeys {
+public class DocumentKeys implements ReceiptCodes {
 
 	private static final String PURPOSE = "school-document:";
+
+	private static final String RECEIPT_PURPOSE = "school-receipt:";
+
+	private static final String RECEIPT_TOKEN_PURPOSE = "school-receipt-token:";
 
 	private static final String HMAC = "HmacSHA256";
 
@@ -105,6 +115,26 @@ public class DocumentKeys {
 		return new Issued(this.baseUrl + "/" + language + "/verify/" + token, hash(this.keys.get(this.activeKeyId), token), this.activeKeyId);
 	}
 
+	@Override
+	public Link link(UUID receiptId, String storedHash, String language) {
+		if (ready()) {
+			for (Map.Entry<String, SecretKeySpec> entry : this.keys.entrySet()) {
+				if (storedHash == null && !entry.getKey().equals(this.activeKeyId)) {
+					continue;
+				}
+				String token = Base64.getUrlEncoder()
+					.withoutPadding()
+					.encodeToString(java.util.Arrays.copyOf(mac(entry.getValue(), RECEIPT_TOKEN_PURPOSE + receiptId), 16));
+				String hash = receiptHash(entry.getValue(), token);
+				if (storedHash == null || same(hash, storedHash)) {
+					return new Link(this.baseUrl + "/" + language + "/verify/" + token, hash);
+				}
+			}
+		}
+		// nothing configured, or the key this receipt was first printed under is gone
+		throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "fee.receipt_print_unavailable");
+	}
+
 	static boolean wellFormed(String token) {
 		return token != null && TOKEN.matcher(token).matches();
 	}
@@ -116,16 +146,31 @@ public class DocumentKeys {
 		return hashes;
 	}
 
+	/** The same for a receipt: the values {@code receipts.verification_hash} may hold for this token. */
+	java.util.Set<String> receiptCandidates(String token) {
+		java.util.Set<String> hashes = new java.util.LinkedHashSet<>();
+		this.keys.values().forEach((key) -> hashes.add(receiptHash(key, token)));
+		return hashes;
+	}
+
 	/** Constant-time comparison of two hashes. */
 	static boolean same(String a, String b) {
 		return MessageDigest.isEqual(a.getBytes(StandardCharsets.US_ASCII), b.getBytes(StandardCharsets.US_ASCII));
 	}
 
 	private static String hash(SecretKeySpec key, String token) {
+		return HexFormat.of().formatHex(mac(key, PURPOSE + token));
+	}
+
+	private static String receiptHash(SecretKeySpec key, String token) {
+		return HexFormat.of().formatHex(mac(key, RECEIPT_PURPOSE + token));
+	}
+
+	private static byte[] mac(SecretKeySpec key, String message) {
 		try {
 			Mac mac = Mac.getInstance(HMAC);
 			mac.init(key);
-			return HexFormat.of().formatHex(mac.doFinal((PURPOSE + token).getBytes(StandardCharsets.UTF_8)));
+			return mac.doFinal(message.getBytes(StandardCharsets.UTF_8));
 		}
 		catch (GeneralSecurityException ex) {
 			throw new IllegalStateException(ex);

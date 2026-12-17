@@ -161,8 +161,7 @@ class DataSubjectRequestTest extends PortfolioTestSupport {
 
 		UUID request = id(file(p.guardian1(), "EXPORT", p.s1(), 201));
 		String archive = download(p.guardian1(), request, 200);
-		assertThat(archive).contains("Abel volcano model", "Lava text of Abel", "Abel says well done", "For Abel", "\"notYetIncluded\"",
-				"messaging");
+		assertThat(archive).contains("Abel volcano model", "Lava text of Abel", "Abel says well done", "For Abel", "\"notYetIncluded\"");
 		assertThat(archive).doesNotContain("Bethlehem", p.s2().toString(), "A comment by another parent", p.guardian2().userId().toString(),
 				p.restricted().userId().toString(), "Court order");
 		JsonNode parsed = this.json.readTree(archive);
@@ -204,6 +203,10 @@ class DataSubjectRequestTest extends PortfolioTestSupport {
 		assertThat(statusOf(HttpMethod.GET, school(p) + "/requests", p.lead(), null)).isEqualTo(403);
 		// the school decides
 		assertThat(ids(get(school(p) + "/requests?pending=true", p.admin()))).containsExactly(request.toString());
+		// the school's approver sees the name of the subject, who is a student of the school (only on the school's endpoint)
+		String subjectName = this.jdbc.queryForObject("select display_name from users where id = ?", String.class, p.s1());
+		assertThat(get(school(p) + "/requests?pending=true", p.admin()).get("items").get(0).get("subjectName").asString()).isEqualTo(subjectName);
+		assertThat(get(PLATFORM + "/requests/" + request, this.personas.platformAdmin()).toString()).doesNotContain(subjectName);
 		assertThat(code(post(school(p) + "/requests/" + request + "/decision", p.admin(), body("decision", "REFUSE"), 400)))
 			.isEqualTo("governance.reason_required");
 		JsonNode decided = post(school(p) + "/requests/" + request + "/decision", p.admin(), body("decision", "APPROVE"), 200);
@@ -213,7 +216,7 @@ class DataSubjectRequestTest extends PortfolioTestSupport {
 		assertThat(internalStatus(request)).isEqualTo("APPROVED");
 
 		this.processor.processPending();
-		assertThat(internalStatus(request)).isEqualTo("PARTIALLY_COMPLETED");
+		assertThat(internalStatus(request)).isEqualTo("COMPLETED");
 		assertThat(get(MINE + "/" + request, p.guardian1()).get("status").asString()).isEqualTo("COMPLETED");
 		// the child's portfolio, its append-only history, inbox and name are gone
 		assertThat(this.jdbc.queryForObject("select count(*) from portfolio_items where student_id = ?", Integer.class, p.s1())).isZero();
@@ -237,7 +240,7 @@ class DataSubjectRequestTest extends PortfolioTestSupport {
 			.containsEntry("portfolio", "ERASED")
 			.containsEntry("notifications", "ERASED")
 			.containsEntry("guardians", "PARTLY_RETAINED")
-			.containsEntry("messaging", "NOT_SUPPORTED");
+			.containsEntry("messaging", "NOTHING_HELD");
 		assertThat(auditRowsContaining("erase me")).isZero();
 		assertThat(auditRowsContaining("Nice work")).isZero();
 	}
@@ -339,7 +342,7 @@ class DataSubjectRequestTest extends PortfolioTestSupport {
 			.isEqualTo("READY");
 		download(p.guardian1(), request, 200);
 		// the note lives only on the hold
-		assertThat(auditRowsContaining("4711")).isZero();
+		assertThat(auditRowsContaining("Court order")).isZero();
 		assertThat(get(PLATFORM + "/legal-holds", platform).toString()).contains("4711");
 	}
 

@@ -15,6 +15,10 @@
  * text (never the message, the child's name or a full name), idempotent listeners.</li>
  * <li><b>Content</b>: plain text, images through the media module (purpose MESSAGE, context CONVERSATION), edit history,
  * tombstones, blocks, reports (event {@link com.nemaz.school.messaging.MessageReported}, ids only).</li>
+ * <li><b>Tutor inquiries</b> (rule book R14, M27a): the only conversation without a school ({@code TUTOR_INQUIRY}), a verified adult
+ * and a tutor, never a child. Served only by {@code /tutor-inquiries/**} and the tutor branch of {@code MessagingPolicy} and
+ * {@code Eligibility}; every school path treats a conversation without a school as not found. Its limits are platform settings with a
+ * safety floor ({@code TutorInquirySettingsGuard}); the only outside read is a platform moderator's case-bound read.</li>
  * </ul>
  */
 @ApplicationModule(displayName = "Messaging")

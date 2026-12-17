@@ -1,10 +1,12 @@
 import { useMutation } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useRef, useState, type ComponentRef } from 'react';
 import { TextInput, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { Button, Screen, Text, TextField } from '@/components/ui';
+import { CodeSlots } from '@/components/auth/code-slots';
+import { Button, Screen, Text } from '@/components/ui';
 import { authMessageFor, retryAfterOf, type AuthMessage } from '@/lib/auth/auth-problems';
 import { requestOtp, verifyOtp } from '@/lib/auth/auth-requests';
 import {
@@ -30,7 +32,7 @@ interface Failure {
 
 export default function VerifyScreen() {
   const t = useTranslations();
-  const { spacing } = useAppTheme();
+  const { colors, radii, spacing } = useAppTheme();
   const { completeSignIn } = useSession();
   const params = useLocalSearchParams<{ phone?: string; codeLength?: string; expiresIn?: string; sentAt?: string }>();
   const phone = typeof params.phone === 'string' ? params.phone : '';
@@ -110,11 +112,20 @@ export default function VerifyScreen() {
 
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[5] }}>
-      <Text tone="muted">{t('auth.enterCode', { length: codeLength, destination: phone })}</Text>
+      <View style={{ alignItems: 'center', gap: spacing[3], paddingTop: spacing[2] }}>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ width: 64, height: 64, borderRadius: radii.xl, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent }}>
+          <SymbolView name={{ ios: 'message.fill', android: 'sms', web: 'sms' }} size={32} tintColor={colors.primary} />
+        </View>
+        <Text style={{ textAlign: 'center' }}>{t('auth.enterCode', { length: codeLength, destination: phone })}</Text>
+      </View>
 
-      <TextField
+      <CodeSlots
         ref={input}
         label={t('mobile.verify.codeLabel')}
+        length={codeLength}
         error={failureText}
         value={code}
         onChangeText={onChange}
@@ -127,12 +138,11 @@ export default function VerifyScreen() {
         returnKeyType="go"
         onSubmitEditing={() => submit(code)}
         editable={!busy}
-        style={{ textAlign: 'center', fontSize: 28, letterSpacing: 8 }}
       />
 
-      <View style={{ gap: spacing[1] }} accessibilityLiveRegion="polite">
+      <View style={{ gap: spacing[1], alignItems: 'center' }} accessibilityLiveRegion="polite">
         {resent ? <Text tone="muted">{t('mobile.verify.resent')}</Text> : null}
-        <Text tone="muted" variant="caption">
+        <Text tone="muted" variant="caption" style={{ textAlign: 'center' }}>
           {expired
             ? t('mobile.verify.expired')
             : t('mobile.verify.expiresIn', { time: formatCountdown(secondsLeft(expiresAt, now)) })}

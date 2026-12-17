@@ -47,10 +47,23 @@ class FeeOnlinePayments {
 		this.audit = audit;
 	}
 
+	/**
+	 * Until this has written the payment's receipt, the invoice takes no other in-app payment ({@link InvoicePayables#SETTLING}).
+	 * A failure is therefore logged at ERROR (payment id and exception class only: a database message can quote values) and
+	 * rethrown, so the transaction rolls back and the event stays incomplete: the outbox delivers it again every minute
+	 * ({@code EventPublicationMaintenance}) and the platform health overview counts it until it succeeds.
+	 */
 	@ApplicationModuleListener
 	void on(PaymentSucceeded event) {
 		if (InvoicePayables.TYPES.contains(event.payableType())) {
-			settle(event.paymentId());
+			try {
+				settle(event.paymentId());
+			}
+			catch (RuntimeException ex) {
+				log.error("Payment {} of a school invoice could not be settled ({}); its invoice takes no other in-app payment until it "
+						+ "is, and the event will be delivered again", event.paymentId(), ex.getClass().getName());
+				throw ex;
+			}
 		}
 	}
 

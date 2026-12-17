@@ -23,7 +23,7 @@ const handleIntl = createIntlProxy(routing);
  * invited parent has no account yet (the invitation page and its Route Handlers sign them in).
  */
 const PROTECTED = new RegExp(
-  `^/(${routing.locales.join("|")})/(s|platform|schools|no-access|student-app|family|payments|points|children|tutor|tutor-directory)(/|$)`,
+  `^/(${routing.locales.join("|")})/(s|platform|schools|no-access|student-app|family|payments|points|children|tutor|tutor-directory|tutor-inquiries|tutoring)(/|$)`,
 );
 
 function signInRedirect(request: NextRequest, locale: string) {
@@ -51,6 +51,7 @@ export default async function proxy(request: NextRequest) {
       },
       request.url,
       createNonce(),
+      request.nextUrl.pathname,
     ),
   );
   request.headers.set(CSP_HEADER, policy);
