@@ -127,3 +127,6 @@ builder checking teacher unavailability, and phone screens (timetable editing is
 Export (staff): the lessons they teach, the period targets given to them, the one-day changes that name them and the versions and plans
 they published. Erasure changes nothing and answers `LEGAL_RECORD`: removing a teacher from a published lesson is the school's
 decision, not an erasure's; the rows name an id whose account is anonymized and whose staff record is stripped.
+The periods a teacher cannot teach (`teacher_unavailability`, M38) are exported and, on erasure, deleted (they are the teacher's own
+constraint, not the schedule); a manager's id on another teacher's period is cleared. A generator job keeps only the id of who asked
+(`PERSON_TABLES_COVERED_ELSEWHERE`).

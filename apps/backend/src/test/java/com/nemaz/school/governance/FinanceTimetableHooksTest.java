@@ -142,4 +142,21 @@ class FinanceTimetableHooksTest extends HookTestSupport {
 		assertThat(erase("timetable", child).outcome()).isEqualTo(ErasureResult.Outcome.NOTHING_HELD);
 	}
 
+	@Test
+	void timetableErasesTheTeachersOwnUnavailablePeriodsAndClearsTheirIdOnAColleaguesPeriod() {
+		UUID school = this.personas.newSchool("m21b-unavailable");
+		UUID teacher = this.personas.newTeacher(school, "m21b-un-teacher");
+		UUID colleague = this.personas.newTeacher(school, "m21b-un-colleague");
+		this.jdbc.update("insert into teacher_unavailability (school_id, teacher_id, weekday, period_no, created_by) values (?, ?, 2, 3, ?)",
+				school, teacher, teacher);
+		this.jdbc.update("insert into teacher_unavailability (school_id, teacher_id, weekday, period_no, created_by) values (?, ?, 4, null, ?)",
+				school, colleague, teacher);
+		assertThat(exportJson("timetable", teacher)).contains("unavailablePeriods").doesNotContain(colleague.toString());
+		assertThat(erase("timetable", teacher).outcome()).isEqualTo(ErasureResult.Outcome.ERASED);
+		assertThat(count("select count(*) from teacher_unavailability where teacher_id = ?", teacher)).isEqualTo(0);
+		// the colleague's period stays (it is theirs), without the erased person's id
+		assertThat(count("select count(*) from teacher_unavailability where teacher_id = ? and created_by is null", colleague)).isEqualTo(1);
+		assertThat(erase("timetable", teacher).outcome()).isEqualTo(ErasureResult.Outcome.NOTHING_HELD);
+	}
+
 }

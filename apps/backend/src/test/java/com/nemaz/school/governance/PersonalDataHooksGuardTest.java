@@ -73,6 +73,12 @@ class PersonalDataHooksGuardTest {
 			Map.entry("lesson_plan_templates", "lessonplans: a school's template with the id of its author (school content; the lesson plan hook handles the person's own plans)"),
 			Map.entry("legal_holds", "governance: who placed or lifted a hold and the target; never exported or erased (a hold is never named to anybody but its placer, S6.3)"),
 			Map.entry("tutor_listing_case_suspensions", "tutors: the platform's suspension of a listing by a moderation case; kept with the suspension (LEGAL_RECORD), never exported"),
+			Map.entry("payment_reconciliation_runs", "payments: a reconciliation run with the id of the platform finance person who started it (null for the nightly job; financial record, LEGAL_RECORD)"),
+			Map.entry("payment_discrepancies", "payments: a provider/platform mismatch with the id of the platform finance person who resolved it (financial record, LEGAL_RECORD)"),
+			Map.entry("payment_reversals", "payments: a reversed payment with the id of the platform finance person who recorded it (financial record, LEGAL_RECORD; the payer's own payments are the payments hook's)"),
+			Map.entry("payment_settlement_reports", "payments: an imported provider settlement report with the id of the platform finance person who imported it (financial record)"),
+			Map.entry("school_billing_discounts", "schoolbilling: a school's discount with the ids of the platform billing staff who created or revoked it (accounting record, like billing's invoices)"),
+			Map.entry("timetable_generation_jobs", "timetable: a generator run with the id of the manager who asked for it (school record; ids and counts only)"),
 			Map.entry("tutor_time_blocks", "tutoring: a tutor's committed time range of a booking or group session (ids and a range, no text); released when the lesson is cancelled and kept with the booking record (LEGAL_RECORD)")));
 
 	/**
