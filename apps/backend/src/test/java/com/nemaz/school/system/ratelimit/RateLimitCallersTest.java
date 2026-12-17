@@ -59,6 +59,8 @@ class RateLimitCallersTest {
 			"fee-payment-record-user", "fee-payment-decide-user",
 			// t3 fees (M31b): making the PDF of a receipt
 			"fee-receipt-print-user",
+			// t2 lesson planning (M39-pdf): making the PDF of a plan (staff-written teaching text, one render per call)
+			"lesson-plan-print-user",
 			// t3 fees (M31b follow-up, D47): requesting a use of credit or recording a return, and the second person's decisions
 			"fee-credit-record-user", "fee-credit-decide-user",
 			// t3 fees (M31d): the CSV exports of children's names with amounts

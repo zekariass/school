@@ -23,6 +23,7 @@ const entry = (id: string, over: Partial<Entry> = {}): Entry => ({
   weekday: 1,
   versionId: "v",
   teachers: [{ teacherId: "t1", displayName: "T One", role: "LEAD" }],
+  locked: false,
   ...over,
 });
 

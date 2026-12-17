@@ -18,6 +18,7 @@ import { clearModerationMemory } from '@/lib/moderation/memory';
 import { clearTutorInquiryMemory } from '@/lib/tutor-inquiries/runtime';
 import { clearTutoringMemory } from '@/lib/tutoring/runtime';
 import { clearQueryCache } from '@/lib/query/query-client';
+import { purgeSharedPlans } from '@/lib/lesson-plans/share-device';
 import { purgeSharedFiles } from '@/lib/reportcards/share-device';
 import { kv, saveQuietly } from '@/lib/storage';
 import { wipeOfflineData } from '@/lib/sync/runtime';
@@ -186,6 +187,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         clearAssignmentsMemory(queryClient);
         clearFeesMemory(queryClient);
         purgeSharedFiles();
+        purgeSharedPlans();
         clearAttendanceQrMemory();
         clearModerationMemory(queryClient);
         void clearQueryCache();
@@ -262,6 +264,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     clearAssignmentsMemory(queryClient);
     clearFeesMemory(queryClient);
     purgeSharedFiles();
+    purgeSharedPlans();
     clearAttendanceQrMemory();
     clearModerationMemory(queryClient);
     await Promise.allSettled([clearTokens(), clearQueryCache(), wipeOfflineData()]);

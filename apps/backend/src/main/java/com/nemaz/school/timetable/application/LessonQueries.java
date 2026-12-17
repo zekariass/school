@@ -135,6 +135,20 @@ class LessonQueries {
 		return new Found(truncated ? List.copyOf(out.subList(0, cap)) : List.copyOf(out), truncated);
 	}
 
+	/** Whether the class has a lesson in a version that applies on the date (any weekday): the class is in a published timetable that day. */
+	boolean classIsTimetabled(UUID schoolId, UUID classId, LocalDate date) {
+		return this.jdbc.sql("""
+				select exists (select 1 from timetable_versions v join timetable_entries e on e.timetable_version_id = v.id
+				               join classes c on c.id = e.class_id and c.status = 'ACTIVE'
+				               where v.school_id = :school and v.status in ('PUBLISHED', 'SUPERSEDED') and e.class_id = :class
+				                 and v.effective_from <= :day and (v.effective_to is null or v.effective_to >= :day))""")
+			.param("school", schoolId)
+			.param("class", classId)
+			.param("day", date)
+			.query(Boolean.class)
+			.single();
+	}
+
 	private Lesson lesson(java.sql.ResultSet rs) throws java.sql.SQLException {
 		UUID entry = Rows.uuid(rs, "entry_id");
 		LocalDate day = Rows.date(rs, "day");

@@ -1,6 +1,6 @@
 # Timetable module (`com.nemaz.school.timetable`, M37a and M37b)
 
-The school timetable, built by hand (D40: no generator), versioned, clash-free by database constraint and shipped **switched off**, and
+The school timetable, built by hand (D40) or by the optional generator (M38), versioned, clash-free by database constraint and shipped **switched off**, and
 the annual academic plan (M37b, below). Rule sources: `docs/Database_Design.md` §4.30, spec §134.1, `docs/Spec_Review.md` D29 and D40,
 `docs/as-built/M37a.md` and `docs/as-built/M37b.md`.
 
@@ -76,7 +76,47 @@ else reads the plan through the calendar).
 6. Audit `academic_plan.*` and `event.managed.*`: ids, types, dates and counts, never a title or a description. The plan tables hold no
    personal data beyond the ids of the people who acted: the plan adds nothing to the module's M21b entry (`PersonalDataHooksGuardTest`).
 
+## The generator (M38)
+
+`domain.TimetableSolver` (the algorithm, plain Java, no database), `GenerationProblems` (school data to a `Problem` and the answer
+back to lessons), `GenerationService` and `TimetableGeneratorController` (`POST .../versions/{id}/generate`, jobs, cancel, locking,
+`teacher-availability`), `GenerationRunner` (the background run), `GenerationEvents`, `GenerationMaintenance`, `GenerationStore`;
+tables `teacher_unavailability` and `timetable_generation_jobs`. It ships **off**: feature `timetable` plus the school setting
+`timetable.generator.enabled` (default off; starting a run is 403 `timetable.generator_disabled` otherwise). Rule book and limits:
+`docs/as-built/M38.md`.
+
+1. **It only writes to a DRAFT, in one transaction at the end.** The search reads a snapshot and writes nothing while it works. The
+   write (`GenerationProblems.apply`) locks the version, requires it to still be a DRAFT, compares the digest of the draft's lessons
+   with the one read at the start (`draft_changed` when somebody edited meanwhile) and then replaces the lessons that are not kept.
+   Clash-freedom stays the unique indexes' (a clash that gets through raises, nothing is kept). A published version is never touched:
+   starting on one is 409 `timetable.version_not_draft`; to change a published timetable copy it (the copy keeps the locks).
+2. **What stays is the caller's choice** (`existing`): `KEEP_LOCKED` (default; a locked lesson is `is_pinned`), `KEEP_ALL`, `KEEP_NONE`.
+   A kept lesson is fixed for the search (it occupies its class, teachers and room and counts toward its requirement).
+3. **One live run per school**: a partial unique index on the job table (409 `timetable.generator_running`). The run is an event
+   (`TimetableGenerationRequested`, published in the request's transaction, delivered at least once) and the listener takes the job's
+   lease first (QUEUED to RUNNING, a compare-and-set). Every step is its own short transaction; the search reports progress, which
+   renews the lease and reads the cancel request. `GenerationMaintenance.sweep` (ShedLock, returns `Integer`) fails a RUNNING job
+   whose lease passed (`interrupted`; the draft was never written) and queues a stuck QUEUED job again. Leases and ages use the
+   database's clock.
+4. **What a teacher is**: the requirement's teacher, else the class's ACTIVE `SUBJECT_TEACHER` for that subject (`class_teachers`),
+   and only an ACTIVE teacher of the school; otherwise the lesson is placed without a teacher and counted (`lessonsWithoutTeacher`).
+   The class's lead teacher is never guessed. Rooms: a lesson with a `room_type` gets a free active room of that type (and campus)
+   whose capacity holds the class; a lesson without one gets none.
+5. **Reasons for unplaced lessons are codes with two numbers** (`UnplacedReason`), rendered by the clients; names are looked up when
+   a job is read, the stored summary holds ids. Audit `timetable.generation.*` carries ids, codes and counts. Rate limit
+   `timetable-generate` (CLOSED). The algorithm's change rules: keep it deterministic for a seed and the iteration caps, keep the hard
+   constraints in `canPlace`/`conflicts` only, and add a test to `TimetableSolverTest` (it re-checks every hard constraint itself).
+
+## Attendance reads the timetable (M7d link)
+
+`PublishedLessons` is the read port of `attendance` (and of lesson planning): `classDay(school, class, date)` (is the class in a published
+timetable on that date, and its lessons of that day with the override applied: a cancelled lesson stays in the list with state
+`CANCELLED`, a substituted one names the substitute alone as its teacher) and `taughtOn(school, teacher, date)` (the lessons the person
+teaches that day, cancelled ones left out, a lesson handed to a substitute no longer its usual teachers'). Both go through
+`LessonQueries`, like every other reader, and answer "not timetabled / nothing" when the feature is off. The port adds no access rule.
+What `attendance` does with it (slots, the roll's subject, "my lessons"): `docs/as-built/attendance-timetable.md`.
+
 ## Not here (yet)
 
-Rolls from timetable entries in `attendance` (`attendance_sessions.timetable_entry_id`), a home room
-for a class, teacher and room constraints, a generator (D40), web and phone screens, and retention or erasure hooks (M21).
+A home room for a class, preferred (not just unavailable) periods and "no consecutive" rules, the hand-made
+builder checking teacher unavailability, phone screens (timetable editing is web only), and retention or erasure hooks (M21).

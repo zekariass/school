@@ -1,6 +1,6 @@
 # `billing` module: what the platform charges (M27 part B)
 
-Invoices of the **platform itself** (Database_Design §4.26 `platform_invoices`): a tutor's listing today, a school's plan in M31. It sits between the
+Invoices of the **platform itself** (Database_Design §4.26 `platform_invoices`): a tutor's listing (M27b) and a school's plan (M31). It sits between the
 price list (`subscriptions.PlanPricing`), the payment core (`payments`) and the module that owns the subscription (`tutors` today). It knows no
 tutor: the owner plugs in through `PlatformInvoiceSubscriber`. Sources: D35, D46 (the platform's merchant account collects), D30, D37,
 `docs/as-built/M27b.md`.
@@ -32,7 +32,12 @@ tutor: the owner plugs in through `PlatformInvoiceSubscriber`. Sources: D35, D46
 6. **No text, no person.** Invoices and payments hold ids, amounts, dates and codes (`description` is the code `TUTOR_PRO MONTHLY`); audit rows carry ids,
    codes and amounts (`billing.invoice.issue|paid|void|reverse|expire|surplus_payment`). No tax lines: the model has none (a decision for the owner and
    counsel when invoices become tax documents).
-7. **Dependencies:** `billing` uses `payments` and `subscriptions` (and `common`, `audit`), and is used by `tutors`; it depends on no subscriber module
+6a. **Subscriber types** (M31): `TUTOR` (column `tutor_id`, owner `tutors`) and `SCHOOL` (column `school_id`, owner `schoolbilling`). Every
+   query reads the subscriber through `subscriberColumn(type)` or the `case subscriber_type ...` expression, never `tutor_id` alone. A school's
+   invoice is issued with `PlatformInvoices.Sizing` (student count, pricing mode, size discount, school discount, its id and basis points), which
+   the invoice keeps forever; `amount = standard − size discount − school discount` is a CHECK. One open invoice per subscriber (two unique
+   indexes). A school's void reason `REPLACED` means the school asked for another plan.
+7. **Dependencies:** `billing` uses `payments` and `subscriptions` (and `common`, `audit`), and is used by `tutors` and `schoolbilling`; it depends on no subscriber module
    (`ModularityTest`). `subscriptions` must not depend on `payments` or `billing` (`tenancy` depends on `subscriptions`, `payments` on `tenancy`).
 8. A new subscriber type implements `PlatformInvoiceSubscriber` once (`subscriberType`, `mayPay`, `settled`, `reversed`) and issues through
    `PlatformInvoices`; a new endpoint needs a case in `AuthorizationMatrixTest`.
@@ -45,4 +50,4 @@ tutor: the owner plugs in through `PlatformInvoiceSubscriber`. Sources: D35, D46
 | `GET /api/v1/platform/billing/invoices/{id}` | `platform.billing.manage` | 404 `billing.invoice_not_found` |
 | `POST /api/v1/platform/billing/invoices/{id}/void` | `platform.billing.manage` | `{reasonCode: REFUNDED|MISTAKE|FRAUD|OTHER}`; 409 `billing.invoice_void`; audited |
 
-The tutor's own invoice endpoints are in the `tutors` module (`/tutors/me/listing-subscription/invoices`). Paying is `POST /payments` of the payment core.
+The school's own plan invoices are in `schoolbilling` (`/schools/{id}/billing/invoices`). The tutor's own invoice endpoints are in the `tutors` module (`/tutors/me/listing-subscription/invoices`). Paying is `POST /payments` of the payment core.

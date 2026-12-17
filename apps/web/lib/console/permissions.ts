@@ -25,6 +25,8 @@ export const P = {
   tutorRequirementsManage: "platform.tutor_requirements.manage",
   // M21a (T6): retention policies, legal holds and data-subject requests, held at PLATFORM scope.
   dataGovernanceManage: "platform.data_governance.manage",
+  // M42 (T1): the platform-curated question banks that schools with online exams browse and copy, held at PLATFORM scope.
+  questionBankManage: "platform.questionbank.manage",
   // M16b (T1): the curriculum editor (education systems, versions, content, the CSV import), held at PLATFORM scope.
   curriculumManage: "platform.curriculum.manage",
   // M27 (T4): the plans, prices and invoices of the platform's own billing (the tutor listing), held at PLATFORM scope.
@@ -47,6 +49,7 @@ export type SectionId =
   | "featureFlags"
   | "settings"
   | "curriculum"
+  | "questionBanks"
   | "audit"
   | "moderation"
   | "safeguarding"
@@ -86,6 +89,8 @@ export const SECTIONS: readonly Section[] = [
   { id: "settings", group: "configuration", href: "/platform/settings", anyOf: [P.settingsManage, P.schoolSettingsManage] },
   // The curriculum editor: education systems, their versions and content, and the CSV import (platform administrators).
   { id: "curriculum", group: "configuration", href: "/platform/curriculum", anyOf: [P.curriculumManage] },
+  // The platform's question banks (M42): written here, browsed and copied by schools with online exams (platform administrators).
+  { id: "questionBanks", group: "configuration", href: "/platform/question-banks", anyOf: [P.questionBankManage] },
   { id: "audit", group: "operations", href: "/platform/audit-log", anyOf: [P.auditRead] },
   // The platform moderation queue: platform moderators (the API keeps the school queues apart).
   { id: "moderation", group: "safety", href: "/platform/moderation", anyOf: [P.moderationManage] },

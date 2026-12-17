@@ -13,9 +13,10 @@ import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/console/errors";
 import { DIFFICULTIES } from "@/lib/exams/staff/bank-form";
 import { approveQuestions, updateBank } from "@/lib/exams/staff/bank-queries";
-import { EXAM_STAFF_GC_MS, exk } from "@/lib/exams/staff/keys";
+import { EXAM_STAFF_GC_MS, exk, isPlatformScope } from "@/lib/exams/staff/keys";
 import type { Bank, BankQuestionStatus, BankQuestionSummary } from "@/lib/exams/staff/types";
 import { fetchGrades, fetchSubjects, sk } from "@/lib/school/queries";
+import { PlatformBankDialog } from "@/components/console/platform-bank-dialog";
 import { BankDialog } from "./bank-dialog";
 import { ImportDialog } from "./import-dialog";
 import { QuestionDialog } from "./question-dialog";
@@ -24,8 +25,11 @@ import { useBank, useBankQuestions, useCopyBank } from "./use-banks";
 const STATUSES: readonly BankQuestionStatus[] = ["DRAFT", "APPROVED", "RETIRED"];
 
 interface Props {
+  /** A school's id, or `PLATFORM_BANK_SCOPE` in the platform console. */
   schoolId: string;
   bankId: string;
+  /** The languages a question may be written in: the school's, or the enabled countries' in the console. */
+  languageCodes: readonly string[];
   onBack: () => void;
   onOpenBank: (bankId: string) => void;
 }
@@ -53,8 +57,10 @@ export function BankDetail(props: Props) {
 type Open = { kind: "settings" } | { kind: "archive" } | { kind: "new" } | { kind: "import" } | { kind: "question"; id: string } | null;
 
 /** One bank: its questions (without solutions until one is opened) and what the API says this person may do with it. */
-export function BankPanel({ schoolId, bankId, bank, onOpenBank }: Props & { bank: Bank }) {
+export function BankPanel({ schoolId, bankId, bank, onOpenBank, languageCodes }: Props & { bank: Bank }) {
   const t = useTranslations("school.questionBanks");
+  const c = useTranslations("console.questionBanks");
+  const platformScope = isPlatformScope(schoolId);
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<BankQuestionStatus | "">("");
   const [difficulty, setDifficulty] = useState("");
@@ -63,8 +69,8 @@ export function BankPanel({ schoolId, bankId, bank, onOpenBank }: Props & { bank
   const [error, setError] = useState<string | null>(null);
   const { query, questions } = useBankQuestions(schoolId, bankId, status, difficulty);
   const copy = useCopyBank(schoolId, onOpenBank);
-  const subjects = useQuery({ queryKey: sk.subjects(schoolId), queryFn: () => fetchSubjects(schoolId), staleTime: 5 * 60_000, gcTime: EXAM_STAFF_GC_MS, retry: false });
-  const grades = useQuery({ queryKey: sk.grades(schoolId), queryFn: () => fetchGrades(schoolId), staleTime: 5 * 60_000, gcTime: EXAM_STAFF_GC_MS, retry: false });
+  const subjects = useQuery({ queryKey: sk.subjects(schoolId), queryFn: () => fetchSubjects(schoolId), staleTime: 5 * 60_000, gcTime: EXAM_STAFF_GC_MS, retry: false, enabled: !platformScope });
+  const grades = useQuery({ queryKey: sk.grades(schoolId), queryFn: () => fetchGrades(schoolId), staleTime: 5 * 60_000, gcTime: EXAM_STAFF_GC_MS, retry: false, enabled: !platformScope });
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: exk.banks(schoolId) });
   const archived = bank.status === "ARCHIVED";
@@ -104,7 +110,9 @@ export function BankPanel({ schoolId, bankId, bank, onOpenBank }: Props & { bank
         {bank.platform ? <Badge>{t("platform")}</Badge> : <Badge variant="outline">{t(`visibility.${bank.visibility}`)}</Badge>}
         {archived ? <Badge variant="secondary">{t("archived")}</Badge> : null}
       </div>
-      <p className="text-sm text-muted-foreground">{bank.platform ? t("platformHelp") : t("counts", { total: bank.questionCount, approved: bank.approvedCount })}</p>
+      <p className="text-sm text-muted-foreground">
+        {platformScope ? c("detailHelp", { total: bank.questionCount, approved: bank.approvedCount }) : bank.platform ? t("platformHelp") : t("counts", { total: bank.questionCount, approved: bank.approvedCount })}
+      </p>
 
       <div className="flex flex-wrap gap-2">
         {mayAdd ? (
@@ -119,7 +127,7 @@ export function BankPanel({ schoolId, bankId, bank, onOpenBank }: Props & { bank
             </Button>
           </>
         ) : null}
-        {bank.platform ? (
+        {bank.platform && !platformScope ? (
           <Button type="button" disabled={copy.pending} onClick={() => copy.run(bankId)} data-testid="bank-copy">
             <CopyIcon aria-hidden />
             {t("copy")}
@@ -229,7 +237,11 @@ export function BankPanel({ schoolId, bankId, bank, onOpenBank }: Props & { bank
       )}
 
       {open?.kind === "settings" ? (
-        <BankDialog schoolId={schoolId} bank={bank} subjects={subjects.data ?? []} grades={grades.data ?? []} onClose={() => setOpen(null)} onSaved={() => setOpen(null)} />
+        platformScope ? (
+          <PlatformBankDialog bank={bank} onClose={() => setOpen(null)} onSaved={() => setOpen(null)} />
+        ) : (
+          <BankDialog schoolId={schoolId} bank={bank} subjects={subjects.data ?? []} grades={grades.data ?? []} onClose={() => setOpen(null)} onSaved={() => setOpen(null)} />
+        )
       ) : null}
       {open?.kind === "archive" ? (
         <ConfirmDialog
@@ -249,8 +261,10 @@ export function BankPanel({ schoolId, bankId, bank, onOpenBank }: Props & { bank
           }}
         />
       ) : null}
-      {open?.kind === "new" ? <QuestionDialog schoolId={schoolId} bankId={bankId} onClose={() => setOpen(null)} /> : null}
-      {open?.kind === "question" ? <QuestionDialog key={open.id} schoolId={schoolId} bankId={bankId} questionId={open.id} onClose={() => setOpen(null)} /> : null}
+      {open?.kind === "new" ? <QuestionDialog schoolId={schoolId} bankId={bankId} languageCodes={languageCodes} onClose={() => setOpen(null)} /> : null}
+      {open?.kind === "question" ? (
+        <QuestionDialog key={open.id} schoolId={schoolId} bankId={bankId} questionId={open.id} languageCodes={languageCodes} onClose={() => setOpen(null)} />
+      ) : null}
       {open?.kind === "import" ? <ImportDialog schoolId={schoolId} bankId={bankId} onClose={() => setOpen(null)} /> : null}
     </div>
   );

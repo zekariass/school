@@ -1,3 +1,4 @@
+import { familyQuizReviewPath } from "@/lib/quizzes/paths";
 import type { FamilyExamCard } from "./queries";
 
 /** Exams of the child that are still to come or open now, soonest first, and those that are over, latest first: by the API's own `state`. */
@@ -19,5 +20,9 @@ export function attemptNote(card: Pick<FamilyExamCard, "attempt" | "state">): At
 /** The child's results page, offered only when the API says the marks of the exam are published. */
 export const examResultsHref = (card: Pick<FamilyExamCard, "resultsPublished">, studentId: string): string | null =>
   card.resultsPublished ? `/family/grades/${studentId}` : null;
+
+/** The released answers of the exam's quiz, offered only when the API says they are open (`reviewAvailable`); the API still decides on the page. */
+export const examReviewHref = (card: Pick<FamilyExamCard, "reviewAvailable" | "quizId">, studentId: string, schoolId: string): string | null =>
+  card.reviewAvailable ? familyQuizReviewPath(studentId, schoolId, card.quizId) : null;
 
 export const familyExamsPath = (studentId?: string): string => (studentId ? `/family/exams/${studentId}` : "/family/exams");

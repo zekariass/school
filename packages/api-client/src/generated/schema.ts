@@ -1843,6 +1843,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/billing/school-discounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every school discount that is in force or starts later, newest first (keyset). platform.billing.manage */
+        get: operations["listCurrentSchoolDiscounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/billing/schools/{schoolId}/discounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A school's discounts, the history included, newest first. 404 school.not_found. platform.billing.manage */
+        get: operations["listSchoolDiscounts"];
+        put?: never;
+        /** Gives a school a percentage off its plan from a day (default today in the school's zone) until a day or until revoked. It applies to invoices issued while it is in force, never to one already issued. 400 school_billing.discount_in_past|discount_window_invalid, 404 school.not_found, 409 school_billing.discount_overlaps. Audited (the note is not). platform.billing.manage */
+        post: operations["createSchoolDiscount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/billing/schools/{schoolId}/discounts/{discountId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revokes a school discount: from now on no new invoice gets it (invoices issued with it keep it). 404 school_billing.discount_not_found, 409 school_billing.discount_revoked. Audited. platform.billing.manage */
+        post: operations["revokeSchoolDiscount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/curriculum/levels/{levelId}": {
         parameters: {
             query?: never;
@@ -2612,6 +2664,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/question-banks/education-systems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The active education systems a platform bank may be meant for (with the countries from /reference/countries, the picker of the console) */
+        get: operations["listPlatformQuestionBankEducationSystems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/question-banks/{bankId}": {
         parameters: {
             query?: never;
@@ -2619,7 +2688,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["getPlatformQuestionBank"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5782,6 +5851,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/attendance/my-lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The lessons the caller teaches on a school-local date (default today) from the school's published timetable, each with the slot (P1..P8) of its period roll, its subject and times, whether the roll was taken (and how many students are marked) and whether the caller may take it (canTake: the usual rule, so a substitute who is not a teacher of the class sees the lesson but cannot take it). A cancelled lesson is not listed; a substituted one is listed for the substitute and no longer for its usual teachers. Empty without a published timetable (or with the timetable off) or when the caller teaches nothing. Any member of the school who can see it (404 for everybody else); the answer is about the caller only. 409 attendance.date_in_future for a date after tomorrow's start tolerance, 400 attendance.date_too_old for one older than 400 days */
+        get: operations["getMyAttendanceLessons"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/attendance/period-report": {
         parameters: {
             query?: never;
@@ -5968,6 +6054,92 @@ export interface paths {
         head?: never;
         /** Rename, change the rule's parameters or (de)activate a badge (school.points.manage); badges already granted stay */
         patch: operations["updateBadge"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's plan with the platform (state, plan, dates), its ACTIVE students counted now, the trial, its own discount, the open invoice and whether it can ask for one (blocked: MANAGED_BY_PLATFORM, PAID_AHEAD, NO_PRICE). school.plan.manage; 403 school_billing.disabled */
+        get: operations["getSchoolBilling"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/billing/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's plan invoices, newest first (keyset). school.plan.manage */
+        get: operations["listSchoolPlanInvoices"];
+        put?: never;
+        /** The invoice for the next year of the plan at today's price for the school's size (201), or the one already open for that plan at the price it was issued at (200); an open invoice of another plan is replaced. Pay it with POST /payments {payableType: PLATFORM_INVOICE, payableId}. A year ahead at most. 409 school_billing.managed_by_platform|paid_ahead|plan_change_unsupported|plan_too_small|nothing_to_pay, billing.payment_in_progress, 422 school_billing.no_price, 429 school_billing.rate_limited. school.plan.manage */
+        post: operations["createSchoolPlanInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/billing/invoices/{invoiceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One plan invoice of the school (once PAID it is the receipt: number, period, students counted, amounts, paid date, provider). 404 billing.invoice_not_found. school.plan.manage */
+        get: operations["getSchoolPlanInvoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/billing/quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What one year of each plan with a price in the school's country costs this school today: its ACTIVE students, the list amount, the volume discount of its size, its own discount and what would be charged, with the lines. school.plan.manage */
+        get: operations["getSchoolPlanQuotes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/billing/trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Starts the free trial of a plan (once per school, only for a school that never had a plan; school_billing.trial_days). 409 school_billing.trial_unavailable|trial_used|plan_too_small, 422 school_billing.no_price, 429 school_billing.rate_limited. Audited. school.plan.manage */
+        post: operations["startSchoolPlanTrial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/schools/{schoolId}/classes": {
@@ -7843,6 +8015,23 @@ export interface paths {
         };
         /** The student's current level on each objective (the newest decision), a page at a time; subjectId narrows it. The student, their teachers and their guardians (an active, unrestricted link with view_academics) only: 404 curriculum.student_not_found for everybody else, classmates and administrators included. The teacher's basis note and who decided are given to staff only */
         get: operations["getStudentCurriculumMastery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/curriculum/students/{studentId}/progress-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether this school shows curriculum progress for the child: progressAvailable is true while the school has the curriculum feature on. For the child's guardians only (an ACTIVE, unrestricted link with view_academics, read per request); 404 curriculum.student_not_found for everybody else, the same as for an unknown student. Says nothing about the child's levels */
+        get: operations["getStudentCurriculumProgressAvailability"];
         put?: never;
         post?: never;
         delete?: never;
@@ -10430,6 +10619,23 @@ export interface paths {
         get: operations["getLessonPlanObjectives"];
         /** The author sets the plan's curriculum objectives. 403 curriculum.feature_disabled; 422 curriculum.objective_unavailable / too_many_tags */
         put: operations["setLessonPlanObjectives"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/lesson-plans/{planId}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The plan as a PDF in its template's layout (made now, stored nowhere), for exactly those who may read the plan. language is optional (else the request's; the section headings fall back to English). A sample format says so on every page. Never cached. 404 lesson_plan.not_found; 422 lesson_plan.unprintable_text (fields); 429 lesson_plan.print_rate_limited */
+        get: operations["printLessonPlan"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -13739,6 +13945,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/timetable/generation-jobs/{jobId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A generation run: status, progress, and when finished the summary (placed and unplaced lessons with reasons, the score). 404 timetable.generation_job_not_found */
+        get: operations["getTimetableGenerationJob"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/generation-jobs/{jobId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a queued or running generation: nothing is written to the draft. 409 timetable.generation_not_cancellable once it has ended */
+        post: operations["cancelTimetableGeneration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/timetable/my": {
         parameters: {
             query?: never;
@@ -13871,6 +14111,40 @@ export interface paths {
         /** The lessons held in one room between two dates (default: the next 7 days; at most 42), room changes included: timetable managers */
         get: operations["getRoomTimetable"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/teacher-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The periods teachers cannot teach (teachers without any are not listed; with teacherId the teacher is always returned). 404 timetable.teacher_not_found */
+        get: operations["listTimetableTeacherAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/teacher-availability/{teacherId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the periods a teacher cannot teach (weekday 1 = Monday plus a bell period number, or the whole day). The generator never places the teacher there. 400 timetable.teacher_invalid */
+        put: operations["setTimetableTeacherAvailability"];
         post?: never;
         delete?: never;
         options?: never;
@@ -14015,6 +14289,57 @@ export interface paths {
         post?: never;
         /** Remove a lesson from a DRAFT version */
         delete: operations["deleteTimetableEntry"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/entries/{entryId}/locked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Lock or unlock a lesson of a DRAFT version: the generator keeps a locked lesson where it is. 409 timetable.version_not_draft; 404 timetable.entry_not_found */
+        put: operations["lockTimetableEntry"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start the generator on a DRAFT version: it fills the draft from the school's weekly requirements, bell schedule, rooms and teachers' unavailable periods in the background (poll the job). Locked lessons are kept (see existing). One run per school at a time. 403 timetable.generator_disabled; 409 timetable.version_not_draft / generator_running; 400 timetable.generator_options_invalid; 429 timetable.generator_rate_limited */
+        post: operations["generateTimetable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/generation-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest generation runs on a version, newest first */
+        get: operations["listTimetableGenerationJobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -17076,6 +17401,24 @@ export interface components {
             /** Format: uuid */
             studentId: string;
         };
+        /** @description One lesson of the class's published timetable as a period roll: slot is P1..P8 (the period number); the subject of the lesson is the subject of a roll created for it (still fixed once the roll exists). Cancelled lessons are not listed; a substituted or moved one is, with its state */
+        AttendancePeriod: {
+            /** Format: date-time */
+            endsAt: string;
+            /** @description The caller teaches this lesson on this date (as its teacher or as the substitute) */
+            mine?: boolean;
+            /** Format: int32 */
+            periodNo?: number;
+            slot: string;
+            /** Format: date-time */
+            startsAt: string;
+            state: string;
+            /** Format: uuid */
+            subjectId: string;
+            subjectName?: string;
+            /** @description A roll already exists for this period */
+            taken?: boolean;
+        };
         /** @description What happened to one submitted mark: APPLIED (written, record has the new version), UNCHANGED (the record already held exactly this) or CONFLICT (the record changed since you read it: nothing was overwritten, record is what is stored now and submitted is what you sent) */
         AttendanceRecordOutcome: {
             outcome: string;
@@ -17194,6 +17537,8 @@ export interface components {
             /** Format: date-time */
             locksAt: string;
             mayEditLocked?: boolean;
+            /** @description The periods of the class's published timetable on this date (empty without one): slots already lists their slot codes, this adds the lesson behind each. A class that is not in a published timetable that day gets an empty list and the school's own slots */
+            periods: components["schemas"]["AttendancePeriod"][];
             /** Format: uuid */
             sessionId?: string;
             /**
@@ -17204,7 +17549,10 @@ export interface components {
             slot: string;
             slots: string[];
             students: components["schemas"]["AttendanceRollStudent"][];
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description The roll's subject; before a roll exists, the subject of the period's lesson when the timetable names one
+             */
             subjectId?: string;
             subjectName?: string;
             /** Format: date-time */
@@ -18501,10 +18849,10 @@ export interface components {
             /** Format: date */
             startsOn: string;
         };
-        /** @description A new price version for a plan in a country. effectiveFrom defaults to now and may not be in the past or more than two years ahead; a STANDARD price must start after the plan's latest standard price of that country and takes effect for quotes from then on (invoices already issued keep their price). A PROMOTION needs effectiveUntil, the same currency as the standard price, an amount not above it and no overlap with another promotion */
+        /** @description A new price version for a plan in a country. effectiveFrom defaults to now and may not be in the past or more than two years ahead; a STANDARD price must start after the plan's latest standard price of that country and takes effect for quotes from then on (invoices already issued keep their price). A PROMOTION needs effectiveUntil, the same currency as the standard price, an amount not above it and no overlap with another promotion (never for a school plan). pricingMode (default FLAT): a school plan may be priced by size, BAND (amountMinor 0 or left out, the amounts are the tiers') or PER_STUDENT (amountMinor per student, the tiers carry the volume discounts); tiers start at 0, follow each other without a gap and the last has no maxStudents */
         CreatePlanPriceRequest: {
             /** Format: int64 */
-            amountMinor: number;
+            amountMinor?: number;
             countryCode: string;
             currencyCode: string;
             /** Format: date-time */
@@ -18513,6 +18861,12 @@ export interface components {
             effectiveUntil?: string;
             /** @enum {string} */
             kind: "STANDARD" | "PROMOTION";
+            /**
+             * @description FLAT: amountMinor whatever the size. BAND (school plans): the size band the school's ACTIVE student count falls in gives the amount, less the band's discount. PER_STUDENT (school plans): amountMinor per student, each tier's discount applies to the students in it (graduated)
+             * @enum {string}
+             */
+            pricingMode?: "FLAT" | "BAND" | "PER_STUDENT";
+            tiers?: components["schemas"]["PlanPriceTier"][];
         };
         CreatePolicyRequest: {
             /** @enum {string} */
@@ -18539,6 +18893,18 @@ export interface components {
             scope: components["schemas"]["RoleScope"];
             /** Format: uuid */
             userId: string;
+        };
+        /** @description A percentage off (basis points, 1 to 10000) with a reason code and an optional note (at most 500 characters; kept in the discount only, never in audit rows or notifications), from startsOn (default today in the school's zone, never in the past) until endsOn (inclusive, optional). It may not overlap another discount of the school that is not revoked */
+        CreateSchoolDiscountRequest: {
+            /** Format: date */
+            endsOn?: string;
+            note?: string;
+            /** Format: int32 */
+            percentBasisPoints: number;
+            /** @enum {string} */
+            reasonCode: "PILOT" | "PARTNERSHIP" | "NON_PROFIT" | "HARDSHIP" | "LOYALTY" | "OTHER";
+            /** Format: date */
+            startsOn?: string;
         };
         CreateSchoolRequest: {
             brandColor?: string;
@@ -18908,6 +19274,10 @@ export interface components {
             /** Format: int64 */
             topicCount: number;
             versionLabel: string;
+        };
+        /** @description Whether the child's school shows curriculum progress: true while the school has the curriculum feature on. Only that on/off fact, nothing about the child's levels */
+        CurriculumProgressAvailability: {
+            progressAvailable: boolean;
         };
         CurriculumSubject: {
             code: string;
@@ -19351,6 +19721,11 @@ export interface components {
         };
         CursorPageSchoolDataRequest: {
             items: components["schemas"]["SchoolDataRequest"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageSchoolDiscount: {
+            items: components["schemas"]["SchoolDiscount"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -23710,6 +24085,40 @@ export interface components {
             /** Format: uuid */
             policyVersionId: string;
         };
+        /** @description One lesson the caller teaches on the date, as the period roll it leads to */
+        MyLesson: {
+            /** @description The caller may take this class's roll (the usual rule: its teachers, class managers, attendance managers) */
+            canTake?: boolean;
+            /** Format: uuid */
+            classId: string;
+            className: string;
+            /** Format: date-time */
+            endsAt: string;
+            /**
+             * Format: int32
+             * @description Students marked on that roll (0 while there is none)
+             */
+            marked?: number;
+            /** Format: int32 */
+            periodNo?: number;
+            slot: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** @description SCHEDULED, SUBSTITUTED (the caller covers it) or ROOM_CHANGED */
+            state: string;
+            /** Format: uuid */
+            subjectId: string;
+            subjectName?: string;
+            /** @description A roll already exists for this class, date and slot */
+            taken?: boolean;
+        };
+        /** @description The lessons the caller teaches on a school-local date, in period order, for taking attendance. Empty when the school has no published timetable that day, the timetable is off or the caller teaches nothing. Periods beyond the eighth have no roll slot and are not listed; cancelled lessons are not listed */
+        MyLessons: {
+            /** Format: date */
+            date: string;
+            lessons: components["schemas"]["MyLesson"][];
+            timeZone: string;
+        };
         MySchoolDocument: {
             className?: string;
             /** @enum {string} */
@@ -24128,6 +24537,11 @@ export interface components {
             /** @enum {string} */
             kind: "STANDARD" | "PROMOTION";
             planCode: string;
+            /**
+             * @description FLAT: amountMinor whatever the size. BAND (school plans): the size band the school's ACTIVE student count falls in gives the amount, less the band's discount. PER_STUDENT (school plans): amountMinor per student, each tier's discount applies to the students in it (graduated)
+             * @enum {string}
+             */
+            pricingMode: "FLAT" | "BAND" | "PER_STUDENT";
             /** Format: date-time */
             retiredAt?: string;
             /**
@@ -24135,10 +24549,22 @@ export interface components {
              * @enum {string}
              */
             state: "SCHEDULED" | "CURRENT" | "SUPERSEDED" | "EXPIRED" | "RETIRED";
+            tiers: components["schemas"]["PlanPriceTier"][];
         };
         PlanPriceList: {
             planCode: string;
             prices: components["schemas"]["PlanPrice"][];
+        };
+        /** @description Students [minStudents, maxStudents] (maxStudents null = no upper bound). BAND: amountMinor is the band's yearly price; PER_STUDENT: no amount. discountBasisPoints is the percent off in basis points (1000 = 10 percent) for the band, or for the students in the tier */
+        PlanPriceTier: {
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: int32 */
+            discountBasisPoints: number;
+            /** Format: int32 */
+            maxStudents?: number;
+            /** Format: int32 */
+            minStudents: number;
         };
         PlanSummary: {
             active?: boolean;
@@ -24283,11 +24709,20 @@ export interface components {
             /** Format: date */
             periodStart: string;
             planCode: string;
+            pricingMode?: string;
             promotional?: boolean;
             providerCode?: string;
+            /** Format: int32 */
+            schoolDiscountBasisPoints?: number;
+            /** Format: int64 */
+            schoolDiscountMinor?: number;
+            /** Format: int64 */
+            sizeDiscountMinor?: number;
             /** Format: int64 */
             standardAmountMinor?: number;
             status: string;
+            /** Format: int32 */
+            studentCount?: number;
             /** Format: uuid */
             subscriberId?: string;
             subscriberType: string;
@@ -25093,8 +25528,15 @@ export interface components {
             canContribute: boolean;
             /** @description The caller may rename, share or archive the bank */
             canManage: boolean;
+            /** @description A platform bank: the country it is meant for (null = every country) */
+            countryCode?: string;
             /** Format: date-time */
             createdAt: string;
+            /**
+             * Format: uuid
+             * @description A platform bank: the education system it is meant for (null = every system)
+             */
+            educationSystemId?: string;
             /** Format: uuid */
             gradeLevelId?: string;
             /** Format: uuid */
@@ -25117,8 +25559,19 @@ export interface components {
         QuestionBankCopyRequest: {
             name?: string;
         };
-        /** @description A new bank, owned by the caller. SUBJECT_TEAM needs subjectId. A platform bank has no subject, grade or visibility */
+        /** @description An active education system a platform bank may be meant for (countryCode null = international) */
+        QuestionBankEducationSystem: {
+            code: string;
+            countryCode?: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        /** @description A new bank, owned by the caller. SUBJECT_TEAM needs subjectId. A platform bank has no subject, grade or visibility; it may name the country and/or education system it is meant for (schools elsewhere do not see it), and a school's bank ignores both */
         QuestionBankRequest: {
+            countryCode?: string;
+            /** Format: uuid */
+            educationSystemId?: string;
             /** Format: uuid */
             gradeLevelId?: string;
             name: string;
@@ -25130,8 +25583,13 @@ export interface components {
              */
             visibility?: "PRIVATE" | "SUBJECT_TEAM" | "SCHOOL";
         };
-        /** @description Absent fields stay */
+        /** @description Absent fields stay. Only a platform bank takes a country or education system (clearCountry / clearEducationSystem make it open to every school again) */
         QuestionBankUpdateRequest: {
+            clearCountry?: boolean;
+            clearEducationSystem?: boolean;
+            countryCode?: string;
+            /** Format: uuid */
+            educationSystemId?: string;
             name?: string;
             /** @enum {string} */
             status?: "ACTIVE" | "ARCHIVED";
@@ -26415,6 +26873,52 @@ export interface components {
             /** @description The school's own number, printed when `phone` is absent */
             schoolPhone?: string;
         };
+        /** @description The school's own discount in force today (a percentage set by the platform) */
+        SchoolBillingDiscount: {
+            /** Format: date */
+            endsOn?: string;
+            /** Format: int32 */
+            percentBasisPoints?: number;
+            reasonCode: string;
+            /** Format: date */
+            startsOn: string;
+        };
+        /** @description The school's plan with the platform, what it is counted as, and what it can do now */
+        SchoolBillingView: {
+            /**
+             * @description MANAGED_BY_PLATFORM: a plan assigned by hand is in force. PAID_AHEAD: the next year is already paid. NO_PRICE: no plan has a price in the school's country
+             * @enum {string}
+             */
+            blocked?: "MANAGED_BY_PLATFORM" | "PAID_AHEAD" | "NO_PRICE";
+            canIssueInvoice?: boolean;
+            discount?: components["schemas"]["SchoolBillingDiscount"];
+            /** Format: int32 */
+            graceDays?: number;
+            /** Format: date-time */
+            graceEndsAt?: string;
+            /** Format: int32 */
+            invoiceValidDays?: number;
+            openInvoice?: components["schemas"]["PlatformInvoice"];
+            /** Format: date-time */
+            periodEnd?: string;
+            /** Format: date-time */
+            periodStart?: string;
+            planCode?: string;
+            planName?: string;
+            /**
+             * @description NONE: no plan was ever bought or tried (the free plan). MANUAL: a platform administrator assigned the plan by hand (billing does not apply while it lasts). TRIALING: the free trial. ACTIVE: a paid year. GRACE: the paid year ended without a payment, the plan is kept until graceEndsAt. EXPIRED: the plan ended; the school is on the free plan again (no data was deleted)
+             * @enum {string}
+             */
+            state: "NONE" | "MANUAL" | "TRIALING" | "ACTIVE" | "GRACE" | "EXPIRED";
+            /** Format: int32 */
+            studentCount?: number;
+            timeZone: string;
+            trialAvailable?: boolean;
+            /** Format: int32 */
+            trialDays?: number;
+            /** Format: date-time */
+            trialEndsAt?: string;
+        };
         SchoolConfigurationResponse: {
             features: components["schemas"]["FeatureStateResponse"][];
             planCode: string;
@@ -26467,6 +26971,32 @@ export interface components {
             subjectUserId: string;
             /** @enum {string} */
             type: "EXPORT" | "ERASURE";
+        };
+        /** @description A percentage off a school's plan set by a platform billing person; applies to invoices issued while it is in force */
+        SchoolDiscount: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date */
+            endsOn?: string;
+            /** Format: uuid */
+            id: string;
+            note?: string;
+            /** Format: int32 */
+            percentBasisPoints?: number;
+            /** @enum {string} */
+            reasonCode: "PILOT" | "PARTNERSHIP" | "NON_PROFIT" | "HARDSHIP" | "LOYALTY" | "OTHER";
+            /** Format: date-time */
+            revokedAt?: string;
+            /** Format: uuid */
+            schoolId: string;
+            schoolName?: string;
+            /** Format: date */
+            startsOn: string;
+            /**
+             * @description SCHEDULED: starts later. ACTIVE: in force today. ENDED: past its last day. REVOKED
+             * @enum {string}
+             */
+            state: "SCHEDULED" | "ACTIVE" | "ENDED" | "REVOKED";
         };
         SchoolDocument: {
             /** Format: uuid */
@@ -26718,10 +27248,61 @@ export interface components {
              */
             reasonCode: "ACCOUNT_PROBLEM" | "BALANCE_CHANGED" | "UNDER_INVESTIGATION" | "DUPLICATE" | "NOT_TRANSFERRED" | "OTHER";
         };
+        /** @description The plan of the trial or of the invoice (a school plan with a price in the school's country) */
+        SchoolPlanChoice: {
+            planCode: string;
+        };
+        /** @description What one year of a plan costs this school today: list amount, the volume discount of its size, the school's own discount and what would be charged (amountMinor = listAmountMinor - sizeDiscountMinor - schoolDiscountMinor). fits is false when the school has more students than the plan allows (maxStudents) */
+        SchoolPlanQuote: {
+            /** Format: int64 */
+            amountMinor?: number;
+            billingPeriod: string;
+            currencyCode: string;
+            current?: boolean;
+            fits?: boolean;
+            lines: components["schemas"]["SchoolPriceLine"][];
+            /** Format: int64 */
+            listAmountMinor?: number;
+            /** Format: int64 */
+            maxStudents?: number;
+            planCode: string;
+            planName: string;
+            pricingMode: string;
+            /** Format: int32 */
+            schoolDiscountBasisPoints?: number;
+            /** Format: int64 */
+            schoolDiscountMinor?: number;
+            /** Format: int64 */
+            sizeDiscountMinor?: number;
+            /** Format: int32 */
+            studentCount?: number;
+        };
+        SchoolPlanQuotes: {
+            plans: components["schemas"]["SchoolPlanQuote"][];
+            /** Format: int32 */
+            studentCount?: number;
+        };
         SchoolPolicy: {
             document: components["schemas"]["Document"];
             /** @description Drafts and published versions, newest first */
             versions: components["schemas"]["Version"][];
+        };
+        /** @description One line of a price: students [minStudents, maxStudents] (maxStudents null = no upper bound), how many students it priced, the unit amount (one student, or the band, or the flat price), the discount in basis points and the amounts */
+        SchoolPriceLine: {
+            /** Format: int32 */
+            discountBasisPoints?: number;
+            /** Format: int64 */
+            discountMinor?: number;
+            /** Format: int32 */
+            maxStudents?: number;
+            /** Format: int32 */
+            minStudents?: number;
+            /** Format: int32 */
+            students?: number;
+            /** Format: int64 */
+            subtotalMinor?: number;
+            /** Format: int64 */
+            unitAmountMinor?: number;
         };
         SchoolResponse: {
             brandColor?: string;
@@ -28148,6 +28729,10 @@ export interface components {
             /** @enum {string} */
             type: "AWARD" | "REVERSAL" | "CORRECTION";
         };
+        /** @description Replaces the periods the teacher cannot teach (an empty list clears them) */
+        TimetableAvailabilityRequest: {
+            unavailable: components["schemas"]["TimetableUnavailableSlotRequest"][];
+        };
         TimetableBellPeriod: {
             /** Format: time-local */
             endsAt: string;
@@ -28228,6 +28813,8 @@ export interface components {
             canManage: boolean;
             /** @description The school has the timetable switched on */
             enabled: boolean;
+            /** @description The generator is offered: the timetable is on, the caller manages it and the school's setting timetable.generator.enabled is on */
+            generatorEnabled: boolean;
             timeZone: string;
         };
         /** @description What a lesson would collide with: another lesson of the class, a teacher or the room in the same weekday and period */
@@ -28286,6 +28873,8 @@ export interface components {
             classId: string;
             /** Format: uuid */
             id: string;
+            /** @description A locked lesson: the generator keeps it where it is (M38). Copying a version keeps the lock */
+            locked: boolean;
             /** Format: uuid */
             periodId: string;
             /** Format: uuid */
@@ -28345,6 +28934,120 @@ export interface components {
             /** Format: uuid */
             teacherId: string;
         };
+        /** @description Starts the generator on a DRAFT version. existing says what happens to the lessons already there (default KEEP_LOCKED). timeLimitSeconds is the longest the search may run (default and maximum are the server's); seed makes a run repeatable (default: derived from the version, so the same draft and the same data give the same result). weekdays are the working days to fill, 1 = Monday (default 1 to 5). */
+        TimetableGenerateRequest: {
+            /** @enum {string} */
+            existing?: "KEEP_LOCKED" | "KEEP_ALL" | "KEEP_NONE";
+            /** Format: int64 */
+            seed?: number;
+            /** Format: int32 */
+            timeLimitSeconds?: number;
+            weekdays?: number[];
+        };
+        TimetableGenerationJob: {
+            cancelRequested: boolean;
+            /** @enum {string} */
+            existing: "KEEP_LOCKED" | "KEEP_ALL" | "KEEP_NONE";
+            /** @description A code when FAILED: no_lesson_periods, no_requirements, draft_changed, version_not_draft, interrupted, internal */
+            failureCode?: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: uuid */
+            id: string;
+            /** @description load, construct, improve or save while running */
+            phase?: string;
+            /**
+             * Format: int32
+             * @description 0 to 100
+             */
+            progress: number;
+            /** Format: date-time */
+            queuedAt: string;
+            /** Format: uuid */
+            requestedBy?: string;
+            /** Format: int64 */
+            seed: number;
+            /** Format: date-time */
+            startedAt?: string;
+            /** @enum {string} */
+            status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+            /** @description Present when COMPLETED */
+            summary?: components["schemas"]["TimetableGenerationSummary"];
+            /** Format: int32 */
+            timeLimitSeconds: number;
+            /** Format: uuid */
+            versionId: string;
+            weekdays: number[];
+        };
+        /** @description The soft-constraint score: every part is the excess over the best possible, so 0 is perfect */
+        TimetableGenerationPenalty: {
+            /**
+             * Format: int64
+             * @description Free periods inside a class's day
+             */
+            classGaps: number;
+            /**
+             * Format: int64
+             * @description Lessons of a subject beyond an even spread over the days
+             */
+            spread: number;
+            /**
+             * Format: int64
+             * @description Teachers' days that are uneven
+             */
+            teacherBalance: number;
+            /**
+             * Format: int64
+             * @description Free periods inside a teacher's day
+             */
+            teacherGaps: number;
+            /** Format: int64 */
+            total: number;
+        };
+        TimetableGenerationSummary: {
+            /** Format: int64 */
+            elapsedMillis: number;
+            /**
+             * Format: int64
+             * @description The total penalty before the improvement pass
+             */
+            initialPenalty: number;
+            /**
+             * Format: int32
+             * @description Lessons kept as they were (locked, or all of them)
+             */
+            keptLessons: number;
+            /**
+             * Format: int32
+             * @description Lessons whose requirement names no usable teacher (no teacher was reserved for them)
+             */
+            lessonsWithoutTeacher: number;
+            penalty: components["schemas"]["TimetableGenerationPenalty"];
+            /** Format: int32 */
+            placedLessons: number;
+            /**
+             * Format: int32
+             * @description Lessons the requirements ask for in the classes taken into account
+             */
+            requiredLessons: number;
+            /** Format: int64 */
+            seed: number;
+            /**
+             * Format: int32
+             * @description Requirements ignored: a class that is not active in the version's year or campus, or a subject the class no longer has
+             */
+            skippedRequirements: number;
+            /**
+             * Format: int32
+             * @description Double periods that had to become two single lessons
+             */
+            splitDoubles: number;
+            /** @description The time limit ended the search */
+            timeLimitReached: boolean;
+            unplaced: components["schemas"]["TimetableUnplacedLessons"][];
+            /** Format: int32 */
+            unplacedLessons: number;
+        };
         /** @description One lesson on one date, after the date's override (if any). Times are in the school's (or campus's) zone */
         TimetableLesson: {
             /** Format: uuid */
@@ -28395,6 +29098,9 @@ export interface components {
              * @description 1 = Monday
              */
             weekday: number;
+        };
+        TimetableLockRequest: {
+            locked: boolean;
         };
         TimetableOverride: {
             /** Format: uuid */
@@ -28502,6 +29208,51 @@ export interface components {
             name?: string;
             /** @enum {string} */
             roomType?: "CLASSROOM" | "LAB" | "LIBRARY" | "HALL" | "SPORTS" | "OTHER";
+        };
+        TimetableTeacherAvailability: {
+            displayName?: string;
+            /** Format: uuid */
+            teacherId: string;
+            unavailable: components["schemas"]["TimetableUnavailableSlot"][];
+        };
+        TimetableUnavailableSlot: {
+            /** Format: int32 */
+            periodNo?: number;
+            /** Format: int32 */
+            weekday: number;
+        };
+        /** @description A weekday (1 = Monday) and a bell period number; no period number means the whole day */
+        TimetableUnavailableSlotRequest: {
+            /** Format: int32 */
+            periodNo?: number;
+            /** Format: int32 */
+            weekday: number;
+        };
+        /** @description Lessons of one class and subject (and teacher) that could not be placed, with the reason */
+        TimetableUnplacedLessons: {
+            /**
+             * Format: int32
+             * @description First number of the reason (see UnplacedReason)
+             */
+            a: number;
+            /**
+             * Format: int32
+             * @description Second number of the reason
+             */
+            b: number;
+            /** Format: uuid */
+            classId: string;
+            className?: string;
+            /** Format: int32 */
+            lessons: number;
+            /** @enum {string} */
+            reason: "CLASS_OVERLOADED" | "TEACHER_OVERLOADED" | "NO_ROOM" | "MAX_PER_DAY" | "NO_COMMON_SLOT" | "ROOM_BUSY" | "NOT_FOUND";
+            /** Format: uuid */
+            subjectId: string;
+            subjectName?: string;
+            /** Format: uuid */
+            teacherId?: string;
+            teacherName?: string;
         };
         TimetableVersion: {
             /** Format: uuid */
@@ -36429,6 +37180,136 @@ export interface operations {
             };
         };
     };
+    listCurrentSchoolDiscounts: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageSchoolDiscount"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listSchoolDiscounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolDiscount"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createSchoolDiscount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSchoolDiscountRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolDiscount"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    revokeSchoolDiscount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                discountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolDiscount"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     deleteCurriculumLevel: {
         parameters: {
             query?: never;
@@ -38594,6 +39475,66 @@ export interface operations {
         responses: {
             /** @description Created */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionBank"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformQuestionBankEducationSystems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionBankEducationSystem"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPlatformQuestionBank: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bankId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -45809,6 +46750,39 @@ export interface operations {
             };
         };
     };
+    getMyAttendanceLessons: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyLessons"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getAttendancePeriodReport: {
         parameters: {
             query?: {
@@ -46215,6 +47189,204 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BadgeView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getSchoolBilling: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolBillingView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listSchoolPlanInvoices: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPagePlatformInvoice"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createSchoolPlanInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolPlanChoice"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformInvoice"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getSchoolPlanInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformInvoice"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getSchoolPlanQuotes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolPlanQuotes"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    startSchoolPlanTrial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolPlanChoice"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolBillingView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -50994,6 +52166,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CursorPageCurriculumMastery"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getStudentCurriculumProgressAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumProgressAvailability"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -57318,6 +58522,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CurriculumObjectiveTag"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    printLessonPlan: {
+        parameters: {
+            query?: {
+                language?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -65797,6 +67035,70 @@ export interface operations {
             };
         };
     };
+    getTimetableGenerationJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableGenerationJob"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cancelTimetableGeneration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableGenerationJob"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getMyTimetable: {
         parameters: {
             query?: {
@@ -66154,6 +67456,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimetableWeek"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTimetableTeacherAvailability: {
+        parameters: {
+            query?: {
+                teacherId?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableTeacherAvailability"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setTimetableTeacherAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                teacherId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableAvailabilityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableTeacherAvailability"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -66637,6 +68008,111 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    lockTimetableEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                versionId: string;
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableLockRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableEntry"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    generateTimetable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TimetableGenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableGenerationJob"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTimetableGenerationJobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableGenerationJob"][];
+                };
             };
             /** @description Error (RFC 9457 problem details) */
             default: {
