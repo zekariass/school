@@ -127,6 +127,21 @@ public class ExamAttemptService {
 
 	// --- the list ---------------------------------------------------------------------------------------------------------------
 
+	/** Which sittings are the caller's own (params school, me), over {@code exam_sittings es} and {@code quizzes q}. */
+	private static final String MINE = "es.school_id = :school and es.status = 'SCHEDULED' and q.status = 'PUBLISHED' and exists (select 1 from class_students cs "
+			+ "where cs.class_id = es.class_id and cs.student_id = :me and cs.status = 'ACTIVE')";
+
+	/** Whether {@link #cards} would answer with at least one exam; false where it would refuse. */
+	@Transactional(readOnly = true)
+	public boolean hasExams(CurrentUser user, UUID schoolId) {
+		return this.access.isActiveStudent(schoolId, user.userId()) && this.exams.enabled(schoolId)
+				&& this.jdbc.sql("select exists (select 1 from exam_sittings es join quizzes q on q.id = es.quiz_id where " + MINE + ")")
+					.param("school", schoolId)
+					.param("me", user.userId())
+					.query(Boolean.class)
+					.single();
+	}
+
 	@Transactional(readOnly = true)
 	public CursorPage<ExamCard> cards(CurrentUser user, UUID schoolId, String cursor, Integer limit) {
 		if (!this.access.isActiveStudent(schoolId, user.userId())) {
@@ -141,8 +156,7 @@ public class ExamAttemptService {
 				+ "left join campuses c on c.id = cl.campus_id and c.school_id = es.school_id left join subjects s on s.id = a.subject_id "
 				+ "left join exam_accommodations ac on ac.exam_sitting_id = es.id and ac.student_id = :me "
 				+ "left join quiz_attempts t on t.quiz_id = es.quiz_id and t.student_id = :me "
-				+ "where es.school_id = :school and es.status = 'SCHEDULED' and q.status = 'PUBLISHED' and exists (select 1 from class_students cs "
-				+ "where cs.class_id = es.class_id and cs.student_id = :me and cs.status = 'ACTIVE')");
+				+ "where " + MINE);
 		Map<String, Object> params = new HashMap<>();
 		params.put("school", schoolId);
 		params.put("me", user.userId());
@@ -182,6 +196,7 @@ public class ExamAttemptService {
 		AdvisoryLocks.acquire(this.jdbc, "quiz-attempt:" + s.quizId() + ":" + user.userId());
 		Instant now = this.clock.instant();
 		AttemptRow attempt = find(user, s, true);
+		requireNamed(attempt, request.attemptId());
 		if (attempt != null) {
 			attempt = endIfOver(attempt, seat, now);
 			if (attempt.status() != AttemptStatus.IN_PROGRESS) {
@@ -249,7 +264,7 @@ public class ExamAttemptService {
 		Seat seat = seat(user, schoolId, sittingId);
 		Sitting s = seat.sitting();
 		requireNetwork(s);
-		AttemptRow attempt = own(user, s);
+		AttemptRow attempt = own(user, s, null);
 		requireDevice(s, attempt, request.deviceKey());
 		Instant now = this.clock.instant();
 		if (endIfOver(attempt, seat, now).status() != AttemptStatus.IN_PROGRESS) {
@@ -275,7 +290,7 @@ public class ExamAttemptService {
 		Seat seat = seat(user, schoolId, sittingId);
 		Sitting s = seat.sitting();
 		requireNetwork(s);
-		AttemptRow attempt = own(user, s);
+		AttemptRow attempt = own(user, s, request.attemptId());
 		requireDevice(s, attempt, request.deviceKey());
 		Instant now = this.clock.instant();
 		requireOpen(attempt, seat, now);
@@ -294,7 +309,7 @@ public class ExamAttemptService {
 	@Transactional(noRollbackFor = ApiException.class)
 	public ExamSession submit(CurrentUser user, UUID schoolId, UUID sittingId, ExamSubmitRequest request) {
 		Seat seat = seat(user, schoolId, sittingId);
-		AttemptRow attempt = own(user, seat.sitting());
+		AttemptRow attempt = own(user, seat.sitting(), request.attemptId());
 		if (attempt.status() != AttemptStatus.IN_PROGRESS) {
 			return session(seat, attempt);
 		}
@@ -309,7 +324,7 @@ public class ExamAttemptService {
 	@Transactional
 	public void signals(CurrentUser user, UUID schoolId, UUID sittingId, ExamSignalsRequest request) {
 		Seat seat = seat(user, schoolId, sittingId);
-		AttemptRow attempt = own(user, seat.sitting());
+		AttemptRow attempt = own(user, seat.sitting(), request.attemptId());
 		requireDevice(seat.sitting(), attempt, request.deviceKey());
 		if (attempt.status() != AttemptStatus.IN_PROGRESS) {
 			return;
@@ -418,9 +433,20 @@ public class ExamAttemptService {
 			.orElse(null);
 	}
 
-	/** The caller's own attempt at this sitting, locked. */
-	private AttemptRow own(CurrentUser user, Sitting s) {
+	/**
+	 * A request that names the attempt its screen shows is only for that attempt of the caller: a screen left over from another
+	 * sign-in on the same browser reads and writes nothing. Checked before anything is changed.
+	 */
+	private static void requireNamed(AttemptRow attempt, UUID named) {
+		if (named != null && (attempt == null || !attempt.id().equals(named))) {
+			throw ApiException.conflict("exam.attempt_changed");
+		}
+	}
+
+	/** The caller's own attempt at this sitting, locked; {@code named} is the attempt the request says it is about, or null. */
+	private AttemptRow own(CurrentUser user, Sitting s, UUID named) {
 		AttemptRow attempt = find(user, s, true);
+		requireNamed(attempt, named);
 		if (attempt == null) {
 			throw ApiException.notFound("exam.attempt_not_found");
 		}

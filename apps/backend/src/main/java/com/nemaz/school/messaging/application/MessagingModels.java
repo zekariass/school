@@ -23,11 +23,13 @@ import jakarta.validation.constraints.NotNull;
  */
 public final class MessagingModels {
 
+	// The school conversations never show the tutor-inquiry capacities (TUTOR, INQUIRER, R14): their views name only the four school ones.
+
 	private MessagingModels() {
 	}
 
 	@Schema(description = "A person in a conversation. displayName is present for teachers, staff, students and for yourself; a guardian is never named to anybody else: guardian carries the role label instead. memberId is valid inside this conversation only")
-	public record ParticipantView(@NotNull UUID memberId, @NotNull ActingAs actingAs, @NotNull MemberRole role,
+	public record ParticipantView(@NotNull UUID memberId, @NotNull @Schema(allowableValues = { "TEACHER", "GUARDIAN", "STUDENT", "STAFF" }) ActingAs actingAs, @NotNull MemberRole role,
 			@NotNull boolean self, String displayName, GuardianLabel guardian) {
 	}
 
@@ -46,7 +48,7 @@ public final class MessagingModels {
 	public record ConversationSummaryView(@NotNull UUID id, @NotNull ConversationType type, DirectKind directKind,
 			GroupKind groupKind, @NotNull UUID schoolId, UUID classId, String title,
 			@Schema(description = "The other person of a DIRECT conversation") ParticipantView counterpart,
-			@NotNull String status, @NotNull String postingPolicy, @NotNull MemberRole myRole, @NotNull ActingAs myActingAs,
+			@NotNull String status, @NotNull String postingPolicy, @NotNull MemberRole myRole, @NotNull @Schema(allowableValues = { "TEACHER", "GUARDIAN", "STUDENT", "STAFF" }) ActingAs myActingAs,
 			@Schema(description = "The child this conversation is about or, for a guardian, who they are acting for: group the inbox by it. Absent for students except themselves") ContextStudentView contextStudent,
 			UUID onBehalfOfStudentId, @NotNull boolean muted, Instant mutedUntil, @NotNull int unreadCount,
 			LastMessageView lastMessage, @NotNull Instant activityAt,
@@ -82,7 +84,7 @@ public final class MessagingModels {
 	}
 
 	@Schema(description = "A person you may start a conversation with: teachers by name; guardians by label only")
-	public record ParticipantViewLabel(@NotNull ActingAs actingAs, String displayName, GuardianLabel guardian,
+	public record ParticipantViewLabel(@NotNull @Schema(allowableValues = { "TEACHER", "GUARDIAN", "STUDENT", "STAFF" }) ActingAs actingAs, String displayName, GuardianLabel guardian,
 			String teacherRole, String className, String subjectName) {
 	}
 

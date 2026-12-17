@@ -6,14 +6,17 @@ import { useTranslations } from 'use-intl';
 
 import { SchoolAnnouncementsButton } from '@/components/announcements/school-entry';
 import { StaffAttendanceButton } from '@/components/attendance/staff-entry';
+import { TodaysLessons } from '@/components/attendance/todays-lessons';
 import { StaffQrButtons } from '@/components/attendance-qr/entries';
 import { ClassCard } from '@/components/class-card';
+import { LessonPlansEntry } from '@/components/lesson-plans/entry';
 import { PlaceholderScreen } from '@/components/placeholder-screen';
 import { ProblemBanner } from '@/components/problem-banner';
 import { PushPromptCard } from '@/components/push-prompt-card';
 import { OfflineNote } from '@/components/sync/offline-note';
 import { TabHeader } from '@/components/tab-header';
 import { MyLessonsEntry } from '@/components/timetable/entries';
+import { TutorServicesEntry } from '@/components/tutor-services/entry';
 import { Button, EmptyState, Screen } from '@/components/ui';
 import { useMyClasses } from '@/lib/people/queries';
 import { useSession } from '@/lib/session/session-provider';
@@ -55,6 +58,9 @@ function TeacherClasses() {
       <TabHeader title={t('mobile.classes.title')} icon={{ ios: 'books.vertical.fill', android: 'menu_book' }} />
       <PushPromptCard />
       <MyLessonsEntry />
+      <TodaysLessons schoolIds={schools.map((school) => school.id)} />
+      <LessonPlansEntry />
+      <TutorServicesEntry />
       <OfflineNote fromCache={classes.fromCache} fetchedAt={classes.fetchedAt} />
 
       {classes.isPending ? (

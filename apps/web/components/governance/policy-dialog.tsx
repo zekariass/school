@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import type { PolicyBody } from "@/lib/governance/queries";
 import { LIMITS, type PolicyScope, type RetentionCategory } from "@/lib/governance/types";
 import { policyBody, validatePolicy, type PolicyErrors, type PolicyInput } from "@/lib/governance/view";
+import { shortId } from "@/lib/short-id";
 
 export const EMPTY_POLICY: PolicyInput = {
   scopeType: "PLATFORM",
@@ -122,7 +123,7 @@ export function PolicyDialog({
                   </SelectItem>
                 ))}
                 {input.schoolId && !schools.some((s) => s.id === input.schoolId) ? (
-                  <SelectItem value={input.schoolId}>{input.schoolId.slice(0, 8)}</SelectItem>
+                  <SelectItem value={input.schoolId}>{shortId(input.schoolId)}</SelectItem>
                 ) : null}
               </SelectContent>
             </Select>

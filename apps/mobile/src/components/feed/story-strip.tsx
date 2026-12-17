@@ -16,7 +16,7 @@ import { FeedImage } from './feed-image';
 import { StoryViewer } from './story-viewer';
 import { Tint } from './tint';
 
-const SIZE = 68;
+const SIZE = 56;
 
 /**
  * The row of stories on top of a feed: an "add" tile for those who may post one, then a round thumbnail per live story with a
@@ -90,8 +90,9 @@ function StoryTile({ story, now, onPress }: { story: StoryView; now: number; onP
           </View>
         )}
       </View>
-      <Text dense variant="caption" numberOfLines={1} style={{ maxWidth: SIZE + 8 }}>
-        {author}
+      {/* The first word of the name fits under the circle; the tile's spoken label has the whole name. */}
+      <Text dense variant="caption" numberOfLines={1} style={{ maxWidth: SIZE + 12 }}>
+        {author.split(' ')[0]}
       </Text>
     </Pressable>
   );

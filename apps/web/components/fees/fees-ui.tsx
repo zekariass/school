@@ -8,9 +8,10 @@ import { useSchool } from "@/components/school/school-context";
 import { TILE_TONES } from "@/components/school/stat-tile";
 import { Badge } from "@/components/ui/badge";
 import { errorMessage, hasProblemCode } from "@/lib/console/errors";
-import { canReadFees } from "@/lib/fees/access";
+import { canReadFees, canSeeFeeReports } from "@/lib/fees/access";
+import { fetchReportsAvailable } from "@/lib/fees/reports";
 import { formatMoney } from "@/lib/fees/money";
-import { FEES_GC_MS, fetchFeesAvailable, fk, type InvoiceStatus, type ManualPaymentStatus, type ReceiptStatus } from "@/lib/fees/queries";
+import { FEES_GC_MS, fetchFeesAvailable, fk, type CashSessionStatus, type CreditStatus, type InvoiceStatus, type ManualPaymentStatus, type ReceiptStatus } from "@/lib/fees/queries";
 import { invoiceTone, type Tone } from "@/lib/fees/view";
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
@@ -48,13 +49,17 @@ export function InvoiceStatusBadge({ status }: { status: InvoiceStatus }) {
   return <ToneBadge tone={invoiceTone(status)}>{tStatus(status)}</ToneBadge>;
 }
 
-/** Whether the school has fees on (and the viewer may look): the menu and the section use the same answer. */
+/**
+ * Whether the school has fees on (and the viewer may look): the menu and the section use the same answer. Somebody who only
+ * has the reports (a campus administrator) asks the reports.
+ */
 export function useFeesAvailable(options: { enabled?: boolean } = {}) {
   const { school, permissions } = useSchool();
+  const reads = canReadFees(permissions);
   return useQuery({
     queryKey: fk.availability(school.id),
-    queryFn: () => fetchFeesAvailable(school.id),
-    enabled: (options.enabled ?? true) && canReadFees(permissions),
+    queryFn: () => (reads ? fetchFeesAvailable(school.id) : fetchReportsAvailable(school.id)),
+    enabled: (options.enabled ?? true) && (reads || canSeeFeeReports(permissions)),
     staleTime: 5 * 60_000,
     gcTime: FEES_GC_MS,
     retry: false,
@@ -135,4 +140,16 @@ export function PaymentStatusBadge({ status }: { status: ManualPaymentStatus }) 
 export function ReceiptStatusBadge({ status }: { status: ReceiptStatus }) {
   const tReceipt = useTranslations("school.fees.receiptStatus");
   return <ToneBadge tone={status === "ISSUED" ? "good" : "warn"}>{tReceipt(status)}</ToneBadge>;
+}
+
+/** A cash session's state in words; a count that waits, or was sent back, is tinted as "do something". */
+export function CashStatusBadge({ status }: { status: CashSessionStatus }) {
+  const tCash = useTranslations("school.fees.cashStatus");
+  return <ToneBadge tone={status === "SIGNED_OFF" ? "good" : status === "OPEN" ? "neutral" : "warn"}>{tCash(status)}</ToneBadge>;
+}
+
+/** A use or a return of credit in words; waiting is tinted as "do something". */
+export function CreditStatusBadge({ status }: { status: CreditStatus }) {
+  const tCredit = useTranslations("school.fees.creditStatus");
+  return <ToneBadge tone={status === "APPLIED" || status === "VERIFIED" ? "good" : status === "PENDING" ? "warn" : "neutral"}>{tCredit(status)}</ToneBadge>;
 }

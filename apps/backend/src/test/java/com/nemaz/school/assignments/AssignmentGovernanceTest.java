@@ -200,6 +200,30 @@ class AssignmentGovernanceTest extends AssignmentTestSupport {
 		assertThat(count("assignment_submissions", "id = ?", freeWork)).isZero();
 	}
 
+	@Test
+	void aGroupsOldWorkGoesTooButNotWhileAnyMemberIsHeld() throws Exception {
+		Pf p = fixture("gov-retention-team");
+		Pf free = fixture("gov-retention-team-free");
+		UUID held = oldClosedTeamWork(p);
+		UUID gone = oldClosedTeamWork(free);
+		hold("USER", p.s2()); // the member who did not hand it in
+		retentionOn();
+		this.retention.purgeExpired();
+		assertThat(count("assignment_submissions", "id = ?", held)).isEqualTo(1);
+		assertThat(count("assignment_submissions", "id = ?", gone)).isZero();
+		assertThat(count("submission_contributions", "submission_id = ?", gone)).isZero();
+	}
+
+	/** The shared work of Abel's and Bethlehem's group, 1,500 days old, at an assignment that was closed since. */
+	private UUID oldClosedTeamWork(Pf p) throws Exception {
+		UUID a = assignment(p, "groupWork", true);
+		call(HttpMethod.POST, one(p, a) + "/groups", p.lead(), body("name", "Team 1", "memberIds", List.of(p.s1(), p.s2())), 201);
+		UUID work = id(submitText(p, a, p.student1(), "old team work"));
+		this.jdbc.update("update assignments set status = 'CLOSED', closed_at = now() where id = ?", a);
+		age(work, 1500);
+		return work;
+	}
+
 	/** A student's attempt, 1,500 days old, at an assignment that was closed since. */
 	private UUID oldClosedWork(Pf p, com.nemaz.school.support.Persona student) throws Exception {
 		UUID a = assignment(p);

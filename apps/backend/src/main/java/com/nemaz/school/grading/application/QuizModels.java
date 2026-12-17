@@ -193,7 +193,8 @@ public final class QuizModels {
 			@Schema(description = "The total of the questions' points (the assessment's maximum once opened)", requiredMode = Schema.RequiredMode.REQUIRED) BigDecimal totalPoints,
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) QuizAttemptCounts attempts,
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<QuizQuestionDetail> questions,
-			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) int version) {
+			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) int version,
+			@Schema(description = "The caller may run this quiz: change it, give it, close it and mark it (the gradebook column's own canWrite is false while the quiz is being taken)", requiredMode = Schema.RequiredMode.REQUIRED) boolean canWrite) {
 		@Override
 		public String toString() {
 			return "QuizDetail[redacted]";

@@ -81,10 +81,13 @@ public class PortfolioItemService {
 
 	private final PortfolioItemExtras extras;
 
+	private final PortfolioStoryShares shares;
+
 	PortfolioItemService(JdbcClient jdbc, PortfolioAccess access, PortfolioAudience audience, PortfolioConsent consent,
 			PortfolioMedia media, PortfolioViews views, PortfolioSettings settings, PortfolioLedger ledger, AuditLog audit,
 			ApplicationEventPublisher events, RateLimiter limiter, Clock clock, CountryResolver countries,
-			PortfolioItemExtras extras) {
+			PortfolioItemExtras extras, PortfolioStoryShares shares) {
+		this.shares = shares;
 		this.countries = countries;
 		this.extras = extras;
 		this.jdbc = jdbc;
@@ -371,6 +374,8 @@ public class PortfolioItemService {
 	/** The soft delete: tombstone row, text erased, files discarded, comments erased (also the hook for data-subject erasure). */
 	void erase(ItemRow item, UUID actor) {
 		this.ledger.append(item.id(), "DELETED", item.status(), null, actor, null);
+		// the class story post made from this item (rule book P6) and its copied photos go first, held or not
+		this.shares.withdraw(item.id(), "ITEM_DELETED");
 		if (item.held()) {
 			// evidence hold (U-27): a moderation case concerns this item, so the delete only takes it out of every read; its text,
 			// tags, comments and files stay for the investigation until the retention job releases them (M21)
@@ -462,7 +467,7 @@ public class PortfolioItemService {
 
 	/** The class of a student's item: one they are ACTIVE in; when omitted, their only ACTIVE class (else none). */
 	UUID classOf(UUID studentId, UUID schoolId, UUID requested) {
-		List<StudentClass> active = this.access.memberships().activeClassesOf(List.of(studentId)).getOrDefault(studentId, List.of());
+		List<StudentClass> active = this.access.memberships().activeClassesOf(schoolId, List.of(studentId)).getOrDefault(studentId, List.of());
 		if (requested != null) {
 			boolean member = active.stream().anyMatch((c) -> c.classId().equals(requested));
 			boolean inSchool = this.access.classes().find(requested).filter((c) -> c.schoolId().equals(schoolId)).isPresent();

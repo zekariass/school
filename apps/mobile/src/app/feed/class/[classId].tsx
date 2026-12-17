@@ -6,6 +6,7 @@ import { ClassFeed } from '@/components/feed/class-feed';
 import { Button, EmptyState } from '@/components/ui';
 import { useMyClass } from '@/lib/people/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /** A class feed for its teachers and its students (parents see their children's classes in the home feed). */
 export default function ClassFeedScreen() {
@@ -16,7 +17,7 @@ export default function ClassFeedScreen() {
 
   if (!schoolId || !classId) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background, padding: spacing[5] }}>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET }}>
         {mine.isPending ? (
           <ActivityIndicator color={colors.primary} />
         ) : (

@@ -71,6 +71,11 @@ public class FeeAccess {
 		return LocalDate.now(this.clock.withZone(this.countries.schoolZone(schoolId)));
 	}
 
+	/** The school's own date of a moment (its zone). */
+	LocalDate dateAt(UUID schoolId, java.time.Instant moment) {
+		return moment.atZone(this.countries.schoolZone(schoolId)).toLocalDate();
+	}
+
 	/** The currency of the school's country. */
 	String currency(UUID schoolId) {
 		return this.countries.forSchool(schoolId).currencyCode();
@@ -94,6 +99,21 @@ public class FeeAccess {
 			throw ApiException.forbidden("fee.second_person_required");
 		}
 		return mode;
+	}
+
+	/**
+	 * The two-person rule of <b>money</b> (manual payments, credit applications and returns): a person other than the one who
+	 * recorded or requested it, or that same person only in the school's single-person mode (flagged as SINGLE_PERSON in the row
+	 * and the audit). {@code fees.second_approval = false} does not relax money. 403 {@code fee.second_person_required} otherwise.
+	 */
+	FeePaymentModels.DecisionMode moneyDecision(UUID schoolId, UUID maker, UUID actor) {
+		if (!maker.equals(actor)) {
+			return FeePaymentModels.DecisionMode.SECOND_PERSON;
+		}
+		if (this.settings.approvalMode(schoolId) == ApprovalMode.SINGLE_PERSON) {
+			return FeePaymentModels.DecisionMode.SINGLE_PERSON;
+		}
+		throw ApiException.forbidden("fee.second_person_required");
 	}
 
 	/** True when the student is an ACTIVE student of the school. */

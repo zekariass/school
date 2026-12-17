@@ -25,6 +25,8 @@ export function ItemIcon({ item, className }: { item: Pick<CalendarItem, "source
       return <FlagIcon className={className} aria-hidden />;
     case "ACADEMIC_PERIOD":
       return <GraduationCapIcon className={className} aria-hidden />;
+    case "EXAM_SITTING":
+      return <ClipboardListIcon className={className} aria-hidden />;
     case "EVENT":
       if (item.kind === "CLASS_EVENT") return <BookOpenIcon className={className} aria-hidden />;
       if (item.kind === "EXAM") return <ClipboardListIcon className={className} aria-hidden />;
@@ -44,6 +46,8 @@ export function itemTone(item: Pick<CalendarItem, "source">): string {
       return "border-success bg-success/15";
     case "ACADEMIC_PERIOD":
       return "border-info bg-info/15";
+    case "EXAM_SITTING":
+      return "border-warning bg-warning/15";
     case "EVENT":
       return "border-primary bg-primary/10";
     default:
@@ -66,7 +70,7 @@ const KINDS = [
   "PERIOD_START",
   "PERIOD_END",
 ] as const;
-const SOURCES = ["EVENT", "PERSONAL_EVENT", "HOLIDAY", "ACADEMIC_PERIOD"] as const;
+const SOURCES = ["EVENT", "PERSONAL_EVENT", "HOLIDAY", "ACADEMIC_PERIOD", "EXAM_SITTING"] as const;
 const isKind = (value: string): value is (typeof KINDS)[number] => (KINDS as readonly string[]).includes(value);
 const isSource = (value: string): value is (typeof SOURCES)[number] => (SOURCES as readonly string[]).includes(value);
 
@@ -138,16 +142,20 @@ export function EntryButton({
   onOpen,
   compact = false,
   tabIndex,
+  schoolName,
 }: {
   entry: DayEntry;
   viewerZone: string | null;
   onOpen: (item: CalendarItem) => void;
   compact?: boolean;
   tabIndex?: number;
+  /** The school of the item, shown only where one list holds the events of several schools. */
+  schoolName?: string;
 }) {
   const t = useTranslations("family.calendar");
   const text = useEntryText();
-  const label = useEntryLabel();
+  const baseLabel = useEntryLabel();
+  const label = (e: DayEntry) => (schoolName ? `${baseLabel(e)}, ${schoolName}` : baseLabel(e));
   const when = useWhen();
   const { item } = entry;
   const cancelled = isCancelled(item);
@@ -196,6 +204,7 @@ export function EntryButton({
           <ItemIcon item={item} className={cn("shrink-0", compact ? "size-3" : "size-4")} />
           {time ? <span className="shrink-0 font-semibold tabular-nums">{time}</span> : null}
           <span className={cn("min-w-0 flex-1 truncate font-medium", cancelled && "line-through")}>{text(item)}</span>
+          {schoolName && !compact ? <span className="max-w-[40%] shrink-0 truncate text-xs text-muted-foreground" data-testid="entry-school">{schoolName}</span> : null}
           {marks}
           {cancelled && !compact ? <span className="shrink-0 rounded-full bg-destructive/15 px-2 py-0.5 text-xs font-bold text-destructive">{t("cancelled")}</span> : null}
         </>

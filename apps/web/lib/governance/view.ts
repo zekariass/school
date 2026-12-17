@@ -20,6 +20,7 @@ import {
   type SchoolDataRequest,
   type StoredStatus,
 } from "./types";
+import { shortId } from "@/lib/short-id";
 
 // --- errors ----------------------------------------------------------------------------------------------------------
 
@@ -269,10 +270,8 @@ export function canRemovePolicy(policy: Pick<RetentionPolicy, "scopeType">): boo
   return policy.scopeType !== "PLATFORM";
 }
 
-/** The first eight characters of an id, to tell rows apart where the API sends ids only (never a name). */
-export function shortId(id: string): string {
-  return id.slice(0, 8);
-}
+/** Eight characters of an id, to tell rows apart where the API sends ids only (never a name). */
+export { shortId };
 
 /** The reason codes an outcome of the platform view can carry, in the closed order of the catalog. */
 export function orderedReasons(reasons: readonly RetainedReason[]): RetainedReason[] {

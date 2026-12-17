@@ -84,13 +84,22 @@ public final class AttendanceModels {
 
 	@Schema(description = "The roll of a class for a date and slot: every student who belonged to the class that day (or of the requested group), with the record (if any) and the absence-report annotation")
 	public record AttendanceRollView(@NotNull UUID classId, @NotNull LocalDate date, @NotNull String slot,
-			@NotNull List<String> slots, UUID subjectId, String subjectName,
+			@NotNull List<String> slots,
+			@Schema(description = "The periods of the class's published timetable on this date (empty without one): slots already lists their slot codes, this adds the lesson behind each. A class that is not in a published timetable that day gets an empty list and the school's own slots") @NotNull List<AttendancePeriod> periods,
+			@Schema(description = "The roll's subject; before a roll exists, the subject of the period's lesson when the timetable names one") UUID subjectId, String subjectName,
 			@Schema(description = "The group the roster was restricted to, if one was asked for") UUID groupId, UUID sessionId,
 			@Schema(description = "The roll's version: send it as baseVersion; null while nobody has taken the roll") Integer sessionVersion,
 			UUID takenBy, Instant takenAt,
 			@Schema(description = "True once the lock window has passed: only the lead teacher, class managers and attendance managers may edit, with a reason") boolean locked,
 			@NotNull Instant locksAt, boolean mayEditLocked, @NotNull String timeZone,
 			@NotNull List<AttendanceRollStudent> students, @NotNull AttendanceCounts counts) {
+	}
+
+	@Schema(description = "One lesson of the class's published timetable as a period roll: slot is P1..P8 (the period number); the subject of the lesson is the subject of a roll created for it (still fixed once the roll exists). Cancelled lessons are not listed; a substituted or moved one is, with its state")
+	public record AttendancePeriod(@NotNull String slot, int periodNo, @NotNull UUID subjectId, String subjectName,
+			@NotNull Instant startsAt, @NotNull Instant endsAt, @NotNull String state,
+			@Schema(description = "The caller teaches this lesson on this date (as its teacher or as the substitute)") boolean mine,
+			@Schema(description = "A roll already exists for this period") boolean taken) {
 	}
 
 	public record AttendanceCounts(int students, int marked, int unmarked, int present, int absent, int late, int excused,

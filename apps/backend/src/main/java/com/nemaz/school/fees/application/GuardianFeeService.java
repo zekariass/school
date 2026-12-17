@@ -74,11 +74,11 @@ public class GuardianFeeService {
 				select i.student_id, i.school_id, s.name as school_name, u.display_name, i.currency_code,
 				       sum(i.total_minor - i.amount_paid_minor) as outstanding,
 				       sum(case when i.status = 'OVERDUE' then i.total_minor - i.amount_paid_minor else 0 end) as overdue,
-				       min(i.due_date) as next_due, count(*) as open_invoices
+				       min(i.due_date) as next_due, count(*) as open_invoices, bool_or(%s) as settling
 				from invoices i join users u on u.id = i.student_id join schools s on s.id = i.school_id
 				where i.student_id in (:students) and i.status in ('ISSUED', 'PARTIALLY_PAID', 'OVERDUE')
 				group by i.student_id, i.school_id, s.name, u.display_name, i.currency_code
-				order by u.display_name, i.student_id, i.school_id""")
+				order by u.display_name, i.student_id, i.school_id""".formatted(InvoicePayables.SETTLING.formatted("i.id")))
 			.param("students", grants.keySet())
 			.query((rs, n) -> {
 				UUID student = Rows.uuid(rs, "student_id");
@@ -87,7 +87,7 @@ public class GuardianFeeService {
 					result.add(new ChildBalanceView(student, rs.getString("display_name"), school, rs.getString("school_name"),
 							rs.getString("currency_code").trim(), rs.getLong("outstanding"), rs.getLong("overdue"),
 							Rows.date(rs, "next_due"), rs.getInt("open_invoices"),
-							canPay(grants.get(student), school, rs.getString("currency_code").trim())));
+							!rs.getBoolean("settling") && canPay(grants.get(student), school, rs.getString("currency_code").trim())));
 				}
 				return 0;
 			})
@@ -131,12 +131,20 @@ public class GuardianFeeService {
 		}
 		long subtotal = this.jdbc.sql("select subtotal_minor from invoices where id = :id").param("id", invoiceId).query(Long.class).single();
 		long discount = this.jdbc.sql("select discount_minor from invoices where id = :id").param("id", invoiceId).query(Long.class).single();
+		boolean settling = this.jdbc.sql("select " + InvoicePayables.SETTLING.formatted(":id"))
+			.param("id", invoiceId)
+			.query(Boolean.class)
+			.single();
 		return new GuardianInvoiceView(s.id(), s.number(), s.schoolId(), s.schoolName(), s.studentId(), s.studentName(), s.currencyCode(),
 				s.issueDate(), s.dueDate(), subtotal, discount, s.totalMinor(), s.paidMinor(), s.balanceMinor(), s.status(),
-				canPay(grant, s.schoolId(), s.currencyCode()), this.rows.lines(invoiceId), this.rows.installments(invoiceId));
+				!settling && canPay(grant, s.schoolId(), s.currencyCode()), this.rows.lines(invoiceId), this.rows.installments(invoiceId));
 	}
 
-	/** The guardian's own {@code can_pay_fees} flag, at a school that can take the payment now (never a button that fails). */
+	/**
+	 * The guardian's own {@code can_pay_fees} flag, at a school that can take the payment now (never a button that fails). The callers
+	 * also answer false while a confirmed in-app payment of the invoice (of any invoice of a balance) is not settled yet
+	 * ({@link InvoicePayables#SETTLING}): paying would be refused, and the balance still shows that money until its receipt exists.
+	 */
 	private boolean canPay(GuardianGrant grant, UUID schoolId, String currencyCode) {
 		return grant.allows(GuardianPermission.PAY_FEES) && this.online.offered(schoolId, currencyCode);
 	}

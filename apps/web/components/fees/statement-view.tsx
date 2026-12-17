@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
-import { canRecordPayments } from "@/lib/fees/access";
+import { canRecordPayments, canSeeFeeReports } from "@/lib/fees/access";
 import { FEES_GC_MS, fetchStatement, fk } from "@/lib/fees/queries";
 import { CreditPanel } from "./credit-panel";
 import { InvoiceStatusBadge, Money, useMoney } from "./fees-ui";
@@ -46,6 +46,11 @@ export function StatementView({ studentId }: { studentId: string }) {
           <Button asChild variant="outline">
             <Link href={`${base}/receipts?studentId=${studentId}`}>{t("receipts")}</Link>
           </Button>
+          {canSeeFeeReports(permissions) ? (
+            <Button asChild variant="outline">
+              <Link href={`${base}/reports/students/${studentId}`}>{t("report")}</Link>
+            </Button>
+          ) : null}
           {canRecordPayments(permissions) ? (
             <Button asChild>
               <Link href={`${base}/payments/new?studentId=${studentId}`}>{t("recordPayment")}</Link>

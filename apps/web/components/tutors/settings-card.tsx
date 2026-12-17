@@ -18,7 +18,7 @@ import type { TutorProfile } from "@/lib/tutors/types";
 import { InlineProblem, SavedNote, useApplyProfile, useTutorMutation } from "./shared";
 
 /** Delivery, learners' ages, the informational rate and whether new learners are accepted. */
-export function SettingsCard({ profile }: { profile: TutorProfile }) {
+export function SettingsCard({ profile, followsServices = false }: { profile: TutorProfile; followsServices?: boolean }) {
   const t = useTranslations("tutors.teaching.settings");
   const td = useTranslations("tutorDirectory");
   const tutors = useTranslations("tutors");
@@ -32,7 +32,7 @@ export function SettingsCard({ profile }: { profile: TutorProfile }) {
   const problems = settingsProblems(draft, currency);
   const patch = settingsPatch(draft, saved, currency);
   const changed = Object.keys(patch).length > 0;
-  const valid = Object.keys(problems).length === 0;
+  const valid = followsServices || Object.keys(problems).length === 0;
   const save = useTutorMutation(async () => updateDirectorySettings(patch), async (next) => {
     await apply(next);
     setDraft(settingsDraft(next.settings));
@@ -55,21 +55,29 @@ export function SettingsCard({ profile }: { profile: TutorProfile }) {
             if (valid && changed) save.mutate();
           }}
         >
-          <fieldset className="flex flex-col gap-1" aria-describedby={problems.delivery ? deliveryError : undefined}>
-            <legend className="text-sm font-medium">{t("delivery")}</legend>
-            <Check label={td("mode.IN_PERSON")} checked={draft.inPerson} onChange={(inPerson) => setDraft({ ...draft, inPerson })} />
-            <Check label={td("mode.ONLINE")} checked={draft.online} onChange={(online) => setDraft({ ...draft, online })} />
-            {problems.delivery ? (
-              <p id={deliveryError} role="alert" className="text-sm font-medium text-destructive">
-                {t(`problem.${problems.delivery}`)}
-              </p>
-            ) : null}
-          </fieldset>
-          {draft.inPerson ? (
-            <FormField label={t("radius")} hint={t("radiusHint")} error={problems.radius ? t(`problem.${problems.radius}`) : null}>
-              {(props) => <Input {...props} inputMode="numeric" className="max-w-40" value={draft.radius} onChange={(e) => setDraft({ ...draft, radius: e.target.value })} />}
-            </FormField>
-          ) : null}
+          {followsServices ? (
+            <p role="status" className="rounded-xl bg-muted p-3 text-sm" data-testid="settings-follow-services">
+              {t("followsServices")}
+            </p>
+          ) : (
+            <>
+              <fieldset className="flex flex-col gap-1" aria-describedby={problems.delivery ? deliveryError : undefined}>
+                <legend className="text-sm font-medium">{t("delivery")}</legend>
+                <Check label={td("mode.IN_PERSON")} checked={draft.inPerson} onChange={(inPerson) => setDraft({ ...draft, inPerson })} />
+                <Check label={td("mode.ONLINE")} checked={draft.online} onChange={(online) => setDraft({ ...draft, online })} />
+                {problems.delivery ? (
+                  <p id={deliveryError} role="alert" className="text-sm font-medium text-destructive">
+                    {t(`problem.${problems.delivery}`)}
+                  </p>
+                ) : null}
+              </fieldset>
+              {draft.inPerson ? (
+                <FormField label={t("radius")} hint={t("radiusHint")} error={problems.radius ? t(`problem.${problems.radius}`) : null}>
+                  {(props) => <Input {...props} inputMode="numeric" className="max-w-40" value={draft.radius} onChange={(e) => setDraft({ ...draft, radius: e.target.value })} />}
+                </FormField>
+              ) : null}
+            </>
+          )}
           <fieldset className="flex flex-col gap-1">
             <legend className="text-sm font-medium">{t("ages")}</legend>
             <div className="flex flex-wrap gap-x-6">
@@ -78,25 +86,29 @@ export function SettingsCard({ profile }: { profile: TutorProfile }) {
               ))}
             </div>
           </fieldset>
-          {currency ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField label={t("amount", { currency })} hint={t("amountHint")} error={problems.amount ? t(`problem.${problems.amount}`) : null}>
-                {(props) => <Input {...props} inputMode="decimal" value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} />}
-              </FormField>
-              <FormField label={t("unit")} error={problems.unit ? t(`problem.${problems.unit}`) : null}>
-                {(props) => (
-                  <ChoiceSelect
-                    {...props}
-                    value={draft.unit}
-                    noneLabel={t("unitNone")}
-                    options={RATE_UNITS.map((unit) => ({ value: unit, label: td(`rate.unit.${unit}`) }))}
-                    onChange={(unit) => setDraft({ ...draft, unit: unit as RateUnit | "" })}
-                  />
-                )}
-              </FormField>
-            </div>
-          ) : meta.isPending ? null : (
-            <p className="text-sm text-muted-foreground">{t("noCurrency")}</p>
+          {followsServices ? null : (
+            <>
+              {currency ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <FormField label={t("amount", { currency })} hint={t("amountHint")} error={problems.amount ? t(`problem.${problems.amount}`) : null}>
+                    {(props) => <Input {...props} inputMode="decimal" value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} />}
+                  </FormField>
+                  <FormField label={t("unit")} error={problems.unit ? t(`problem.${problems.unit}`) : null}>
+                    {(props) => (
+                      <ChoiceSelect
+                        {...props}
+                        value={draft.unit}
+                        noneLabel={t("unitNone")}
+                        options={RATE_UNITS.map((unit) => ({ value: unit, label: td(`rate.unit.${unit}`) }))}
+                        onChange={(unit) => setDraft({ ...draft, unit: unit as RateUnit | "" })}
+                      />
+                    )}
+                  </FormField>
+                </div>
+              ) : meta.isPending ? null : (
+                <p className="text-sm text-muted-foreground">{t("noCurrency")}</p>
+              )}
+            </>
           )}
           <Check label={t("accepting")} checked={draft.accepting} onChange={(accepting) => setDraft({ ...draft, accepting })} />
           {save.isError ? <InlineProblem error={save.error} fallback={tutors("saveFailed")} /> : null}

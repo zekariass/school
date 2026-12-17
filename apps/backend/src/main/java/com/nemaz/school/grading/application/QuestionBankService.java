@@ -105,6 +105,15 @@ public class QuestionBankService {
 		return CursorPage.fromOverfetch(found, size, (b) -> Cursors.encode(b.id().toString())).map((b) -> view(caller, b));
 	}
 
+	/** The active education systems a platform bank may name (the picker of the platform console); platform writers only. */
+	@Transactional(readOnly = true)
+	public List<BankModels.EducationSystemChoice> educationSystems(CurrentUser user) {
+		caller(user, null);
+		return this.jdbc.sql("select id, code, name, country_code from education_systems where is_active order by country_code nulls last, name, id")
+			.query((rs, i) -> new BankModels.EducationSystemChoice(Rows.uuid(rs, "id"), rs.getString("code"), rs.getString("name"), rs.getString("country_code")))
+			.list();
+	}
+
 	@Transactional(readOnly = true)
 	public Bank get(CurrentUser user, UUID schoolId, UUID bankId) {
 		Caller caller = caller(user, schoolId);
@@ -126,10 +135,15 @@ public class QuestionBankService {
 		if (!caller.platform() && visibility == Visibility.SUBJECT_TEAM) {
 			requireTeam(caller, subject);
 		}
+		String country = caller.platform() ? scopeCountry(r.countryCode()) : null;
+		UUID system = caller.platform() ? scopeSystem(r.educationSystemId()) : null;
+		if (caller.platform()) {
+			requireConsistent(country, system);
+		}
 		UUID id = Ids.newId();
 		this.jdbc.sql("""
-				insert into question_banks (id, school_id, owner_id, name, subject_id, grade_level_id, visibility)
-				values (:id, :school, :owner, :name, :subject, :grade, :visibility)""")
+				insert into question_banks (id, school_id, owner_id, name, subject_id, grade_level_id, visibility, country_code, education_system_id)
+				values (:id, :school, :owner, :name, :subject, :grade, :visibility, :country, :system)""")
 			.param("id", id)
 			.param("school", schoolId)
 			.param("owner", user.userId())
@@ -137,6 +151,8 @@ public class QuestionBankService {
 			.param("subject", subject)
 			.param("grade", grade)
 			.param("visibility", visibility.name())
+			.param("country", country)
+			.param("system", system)
 			.update();
 		record("exam.bank.create", id, schoolId);
 		return view(caller, this.banks.require(caller, id, false));
@@ -160,10 +176,21 @@ public class QuestionBankService {
 			}
 		}
 		BankStatus status = (r.status() == null) ? bank.status() : r.status();
-		this.jdbc.sql("update question_banks set name = :name, visibility = :visibility, status = :status, updated_at = now(), version = version + 1 where id = :id")
+		String country = bank.countryCode();
+		UUID system = bank.educationSystemId();
+		if (caller.platform()) {
+			country = Boolean.TRUE.equals(r.clearCountry()) ? null : (r.countryCode() != null) ? scopeCountry(r.countryCode()) : country;
+			system = Boolean.TRUE.equals(r.clearEducationSystem()) ? null : (r.educationSystemId() != null) ? scopeSystem(r.educationSystemId()) : system;
+			requireConsistent(country, system);
+		}
+		this.jdbc.sql("""
+				update question_banks set name = :name, visibility = :visibility, status = :status, country_code = :country, education_system_id = :system,
+				       updated_at = now(), version = version + 1 where id = :id""")
 			.param("name", name)
 			.param("visibility", visibility.name())
 			.param("status", status.name())
+			.param("country", country)
+			.param("system", system)
 			.param("id", bankId)
 			.update();
 		record("exam.bank.update", bankId, schoolId);
@@ -210,10 +237,11 @@ public class QuestionBankService {
 	public CursorPage<QuestionSummary> questions(CurrentUser user, UUID schoolId, UUID bankId, QuestionStatus status, Integer difficulty, String cursor,
 			Integer limit) {
 		Caller caller = caller(user, schoolId);
-		this.banks.require(caller, bankId, false);
+		BankRow bank = this.banks.require(caller, bankId, false);
+		boolean review = reviewRequired(caller);
 		int size = Cursors.clampLimit(limit);
-		StringBuilder sql = new StringBuilder("select id, question_type, prompt, difficulty, language, points, status, question_version from bank_questions "
-				+ "where bank_id = :bank");
+		StringBuilder sql = new StringBuilder("select id, question_type, prompt, difficulty, language, points, status, question_version, created_by, updated_by "
+				+ "from bank_questions where bank_id = :bank");
 		Map<String, Object> params = new HashMap<>();
 		params.put("bank", bankId);
 		if (status != null) {
@@ -232,8 +260,13 @@ public class QuestionBankService {
 		params.put("n", size + 1);
 		List<QuestionSummary> out = this.jdbc.sql(sql.toString())
 			.params(params)
-			.query((rs, i) -> new QuestionSummary(Rows.uuid(rs, "id"), QuizRows.type(rs), rs.getString("prompt"), Rows.integer(rs, "difficulty"),
-					rs.getString("language"), rs.getBigDecimal("points"), QuestionStatus.valueOf(rs.getString("status")), rs.getInt("question_version")))
+			.query((rs, i) -> {
+				QuestionStatus state = QuestionStatus.valueOf(rs.getString("status"));
+				UUID author = Rows.uuid(rs, "created_by");
+				return new QuestionSummary(Rows.uuid(rs, "id"), QuizRows.type(rs), rs.getString("prompt"), Rows.integer(rs, "difficulty"), rs.getString("language"),
+						rs.getBigDecimal("points"), state, rs.getInt("question_version"), mayEdit(caller, bank, state, author),
+						mayApprove(caller, bank, state, author, Rows.uuid(rs, "updated_by"), review));
+			})
 			.list();
 		return CursorPage.fromOverfetch(out, size, (q) -> Cursors.encode(q.id().toString()));
 	}
@@ -243,9 +276,8 @@ public class QuestionBankService {
 		Caller caller = caller(user, schoolId);
 		BankRow bank = this.banks.require(caller, bankId, false);
 		BankKeyed q = require(bankId, questionId, false);
-		boolean canEdit = bank.status() == BankStatus.ACTIVE && q.status() != QuestionStatus.RETIRED && this.banks.canEdit(caller, bank, q.createdBy());
-		boolean canApprove = bank.status() == BankStatus.ACTIVE && q.status() == QuestionStatus.DRAFT && this.banks.canContribute(caller, bank)
-				&& !(reviewRequired(caller) && wrote(caller, q));
+		boolean canEdit = mayEdit(caller, bank, q.status(), q.createdBy());
+		boolean canApprove = mayApprove(caller, bank, q.status(), q.createdBy(), q.updatedBy(), reviewRequired(caller));
 		return new QuestionDetail(q.id(), bankId, q.type(), q.prompt(), q.stored().options(), q.stored().targets(), q.key(), q.points(), q.explanation(),
 				q.difficulty(), q.language(), q.status(), q.questionVersion(), canEdit, canApprove);
 	}
@@ -263,9 +295,7 @@ public class QuestionBankService {
 		Caller caller = caller(user, schoolId);
 		BankRow bank = writable(caller, bankId);
 		BankKeyed q = require(bankId, questionId, true);
-		if (!this.banks.canEdit(caller, bank, q.createdBy())) {
-			throw ApiException.forbidden("exam.not_allowed");
-		}
+		requireEditor(caller, bank, q.createdBy());
 		if (q.status() == QuestionStatus.RETIRED) {
 			throw ApiException.conflict("exam.question_retired");
 		}
@@ -308,7 +338,7 @@ public class QuestionBankService {
 			if (q.status() == QuestionStatus.APPROVED) {
 				continue;
 			}
-			if (review && wrote(caller, q)) {
+			if (review && wrote(caller, q.createdBy(), q.updatedBy())) {
 				throw ApiException.forbidden("exam.approver_is_author");
 			}
 			this.jdbc.sql("""
@@ -328,9 +358,7 @@ public class QuestionBankService {
 		Caller caller = caller(user, schoolId);
 		BankRow bank = writable(caller, bankId);
 		BankKeyed q = require(bankId, questionId, true);
-		if (!this.banks.canEdit(caller, bank, q.createdBy())) {
-			throw ApiException.forbidden("exam.not_allowed");
-		}
+		requireEditor(caller, bank, q.createdBy());
 		if (q.status() != QuestionStatus.RETIRED) {
 			this.jdbc.sql("update bank_questions set status = 'RETIRED', updated_at = now(), version = version + 1 where id = :id").param("id", questionId).update();
 			record("exam.question.retire", questionId, schoolId);
@@ -381,7 +409,23 @@ public class QuestionBankService {
 		if (!this.banks.canContribute(caller, bank)) {
 			throw ApiException.forbidden("exam.not_allowed");
 		}
-		if (bank.status() != BankStatus.ACTIVE) {
+		requireOpen(bank);
+	}
+
+	/** Changing or retiring a question: the editor's right, in a bank that is still open (see {@link #mayEdit}). */
+	private void requireEditor(Caller caller, BankRow bank, UUID author) {
+		if (!this.banks.canEdit(caller, bank, author)) {
+			throw ApiException.forbidden("exam.not_allowed");
+		}
+		requireOpen(bank);
+	}
+
+	private static boolean open(BankRow bank) {
+		return bank.status() == BankStatus.ACTIVE;
+	}
+
+	private static void requireOpen(BankRow bank) {
+		if (!open(bank)) {
 			throw ApiException.conflict("exam.bank_archived");
 		}
 	}
@@ -403,8 +447,19 @@ public class QuestionBankService {
 		return !caller.platform() && this.settings.getBoolean(REVIEW_REQUIRED, SettingScope.school(caller.schoolId()));
 	}
 
-	private static boolean wrote(Caller caller, BankKeyed q) {
-		return q.createdBy().equals(caller.userId()) || q.updatedBy().equals(caller.userId());
+	private static boolean wrote(Caller caller, UUID createdBy, UUID updatedBy) {
+		return createdBy.equals(caller.userId()) || updatedBy.equals(caller.userId());
+	}
+
+	/** The one answer for "may change this question", in the list and in the single read. */
+	private boolean mayEdit(Caller caller, BankRow bank, QuestionStatus status, UUID author) {
+		return open(bank) && status != QuestionStatus.RETIRED && this.banks.canEdit(caller, bank, author);
+	}
+
+	/** The one answer for "may approve this version": what {@link #approve} accepts for a draft. */
+	private boolean mayApprove(Caller caller, BankRow bank, QuestionStatus status, UUID author, UUID lastEditor, boolean review) {
+		return bank.status() == BankStatus.ACTIVE && status == QuestionStatus.DRAFT && this.banks.canContribute(caller, bank)
+				&& !(review && wrote(caller, author, lastEditor));
 	}
 
 	private Normalized normalize(QuestionRequest r) {
@@ -465,7 +520,39 @@ public class QuestionBankService {
 			.query((rs, i) -> new int[] { rs.getInt("total"), rs.getInt("approved") })
 			.single();
 		return new Bank(b.id(), b.platform(), b.name(), b.subjectId(), b.gradeLevelId(), b.visibility(), b.status(), b.ownerId().equals(caller.userId()),
-				this.banks.canContribute(caller, b), this.banks.canManage(caller, b), counts[0], counts[1], b.createdAt());
+				this.banks.canContribute(caller, b), this.banks.canManage(caller, b), counts[0], counts[1], b.createdAt(), b.countryCode(), b.educationSystemId());
+	}
+
+	/** The country a platform bank is meant for: one the platform has (never a literal), or the bank's scope is refused. */
+	private String scopeCountry(String code) {
+		if (code == null) {
+			return null;
+		}
+		if (!this.jdbc.sql("select exists (select 1 from countries where code = :code)").param("code", code).query(Boolean.class).single()) {
+			throw ApiException.badRequest("exam.bank_scope_invalid");
+		}
+		return code;
+	}
+
+	private UUID scopeSystem(UUID id) {
+		if (id == null) {
+			return null;
+		}
+		if (!this.jdbc.sql("select exists (select 1 from education_systems where id = :id)").param("id", id).query(Boolean.class).single()) {
+			throw ApiException.badRequest("exam.bank_scope_invalid");
+		}
+		return id;
+	}
+
+	/** An education system of one country cannot be offered in another country. */
+	private void requireConsistent(String country, UUID system) {
+		if (country == null || system == null) {
+			return;
+		}
+		String of = this.jdbc.sql("select country_code from education_systems where id = :id").param("id", system).query(String.class).optional().orElse(null);
+		if (of != null && !of.equals(country)) {
+			throw ApiException.badRequest("exam.bank_scope_invalid");
+		}
 	}
 
 	private static String text(String raw) {

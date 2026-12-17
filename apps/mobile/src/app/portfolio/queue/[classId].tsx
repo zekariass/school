@@ -8,6 +8,7 @@ import { ScreenBand } from '@/components/band';
 import { useMyClass } from '@/lib/people/queries';
 import { useReviewQueue } from '@/lib/portfolio/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * Work waiting for a teacher's decision in one class, oldest first. The API lists only what the caller reviews (a subject
@@ -24,7 +25,7 @@ export default function ReviewQueue() {
 
   if (!schoolId) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', padding: spacing[5] }}>
+      <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', padding: spacing[5], paddingHorizontal: SCREEN_INSET }}>
         {mine.isPending ? <ActivityIndicator color={colors.primary} /> : <Text>{t('mobile.classes.notFoundBody')}</Text>}
       </View>
     );

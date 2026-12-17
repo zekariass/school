@@ -6,7 +6,7 @@ import { useTranslations } from 'use-intl';
 import { ApiRequestError } from '@/lib/api-error';
 import { RETRY_LABEL, classifyReportFailure, retryAfterParts, type ReportFailure } from '@/lib/moderation/failure';
 import { useIsOnline, useSafetyText } from '@/lib/moderation/queries';
-import { INTRO_LABEL, REASON_LABEL, REPORT_REASONS, type OfferedReason } from '@/lib/moderation/reasons';
+import { INTRO_LABEL, REASON_LABEL, reasonsFor, type OfferedReason } from '@/lib/moderation/reasons';
 import { MAX_DETAILS, attemptFor, buildReportRequest, keepAttemptAfter, validateReport, type ReportAttempt } from '@/lib/moderation/report';
 import { submitReport } from '@/lib/moderation/requests';
 import type { ReportTarget } from '@/lib/moderation/types';
@@ -48,7 +48,7 @@ function ReportSheetBody({ target, onClose }: { target: ReportTarget; onClose: (
   async function send() {
     if (phase === 'sending') return;
     const draft = { reason, details };
-    const problem = validateReport(draft);
+    const problem = validateReport(draft, target.type);
     const body = buildReportRequest(target, draft);
     setInvalid(problem);
     if (problem || !body) return;
@@ -112,7 +112,7 @@ function ReportSheetBody({ target, onClose }: { target: ReportTarget; onClose: (
 
           <Text variant="label">{t('mobile.moderation.reasonLabel')}</Text>
           <View accessibilityRole="radiogroup" style={{ gap: spacing[2] }}>
-            {REPORT_REASONS.map((value) => (
+            {reasonsFor(target.type).map((value) => (
               <Pressable
                 key={value}
                 accessibilityRole="radio"

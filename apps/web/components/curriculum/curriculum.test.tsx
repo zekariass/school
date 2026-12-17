@@ -10,6 +10,7 @@ import { platformSource, schoolSource } from "@/lib/curriculum/source";
 import type { Adoption, Level, Mastery, Objective, PlatformVersion, SchoolVersion, Subject, Topic } from "@/lib/curriculum/types";
 import { familyKeys } from "@/lib/family/queries";
 import { sk } from "@/lib/school/queries";
+import { ChildProgressLink } from "./child-progress-link";
 import { ClassMasteryTab } from "./class-mastery-tab";
 import { CurriculumView } from "./curriculum-view";
 import { FamilyProgress } from "./family-progress";
@@ -120,6 +121,16 @@ describe("the platform curriculum list", () => {
     expect(html).toContain(TC.versionStatus.RETIRED);
     expect(html).toContain("2 levels, 3 subjects, 5 objectives");
     expect(html).toContain('data-testid="curriculum-new-system"');
+  });
+
+  it("counts one of something in the singular", () => {
+    const html = render(<CurriculumView />, {
+      seed: (client) => {
+        client.setQueryData(ck.systems, infinite([systemDetail]));
+        client.setQueryData(ck.versions({ educationSystemId: "", status: "" }), infinite([platformVersion({ levelCount: 1, subjectCount: 1, objectiveCount: 1 })]));
+      },
+    });
+    expect(html).toContain("1 level, 1 subject, 1 objective");
   });
 
   it("shows nothing but the unknown-page sentence without the permission", () => {
@@ -380,5 +391,20 @@ describe("a guardian's view", () => {
   it("says so when no child's progress may be seen", () => {
     const html = render(<FamilyProgress />, { seed: seedChildren([child("k1", false)]) });
     expect(html).toContain(messages.en.family.progress.noChildren);
+  });
+
+  describe("the link on the child's page", () => {
+    const link = (seed: (c: QueryClient) => void) => render(<ChildProgressLink schoolIds={[SCHOOL.id]} studentId="k1" name="Amina" />, { seed });
+
+    it("is offered once the API said the school shows progress", () => {
+      const html = link((c) => c.setQueryData(ck.availability(SCHOOL.id, "k1"), { progressAvailable: true }));
+      expect(html).toContain('data-testid="child-progress-link"');
+      expect(html).toContain("Amina");
+    });
+
+    it("is not offered while the school has the curriculum off, and not before the API answered", () => {
+      expect(link((c) => c.setQueryData(ck.availability(SCHOOL.id, "k1"), { progressAvailable: false }))).not.toContain("child-progress-link");
+      expect(link(() => undefined)).not.toContain("child-progress-link");
+    });
   });
 });

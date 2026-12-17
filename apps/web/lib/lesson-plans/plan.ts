@@ -150,6 +150,32 @@ export function planWhen(plan: Pick<PlanSummary, "planDate" | "weekStart">): { k
   return null;
 }
 
+/**
+ * The classes the list's class filter offers: the classes the school's class list gave (the person's own, or every one they may
+ * see) and, for a reviewer who is not `canReadAll`, the classes of the plans the API has listed to them (an appointed head of
+ * department reviews classes they do not teach). Nothing is decided here: only classes the API itself named are offered.
+ */
+export function classFilterOptions(
+  known: readonly { id: string; name: string }[],
+  listed: ReadonlyMap<string, string>,
+): { value: string; label: string }[] {
+  const out = new Map<string, string>();
+  for (const c of known) out.set(c.id, c.name);
+  for (const [id, name] of listed) if (!out.has(id)) out.set(id, name);
+  return [...out].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
+}
+
+/** The classes (id and name) that a list of plans names, added to those already seen. */
+export function seenClasses(previous: ReadonlyMap<string, string>, plans: readonly Pick<PlanSummary, "classId" | "className">[]): ReadonlyMap<string, string> {
+  let next: Map<string, string> | null = null;
+  for (const plan of plans) {
+    if (!plan.className || previous.has(plan.classId)) continue;
+    next ??= new Map(previous);
+    next.set(plan.classId, plan.className);
+  }
+  return next ?? previous;
+}
+
 /** The template a new plan of the level takes when none is named. */
 export function defaultTemplate(templates: readonly Template[] | undefined): Template | undefined {
   return templates?.find((t) => t.isDefault) ?? templates?.[0];

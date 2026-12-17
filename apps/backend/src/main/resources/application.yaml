@@ -87,6 +87,15 @@ school:
     # Only "console" exists so far (log output); refused outside local/test unless allow-console.
     provider: ${SCHOOL_SMS_PROVIDER:}
     allow-console: ${SCHOOL_SMS_ALLOW_CONSOLE:false}
+    # routed (production): providers, countries, limits and budgets are configured in the database by a platform administrator
+    # (console: Platform > SMS). Credentials are environment variables named SCHOOL_SMS_SECRET_* that the configuration refers to.
+    # Local and test only: provider URLs may be plain http on this machine. Deployed profiles refuse it.
+    allow-insecure-urls: ${SCHOOL_SMS_ALLOW_INSECURE_URLS:false}
+    # The hosts a generic gateway provider may call (comma separated). Required for any gateway provider in a deployed profile.
+    gateway-allowed-hosts: ${SCHOOL_SMS_GATEWAY_ALLOWED_HOSTS:}
+    # First start of a new deployment only: start although no country is ready for SMS sign-in yet.
+    defer-config-check: ${SCHOOL_SMS_DEFER_CONFIG_CHECK:false}
+    ledger-retention: ${SCHOOL_SMS_LEDGER_RETENTION:P180D}
   mail:
     from: ${SCHOOL_MAIL_FROM:School <no-reply@school.local>}
   push:
@@ -122,6 +131,21 @@ school:
       # development values live in application-local.yaml only.
       active-key-id: ${SCHOOL_ATTENDANCE_SECRETS_ACTIVE_KEY_ID:}
       qr-key: ${SCHOOL_ATTENDANCE_SECRETS_QR_KEY:}
+  tutors:
+    ban-markers:
+      # Tutor ban markers (M27a, docs/ops/Runbook.md section 6): the HMAC keys of the markers of tutors removed by a moderation case are a
+      # map (SCHOOL_TUTORS_BAN_MARKERS_KEYS_K1=<base64 of 32 random bytes>, ..._K2 for rotation; key ids are lower case), the ACTIVE one
+      # hashes new markers and every listed one still matches. The tutor directory ships switched off: while no key is configured no
+      # tutor profile can be created. The development key lives in application-local.yaml only.
+      active-key-id: ${SCHOOL_TUTORS_BAN_MARKERS_ACTIVE_KEY_ID:}
+  tutoring:
+    encryption:
+      # Home tutorials (M48, docs/ops/Runbook.md section 6): the AES-256 keys that seal the address a family gives a home tutor are a map
+      # (SCHOOL_TUTORING_ENCRYPTION_KEYS_K1=<base64 of 32 random bytes>, ..._K2 for rotation; key ids are lower case), the ACTIVE one seals
+      # new addresses and every listed one still opens what it sealed. Home tutorials ship switched off, so no value is required: while no key
+      # is configured an address can neither be given nor read (503), and it is never stored in the clear. The development key lives in
+      # application-local.yaml only.
+      active-key-id: ${SCHOOL_TUTORING_ENCRYPTION_ACTIVE_KEY_ID:}
   documents:
     # Report cards and transcripts (M41, docs/ops/Runbook.md section 6): the HMAC keys of the verification tokens are a map
     # (SCHOOL_DOCUMENTS_SECRETS_KEYS_K1=<base64 of 32 random bytes>, ..._K2 for rotation; key ids are lower case), the ACTIVE
@@ -185,6 +209,19 @@ school:
         notify-url: ${SCHOOL_PAYMENTS_ARIFPAY_NOTIFY_URL:}           # https://<api host>/api/v1/payments/webhooks/ARIFPAY
         currencies: ${SCHOOL_PAYMENTS_ARIFPAY_CURRENCIES:}
         sandbox: ${SCHOOL_PAYMENTS_ARIFPAY_SANDBOX:false}            # developer-portal sandbox routes; refused in production
+  # M45 online classroom (module classroom): live lessons through a video provider, ships off (no owner module joins yet). The
+  # provider, presets and join window are platform settings (classroom.* in R__20_definitions.sql); the simulated provider exists
+  # only in local and test (every other profile refuses it); RealtimeKit's API token is named, never written here
+  # (docs/ops/Runbook.md, "Online classroom").
+  classroom:
+    simulated:
+      enabled: false
+    realtimekit:
+      enabled: ${SCHOOL_CLASSROOM_REALTIMEKIT_ENABLED:false}
+      account-id: ${SCHOOL_CLASSROOM_REALTIMEKIT_ACCOUNT_ID:}
+      app-id: ${SCHOOL_CLASSROOM_REALTIMEKIT_APP_ID:}
+      api-token-ref: ${SCHOOL_CLASSROOM_REALTIMEKIT_API_TOKEN_REF:}           # the NAME of the variable holding the token
+      webhook-public-key: ${SCHOOL_CLASSROOM_REALTIMEKIT_WEBHOOK_PUBLIC_KEY:}  # optional pinned PEM; else fetched from the provider
   security:
     public-api-docs: false
     public-metrics: false

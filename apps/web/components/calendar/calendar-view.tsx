@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarCheckIcon, CalendarPlusIcon, ChevronLeftIcon, ChevronRightIcon, FlagIcon, GraduationCapIcon, TriangleAlertIcon, UserIcon } from "lucide-react";
+import { CalendarCheckIcon, CalendarPlusIcon, ChevronLeftIcon, ChevronRightIcon, ClipboardListIcon, FlagIcon, GraduationCapIcon, TriangleAlertIcon, UserIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { useCalendarPreference } from "@/components/calendar-preference";
@@ -29,7 +29,7 @@ export interface SchoolRef {
   slug: string;
 }
 
-const FILTER_ICON = { events: CalendarCheckIcon, holidays: FlagIcon, academic: GraduationCapIcon, personal: UserIcon } as const;
+const FILTER_ICON = { events: CalendarCheckIcon, holidays: FlagIcon, academic: GraduationCapIcon, personal: UserIcon, exams: ClipboardListIcon } as const;
 
 /**
  * The calendar: month, week and agenda views over the API's union (events, holidays, academic dates, personal events), in
@@ -157,6 +157,11 @@ function Loaded({
   }
 
   const showSchoolFilter = !fixedSchool && schools.length > 1;
+  // "All schools": every agenda entry names its school (a person at two schools must tell "Closed day" of one from the other)
+  const schoolNames = useMemo(
+    () => (showSchoolFilter && !schoolFilter ? new Map(schools.map((s) => [s.id, s.name] as const)) : undefined),
+    [showSchoolFilter, schoolFilter, schools],
+  );
   const showChildFilter = isGuardian && kids.length > 0;
   const weeks = view === "month" ? monthGrid(anchor, system, today).weeks : view === "week" ? [weekGrid(anchor, system, today)] : [];
   const listDays = eachDay(range.from, range.to);
@@ -292,6 +297,7 @@ function Loaded({
                     showEmpty
                     onAdd={(iso) => setCreating({ day: iso })}
                     headingLevel={3}
+                    schoolNames={schoolNames}
                   />
                 </section>
               ) : null}
@@ -307,6 +313,7 @@ function Loaded({
               showEmpty={view === "week"}
               onAdd={(iso) => setCreating({ day: iso })}
               headingLevel={3}
+              schoolNames={schoolNames}
             />
           )}
         </div>
@@ -373,9 +380,9 @@ function Legend() {
   const t = useTranslations("family.calendar");
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-label={t("legend")} data-testid="calendar-legend">
-      {(["EVENT", "PERSONAL_EVENT", "HOLIDAY", "ACADEMIC_PERIOD"] as const).map((source) => (
+      {(["EVENT", "PERSONAL_EVENT", "HOLIDAY", "ACADEMIC_PERIOD", "EXAM_SITTING"] as const).map((source) => (
         <li key={source} className="flex items-center gap-1.5">
-          <span className={cn("inline-block h-3 w-5 rounded-sm border-s-4", source === "EVENT" && "border-primary bg-primary/10", source === "PERSONAL_EVENT" && "border-secondary bg-secondary/25", source === "HOLIDAY" && "border-success bg-success/15", source === "ACADEMIC_PERIOD" && "border-info bg-info/15")} aria-hidden />
+          <span className={cn("inline-block h-3 w-5 rounded-sm border-s-4", source === "EVENT" && "border-primary bg-primary/10", source === "PERSONAL_EVENT" && "border-secondary bg-secondary/25", source === "HOLIDAY" && "border-success bg-success/15", source === "ACADEMIC_PERIOD" && "border-info bg-info/15", source === "EXAM_SITTING" && "border-warning bg-warning/15")} aria-hidden />
           {t(`sources.${source}`)}
         </li>
       ))}

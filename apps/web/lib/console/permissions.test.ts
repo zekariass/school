@@ -48,6 +48,12 @@ describe("visibleSections", () => {
     expect(P.tutorsReview).toBe("platform.tutors.review");
   });
 
+  it("opens the tutor requirements with platform.tutor_requirements.manage only, not with the tutor review", () => {
+    expect(ids([P.tutorRequirementsManage])).toEqual(["tutorRequirements"]);
+    expect(ids([P.tutorsReview])).toEqual(["tutors"]);
+    expect(P.tutorRequirementsManage).toBe("platform.tutor_requirements.manage");
+  });
+
   it("opens data governance with platform.data_governance.manage only", () => {
     expect(ids([P.dataGovernanceManage])).toEqual(["dataGovernance"]);
     expect(ids([P.auditRead, P.settingsManage, P.usersLock])).not.toContain("dataGovernance");
@@ -60,15 +66,30 @@ describe("visibleSections", () => {
     expect(P.curriculumManage).toBe("platform.curriculum.manage");
   });
 
+  it("opens the platform question banks with platform.questionbank.manage only", () => {
+    expect(ids([P.questionBankManage])).toEqual(["questionBanks"]);
+    expect(ids([P.settingsManage, P.featuresManage, P.curriculumManage])).not.toContain("questionBanks");
+    expect(P.questionBankManage).toBe("platform.questionbank.manage");
+  });
+
+  it("opens tutor billing with platform.billing.manage only, under its own group", () => {
+    expect(ids([P.billingManage])).toEqual(["billing"]);
+    // Settings, audit and review permissions do not open the plans, prices and invoices.
+    expect(ids([P.settingsManage, P.auditRead, P.tutorsReview, P.subscriptionsManage])).not.toContain("billing");
+    expect(P.billingManage).toBe("platform.billing.manage");
+    expect(visibleGroups(new Set([P.billingManage])).map((g) => [g.id, g.sections.map((s) => s.id)])).toEqual([["billing", ["billing"]]]);
+  });
+
   it("groups the visible sections and leaves out empty groups", () => {
     const groups = (permissions: string[]) => visibleGroups(new Set(permissions)).map((g) => [g.id, g.sections.map((s) => s.id)]);
     expect(groups([])).toEqual([]);
     expect(groups([P.auditRead])).toEqual([["operations", ["audit", "support"]]]);
     expect(groups([P.usersSearch])).toEqual([["safety", ["users"]]]);
     expect(groups(Object.values(P))).toEqual([
-      ["configuration", ["schools", "organizations", "featureFlags", "settings", "curriculum"]],
-      ["safety", ["moderation", "safeguarding", "users", "tutors", "dataGovernance"]],
-      ["operations", ["audit", "support", "health", "releaseGates"]],
+      ["configuration", ["schools", "organizations", "featureFlags", "settings", "curriculum", "questionBanks"]],
+      ["safety", ["moderation", "safeguarding", "users", "tutors", "tutorRequirements", "dataGovernance"]],
+      ["operations", ["audit", "support", "health", "sms", "releaseGates", "tutoringBookings", "tutoringGroupDisputes", "downloads"]],
+      ["billing", ["billing", "tutoringRefunds", "marketplace", "schoolPayouts", "reconciliation"]],
     ]);
   });
 
@@ -79,15 +100,65 @@ describe("visibleSections", () => {
       "featureFlags",
       "settings",
       "curriculum",
+      "questionBanks",
       "audit",
       "moderation",
       "safeguarding",
       "users",
       "tutors",
+      "tutorRequirements",
       "dataGovernance",
       "support",
       "health",
+      "sms",
       "releaseGates",
+      "billing",
+      "tutoringBookings",
+      "tutoringGroupDisputes",
+      "tutoringRefunds",
+      "marketplace",
+      "schoolPayouts",
+      "downloads",
+      "reconciliation",
     ]);
+  });
+
+  it("opens the reconciliation with platform.payments.reconcile only (M29)", () => {
+    expect(ids([P.paymentsReconcile])).toEqual(["reconciliation"]);
+    expect(ids([P.schoolPayoutsManage, P.billingManage, P.tutoringFinance, P.settingsManage])).not.toContain("reconciliation");
+    expect(P.paymentsReconcile).toBe("platform.payments.reconcile");
+  });
+
+  it("opens school payouts with platform.school_payouts.manage only (D46)", () => {
+    expect(ids([P.schoolPayoutsManage])).toEqual(["schoolPayouts"]);
+    expect(ids([P.tutoringFinance, P.billingManage, P.settingsManage])).not.toContain("schoolPayouts");
+    expect(P.schoolPayoutsManage).toBe("platform.school_payouts.manage");
+  });
+
+  it("opens the group dispute queue with operations' permission only (M47c)", () => {
+    expect(ids([P.tutoringManage])).toContain("tutoringGroupDisputes");
+    expect(ids([P.tutoringFinance])).not.toContain("tutoringGroupDisputes");
+  });
+
+  it("opens the lesson bookings with either tutoring permission and the refund queue with finance only (M46)", () => {
+    expect(ids([P.tutoringManage])).toEqual(["tutoringBookings", "tutoringGroupDisputes", "marketplace"]);
+    expect(ids([P.tutoringFinance])).toEqual(["tutoringBookings", "tutoringRefunds", "marketplace"]);
+    expect(ids([P.billingManage, P.auditRead, P.tutorsReview])).not.toContain("tutoringBookings");
+    expect(P.tutoringManage).toBe("platform.tutoring.manage");
+    expect(P.tutoringFinance).toBe("platform.tutoring.finance");
+  });
+
+  it("opens the marketplace with either tutoring permission, and nothing else does (M49)", () => {
+    expect(ids([P.tutoringManage])).toContain("marketplace");
+    expect(ids([P.tutoringFinance])).toContain("marketplace");
+    expect(ids([P.billingManage, P.settingsManage, P.auditRead, P.tutorsReview])).not.toContain("marketplace");
+  });
+
+  it("opens SMS delivery with platform.sms.read or platform.sms.manage only", () => {
+    expect(ids([P.smsRead])).toEqual(["sms"]);
+    expect(ids([P.smsManage])).toEqual(["sms"]);
+    expect(ids([P.healthRead, P.settingsManage, P.auditRead])).not.toContain("sms");
+    expect(P.smsRead).toBe("platform.sms.read");
+    expect(P.smsManage).toBe("platform.sms.manage");
   });
 });

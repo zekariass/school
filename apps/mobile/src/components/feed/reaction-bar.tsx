@@ -13,7 +13,7 @@ import { Tint } from './tint';
 const GLYPH: Record<ReactionType, string> = { HEART: '❤️', LIKE: '👍', CLAP: '👏', STAR: '⭐' };
 
 /**
- * The four reactions as pill chips with their counts, one per person; yours is outlined and tinted. The tap answers at once
+ * The four reactions as small pill chips (36 pt high, a hit slop makes the target 44) with their counts, one per person; yours is outlined and tinted. The tap answers at once
  * (the counts change before the server replies) and a second tap on your own takes it back. Each pill names itself, its count
  * and whether it is yours for screen readers. `children` (the comment pill) sit in the same row.
  */
@@ -31,10 +31,10 @@ export function ReactionBar({
   children?: ReactNode;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radii, spacing } = useAppTheme();
 
   return (
-    <View style={{ flexDirection: 'row', gap: spacing[2], flexWrap: 'wrap', alignItems: 'center' }}>
+    <View style={{ flexDirection: 'row', gap: spacing[1], flexWrap: 'wrap', alignItems: 'center' }}>
       {REACTIONS.map((reaction) => {
         const selected = mine === reaction;
         const count = counts[reaction] ?? 0;
@@ -49,13 +49,13 @@ export function ReactionBar({
             onPress={() => onReact(nextReaction(mine, reaction))}
             hitSlop={4}
             style={({ pressed }) => ({
-              minHeight: minTouchTarget - 4,
-              minWidth: minTouchTarget + spacing[2],
-              paddingHorizontal: spacing[3],
+              minHeight: 36,
+              minWidth: 44,
+              paddingHorizontal: spacing[2],
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 6,
+              gap: 4,
               borderRadius: radii.full,
               overflow: 'hidden',
               borderWidth: selected ? 2 : 1,
@@ -64,7 +64,7 @@ export function ReactionBar({
               opacity: disabled ? 0.5 : 1,
             })}>
             {selected ? <Tint color={colors.primary} opacity={0.14} /> : null}
-            <Text accessibilityElementsHidden importantForAccessibility="no" style={{ fontSize: 18, lineHeight: 24 }}>
+            <Text accessibilityElementsHidden importantForAccessibility="no" style={{ fontSize: 16, lineHeight: 22 }}>
               {GLYPH[reaction]}
             </Text>
             {count > 0 ? (

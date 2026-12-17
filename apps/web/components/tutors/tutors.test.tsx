@@ -5,10 +5,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { ConsoleProvider } from "@/components/console/console-context";
 import { TutorRequestPanel, TutorRequestView } from "@/components/console/tutor-request-view";
+import { ClassReviewCard } from "@/components/console/tutor-class-reviews";
 import { ListingCard, RequestRow, TutorsView } from "@/components/console/tutors-view";
 import { P } from "@/lib/console/permissions";
 import { tk } from "@/lib/tutors/queries";
-import type { TutorCapabilities, TutorListingReviewItem, TutorProfile, TutorQueueItem, TutorReviewDetail, TutorVerification } from "@/lib/tutors/types";
+import { CLASS_REVIEW_REASONS } from "@/lib/tutors/types";
+import { classDecisionBody } from "@/lib/tutors/view";
+import type { ClassReviewItem, TutorCapabilities, TutorListingReviewItem, TutorProfile, TutorQueueItem, TutorReviewDetail, TutorVerification } from "@/lib/tutors/types";
 import { CreateProfile } from "./create-profile";
 import { ListingTab } from "./listing-tab";
 import { QualificationsTab } from "./qualifications-tab";
@@ -44,6 +47,8 @@ const REQUEST = "7b2e1d63-2222-4333-8444-555566667777";
 
 function render(node: React.ReactNode, seed?: (client: QueryClient) => void, permissions: string[] = [P.tutorsReview]) {
   const client = new QueryClient({ defaultOptions: { queries: { retryOnMount: false } } });
+  // The tutor terms are accepted here: the gate itself is tested with the inquiry screens.
+  client.setQueryData(["tutors", "terms"], { accepted: true, content: "Terms", effectiveFrom: "2026-01-01T00:00:00Z", languageCode: "en", title: "Terms for tutors", versionId: "8d413f85-4444-4555-8666-777788889999", versionLabel: "2026-12" });
   seed?.(client);
   return renderToStaticMarkup(
     <NextIntlClientProvider locale="en" messages={en}>
@@ -167,6 +172,54 @@ describe("verification as the tutor sees it", () => {
     );
     expect(ready).toContain('data-testid="tutor-submit-verification"');
     expect(ready).not.toContain("Still missing");
+  });
+
+  it("shows the validity, the minors rule and when an accepted document expires", () => {
+    const html = panel(
+      verification({
+        profileStatus: "VERIFIED",
+        requestStatus: "VERIFIED",
+        requirements: [
+          {
+            code: "POLICE_CLEARANCE",
+            name: "Police clearance",
+            mandatory: false,
+            requiresDocument: true,
+            requiredForMinors: true,
+            validityMonths: 12,
+            document: { mediaId: "m1", status: "ACCEPTED", issuedOn: "2026-01-15", expiresOn: "2027-01-15", expired: false },
+          },
+        ],
+      }),
+    );
+    expect(html).toContain(en.tutors.verification.minorsRequired);
+    expect(html).toContain("Valid 12 months from the date on it");
+    expect(html).toContain('data-state="accepted"');
+    expect(html).toContain("Expires 2027-01-15");
+    expect(html).not.toContain(en.tutors.verification.expiredHint);
+  });
+
+  it("says an expired document counts for nothing and offers a new one", () => {
+    const html = panel(
+      verification({
+        profileStatus: "VERIFIED",
+        requestStatus: "VERIFIED",
+        requirements: [
+          {
+            code: "POLICE_CLEARANCE",
+            name: "Police clearance",
+            mandatory: false,
+            requiresDocument: true,
+            document: { mediaId: "m1", status: "ACCEPTED", issuedOn: "2025-01-15", expiresOn: "2026-01-15", expired: true },
+          },
+        ],
+      }),
+    );
+    expect(html).toContain('data-state="expired"');
+    expect(html).toContain(en.tutors.verification.document.expired);
+    expect(html).toContain("Expired 2026-01-15");
+    expect(html).toContain(en.tutors.verification.expiredHint);
+    expect(html).toContain(en.tutors.verification.renew);
   });
 
   it("locks the documents while a reviewer has them", () => {
@@ -421,6 +474,70 @@ describe("the listing review", () => {
     const html = render(<TutorsView />, (client) => client.setQueryData(tk.listings, { pages: [{ items: [item()] }], pageParams: [undefined] }));
     // The listing tab is rendered on demand; the tabs themselves are present.
     expect(html).toContain(en.console.tutors.tabs.listings);
+  });
+});
+
+describe("the review of a group class on its own (D67)", () => {
+  const CLASS = "9c3f2e74-3333-4444-8555-666677778888";
+  const item = (over: Partial<ClassReviewItem> = {}): ClassReviewItem => ({
+    classId: CLASS,
+    tutorId: TUTOR,
+    tutorName: "Amina Otieno",
+    countryCode: "KE",
+    deliveryMode: "ONLINE",
+    title: "Science <i>stories</i>",
+    description: "Weekly experiments.\nBring a notebook.",
+    subjectName: "Physics",
+    ageGroups: ["PRIMARY"],
+    imageMediaId: "new-picture",
+    approvedImageMediaId: "old-picture",
+    submittedAt: "2026-12-01T08:00:00Z",
+    contentRev: 4,
+    everApproved: true,
+    ...over,
+  });
+
+  it("shows one class's words as plain text, the new and the approved picture, and names the revision", () => {
+    const html = render(<ClassReviewCard item={item()} />);
+    expect(html).toContain("Science &lt;i&gt;stories&lt;/i&gt;");
+    expect(html).not.toContain("<i>stories");
+    expect(html).toContain("Weekly experiments.");
+    expect(html).toContain('data-rev="4"');
+    expect(html).toContain("Revision 4");
+    expect(html).toContain('data-media="new-picture"');
+    expect(html).toContain('data-media="old-picture"');
+    expect(html).toContain(en.console.tutors.classes.newImage);
+    expect(html).toContain(en.console.tutors.classes.approvedImage);
+    expect(html).toContain(en.console.tutors.classes.isChange);
+    expect(html).toContain('data-testid="tutor-class-approve"');
+    expect(html).toContain('data-testid="tutor-class-reject"');
+  });
+
+  it("marks a new class, and shows one picture when nothing changed in it", () => {
+    const html = render(<ClassReviewCard item={item({ everApproved: false, approvedImageMediaId: undefined })} />);
+    expect(html).toContain(en.console.tutors.classes.isNew);
+    expect(html).not.toContain(en.console.tutors.classes.approvedImage);
+    expect(render(<ClassReviewCard item={item({ imageMediaId: undefined, approvedImageMediaId: undefined })} />)).toContain(en.console.tutors.classes.noImage);
+  });
+
+  it("has its own tab in the tutors' console, apart from the listings", () => {
+    const html = render(<TutorsView />, (client) => client.setQueryData(tk.classReviews, { pages: [{ items: [item()] }], pageParams: [undefined] }));
+    expect(html).toContain(en.console.tutors.tabs.classes);
+    expect(html).toContain(en.console.tutors.tabs.listings);
+  });
+
+  it("builds a decision that names the revision and needs a reason for a return to draft", () => {
+    expect(classDecisionBody(4, "APPROVE", "")).toEqual({ ok: true, body: { contentRev: 4, decision: "APPROVE" } });
+    expect(classDecisionBody(4, "REJECT", "")).toEqual({ ok: false, problem: "reasonRequired" });
+    expect(classDecisionBody(4, "REJECT", "IMAGE_NOT_ACCEPTED")).toEqual({ ok: true, body: { contentRev: 4, decision: "REJECT", reasonCode: "IMAGE_NOT_ACCEPTED" } });
+  });
+
+  it("has words for every reason the API knows, in both languages", () => {
+    for (const code of CLASS_REVIEW_REASONS) {
+      expect(en.console.tutors.classReason[code]).toBeTruthy();
+      expect(messages.am.console.tutors.classReason[code]).toBeTruthy();
+      expect(en.groupClasses.tutor.reason[code]).toBeTruthy();
+    }
   });
 });
 

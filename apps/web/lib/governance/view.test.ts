@@ -239,7 +239,8 @@ describe("retention policies", () => {
     expect(canRemovePolicy({ scopeType: "SCHOOL" })).toBe(true);
   });
 
-  it("shows the start of an id", () => {
+  it("shows the end of an id: the start of a UUIDv7 is the time, the same for everything made in one minute", () => {
+    expect(shortId("01a25883-19b9-7851-b2d5-1ead2efe14f5")).toBe("2efe14f5");
     expect(shortId(SCHOOL)).toBe("33333333");
   });
 });

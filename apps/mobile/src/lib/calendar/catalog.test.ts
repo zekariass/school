@@ -35,7 +35,7 @@ describe('the calendar catalog', () => {
     for (const match of readFileSync(file, 'utf8').matchAll(/mobile\.calendar\.[A-Za-z0-9_.]*[A-Za-z0-9_]/g)) used.add(match[0]);
   }
   // Keys built at run time are written out here.
-  for (const source of ['HOLIDAY', 'ACADEMIC_PERIOD', 'PERSONAL_EVENT', 'EVENT']) {
+  for (const source of ['HOLIDAY', 'ACADEMIC_PERIOD', 'PERSONAL_EVENT', 'EVENT', 'EXAM_SITTING']) {
     for (const kind of ['YEAR_START', 'YEAR_END', 'PERIOD_START', 'PERIOD_END', 'PUBLIC', 'SCHOOL_EVENT', 'CLASS_EVENT', 'EXAM', 'PARENT_MEETING', 'OTHER']) used.add(itemStyle({ source, kind }).labelKey);
   }
   for (const chip of SOURCE_CHIPS) used.add(chip.labelKey);

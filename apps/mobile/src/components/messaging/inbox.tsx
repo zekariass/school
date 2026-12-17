@@ -18,6 +18,7 @@ import { TabHeader } from '../tab-header';
 import { Button, EmptyState, Sheet, Text } from '../ui';
 
 import { ConversationRow } from './conversation-row';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * The messages tab of a role: the inbox (a guardian's grouped by child), unread counts, "you are observing" rows, pull to refresh,
@@ -75,13 +76,13 @@ function Inbox({ role }: { role: Role }) {
         sections={sections}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <View style={{ paddingHorizontal: spacing[5], paddingBottom: spacing[2] }}>
+          <View style={{ paddingHorizontal: SCREEN_INSET, paddingBottom: spacing[2] }}>
             <ConversationRow item={item} now={now} />
           </View>
         )}
         renderSectionHeader={({ section }) =>
           showHeaders ? (
-            <View style={{ paddingHorizontal: spacing[5], paddingTop: spacing[3], paddingBottom: spacing[2], backgroundColor: colors.background }}>
+            <View style={{ paddingHorizontal: SCREEN_INSET, paddingTop: spacing[3], paddingBottom: spacing[2], backgroundColor: colors.background }}>
               <Text variant="label" tone="muted" accessibilityRole="header">
                 {section.childName ? t('mobile.messaging.inbox.aboutChild', { child: section.childName }) : t('mobile.messaging.inbox.notAboutChild')}
               </Text>
@@ -89,7 +90,7 @@ function Inbox({ role }: { role: Role }) {
           ) : null
         }
         stickySectionHeadersEnabled={false}
-        ListHeaderComponent={<View style={{ paddingHorizontal: spacing[5], paddingTop: insets.top + spacing[4] }}>{header}</View>}
+        ListHeaderComponent={<View style={{ paddingHorizontal: SCREEN_INSET, paddingTop: insets.top + spacing[4] }}>{header}</View>}
         contentContainerStyle={{ flexGrow: 1, paddingBottom: spacing[6] }}
         refreshControl={
           <RefreshControl
@@ -110,11 +111,11 @@ function Inbox({ role }: { role: Role }) {
               <ActivityIndicator color={colors.primary} />
             </View>
           ) : inbox.query.isError ? (
-            <View style={{ paddingHorizontal: spacing[5] }}>
+            <View style={{ paddingHorizontal: SCREEN_INSET }}>
               <ProblemBanner error={inbox.query.error} fallbackTitle={t('mobile.messaging.inbox.loadFailedTitle')} fallbackBody={t('mobile.messaging.inbox.loadFailedBody')} onRetry={() => void inbox.query.refetch()} />
             </View>
           ) : (
-            <View style={{ flex: 1, paddingHorizontal: spacing[5] }}>
+            <View style={{ flex: 1, paddingHorizontal: SCREEN_INSET }}>
               <EmptyState
                 icon={{ ios: 'bubble.left.and.bubble.right.fill', android: 'forum' }}
                 title={role === 'student' ? t('mobile.messaging.inbox.emptyStudentTitle') : t('mobile.messaging.inbox.emptyTitle')}
@@ -127,7 +128,7 @@ function Inbox({ role }: { role: Role }) {
           inbox.query.isFetchingNextPage ? (
             <ActivityIndicator color={colors.primary} style={{ paddingVertical: spacing[4] }} />
           ) : inbox.query.isError && inbox.items.length > 0 ? (
-            <View style={{ paddingHorizontal: spacing[5], gap: spacing[2] }}>
+            <View style={{ paddingHorizontal: SCREEN_INSET, gap: spacing[2] }}>
               <Text tone="muted">{t('mobile.messaging.inbox.nextPageFailed')}</Text>
               <Button variant="ghost" fullWidth={false} label={t('common.retry')} onPress={() => void inbox.query.fetchNextPage()} />
             </View>

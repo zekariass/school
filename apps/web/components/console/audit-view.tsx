@@ -29,6 +29,7 @@ import { errorMessage } from "@/lib/console/errors";
 import { PLATFORM_GC_MS, fetchAuditCounts, pak } from "@/lib/console/platform-admin";
 import { fetchAudit, queryKeys, type AuditEntry } from "@/lib/console/queries";
 import { cn } from "@/lib/utils";
+import { shortId } from "@/lib/short-id";
 import { FormField } from "./form-field";
 import { ProblemNotice } from "./problem-notice";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "./states";
@@ -405,7 +406,7 @@ function IdButton({ id, label, onClick }: { id: string; label: string; onClick: 
         "hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring",
       )}
     >
-      {id.slice(0, 8)}
+      {shortId(id)}
     </button>
   );
 }

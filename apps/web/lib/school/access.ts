@@ -35,6 +35,7 @@ export const SP = {
   feesRecord: "school.fees.record",
   feesVerify: "school.fees.verify",
   feesVoid: "school.fees.void",
+  feesReport: "school.fees.report",
   timetableManage: "school.timetable.manage",
   libraryManage: "school.library.manage",
   dataGovernance: "school.data_governance.manage",
@@ -42,9 +43,14 @@ export const SP = {
   idcardsManage: "school.idcards.manage",
   gradingManage: "school.grading.manage",
   gradingApprove: "school.grading.approve",
+  examsManage: "school.exams.manage",
+  gradingRead: "school.grading.read",
+  reportCardsIssue: "school.reportcards.issue",
+  reportCardsSign: "school.reportcards.sign",
   lessonPlansRead: "school.lesson_plans.read",
   lessonPlansReview: "school.lesson_plans.review",
   lessonPlansManage: "school.lesson_plans.manage",
+  planManage: "school.plan.manage",
 } as const;
 
 export interface ScopeLike {
@@ -119,8 +125,12 @@ export type NavId =
   | "curriculum"
   | "idcards"
   | "grading"
+  | "questionBanks"
+  | "reportCards"
   | "policies"
-  | "dataGovernance";
+  | "dataGovernance"
+  | "downloads"
+  | "billing";
 
 /** What the menu needs to know beyond `/me`: whether the school has the timetable on (its capabilities say so; the feature ships off). */
 export interface NavOptions {
@@ -133,6 +143,10 @@ export interface NavOptions {
   gradingEnabled?: boolean;
   /** Whether lesson planning is on and the caller can do something with it (`GET .../lesson-plans/capabilities`; the feature ships off). */
   lessonPlansEnabled?: boolean;
+  /** Whether the school has question banks on for this person (`GET .../exams/capabilities` says `questionBanks`; the feature ships off). */
+  questionBanksEnabled?: boolean;
+  /** Whether report cards are on for the school (`GET .../documents/capabilities` says `enabled`; the feature ships off). */
+  reportCardsEnabled?: boolean;
 }
 
 /** The workspace menu for this access, in display order. */
@@ -168,9 +182,10 @@ export function navItems(access: SchoolAccess, options: NavOptions = {}): NavId[
   if (access.isTeacher || access.isStaff) items.push("concern");
   // The school's calendar: members who work at the school (the API decides who may create what, from its capabilities).
   if (canOpenCalendar(access)) items.push("calendar");
-  // Fees: holders of `school.fees.read` (administrators, bursars, finance managers). The menu hides the item while the school
-  // has the feature off (`useFeesAvailable`): the API answers 403 `fee.feature_disabled` then. Teachers never see balances.
-  if (can(SP.feesRead)) items.push("fees");
+  // Fees: holders of `school.fees.read` (administrators, bursars, finance managers) and of `school.fees.report` (also campus
+  // administrators, who see only the reports). The menu hides the item while the school has the feature off (`useFeesAvailable`):
+  // the API answers 403 `fee.feature_disabled` then. Teachers never see balances.
+  if (can(SP.feesRead) || can(SP.feesReport)) items.push("fees");
   // The timetable: members who work at the school, and only where the school has it on (`GET .../timetable/capabilities`).
   if (options.timetableEnabled && canOpenTimetable(access)) items.push("timetable");
   // Lesson plans (staff only): only where the school has them on and the API says the caller can do something with them.
@@ -184,10 +199,20 @@ export function navItems(access: SchoolAccess, options: NavOptions = {}): NavId[
   if (can(SP.idcardsManage)) items.push("idcards");
   // Grading schemes and rubrics: holders of `school.grading.manage`, and only where the school has grading on (teachers use the class page's Grades tab).
   if (options.gradingEnabled && canManageGrading(access)) items.push("grading");
+  // Question banks of online exams: teachers and exam managers, and only where the API lets them in (never students or guardians).
+  if (options.questionBanksEnabled && canOpenQuestionBanks(access)) items.push("questionBanks");
+  // Report cards and transcripts: the registry's readers, issuers and signers, and only where the school has them on.
+  if (options.reportCardsEnabled && canOpenReportCards(access)) items.push("reportCards");
   if (can(SP.policies)) items.push("policies");
   if (can(SP.settings)) items.push("settings");
+  // The school's plan with the platform (M31): holders of `school.plan.manage`. The menu hides the item while school billing is off
+  // for the school (`useSchoolBillingAvailable`): the API answers 403 `school_billing.disabled` then.
+  if (can(SP.planManage)) items.push("billing");
   // Retention periods, legal holds and the erasure requests that need the school's approval: holders of `school.data_governance.manage`.
   if (can(SP.dataGovernance)) items.push("dataGovernance");
+  // Reports prepared in the background (U-34): the people who hold a report permission the Downloads page can serve (fee reports, attendance
+  // reports of the school). What each may ask for is the API's list; a teacher's class report stays on the class page.
+  if (can(SP.feesReport) || can(SP.attendanceManage) || can(SP.attendanceRead)) items.push("downloads");
   if (can(SP.read)) items.push("features");
   return items;
 }
@@ -245,6 +270,16 @@ export function canOpenLibrary(access: SchoolAccess): boolean {
 /** The school's grading schemes and rubrics: the manager permission (teachers grade from the class page). */
 export function canManageGrading(access: Pick<SchoolAccess, "permissions">): boolean {
   return access.permissions.has(SP.gradingManage);
+}
+
+/** The question banks of the school: its teachers and exam managers (the API refuses everybody else). */
+export function canOpenQuestionBanks(access: SchoolAccess): boolean {
+  return access.isTeacher || access.permissions.has(SP.examsManage);
+}
+
+/** Report cards and transcripts of a school: who the API lets read the registry (teachers have none of these). */
+export function canOpenReportCards(access: Pick<SchoolAccess, "permissions">): boolean {
+  return [SP.gradingRead, SP.gradingManage, SP.reportCardsIssue, SP.reportCardsSign].some((p) => access.permissions.has(p));
 }
 
 /** School-wide, campus and grade events: the calendar manager permission (teachers' class events and meetings come from the API's capabilities). */
@@ -315,6 +350,10 @@ export const NAV_PATH: Record<NavId, string> = {
   curriculum: "curriculum",
   idcards: "id-cards",
   grading: "grading",
+  questionBanks: "question-banks",
+  reportCards: "report-cards",
   policies: "policies",
   dataGovernance: "data-governance",
+  downloads: "downloads",
+  billing: "billing",
 };

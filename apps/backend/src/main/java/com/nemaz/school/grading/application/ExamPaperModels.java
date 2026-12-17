@@ -29,6 +29,8 @@ public final class ExamPaperModels {
 
 	private static final String DEVICE_KEY_HELP = "A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device";
 
+	private static final String ATTEMPT_ID_HELP = "Optional: the attempt the screen is showing (ExamSession.attemptId). When it is sent and is not the caller's attempt at this sitting, the request is 409 exam.attempt_changed and nothing is written";
+
 	private ExamPaperModels() {
 	}
 
@@ -68,7 +70,8 @@ public final class ExamPaperModels {
 	@Schema(name = "ExamStartRequest", description = "Starts the caller's attempt, or resumes it. accessCode is needed to start and to move to another device when the exam has one")
 	public record ExamStartRequest(
 			@Schema(description = DEVICE_KEY_HELP) @NotNull(message = "validation.required") @Pattern(regexp = DEVICE_KEY, message = "validation.invalid") String deviceKey,
-			@Size(max = 20, message = "validation.tooLong") String accessCode) {
+			@Size(max = 20, message = "validation.tooLong") String accessCode,
+			@Schema(description = ATTEMPT_ID_HELP) UUID attemptId) {
 		@Override
 		public String toString() {
 			return "ExamStartRequest[redacted]";
@@ -122,7 +125,8 @@ public final class ExamPaperModels {
 	public record ExamSaveRequest(
 			@Schema(description = DEVICE_KEY_HELP) @NotNull(message = "validation.required") @Pattern(regexp = DEVICE_KEY, message = "validation.invalid") String deviceKey,
 			@NotNull(message = "validation.required") @Min(1) @Max(1_000_000) Integer sequence,
-			@NotEmpty(message = "validation.required") @Size(max = 100) List<@Valid @NotNull PaperAnswerEntry> answers) {
+			@NotEmpty(message = "validation.required") @Size(max = 100) List<@Valid @NotNull PaperAnswerEntry> answers,
+			@Schema(description = ATTEMPT_ID_HELP) UUID attemptId) {
 		@Override
 		public String toString() {
 			return "ExamSaveRequest[redacted]";
@@ -138,7 +142,8 @@ public final class ExamPaperModels {
 
 	@Schema(name = "ExamSubmitRequest")
 	public record ExamSubmitRequest(
-			@Schema(description = DEVICE_KEY_HELP) @NotNull(message = "validation.required") @Pattern(regexp = DEVICE_KEY, message = "validation.invalid") String deviceKey) {
+			@Schema(description = DEVICE_KEY_HELP) @NotNull(message = "validation.required") @Pattern(regexp = DEVICE_KEY, message = "validation.invalid") String deviceKey,
+			@Schema(description = ATTEMPT_ID_HELP) UUID attemptId) {
 		@Override
 		public String toString() {
 			return "ExamSubmitRequest[redacted]";
@@ -160,7 +165,8 @@ public final class ExamPaperModels {
 	@Schema(name = "ExamSignalsRequest", description = "Signals the exam screen noticed (also those collected while offline). They are shown to the teacher as a timeline and change nothing")
 	public record ExamSignalsRequest(
 			@Schema(description = DEVICE_KEY_HELP) @NotNull(message = "validation.required") @Pattern(regexp = DEVICE_KEY, message = "validation.invalid") String deviceKey,
-			@NotEmpty(message = "validation.required") @Size(max = 50) List<@Valid @NotNull ExamSignalEntry> signals) {
+			@NotEmpty(message = "validation.required") @Size(max = 50) List<@Valid @NotNull ExamSignalEntry> signals,
+			@Schema(description = ATTEMPT_ID_HELP) UUID attemptId) {
 		@Override
 		public String toString() {
 			return "ExamSignalsRequest[redacted]";

@@ -141,3 +141,39 @@ describe("the student's side", () => {
     for (const match of queries.matchAll(/"(\/api\/v1[^"]*)"/g)) expect(match[1]).toMatch(/^\/api\/v1\/schools\/\{schoolId\}\/quizzes($|\/)/);
   });
 });
+
+describe("a guardian's page for the released answers (M42 follow-up 2)", () => {
+  const FAMILY = [
+    ...files(join(WEB, "components", "quizzes", "family")),
+    ...files(join(WEB, "lib", "quizzes", "family")),
+    ...files(join(WEB, "app", "[locale]", "(app)", "family", "quizzes")),
+  ];
+
+  it("is found and imports nothing of the teacher's", () => {
+    expect(FAMILY.length).toBeGreaterThanOrEqual(3);
+    for (const path of FAMILY) expect(read(path), name(path)).not.toMatch(/quizzes\/staff|exams\/staff|components\/grading\//);
+  });
+
+  it("names nothing that says what is right: it hands the API's review to the review view", () => {
+    for (const path of FAMILY) expect(read(path), name(path)).not.toMatch(/correctAnswer|explanation|acceptedAnswers|isCorrect|\.correct\b|pointsAwarded|\bscore\b|maxScore|\.reduce\(/);
+  });
+
+  it("asks one read and keeps it with gcTime 0, never refetched on focus", () => {
+    const queries = read(join(WEB, "lib", "quizzes", "family", "queries.ts"));
+    expect([...queries.matchAll(/"(\/api\/v1[^"]*)"/g)].map((m) => m[1])).toEqual(["/api/v1/schools/{schoolId}/quizzes/{quizId}/review"]);
+    expect(queries).not.toMatch(/Idempotency-Key|\.(POST|PUT|PATCH|DELETE)\(/);
+    const screen = read(join(WEB, "components", "quizzes", "family", "child-review.tsx"));
+    for (const call of calls(screen, "useQuery")) {
+      expect(call).toContain("gcTime: QUIZ_SECRET_GC_MS");
+      expect(call).toContain("refetchOnWindowFocus: false");
+    }
+  });
+
+  it("gives the page a fixed title and checks all three ids", () => {
+    const pages = FAMILY.filter((p) => p.endsWith("page.tsx"));
+    expect(pages).toHaveLength(1);
+    const source = read(pages[0]!);
+    expect(source).toMatch(/export async function generateMetadata\(\)/);
+    for (const id of ["studentId", "schoolId", "quizId"]) expect(source).toContain(`isUuid(${id})`);
+  });
+});

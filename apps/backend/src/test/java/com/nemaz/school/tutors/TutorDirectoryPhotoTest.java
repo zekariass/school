@@ -47,6 +47,9 @@ class TutorDirectoryPhotoTest extends TutorTestSupport {
 		call(HttpMethod.POST, TUTORS + "/me/listing/submit", tutor, null, 200);
 		assertThat(status(family, photo)).isEqualTo(404);
 		approveListing(tutor);
+		// approved is not enough since M27: the listing also needs a live subscription
+		assertThat(status(family, photo)).isEqualTo(404);
+		subscribe(tutor);
 
 		// in the directory: the listing photo, for verified adults of the country, and only that one
 		assertThat(status(family, photo)).isEqualTo(200);

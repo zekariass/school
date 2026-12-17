@@ -19,6 +19,7 @@ import { forgetConversation } from '@/lib/messaging/runtime';
 import type { Participant } from '@/lib/messaging/types';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * Who is in the conversation (teachers, staff and students by name, guardians only as role labels), what the person may do with
@@ -41,7 +42,7 @@ export default function PeopleScreen() {
   }
   if (conversation.isError || members.isError || !conversation.data || !members.data) {
     return (
-      <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5] }}>
+      <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET }}>
         <ProblemBanner error={conversation.error ?? members.error} fallbackTitle={t('mobile.messaging.conversation.loadFailedTitle')} fallbackBody={t('mobile.messaging.conversation.loadFailedBody')} onRetry={() => { void conversation.refetch(); void members.refetch(); }} />
       </SafeAreaView>
     );
@@ -86,7 +87,7 @@ function People({ conversationId, detail, list }: { conversationId: string; deta
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }}>
+      <ScrollView contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }}>
         <ScreenBand title={t('mobile.messaging.people.title')} icon={{ ios: 'person.2.fill', android: 'group' }} />
         {problem ? (
           <Text tone="destructive" accessibilityLiveRegion="polite">

@@ -22,6 +22,7 @@ import { useCategories, useClassPoints, type PointCategory } from '@/lib/points/
 import { useClassAwards, type AwardTarget } from '@/lib/points/use-class-awards';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * The signature screen: the class as a wall of avatars with point bubbles. Tap a student for the skill sheet,
@@ -147,7 +148,7 @@ export default function ClassPoints() {
 
   if (!cls) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5] }}>
+      <View style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET }}>
         {header}
         {roster.isPending && !cls ? null : (
           <EmptyState
@@ -178,7 +179,7 @@ export default function ClassPoints() {
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
-        contentContainerStyle={{ paddingHorizontal: spacing[5], paddingTop: spacing[2], paddingBottom: bottomPad + insets.bottom, gap: spacing[4] }}>
+        contentContainerStyle={{ paddingHorizontal: SCREEN_INSET, paddingTop: spacing[2], paddingBottom: bottomPad + insets.bottom, gap: spacing[4] }}>
         <View style={{ flexDirection: 'row', gap: spacing[3], alignItems: 'stretch' }}>
           <Pressable
             accessibilityRole="button"

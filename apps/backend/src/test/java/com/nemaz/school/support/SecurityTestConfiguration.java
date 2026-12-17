@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Primary;
 
 /** Test doubles shared by every integration test (imported by {@code @IntegrationTest}). */
 @TestConfiguration(proxyBeanMethods = false)
-@Import(Personas.class)
+@Import({ Personas.class, ClassroomTestConfiguration.class })
 public class SecurityTestConfiguration {
 
 	@Bean
@@ -57,6 +57,13 @@ public class SecurityTestConfiguration {
 		return new RecordingSmsAdapter();
 	}
 
+	/** The credentials of SMS providers: a map the tests fill (never the environment). */
+	@Bean
+	@Primary
+	TestSmsSecrets testSmsSecrets() {
+		return new TestSmsSecrets();
+	}
+
 	/** A target type of a later milestone, registered through the moderation SPIs only (see its Javadoc). */
 	@Bean
 	FakeModerationTarget fakeModerationTarget() {
@@ -69,11 +76,40 @@ public class SecurityTestConfiguration {
 		return new RecordingMessages();
 	}
 
+	// t4 tutor inquiries (M27a)
+	/** The tutor's listing state: the real one unless a test lets a subscription lapse at once. */
+	@Bean
+	@Primary
+	ControllableTutorListingStatus controllableTutorListingStatus(org.springframework.context.ApplicationContext context) {
+		return new ControllableTutorListingStatus(context);
+	}
+
+	// t4 tutor services (M44)
+	/** The tutor's busy times: none unless a test adds one (the booking milestone's lessons will report through the same port). */
+	@Bean
+	ControllableBusyTimes controllableBusyTimes() {
+		return new ControllableBusyTimes();
+	}
+
 	// t3 payments (M22a)
 	/** A payable type of a later milestone, registered through the payments SPI only (see its Javadoc). */
 	@Bean
 	FakePayableSource fakePayableSource() {
 		return new FakePayableSource();
+	}
+
+	// u34 background reports
+	/** A report of a later milestone, registered through the report SPI only (see its Javadoc). */
+	@Bean
+	ControllableReportSource controllableReportSource(com.nemaz.school.common.security.SchoolGate gate) {
+		return new ControllableReportSource(gate);
+	}
+
+	// m29 payment reconciliation
+	/** The reversal side of the test payable (see its Javadoc). */
+	@Bean
+	FakePayableReversal fakePayableReversal() {
+		return new FakePayableReversal();
 	}
 
 }

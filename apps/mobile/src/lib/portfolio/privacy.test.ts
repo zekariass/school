@@ -46,7 +46,7 @@ describe('portfolio privacy', () => {
 
   it('never puts text in a route: only ids go into params', () => {
     // Every `params:` object of the portfolio code names ids (and nothing else).
-    const allowed = new Set(['schoolId', 'itemId', 'classId', 'studentId']);
+    const allowed = new Set(['schoolId', 'itemId', 'classId', 'studentId', 'collectionId']);
     const offenders: string[] = [];
     for (const file of files.filter((candidate) => candidate.endsWith('.tsx'))) {
       for (const match of readFileSync(file, 'utf8').matchAll(/params:\s*\{([^}]*)\}/g)) {

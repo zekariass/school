@@ -203,6 +203,8 @@ export function AssignmentFormDialog({
         ) : null}
         <p className="text-sm text-muted-foreground">{t("zoneNote", { zone: timeZone })}</p>
 
+        <CheckboxField label={t("groupWork")} hint={t("groupWorkHint")} checked={state.groupWork} onChange={(groupWork) => set({ groupWork })} disabled={locked} />
+
         <fieldset className="flex flex-col gap-2" disabled={locked}>
           <legend className="text-sm font-medium">{t("audience")}</legend>
           <div role="radiogroup" aria-label={t("audience")} className="flex flex-wrap gap-2">

@@ -83,10 +83,24 @@ public final class ExamModels {
 		}
 	}
 
+	@Schema(name = "ExamCapabilities", description = "What online exams offer the caller in one school, for menus and links. Everything is false while the features are off")
+	public record Capabilities(@Schema(description = "The school has grading and exams on", requiredMode = Schema.RequiredMode.REQUIRED) boolean enabled,
+			@Schema(description = "The caller may open the school's question banks", requiredMode = Schema.RequiredMode.REQUIRED) boolean questionBanks,
+			@Schema(description = "The caller is a student whose own exam list is not empty", requiredMode = Schema.RequiredMode.REQUIRED) boolean hasExams) {
+	}
+
+	@Schema(name = "ExamQuizCapabilities", description = "What the caller may do with online exams and question banks on one quiz they grade")
+	public record QuizCapabilities(@Schema(description = "The school has grading and exams on", requiredMode = Schema.RequiredMode.REQUIRED) boolean enabled,
+			@Schema(description = "The quiz has a sitting to read", requiredMode = Schema.RequiredMode.REQUIRED) boolean scheduled,
+			@Schema(description = "The caller may schedule a sitting for this quiz (its questions are checked when scheduling)", requiredMode = Schema.RequiredMode.REQUIRED) boolean canSchedule,
+			@Schema(description = "The caller may copy questions from banks into this quiz", requiredMode = Schema.RequiredMode.REQUIRED) boolean canCompose) {
+	}
+
 	@Schema(name = "ExamAccommodation")
 	public record Accommodation(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID studentId, String studentName,
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) int extraTimePct,
-			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) ReasonCode reasonCode) {
+			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) ReasonCode reasonCode,
+			@Schema(description = "The caller may remove this extra time (not once the student has started)", requiredMode = Schema.RequiredMode.REQUIRED) boolean canRemove) {
 		@Override
 		public String toString() {
 			return "Accommodation[redacted]";

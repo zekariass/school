@@ -1,8 +1,9 @@
 import type { QuizDetail } from "./types";
 
 /**
- * Which steps a quiz's screen offers, from its state and from `canWrite` of its gradebook column (the quiz answer itself
- * carries no such flag). The API checks each step again. Pure.
+ * Which steps a quiz's screen offers, from its state and from the quiz's own `canWrite`. Never the gradebook column's flag:
+ * that one is false while the quiz is being taken, which is when it is closed and its essays are marked. The API checks each
+ * step again. Pure.
  */
 export interface QuizActions {
   /** Settings, questions and deleting: a draft only. */
@@ -15,9 +16,9 @@ export interface QuizActions {
 }
 
 export function quizActions(
-  quiz: Pick<QuizDetail, "status" | "closed" | "answersRelease" | "answersReleased" | "assessmentStatus">,
-  canWrite: boolean,
+  quiz: Pick<QuizDetail, "status" | "closed" | "answersRelease" | "answersReleased" | "assessmentStatus" | "canWrite">,
 ): QuizActions {
+  const { canWrite } = quiz;
   const draft = quiz.status === "DRAFT";
   const given = quiz.status === "PUBLISHED";
   const marksOpen = quiz.assessmentStatus !== "PUBLISHED";
