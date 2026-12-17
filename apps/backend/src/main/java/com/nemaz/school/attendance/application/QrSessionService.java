@@ -14,6 +14,8 @@ import java.util.UUID;
 
 import com.nemaz.school.academic.ClassAccess.ClassRef;
 import com.nemaz.school.academic.SchoolPeople.PersonCard;
+import com.nemaz.school.attendance.application.AttendanceSlots.DaySlots;
+import com.nemaz.school.attendance.application.AttendanceSlots.Period;
 import com.nemaz.school.attendance.application.CheckinModels.OpenClassQrSessionRequest;
 import com.nemaz.school.attendance.application.CheckinModels.OpenStaffQrSessionRequest;
 import com.nemaz.school.attendance.application.CheckinModels.QrCode;
@@ -79,8 +81,11 @@ public class QrSessionService {
 
 	private final StaffAttendanceService staff;
 
+	private final AttendanceSlots daySlots;
+
 	QrSessionService(AttendanceAccess access, AttendanceSettings settings, AttendanceKeys keys, SchoolTime time, JdbcClient jdbc,
-			AuditLog audit, RollService rolls, StaffAttendanceService staff) {
+			AuditLog audit, RollService rolls, StaffAttendanceService staff, AttendanceSlots daySlots) {
+		this.daySlots = daySlots;
 		this.access = access;
 		this.settings = settings;
 		this.keys = keys;
@@ -116,17 +121,21 @@ public class QrSessionService {
 		this.access.requireMethod(schoolId, AttendanceSettings.METHOD_QR_ROTATING);
 		requireCodes();
 		String slot = (cmd.slot() == null || cmd.slot().isBlank()) ? "DAY" : cmd.slot();
-		if (!this.settings.slots(schoolId).contains(slot)) {
-			throw ApiException.badRequest("attendance.slot_not_enabled");
-		}
-		if (cmd.subjectId() != null) {
-			this.rolls.requirePeriodSubject(schoolId, classId, slot, cmd.subjectId());
-		}
-		int minutes = minutes(cmd.durationMinutes(), DEFAULT_CLASS_MINUTES, MAX_CLASS_MINUTES);
-		Integer late = lateAfter(cmd.lateAfterMinutes());
 		ZoneId zone = this.time.zoneOf(ref);
 		Instant now = this.time.now();
 		LocalDate today = this.time.today(zone);
+		DaySlots offered = this.daySlots.of(schoolId, classId, today);
+		if (!offered.slots().contains(slot)) {
+			throw ApiException.badRequest("attendance.slot_not_enabled");
+		}
+		Period lesson = offered.period(slot);
+		if (cmd.subjectId() != null && !(lesson != null && cmd.subjectId().equals(lesson.subjectId()))) {
+			this.rolls.requirePeriodSubject(schoolId, classId, slot, cmd.subjectId());
+		}
+		// A code opened for a period of the timetable carries that lesson's subject unless the teacher chose another.
+		UUID subjectId = (cmd.subjectId() != null) ? cmd.subjectId() : (lesson != null) ? lesson.subjectId() : null;
+		int minutes = minutes(cmd.durationMinutes(), DEFAULT_CLASS_MINUTES, MAX_CLASS_MINUTES);
+		Integer late = lateAfter(cmd.lateAfterMinutes());
 		if (!now.isBefore(this.rolls.locksAt(schoolId, today, zone))) {
 			throw ApiException.conflict("attendance.session_locked");
 		}
@@ -139,7 +148,7 @@ public class QrSessionService {
 			.param("date", java.sql.Date.valueOf(today))
 			.param("slot", slot)
 			.update();
-		UUID id = insert(schoolId, "STUDENT", classId, today, slot, cmd.subjectId(), null, user.userId(), now, minutes, late);
+		UUID id = insert(schoolId, "STUDENT", classId, today, slot, subjectId, null, user.userId(), now, minutes, late);
 		this.audit.record(AuditEntry.of("attendance.qr_session.open", AuditOutcome.SUCCESS)
 			.target("attendance_qr_session", id)
 			.school(schoolId)

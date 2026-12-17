@@ -60,8 +60,10 @@ function useReturnText(kind: ReturnKind): (key: string) => string {
   const tutor = useTranslations("tutors.subscription.return");
   const lesson = useTranslations("lessons.return");
   const group = useTranslations("groupClasses.return");
+  const school = useTranslations("schoolBilling.return");
   // Every namespace has the outcome keys (`<outcome>.title|body`, `checking`, ...); the links have a few of their own.
-  return (key) => (kind === "tutor" ? tutor(key as never) : kind === "lesson" ? lesson(key as never) : kind === "group" ? group(key as never) : fees(key as never));
+  return (key) =>
+    kind === "tutor" ? tutor(key as never) : kind === "lesson" ? lesson(key as never) : kind === "group" ? group(key as never) : kind === "school" ? school(key as never) : fees(key as never);
 }
 
 function Status({ paymentId, invoiceId, kind }: { paymentId: string; invoiceId: string; kind: ReturnKind }) {
@@ -102,6 +104,7 @@ function Status({ paymentId, invoiceId, kind }: { paymentId: string; invoiceId: 
     if (outcome !== "succeeded") return;
     void client.invalidateQueries({ queryKey: kind === "tutor" ? tk.profile : kind === "lesson" ? lk.family : kind === "group" ? gk.root : fk.family });
     if (kind === "tutor") void client.invalidateQueries({ queryKey: sk.state });
+    if (kind === "school") void client.invalidateQueries({ queryKey: ["school-billing"] });
   }, [outcome, client, kind]);
 
   if (gone) return <Unknown kind={kind} />;
@@ -189,6 +192,16 @@ export function ReturnOutcome({
 
 function Links({ invoiceId, kind }: { invoiceId: string; kind: ReturnKind }) {
   const t = useReturnText(kind);
+  // M31: a school's plan invoice is read on the workspace's plan page, which the home page leads to (no slug is remembered)
+  if (kind === "school") {
+    return (
+      <div className="flex flex-wrap gap-2">
+        <Button asChild className="min-h-11">
+          <Link href="/">{t("toWorkspace")}</Link>
+        </Button>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-wrap gap-2">
       <Button asChild className="min-h-11">
@@ -206,6 +219,24 @@ function Links({ invoiceId, kind }: { invoiceId: string; kind: ReturnKind }) {
 /** Another tab, a cleared browser or another account: the page does not guess. The invoices show what the server recorded. */
 function Unknown({ kind }: { kind: ReturnKind }) {
   const t = useReturnText(kind);
+  if (kind === "school") {
+    return (
+      <Card className="shadow-none">
+        <CardContent className="flex flex-col items-center gap-3 py-8 text-center" data-testid="payment-unknown">
+          <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-accent">
+            <CircleHelpIcon className="size-7" />
+          </span>
+          <div role="status" className="flex flex-col gap-2">
+            <h2 className="text-xl font-bold">{t("unknown.title")}</h2>
+            <p className="max-w-md text-muted-foreground">{t("unknown.body")}</p>
+          </div>
+          <Button asChild className="min-h-11">
+            <Link href="/">{t("toWorkspace")}</Link>
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
   return (
     <Card className="shadow-none">
       <CardContent className="flex flex-col items-center gap-3 py-8 text-center" data-testid="payment-unknown">

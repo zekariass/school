@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { isPersistableQuery } from '@/lib/query/persistence';
 
-import { CURRICULUM_GC_MS, CURRICULUM_MAX_PAGES, CURRICULUM_ROOT, capabilitiesKey, evidenceKey, isPersistableCurriculumQuery, masteryKey, nextCurriculumPage, objectiveSearchKey, probeKey } from './keys';
+import { CURRICULUM_GC_MS, CURRICULUM_MAX_PAGES, CURRICULUM_ROOT, browseLevelsKey, browseObjectivesKey, browseSubjectsKey, browseTopicsKey, browseVersionsKey, capabilitiesKey, evidenceKey, isPersistableCurriculumQuery, masteryKey, nextCurriculumPage, objectiveSearchKey, progressAvailabilityKey } from './keys';
 
-const KEYS = [capabilitiesKey('s'), masteryKey('s', 'st'), evidenceKey('s', 'st'), probeKey('s', 'st'), objectiveSearchKey('s', 'fraction')];
+const KEYS = [capabilitiesKey('s'), masteryKey('s', 'st'), evidenceKey('s', 'st'), progressAvailabilityKey('s', 'st'), objectiveSearchKey('s', 'fraction'), browseVersionsKey('s'), browseSubjectsKey('s', 'v'), browseLevelsKey('s', 'v'), browseTopicsKey('s', 'v', 'sub', 'lvl', null), browseTopicsKey('s', 'v', 'sub', 'lvl', 't'), browseObjectivesKey('s', 'v', 't')];
 
 describe('isPersistableCurriculumQuery', () => {
   it('keeps every curriculum query out of the persisted cache: they describe a child', () => {
@@ -32,7 +32,7 @@ describe('keys', () => {
     expect(masteryKey('s', 'a')).not.toEqual(masteryKey('s', 'b'));
     expect(masteryKey('s', 'a')).not.toEqual(masteryKey('t', 'a'));
     expect(masteryKey('s', 'a')).not.toEqual(evidenceKey('s', 'a'));
-    expect(masteryKey('s', 'a')).not.toEqual(probeKey('s', 'a'));
+    expect(masteryKey('s', 'a')).not.toEqual(progressAvailabilityKey('s', 'a'));
   });
   it('drop an unused list within minutes', () => {
     expect(CURRICULUM_GC_MS).toBeLessThanOrEqual(5 * 60_000);

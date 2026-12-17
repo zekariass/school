@@ -37,9 +37,9 @@ class SubscriberRegistry {
 	void lockSubscriberOf(UUID invoiceId) {
 		record Who(String type, UUID id) {
 		}
-		this.jdbc.sql("select subscriber_type, tutor_id from platform_invoices where id = :id")
+		this.jdbc.sql("select i.subscriber_type, (case i.subscriber_type when 'TUTOR' then i.tutor_id else i.school_id end) as subscriber from platform_invoices i where i.id = :id")
 			.param("id", invoiceId)
-			.query((rs, i) -> new Who(rs.getString("subscriber_type"), rs.getObject("tutor_id", UUID.class)))
+			.query((rs, i) -> new Who(rs.getString("subscriber_type"), rs.getObject("subscriber", UUID.class)))
 			.optional()
 			.filter((who) -> who.id() != null)
 			.ifPresent((who) -> of(who.type()).ifPresent((s) -> s.lock(who.id())));

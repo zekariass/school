@@ -32,8 +32,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * the payment core recorded the success), with the platform's processing cost ({@code PROCESSING_COST}, {@code settlements.processing_cost_bps}
  * in force then, rounded down, the same availability) when the rate is above 0. A payment whose event was missed (or that succeeded before
  * this module existed) is credited by the sweep. Cash and other manual payments never enter.</li>
- * <li><b>Reversals</b>: the payment core has no reversal event; finance (M29, not built) marks a payment REVERSED in {@code payments}. The
- * sweep writes {@code REVERSAL} (and {@code PROCESSING_COST_REVERSAL} when a cost was taken) once, under the school's lock, available
+ * <li><b>Reversals</b>: finance marks a payment REVERSED in the payment core (M29) and {@code PaymentReversed} follows
+ * ({@link SettlementReversals} reverses at once); the sweep, the safety net, writes {@code REVERSAL} (and {@code PROCESSING_COST_REVERSAL} when a cost was taken) once, under the school's lock, available
  * with what it reverses (at once when that was available already): a reversal during the hold period nets the pending balance to zero; one
  * after a payout makes the available balance smaller (negative when it was paid out), so the next payout pays less.</li>
  * <li><b>Payouts</b> write {@code PAYOUT} at PAID and {@code PAYOUT_RETURNED} at FAILED ({@link SchoolPayouts}).</li>

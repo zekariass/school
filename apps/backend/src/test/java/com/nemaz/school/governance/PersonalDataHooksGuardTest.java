@@ -45,7 +45,8 @@ class PersonalDataHooksGuardTest {
 					+ "ended by the tutors hook)",
 			"sms", "delivery ledger: provider, country, status and error codes, a masked number (country and last digits only, never the full number, code or text: SmsHardeningTest) "
 					+ "and no user id; rows are purged by sms.retention",
-			"tenancy", "organizations, schools, campuses, holidays and settings (actor ids only, no personal values)");
+			"tenancy", "organizations, schools, campuses, holidays and settings (actor ids only, no personal values)",
+			"schoolbilling", "what a school pays the platform: per-school discounts (percentage, reason code, the platform's note about the school), ids, amounts and dates; the only links to people are the platform billing staff who created or revoked a discount, kept as accounting records like the billing module's invoices (M31)");
 
 	/**
 	 * Tables that reference a person (an account, a student, a teacher or a guardian profile) and are not named by the source of a

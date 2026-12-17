@@ -359,3 +359,36 @@ on conflict (code) do update
       description = excluded.description,
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+-- t5 school billing (M31): to the school's plan managers (school.plan.manage at the school); the school's name only: never an amount,
+-- a price, a plan, a student count, a date or a discount. Each is sent once per run, period end and offset (alreadyNotified).
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('SCHOOL_PLAN_ENDING',  'SCHOOL', '{IN_APP,PUSH}', false, true, 'The school''s trial or paid year ends soon (to its plan managers; the school''s name only, never an amount or a date)', true, false),
+  ('SCHOOL_PLAN_GRACE',   'SCHOOL', '{IN_APP,PUSH}', false, true, 'The school''s paid year ended without a payment; it keeps its plan for a few days (to its plan managers; the school''s name only)', true, false),
+  ('SCHOOL_PLAN_EXPIRED', 'SCHOOL', '{IN_APP,PUSH}', false, true, 'The school fell back to the free plan because the plan was not renewed; no data was deleted (to its plan managers; the school''s name only)', true, false),
+  ('SCHOOL_PLAN_PAID',    'SCHOOL', '{IN_APP,PUSH}', false, true, 'A payment for the school''s plan was received and the plan is renewed (to its plan managers; the school''s name only, never an amount)', true, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+
+-- t1 exams (M42 follow-up 2): the reminder to the guardians of the students who sit an online exam, from 24 hours before it opens (once per
+-- guardian, exam and opening time: a reschedule sends a new one, a cancellation takes it back). The exam title and the start time in the
+-- class zone only: never a child name, a question, an access code, a network or a mark. Deferred in quiet hours, switchable by the guardian.
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('EXAM_GUARDIAN_REMINDER', 'LEARNING', '{IN_APP,PUSH}', false, true, 'A reminder, from a day before, that an online exam of the guardian''s child opens (to guardians; the exam title and the start time only)', true, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;

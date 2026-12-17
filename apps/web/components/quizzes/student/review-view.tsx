@@ -34,7 +34,10 @@ export function ReviewScreen({ schoolId, quizId }: { schoolId: string; quizId: s
   );
 }
 
-export function ReviewContent({ review }: { review: Review }) {
+/** `viewer` only changes who the words speak of: the student's own answer, or the guardian's child's. */
+export type ReviewViewer = "student" | "guardian";
+
+export function ReviewContent({ review, viewer = "student" }: { review: Review; viewer?: ReviewViewer }) {
   const t = useTranslations("family.quizzes.review");
   const formatInstant = useFormatInstant();
   return (
@@ -49,14 +52,14 @@ export function ReviewContent({ review }: { review: Review }) {
       </header>
       <ol className="flex flex-col gap-4">
         {review.questions.map((question, index) => (
-          <ReviewItem key={question.id} question={question} number={index + 1} />
+          <ReviewItem key={question.id} question={question} number={index + 1} viewer={viewer} />
         ))}
       </ol>
     </div>
   );
 }
 
-function ReviewItem({ question, number }: { question: ReviewQuestion; number: number }) {
+function ReviewItem({ question, number, viewer }: { question: ReviewQuestion; number: number; viewer: ReviewViewer }) {
   const t = useTranslations("family.quizzes.review");
   const labels = { none: t("noAnswer"), yes: t("true"), no: t("false") };
   const mine = describeAnswer(question.type, question.options, question.targets, question.yourAnswer);
@@ -69,7 +72,7 @@ function ReviewItem({ question, number }: { question: ReviewQuestion; number: nu
       </div>
       <dl className="flex flex-col gap-2 text-sm">
         <div>
-          <dt className="font-semibold text-muted-foreground">{t("yourAnswer")}</dt>
+          <dt className="font-semibold text-muted-foreground">{viewer === "guardian" ? t("childAnswer") : t("yourAnswer")}</dt>
           <dd>
             <AnswerValue value={mine} labels={labels} />
           </dd>
@@ -91,7 +94,7 @@ function ReviewItem({ question, number }: { question: ReviewQuestion; number: nu
         ) : null}
         {question.feedback ? (
           <div>
-            <dt className="font-semibold text-muted-foreground">{t("feedback")}</dt>
+            <dt className="font-semibold text-muted-foreground">{viewer === "guardian" ? t("childFeedback") : t("feedback")}</dt>
             <dd className="break-words whitespace-pre-wrap">{question.feedback}</dd>
           </div>
         ) : null}

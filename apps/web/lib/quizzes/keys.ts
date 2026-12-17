@@ -19,4 +19,6 @@ export const qzk = {
   cards: (schoolId: string) => ["quizzes", schoolId, "cards"] as const,
   paper: (schoolId: string, quizId: string, attemptId: string) => ["quizzes", schoolId, "paper", quizId, attemptId] as const,
   review: (schoolId: string, quizId: string) => ["quizzes", schoolId, "review", quizId] as const,
+  // --- guardian
+  childReview: (schoolId: string, quizId: string, studentId: string) => ["quizzes", schoolId, "childReview", quizId, studentId] as const,
 };

@@ -776,4 +776,82 @@ class AppendOnlyTablesTest {
 		}
 	}
 
+	// m29 payment reconciliation: a reversal is never edited; what a discrepancy found never changes and its decision is final; a settlement
+	// report and its lines (no importer yet) are never edited but for a line's one-time match; only a retention transaction deletes any.
+	@Test
+	void paymentReversalsDiscrepanciesAndSettlementReportsRefuseEditsAndOnlyTheRetentionHatchDeletes() {
+		UUID payer = newUser();
+		UUID finance = newUser();
+		UUID payment = Ids.newId();
+		UUID reversal = Ids.newId();
+		UUID discrepancy = Ids.newId();
+		UUID report = Ids.newId();
+		UUID line = Ids.newId();
+		String country = this.jdbc.queryForObject("select country_code from schools limit 1", String.class);
+		String currency = this.jdbc.queryForObject("select default_currency_code from countries where code = ?", String.class, country).trim();
+		this.jdbc.update("""
+				insert into payments (id, payable_type, payable_id, country_code, payer_id, provider_code, amount_minor, currency_code, status,
+				                      verification_status, merchant_reference, idempotency_key, initiated_at, expires_at, completed_at)
+				values (?, 'TEST_CHARGE', ?, ?, ?, 'SIMULATED', 1000, ?, 'SUCCEEDED', 'VERIFIED', ?, ?, now() - interval '1 minute', now() + interval '1 hour',
+				        now())""", payment, Ids.newId(), country, payer, currency, "recon_" + payment.toString().replace("-", ""), "recon-" + payment);
+		this.jdbc.update("""
+				insert into payment_discrepancies (id, payment_id, provider_code, kind, source, our_status, our_verification, our_amount_minor, our_currency_code,
+				                                   provider_status, detected_at, last_seen_at)
+				values (?, ?, 'SIMULATED', 'UNKNOWN_AT_PROVIDER', 'STATUS_QUERY', 'SUCCEEDED', 'VERIFIED', 1000, ?, 'NOT_FOUND', now(), now())""", discrepancy,
+				payment, currency);
+		this.jdbc.update("""
+				insert into payment_reversals (id, payment_id, payable_type, reason_code, provider_reference, amount_minor, currency_code, reversed_by, reversed_at)
+				values (?, ?, 'TEST_CHARGE', 'CHARGEBACK', 'CB-1', 1000, ?, ?, now())""", reversal, payment, currency, finance);
+		this.jdbc.update("""
+				insert into payment_settlement_reports (id, provider_code, file_sha256, period_from, period_to, line_count, imported_by, imported_at)
+				values (?, 'SIMULATED', ?, current_date, current_date, 1, ?, now())""", report, "a".repeat(64), finance);
+		this.jdbc.update("""
+				insert into payment_settlement_lines (id, report_id, line_no, line_type, amount_minor, currency_code) values (?, ?, 1, 'PAYMENT', 1000, ?)""",
+				line, report, currency);
+		try {
+			assertRefused("payment_reversals", "update payment_reversals set reason_code = 'OTHER' where id = ?", reversal);
+			assertRefused("payment_reversals", "delete from payment_reversals where id = ?", reversal);
+			assertThatThrownBy(() -> this.jdbc.execute("truncate payment_reversals")).hasMessageContaining("append-only");
+			assertRefused("payment_settlement_reports", "update payment_settlement_reports set line_count = 2 where id = ?", report);
+			assertRefused("payment_settlement_reports", "delete from payment_settlement_reports where id = ?", report);
+			// what was found never changes; an open row counts sightings; a decision is made once
+			assertRefused("payment_discrepancies", "update payment_discrepancies set provider_status = 'FAILED' where id = ?", discrepancy);
+			assertRefused("payment_discrepancies", "delete from payment_discrepancies where id = ?", discrepancy);
+			this.jdbc.update("update payment_discrepancies set seen_count = seen_count + 1, last_seen_at = now() where id = ?", discrepancy);
+			this.jdbc.update("""
+					update payment_discrepancies set status = 'IGNORED', resolution_code = 'OTHER', resolved_by = ?, resolved_at = now() where id = ?""",
+					finance, discrepancy);
+			assertRefused("payment_discrepancies", "update payment_discrepancies set status = 'OPEN', resolution_code = null, resolved_by = null, "
+					+ "resolved_at = null where id = ?", discrepancy);
+			// an AUTO_APPLIED decision is the system's, and only for a missed success
+			assertThatThrownBy(() -> this.jdbc.update("""
+					insert into payment_discrepancies (payment_id, provider_code, kind, source, our_status, our_verification, our_amount_minor,
+					                                   our_currency_code, detected_at, last_seen_at, status, resolution_code, resolved_at)
+					values (?, 'SIMULATED', 'AMOUNT_MISMATCH', 'STATUS_QUERY', 'SUCCEEDED', 'VERIFIED', 1000, ?, now(), now(), 'RESOLVED', 'AUTO_APPLIED', now())""",
+					payment, currency)).hasMessageContaining("ck_payment_discrepancies_auto");
+			// a line is matched once; nothing else changes
+			this.jdbc.update("update payment_settlement_lines set payment_id = ?, match_status = 'MATCHED' where id = ?", payment, line);
+			assertRefused("payment_settlement_lines", "update payment_settlement_lines set match_status = 'DISCREPANCY' where id = ?", line);
+			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
+				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
+				this.jdbc.update("update payment_reversals set reason_code = 'OTHER' where id = ?", reversal);
+			})).hasMessageContaining("payment_reversals is append-only");
+			// a REVERSED payment needs its reversal row (this one has it)
+			this.jdbc.update("update payments set status = 'REVERSED' where id = ?", payment);
+			assertThat(purge("delete from payment_discrepancies where id = ?", discrepancy)).isEqualTo(1);
+			assertThat(purge("delete from payment_settlement_lines where id = ?", line)).isEqualTo(1);
+			assertThat(purge("delete from payment_settlement_reports where id = ?", report)).isEqualTo(1);
+		}
+		finally {
+			this.tx.executeWithoutResult((status) -> {
+				this.jdbc.execute("set local session_replication_role = replica");
+				this.jdbc.update("delete from payment_settlement_lines where id = ?", line);
+				this.jdbc.update("delete from payment_settlement_reports where id = ?", report);
+				this.jdbc.update("delete from payment_discrepancies where payment_id = ?", payment);
+				this.jdbc.update("delete from payment_reversals where payment_id = ?", payment);
+				this.jdbc.update("delete from payments where id = ?", payment);
+			});
+		}
+	}
+
 }

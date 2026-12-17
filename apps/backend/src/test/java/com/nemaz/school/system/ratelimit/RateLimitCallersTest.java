@@ -59,6 +59,8 @@ class RateLimitCallersTest {
 			"fee-payment-record-user", "fee-payment-decide-user",
 			// t3 fees (M31b): making the PDF of a receipt
 			"fee-receipt-print-user",
+			// t2 lesson planning (M39-pdf): making the PDF of a plan (staff-written teaching text, one render per call)
+			"lesson-plan-print-user",
 			// t3 fees (M31b follow-up, D47): requesting a use of credit or recording a return, and the second person's decisions
 			"fee-credit-record-user", "fee-credit-decide-user",
 			// t3 fees (M31d): the CSV exports of children's names with amounts
@@ -83,7 +85,11 @@ class RateLimitCallersTest {
 			"tutoring-payout-write", "tutoring-payout-read", "tutoring-payout-number-read", "tutoring-report", "tutoring-report-export",
 			// d46 school payouts: a school's account registration, finance's read of a full account number, every payout decision and the
 			// statement and balance exports (money)
-			"settlement-account-write", "settlement-number-read", "settlement-payout-write", "settlement-export");
+			"settlement-account-write", "settlement-number-read", "settlement-payout-write", "settlement-export",
+			// m29 payment reconciliation: the reconciliation's status queries to a provider (a run stops rather than ask without limits),
+			// finance's run requests, reversals, discrepancy decisions and lookups by reference (money and references)
+			"payment-reconcile-provider", "payment-reconcile-request", "payment-reversal-write", "payment-discrepancy-write",
+			"payment-reconcile-lookup");
 
 	private static final Pattern CALL = Pattern.compile("\\.(consume|check|consumeStrict)\\(");
 
