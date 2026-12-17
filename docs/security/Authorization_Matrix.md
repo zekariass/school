@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 1155 |
-| Endpoints with at least one matrix case | 1142 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 1156 |
+| Endpoints with at least one matrix case | 1143 |
 | Endpoints outside the matrix on the justified allow-list | 13 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 32 |
-| Matrix cases | 1229 (965 in the main suite, 264 in the moderation and safeguarding suite) |
+| Matrix cases | 1230 (966 in the main suite, 264 in the moderation and safeguarding suite) |
 | Personas | 31 (22 fixture personas, 9 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
