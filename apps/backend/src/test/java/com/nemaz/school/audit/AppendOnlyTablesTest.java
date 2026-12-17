@@ -258,7 +258,9 @@ class AppendOnlyTablesTest {
 		// t1 report cards (M41): the report cards retention, which is also the erasure of a data-subject request (issued documents are
 		// refused/inserted/purged in reportcards.ReportCardApiTest and ReportCardGovernanceTest)
 		// M45 online classroom: the classroom retention (presence is refused/inserted/purged in classroomPresenceRefusesEditsAndOnlyTheRetentionHatchDeletes)
-		assertThat(users).containsExactly("ClassroomRetention.java", "GradingRetention.java", "LessonPlanRetention.java",
+		// M21b: the erasure of a student's QR check-in ledger and points ledger (a data-subject request, never a request path)
+		assertThat(users).containsExactly("AttendanceLedgerErasure.java", "ClassroomRetention.java", "EngagementLedgerErasure.java",
+				"GradingRetention.java", "LessonPlanRetention.java",
 				"ModerationRetention.java", "PortfolioRetention.java", "ReportCardsRetention.java", "SafeguardingRetention.java",
 				"SmsRetention.java");
 	}

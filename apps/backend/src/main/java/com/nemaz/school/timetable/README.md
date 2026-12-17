@@ -119,4 +119,14 @@ What `attendance` does with it (slots, the roll's subject, "my lessons"): `docs/
 ## Not here (yet)
 
 A home room for a class, preferred (not just unavailable) periods and "no consecutive" rules, the hand-made
-builder checking teacher unavailability, phone screens (timetable editing is web only), and retention or erasure hooks (M21).
+builder checking teacher unavailability, and phone screens (timetable editing is web only).
+
+## Data governance (M21b)
+
+`application/TimetableDataSubject` is the module's `PersonalDataHook`. A timetable holds no child's data (a lesson belongs to a class).
+Export (staff): the lessons they teach, the period targets given to them, the one-day changes that name them and the versions and plans
+they published. Erasure changes nothing and answers `LEGAL_RECORD`: removing a teacher from a published lesson is the school's
+decision, not an erasure's; the rows name an id whose account is anonymized and whose staff record is stripped.
+The periods a teacher cannot teach (`teacher_unavailability`, M38) are exported and, on erasure, deleted (they are the teacher's own
+constraint, not the schedule); a manager's id on another teacher's period is cleared. A generator job keeps only the id of who asked
+(`PERSON_TABLES_COVERED_ELSEWHERE`).

@@ -1919,6 +1919,8 @@ create table data_subject_requests (             -- export / deletion (§131)
 - `users`: the contact check became `users_contact_check` and also allows an erased account (`deleted_at` set) without phone or e-mail; erasure keeps the row (every module refers to it) with no personal value.
 - `portfolio_approvals`: the append-only trigger now lets a DELETE through the transaction-local `school.retention_purge` hatch (the portfolio retention and erasure); UPDATE is still refused.
 
+*As built (M21b, migration `governance_hooks`; the hooks of the remaining modules, `docs/as-built/M21b.md`):* no new table and no new column. `attendance_checkins` and `attendance_checkin_removals` (the append-only QR check-in ledger of M7e, U-38 (1)) now let a DELETE through the transaction-local `school.retention_purge` hatch, like `moderation_actions`; only `AttendanceLedgerErasure` (the erasure of a student's check-ins by a data-subject request) opens it, and an UPDATE is still always refused. `point_transactions` already had the hatch (M15d) and is deleted for an erased student only by `EngagementLedgerErasure`. Every other module's hook works on the tables it already owns: what an erasure deletes, anonymizes or keeps (and why) is the table in `docs/as-built/M21b.md`. `PersonalDataHooksGuardTest` now also fails when a table with a column that references a person (an account, a student, teacher or guardian profile) is not named by the source of a hook or retention purge and not listed with its reason.
+
 ### 4.19 Audit & platform infrastructure (P1)
 
 ```sql

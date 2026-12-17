@@ -217,3 +217,10 @@ M22b: `infrastructure.ChapaPaymentProviderTest`, `infrastructure.ArifPayPaymentP
 documented answers in `src/test/resources/payments/<provider>`), `infrastructure.ProviderHttpClientTest`,
 `infrastructure.ProviderAmountsTest`, `infrastructure.ProviderAdaptersWiringTest`, `application.PaymentProviderSelectionTest`,
 `application.PaymentWebhooksQueryTest`, `PaymentCountryTest`.
+
+## Data governance (M21b)
+
+`application/PaymentsDataSubject` is the module's `PersonalDataHook`. Export: the person's own payments as the payer (what it was for,
+the amount, status, references, times) and the provider's status changes; never a webhook body. Erasure keeps every payment and its
+append-only transactions as financial records (`LEGAL_RECORD`, the period is counsel's) and clears the checkout link of a payment that
+is no longer live.
