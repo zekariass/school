@@ -27,6 +27,8 @@ export function CancelSheet({ bookingId, freeUntil, onClose }: { bookingId: stri
   const [reason, setReason] = useState<FamilyCancelReason | null>(null);
   const cancel = useMutation({
     gcTime: 0,
+    // Sensitive: offline it fails at once and is never queued or replayed later.
+    networkMode: 'always',
     mutationFn: () => cancelBooking(bookingId, reason!),
     onSuccess: (booking) => {
       client.setQueryData(bookingKey(bookingId), booking);
@@ -61,6 +63,8 @@ export function TutorCancelSheet({ bookingId, onClose }: { bookingId: string; on
   const [reason, setReason] = useState<TutorCancelReason | null>(null);
   const cancel = useMutation({
     gcTime: 0,
+    // Sensitive: offline it fails at once and is never queued or replayed later.
+    networkMode: 'always',
     mutationFn: () => cancelLesson(bookingId, reason!),
     onSuccess: (lesson) => {
       client.setQueryData(lessonKey(bookingId), lesson);
@@ -98,6 +102,8 @@ export function DisputeSheet({ bookingId, onClose }: { bookingId: string; onClos
   const [note, setNote] = useState('');
   const dispute = useMutation({
     gcTime: 0,
+    // Sensitive: offline it fails at once and is never queued or replayed later.
+    networkMode: 'always',
     mutationFn: () => disputeBooking(bookingId, { reasonCode: reason!, ...(note.trim() ? { note: note.trim() } : {}) }),
     onSuccess: (booking) => {
       client.setQueryData(bookingKey(bookingId), booking);
