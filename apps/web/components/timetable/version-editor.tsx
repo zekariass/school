@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeftIcon, CalendarCheckIcon, CopyIcon, LayoutGridIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { ArrowLeftIcon, CalendarCheckIcon, CopyIcon, LayoutGridIcon, PencilIcon, Trash2Icon, WandSparklesIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useFormatDate } from "@/components/calendar-preference";
@@ -18,6 +18,8 @@ import { summarizeCoverage } from "@/lib/timetable/coverage";
 import { fetchCoverage, fetchEntries, fetchSchedules, fetchVersion, TIMETABLE_GC_MS, tk } from "@/lib/timetable/queries";
 import { isDraft } from "@/lib/timetable/versions";
 import { CoverageView } from "./coverage-view";
+import { GenerateDialog } from "./generate-dialog";
+import { GenerationPanel } from "./generation-panel";
 import { GridEditor } from "./grid-editor";
 import { TimetableGate } from "./timetable-gate";
 import { useLookups, useToday } from "./use-timetable";
@@ -28,12 +30,12 @@ import { versionPath } from "./versions-view";
 export function VersionEditor({ versionId }: { versionId: string }) {
   return (
     <TimetableGate manageOnly>
-      {(caps) => <Editor versionId={versionId} timeZone={caps.timeZone} />}
+      {(caps) => <Editor versionId={versionId} timeZone={caps.timeZone} generatorEnabled={caps.generatorEnabled} />}
     </TimetableGate>
   );
 }
 
-function Editor({ versionId, timeZone }: { versionId: string; timeZone: string }) {
+function Editor({ versionId, timeZone, generatorEnabled }: { versionId: string; timeZone: string; generatorEnabled: boolean }) {
   const t = useTranslations("school.timetable.editor");
   const tn = useTranslations("nav");
   const { school } = useSchool();
@@ -46,7 +48,8 @@ function Editor({ versionId, timeZone }: { versionId: string; timeZone: string }
   const entries = useQuery({ queryKey: tk.entries(school.id, versionId), queryFn: () => fetchEntries(school.id, versionId), gcTime: TIMETABLE_GC_MS });
   const coverage = useQuery({ queryKey: tk.coverage(school.id, versionId), queryFn: () => fetchCoverage(school.id, versionId), gcTime: TIMETABLE_GC_MS });
   const years = useQuery({ queryKey: sk.years(school.id), queryFn: () => fetchYears(school.id), gcTime: TIMETABLE_GC_MS });
-  const [dialog, setDialog] = useState<"rename" | "copy" | "delete" | "publish" | null>(null);
+  const [dialog, setDialog] = useState<"rename" | "copy" | "delete" | "publish" | "generate" | null>(null);
+  const [tab, setTab] = useState("grid");
 
   const back = (
     <Link href={`/s/${encodeURIComponent(school.slug)}/timetable`} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline">
@@ -100,6 +103,12 @@ function Editor({ versionId, timeZone }: { versionId: string; timeZone: string }
                 {t("delete")}
               </Button>
             ) : null}
+            {draft && generatorEnabled ? (
+              <Button variant="outline" onClick={() => setDialog("generate")}>
+                <WandSparklesIcon className="size-4" aria-hidden />
+                {t("generate")}
+              </Button>
+            ) : null}
             {draft ? (
               <Button onClick={() => setDialog("publish")} disabled={v.entryCount === 0}>
                 <CalendarCheckIcon className="size-4" aria-hidden />
@@ -119,7 +128,7 @@ function Editor({ versionId, timeZone }: { versionId: string; timeZone: string }
         </p>
       ) : null}
 
-      <Tabs defaultValue="grid">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="w-full justify-start overflow-x-auto group-data-[orientation=horizontal]/tabs:h-11">
           <TabsTrigger value="grid" className="min-h-10 flex-none px-4">
             {t("tabs.grid")}
@@ -128,6 +137,11 @@ function Editor({ versionId, timeZone }: { versionId: string; timeZone: string }
             {t("tabs.coverage")}
             {incomplete !== null && incomplete > 0 ? <span className="ms-2 text-xs text-muted-foreground">({incomplete})</span> : null}
           </TabsTrigger>
+          {generatorEnabled ? (
+            <TabsTrigger value="generation" className="min-h-10 flex-none px-4">
+              {t("tabs.generation")}
+            </TabsTrigger>
+          ) : null}
         </TabsList>
         <TabsContent value="grid" className="pt-4">
           {schedules.isPending || entries.isPending || lookupsPending ? (
@@ -144,14 +158,29 @@ function Editor({ versionId, timeZone }: { versionId: string; timeZone: string }
           ) : periods.length === 0 ? (
             <EmptyNotice>{t("noPeriods")}</EmptyNotice>
           ) : (
-            <GridEditor version={v} periods={periods} entries={entries.data} lookups={lookups} names={names} editable={draft} />
+            <GridEditor version={v} periods={periods} entries={entries.data} lookups={lookups} names={names} editable={draft} lockable={generatorEnabled} />
           )}
         </TabsContent>
         <TabsContent value="coverage" className="pt-4">
           <CoverageView rows={coverage.data} pending={coverage.isPending} error={coverage.error} onRetry={() => void coverage.refetch()} />
         </TabsContent>
+        {generatorEnabled ? (
+          <TabsContent value="generation" className="pt-4">
+            <GenerationPanel version={v} draft={draft} onGenerate={() => setDialog("generate")} />
+          </TabsContent>
+        ) : null}
       </Tabs>
 
+      {dialog === "generate" ? (
+        <GenerateDialog
+          version={v}
+          onStarted={() => {
+            setDialog(null);
+            setTab("generation");
+          }}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
       {dialog === "rename" ? <RenameVersionDialog version={v} onClose={() => setDialog(null)} /> : null}
       {dialog === "copy" ? (
         <CopyVersionDialog

@@ -13807,6 +13807,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/timetable/generation-jobs/{jobId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A generation run: status, progress, and when finished the summary (placed and unplaced lessons with reasons, the score). 404 timetable.generation_job_not_found */
+        get: operations["getTimetableGenerationJob"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/generation-jobs/{jobId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a queued or running generation: nothing is written to the draft. 409 timetable.generation_not_cancellable once it has ended */
+        post: operations["cancelTimetableGeneration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/timetable/my": {
         parameters: {
             query?: never;
@@ -13939,6 +13973,40 @@ export interface paths {
         /** The lessons held in one room between two dates (default: the next 7 days; at most 42), room changes included: timetable managers */
         get: operations["getRoomTimetable"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/teacher-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The periods teachers cannot teach (teachers without any are not listed; with teacherId the teacher is always returned). 404 timetable.teacher_not_found */
+        get: operations["listTimetableTeacherAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/teacher-availability/{teacherId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the periods a teacher cannot teach (weekday 1 = Monday plus a bell period number, or the whole day). The generator never places the teacher there. 400 timetable.teacher_invalid */
+        put: operations["setTimetableTeacherAvailability"];
         post?: never;
         delete?: never;
         options?: never;
@@ -14083,6 +14151,57 @@ export interface paths {
         post?: never;
         /** Remove a lesson from a DRAFT version */
         delete: operations["deleteTimetableEntry"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/entries/{entryId}/locked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Lock or unlock a lesson of a DRAFT version: the generator keeps a locked lesson where it is. 409 timetable.version_not_draft; 404 timetable.entry_not_found */
+        put: operations["lockTimetableEntry"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start the generator on a DRAFT version: it fills the draft from the school's weekly requirements, bell schedule, rooms and teachers' unavailable periods in the background (poll the job). Locked lessons are kept (see existing). One run per school at a time. 403 timetable.generator_disabled; 409 timetable.version_not_draft / generator_running; 400 timetable.generator_options_invalid; 429 timetable.generator_rate_limited */
+        post: operations["generateTimetable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/generation-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest generation runs on a version, newest first */
+        get: operations["listTimetableGenerationJobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -28266,6 +28385,10 @@ export interface components {
             /** @enum {string} */
             type: "AWARD" | "REVERSAL" | "CORRECTION";
         };
+        /** @description Replaces the periods the teacher cannot teach (an empty list clears them) */
+        TimetableAvailabilityRequest: {
+            unavailable: components["schemas"]["TimetableUnavailableSlotRequest"][];
+        };
         TimetableBellPeriod: {
             /** Format: time-local */
             endsAt: string;
@@ -28346,6 +28469,8 @@ export interface components {
             canManage: boolean;
             /** @description The school has the timetable switched on */
             enabled: boolean;
+            /** @description The generator is offered: the timetable is on, the caller manages it and the school's setting timetable.generator.enabled is on */
+            generatorEnabled: boolean;
             timeZone: string;
         };
         /** @description What a lesson would collide with: another lesson of the class, a teacher or the room in the same weekday and period */
@@ -28404,6 +28529,8 @@ export interface components {
             classId: string;
             /** Format: uuid */
             id: string;
+            /** @description A locked lesson: the generator keeps it where it is (M38). Copying a version keeps the lock */
+            locked: boolean;
             /** Format: uuid */
             periodId: string;
             /** Format: uuid */
@@ -28463,6 +28590,120 @@ export interface components {
             /** Format: uuid */
             teacherId: string;
         };
+        /** @description Starts the generator on a DRAFT version. existing says what happens to the lessons already there (default KEEP_LOCKED). timeLimitSeconds is the longest the search may run (default and maximum are the server's); seed makes a run repeatable (default: derived from the version, so the same draft and the same data give the same result). weekdays are the working days to fill, 1 = Monday (default 1 to 5). */
+        TimetableGenerateRequest: {
+            /** @enum {string} */
+            existing?: "KEEP_LOCKED" | "KEEP_ALL" | "KEEP_NONE";
+            /** Format: int64 */
+            seed?: number;
+            /** Format: int32 */
+            timeLimitSeconds?: number;
+            weekdays?: number[];
+        };
+        TimetableGenerationJob: {
+            cancelRequested: boolean;
+            /** @enum {string} */
+            existing: "KEEP_LOCKED" | "KEEP_ALL" | "KEEP_NONE";
+            /** @description A code when FAILED: no_lesson_periods, no_requirements, draft_changed, version_not_draft, interrupted, internal */
+            failureCode?: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: uuid */
+            id: string;
+            /** @description load, construct, improve or save while running */
+            phase?: string;
+            /**
+             * Format: int32
+             * @description 0 to 100
+             */
+            progress: number;
+            /** Format: date-time */
+            queuedAt: string;
+            /** Format: uuid */
+            requestedBy?: string;
+            /** Format: int64 */
+            seed: number;
+            /** Format: date-time */
+            startedAt?: string;
+            /** @enum {string} */
+            status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+            /** @description Present when COMPLETED */
+            summary?: components["schemas"]["TimetableGenerationSummary"];
+            /** Format: int32 */
+            timeLimitSeconds: number;
+            /** Format: uuid */
+            versionId: string;
+            weekdays: number[];
+        };
+        /** @description The soft-constraint score: every part is the excess over the best possible, so 0 is perfect */
+        TimetableGenerationPenalty: {
+            /**
+             * Format: int64
+             * @description Free periods inside a class's day
+             */
+            classGaps: number;
+            /**
+             * Format: int64
+             * @description Lessons of a subject beyond an even spread over the days
+             */
+            spread: number;
+            /**
+             * Format: int64
+             * @description Teachers' days that are uneven
+             */
+            teacherBalance: number;
+            /**
+             * Format: int64
+             * @description Free periods inside a teacher's day
+             */
+            teacherGaps: number;
+            /** Format: int64 */
+            total: number;
+        };
+        TimetableGenerationSummary: {
+            /** Format: int64 */
+            elapsedMillis: number;
+            /**
+             * Format: int64
+             * @description The total penalty before the improvement pass
+             */
+            initialPenalty: number;
+            /**
+             * Format: int32
+             * @description Lessons kept as they were (locked, or all of them)
+             */
+            keptLessons: number;
+            /**
+             * Format: int32
+             * @description Lessons whose requirement names no usable teacher (no teacher was reserved for them)
+             */
+            lessonsWithoutTeacher: number;
+            penalty: components["schemas"]["TimetableGenerationPenalty"];
+            /** Format: int32 */
+            placedLessons: number;
+            /**
+             * Format: int32
+             * @description Lessons the requirements ask for in the classes taken into account
+             */
+            requiredLessons: number;
+            /** Format: int64 */
+            seed: number;
+            /**
+             * Format: int32
+             * @description Requirements ignored: a class that is not active in the version's year or campus, or a subject the class no longer has
+             */
+            skippedRequirements: number;
+            /**
+             * Format: int32
+             * @description Double periods that had to become two single lessons
+             */
+            splitDoubles: number;
+            /** @description The time limit ended the search */
+            timeLimitReached: boolean;
+            unplaced: components["schemas"]["TimetableUnplacedLessons"][];
+            /** Format: int32 */
+            unplacedLessons: number;
+        };
         /** @description One lesson on one date, after the date's override (if any). Times are in the school's (or campus's) zone */
         TimetableLesson: {
             /** Format: uuid */
@@ -28513,6 +28754,9 @@ export interface components {
              * @description 1 = Monday
              */
             weekday: number;
+        };
+        TimetableLockRequest: {
+            locked: boolean;
         };
         TimetableOverride: {
             /** Format: uuid */
@@ -28620,6 +28864,51 @@ export interface components {
             name?: string;
             /** @enum {string} */
             roomType?: "CLASSROOM" | "LAB" | "LIBRARY" | "HALL" | "SPORTS" | "OTHER";
+        };
+        TimetableTeacherAvailability: {
+            displayName?: string;
+            /** Format: uuid */
+            teacherId: string;
+            unavailable: components["schemas"]["TimetableUnavailableSlot"][];
+        };
+        TimetableUnavailableSlot: {
+            /** Format: int32 */
+            periodNo?: number;
+            /** Format: int32 */
+            weekday: number;
+        };
+        /** @description A weekday (1 = Monday) and a bell period number; no period number means the whole day */
+        TimetableUnavailableSlotRequest: {
+            /** Format: int32 */
+            periodNo?: number;
+            /** Format: int32 */
+            weekday: number;
+        };
+        /** @description Lessons of one class and subject (and teacher) that could not be placed, with the reason */
+        TimetableUnplacedLessons: {
+            /**
+             * Format: int32
+             * @description First number of the reason (see UnplacedReason)
+             */
+            a: number;
+            /**
+             * Format: int32
+             * @description Second number of the reason
+             */
+            b: number;
+            /** Format: uuid */
+            classId: string;
+            className?: string;
+            /** Format: int32 */
+            lessons: number;
+            /** @enum {string} */
+            reason: "CLASS_OVERLOADED" | "TEACHER_OVERLOADED" | "NO_ROOM" | "MAX_PER_DAY" | "NO_COMMON_SLOT" | "ROOM_BUSY" | "NOT_FOUND";
+            /** Format: uuid */
+            subjectId: string;
+            subjectName?: string;
+            /** Format: uuid */
+            teacherId?: string;
+            teacherName?: string;
         };
         TimetableVersion: {
             /** Format: uuid */
@@ -66075,6 +66364,70 @@ export interface operations {
             };
         };
     };
+    getTimetableGenerationJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableGenerationJob"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cancelTimetableGeneration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableGenerationJob"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getMyTimetable: {
         parameters: {
             query?: {
@@ -66432,6 +66785,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimetableWeek"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTimetableTeacherAvailability: {
+        parameters: {
+            query?: {
+                teacherId?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableTeacherAvailability"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setTimetableTeacherAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                teacherId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableAvailabilityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableTeacherAvailability"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -66915,6 +67337,111 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    lockTimetableEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                versionId: string;
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableLockRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableEntry"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    generateTimetable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TimetableGenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableGenerationJob"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTimetableGenerationJobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableGenerationJob"][];
+                };
             };
             /** @description Error (RFC 9457 problem details) */
             default: {
