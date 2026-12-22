@@ -1,7 +1,7 @@
 {
  "fileKey": "EsQasbTw6sp22toDsPTgC2",
  "fileUrl": "https://www.figma.com/design/EsQasbTw6sp22toDsPTgC2",
- "step": "stage4 CLASS in progress",
+ "step": "stage4: CLASS, ATT, learning done; next FEED/PORT/PTS on page 08",
  "collections": {
   "Primitives": "VariableCollectionId:2:2",
   "Color": "VariableCollectionId:2:76",
@@ -156,7 +156,9 @@
   "Status chip": "26:358",
   "Date switcher": "26:359",
   "Undo snackbar": "26:372",
-  "QR tile": "26:380"
+  "QR tile": "26:380",
+  "Item card": "31:183",
+  "Level meter": "31:242"
  },
  "boards": {
   "Components / Basics": "3:2",
@@ -166,7 +168,8 @@
   "Components / Sign-in": "8:97",
   "Components / Homes": "14:101",
   "Components / Family": "18:122",
-  "Components / Classroom": "26:136"
+  "Components / Classroom": "26:136",
+  "Components / Learning": "31:182"
  },
  "gotchas": [
   "Set paint opacity AFTER assigning a bound paint (n.fills = n.fills.map(f=>({...f,opacity})))",
@@ -177,7 +180,8 @@
   "Screen scaffold: content hugs, frame paddingBottom 34 (or 83 with tab bar), home indicator / tab bar absolute pinned to bottom",
   "Overriding a nested fill with the SAME variable the main component uses renders the black placeholder: pass the resolved colour in the paint (resolveForConsumer) or skip the override",
   "A number passed where a variable name is expected fails inside bind(): keep gap helpers type-aware",
-  "minHeight cannot be overridden on an instance"
+  "minHeight cannot be overridden on an instance",
+  "Changing an auto-layout frame's layoutMode after appending drops FILL: re-set layoutSizingHorizontal; resize() of a V stack fixes its height: set primaryAxisSizingMode AUTO after"
  ],
  "sections": {
   "page03": {

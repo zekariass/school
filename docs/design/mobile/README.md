@@ -122,30 +122,30 @@ The Messages, Calendar and Feed tabs are the screens MSG-01, CAL-01 and FEED-01,
 
 | ID | Screen | Route | Roles | Must show | Status |
 |---|---|---|---|---|---|
-| ASG-01 | My work | `assignments/mine` | S | due, submitted, marked, empty | - |
-| ASG-02 | Child's work | `assignments/child/[studentId]` | G | as ASG-01 for one child | - |
-| ASG-03 | Class assignments | `assignments/class/[classId]` | T | list per class, states | - |
-| ASG-04 | One assignment | `assignments/item/[assignmentId]` | T G S | brief, submission (student), feedback, extension sheet; role variants | - |
-| GRD-01 | Results | `grading/results` | G S | published results | - |
-| GRD-02 | Class assessments | `grading/class/[classId]` | T | list, create | - |
-| GRD-03 | Assessment marks | `grading/assessment/[assessmentId]` | T | mark entry per student | - |
-| PRG-01 | Learning progress | `progress` | G S | curriculum progress | - |
-| PRG-02 | Class progress | `progress/class/[classId]` | T | per outcome | - |
-| QUIZ-01 | My quizzes | `quizzes/mine` | S | open, done | - |
-| QUIZ-02 | Child's quizzes | `quizzes/child/[studentId]` | G | results | - |
-| QUIZ-03 | Quiz attempt | `quizzes/attempt/[attemptId]` | S | questions, progress, submit | - |
-| QUIZ-04 | Quiz review | `quizzes/review/[quizId]` | T G S | answers and marks | - |
-| EXAM-01 | My exams | `exams/mine` | S | upcoming, available | - |
-| EXAM-02 | Exam sitting | `exams/sitting/[sittingId]` | S | intro, running with timer, after | - |
-| EXAM-03 | Child's exams | `family-exams/[studentId]` | G | list, unavailable | - |
-| TT-01 | My lessons (week) | `timetable` | T G S | week navigation, days, changed lessons, empty week, not switched on | - |
-| TT-02 | Class week | `timetable/classes/[classId]` | T G | as TT-01 for one class | - |
-| PLAN-01 | Lesson plans | `lesson-plans` | T | list | - |
-| PLAN-02 | One plan | `lesson-plans/[planId]` | T | content, edit | - |
-| PLAN-03 | New plan | `lesson-plans/new` | T | form | - |
-| LIB-01 | Library | `library` | T G S | collections, search | - |
-| LIB-02 | Collection | `library/collection/[collectionId]` | T G S | resources | - |
-| LIB-03 | Resource | `library/resource/[resourceId]` | T G S | viewer | - |
+| ASG-01 | My work | `assignments/mine` | S | due, submitted, marked, empty | D |
+| ASG-02 | Child's work | `assignments/child/[studentId]` | G | as ASG-01 for one child | D |
+| ASG-03 | Class assignments | `assignments/class/[classId]` | T | list per class, states | D |
+| ASG-04 | One assignment | `assignments/item/[assignmentId]` | T G S | brief, submission (student), feedback, extension sheet; role variants | D |
+| GRD-01 | Results | `grading/results` | G S | published results | D |
+| GRD-02 | Class assessments | `grading/class/[classId]` | T | list, create | D |
+| GRD-03 | Assessment marks | `grading/assessment/[assessmentId]` | T | mark entry per student | D |
+| PRG-01 | Learning progress | `progress` | G S | curriculum progress | D |
+| PRG-02 | Class progress | `progress/class/[classId]` | T | per outcome | D |
+| QUIZ-01 | My quizzes | `quizzes/mine` | S | open, done | D |
+| QUIZ-02 | Child's quizzes | `quizzes/child/[studentId]` | G | results | D |
+| QUIZ-03 | Quiz attempt | `quizzes/attempt/[attemptId]` | S | questions, progress, submit | D |
+| QUIZ-04 | Quiz review | `quizzes/review/[quizId]` | T G S | answers and marks | D |
+| EXAM-01 | My exams | `exams/mine` | S | upcoming, available | D |
+| EXAM-02 | Exam sitting | `exams/sitting/[sittingId]` | S | intro, running with timer, after | D |
+| EXAM-03 | Child's exams | `family-exams/[studentId]` | G | list, unavailable | D |
+| TT-01 | My lessons (week) | `timetable` | T G S | week navigation, days, changed lessons, empty week, not switched on | D |
+| TT-02 | Class week | `timetable/classes/[classId]` | T G | as TT-01 for one class | D |
+| PLAN-01 | Lesson plans | `lesson-plans` | T | list | D |
+| PLAN-02 | One plan | `lesson-plans/[planId]` | T | content, edit | D |
+| PLAN-03 | New plan | `lesson-plans/new` | T | form | D |
+| LIB-01 | Library | `library` | T G S | collections, search | D |
+| LIB-02 | Collection | `library/collection/[collectionId]` | T G S | resources | D |
+| LIB-03 | Resource | `library/resource/[resourceId]` | T G S | viewer | D |
 
 ### FEED and PORT: feed, stories, portfolio; PTS: student points (catalogue C A, D, F)
 
