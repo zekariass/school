@@ -308,13 +308,13 @@ Each is drawn once as a component and placed in the screens that use it.
 | Stage | Contents | Screens | Status |
 |---|---|---|---|
 | 1 Foundation | variables (Light/Dark), text styles, spacing, radii, icons, components of page 02 | n/a | done (28 components) |
-| 2 Sign-in and onboarding | AUTH | 9 | designed (47 frames); prototype links pending |
-| 3 Homes | HOME, FAM | 7 | designed (35 frames incl. Amharic per role, Light, Android 360); prototype links pending |
+| 2 Sign-in and onboarding | AUTH | 9 | designed (incl. Light, 150% text, Android 360, Amharic) |
+| 3 Homes | HOME, FAM | 7 | designed (incl. Amharic per role, Light, Android 360) |
 | 4 Core modules | CLASS, ATT, learning, FEED, PORT, PTS, FEE, DOC, TD, INQ, TS, ROOM | 103 | designed |
 | 5 Communication | MSG, ANN, NOTIF, CAL | 17 | designed |
 | 6 Profile and settings | SET (and HOME-X1) | 3 | designed |
-| 7 Sheets and states | SH, ST | 21 items | not started |
-| 8 Quality review | whole file, prototype flows | n/a | not started |
+| 7 Sheets and states | SH, ST | 21 items | done (page 14: one specimen each, cloned from its screen) |
+| 8 Quality review | whole file, prototype flows | n/a | partly: cover and index (page 00), 6 of 11 journeys linked (page 15); see Outstanding issues |
 
 **Quality gate after each module:** look at every frame on screen; every colour, text and spacing value bound to a variable or style; components used instead of copies; Auto Layout on every frame and list; all states in the "Must show" column present; light mode checked by switching the variable mode; the journeys of the module linked.
 
@@ -323,12 +323,12 @@ Each is drawn once as a component and placed in the screens that use it.
 | Measure | Count |
 |---|---|
 | Screens identified | 139 |
-| Screens designed | 16 |
+| Screens designed | 139 (421 screen frames with their states) |
 | Screens needing refinement | 0 |
-| Screens not designed | 123 |
+| Screens not designed | 0 |
 | Shared sheets and states identified | 21 |
-| Components created | 42 |
-| Modules completed | 0 of 12 |
+| Components created | 68 |
+| Modules completed | 12 of 12 designed (status D); none marked Q yet, see below |
 
 ### Outstanding issues
 
@@ -336,7 +336,10 @@ Each is drawn once as a component and placed in the screens that use it.
 - **Fonts in Figma:** Noto Sans Ethiopic is not available in Figma, so the `Ethiopic/*` text styles use Abyssinica SIL as a stand-in (single weight). Swap the family in the styles when Noto Sans Ethiopic is added to the Figma team.
 - **Icons:** the Icon component draws Material Symbols Rounded by name (the Android names the app passes to expo-symbols). iOS shows the matching SF Symbol.
 - **Tints:** a tinted surface (status pill, action-tile icon tile) is a "tint" layer with layer opacity under the content, like `<Tint>` in the app; Figma instances drop the opacity of a variable-bound paint, so never use paint opacity on a bound colour.
-- **Prototype links** of the journeys are left for stage 8.
+- **Prototype links:** journeys 1, 2, 3, 6, 8 and 9 of section 6 are linked on page 15 (frames cloned there, each with a flow starting point). Journeys 4, 5, 7, 10 and 11 are not linked yet.
+- **Not yet checked per module:** Light mode was checked on AUTH and HOME only (every frame is variable-bound, so the others switch too, but nobody has looked at them); Amharic was drawn for sign-in and one home per role, not for "one long form"; 150% text only on AUTH-01; 200% text nowhere. Screens stay at status D until these checks and a review pass move them to Q.
+- **Sheets on screens are frames built from the variables, not instances of the Sheet component** (custom content per sheet); page 14 holds one reference of each.
+- **Findings for the app, added during stage 4 and 5:** tutor-inquiry bubbles use the accent colour for one's own messages, unlike school messaging (primary); the classroom video tiles use a fixed dark surface outside the theme tokens.
 - **Large text:** one frame per module at 150% (AUTH-01). The 200% check is still to do; HOME has no large-text frame yet.
 - **Findings for the app (not changed in the design):** (1) the sheet scrim is `colors.foreground` at 40%, which is a light veil in Dark mode (components/ui/sheet.tsx); a dark scrim may read better. (2) In Amharic the tab labels collide ("የቀን መቁጠሪያ" is wider than a tab at 11 px). (3) At 360 px wide the band title "My classes" wraps to two lines next to the two header buttons.
 - **Points to confirm in the code while drawing:** where "Staff attendance" appears for non-teachers (B 2.1); whether a student can take a classroom seat (D 8); the teacher-only tutor's entry to inquiries (D 8); internals of some components listed as partly read in each catalogue's last section.

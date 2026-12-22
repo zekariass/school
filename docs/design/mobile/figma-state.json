@@ -1,7 +1,7 @@
 {
  "fileKey": "EsQasbTw6sp22toDsPTgC2",
  "fileUrl": "https://www.figma.com/design/EsQasbTw6sp22toDsPTgC2",
- "step": "stage4: TD/INQ on page 11",
+ "step": "all 139 screens designed (D); page 14 specimens; page 15 six linked journeys; cover on page 00. Remaining: journeys 4,5,7,10,11; Light/Amharic/large-text checks per module; Q review.",
  "collections": {
   "Primitives": "VariableCollectionId:2:2",
   "Color": "VariableCollectionId:2:76",
@@ -228,5 +228,10 @@
    "FAM-03": "22:1432"
   }
  },
- "prelude": "docs/design/mobile/figma-prelude.js (paste after const PAGE=...)"
+ "prelude": "docs/design/mobile/figma-prelude.js (paste after const PAGE=...)",
+ "pages_done": {
+  "00": "cover 52:78",
+  "14": "21 specimens",
+  "15": "6 journeys, 37 links"
+ }
 }
