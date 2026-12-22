@@ -1,0 +1,77 @@
+{
+ "concept": "Alternative Design – Concept 2 (bolder, wider, sharper; dark only in this phase)",
+ "fileKey": "EsQasbTw6sp22toDsPTgC2",
+ "pages": {
+  "separator": "73:9",
+  "C2 00 Cover": "73:10",
+  "C2 01 Foundations": "73:11",
+  "C2 02 Components": "73:12",
+  "C2 03 Sign-in and onboarding": "73:13",
+  "C2 04 Homes and navigation": "73:14"
+ },
+ "collections": {
+  "C2 Color": "VariableCollectionId:73:15",
+  "C2 Color mode Dark": "73:0",
+  "C2 Layout": "VariableCollectionId:73:16"
+ },
+ "fonts": {
+  "display and headings": "Schibsted Grotesk (Bold, ExtraBold)",
+  "interface": "Inter (Regular, Medium, Semi Bold, Bold)",
+  "icons": "Material Symbols Sharp (Medium)"
+ },
+ "textStyles": "C2/Display, Title 1, Title 2, Heading, Numeral, Code, Body, Body strong, Callout, Label, Caption, Overline, Button, Button small, Tab",
+ "components": {
+  "C2 Icon": "74:19",
+  "C2 Status bar": "74:20",
+  "C2 Home indicator": "74:29",
+  "C2 Button": "74:159",
+  "C2 Text field": "74:193",
+  "C2 Nav bar": "75:43",
+  "C2 Page title": "75:44",
+  "C2 Section header": "75:48",
+  "C2 Tab item": "75:62",
+  "C2 Tab bar": "75:145",
+  "C2 List row": "75:169",
+  "C2 Notice": "76:120",
+  "C2 Status pill": "76:139",
+  "C2 Badge": "76:140",
+  "C2 Chip": "76:148",
+  "C2 Avatar": "76:157",
+  "C2 Code slot": "76:167",
+  "C2 Segment": "76:172",
+  "C2 Empty state": "76:173",
+  "C2 System alert": "76:200",
+  "C2 Tab header": "83:92",
+  "C2 Push prompt": "83:103",
+  "C2 Lesson row": "83:162",
+  "C2 Class tile": "83:164",
+  "C2 Entry tile": "83:176"
+ },
+ "sections": {
+  "AUTH-01": "77:559",
+  "AUTH-02": "78:759",
+  "AUTH-03": "78:1127",
+  "AUTH-04": "79:1338",
+  "AUTH-05": "80:1416",
+  "AUTH-06": "80:1509",
+  "AUTH-07": "81:1444",
+  "AUTH-08": "81:1476",
+  "AUTH-09": "81:1580",
+  "HOME-T1": "84:635",
+  "HOME-G1": "85:917",
+  "HOME-S1": "86:1116",
+  "HOME-X1": "86:1489"
+ },
+ "gotchas": [
+  "Concept 2 must never use Concept 1 variables (collections 2:76/2:103), styles (Latin/*) or components; build only from C2 ones.",
+  "resize() on an auto-layout component fixes its hugging axis: set primaryAxisSizingMode/counterAxisSizingMode to AUTO after every resize, or text overflows the component.",
+  "Tertiary buttons hug their label with 0 side padding so they align with the left content edge; set label textAutoResize WIDTH_AND_HEIGHT then the instance to HUG.",
+  "Concept 1 frames cloned onto a Concept 2 page render Light unless the clone gets setExplicitVariableModeForCollection(C1 Color, '2:2').",
+  "Copy only from en.json: no section header or body line may be invented (checked: 'Children' and 'Tutoring' do not exist as headers; the consent prompt has no body)."
+ ],
+ "step": "First set drawn (2026-12-22): design system + AUTH-01..09 (41 frames) + HOME-T1/G1/S1/X1 (16 frames). Waiting for the user's go or changes before the other modules.",
+ "boards": {
+  "cover": "87:9",
+  "foundations": "86:1685"
+ }
+}
