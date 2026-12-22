@@ -175,23 +175,23 @@ The Messages, Calendar and Feed tabs are the screens MSG-01, CAL-01 and FEED-01,
 
 | ID | Screen | Route | Roles | Must show | Status |
 |---|---|---|---|---|---|
-| MSG-01 | Inbox | `(*)/messages` | T G S | conversations, unread, empty, needs a connection | - |
-| MSG-02 | Conversation | `messages/[conversationId]` | T G S | messages, composer, unsent outbox, observer or closed (no composer), safeguarded notice | - |
-| MSG-03 | People | `messages/[conversationId]/people` | T G S | members by role label | - |
-| MSG-04 | New message | `messages/new` | T G | guardian: a child's teachers; teacher: class, student, guardian label; no picker for students | - |
-| MSG-05 | New group | `messages/new-group` | T | group form | - |
-| MSG-06 | Groups | `messages/groups` | T | groups | - |
-| MSG-07 | Scheduled | `messages/scheduled` | T | scheduled messages | - |
-| MSG-08 | Blocked people | `messages/blocked` | T G S | list, unblock | - |
-| ANN-01 | Announcements | `announcements` | T G S | list, needs acknowledgement | - |
-| ANN-02 | Announcement | `announcements/[announcementId]` | T G S | text, acknowledge, report | - |
-| ANN-03 | My announcements | `announcements/mine` | T | drafts, scheduled, published | - |
-| ANN-04 | Compose | `announcements/compose` | T | audience, type, text, preview count, confirm, schedule | - |
-| ANN-05 | Who has read it | `announcements/report` | T | delivery and read counts | - |
-| NOTIF-01 | Notifications | `notifications` | T G S | list, unread, empty | - |
-| CAL-01 | Calendar | tabs and `events` | T G S | month grid (Gregorian or Ethiopian display), day list, sources, zone note | - |
-| CAL-02 | Event | `events/[eventId]` | T G S | details, RSVP, occurrence | - |
-| CAL-03 | New or edit event | `events/compose` | T G | form with explicit zone, recurrence, warning before schedule change | - |
+| MSG-01 | Inbox | `(*)/messages` | T G S | conversations, unread, empty, needs a connection | D |
+| MSG-02 | Conversation | `messages/[conversationId]` | T G S | messages, composer, unsent outbox, observer or closed (no composer), safeguarded notice | D |
+| MSG-03 | People | `messages/[conversationId]/people` | T G S | members by role label | D |
+| MSG-04 | New message | `messages/new` | T G | guardian: a child's teachers; teacher: class, student, guardian label; no picker for students | D |
+| MSG-05 | New group | `messages/new-group` | T | group form | D |
+| MSG-06 | Groups | `messages/groups` | T | groups | D |
+| MSG-07 | Scheduled | `messages/scheduled` | T | scheduled messages | D |
+| MSG-08 | Blocked people | `messages/blocked` | T G S | list, unblock | D |
+| ANN-01 | Announcements | `announcements` | T G S | list, needs acknowledgement | D |
+| ANN-02 | Announcement | `announcements/[announcementId]` | T G S | text, acknowledge, report | D |
+| ANN-03 | My announcements | `announcements/mine` | T | drafts, scheduled, published | D |
+| ANN-04 | Compose | `announcements/compose` | T | audience, type, text, preview count, confirm, schedule | D |
+| ANN-05 | Who has read it | `announcements/report` | T | delivery and read counts | D |
+| NOTIF-01 | Notifications | `notifications` | T G S | list, unread, empty | D |
+| CAL-01 | Calendar | tabs and `events` | T G S | month grid (Gregorian or Ethiopian display), day list, sources, zone note | D |
+| CAL-02 | Event | `events/[eventId]` | T G S | details, RSVP, occurrence | D |
+| CAL-03 | New or edit event | `events/compose` | T G | form with explicit zone, recurrence, warning before schedule change | D |
 
 ### FEE and DOC: fees, payments, documents (catalogue C E; A 3.33)
 
@@ -311,7 +311,7 @@ Each is drawn once as a component and placed in the screens that use it.
 | 2 Sign-in and onboarding | AUTH | 9 | designed (47 frames); prototype links pending |
 | 3 Homes | HOME, FAM | 7 | designed (35 frames incl. Amharic per role, Light, Android 360); prototype links pending |
 | 4 Core modules | CLASS, ATT, learning, FEED, PORT, PTS, FEE, DOC, TD, INQ, TS, ROOM | 103 | not started |
-| 5 Communication | MSG, ANN, NOTIF, CAL | 17 | not started |
+| 5 Communication | MSG, ANN, NOTIF, CAL | 17 | designed |
 | 6 Profile and settings | SET (and HOME-X1) | 3 | not started |
 | 7 Sheets and states | SH, ST | 21 items | not started |
 | 8 Quality review | whole file, prototype flows | n/a | not started |

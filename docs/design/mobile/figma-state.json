@@ -1,7 +1,7 @@
 {
  "fileKey": "EsQasbTw6sp22toDsPTgC2",
  "fileUrl": "https://www.figma.com/design/EsQasbTw6sp22toDsPTgC2",
- "step": "stage4: FEED/PORT/PTS in progress (page 08)",
+ "step": "stage5 communication in progress (page 09)",
  "collections": {
   "Primitives": "VariableCollectionId:2:2",
   "Color": "VariableCollectionId:2:76",
@@ -164,7 +164,13 @@
   "Story strip": "35:280",
   "Feed announcement": "35:317",
   "Post card": "35:609",
-  "Portfolio item card": "35:610"
+  "Portfolio item card": "35:610",
+  "Conversation row": "39:326",
+  "Message bubble": "39:360",
+  "Announcement row": "39:424",
+  "Notification row": "39:450",
+  "Calendar item row": "39:520",
+  "Meter": "39:521"
  },
  "boards": {
   "Components / Basics": "3:2",
@@ -176,7 +182,8 @@
   "Components / Family": "18:122",
   "Components / Classroom": "26:136",
   "Components / Learning": "31:182",
-  "Components / Feed and portfolio": "35:185"
+  "Components / Feed and portfolio": "35:185",
+  "Components / Communication": "39:260"
  },
  "gotchas": [
   "Set paint opacity AFTER assigning a bound paint (n.fills = n.fills.map(f=>({...f,opacity})))",
