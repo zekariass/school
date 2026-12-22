@@ -78,18 +78,18 @@ The Messages, Calendar and Feed tabs are the screens MSG-01, CAL-01 and FEED-01,
 
 | ID | Screen | Route | Roles | Must show | Status |
 |---|---|---|---|---|---|
-| HOME-T1 | Classes (teacher home) | `(teacher)/classes` | T | push prompt, offline note, today's lessons, class cards, school feed, entry cards (lesson plans, timetable, staff attendance and codes, tutoring services), empty, offline | - |
-| HOME-G1 | My children (guardian home) | `(guardian)/home` | G | push prompt, child cards, fee reminder, consent prompt, waiting connection, entry cards (tutors, tutor conversations, tutoring services), "Have a parent code?"; no children | - |
-| HOME-S1 | Student home | `(student)/home` | S | greeting, points summary, entry cards (my work, quizzes, exams, results, progress, calendar, portfolio, library, timetable, check in), empty | - |
-| HOME-X1 | Profile tab | `(*)/profile` | T G S | avatar, name, role, links (settings, password, documents...), sign out; role variants | - |
+| HOME-T1 | Classes (teacher home) | `(teacher)/classes` | T | push prompt, offline note, today's lessons, class cards, school feed, entry cards (lesson plans, timetable, staff attendance and codes, tutoring services), empty, offline | D |
+| HOME-G1 | My children (guardian home) | `(guardian)/home` | G | push prompt, child cards, fee reminder, consent prompt, waiting connection, entry cards (tutors, tutor conversations, tutoring services), "Have a parent code?"; no children | D |
+| HOME-S1 | Student home | `(student)/home` | S | greeting, points summary, entry cards (my work, quizzes, exams, results, progress, calendar, portfolio, library, timetable, check in), empty | D |
+| HOME-X1 | Profile tab | `(*)/profile` | T G S | avatar, name, role, links (settings, password, documents...), sign out; role variants | D |
 
 ### FAM: a guardian's child (catalogue A 3.23 to 3.25)
 
 | ID | Screen | Route | Roles | Must show | Status |
 |---|---|---|---|---|---|
-| FAM-01 | Child page | `child/[studentId]` | G | points (school and home, never summed), doors to attendance, work, results, progress, portfolio, timetable, fees, documents; custody-restricted hidden | - |
-| FAM-02 | Child attendance | `child/[studentId]/attendance` | G | days and marks, absence report sheet | - |
-| FAM-03 | Consent | `consent` | G | consent choices per child, history, saving | - |
+| FAM-01 | Child page | `child/[studentId]` | G | points (school and home, never summed), doors to attendance, work, results, progress, portfolio, timetable, fees, documents; custody-restricted hidden | D |
+| FAM-02 | Child attendance | `child/[studentId]/attendance` | G | days and marks, absence report sheet | D |
+| FAM-03 | Consent | `consent` | G | consent choices per child, history, saving | D |
 
 ### CLASS: the teacher's class (catalogue B 1)
 
@@ -309,7 +309,7 @@ Each is drawn once as a component and placed in the screens that use it.
 |---|---|---|---|
 | 1 Foundation | variables (Light/Dark), text styles, spacing, radii, icons, components of page 02 | n/a | done (28 components) |
 | 2 Sign-in and onboarding | AUTH | 9 | designed (47 frames); prototype links pending |
-| 3 Homes | HOME, FAM | 7 | not started |
+| 3 Homes | HOME, FAM | 7 | designed (35 frames incl. Amharic per role, Light, Android 360); prototype links pending |
 | 4 Core modules | CLASS, ATT, learning, FEED, PORT, PTS, FEE, DOC, TD, INQ, TS, ROOM | 103 | not started |
 | 5 Communication | MSG, ANN, NOTIF, CAL | 17 | not started |
 | 6 Profile and settings | SET (and HOME-X1) | 3 | not started |
@@ -323,11 +323,11 @@ Each is drawn once as a component and placed in the screens that use it.
 | Measure | Count |
 |---|---|
 | Screens identified | 139 |
-| Screens designed | 9 |
+| Screens designed | 16 |
 | Screens needing refinement | 0 |
-| Screens not designed | 130 |
+| Screens not designed | 123 |
 | Shared sheets and states identified | 21 |
-| Components created | 28 |
+| Components created | 42 |
 | Modules completed | 0 of 12 |
 
 ### Outstanding issues
@@ -337,5 +337,6 @@ Each is drawn once as a component and placed in the screens that use it.
 - **Icons:** the Icon component draws Material Symbols Rounded by name (the Android names the app passes to expo-symbols). iOS shows the matching SF Symbol.
 - **Tints:** a tinted surface (status pill, action-tile icon tile) is a "tint" layer with layer opacity under the content, like `<Tint>` in the app; Figma instances drop the opacity of a variable-bound paint, so never use paint opacity on a bound colour.
 - **Prototype links** of the journeys are left for stage 8.
-- **Large text:** one frame per module at 150% (AUTH-01). The 200% check is still to do.
+- **Large text:** one frame per module at 150% (AUTH-01). The 200% check is still to do; HOME has no large-text frame yet.
+- **Findings for the app (not changed in the design):** (1) the sheet scrim is `colors.foreground` at 40%, which is a light veil in Dark mode (components/ui/sheet.tsx); a dark scrim may read better. (2) In Amharic the tab labels collide ("የቀን መቁጠሪያ" is wider than a tab at 11 px). (3) At 360 px wide the band title "My classes" wraps to two lines next to the two header buttons.
 - **Points to confirm in the code while drawing:** where "Staff attendance" appears for non-teachers (B 2.1); whether a student can take a classroom seat (D 8); the teacher-only tutor's entry to inquiries (D 8); internals of some components listed as partly read in each catalogue's last section.

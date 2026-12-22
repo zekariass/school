@@ -1,7 +1,7 @@
 {
  "fileKey": "EsQasbTw6sp22toDsPTgC2",
  "fileUrl": "https://www.figma.com/design/EsQasbTw6sp22toDsPTgC2",
- "step": "stage1-done; stage2 AUTH next",
+ "step": "stage3 done; next stage 4 core modules (CLASS on page 05)",
  "collections": {
   "Primitives": "VariableCollectionId:2:2",
   "Color": "VariableCollectionId:2:76",
@@ -130,17 +130,69 @@
   "Empty state": "6:193",
   "Problem banner": "6:204",
   "Code slots": "6:268",
-  "Sheet": "6:269"
+  "Sheet": "6:269",
+  "Auth hero": "8:121",
+  "Option tile": "8:122",
+  "Safety line": "8:132",
+  "Notice": "8:138",
+  "Push prompt card": "14:102",
+  "Offline note": "14:113",
+  "Needs-answer row": "14:120",
+  "Lesson row": "14:155",
+  "Points summary": "14:156",
+  "Badge tile": "14:198",
+  "Fee reminder": "14:245",
+  "Child card": "14:246",
+  "Pending card": "14:281",
+  "System alert": "18:148",
+  "Category tile": "18:149",
+  "Date stepper": "18:158",
+  "Absence report card": "18:208",
+  "Consent item": "18:260"
  },
  "boards": {
   "Components / Basics": "3:2",
   "Components / Patterns": "4:5",
   "Components / Shell and feedback": "6:15",
-  "Foundations": "7:2"
+  "Foundations": "7:2",
+  "Components / Sign-in": "8:97",
+  "Components / Homes": "14:101",
+  "Components / Family": "18:122"
  },
  "gotchas": [
   "Set paint opacity AFTER assigning a bound paint (n.fills = n.fills.map(f=>({...f,opacity})))",
   "isExposedInstance only once the instance is inside the component",
-  "resize() resets AUTO sizing: set primary/counterAxisSizingMode='AUTO' after resize"
- ]
+  "resize() resets AUTO sizing: set primary/counterAxisSizingMode='AUTO' after resize",
+  "Instances drop paint opacity on variable-bound paints: use layer opacity or a 'tint' rectangle",
+  "Cannot appendChild into an instance",
+  "Screen scaffold: content hugs, frame paddingBottom 34 (or 83 with tab bar), home indicator / tab bar absolute pinned to bottom",
+  "Overriding a nested fill with the SAME variable the main component uses renders the black placeholder: pass the resolved colour in the paint (resolveForConsumer) or skip the override",
+  "A number passed where a variable name is expected fails inside bind(): keep gap helpers type-aware",
+  "minHeight cannot be overridden on an instance"
+ ],
+ "sections": {
+  "page03": {
+   "AUTH-01": "9:2",
+   "AUTH-02": "10:627",
+   "AUTH-03": "10:947",
+   "AUTH-04": "11:1189",
+   "AUTH-05": "13:1223",
+   "AUTH-06": "13:1312",
+   "AUTH-07": "13:1401",
+   "AUTH-08": "13:1430",
+   "AUTH-09": "13:1512"
+  },
+  "page04": {
+   "HOME-T1": "15:523",
+   "HOME-G1": "17:890",
+   "HOME-S1": "17:1224",
+   "HOME-X1": "17:1555",
+   "HOME checks": "23:1364"
+  },
+  "page10": {
+   "FAM-01": "19:782",
+   "FAM-02": "22:1141",
+   "FAM-03": "22:1432"
+  }
+ }
 }
