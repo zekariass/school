@@ -1,7 +1,7 @@
 {
  "fileKey": "EsQasbTw6sp22toDsPTgC2",
  "fileUrl": "https://www.figma.com/design/EsQasbTw6sp22toDsPTgC2",
- "step": "All 11 journeys linked (page 15). Checks section at the end of pages 05-13 (Light, Amharic, 200%). 130 screens Q, 9 R (200% reflow of Button, side-by-side buttons, Date switcher, Text field label, chip rows, Feed header/tabs, staff rows). Next: make those components reflow, re-check R screens.",
+ "step": "All 139 screens Q (2026-12-22): Button/Text field/Date switcher/Feed header/Feed tabs/Post card reflow fixed, 9 large-text screens re-checked",
  "collections": {
   "Primitives": "VariableCollectionId:2:2",
   "Color": "VariableCollectionId:2:76",
@@ -203,7 +203,9 @@
   "Changing an auto-layout frame's layoutMode after appending drops FILL: re-set layoutSizingHorizontal; resize() of a V stack fixes its height: set primaryAxisSizingMode AUTO after",
   "Sample data must be country-neutral: no real place names, currencies or phone prefixes (prices drawn without a currency)",
   "A frame cloned in the same call (or on a page not loaded with page.loadAsync in that call) has no instance sublayers yet: findAll misses texts inside instances. Clone in one call; in the next call load the page first, read the text nodes, then edit them.",
-  "Setting fontSize on a text inside an instance clears its text style link for that override; fine for check frames, never in screens."
+  "Setting fontSize on a text inside an instance clears its text style link for that override; fine for check frames, never in screens.",
+  "A nested instance inside an instance (e.g. the Button in an Item card) cannot be resized by the API (resize is ignored, min/max size cannot be overridden); set its sizing to HUG (label HUG + WIDTH_AND_HEIGHT) instead.",
+  "Material Symbols icons are TEXT glyphs inside Icon instances: when changing text in a container, skip texts whose parent is an INSTANCE or they get label sizing."
  ],
  "sections": {
   "page03": {

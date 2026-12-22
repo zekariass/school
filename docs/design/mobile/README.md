@@ -96,7 +96,7 @@ The Messages, Calendar and Feed tabs are the screens MSG-01, CAL-01 and FEED-01,
 | ID | Screen | Route | Roles | Must show | Status |
 |---|---|---|---|---|---|
 | CLASS-01 | Class home | `class/[classId]` | T | class banner (class colour), action tiles, roster, queue indicator, offline || Q |
-| CLASS-02 | Take attendance | `class/[classId]/attendance` | T | roll with marks, slot and subject, mark sheet, save, old roll read-only, offline queue, conflict result || R |
+| CLASS-02 | Take attendance | `class/[classId]/attendance` | T | roll with marks, slot and subject, mark sheet, save, old roll read-only, offline queue, conflict result || Q |
 | CLASS-03 | Attendance to check | `class/[classId]/attendance-issues` | T | conflicts (keep theirs / use mine), rejected, expired || Q |
 | CLASS-04 | Absence reports | `class/[classId]/absences` | T | reports from families, reason, note || Q |
 | CLASS-05 | Award points | `class/[classId]/points` | T | points wall, award sheet, multi-select, undo countdown, needs-work points || Q |
@@ -113,7 +113,7 @@ The Messages, Calendar and Feed tabs are the screens MSG-01, CAL-01 and FEED-01,
 
 | ID | Screen | Route | Roles | Must show | Status |
 |---|---|---|---|---|---|
-| ATT-01 | Staff attendance | `staff-attendance` | T N | staff roll, correction with reason, disabled setting || R |
+| ATT-01 | Staff attendance | `staff-attendance` | T N | staff roll, correction with reason, disabled setting || Q |
 | ATT-02 | Check in (scan the code) | `attendance-qr/scan` | S T | camera, result sentence, online only, other schools tried || Q |
 | ATT-03 | Staff code | `attendance-qr/staff-code` | T N | rotating staff QR || Q |
 | ATT-04 | Scan staff cards | `attendance-qr/staff-cards` | T N | camera, results || Q |
@@ -125,7 +125,7 @@ The Messages, Calendar and Feed tabs are the screens MSG-01, CAL-01 and FEED-01,
 | ASG-01 | My work | `assignments/mine` | S | due, submitted, marked, empty || Q |
 | ASG-02 | Child's work | `assignments/child/[studentId]` | G | as ASG-01 for one child || Q |
 | ASG-03 | Class assignments | `assignments/class/[classId]` | T | list per class, states || Q |
-| ASG-04 | One assignment | `assignments/item/[assignmentId]` | T G S | brief, submission (student), feedback, extension sheet; role variants || R |
+| ASG-04 | One assignment | `assignments/item/[assignmentId]` | T G S | brief, submission (student), feedback, extension sheet; role variants || Q |
 | GRD-01 | Results | `grading/results` | G S | published results || Q |
 | GRD-02 | Class assessments | `grading/class/[classId]` | T | list, create || Q |
 | GRD-03 | Assessment marks | `grading/assessment/[assessmentId]` | T | mark entry per student || Q |
@@ -133,7 +133,7 @@ The Messages, Calendar and Feed tabs are the screens MSG-01, CAL-01 and FEED-01,
 | PRG-02 | Class progress | `progress/class/[classId]` | T | per outcome || Q |
 | QUIZ-01 | My quizzes | `quizzes/mine` | S | open, done || Q |
 | QUIZ-02 | Child's quizzes | `quizzes/child/[studentId]` | G | results || Q |
-| QUIZ-03 | Quiz attempt | `quizzes/attempt/[attemptId]` | S | questions, progress, submit || R |
+| QUIZ-03 | Quiz attempt | `quizzes/attempt/[attemptId]` | S | questions, progress, submit || Q |
 | QUIZ-04 | Quiz review | `quizzes/review/[quizId]` | T G S | answers and marks || Q |
 | EXAM-01 | My exams | `exams/mine` | S | upcoming, available || Q |
 | EXAM-02 | Exam sitting | `exams/sitting/[sittingId]` | S | intro, running with timer, after || Q |
@@ -151,7 +151,7 @@ The Messages, Calendar and Feed tabs are the screens MSG-01, CAL-01 and FEED-01,
 
 | ID | Screen | Route | Roles | Must show | Status |
 |---|---|---|---|---|---|
-| FEED-01 | Feed tab | `(guardian|student)/feed` | G S | feed header with school switcher, stories strip, tabs Feed/Photos/Activities/Achievements, posts, withheld media, empty, needs a connection || R |
+| FEED-01 | Feed tab | `(guardian|student)/feed` | G S | feed header with school switcher, stories strip, tabs Feed/Photos/Activities/Achievements, posts, withheld media, empty, needs a connection || Q |
 | FEED-02 | Post | `feed/post/[postId]` | T G S | post, comments, reactions, seen count, "..." menu || Q |
 | FEED-03 | Class feed | `feed/class/[classId]` | T G S | as FEED-01 for one class, compose entry || Q |
 | FEED-04 | School feed | `feed/school/[schoolId]` | T G S | school posts || Q |
@@ -161,7 +161,7 @@ The Messages, Calendar and Feed tabs are the screens MSG-01, CAL-01 and FEED-01,
 | FEED-08 | Story | `feed/story/[storyId]` + viewer | T G S | full-screen story viewer || Q |
 | PORT-01 | My portfolio | `portfolio/mine` | S | items by status || Q |
 | PORT-02 | Portfolio item | `portfolio/item/[itemId]` | T G S | item, media or withheld, review, comments, history || Q |
-| PORT-03 | Compose / quick capture | `portfolio/compose` | T S | text, photo, scan, drawing; audience; consent gate || R |
+| PORT-03 | Compose / quick capture | `portfolio/compose` | T S | text, photo, scan, drawing; audience; consent gate || Q |
 | PORT-04 | Collections | `portfolio/collections` | S | list || Q |
 | PORT-05 | Collection | `portfolio/collection/[collectionId]` | S T G | items || Q |
 | PORT-06 | Collection form | `portfolio/collection-form` | S | modal form || Q |
@@ -191,7 +191,7 @@ The Messages, Calendar and Feed tabs are the screens MSG-01, CAL-01 and FEED-01,
 | NOTIF-01 | Notifications | `notifications` | T G S | list, unread, empty || Q |
 | CAL-01 | Calendar | tabs and `events` | T G S | month grid (Gregorian or Ethiopian display), day list, sources, zone note || Q |
 | CAL-02 | Event | `events/[eventId]` | T G S | details, RSVP, occurrence || Q |
-| CAL-03 | New or edit event | `events/compose` | T G | form with explicit zone, recurrence, warning before schedule change || R |
+| CAL-03 | New or edit event | `events/compose` | T G | form with explicit zone, recurrence, warning before schedule change || Q |
 
 ### FEE and DOC: fees, payments, documents (catalogue C E; A 3.33)
 
@@ -215,7 +215,7 @@ The Messages, Calendar and Feed tabs are the screens MSG-01, CAL-01 and FEED-01,
 | TD-03 | My lessons | `tutor-directory/lessons` | G | lessons by status || Q |
 | TD-04 | Saved | `tutor-directory/saved` | G | saved tutors || Q |
 | TD-05 | Learners | `tutor-directory/children` | G | learners, learner sheet || Q |
-| TD-06 | Tutor profile | `tutor-directory/[tutorId]` | G | profile, reviews (only when sent), bottom action bar, booking sheet, More options sheet, home-lesson request sheet || R |
+| TD-06 | Tutor profile | `tutor-directory/[tutorId]` | G | profile, reviews (only when sent), bottom action bar, booking sheet, More options sheet, home-lesson request sheet || Q |
 | TD-07 | Confirm lesson | `tutor-directory/book/...` | G | schedule, learner, family notice sheet, hold || Q |
 | TD-08 | Lesson | `tutor-directory/lesson/[bookingId]` | G | waiting for payment, booked, join window, completed, cancelled, disputed; cancel and dispute sheets; review || Q |
 | TD-09 | Lesson payment status | `tutor-directory/lesson-payment/[paymentId]` | G | pending, confirmed, failed || Q |
@@ -256,7 +256,7 @@ The Messages, Calendar and Feed tabs are the screens MSG-01, CAL-01 and FEED-01,
 | ID | Screen | Route | Roles | Must show | Status |
 |---|---|---|---|---|---|
 | SET-01 | Settings | `settings` | all | role switcher (several roles), language, theme, calendar display (two or more calendars), data saver, notifications, sign out || Q |
-| SET-02 | Change or set password | `change-password` | all | form, policy errors || R |
+| SET-02 | Change or set password | `change-password` | all | form, policy errors || Q |
 | SET-03 | Service status | `status` | all | status || Q |
 
 **Total: 139 screens** (AUTH 9, HOME 4, FAM 3, CLASS 13, ATT 4, learning 24, FEED and PORT and PTS 19, communication 17, FEE and DOC 8, TD and INQ 23, TS and ROOM 12, SET 3, plus the shared sheets below). The root `index` only redirects and has no screen; `dev` is development only.
@@ -326,11 +326,11 @@ All eleven are linked on page 15 (90 frames, each journey a section with its own
 |---|---|
 | Screens identified | 139 |
 | Screens designed | 139 (420 screen frames with their states, plus 59 check frames) |
-| Screens needing refinement | 9 (status R: large-text reflow, see Outstanding issues) |
+| Screens needing refinement | 0 (the 9 large-text R screens moved to Q on 2026-12-22 after the component fixes, see Outstanding issues) |
 | Screens not designed | 0 |
 | Shared sheets and states identified | 21 |
 | Components created | 68 |
-| Modules completed | 12 of 12 passed the quality gate (130 screens Q, 9 R) |
+| Modules completed | 12 of 12 passed the quality gate (139 screens Q) |
 
 ### Outstanding issues
 
@@ -343,9 +343,19 @@ All eleven are linked on page 15 (90 frames, each journey a section with its own
   - **Bindings:** a scan of every page found no unbound colour in the interface; the only fixed colours are deliberate mock-ups (camera previews and scan corners, picture placeholders, the payment provider's external page, the always-dark story viewer and classroom video tiles, native switch knobs). Texts without a style are the large countdown numbers and the 150% check frames.
   - **Light:** all 18 Light frames read correctly; measured contrast of all 248 texts against their real background passes WCAG AA, and the same measurement passes in Dark.
   - **Amharic:** layouts hold in every module (longer words wrap, nothing collides except the known tab-label issue below). Judging the true size needs Noto Sans Ethiopic: the stand-in renders smaller and wider-spaced than Latin text.
-  - **200% text:** reading text reflows well (cards, lists, sheets, forms grow), but several shared pieces do not reflow, so the screens where it shows are marked R: the **Button** label does not wrap ("Mark everyone else present", "Change the extra time" are cut), **two buttons side by side** overlap instead of stacking (PORT-03 "Take a photo"/"Choose from library", TD-06 bottom bar "More options"/"Book a lesson"), the **Date switcher** clips its date, the **Text field** label does not wrap, **chip rows** run off the edge (they may scroll in the app; say so in the design), the **Feed header** keeps its height so the school name and child picker collide with the tabs, the **Feed tabs** cut their labels, and staff-attendance rows clip the name next to the status. The fix is in the components (label wraps, button grows in height, side-by-side pairs stack at large sizes) and then the R screens are looked at again. React Native wraps text by default, so check the app on a device at the largest size too.
+  - **200% text:** reading text reflows well (cards, lists, sheets, forms grow). The first pass found shared pieces that did not reflow; they were fixed to behave as the app's code does, and the nine screens were checked again and moved to Q:
+    - **Button** (`components/ui/button.tsx`): the label wraps, centred, and the button grows in height (React Native wraps by default). The variants have a fixed width with a label that fills it; screens use Fill width (`fullWidth`) or a fixed width. Buttons that hugged their label were given their former width, and a button wider than its row is clamped to the row (ASG-04 "Change the extra time" now wraps).
+    - **Text field:** the label wraps.
+    - **Date switcher** (`components/attendance/date-switcher.tsx`): the date wraps to at most two lines, centred (`numberOfLines={2}`).
+    - **Feed header** (`feed-header.tsx`): the school name and the title stay on one line and end in an ellipsis (`numberOfLines={1}`; the title first shrinks to 0.8); the tabs card sits below the titles, so nothing collides.
+    - **Feed tabs** (`feed-tabs.tsx`): labels are dense (1.3x cap), one line, and shrink to fit down to 0.75 (`adjustsFontSizeToFit`); the 200% frame shows "Achievements" shrunk.
+    - **Post card:** the author and the meta line stay on one line with an ellipsis (`numberOfLines={1}`).
+    - **Staff attendance rows** (`app/staff-attendance.tsx`): name and role stay on one line with an ellipsis (`numberOfLines={1}`), the status keeps its width.
+    - **Screens corrected to match the app:** the quiz top bar is a stack (time, answered, saved), not a row (`attempt-paper.tsx`); the parent feed's "Share with the class" and "My posts" are a secondary and a ghost button stacked (`class-feed.tsx`); a portfolio file's buttons wrap to a new line (`file-row.tsx`, `flexWrap`); the message composer's placeholder wraps inside the input (multiline `TextInput`).
+    - **Correct as drawn:** chip rows that run off the edge are horizontal scroll rows in the app (`components/feed/chips.tsx`, used by the calendar's repeat choices) and so are the tutor's section pills; side-by-side pairs with `flex: 1` (PORT-03 "Take a photo"/"Choose from library") stay side by side and grow in height, as in the app.
+    - **TD-06 booking bar:** in the app "More options" keeps its full width (`fullWidth={false}`) and "Book a lesson" gets the rest, so at 200% its label breaks inside a word. The 200% frame shows the two buttons stacked as the recommended layout; see the app findings below.
   - **Pages 03 and 04** keep their earlier checks (sign-in: Light, 150% text, Android 360, Amharic; homes: Amharic per role, Light, Android 360). HOME has no large-text frame yet.
 - **Sheets on screens are frames built from the variables, not instances of the Sheet component** (custom content per sheet); page 14 holds one reference of each.
 - **Findings for the app, added during stage 4 and 5:** tutor-inquiry bubbles use the accent colour for one's own messages, unlike school messaging (primary); the classroom video tiles use a fixed dark surface outside the theme tokens.
-- **Findings for the app (not changed in the design):** (1) the sheet scrim is `colors.foreground` at 40%, which is a light veil in Dark mode (components/ui/sheet.tsx); a dark scrim may read better. (2) In Amharic the tab labels collide ("የቀን መቁጠሪያ" is wider than a tab at 11 px). (3) At 360 px wide the band title "My classes" wraps to two lines next to the two header buttons.
+- **Findings for the app (not changed in the design):** (1) the sheet scrim is `colors.foreground` at 40%, which is a light veil in Dark mode (components/ui/sheet.tsx); a dark scrim may read better. (2) In Amharic the tab labels collide ("የቀን መቁጠሪያ" is wider than a tab at 11 px). (3) At 360 px wide the band title "My classes" wraps to two lines next to the two header buttons. (4) At large text the tutor profile's booking bar (`components/tutoring/booking-bar.tsx`) squeezes "Book a lesson" next to the non-shrinking "More options" until the word breaks; stack the two buttons (or let the row wrap) when the font scale is large. (5) At 200% staff-attendance names shrink to a few letters because the status column keeps its full width; consider letting the name take two lines.
 - **Points to confirm in the code while drawing:** where "Staff attendance" appears for non-teachers (B 2.1); whether a student can take a classroom seat (D 8); the teacher-only tutor's entry to inquiries (D 8); internals of some components listed as partly read in each catalogue's last section.
