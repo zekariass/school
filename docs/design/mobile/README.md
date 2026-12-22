@@ -151,25 +151,25 @@ The Messages, Calendar and Feed tabs are the screens MSG-01, CAL-01 and FEED-01,
 
 | ID | Screen | Route | Roles | Must show | Status |
 |---|---|---|---|---|---|
-| FEED-01 | Feed tab | `(guardian|student)/feed` | G S | feed header with school switcher, stories strip, tabs Feed/Photos/Activities/Achievements, posts, withheld media, empty, needs a connection | - |
-| FEED-02 | Post | `feed/post/[postId]` | T G S | post, comments, reactions, seen count, "..." menu | - |
-| FEED-03 | Class feed | `feed/class/[classId]` | T G S | as FEED-01 for one class, compose entry | - |
-| FEED-04 | School feed | `feed/school/[schoolId]` | T G S | school posts | - |
-| FEED-05 | My posts | `feed/my-posts` | T G S | own posts and their status | - |
-| FEED-06 | Approvals | `feed/approvals` | T | pending contributions, approve or decline | - |
-| FEED-07 | Composer | `feed/compose` | T G S | post, story, contribution; photos, tags, schedule, consent gate | - |
-| FEED-08 | Story | `feed/story/[storyId]` + viewer | T G S | full-screen story viewer | - |
-| PORT-01 | My portfolio | `portfolio/mine` | S | items by status | - |
-| PORT-02 | Portfolio item | `portfolio/item/[itemId]` | T G S | item, media or withheld, review, comments, history | - |
-| PORT-03 | Compose / quick capture | `portfolio/compose` | T S | text, photo, scan, drawing; audience; consent gate | - |
-| PORT-04 | Collections | `portfolio/collections` | S | list | - |
-| PORT-05 | Collection | `portfolio/collection/[collectionId]` | S T G | items | - |
-| PORT-06 | Collection form | `portfolio/collection-form` | S | modal form | - |
-| PORT-07 | Showcase | `portfolio/showcase` | T G S | featured work | - |
-| PORT-08 | Review queue | `portfolio/queue/[classId]` | T | items to review, approve with narrower audience | - |
-| PORT-09 | Capture picker | `portfolio/capture` | T | choose students then capture | - |
-| PORT-10 | Child's portfolio | `portfolio/child/[studentId]` | G | approved items | - |
-| PTS-01 | Points tab | `(student)/points` | S | school and home points apart, skills, badges | - |
+| FEED-01 | Feed tab | `(guardian|student)/feed` | G S | feed header with school switcher, stories strip, tabs Feed/Photos/Activities/Achievements, posts, withheld media, empty, needs a connection | D |
+| FEED-02 | Post | `feed/post/[postId]` | T G S | post, comments, reactions, seen count, "..." menu | D |
+| FEED-03 | Class feed | `feed/class/[classId]` | T G S | as FEED-01 for one class, compose entry | D |
+| FEED-04 | School feed | `feed/school/[schoolId]` | T G S | school posts | D |
+| FEED-05 | My posts | `feed/my-posts` | T G S | own posts and their status | D |
+| FEED-06 | Approvals | `feed/approvals` | T | pending contributions, approve or decline | D |
+| FEED-07 | Composer | `feed/compose` | T G S | post, story, contribution; photos, tags, schedule, consent gate | D |
+| FEED-08 | Story | `feed/story/[storyId]` + viewer | T G S | full-screen story viewer | D |
+| PORT-01 | My portfolio | `portfolio/mine` | S | items by status | D |
+| PORT-02 | Portfolio item | `portfolio/item/[itemId]` | T G S | item, media or withheld, review, comments, history | D |
+| PORT-03 | Compose / quick capture | `portfolio/compose` | T S | text, photo, scan, drawing; audience; consent gate | D |
+| PORT-04 | Collections | `portfolio/collections` | S | list | D |
+| PORT-05 | Collection | `portfolio/collection/[collectionId]` | S T G | items | D |
+| PORT-06 | Collection form | `portfolio/collection-form` | S | modal form | D |
+| PORT-07 | Showcase | `portfolio/showcase` | T G S | featured work | D |
+| PORT-08 | Review queue | `portfolio/queue/[classId]` | T | items to review, approve with narrower audience | D |
+| PORT-09 | Capture picker | `portfolio/capture` | T | choose students then capture | D |
+| PORT-10 | Child's portfolio | `portfolio/child/[studentId]` | G | approved items | D |
+| PTS-01 | Points tab | `(student)/points` | S | school and home points apart, skills, badges | D |
 
 ### Communication: MSG, ANN, NOTIF, CAL (catalogue C B, C; A 3.26, 3.34 to 3.36)
 
