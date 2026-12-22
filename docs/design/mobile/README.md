@@ -255,9 +255,9 @@ The Messages, Calendar and Feed tabs are the screens MSG-01, CAL-01 and FEED-01,
 
 | ID | Screen | Route | Roles | Must show | Status |
 |---|---|---|---|---|---|
-| SET-01 | Settings | `settings` | all | role switcher (several roles), language, theme, calendar display (two or more calendars), data saver, notifications, sign out | - |
-| SET-02 | Change or set password | `change-password` | all | form, policy errors | - |
-| SET-03 | Service status | `status` | all | status | - |
+| SET-01 | Settings | `settings` | all | role switcher (several roles), language, theme, calendar display (two or more calendars), data saver, notifications, sign out | D |
+| SET-02 | Change or set password | `change-password` | all | form, policy errors | D |
+| SET-03 | Service status | `status` | all | status | D |
 
 **Total: 139 screens** (AUTH 9, HOME 4, FAM 3, CLASS 13, ATT 4, learning 24, FEED and PORT and PTS 19, communication 17, FEE and DOC 8, TD and INQ 23, TS and ROOM 12, SET 3, plus the shared sheets below). The root `index` only redirects and has no screen; `dev` is development only.
 
@@ -312,7 +312,7 @@ Each is drawn once as a component and placed in the screens that use it.
 | 3 Homes | HOME, FAM | 7 | designed (35 frames incl. Amharic per role, Light, Android 360); prototype links pending |
 | 4 Core modules | CLASS, ATT, learning, FEED, PORT, PTS, FEE, DOC, TD, INQ, TS, ROOM | 103 | designed |
 | 5 Communication | MSG, ANN, NOTIF, CAL | 17 | designed |
-| 6 Profile and settings | SET (and HOME-X1) | 3 | not started |
+| 6 Profile and settings | SET (and HOME-X1) | 3 | designed |
 | 7 Sheets and states | SH, ST | 21 items | not started |
 | 8 Quality review | whole file, prototype flows | n/a | not started |
 
