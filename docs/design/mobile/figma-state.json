@@ -1,7 +1,7 @@
 {
  "fileKey": "EsQasbTw6sp22toDsPTgC2",
  "fileUrl": "https://www.figma.com/design/EsQasbTw6sp22toDsPTgC2",
- "step": "stage5 communication in progress (page 09)",
+ "step": "stage4: TD/INQ on page 11",
  "collections": {
   "Primitives": "VariableCollectionId:2:2",
   "Color": "VariableCollectionId:2:76",
@@ -170,7 +170,11 @@
   "Announcement row": "39:424",
   "Notification row": "39:450",
   "Calendar item row": "39:520",
-  "Meter": "39:521"
+  "Meter": "39:521",
+  "Tutor card": "44:285",
+  "Segment pills": "44:426",
+  "Booking row": "44:427",
+  "Group class card": "44:447"
  },
  "boards": {
   "Components / Basics": "3:2",
@@ -183,7 +187,8 @@
   "Components / Classroom": "26:136",
   "Components / Learning": "31:182",
   "Components / Feed and portfolio": "35:185",
-  "Components / Communication": "39:260"
+  "Components / Communication": "39:260",
+  "Components / Tutoring": "44:284"
  },
  "gotchas": [
   "Set paint opacity AFTER assigning a bound paint (n.fills = n.fills.map(f=>({...f,opacity})))",
@@ -195,7 +200,8 @@
   "Overriding a nested fill with the SAME variable the main component uses renders the black placeholder: pass the resolved colour in the paint (resolveForConsumer) or skip the override",
   "A number passed where a variable name is expected fails inside bind(): keep gap helpers type-aware",
   "minHeight cannot be overridden on an instance",
-  "Changing an auto-layout frame's layoutMode after appending drops FILL: re-set layoutSizingHorizontal; resize() of a V stack fixes its height: set primaryAxisSizingMode AUTO after"
+  "Changing an auto-layout frame's layoutMode after appending drops FILL: re-set layoutSizingHorizontal; resize() of a V stack fixes its height: set primaryAxisSizingMode AUTO after",
+  "Sample data must be country-neutral: no real place names, currencies or phone prefixes (prices drawn without a currency)"
  ],
  "sections": {
   "page03": {

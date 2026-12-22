@@ -210,29 +210,29 @@ The Messages, Calendar and Feed tabs are the screens MSG-01, CAL-01 and FEED-01,
 
 | ID | Screen | Route | Roles | Must show | Status |
 |---|---|---|---|---|---|
-| TD-01 | Find a tutor | `tutor-directory` | G | search bar, filter sheet with footer, removable chips, ordering note, short tutor cards, gates (off, not verified) | - |
-| TD-02 | Group classes | `tutor-directory/group-classes` | G | search card, filters, class cards with time pills | - |
-| TD-03 | My lessons | `tutor-directory/lessons` | G | lessons by status | - |
-| TD-04 | Saved | `tutor-directory/saved` | G | saved tutors | - |
-| TD-05 | Learners | `tutor-directory/children` | G | learners, learner sheet | - |
-| TD-06 | Tutor profile | `tutor-directory/[tutorId]` | G | profile, reviews (only when sent), bottom action bar, booking sheet, More options sheet | - |
-| TD-07 | Confirm lesson | `tutor-directory/book/...` | G | schedule, learner, family notice sheet, hold | - |
-| TD-08 | Lesson | `tutor-directory/lesson/[bookingId]` | G | waiting for payment, booked, join window, completed, cancelled, disputed; cancel and dispute sheets; review | - |
-| TD-09 | Lesson payment status | `tutor-directory/lesson-payment/[paymentId]` | G | pending, confirmed, failed | - |
-| TD-10 | Lesson receipt | `tutor-directory/receipt/[bookingId]` | G | receipt | - |
-| TD-11 | My home requests | `tutor-directory/home-requests` | G | list | - |
-| TD-12 | Home request | `tutor-directory/home-requests/[requestId]` | G | waiting, proposed times, address form, protected address reveal | - |
-| TD-13 | Group class | `tutor-directory/group-class/[classId]` | G | class, weekly times sheet | - |
-| TD-14 | Enrol or request a place | `tutor-directory/group-class/[classId]/enrol` | G | learners, hold and pay or send request | - |
-| TD-15 | My group classes | `tutor-directory/group-enrolments` | G | enrolments | - |
-| TD-16 | Enrolment | `tutor-directory/group-enrolments/[enrolmentId]` | G | sessions, join, cancel, dispute, review | - |
-| TD-17 | Group payment status | `tutor-directory/group-payment/[paymentId]` | G | as TD-09 | - |
-| TD-18 | Group receipt | `tutor-directory/group-receipt/[enrolmentId]` | G | receipt | - |
-| TD-19 | Group place (at a home) | `tutor-directory/group-places/[placeId]` | G | status, protected venue | - |
-| INQ-01 | Tutor conversations | `tutor-inquiries` | G Tu | list | - |
-| INQ-02 | Inquiry | `tutor-inquiries/[inquiryId]` | G Tu | conversation, "..." menu (report, close, block) | - |
-| INQ-03 | Contact a tutor | `tutor-inquiries/new/[tutorId]` | G | notice tick, learner, subject, message | - |
-| INQ-04 | Blocked people | `tutor-inquiries/blocked` | G Tu | list | - |
+| TD-01 | Find a tutor | `tutor-directory` | G | search bar, filter sheet with footer, removable chips, ordering note, short tutor cards, gates (off, not verified) | D |
+| TD-02 | Group classes | `tutor-directory/group-classes` | G | search card, filters, class cards with time pills | D |
+| TD-03 | My lessons | `tutor-directory/lessons` | G | lessons by status | D |
+| TD-04 | Saved | `tutor-directory/saved` | G | saved tutors | D |
+| TD-05 | Learners | `tutor-directory/children` | G | learners, learner sheet | D |
+| TD-06 | Tutor profile | `tutor-directory/[tutorId]` | G | profile, reviews (only when sent), bottom action bar, booking sheet, More options sheet | D |
+| TD-07 | Confirm lesson | `tutor-directory/book/...` | G | schedule, learner, family notice sheet, hold | D |
+| TD-08 | Lesson | `tutor-directory/lesson/[bookingId]` | G | waiting for payment, booked, join window, completed, cancelled, disputed; cancel and dispute sheets; review | D |
+| TD-09 | Lesson payment status | `tutor-directory/lesson-payment/[paymentId]` | G | pending, confirmed, failed | D |
+| TD-10 | Lesson receipt | `tutor-directory/receipt/[bookingId]` | G | receipt | D |
+| TD-11 | My home requests | `tutor-directory/home-requests` | G | list | D |
+| TD-12 | Home request | `tutor-directory/home-requests/[requestId]` | G | waiting, proposed times, address form, protected address reveal | D |
+| TD-13 | Group class | `tutor-directory/group-class/[classId]` | G | class, weekly times sheet | D |
+| TD-14 | Enrol or request a place | `tutor-directory/group-class/[classId]/enrol` | G | learners, hold and pay or send request | D |
+| TD-15 | My group classes | `tutor-directory/group-enrolments` | G | enrolments | D |
+| TD-16 | Enrolment | `tutor-directory/group-enrolments/[enrolmentId]` | G | sessions, join, cancel, dispute, review | D |
+| TD-17 | Group payment status | `tutor-directory/group-payment/[paymentId]` | G | as TD-09 | D |
+| TD-18 | Group receipt | `tutor-directory/group-receipt/[enrolmentId]` | G | receipt | D |
+| TD-19 | Group place (at a home) | `tutor-directory/group-places/[placeId]` | G | status, protected venue | D |
+| INQ-01 | Tutor conversations | `tutor-inquiries` | G Tu | list | D |
+| INQ-02 | Inquiry | `tutor-inquiries/[inquiryId]` | G Tu | conversation, "..." menu (report, close, block) | D |
+| INQ-03 | Contact a tutor | `tutor-inquiries/new/[tutorId]` | G | notice tick, learner, subject, message | D |
+| INQ-04 | Blocked people | `tutor-inquiries/blocked` | G Tu | list | D |
 
 ### TS and ROOM: the tutor's own area and the classroom (catalogue D 3, 4)
 
