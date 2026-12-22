@@ -95,28 +95,28 @@ The Messages, Calendar and Feed tabs are the screens MSG-01, CAL-01 and FEED-01,
 
 | ID | Screen | Route | Roles | Must show | Status |
 |---|---|---|---|---|---|
-| CLASS-01 | Class home | `class/[classId]` | T | class banner (class colour), action tiles, roster, queue indicator, offline | - |
-| CLASS-02 | Take attendance | `class/[classId]/attendance` | T | roll with marks, slot and subject, mark sheet, save, old roll read-only, offline queue, conflict result | - |
-| CLASS-03 | Attendance to check | `class/[classId]/attendance-issues` | T | conflicts (keep theirs / use mine), rejected, expired | - |
-| CLASS-04 | Absence reports | `class/[classId]/absences` | T | reports from families, reason, note | - |
-| CLASS-05 | Award points | `class/[classId]/points` | T | points wall, award sheet, multi-select, undo countdown, needs-work points | - |
-| CLASS-06 | Classroom toolkit | `class/[classId]/toolkit` | T | the toolkit tools and their sheets | - |
-| CLASS-07 | Class code | `class/[classId]/class-code` | T | rotating QR, countdown, offline warning, keep awake | - |
-| CLASS-08 | Scan student cards | `class/[classId]/scan-cards` | T | camera, per-scan result, queued offline, camera permission | - |
-| CLASS-09 | Add students | `class/[classId]/add-students` | T | search and pick, added | - |
-| CLASS-10 | New student | `class/[classId]/new-student` | T | form, validation | - |
-| CLASS-11 | Student (in class) | `class/[classId]/student/[studentId]` | T | profile at the allowed data level, actions | - |
-| CLASS-12 | Student login code | `class/[classId]/student/[studentId]/code` | T | issued code and QR (once), reissue | - |
-| CLASS-13 | Move student | `class/[classId]/student/[studentId]/move` | T | choose class, confirm | - |
+| CLASS-01 | Class home | `class/[classId]` | T | class banner (class colour), action tiles, roster, queue indicator, offline | D |
+| CLASS-02 | Take attendance | `class/[classId]/attendance` | T | roll with marks, slot and subject, mark sheet, save, old roll read-only, offline queue, conflict result | D |
+| CLASS-03 | Attendance to check | `class/[classId]/attendance-issues` | T | conflicts (keep theirs / use mine), rejected, expired | D |
+| CLASS-04 | Absence reports | `class/[classId]/absences` | T | reports from families, reason, note | D |
+| CLASS-05 | Award points | `class/[classId]/points` | T | points wall, award sheet, multi-select, undo countdown, needs-work points | D |
+| CLASS-06 | Classroom toolkit | `class/[classId]/toolkit` | T | the toolkit tools and their sheets | D |
+| CLASS-07 | Class code | `class/[classId]/class-code` | T | rotating QR, countdown, offline warning, keep awake | D |
+| CLASS-08 | Scan student cards | `class/[classId]/scan-cards` | T | camera, per-scan result, queued offline, camera permission | D |
+| CLASS-09 | Add students | `class/[classId]/add-students` | T | search and pick, added | D |
+| CLASS-10 | New student | `class/[classId]/new-student` | T | form, validation | D |
+| CLASS-11 | Student (in class) | `class/[classId]/student/[studentId]` | T | profile at the allowed data level, actions | D |
+| CLASS-12 | Student login code | `class/[classId]/student/[studentId]/code` | T | issued code and QR (once), reissue | D |
+| CLASS-13 | Move student | `class/[classId]/student/[studentId]/move` | T | choose class, confirm | D |
 
 ### ATT: attendance outside a class (catalogue B 2)
 
 | ID | Screen | Route | Roles | Must show | Status |
 |---|---|---|---|---|---|
-| ATT-01 | Staff attendance | `staff-attendance` | T N | staff roll, correction with reason, disabled setting | - |
-| ATT-02 | Check in (scan the code) | `attendance-qr/scan` | S T | camera, result sentence, online only, other schools tried | - |
-| ATT-03 | Staff code | `attendance-qr/staff-code` | T N | rotating staff QR | - |
-| ATT-04 | Scan staff cards | `attendance-qr/staff-cards` | T N | camera, results | - |
+| ATT-01 | Staff attendance | `staff-attendance` | T N | staff roll, correction with reason, disabled setting | D |
+| ATT-02 | Check in (scan the code) | `attendance-qr/scan` | S T | camera, result sentence, online only, other schools tried | D |
+| ATT-03 | Staff code | `attendance-qr/staff-code` | T N | rotating staff QR | D |
+| ATT-04 | Scan staff cards | `attendance-qr/staff-cards` | T N | camera, results | D |
 
 ### Learning: assignments, results, progress, quizzes, exams, timetable, lesson plans, library (catalogue B 3 to 10)
 

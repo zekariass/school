@@ -1,7 +1,7 @@
 {
  "fileKey": "EsQasbTw6sp22toDsPTgC2",
  "fileUrl": "https://www.figma.com/design/EsQasbTw6sp22toDsPTgC2",
- "step": "stage3 done; next stage 4 core modules (CLASS on page 05)",
+ "step": "stage4 CLASS in progress",
  "collections": {
   "Primitives": "VariableCollectionId:2:2",
   "Color": "VariableCollectionId:2:76",
@@ -148,7 +148,15 @@
   "Category tile": "18:149",
   "Date stepper": "18:158",
   "Absence report card": "18:208",
-  "Consent item": "18:260"
+  "Consent item": "18:260",
+  "Class banner": "26:137",
+  "Roster tile": "26:182",
+  "Roll row": "26:342",
+  "Queue indicator": "26:343",
+  "Status chip": "26:358",
+  "Date switcher": "26:359",
+  "Undo snackbar": "26:372",
+  "QR tile": "26:380"
  },
  "boards": {
   "Components / Basics": "3:2",
@@ -157,7 +165,8 @@
   "Foundations": "7:2",
   "Components / Sign-in": "8:97",
   "Components / Homes": "14:101",
-  "Components / Family": "18:122"
+  "Components / Family": "18:122",
+  "Components / Classroom": "26:136"
  },
  "gotchas": [
   "Set paint opacity AFTER assigning a bound paint (n.fills = n.fills.map(f=>({...f,opacity})))",
@@ -194,5 +203,6 @@
    "FAM-02": "22:1141",
    "FAM-03": "22:1432"
   }
- }
+ },
+ "prelude": "docs/design/mobile/figma-prelude.js (paste after const PAGE=...)"
 }
