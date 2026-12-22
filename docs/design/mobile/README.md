@@ -197,14 +197,14 @@ The Messages, Calendar and Feed tabs are the screens MSG-01, CAL-01 and FEED-01,
 
 | ID | Screen | Route | Roles | Must show | Status |
 |---|---|---|---|---|---|
-| FEE-01 | Fees | `fees` | G | invoices per child, balance, reminders | - |
-| FEE-02 | Invoice | `fees/invoice/[invoiceId]` | G | lines, pay sheet | - |
-| FEE-03 | Payment status | `fees/payment/[paymentId]` | G | pending, confirmed, failed | - |
-| FEE-04 | Payment return | `fees/returned` | G | back from the provider | - |
-| FEE-05 | Receipts | `fees/receipts` | G | list | - |
-| FEE-06 | Receipt | `fees/receipt/[receiptId]` | G | receipt | - |
-| FEE-07 | Credit | `fees/credits` | G | credit balance and use | - |
-| DOC-01 | Documents | `documents` | G S | report cards and transcripts | - |
+| FEE-01 | Fees | `fees` | G | invoices per child, balance, reminders | D |
+| FEE-02 | Invoice | `fees/invoice/[invoiceId]` | G | lines, pay sheet | D |
+| FEE-03 | Payment status | `fees/payment/[paymentId]` | G | pending, confirmed, failed | D |
+| FEE-04 | Payment return | `fees/returned` | G | back from the provider | D |
+| FEE-05 | Receipts | `fees/receipts` | G | list | D |
+| FEE-06 | Receipt | `fees/receipt/[receiptId]` | G | receipt | D |
+| FEE-07 | Credit | `fees/credits` | G | credit balance and use | D |
+| DOC-01 | Documents | `documents` | G S | report cards and transcripts | D |
 
 ### TD and INQ: tutors for families (catalogue D 1, 2)
 
