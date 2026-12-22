@@ -1,7 +1,7 @@
 {
  "fileKey": "EsQasbTw6sp22toDsPTgC2",
  "fileUrl": "https://www.figma.com/design/EsQasbTw6sp22toDsPTgC2",
- "step": "all 139 screens designed (D); page 14 specimens; page 15 six linked journeys; cover on page 00. Remaining: journeys 4,5,7,10,11; Light/Amharic/large-text checks per module; Q review.",
+ "step": "All 11 journeys linked (page 15). Checks section at the end of pages 05-13 (Light, Amharic, 200%). 130 screens Q, 9 R (200% reflow of Button, side-by-side buttons, Date switcher, Text field label, chip rows, Feed header/tabs, staff rows). Next: make those components reflow, re-check R screens.",
  "collections": {
   "Primitives": "VariableCollectionId:2:2",
   "Color": "VariableCollectionId:2:76",
@@ -201,7 +201,9 @@
   "A number passed where a variable name is expected fails inside bind(): keep gap helpers type-aware",
   "minHeight cannot be overridden on an instance",
   "Changing an auto-layout frame's layoutMode after appending drops FILL: re-set layoutSizingHorizontal; resize() of a V stack fixes its height: set primaryAxisSizingMode AUTO after",
-  "Sample data must be country-neutral: no real place names, currencies or phone prefixes (prices drawn without a currency)"
+  "Sample data must be country-neutral: no real place names, currencies or phone prefixes (prices drawn without a currency)",
+  "A frame cloned in the same call (or on a page not loaded with page.loadAsync in that call) has no instance sublayers yet: findAll misses texts inside instances. Clone in one call; in the next call load the page first, read the text nodes, then edit them.",
+  "Setting fontSize on a text inside an instance clears its text style link for that override; fine for check frames, never in screens."
  ],
  "sections": {
   "page03": {
@@ -226,12 +228,36 @@
    "FAM-01": "19:782",
    "FAM-02": "22:1141",
    "FAM-03": "22:1432"
+  },
+  "checks": {
+   "05": "58:9",
+   "06": "58:318",
+   "07": "58:677",
+   "08": "58:871",
+   "09": "58:1315",
+   "10": "58:1605",
+   "11": "58:1937",
+   "12": "58:2232",
+   "13": "58:2667"
+  },
+  "page15": {
+   "J1": "50:2",
+   "J2": "50:11731",
+   "J3": "50:12791",
+   "J4": "56:2766",
+   "J5": "56:12481",
+   "J6": "50:16058",
+   "J7": "56:14129",
+   "J8": "50:16330",
+   "J9": "50:16510",
+   "J10": "56:14390",
+   "J11": "56:14583"
   }
  },
  "prelude": "docs/design/mobile/figma-prelude.js (paste after const PAGE=...)",
  "pages_done": {
   "00": "cover 52:78",
   "14": "21 specimens",
-  "15": "6 journeys, 37 links"
+  "15": "11 journeys, 90 frames, 90 links"
  }
 }
