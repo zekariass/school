@@ -62,15 +62,15 @@ Status: `-` not designed, `D` designed, `R` designed and needs refinement, `Q` p
 
 | ID | Screen | Route | Roles | Must show | Status |
 |---|---|---|---|---|---|
-| AUTH-01 | Sign in (phone) | `(auth)/sign-in` | all | country picker (several countries), phone field, Send code, option tiles (Password, I'm a student, Parent code), session-ended notice, safety line, footer links; error, sending | - |
-| AUTH-02 | Enter your code | `(auth)/verify` | all | 6 code slots, countdown, expired, resend cooldown, wrong code, too many attempts, network error | - |
-| AUTH-03 | Password sign-in | `(auth)/password-sign-in` | all | identifier, password with show/hide, wrong details, rate limit, session-ended | - |
-| AUTH-04 | Student sign-in (QR or code) | `(auth)/student-code` | S | yellow hero, camera frame (idle, success, wrong code), camera permission (ask, denied, unavailable), typed code, errors, "time to sign in again" | - |
-| AUTH-05 | Invitation | `invite/[token]` | G | preview (school, child), choose phone or e-mail, code, connected; expired or used invitation | - |
-| AUTH-06 | Parent code | `parent-code` | G | code slots, then the invitation flow; wrong code, rate limit | - |
-| AUTH-07 | Choose your own password (modal) | shell | all | forced password change over everything, sign out | - |
-| AUTH-08 | Restore offline | shell | all | offline at launch with a stored session | - |
-| AUTH-09 | No app role | `(account)/no-app-role` | N | explanation, staff attendance entry where allowed, sign out | - |
+| AUTH-01 | Sign in (phone) | `(auth)/sign-in` | all | country picker (several countries), phone field, Send code, option tiles (Password, I'm a student, Parent code), session-ended notice, safety line, footer links; error, sending | D |
+| AUTH-02 | Enter your code | `(auth)/verify` | all | 6 code slots, countdown, expired, resend cooldown, wrong code, too many attempts, network error | D |
+| AUTH-03 | Password sign-in | `(auth)/password-sign-in` | all | identifier, password with show/hide, wrong details, rate limit, session-ended | D |
+| AUTH-04 | Student sign-in (QR or code) | `(auth)/student-code` | S | yellow hero, camera frame (idle, success, wrong code), camera permission (ask, denied, unavailable), typed code, errors, "time to sign in again" | D |
+| AUTH-05 | Invitation | `invite/[token]` | G | preview (school, child), choose phone or e-mail, code, connected; expired or used invitation | D |
+| AUTH-06 | Parent code | `parent-code` | G | code slots, then the invitation flow; wrong code, rate limit | D |
+| AUTH-07 | Choose your own password (modal) | shell | all | forced password change over everything, sign out | D |
+| AUTH-08 | Restore offline | shell | all | offline at launch with a stored session | D |
+| AUTH-09 | No app role | `(account)/no-app-role` | N | explanation, staff attendance entry where allowed, sign out | D |
 
 ### HOME: role homes and tabs (catalogue A 3.9 to 3.22, 3.32; B 2.5)
 
@@ -307,8 +307,8 @@ Each is drawn once as a component and placed in the screens that use it.
 
 | Stage | Contents | Screens | Status |
 |---|---|---|---|
-| 1 Foundation | variables (Light/Dark), text styles, spacing, radii, icons, components of page 02 | n/a | not started |
-| 2 Sign-in and onboarding | AUTH | 9 | not started |
+| 1 Foundation | variables (Light/Dark), text styles, spacing, radii, icons, components of page 02 | n/a | done (28 components) |
+| 2 Sign-in and onboarding | AUTH | 9 | designed (47 frames); prototype links pending |
 | 3 Homes | HOME, FAM | 7 | not started |
 | 4 Core modules | CLASS, ATT, learning, FEED, PORT, PTS, FEE, DOC, TD, INQ, TS, ROOM | 103 | not started |
 | 5 Communication | MSG, ANN, NOTIF, CAL | 17 | not started |
@@ -323,14 +323,19 @@ Each is drawn once as a component and placed in the screens that use it.
 | Measure | Count |
 |---|---|
 | Screens identified | 139 |
-| Screens designed | 0 |
+| Screens designed | 9 |
 | Screens needing refinement | 0 |
-| Screens not designed | 139 |
+| Screens not designed | 130 |
 | Shared sheets and states identified | 21 |
-| Components created | 0 |
+| Components created | 28 |
 | Modules completed | 0 of 12 |
 
 ### Outstanding issues
 
-- **Figma connection.** The Figma connector is not reachable from the session that wrote this inventory, so nothing exists in Figma yet. Production starts with stage 1 in a session where the connector works.
+- **Figma file:** [School mobile app](https://www.figma.com/design/EsQasbTw6sp22toDsPTgC2) (created 2026-12-22). Node ids of variables, styles, components and pages are kept in `figma-state.json` next to this file; read it before drawing.
+- **Fonts in Figma:** Noto Sans Ethiopic is not available in Figma, so the `Ethiopic/*` text styles use Abyssinica SIL as a stand-in (single weight). Swap the family in the styles when Noto Sans Ethiopic is added to the Figma team.
+- **Icons:** the Icon component draws Material Symbols Rounded by name (the Android names the app passes to expo-symbols). iOS shows the matching SF Symbol.
+- **Tints:** a tinted surface (status pill, action-tile icon tile) is a "tint" layer with layer opacity under the content, like `<Tint>` in the app; Figma instances drop the opacity of a variable-bound paint, so never use paint opacity on a bound colour.
+- **Prototype links** of the journeys are left for stage 8.
+- **Large text:** one frame per module at 150% (AUTH-01). The 200% check is still to do.
 - **Points to confirm in the code while drawing:** where "Staff attendance" appears for non-teachers (B 2.1); whether a student can take a classroom seat (D 8); the teacher-only tutor's entry to inquiries (D 8); internals of some components listed as partly read in each catalogue's last section.
