@@ -238,18 +238,18 @@ The Messages, Calendar and Feed tabs are the screens MSG-01, CAL-01 and FEED-01,
 
 | ID | Screen | Route | Roles | Must show | Status |
 |---|---|---|---|---|---|
-| TS-01 | My services | `tutor-services` | Tu | services, switches, service sheet with price floor, pause, delete | - |
-| TS-02 | Lessons (tutor) | `tutor-services/lessons` | Tu | lessons, start, cancel | - |
-| TS-03 | Group classes (tutor) | `tutor-services/group-classes` | Tu | classes, new class, send for review | - |
-| TS-04 | Weekly time | `tutor-services/group-sections/[sectionId]` | Tu | places, venue (protected), publish, start | - |
-| TS-05 | Reviews | `tutor-services/reviews` | Tu | reviews, one reply, report | - |
-| TS-06 | Home requests (tutor) | `tutor-services/home-requests` | Tu | requests | - |
-| TS-07 | Home request (tutor) | `tutor-services/home-requests/[requestId]` | Tu | accept, propose, decline, address reveal, complete | - |
-| TS-08 | Wallet | `tutor-services/wallet` | Tu | balances, ledger, payout account (protected), request payout, timeline | - |
-| TS-09 | Verification | `tutor-services/verification` | Tu | requirements, upload, send for review | - |
-| TS-10 | Time off | `tutor-services/time-off` | Tu | periods, add | - |
-| ROOM-01 | Lesson classroom | `tutor-classroom/[bookingId]` | G S Tu | intro, join, host, watch, in room, left | - |
-| ROOM-02 | Group classroom | `tutor-classroom/group/[sessionId]` | G S Tu | as ROOM-01 | - |
+| TS-01 | My services | `tutor-services` | Tu | services, switches, service sheet with price floor, pause, delete | D |
+| TS-02 | Lessons (tutor) | `tutor-services/lessons` | Tu | lessons, start, cancel | D |
+| TS-03 | Group classes (tutor) | `tutor-services/group-classes` | Tu | classes, new class, send for review | D |
+| TS-04 | Weekly time | `tutor-services/group-sections/[sectionId]` | Tu | places, venue (protected), publish, start | D |
+| TS-05 | Reviews | `tutor-services/reviews` | Tu | reviews, one reply, report | D |
+| TS-06 | Home requests (tutor) | `tutor-services/home-requests` | Tu | requests | D |
+| TS-07 | Home request (tutor) | `tutor-services/home-requests/[requestId]` | Tu | accept, propose, decline, address reveal, complete | D |
+| TS-08 | Wallet | `tutor-services/wallet` | Tu | balances, ledger, payout account (protected), request payout, timeline | D |
+| TS-09 | Verification | `tutor-services/verification` | Tu | requirements, upload, send for review | D |
+| TS-10 | Time off | `tutor-services/time-off` | Tu | periods, add | D |
+| ROOM-01 | Lesson classroom | `tutor-classroom/[bookingId]` | G S Tu | intro, join, host, watch, in room, left | D |
+| ROOM-02 | Group classroom | `tutor-classroom/group/[sessionId]` | G S Tu | as ROOM-01 | D |
 
 ### SET: account and settings (catalogue A 3.27 to 3.29)
 
@@ -310,7 +310,7 @@ Each is drawn once as a component and placed in the screens that use it.
 | 1 Foundation | variables (Light/Dark), text styles, spacing, radii, icons, components of page 02 | n/a | done (28 components) |
 | 2 Sign-in and onboarding | AUTH | 9 | designed (47 frames); prototype links pending |
 | 3 Homes | HOME, FAM | 7 | designed (35 frames incl. Amharic per role, Light, Android 360); prototype links pending |
-| 4 Core modules | CLASS, ATT, learning, FEED, PORT, PTS, FEE, DOC, TD, INQ, TS, ROOM | 103 | not started |
+| 4 Core modules | CLASS, ATT, learning, FEED, PORT, PTS, FEE, DOC, TD, INQ, TS, ROOM | 103 | designed |
 | 5 Communication | MSG, ANN, NOTIF, CAL | 17 | designed |
 | 6 Profile and settings | SET (and HOME-X1) | 3 | not started |
 | 7 Sheets and states | SH, ST | 21 items | not started |
