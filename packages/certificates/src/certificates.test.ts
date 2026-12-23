@@ -264,4 +264,28 @@ describe('printable document', () => {
     expect(html.match(/<article class="cert"/g)).toHaveLength(2);
     expect(html).not.toContain('<script');
   });
+
+  it('writes every distinct image once and lets each certificate refer to it', () => {
+    const model = buildCertificate(input({ backgroundMediaId: 'bg', signatures: [{ name: 'A', artMediaId: 's' }] }), { defaults });
+    const background = 'data:image/jpeg;base64,/9j/4AAQ';
+    const images = { logo: 'https://media.example/logo?sig=1', background, signatures: ['https://media.example/sig?sig=2'] };
+    const html = certificateDocumentHtml(Array.from({ length: 30 }, () => ({ model, images })), { title: 'Certificate' });
+    expect(html.split(background)).toHaveLength(2);
+    expect(html.match(/content:url\(/g)).toHaveLength(3);
+    expect(html.match(/<img class="cert__background" data-img="i\d+" alt="">/g)).toHaveLength(30);
+    expect(html).not.toMatch(/<img [^>]*src=/);
+  });
+
+  it('cannot break out of the stylesheet through an image address', () => {
+    const model = buildCertificate(input(), { defaults });
+    const html = certificateDocumentHtml([{ model, images: { logo: 'https://x.example/a"b\'</style><script>alert(1)</script>' } }], { title: 'T' });
+    expect(html).not.toContain('<script>');
+    expect(html.match(/<\/style>/g)).toHaveLength(1);
+    const rule = html.match(/content:url\("([^"]*)"\)/);
+    expect(rule?.[1]).not.toMatch(/["'<>\\]/);
+  });
+
+  it('removes white space from inline images', () => {
+    expect(safeImageSrc('data:image/png;base64,iVBO\nRw0K Ggo=')).toBe('data:image/png;base64,iVBORw0KGgo=');
+  });
 });

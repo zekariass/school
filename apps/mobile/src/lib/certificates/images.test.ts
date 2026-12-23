@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { BACKGROUND_ID, EMBLEM_ID, JPEG_BYTES, LOGO_ID } from './fixtures';
-import { resolveImages, variantsFor, SHEET_LARGE_LIMIT, type ImageDeps, type PrintVariant } from './images';
+import { resolveImages, variantsFor, type ImageDeps, type PrintVariant } from './images';
 
 function deps(options: { failLarge?: boolean; failIds?: string[]; notAnImage?: string[] } = {}) {
   const asked: [string, PrintVariant][] = [];
@@ -28,8 +28,8 @@ describe('variantsFor', () => {
   });
   it('asks MEDIUM art with the data saver on and on a long sheet', () => {
     expect(variantsFor('background', { dataSaver: true, count: 1 })).toEqual(['MEDIUM']);
-    expect(variantsFor('background', { dataSaver: false, count: SHEET_LARGE_LIMIT })).toEqual(['LARGE', 'MEDIUM']);
-    expect(variantsFor('background', { dataSaver: false, count: SHEET_LARGE_LIMIT + 1 })).toEqual(['MEDIUM']);
+    // a long class sheet keeps LARGE: the printed document carries each picture once
+    expect(variantsFor('background', { dataSaver: false, count: 200 })).toEqual(['LARGE', 'MEDIUM']);
   });
 });
 

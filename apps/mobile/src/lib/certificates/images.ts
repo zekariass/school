@@ -6,7 +6,8 @@ import { imageDataUri } from './data-uri';
  * picture that cannot be fetched is dropped and the certificate still prints without it.
  *
  * Variants: the school's art (background, emblem, signature) has a LARGE rendition made for print (about 200 dpi on A4); with the
- * data saver on, or on a long class sheet (one picture is repeated on every page), MEDIUM is asked for instead. The school's
+ * data saver on, MEDIUM is asked for instead. A long class sheet keeps LARGE: `certificateDocumentHtml` writes each distinct
+ * picture once, however many certificates show it. The school's
  * logo belongs to another media purpose and has no LARGE, so it always asks MEDIUM. A LARGE that the API does not have falls back
  * to MEDIUM before the picture is given up.
  */
@@ -14,12 +15,9 @@ import { imageDataUri } from './data-uri';
 export type ImageKind = 'logo' | 'background' | 'emblem' | 'signature';
 export type PrintVariant = 'LARGE' | 'MEDIUM';
 
-/** A class sheet with more certificates than this asks MEDIUM art: the same picture is inlined once per page. */
-export const SHEET_LARGE_LIMIT = 10;
-
-export function variantsFor(kind: ImageKind, options: { dataSaver: boolean; count: number }): PrintVariant[] {
+export function variantsFor(kind: ImageKind, options: { dataSaver: boolean }): PrintVariant[] {
   if (kind === 'logo') return ['MEDIUM'];
-  if (options.dataSaver || options.count > SHEET_LARGE_LIMIT) return ['MEDIUM'];
+  if (options.dataSaver) return ['MEDIUM'];
   return ['LARGE', 'MEDIUM'];
 }
 
