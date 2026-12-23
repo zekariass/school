@@ -8,6 +8,7 @@ import { byTerm, newestFirst, subjectSections, type SubjectSection, type TermGro
 import type { FamilyPeriodGrade, FamilyPeriodResult, FamilyResult } from "@/lib/grading/types";
 import { cn } from "@/lib/utils";
 import { PeriodLine, PeriodResultCard, ResultCard } from "./result-cards";
+import { ChipCheck } from "@/components/ui/chip";
 
 export type ResultsTab = "terms" | "subjects" | "latest";
 
@@ -151,10 +152,11 @@ function Chips({ label, items, selected, onPick, testId }: { label: string; item
           onClick={() => onPick(item.key)}
           data-testid={testId}
           className={cn(
-            "min-h-11 shrink-0 rounded-md border-[1.5px] px-4 text-sm font-medium whitespace-nowrap",
+            "inline-flex min-h-11 items-center justify-center gap-2 shrink-0 rounded-md border-[1.5px] px-4 text-sm font-medium whitespace-nowrap",
             selected === item.key ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
           )}
         >
+          <ChipCheck selected={selected === item.key} />
           {item.label}
         </button>
       ))}

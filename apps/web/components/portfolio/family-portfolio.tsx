@@ -11,6 +11,7 @@ import { itemPath } from "@/lib/portfolio/paths";
 import { fetchFamilyPortfolio, pfk } from "@/lib/portfolio/queries";
 import { cn } from "@/lib/utils";
 import { ItemList } from "./item-list";
+import { ChipCheck } from "@/components/ui/chip";
 
 // The children's collections (M20): the part loads on its own and shows nothing for a school without the full portfolio.
 const FamilyCollections = lazy(() => import("./family-collections").then((m) => ({ default: m.FamilyCollections })));
@@ -75,8 +76,9 @@ function Chip({ active, onClick, children, testId }: { active: boolean; onClick:
       aria-pressed={active}
       onClick={onClick}
       data-testid={testId}
-      className={cn("min-h-10 rounded-md border-[1.5px] px-4 text-sm font-medium", active ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+      className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", active ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
     >
+      <ChipCheck selected={active} />
       {children}
     </button>
   );

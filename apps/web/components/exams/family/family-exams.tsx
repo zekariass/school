@@ -17,6 +17,7 @@ import { childShortName } from "@/lib/family/names";
 import { withActiveSchools } from "@/lib/family/schools";
 import { cn } from "@/lib/utils";
 import { useFamilyExamCards } from "./use-family-exams";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * A guardian's view of a child's online exams: what is coming up, open now and over, in each of the child's schools, with when
@@ -68,8 +69,9 @@ function ChildChips({ kids, selected, onPick, label }: { kids: readonly MyChild[
           aria-pressed={selected === child.studentId}
           onClick={() => onPick(child.studentId)}
           data-testid={`exams-child-${child.studentId}`}
-          className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", selected === child.studentId ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+          className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", selected === child.studentId ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
         >
+          <ChipCheck selected={selected === child.studentId} />
           {childShortName(child, kids)}
         </button>
       ))}
@@ -127,7 +129,7 @@ function ExamItem({ card, studentId, schoolId }: { card: FamilyExamCard; student
   const results = examResultsHref(card, studentId);
   const answers = examReviewHref(card, studentId, schoolId);
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm" data-testid="family-exam-card">
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="family-exam-card">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h4 className="text-lg font-bold break-words">{card.title}</h4>
@@ -146,12 +148,12 @@ function ExamItem({ card, studentId, schoolId }: { card: FamilyExamCard; student
       {results || answers ? (
         <div className="flex flex-wrap gap-2">
           {answers ? (
-            <Link href={answers} data-testid="family-exam-answers" className="inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold hover:bg-accent">
+            <Link href={answers} data-testid="family-exam-answers" className="inline-flex min-h-11 items-center rounded-md border-[1.5px] border-border-strong bg-raised px-4 text-button hover:bg-pressed">
               {g("answers")}
             </Link>
           ) : null}
           {results ? (
-            <Link href={results} data-testid="family-exam-results" className="inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold hover:bg-accent">
+            <Link href={results} data-testid="family-exam-results" className="inline-flex min-h-11 items-center rounded-md border-[1.5px] border-border-strong bg-raised px-4 text-button hover:bg-pressed">
               {g("results")}
             </Link>
           ) : null}

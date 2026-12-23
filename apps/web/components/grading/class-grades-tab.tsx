@@ -21,6 +21,8 @@ import { MarklistView } from "./marklist-view";
 import { PeriodGradesView } from "./period-grades";
 import { PlanView } from "./plan-view";
 import { useAssessments, useGradingCapabilities, useMarklists } from "./use-grading";
+import { ChipCheck } from "@/components/ui/chip";
+import { Notice } from "@/components/ui/notice";
 
 type View = "grid" | "assessments" | "period" | "plan" | "marklist" | "results" | "quizzes";
 const VIEWS: readonly View[] = ["grid", "assessments", "period", "plan", "marklist", "results", "quizzes"];
@@ -137,8 +139,9 @@ export function ClassGradesTab({ cls }: { cls: ClassView }) {
                 aria-pressed={view === value}
                 onClick={() => setView(value)}
                 data-testid={`grades-view-${value}`}
-                className={cn("min-h-10 rounded-md border-[1.5px] px-4 text-sm font-medium", view === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+                className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", view === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
               >
+                <ChipCheck selected={view === value} />
                 {value === "quizzes" ? tq("tab") : t(`views.${value}`)}
               </button>
             ))}
@@ -147,9 +150,9 @@ export function ClassGradesTab({ cls }: { cls: ClassView }) {
           {/* The grid stays mounted while another view is open, so marks typed and not yet saved are not lost. */}
           <div hidden={view !== "grid"}>
             {marksLocked ? (
-              <p role="status" className="mb-3 rounded-lg bg-muted p-3 text-sm font-medium" data-testid="grid-marklist-locked">
+              <Notice tone="neutral" role="status" data-testid="grid-marklist-locked" className="mb-3">
                 {t("grid.marklistLocked")}
-              </p>
+              </Notice>
             ) : null}
             <GradebookGrid
               key={`${subjectId}:${periodId}`}

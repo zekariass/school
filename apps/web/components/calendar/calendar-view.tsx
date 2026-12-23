@@ -23,6 +23,7 @@ import { EventFormDialog } from "./event-form";
 import { InfoDialog } from "./info-dialog";
 import { useIsNarrow, useToday, useViewerTimeZone } from "./use-calendar";
 import { Notice } from "@/components/ui/notice";
+import { ChipCheck } from "@/components/ui/chip";
 
 export interface SchoolRef {
   id: string;
@@ -227,6 +228,7 @@ function Loaded({
                   on ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
                 )}
               >
+                <ChipCheck selected={on} />
                 <Icon className="size-4" aria-hidden />
                 {t(`filters.${id}`)}
               </button>

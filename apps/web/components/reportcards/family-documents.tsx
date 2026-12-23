@@ -28,6 +28,7 @@ import {
 import { familyFailure } from "@/lib/reportcards/view";
 import { cn } from "@/lib/utils";
 import { useKeyTracker } from "./use-reportcards";
+import { ChipCheck } from "@/components/ui/chip";
 
 export interface DocumentSchool {
   schoolId: string;
@@ -86,8 +87,9 @@ export function FamilyDocuments() {
               type="button"
               aria-pressed={child?.studentId === kid.studentId}
               onClick={() => setPicked(kid.studentId)}
-              className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", child?.studentId === kid.studentId ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+              className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", child?.studentId === kid.studentId ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
             >
+              <ChipCheck selected={child?.studentId === kid.studentId} />
               {childShortName(kid, kids)}
             </button>
           ))}
@@ -145,7 +147,7 @@ function MyDocumentRow({ doc }: { doc: MyDocument }) {
   const download = useMutation({ gcTime: 0, mutationFn: () => downloadIssuedPdf(doc.mediaId) });
   const title = [t(`type.${doc.documentType}`), doc.periodName, doc.className, doc.purpose ? t(`purpose.${doc.purpose}`) : null].filter(Boolean).join(" · ");
   return (
-    <Card className="shadow-sm">
+    <Card>
       <CardContent className="flex flex-wrap items-center justify-between gap-3 px-4 py-4">
         <div className="min-w-0">
           <h3 className="font-bold break-words">{title}</h3>
@@ -194,7 +196,7 @@ function Requests({ schoolId, studentId }: { schoolId: string; studentId: string
       {requests.data.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
-        <ul className="flex flex-col divide-y rounded-2xl border">
+        <ul className="flex flex-col divide-y rounded-lg border">
           {requests.data.map((r) => (
             <li key={r.id} className="flex flex-col gap-0.5 px-4 py-3 text-sm">
               <span className="font-semibold">

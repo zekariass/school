@@ -19,6 +19,7 @@ import { fetchCampuses, fetchClasses, fetchGrades, sk } from "@/lib/school/queri
 import { cn } from "@/lib/utils";
 import { PeoplePicker } from "./people-picker";
 import { Notice } from "@/components/ui/notice";
+import { ChipCheck } from "@/components/ui/chip";
 
 interface Choice {
   id: string;
@@ -67,8 +68,9 @@ export function AudienceBuilder({
             disabled={disabled}
             onClick={() => onChange(withKind(state, kind))}
             data-testid={`kind-${kind}`}
-            className={cn("min-h-11 rounded-md border-[1.5px] px-4 text-sm font-semibold", state.kind === kind ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+            className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-semibold", state.kind === kind ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
           >
+            <ChipCheck selected={state.kind === kind} />
             {t(`kinds.${kind}`)}
           </button>
         ))}

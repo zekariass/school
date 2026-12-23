@@ -12,6 +12,7 @@ import { errorMessage } from "@/lib/console/errors";
 import { fetchRoster, fetchStaff, fetchStudentGuardians, fetchStudents, sk, type StudentView } from "@/lib/school/queries";
 import { useDebounced } from "@/lib/school/use-debounced";
 import { cn } from "@/lib/utils";
+import { ChipCheck } from "@/components/ui/chip";
 
 interface Child {
   id: string;
@@ -122,8 +123,9 @@ export function PeoplePicker({
                 setChild(null);
                 setSearch("");
               }}
-              className={cn("min-h-10 rounded-md border-[1.5px] px-4 text-sm font-medium", mode === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+              className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", mode === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
             >
+              <ChipCheck selected={mode === value} />
               {value === "child" ? t("modeChild") : t("modeStaff")}
             </button>
           ))}

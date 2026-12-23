@@ -23,6 +23,7 @@ import { RelativeTime } from "@/components/feed/relative-time";
 import { usePersonText } from "./person-name";
 import { useMessageTime } from "./use-message-time";
 import { Notice } from "@/components/ui/notice";
+import { ChipCheck } from "@/components/ui/chip";
 
 type Tab = "conversations" | "reports" | "blocks";
 const TABS: readonly Tab[] = ["conversations", "reports", "blocks"];
@@ -70,8 +71,9 @@ function ReviewContent() {
             aria-controls={`review-panel-${value}`}
             onClick={() => setTab(value)}
             data-testid={`review-tab-${value}`}
-            className={cn("min-h-10 rounded-md border-[1.5px] px-4 text-sm font-semibold", tab === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+            className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-semibold", tab === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
           >
+            <ChipCheck selected={tab === value} />
             {t(`tabs.${value}`)}
           </button>
         ))}
@@ -139,7 +141,8 @@ function ReportsTab({ schoolId, onRead }: { schoolId: string; onRead: (id: strin
     <>
       <div className="flex gap-2" role="group" aria-label={t("filter")}>
         {(["OPEN", "RESOLVED"] as const).map((s) => (
-          <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)} className={cn("min-h-10 rounded-md border-[1.5px] px-4 text-sm font-semibold", status === s ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}>
+          <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)} className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-semibold", status === s ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}>
+            <ChipCheck selected={status === s} />
             {t(`status.${s}`)}
           </button>
         ))}

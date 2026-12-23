@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { AssessmentDialog } from "./assessment-dialog";
 import { StatusBadge } from "./badges";
 import { useAssessments } from "./use-grading";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * The class's assessments as the API lets this caller see them, with a status filter. A card opens the assessment's page in a
@@ -54,8 +55,9 @@ export function AssessmentsList({
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
             data-testid={`assessment-filter-${value}`}
-            className={cn("min-h-10 rounded-md border-[1.5px] px-4 text-sm font-medium", filter === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+            className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", filter === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
           >
+            <ChipCheck selected={filter === value} />
             {value === "ALL" ? t("assessments.all") : t(`status.${value}`)}
           </button>
         ))}

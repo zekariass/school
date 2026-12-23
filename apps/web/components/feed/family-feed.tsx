@@ -20,6 +20,7 @@ import { MyPosts } from "./my-posts";
 import { PinnedAnnouncement } from "./pinned-announcement";
 import { ClassInfoCard, RecentAchievementsCard, UpcomingCard } from "./rail";
 import { StoryStrip } from "./story-strip";
+import { ChipCheck } from "@/components/ui/chip";
 
 /** At most this many class cards in the rail (siblings in different classes); the rest are in the children list. */
 const MAX_CLASS_CARDS = 2;
@@ -150,8 +151,9 @@ function FilterChip({ active, onClick, children, testId }: { active: boolean; on
       aria-pressed={active}
       onClick={onClick}
       data-testid={testId}
-      className={cn("min-h-11 rounded-md border-[1.5px] px-4 text-sm font-medium", active ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+      className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", active ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
     >
+      <ChipCheck selected={active} />
       {children}
     </button>
   );

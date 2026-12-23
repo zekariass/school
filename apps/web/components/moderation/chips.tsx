@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { ChipCheck } from "@/components/ui/chip";
 
 /** A row of mutually exclusive filter chips (`aria-pressed`), the same look as the other lists. */
 export function ChipGroup<T extends string>({
@@ -27,10 +28,11 @@ export function ChipGroup<T extends string>({
           onClick={() => onChange(option.value)}
           data-testid={testId ? `${testId}-${option.value || "any"}` : undefined}
           className={cn(
-            "min-h-9 rounded-md border-[1.5px] px-3 text-sm font-semibold",
+            "inline-flex min-h-9 items-center justify-center gap-2 rounded-md border-[1.5px] px-3 text-sm font-semibold",
             value === option.value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
           )}
         >
+          <ChipCheck selected={value === option.value} />
           {option.label}
         </button>
       ))}

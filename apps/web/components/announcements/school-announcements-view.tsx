@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { AnnouncementList } from "./announcement-list";
 import { useAnnouncementCapabilities } from "./use-announcements";
 import { pageContainerClass } from "@/components/school/page-header";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * `/s/{slug}/announcements`: the school's announcements the caller may read, the ones they wrote ("Mine", by status) and,
@@ -65,8 +66,9 @@ export function SchoolAnnouncementsView() {
               aria-pressed={activeTab === value}
               onClick={() => setTab(value)}
               data-testid={`tab-${value}`}
-              className={cn("min-h-11 rounded-md border-[1.5px] px-4 text-sm font-semibold", activeTab === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+              className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-semibold", activeTab === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
             >
+              <ChipCheck selected={activeTab === value} />
               {t(`tabs.${value}`)}
             </button>
           ))}

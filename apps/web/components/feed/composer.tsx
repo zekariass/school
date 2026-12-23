@@ -43,6 +43,7 @@ import { PhotoField } from "./photo-field";
 import { StudentTags } from "./student-tags";
 import { useCapabilities, useRefreshFeed } from "./use-feed";
 import { Notice } from "@/components/ui/notice";
+import { ChipCheck } from "@/components/ui/chip";
 
 interface ComposerProps {
   schoolId: string;
@@ -245,10 +246,11 @@ function ComposerForm({ schoolId, classId, post, onClose, caps }: ComposerProps 
               aria-pressed={state.postType === kind}
               onClick={() => setState({ ...state, postType: kind })}
               className={cn(
-                "min-h-10 rounded-md border-[1.5px] px-4 text-sm font-medium",
+                "inline-flex min-h-10 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium",
                 state.postType === kind ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
               )}
             >
+              <ChipCheck selected={state.postType === kind} />
               {t(`kinds.${kind}`)}
             </button>
           ))}

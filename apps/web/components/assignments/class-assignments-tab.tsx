@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { AssignmentCard } from "./assignment-card";
 import { AssignmentFormDialog } from "./assignment-form";
 import { useClassAssignments } from "./use-assignments";
+import { ChipCheck } from "@/components/ui/chip";
 
 const FILTERS: readonly (AssignmentStatus | "ALL")[] = ["ALL", "DRAFT", "SCHEDULED", "PUBLISHED", "CLOSED", "ARCHIVED"];
 
@@ -72,8 +73,9 @@ export function ClassAssignmentsTab({
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
             data-testid={`assignment-filter-${value}`}
-            className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", filter === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+            className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", filter === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
           >
+            <ChipCheck selected={filter === value} />
             {value === "ALL" ? t("tab.all") : t(`status.${value}`)}
           </button>
         ))}

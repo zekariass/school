@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DEFAULT_WEEKS, MAX_WEEKS, addWeeks, rangeProblem, recentWeeks, weekOfDate, weekStart } from "@/lib/analytics/weeks";
 import { cn } from "@/lib/utils";
+import { ChipCheck } from "@/components/ui/chip";
 
 /** How many weeks back the pickers offer (a year; a range itself covers at most `MAX_WEEKS`). */
 const PICKABLE_WEEKS = 52;
@@ -48,7 +49,7 @@ export function RangeBar({
 
   return (
     <form
-      className="flex flex-col gap-4 rounded-2xl border bg-card p-4"
+      className="flex flex-col gap-4 rounded-lg border bg-card p-4"
       aria-label={t("range.label")}
       onSubmit={(e) => {
         e.preventDefault();
@@ -114,10 +115,11 @@ export function RangeBar({
               aria-pressed={active}
               onClick={() => onApply(preset)}
               className={cn(
-                "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                active ? "border-transparent bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                "inline-flex min-h-11 items-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                active ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
               )}
             >
+              <ChipCheck selected={active} />
               {t("range.last", { count })}
             </button>
           );

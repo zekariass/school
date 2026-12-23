@@ -10,6 +10,7 @@ import { childShortName } from "@/lib/family/names";
 import { familyKeys, fetchMyChildren, type MyChild } from "@/lib/family/queries";
 import { cn } from "@/lib/utils";
 import { ResultsList } from "./results-list";
+import { ChipCheck } from "@/components/ui/chip";
 
 export interface StudentSchool {
   schoolId: string;
@@ -93,8 +94,9 @@ function ChildChips({ kids, selected, onPick, label }: { kids: readonly MyChild[
           aria-pressed={selected === child.studentId}
           onClick={() => onPick(child.studentId)}
           data-testid={`results-child-${child.studentId}`}
-          className={cn("min-h-11 rounded-md border-[1.5px] px-4 text-sm font-medium", selected === child.studentId ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+          className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", selected === child.studentId ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
         >
+          <ChipCheck selected={selected === child.studentId} />
           {childShortName(child, kids)}
         </button>
       ))}

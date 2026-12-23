@@ -14,6 +14,8 @@ import { staffViews, type StaffView } from "@/lib/reportcards/view";
 import { cn } from "@/lib/utils";
 import { RegistryView } from "./registry-view";
 import { useDocumentCapabilities } from "./use-reportcards";
+import { ChipCheck } from "@/components/ui/chip";
+import { Notice } from "@/components/ui/notice";
 
 // The forms and the request queue are loaded when they are opened.
 const IssueView = lazy(() => import("./issue-view").then((m) => ({ default: m.IssueView })));
@@ -66,9 +68,9 @@ function Content() {
       ) : (
         <>
           {capabilities.data.canIssue && !capabilities.data.readyToIssue ? (
-            <p role="status" className="rounded-2xl bg-muted p-4 text-sm font-medium">
+            <Notice tone="neutral" role="status">
               {t("notReady")}
-            </p>
+            </Notice>
           ) : null}
           {staffViews(capabilities.data).length > 1 ? (
             <div role="group" aria-label={t("views.label")} className="flex flex-wrap gap-2">
@@ -79,8 +81,9 @@ function Content() {
                   aria-pressed={view === value}
                   onClick={() => setView(value)}
                   data-testid={`documents-view-${value}`}
-                  className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", view === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+                  className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", view === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
                 >
+                  <ChipCheck selected={view === value} />
                   {t(`views.${value}`)}
                 </button>
               ))}

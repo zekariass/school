@@ -26,6 +26,7 @@ import { ActiveFilterChips, type FilterChip } from "./active-filter-chips";
 import { GroupClassCard as Card } from "./group-class-card";
 import { TutoringArea } from "./tutoring-area";
 import { useResultsAnnouncement } from "./use-results-announcement";
+import { ChipCheck } from "@/components/ui/chip";
 
 /** The most cards one search page shows (the API's own maximum is 20). */
 const PAGE = 20;
@@ -154,10 +155,11 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "min-h-11 shrink-0 rounded-md border-[1.5px] px-4 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
+        "inline-flex min-h-11 items-center justify-center gap-2 shrink-0 rounded-md border-[1.5px] px-4 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
         on ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
       )}
     >
+      <ChipCheck selected={on} />
       {children}
     </button>
   );

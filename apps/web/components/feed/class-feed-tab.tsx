@@ -24,6 +24,7 @@ import { ClassInfoCard, RecentAchievementsCard, UpcomingCard } from "./rail";
 import { StoryStrip } from "./story-strip";
 import { useCapabilities } from "./use-feed";
 import { ApiRequestError } from "@/lib/api-error";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * The class feed: the tabs Feed | Photos | Activities | Achievements (server-side filters), the pinned announcement and
@@ -74,9 +75,10 @@ export function ClassFeedTab({ cls }: { cls: ClassView }) {
                 type="button"
                 aria-pressed={view === v}
                 onClick={() => setView(v)}
-                className={cn("min-h-11 rounded-md border-[1.5px] px-4 text-sm font-medium", view === v ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+                className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", view === v ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
                 data-testid={`feed-view-${v}`}
               >
+                <ChipCheck selected={view === v} />
                 {t(v)}
               </button>
             ),

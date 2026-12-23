@@ -21,6 +21,8 @@ import { ContentPanel } from "./content-panel";
 import { NothingHere } from "./nothing-here";
 import { useModerationScope } from "./scope";
 import { Notice } from "@/components/ui/notice";
+import { ChipCheck } from "@/components/ui/chip";
+import { cn } from "@/lib/utils";
 
 type Dialog = { kind: "decide"; initial?: Decision } | { kind: "reason"; action: ReasonAction };
 
@@ -181,8 +183,9 @@ function CaseBody({ detail, caseId }: { detail: CaseDetail; caseId: string }) {
               aria-pressed={summary.priority === value}
               disabled={priority.isPending}
               onClick={() => summary.priority !== value && priority.mutate(value)}
-              className={summary.priority === value ? "min-h-9 rounded-md border border-primary bg-primary px-3 text-sm font-semibold text-primary-foreground" : "min-h-9 rounded-md border px-3 text-sm font-semibold hover:bg-accent"}
+              className={cn("inline-flex min-h-9 items-center gap-2 rounded-md border-[1.5px] px-3 text-sm font-semibold", summary.priority === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
             >
+              <ChipCheck selected={summary.priority === value} />
               {tq(`priority.${value}`)}
             </button>
           ))}

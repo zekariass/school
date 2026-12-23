@@ -12,6 +12,7 @@ import { childShortName } from "@/lib/family/names";
 import { cn } from "@/lib/utils";
 import { WorkAssignment } from "./work-assignment";
 import { WorkList } from "./work-list";
+import { ChipCheck } from "@/components/ui/chip";
 
 /** The children whose academics the guardian may see (the API sends the flag; the screen only follows it). */
 function useChildren() {
@@ -73,8 +74,9 @@ function ChildChips({ kids, selected, onPick, label }: { kids: readonly MyChild[
           aria-pressed={selected === child.studentId}
           onClick={() => onPick(child.studentId)}
           data-testid={`work-child-${child.studentId}`}
-          className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", selected === child.studentId ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+          className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", selected === child.studentId ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
         >
+          <ChipCheck selected={selected === child.studentId} />
           {childShortName(child, kids)}
         </button>
       ))}

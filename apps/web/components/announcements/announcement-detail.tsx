@@ -19,6 +19,8 @@ import { AuthorPanel } from "./author-panel";
 import { RevisionsPanel } from "./revisions-panel";
 import { TypeBadge, TypeTile } from "./type-badge";
 import { useRefreshAnnouncements } from "./use-announcements";
+import { ChipCheck } from "@/components/ui/chip";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * One announcement for its reader and, through the API's `can` flags, for its author and managers. Opening it marks it
@@ -170,8 +172,9 @@ function DetailBody({
                   aria-pressed={shown.language === code}
                   onClick={() => setLanguage(code)}
                   data-testid={`language-${code}`}
-                  className={cn("min-h-9 rounded-md border-[1.5px] px-3 text-sm font-medium", shown.language === code ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+                  className={cn("inline-flex min-h-9 items-center justify-center gap-2 rounded-md border-[1.5px] px-3 text-sm font-medium", shown.language === code ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
                 >
+                  <ChipCheck selected={shown.language === code} />
                   {code === "und" ? "—" : languageLabel(code, locale)}
                   {code === (a.bodyLanguageCode ?? "und") ? " ·" : ""}
                 </button>
@@ -219,10 +222,8 @@ function AckPanel({ announcement: a, schoolId, viewerId, onChanged }: { announce
   if (state === "none") return null;
   if (state === "done") {
     return (
-      <p className="flex items-center gap-2 rounded-lg bg-success/15 p-3 text-sm font-semibold" data-testid="ack-done">
-        <CheckCircle2Icon className="size-5 shrink-0" aria-hidden />
-        {a.mine.acknowledgedAt ? t("done", { when: format(a.mine.acknowledgedAt) }) : t("button")}
-      </p>
+      <Notice tone="success" icon={CheckCircle2Icon} data-testid="ack-done">{a.mine.acknowledgedAt ? t("done", { when: format(a.mine.acknowledgedAt) }) : t("button")}
+      </Notice>
     );
   }
   return (

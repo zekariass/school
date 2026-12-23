@@ -34,6 +34,7 @@ import { TypeBadge } from "./type-badge";
 import { useAnnouncementCapabilities, useRefreshAnnouncements } from "./use-announcements";
 import { pageContainerClass } from "@/components/school/page-header";
 import { Notice } from "@/components/ui/notice";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * `/s/{slug}/announcements/{id}/report`: for the author and school managers. Delivered, read and acknowledged are
@@ -271,8 +272,9 @@ function RecipientTable({ schoolId, announcementId, requiresAcknowledgement }: {
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
             data-testid={`recipient-filter-${value}`}
-            className={cn("min-h-10 rounded-md border-[1.5px] px-4 text-sm font-medium", filter === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+            className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", filter === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
           >
+            <ChipCheck selected={filter === value} />
             {t(`filters.${value}`)}
           </button>
         ))}

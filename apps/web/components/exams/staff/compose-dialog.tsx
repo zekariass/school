@@ -19,6 +19,7 @@ import { qzk } from "@/lib/quizzes/keys";
 import { QUESTION_TYPES } from "@/lib/quizzes/types";
 import { cn } from "@/lib/utils";
 import { useBankList, useBankQuestions, useKeyTracker } from "./use-banks";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * Copies approved bank questions into a draft quiz: the ones ticked, or a number drawn at random. The quiz keeps its own
@@ -106,8 +107,9 @@ export function ComposeDialog({
             type="button"
             aria-pressed={state.mode === mode}
             onClick={() => set({ mode })}
-            className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", state.mode === mode ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+            className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", state.mode === mode ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
           >
+            <ChipCheck selected={state.mode === mode} />
             {t(mode)}
           </button>
         ))}
@@ -152,7 +154,7 @@ export function ComposeDialog({
             <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto">
               {approved.questions.map((question) => (
                 <li key={question.id}>
-                  <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border px-3 py-2 has-checked:border-primary has-checked:bg-accent">
+                  <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md border px-3 py-2 has-checked:border-primary has-checked:bg-accent">
                     <input
                       type="checkbox"
                       className="mt-0.5 size-5 shrink-0 accent-primary"

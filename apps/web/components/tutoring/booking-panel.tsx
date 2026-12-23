@@ -33,6 +33,7 @@ import {
 import { cn } from "@/lib/utils";
 import { ServiceKindLabel, useMoneyText } from "./service-kind";
 import { WeekStrip } from "./week-strip";
+import { ChipCheck } from "@/components/ui/chip";
 
 /** What the family picked: the service, the lesson length and the starting instant (UTC, as the API sent it). */
 export interface BookingChoice {
@@ -222,10 +223,11 @@ export function BookingPanel({
                       aria-pressed={slot.startsAt === pickedSlot}
                       onClick={() => setPickedSlot(slot.startsAt ?? null)}
                       className={cn(
-                        "min-h-11 w-full rounded-md border px-2 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
-                        slot.startsAt === pickedSlot ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:bg-muted",
+                        "inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md border-[1.5px] px-2 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
+                        slot.startsAt === pickedSlot ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
                       )}
                     >
+                      <ChipCheck selected={slot.startsAt === pickedSlot} />
                       {formatClock(slot.startsAt ?? "", viewerZone, locale)}
                     </button>
                   </li>

@@ -25,6 +25,7 @@ import { RecentAchievementsCard, UpcomingCard } from "./rail";
 import { StoryStrip } from "./story-strip";
 import { useCapabilities } from "./use-feed";
 import { pageContainerClass } from "@/components/school/page-header";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * `/s/{slug}/feed`: the school-wide posts and stories for members (tabs Feed | Photos | Activities | Achievements, each a
@@ -82,8 +83,9 @@ export function SchoolFeedView() {
                     type="button"
                     aria-pressed={view === v}
                     onClick={() => setView(v)}
-                    className={cn("min-h-11 rounded-md border-[1.5px] px-4 text-sm font-medium", view === v ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+                    className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", view === v ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
                   >
+                    <ChipCheck selected={view === v} />
                     {t(v)}
                   </button>
                 ))}

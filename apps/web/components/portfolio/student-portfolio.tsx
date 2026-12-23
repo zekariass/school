@@ -25,6 +25,7 @@ import { ItemFormDialog } from "./item-form";
 import { ItemList } from "./item-list";
 import { usePortfolioCapabilities } from "./use-portfolio";
 import { Notice } from "@/components/ui/notice";
+import { ChipCheck } from "@/components/ui/chip";
 
 // Collections and showcases (M20) are loaded only where the school has the full portfolio and the tab is opened.
 const StudentCollections = lazy(() => import("./student-collections").then((m) => ({ default: m.StudentCollections })));
@@ -156,9 +157,10 @@ function MyWork({ school, itemHref }: { school: StudentSchool; itemHref: (item: 
             type="button"
             aria-pressed={status === value}
             onClick={() => setStatus(value)}
-            className={cn("min-h-10 rounded-md border-[1.5px] px-4 text-sm font-medium", status === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+            className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", status === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
             data-testid={`portfolio-filter-${value}`}
           >
+            <ChipCheck selected={status === value} />
             {value === "ALL" ? t("all") : ts(value)}
           </button>
         ))}

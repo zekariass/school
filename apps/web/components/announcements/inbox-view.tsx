@@ -8,6 +8,7 @@ import { INBOX_FILTERS, INBOX_SORTS, acknowledgementCount, badgeCount, type Inbo
 import { cn } from "@/lib/utils";
 import { AnnouncementList } from "./announcement-list";
 import { useAnnouncementSummary } from "./use-announcements";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * `/announcements`: what the school sent to the signed-in person (guardians, students and staff alike), with unread
@@ -45,6 +46,7 @@ export function InboxView() {
                   filter === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
                 )}
               >
+                <ChipCheck selected={filter === value} />
                 {t(`filters.${value}`)}
                 {count > 0 ? (
                   <span className={cn("grid min-w-5 place-items-center rounded-full px-1.5 text-xs font-bold", filter === value ? "bg-primary-foreground text-brand" : "bg-destructive text-destructive-foreground")}>

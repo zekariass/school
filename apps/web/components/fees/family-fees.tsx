@@ -19,6 +19,7 @@ import { useFamilyCredits } from "./family-credit";
 import { InvoiceStatusBadge, ListBody, Money, useFeeList, useMoney } from "./fees-ui";
 import { InvoiceBody } from "./invoice-parts";
 import { PayInvoice } from "./pay-invoice";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * A guardian's view of what their children's schools have billed (`GET /me/fees/...`): what is open per child, then the
@@ -110,7 +111,7 @@ export function FamilyFees() {
             <ul className="flex flex-col gap-2">
               {rows.map((invoice) => (
                 <li key={invoice.id}>
-                  <Link href={`/family/fees/invoices/${invoice.id}`} className="block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+                  <Link href={`/family/fees/invoices/${invoice.id}`} className="block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
                     <Card className="shadow-none transition-colors hover:bg-muted/50">
                       <CardContent className="flex flex-wrap items-center justify-between gap-3">
                         <div className="min-w-0">
@@ -169,8 +170,9 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", active ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+      className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", active ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
     >
+      <ChipCheck selected={active} />
       {children}
     </button>
   );

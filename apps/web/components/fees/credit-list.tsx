@@ -26,6 +26,7 @@ import {
 } from "@/lib/fees/queries";
 import { cn } from "@/lib/utils";
 import { CreditStatusBadge, ListBody, Money, useFeeList } from "./fees-ui";
+import { ChipCheck } from "@/components/ui/chip";
 
 const statusesOf = (flow: CreditFlow): readonly CreditStatus[] => (flow === "application" ? CREDIT_APPLICATION_STATUSES : CREDIT_RETURN_STATUSES);
 
@@ -59,8 +60,9 @@ export function CreditListView() {
             type="button"
             aria-pressed={flow === id}
             onClick={() => show(id)}
-            className={cn("min-h-11 rounded-md border-[1.5px] px-4 text-sm font-medium", flow === id ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+            className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", flow === id ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
           >
+            <ChipCheck selected={flow === id} />
             {id === "application" ? t("applications") : t("returns")}
           </button>
         ))}

@@ -47,6 +47,7 @@ import { FileField } from "./file-field";
 import { GateNotice } from "./gate-notice";
 import { usePortfolioCapabilities } from "./use-portfolio";
 import { Notice } from "@/components/ui/notice";
+import { ChipCheck } from "@/components/ui/chip";
 
 export type ItemFormMode =
   /** A student adds an item about their own work. */
@@ -240,11 +241,12 @@ function FormBody({
                   setGate(null);
                 }}
                 className={cn(
-                  "min-h-10 rounded-md border-[1.5px] px-4 text-sm font-medium",
+                  "inline-flex min-h-10 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium",
                   state.itemType === type ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
                 )}
                 data-testid={`portfolio-type-${type}`}
               >
+                <ChipCheck selected={state.itemType === type} />
                 {tt(type)}
               </button>
             ))}

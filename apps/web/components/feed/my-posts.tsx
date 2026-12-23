@@ -6,6 +6,7 @@ import { fetchMyPosts, fk } from "@/lib/feed/queries";
 import { MY_POST_TABS } from "@/lib/feed/view";
 import { cn } from "@/lib/utils";
 import { FeedList } from "./feed-list";
+import { ChipCheck } from "@/components/ui/chip";
 
 /** The author's own posts by status: drafts, scheduled, waiting for approval, rejected (with the reason), published, taken down. */
 export function MyPosts({ schoolId, classId, initialStatus = "DRAFT", canEdit = true }: { schoolId: string; classId?: string; initialStatus?: (typeof MY_POST_TABS)[number]; canEdit?: boolean }) {
@@ -20,9 +21,10 @@ export function MyPosts({ schoolId, classId, initialStatus = "DRAFT", canEdit = 
             type="button"
             aria-pressed={status === tab}
             onClick={() => setStatus(tab)}
-            className={cn("min-h-10 rounded-md border-[1.5px] px-4 text-sm font-medium", status === tab ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+            className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", status === tab ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
             data-testid={`mine-${tab}`}
           >
+            <ChipCheck selected={status === tab} />
             {t(`tabs.${tab}`)}
           </button>
         ))}

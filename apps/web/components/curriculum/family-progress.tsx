@@ -10,6 +10,7 @@ import { familyKeys, fetchMyChildren } from "@/lib/family/queries";
 import { cn } from "@/lib/utils";
 import { StudentProgress } from "./student-progress";
 import { childShortName } from "@/lib/family/names";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * A guardian's view of what their children have reached: for each child they may see the academics of, the level the
@@ -44,8 +45,9 @@ export function FamilyProgress({ initialStudentId }: { initialStudentId?: string
               aria-pressed={selected?.studentId === child.studentId}
               onClick={() => setPicked(child.studentId)}
               data-testid={`progress-child-${child.studentId}`}
-              className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", selected?.studentId === child.studentId ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+              className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", selected?.studentId === child.studentId ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
             >
+              <ChipCheck selected={selected?.studentId === child.studentId} />
               {childShortName(child, kids)}
             </button>
           ))}
