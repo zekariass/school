@@ -11,7 +11,7 @@ import { useSchool } from "@/components/school/school-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
 import { fieldErrors } from "@/lib/console/errors";
@@ -74,14 +74,14 @@ export function ItemsView() {
                 <TableRow key={item.id}>
                   <TableCell className="font-semibold whitespace-normal">{item.name}</TableCell>
                   <TableCell>{t(`categories.${item.category}`)}</TableCell>
-                  <TableCell className="text-end">
+                  <TableNumberCell>
                     <Money minor={item.amountMinor} currency={item.currencyCode} />
-                  </TableCell>
+                  </TableNumberCell>
                   <TableCell>
-                    <Badge variant={item.active ? "secondary" : "outline"}>{item.active ? t("active") : t("retired")}</Badge>
+                    <Badge variant={item.active ? "success" : "outline"}>{item.active ? t("active") : t("retired")}</Badge>
                   </TableCell>
                   {manage ? (
-                    <TableCell className="text-end">
+                    <TableNumberCell>
                       <div className="flex justify-end gap-1">
                         <Button size="icon-sm" variant="ghost" aria-label={t("edit", { name: item.name })} onClick={() => setEditing(item)}>
                           <PencilIcon className="size-4" aria-hidden />
@@ -90,7 +90,7 @@ export function ItemsView() {
                           {item.active ? t("retire") : t("restore")}
                         </Button>
                       </div>
-                    </TableCell>
+                    </TableNumberCell>
                   ) : null}
                 </TableRow>
               ))}

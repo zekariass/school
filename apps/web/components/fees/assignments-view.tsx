@@ -14,7 +14,7 @@ import { useSchool } from "@/components/school/school-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
 import { errorMessage, fieldErrors } from "@/lib/console/errors";
@@ -121,10 +121,10 @@ export function AssignmentsView() {
                   <TableCell>{planName(assignment.paymentPlanId) ?? t("noPlan")}</TableCell>
                   <TableCell>{format(assignment.effectiveOn)}</TableCell>
                   <TableCell>
-                    <Badge variant={assignment.status === "ACTIVE" ? "secondary" : "outline"}>{t(`status.${assignment.status}`)}</Badge>
+                    <Badge variant={assignment.status === "ACTIVE" ? "success" : "outline"}>{t(`status.${assignment.status}`)}</Badge>
                   </TableCell>
                   {manage ? (
-                    <TableCell className="text-end">
+                    <TableNumberCell>
                       {assignment.status === "ACTIVE" ? (
                         <div className="flex justify-end gap-1">
                           <Button size="sm" variant="outline" onClick={() => setOptionalFor(assignment)}>
@@ -136,7 +136,7 @@ export function AssignmentsView() {
                           </Button>
                         </div>
                       ) : null}
-                    </TableCell>
+                    </TableNumberCell>
                   ) : null}
                 </TableRow>
               ))}

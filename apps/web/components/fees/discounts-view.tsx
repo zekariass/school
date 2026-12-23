@@ -13,7 +13,7 @@ import { useSchool } from "@/components/school/school-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
 import { errorMessage, fieldErrors } from "@/lib/console/errors";
@@ -112,16 +112,16 @@ export function DiscountsView() {
                     {discount.validTo ? ` – ${format(discount.validTo)}` : ` – ${t("openEnded")}`}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={discount.status === "ACTIVE" ? "secondary" : "outline"}>{discount.status === "ACTIVE" ? t("status.ACTIVE") : t("status.ENDED")}</Badge>
+                    <Badge variant={discount.status === "ACTIVE" ? "success" : "outline"}>{discount.status === "ACTIVE" ? t("status.ACTIVE") : t("status.ENDED")}</Badge>
                   </TableCell>
                   {manage ? (
-                    <TableCell className="text-end">
+                    <TableNumberCell>
                       {discount.status === "ACTIVE" ? (
                         <Button size="sm" variant="outline" onClick={() => setEnding(discount)}>
                           {t("end")}
                         </Button>
                       ) : null}
-                    </TableCell>
+                    </TableNumberCell>
                   ) : null}
                 </TableRow>
               ))}

@@ -10,7 +10,7 @@ import { SelectField } from "@/components/school/fields";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { isUuid } from "@/lib/feed/ids";
 import { fetchInvoices, fk, INVOICE_STATUSES, type InvoiceFilters, type InvoiceStatus, type InvoiceSummary } from "@/lib/fees/queries";
@@ -60,7 +60,7 @@ export function InvoicesView() {
       </div>
       {runId ? (
         <p className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="rounded-full bg-accent px-3 py-1 font-semibold text-accent-foreground">{t("filters.ofRun")}</span>
+          <span className="rounded-sm bg-accent px-3 py-1 font-semibold text-accent-foreground">{t("filters.ofRun")}</span>
           <Button size="sm" variant="ghost" onClick={() => setRunId("")}>
             <XIcon className="size-4" aria-hidden />
             {t("filters.clearRun")}
@@ -102,12 +102,12 @@ export function InvoicesView() {
                     </Link>
                   </TableCell>
                   <TableCell>{format(invoice.dueDate)}</TableCell>
-                  <TableCell className="text-end">
+                  <TableNumberCell>
                     <Money minor={invoice.totalMinor} currency={invoice.currencyCode} />
-                  </TableCell>
-                  <TableCell className="text-end font-semibold">
+                  </TableNumberCell>
+                  <TableNumberCell className="font-semibold">
                     <Money minor={invoice.balanceMinor} currency={invoice.currencyCode} />
-                  </TableCell>
+                  </TableNumberCell>
                   <TableCell>
                     <InvoiceStatusBadge status={invoice.status} />
                   </TableCell>

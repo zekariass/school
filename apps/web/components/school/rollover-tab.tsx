@@ -290,7 +290,7 @@ function PlanCard({
       </div>
 
       {stale ? (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl border border-dashed p-3">
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed p-3">
           <p className="text-sm font-semibold">{t("stale")}</p>
           <Button size="sm" variant="outline" disabled={refreshing} onClick={onRefresh}>
             <RefreshCwIcon className="size-4" aria-hidden />
@@ -300,7 +300,7 @@ function PlanCard({
       ) : null}
 
       {plan.conflicts.length > 0 ? (
-        <section aria-label={t("conflictsTitle")} className="flex flex-col gap-1 rounded-2xl bg-muted p-3">
+        <section aria-label={t("conflictsTitle")} className="flex flex-col gap-1 rounded-lg bg-muted p-3">
           <h3 className="font-bold">{t("conflictsTitle")}</h3>
           <ul className="list-inside list-disc text-sm">
             {[...new Set(plan.conflicts.map((c) => conflictCode(c.code)))].map((code) => (
@@ -354,13 +354,13 @@ function ClassRow({
   const panelId = `rollover-${planned.sourceClassId}`;
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border p-3">
+    <div className="flex flex-col gap-3 rounded-lg border p-3">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen(!open)}
-        className="flex min-h-11 items-center gap-2 rounded-xl text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="flex min-h-11 items-center gap-2 rounded-md text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         {open ? (
           <ChevronDownIcon className="size-5 shrink-0" aria-hidden />
@@ -439,7 +439,7 @@ function Students({
   if (roster.data.length === 0) return <p className="text-sm text-muted-foreground">{t("noStudents")}</p>;
 
   return (
-    <ul aria-label={t("studentsOf", { name: planned.name })} className="flex flex-col divide-y rounded-xl border">
+    <ul aria-label={t("studentsOf", { name: planned.name })} className="flex flex-col divide-y rounded-lg border">
       {roster.data.map((student) => {
         const place = places.get(student.studentId);
         const held = choices.heldBack.includes(student.studentId);
@@ -481,7 +481,7 @@ function ResultCard({ job, toYear }: { job: RolloverJob; toYear: string }) {
   const t = useTranslations("school.academic.rollover");
   const [printing, setPrinting] = useState(false);
   return (
-    <section role="status" aria-label={t("doneTitle")} className="flex flex-col gap-3 rounded-3xl border bg-card p-5">
+    <section role="status" aria-label={t("doneTitle")} className="flex flex-col gap-3 rounded-lg border bg-card p-5">
       <h2 className="text-lg font-extrabold">{t("doneTitle")}</h2>
       <p>
         {t("doneBody", {
@@ -523,7 +523,7 @@ function History({
       <h2 className="text-lg font-extrabold">{t("historyTitle")}</h2>
       <ul className="flex flex-col gap-2">
         {shown.map((job) => (
-          <li key={job.id} className="flex flex-wrap items-center gap-3 rounded-2xl border p-3">
+          <li key={job.id} className="flex flex-wrap items-center gap-3 rounded-lg border p-3">
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">
                 {yearName(job.fromYearId)} → {yearName(job.toYearId)}
@@ -533,7 +533,7 @@ function History({
                 {t("historyCounts", { promoted: job.result.promoted, heldBack: job.result.heldBack, graduated: job.result.graduated })}
               </span>
             </span>
-            <Badge variant={job.status === "COMPLETED" ? "secondary" : "outline"}>{t(`status.${job.status}`)}</Badge>
+            <Badge variant={job.status === "COMPLETED" ? "success" : "outline"}>{t(`status.${job.status}`)}</Badge>
             {canResume(job) ? (
               <Button size="sm" disabled={resuming} onClick={() => onResume(job.id)}>
                 {t("resume")}
