@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import { typeScale } from '@school/design-tokens';
@@ -17,6 +20,16 @@ describe('typography', () => {
     expect(textStyleFor('body', 'am', 'android').fontFamily).toBe('NotoSansEthiopic_400Regular');
     expect(textStyleFor('title', 'en', 'ios').fontFamily).toBe('SchibstedGrotesk-Bold');
     expect(textStyleFor('title', 'am', 'ios').fontFamily).toBe('NotoSansEthiopic-Bold');
+  });
+
+  it('has a bold face of the body family (the feed sets a headline in it, never in the heading face)', () => {
+    expect(textStyleFor('button', 'en', 'ios').fontFamily).toBe('Inter-Bold');
+    expect(textStyleFor('button', 'en', 'android').fontFamily).toBe('Inter_700Bold');
+    expect(textStyleFor('button', 'am', 'ios').fontFamily).toBe('NotoSansEthiopic-Bold');
+    expect(textStyleFor('button', 'en', 'ios').fontFamily).not.toBe(textStyleFor('heading', 'en', 'ios').fontFamily);
+    const post = readFileSync(join(__dirname, '..', '..', 'components', 'feed', 'post-card.tsx'), 'utf8');
+    expect(post).toContain("theme.text('button').fontFamily");
+    expect(post).not.toContain("theme.text('heading').fontFamily");
   });
 
   it('maps font names per platform', () => {

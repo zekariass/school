@@ -292,7 +292,8 @@ function Translatable({ post, mode, enabled, locale }: { post: PostView; mode: '
   const text = (shown ? state.text : post.body) ?? '';
   // Presentation only: a short first line is set in the bold face. The text itself is shown exactly as it is.
   const split = splitHeadline(text);
-  const bold = { fontFamily: theme.text('heading').fontFamily };
+  // The body family's bold weight (Inter Bold, Noto Sans Ethiopic Bold in Amharic): the `button` style is that face; `heading` would be Schibsted Grotesk.
+  const bold = { fontFamily: theme.text('button').fontFamily };
   return (
     <View style={{ gap: 6 }}>
       <Text numberOfLines={mode === 'list' ? 8 : undefined} selectable={mode === 'detail'}>
