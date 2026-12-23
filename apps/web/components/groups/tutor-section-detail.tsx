@@ -21,6 +21,7 @@ import { SectionChip, SessionChip, useRhythm, ZoneNote } from "./parts";
 import { TutorPlaces } from "./tutor-places";
 import { VenueCard } from "./venue-form";
 import { CancelSectionDialog, MoveDeadlineDialog, SectionFormDialog } from "./section-dialogs";
+import { Notice } from "@/components/ui/notice";
 
 type Dialog = "edit" | "deadline" | "cancel" | null;
 
@@ -75,7 +76,7 @@ export function SectionBody({ section, title, minutes, now }: { section: Section
         <SectionChip status={section.status} />
       </div>
 
-      <dl className="grid gap-x-6 gap-y-3 rounded-3xl border bg-card p-5 text-sm sm:grid-cols-[11rem_1fr]" data-testid="section-summary">
+      <dl className="grid gap-x-6 gap-y-3 rounded-lg border bg-card p-5 text-sm sm:grid-cols-[11rem_1fr]" data-testid="section-summary">
         {first ? (
           <>
             <dt className="text-muted-foreground">{t("weekly")}</dt>
@@ -123,9 +124,9 @@ export function SectionBody({ section, title, minutes, now }: { section: Section
       </dl>
 
       {section.status === "OPEN" || section.status === "MIN_REACHED" ? (
-        <p role="status" className="rounded-2xl bg-muted p-4 text-sm" data-testid="section-below-min-note">
+        <Notice tone="neutral" role="status" data-testid="section-below-min-note">
           {t("minNote", { min: section.minLearners ?? 0 })}
-        </p>
+        </Notice>
       ) : null}
 
       {home ? <HomeNote /> : null}
@@ -201,7 +202,7 @@ function CancelledNote({ section }: { section: SectionMine }) {
   const c = section.cancellation;
   const known = (["FAMILY", "TUTOR", "PLATFORM"] as const).find((role) => role === c?.byRole);
   return (
-    <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" data-testid="section-cancelled">
+    <section className="flex flex-col gap-1 rounded-lg border bg-card p-5 text-sm" data-testid="section-cancelled">
       <h2 className="text-heading">{t("cancelledTitle")}</h2>
       <p>{known ? tb(known) : t("cancelledGeneric")}</p>
       {c?.reasonCode ? <p className="text-muted-foreground">{c.reasonCode === "MIN_NOT_REACHED" ? t("minNotReached") : tr(knownCancel(c.reasonCode))}</p> : null}
@@ -227,7 +228,7 @@ function SessionsList({ sessions, now, home }: { sessions: SessionMine[]; now: n
         {sessions.map((session) => {
           const state = sessionJoinState({ status: session.status, paid: true, canJoin: session.canJoin, joinOpensAt: session.joinOpensAt, endsAt: session.endsAt }, now);
           return (
-            <li key={session.id} className="flex flex-col gap-2 rounded-2xl border bg-card p-4" data-testid="tutor-session" data-status={session.status}>
+            <li key={session.id} className="flex flex-col gap-2 rounded-lg border bg-card p-4" data-testid="tutor-session" data-status={session.status}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-semibold">{t("sessionNumber", { number: session.seq ?? 0 })}</p>
@@ -240,7 +241,7 @@ function SessionsList({ sessions, now, home }: { sessions: SessionMine[]; now: n
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {(session.openDisputes ?? 0) > 0 ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive" data-testid="session-disputed">
+                    <span className="inline-flex items-center gap-1 rounded-sm bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive" data-testid="session-disputed">
                       <FlagIcon className="size-3.5" aria-hidden />
                       {t("disputed")}
                     </span>
@@ -292,11 +293,11 @@ function Roster({ roster, sessions }: { roster: readonly RosterEntry[]; sessions
         {t("roster")}
       </h2>
       {roster.length === 0 ? (
-        <p role="status" className="rounded-2xl bg-muted p-4 text-sm" data-testid="roster-empty">
+        <Notice tone="neutral" role="status" data-testid="roster-empty">
           {t("rosterEmpty")}
-        </p>
+        </Notice>
       ) : (
-        <div className="relative overflow-x-auto rounded-2xl border bg-card">
+        <div className="relative overflow-x-auto rounded-lg border bg-card">
           <table className="w-full text-start text-sm" data-testid="roster">
             <caption className="sr-only">{t("roster")}</caption>
             <thead>

@@ -49,7 +49,7 @@ export function ImportJobScreen({ jobId }: { jobId: string }) {
           job.error instanceof ApiRequestError && job.error.status === 404 ? (
             <Card>
               <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-                <h1 className="text-xl font-bold">{t("notFound.title")}</h1>
+                <h1 className="text-title2">{t("notFound.title")}</h1>
                 <p className="max-w-sm text-muted-foreground">{errorMessage(job.error, t("notFound.body"))}</p>
                 <Button asChild>
                   <Link href={base}>{t("backToList")}</Link>

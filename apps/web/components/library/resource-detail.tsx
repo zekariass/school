@@ -43,6 +43,7 @@ import { FeatureOffNotice } from "./states";
 import { PublishDialog, TakedownDialog } from "./status-dialogs";
 import { useLibraryCapabilities, useResource } from "./use-library";
 import { useNameLookup } from "./use-names";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * One resource: how to read it (the viewer), who made it and under which licence, and the buttons the API's `capabilities`
@@ -129,15 +130,15 @@ function ResourceBody({ resource, capabilities }: { resource: LibraryResource; c
       </div>
 
       {resource.heldByModeration ? (
-        <p role="status" className="rounded-2xl border border-warning/60 bg-warning/15 p-3 text-sm" data-testid="library-held">
+        <Notice tone="warning" role="status" data-testid="library-held">
           {t("held")}
-        </p>
+        </Notice>
       ) : null}
       {resource.status === "TAKEN_DOWN" ? (
-        <div role="status" className="rounded-2xl border border-destructive/50 bg-destructive/10 p-3 text-sm" data-testid="library-takendown">
+        <Notice tone="danger" role="status" data-testid="library-takendown">
           <p className="font-semibold">{t("takenDown")}</p>
           {resource.takedownReason ? <p className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{resource.takedownReason}</p> : null}
-        </div>
+        </Notice>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2" data-testid="library-actions">
@@ -203,9 +204,9 @@ function ResourceBody({ resource, capabilities }: { resource: LibraryResource; c
         ) : null}
       </div>
       {error ? (
-        <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {error}
-        </p>
+        </Notice>
       ) : null}
 
       <ResourceViewer resource={resource} canManage={capabilities.canManage} />

@@ -116,7 +116,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
         <BackLink base={base} compact />
         <PersonBadge name={summary.counterpart ? personName(summary.counterpart) : { kind: "name", name }} />
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-bold" data-testid="conversation-title">
+          <h1 className="text-title2 truncate" data-testid="conversation-title">
             {name}
           </h1>
           {aboutChild ? <p className="truncate text-sm text-muted-foreground">{aboutChild}</p> : null}

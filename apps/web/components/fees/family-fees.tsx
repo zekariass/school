@@ -45,7 +45,7 @@ export function FamilyFees() {
     <section aria-labelledby="family-fees-title" className="flex flex-col gap-6" data-testid="family-fees">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 id="family-fees-title" className="text-3xl font-bold">
+          <h1 id="family-fees-title" className="text-title1">
             {t("title")}
           </h1>
           <p className="text-muted-foreground">{t("subtitle")}</p>
@@ -152,7 +152,7 @@ function BalanceCard({ balance }: { balance: ChildBalance }) {
           <h3 className="text-heading">{balance.studentName}</h3>
           <p className="text-sm text-muted-foreground">{balance.schoolName}</p>
         </div>
-        <p className="text-2xl font-extrabold tabular-nums" data-testid={`family-balance-${balance.studentId}`}>
+        <p className="font-heading text-title2 tabular-nums" data-testid={`family-balance-${balance.studentId}`}>
           <Money minor={balance.outstandingMinor} currency={balance.currencyCode} />
         </p>
         <p className="text-sm text-muted-foreground">
@@ -197,7 +197,7 @@ export function FamilyInvoice({ invoiceId }: { invoiceId: string }) {
       </Link>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 id="family-invoice-title" className="text-2xl font-bold">
+          <h1 id="family-invoice-title" className="text-title1">
             {t("invoiceTitle", { number: data.number })}
           </h1>
           <p className="text-muted-foreground">

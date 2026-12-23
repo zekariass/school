@@ -19,6 +19,7 @@ import { useRouter } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/fees/money";
 import type { VerificationOutcome, VerificationStatus } from "@/lib/server/verify-document";
 import { cn } from "@/lib/utils";
+import { Notice } from "@/components/ui/notice";
 
 const LOOK: Record<VerificationStatus, { icon: LucideIcon; tone: string }> = {
   VALID: { icon: BadgeCheckIcon, tone: "border-primary bg-accent" },
@@ -50,7 +51,7 @@ export function VerificationResult({ outcome }: { outcome: VerificationOutcome }
     ].filter((row): row is [string, string] => row[1] !== null);
     body = (
       <>
-        <div className={cn("flex items-start gap-3 rounded-2xl border-2 p-4", tone)} data-testid={`verification-${outcome.status}`}>
+        <div className={cn("flex items-start gap-3 rounded-lg border-2 p-4", tone)} data-testid={`verification-${outcome.status}`}>
           <Icon aria-hidden className="size-7 shrink-0" />
           <div className="min-w-0">
             <h2 className="font-heading text-title2">{t(`status.${outcome.status}.title`)}</h2>
@@ -77,14 +78,11 @@ export function VerificationResult({ outcome }: { outcome: VerificationOutcome }
     const Icon = limited ? ClockIcon : TriangleAlertIcon;
     body = (
       <>
-        <div role="alert" className="flex items-start gap-3 rounded-2xl bg-destructive/10 p-4" data-testid={`verification-${outcome.kind}`}>
-          <Icon aria-hidden className="size-6 shrink-0 text-destructive" />
-          <div className="min-w-0 text-sm">
-            <h2 className="font-heading text-heading">{t(limited ? "limitedTitle" : "unavailableTitle")}</h2>
-            <p>{outcome.kind === "limited" ? (outcome.message ?? t("limited")) : t("unavailable")}</p>
-            {outcome.kind === "limited" && outcome.retryAfter ? <p>{t("retryIn", { seconds: outcome.retryAfter })}</p> : null}
-          </div>
-        </div>
+        <Notice tone="danger" role="alert" icon={Icon} data-testid={`verification-${outcome.kind}`}>
+          <h2 className="font-heading text-heading">{t(limited ? "limitedTitle" : "unavailableTitle")}</h2>
+          <p>{outcome.kind === "limited" ? (outcome.message ?? t("limited")) : t("unavailable")}</p>
+          {outcome.kind === "limited" && outcome.retryAfter ? <p>{t("retryIn", { seconds: outcome.retryAfter })}</p> : null}
+        </Notice>
         <Button onClick={() => router.refresh()}>{t("again")}</Button>
       </>
     );

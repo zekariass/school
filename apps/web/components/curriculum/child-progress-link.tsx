@@ -17,7 +17,7 @@ export function ChildProgressLink({ schoolIds, studentId, name }: { schoolIds: r
   return (
     <Link
       href={familyProgressPath(studentId)}
-      className="inline-flex min-h-11 items-center gap-2 self-start rounded-xl border px-4 text-sm font-semibold hover:bg-accent"
+      className="inline-flex min-h-11 items-center gap-2 self-start rounded-md border px-4 text-sm font-semibold hover:bg-accent"
       data-testid="child-progress-link"
     >
       <GaugeIcon className="size-4" aria-hidden />

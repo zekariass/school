@@ -65,7 +65,7 @@ export function GroupFilters({
         role="search"
         aria-label={t("label")}
         autoComplete="off"
-        className={cn("flex-col gap-5 rounded-2xl border bg-card p-4 lg:flex", folded ? "hidden" : "flex")}
+        className={cn("flex-col gap-5 rounded-lg border bg-card p-4 lg:flex", folded ? "hidden" : "flex")}
         onSubmit={(event) => {
           event.preventDefault();
           if (problems.q || problems.price || problems.time) return;

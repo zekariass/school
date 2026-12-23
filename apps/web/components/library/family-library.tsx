@@ -117,7 +117,7 @@ function Browse({ audience, schoolId }: { audience: LibraryAudience; schoolId: s
 
   return (
     <div className="flex flex-col gap-4" data-testid="family-library-browse">
-      <form role="search" aria-label={t("filters.label")} className="flex flex-col gap-3 rounded-2xl border bg-card p-4" onSubmit={(event) => event.preventDefault()}>
+      <form role="search" aria-label={t("filters.label")} className="flex flex-col gap-3 rounded-lg border bg-card p-4" onSubmit={(event) => event.preventDefault()}>
         <FormField label={t("filters.search")} hint={shortSearch ? t("filters.searchShort", { min: SEARCH_MIN }) : t("filters.searchHint", { min: SEARCH_MIN })}>
           {(props) => (
             <div className="relative">

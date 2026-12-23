@@ -25,6 +25,7 @@ import { showsTutorZone, zoneLabel } from "@/lib/tutoring/week";
 import { cn } from "@/lib/utils";
 import { FamilyNoticeStep } from "./family-notice";
 import { useAmount, useNow, useWhen } from "./hooks";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The confirm page of a lesson (`/tutoring/book/{tutorId}/{serviceId}?start=&minutes=`): the lesson in one card (tutor, kind of
@@ -114,11 +115,11 @@ function Confirm({ link, now: nowOverride, initial }: { link: BookingLink; now?:
       {profile.isPending ? <LoadingRows rows={3} /> : null}
 
       {data ? (
-        <section aria-labelledby="confirm-lesson" className="flex flex-col gap-3 rounded-3xl border bg-card p-4">
+        <section aria-labelledby="confirm-lesson" className="flex flex-col gap-3 rounded-lg border bg-card p-4">
           <h2 id="confirm-lesson" className="text-heading">
             {t("lesson")}
           </h2>
-          <p className="text-xl font-bold" data-testid="confirm-tutor">
+          <p className="font-heading text-heading" data-testid="confirm-tutor">
             {data.displayName}
           </p>
           {service ? <ServiceKindLabel kind={serviceKind(service)} /> : null}
@@ -156,15 +157,13 @@ function Confirm({ link, now: nowOverride, initial }: { link: BookingLink; now?:
       </Card>
 
       {blocked ? (
-        <p role="status" className="flex items-start gap-2 rounded-2xl bg-muted p-4 text-sm" data-testid={`confirm-blocked-${blocked}`}>
-          <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>
+        <Notice tone="neutral" icon={InfoIcon} role="status" data-testid={`confirm-blocked-${blocked}`}><span>
             {blocked === "cannotBook" ? (unavailable ? tp(`unavailable.${unavailable}`) : t("blocked.cannotBook")) : t(`blocked.${blocked}`)}{" "}
             <Link href={backHref} className="font-semibold text-brand underline-offset-4 hover:underline">
               {t("chooseAnother")}
             </Link>
           </span>
-        </p>
+        </Notice>
       ) : null}
 
       <section aria-labelledby="confirm-child" className="flex flex-col gap-3">
@@ -182,8 +181,8 @@ function Confirm({ link, now: nowOverride, initial }: { link: BookingLink; now?:
         {learners.isPending ? <LoadingRows rows={2} /> : null}
         {learners.isError ? <ErrorNotice message={problemText(learners.error, t("learnersFailed"))} onRetry={() => void learners.refetch()} /> : null}
         {learners.data && list.length === 0 ? (
-          <div role="status" className="flex flex-col items-start gap-3 rounded-2xl border border-dashed bg-card/50 p-5" data-testid="confirm-no-learners">
-            <span aria-hidden className="grid size-12 place-items-center rounded-2xl bg-accent">
+          <div role="status" className="flex flex-col items-start gap-3 rounded-lg border border-dashed bg-card/50 p-5" data-testid="confirm-no-learners">
+            <span aria-hidden className="grid size-12 place-items-center rounded-md bg-accent">
               <BabyIcon className="size-6 text-brand" />
             </span>
             <p className="text-muted-foreground">{t("noLearners")}</p>
@@ -201,24 +200,22 @@ function Confirm({ link, now: nowOverride, initial }: { link: BookingLink; now?:
           </fieldset>
         ) : null}
         {chosen?.minor ? (
-          <p className="flex items-start gap-2 rounded-2xl bg-muted p-3 text-sm" data-testid="confirm-minor">
-            <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {t("minorNote", { name: chosen.firstName ?? "" })}
-          </p>
+          <Notice tone="neutral" icon={InfoIcon} data-testid="confirm-minor">{t("minorNote", { name: chosen.firstName ?? "" })}
+          </Notice>
         ) : null}
       </section>
 
       {noticeNeeded ? <FamilyNoticeStep onAccepted={send} /> : null}
 
       {holdError !== undefined && !noticeNeeded ? (
-        <div role="alert" className="flex flex-col gap-2 rounded-2xl bg-destructive/10 p-4 text-sm text-destructive" data-testid={`confirm-problem-${problem ?? "other"}`}>
+        <Notice tone="danger" role="alert" data-testid={`confirm-problem-${problem ?? "other"}`}>
           <p className="font-medium">{problemText(holdError, t("holdFailed"))}</p>
           {problem && sendsBackToTimes(problem) ? (
             <Link href={backHref} className="font-semibold underline underline-offset-4">
               {problem === "slotTaken" ? t("slotTakenAction") : t("chooseAnother")}
             </Link>
           ) : null}
-        </div>
+        </Notice>
       ) : null}
 
       <div className="flex flex-col gap-2">
@@ -241,7 +238,7 @@ export function LearnerChoice({ learner, checked, onChoose, name = "learner" }: 
   return (
     <label
       className={cn(
-        "flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border bg-card p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
+        "flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border bg-card p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
         checked ? "border-primary bg-accent" : "hover:bg-muted/60",
       )}
       data-testid="learner-choice"

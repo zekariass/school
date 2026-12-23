@@ -96,7 +96,7 @@ export function GroupDialog({
               {errorMessage(roster.error, t("rosterFailed"))}
             </p>
           ) : (
-            <ul className="max-h-60 overflow-y-auto rounded-xl border">
+            <ul className="max-h-60 overflow-y-auto rounded-lg border">
               {candidates.map((student) => {
                 const checked = memberIds.includes(student.studentId);
                 return (

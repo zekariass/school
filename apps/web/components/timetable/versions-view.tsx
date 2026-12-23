@@ -74,7 +74,7 @@ export function VersionsView() {
                           <Link href={versionPath(school.slug, version.id)} className="min-h-6 truncate text-base font-bold text-brand hover:underline">
                             {version.name}
                           </Link>
-                          <Badge variant={version.status === "PUBLISHED" ? "default" : "outline"}>{t(`status.${version.status}`)}</Badge>
+                          <Badge variant={version.status === "PUBLISHED" ? "success" : "outline"}>{t(`status.${version.status}`)}</Badge>
                         </p>
                         <p className="text-sm text-muted-foreground">
                           {t("lessons", { count: version.entryCount })}

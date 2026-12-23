@@ -10,6 +10,7 @@ import { errorMessage } from "@/lib/console/errors";
 import { fetchOriginalUrl } from "@/lib/media/queries";
 import type { PortfolioItem, PortfolioMedia } from "@/lib/portfolio/queries";
 import { documentFiles, imageFiles } from "@/lib/portfolio/view";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The files of an item, exactly as the API sent them. When it withheld them (`mediaWithheld`, no `media`) the item
@@ -26,22 +27,18 @@ export function ItemMedia({ item }: { item: PortfolioItem }) {
   return (
     <div className="flex flex-col gap-3">
       {withheld ? (
-        <p role="note" className="flex items-start gap-3 rounded-lg border border-dashed bg-muted/50 p-4 text-sm" data-testid="portfolio-withheld">
-          <EyeOffIcon className="mt-0.5 size-5 shrink-0" aria-hidden />
-          <span>
+        <Notice tone="neutral" icon={EyeOffIcon} role="note" data-testid="portfolio-withheld"><span>
             <span className="block font-bold">{t("withheldTitle")}</span>
             {t("withheldBody")}
           </span>
-        </p>
+        </Notice>
       ) : null}
       {item.mediaWithheld && item.media.length > 0 ? (
-        <p role="note" className="flex items-start gap-3 rounded-lg border border-warning/50 bg-warning/10 p-4 text-sm" data-testid="portfolio-withheld-warning">
-          <EyeOffIcon className="mt-0.5 size-5 shrink-0" aria-hidden />
-          <span>
+        <Notice tone="warning" icon={EyeOffIcon} role="note" data-testid="portfolio-withheld-warning"><span>
             <span className="block font-bold">{t("warningTitle")}</span>
             {t("warningBody")}
           </span>
-        </p>
+        </Notice>
       ) : null}
       {images.length > 0 ? (
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label={t("pictures", { count: images.length })}>

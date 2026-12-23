@@ -36,6 +36,7 @@ import { DISPUTE_NOTE_MAX, knownCancelCode } from "@/lib/lessons/rules";
 import { DISPUTE_REASONS, type DisputeReason } from "@/lib/lessons/types";
 import { EnrolmentChip, SessionChip, ZoneNote, useRhythm } from "./parts";
 import { HoldExpired, PayEnrolmentPanel } from "./pay-enrolment";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * One enrolment of the family (`/tutoring/group-enrolments/{enrolmentId}`, also where the notifications lead): the class, the child
@@ -93,10 +94,8 @@ export function EnrolmentBody({ enrolment, now }: { enrolment: GroupEnrolment; n
         <EnrolmentChip status={status} />
       </div>
       {status === "CONFIRMED" ? (
-        <p role="status" className="flex items-start gap-2 rounded-2xl bg-accent p-4 text-sm font-medium text-accent-foreground" data-testid="enrolment-booked">
-          <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-          {t("booked")}
-        </p>
+        <Notice tone="info" icon={CircleCheckIcon} role="status" data-testid="enrolment-booked">{t("booked")}
+        </Notice>
       ) : null}
 
       <Summary enrolment={enrolment} />
@@ -107,7 +106,7 @@ export function EnrolmentBody({ enrolment, now }: { enrolment: GroupEnrolment; n
       {(enrolment.sessions ?? []).length > 0 && status !== "HELD" && status !== "EXPIRED" ? <Sessions enrolment={enrolment} now={now} /> : null}
 
       {paid ? (
-        <section className="flex flex-col gap-3 rounded-3xl border bg-card p-5" aria-label={t("actions")} data-testid="enrolment-actions">
+        <section className="flex flex-col gap-3 rounded-lg border bg-card p-5" aria-label={t("actions")} data-testid="enrolment-actions">
           <p className="flex items-start gap-2 text-sm text-muted-foreground" data-testid="room-note">
             <EyeIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
             {t("hostOnly")}
@@ -154,7 +153,7 @@ function Summary({ enrolment }: { enrolment: GroupEnrolment }) {
   const minutes = first?.startsAt && first.endsAt ? Math.round((Date.parse(first.endsAt) - Date.parse(first.startsAt)) / 60_000) : undefined;
   const progress = sessionProgress(enrolment.sessions);
   return (
-    <dl className="grid gap-x-6 gap-y-3 rounded-3xl border bg-card p-5 text-sm sm:grid-cols-[10rem_1fr]" data-testid="enrolment-summary">
+    <dl className="grid gap-x-6 gap-y-3 rounded-lg border bg-card p-5 text-sm sm:grid-cols-[10rem_1fr]" data-testid="enrolment-summary">
       <dt className="text-muted-foreground">{t("learner")}</dt>
       <dd className="font-semibold break-words" data-testid="enrolment-learner">
         {enrolment.learner?.firstName}
@@ -203,7 +202,7 @@ function SessionRow({ enrolmentId, session, now }: { enrolmentId: string; sessio
   const state = sessionJoinState(session, now);
   const dispute = sessionDisputeState(session);
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border bg-card p-4" data-testid="group-session" data-status={session.status} data-join={state} data-dispute={dispute}>
+    <li className="flex flex-col gap-2 rounded-lg border bg-card p-4" data-testid="group-session" data-status={session.status} data-join={state} data-dispute={dispute}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold">{t("sessionNumber", { number: session.seq ?? 0 })}</p>
@@ -230,10 +229,8 @@ function SessionRow({ enrolmentId, session, now }: { enrolmentId: string; sessio
 function DisputeLine({ state }: { state: Exclude<SessionDisputeState, "none"> }) {
   const t = useTranslations("groupClasses.dispute");
   return (
-    <p className="flex items-start gap-2 rounded-xl bg-muted/60 p-3 text-sm" data-testid="session-dispute" data-state={state}>
-      <FlagIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-      {state === "open" ? t("open") : state === "refunded" ? t("decidedRefunded") : t("decidedCompleted")}
-    </p>
+    <Notice tone="neutral" icon={FlagIcon} data-testid="session-dispute" data-state={state}>{state === "open" ? t("open") : state === "refunded" ? t("decidedRefunded") : t("decidedCompleted")}
+    </Notice>
   );
 }
 
@@ -385,7 +382,7 @@ function Cancelled({ enrolment }: { enrolment: GroupEnrolment }) {
   const c = enrolment.cancellation;
   const known = (["FAMILY", "TUTOR", "PLATFORM"] as const).find((role) => role === c?.byRole);
   return (
-    <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" aria-label={t("cancelledTitle")} data-testid="enrolment-cancelled">
+    <section className="flex flex-col gap-1 rounded-lg border bg-card p-5 text-sm" aria-label={t("cancelledTitle")} data-testid="enrolment-cancelled">
       <h2 className="text-heading">{t("cancelledTitle")}</h2>
       {c ? (
         <>
@@ -407,7 +404,7 @@ function RefundLines({ enrolment, totals }: { enrolment: GroupEnrolment; totals:
   const t = useTranslations("lessons.refund");
   const amount = useAmount();
   return (
-    <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" aria-label={t("title")} data-testid="enrolment-refund">
+    <section className="flex flex-col gap-1 rounded-lg border bg-card p-5 text-sm" aria-label={t("title")} data-testid="enrolment-refund">
       <h2 className="flex items-center gap-2 text-heading">
         <InfoIcon className="size-5 text-brand" aria-hidden />
         {t("title")}

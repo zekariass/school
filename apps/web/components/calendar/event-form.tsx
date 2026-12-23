@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { InfoIcon, Loader2Icon } from "lucide-react";
+import { Loader2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -228,13 +228,10 @@ function FormBody({ mode, schoolId, caps, scopes, initial, original, viewerZone,
       {!editing ? <TypeSelect scope={state.scope} value={state.eventType} onChange={(type) => set({ eventType: type as EventFormState["eventType"] })} /> : null}
 
       {meeting && !editing ? (
-        <div className="flex items-start gap-2 rounded-lg bg-info/10 p-3 text-sm" data-testid="meeting-privacy">
-          <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <div className="flex flex-col gap-1">
-            <p>{t("form.meetingWho")}</p>
-            <p className="font-semibold">{t("form.meetingPrivacy")}</p>
-          </div>
-        </div>
+        <Notice tone="info" data-testid="meeting-privacy">
+          <p>{t("form.meetingWho")}</p>
+          <p className="font-semibold">{t("form.meetingPrivacy")}</p>
+        </Notice>
       ) : null}
 
       <FormField label={t("fields.title")} error={message("title")}>

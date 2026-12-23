@@ -159,7 +159,7 @@ function TemplateRow({ template, own, onDialog }: { template: Template; own: boo
   });
 
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="lesson-plan-template-row">
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="lesson-plan-template-row">
       <div className="flex flex-wrap items-center gap-2">
         <span className="min-w-0 flex-1 font-semibold break-words">{name}</span>
         <Badge variant="secondary">{tl(template.planLevel)}</Badge>
@@ -171,7 +171,7 @@ function TemplateRow({ template, own, onDialog }: { template: Template; own: boo
       </p>
       <ol className="flex flex-wrap gap-1.5" aria-label={t("sectionsLabel")}>
         {template.fields.map((field) => (
-          <li key={field.key} className="rounded-full bg-muted px-2.5 py-1 text-xs">
+          <li key={field.key} className="rounded-sm bg-muted px-2.5 py-1 text-xs">
             {pickText(field.label, locale)}
             {field.required ? <span aria-hidden> *</span> : null}
           </li>
@@ -247,7 +247,7 @@ export function ReviewersPanel() {
             </h2>
             <ul className="flex flex-col gap-2">
               {group.reviewers.map((reviewer) => (
-                <li key={reviewer.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3" data-testid="lesson-plan-reviewer-row">
+                <li key={reviewer.id} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3" data-testid="lesson-plan-reviewer-row">
                   <span className="min-w-0 flex-1 font-semibold break-words">{reviewer.displayName ?? ""}</span>
                   <Button type="button" variant="outline" onClick={() => setRemoving(reviewer)}>
                     <UserMinusIcon aria-hidden />

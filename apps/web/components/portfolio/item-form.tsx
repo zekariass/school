@@ -411,11 +411,13 @@ function FormBody({
       ) : null}
 
       {otherProblems.length > 0 ? (
-        <ul role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="portfolio-problems">
-          {otherProblems.map((problem) => (
-            <li key={problem}>{tp(problem)}</li>
-          ))}
-        </ul>
+        <Notice tone="danger" role="alert" data-testid="portfolio-problems">
+          <ul>
+            {otherProblems.map((problem) => (
+              <li key={problem}>{tp(problem)}</li>
+            ))}
+          </ul>
+        </Notice>
       ) : null}
       {error ? (
         <Notice tone="danger" role="alert" data-testid="portfolio-form-error">

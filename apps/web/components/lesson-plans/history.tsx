@@ -34,7 +34,7 @@ export function PlanHistory({ plan }: { plan: Plan }) {
           {revisions.map((revision) => {
             const review = reviews.find((r) => r.revision === revision.revision);
             return (
-              <li key={revision.revision} className="flex flex-col gap-2 rounded-2xl border bg-card p-4">
+              <li key={revision.revision} className="flex flex-col gap-2 rounded-lg border bg-card p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm">
                     <span className="font-semibold">{t("revision", { number: revision.revision })}</span>{" "}

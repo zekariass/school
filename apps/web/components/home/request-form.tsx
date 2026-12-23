@@ -78,8 +78,8 @@ export function RequestFields({ draft, onChange, learners, learnersLoading, area
         <legend className="mb-1 text-sm font-medium">{t("child")}</legend>
         {learnersLoading ? <LoadingRows rows={2} /> : null}
         {!learnersLoading && list.length === 0 ? (
-          <div role="status" className="flex flex-col items-start gap-3 rounded-2xl border border-dashed p-4" data-testid="home-form-no-learners">
-            <span aria-hidden className="grid size-10 place-items-center rounded-xl bg-accent">
+          <div role="status" className="flex flex-col items-start gap-3 rounded-lg border border-dashed p-4" data-testid="home-form-no-learners">
+            <span aria-hidden className="grid size-10 place-items-center rounded-md bg-accent">
               <BabyIcon className="size-5 text-brand" />
             </span>
             <p className="text-sm text-muted-foreground">{t("noLearners")}</p>

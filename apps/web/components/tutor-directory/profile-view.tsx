@@ -65,7 +65,7 @@ export function ProfileView({
       <div className="flex flex-wrap items-start gap-4">
         <TutorPhoto mediaId={profile.photoMediaId} name={profile.displayName ?? ""} size="large" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <Heading className="text-2xl font-bold break-words">{profile.displayName}</Heading>
+          <Heading className="text-title1 break-words">{profile.displayName}</Heading>
           {profile.verified && showVerified ? <VerifiedBadge /> : null}
           {profile.headline ? <p className="text-lg break-words">{profile.headline}</p> : null}
           {profile.yearsExperience !== undefined ? <p className="text-sm text-muted-foreground">{t("years", { years: profile.yearsExperience })}</p> : null}

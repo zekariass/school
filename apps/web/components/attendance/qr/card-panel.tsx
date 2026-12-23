@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CreditCardIcon, PrinterIcon, TriangleAlertIcon } from "lucide-react";
+import { CreditCardIcon, PrinterIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -132,7 +132,7 @@ export function AttendanceCardPanel({ subject, name, backPath, inactive = false 
             </div>
           )
         ) : null}
-        {cards.isSuccess && inactive ? <p className="rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground">{t("needsActive")}</p> : null}
+        {cards.isSuccess && inactive ? <Notice tone="neutral">{t("needsActive")}</Notice> : null}
         {issue.isError ? (
           <Notice tone="danger" role="alert">
             {problemText(issue.error, t("failed"))}
@@ -196,13 +196,10 @@ export function CardState({ card, formatInstant }: { card: CredentialView; forma
         <p className="text-muted-foreground">{t("revokedOn", { date: formatInstant(card.revokedAt), reason: card.revokedReason ? t(`reason.${card.revokedReason as "LOST"}`) : "" })}</p>
       ) : null}
       {suspected ? (
-        <p role="alert" className="flex items-start gap-2 rounded-lg bg-warning/15 p-2 font-medium" data-testid="suspected-copy">
-          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>
-            <span className="block font-semibold">{t("suspected.title")}</span>
-            {t("suspected.body")}
-          </span>
-        </p>
+        <Notice tone="warning" role="alert" data-testid="suspected-copy">
+          <span className="block font-semibold">{t("suspected.title")}</span>
+          {t("suspected.body")}
+        </Notice>
       ) : null}
     </div>
   );

@@ -40,7 +40,7 @@ export function GroupClassCard({ model, onlyTutor }: { model: GroupClassCardMode
             }
           />
         </div>
-        <h3 className="text-lg leading-snug font-bold break-words">
+        <h3 className="text-heading break-words">
           <Link href={href} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
             {model.title}
           </Link>
@@ -94,7 +94,7 @@ export function GroupClassCard({ model, onlyTutor }: { model: GroupClassCardMode
                       {time.label}
                     </Link>
                   ) : (
-                    <span className="inline-flex min-h-11 items-center rounded-full border border-dashed px-3 py-1 text-sm text-muted-foreground" data-testid="time-chip-text">
+                    <span className="inline-flex min-h-11 items-center rounded-md border border-dashed px-3 py-1 text-sm text-muted-foreground" data-testid="time-chip-text">
                       {time.label}
                     </span>
                   )}

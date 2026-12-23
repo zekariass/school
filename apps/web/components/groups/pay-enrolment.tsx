@@ -19,6 +19,7 @@ import { afterStart } from "@/lib/payments/checkout";
 import { startPayment } from "@/lib/payments/queries";
 import { rememberPayment } from "@/lib/payments/return-memory";
 import { PAYMENT_RETURN_PATH } from "@/lib/payments/return-path";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The pay step of a held enrolment: the time left of the hold (from `holdExpiresAt`, counted down here and confirmed by the API,
@@ -47,7 +48,7 @@ export function PayEnrolmentPanel({ enrolment, now: nowOverride }: { enrolment: 
   if (step !== "pay") return null;
 
   return (
-    <section aria-labelledby="group-pay-title" className="flex flex-col gap-4 rounded-3xl border bg-card p-5" data-testid="group-pay-panel">
+    <section aria-labelledby="group-pay-title" className="flex flex-col gap-4 rounded-lg border bg-card p-5" data-testid="group-pay-panel">
       <h2 id="group-pay-title" className="flex items-center gap-2 text-heading">
         <CreditCardIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
@@ -65,7 +66,7 @@ export function PayEnrolmentPanel({ enrolment, now: nowOverride }: { enrolment: 
           {t("lastMinute")}
         </p>
       ) : null}
-      <p className="text-xl font-bold" data-testid="group-pay-amount">
+      <p className="font-heading text-heading" data-testid="group-pay-amount">
         {t("amount", { amount: amount(enrolment.amountMinor, enrolment.currencyCode) })}
       </p>
       <Button type="button" className="min-h-12 w-full sm:w-auto sm:self-start" onClick={() => setDialog(true)} disabled={enrolment.capabilities?.canPay === false} data-testid="group-pay-now">
@@ -83,7 +84,7 @@ export function PayEnrolmentPanel({ enrolment, now: nowOverride }: { enrolment: 
 export function PaymentChecking() {
   const t = useTranslations("groupClasses.pay");
   return (
-    <section className="flex flex-col items-start gap-3 rounded-3xl border bg-card p-5" role="status" data-testid="group-payment-checking">
+    <section className="flex flex-col items-start gap-3 rounded-lg border bg-card p-5" role="status" data-testid="group-payment-checking">
       <h2 className="flex items-center gap-2 text-heading">
         <Loader2Icon className="size-5 text-brand motion-safe:animate-spin" aria-hidden />
         {t("checkingTitle")}
@@ -100,8 +101,8 @@ export function PaymentChecking() {
 export function HoldExpired({ classId }: { classId: string | undefined }) {
   const t = useTranslations("groupClasses.pay");
   return (
-    <section className="flex flex-col items-start gap-3 rounded-3xl border border-dashed bg-card/50 p-5" role="status" data-testid="group-hold-expired">
-      <span aria-hidden className="grid size-12 place-items-center rounded-2xl bg-accent">
+    <section className="flex flex-col items-start gap-3 rounded-lg border border-dashed bg-card/50 p-5" role="status" data-testid="group-hold-expired">
+      <span aria-hidden className="grid size-12 place-items-center rounded-md bg-accent">
         <TimerOffIcon className="size-6 text-brand" />
       </span>
       <h2 className="text-heading">{t("expiredTitle")}</h2>
@@ -165,12 +166,12 @@ export function PayEnrolmentDialog({ enrolment, onClose }: { enrolment: GroupEnr
 
   if (notice === "check") {
     return (
-      <p role="status" className="rounded-2xl bg-muted p-4 text-sm">
+      <Notice tone="neutral" role="status">
         {t("cannotOpen")}{" "}
         <Link href={PAYMENT_RETURN_PATH} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
           {t("checkStarted")}
         </Link>
-      </p>
+      </Notice>
     );
   }
 

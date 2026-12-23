@@ -16,6 +16,7 @@ import { createCategory, deleteCategory, lk, renameCategory } from "@/lib/librar
 import type { LibraryCategory } from "@/lib/library/types";
 import { categoryOptions } from "@/lib/library/view";
 import { useCategories } from "./use-library";
+import { Notice } from "@/components/ui/notice";
 
 const NAME_MAX = 120;
 
@@ -98,7 +99,7 @@ export function CategoriesDialog({ onClose }: { onClose: () => void }) {
               {options.map((option) => {
                 const category = categories.data!.find((c) => c.id === option.id)!;
                 return (
-                  <li key={option.id} className="flex items-center gap-2 rounded-xl border p-2 ps-3" style={{ marginInlineStart: option.depth * 16 }} data-testid="library-category-row">
+                  <li key={option.id} className="flex items-center gap-2 rounded-lg border p-2 ps-3" style={{ marginInlineStart: option.depth * 16 }} data-testid="library-category-row">
                     <span className="min-w-0 flex-1 truncate text-sm font-medium">{option.label}</span>
                     <Button type="button" variant="ghost" size="icon-sm" aria-label={t("rename", { name: option.label })} onClick={() => startEdit(category)}>
                       <PencilIcon aria-hidden />
@@ -115,7 +116,7 @@ export function CategoriesDialog({ onClose }: { onClose: () => void }) {
           {editing ? (
             <form
               noValidate
-              className="flex flex-col gap-3 rounded-2xl border border-dashed p-3"
+              className="flex flex-col gap-3 rounded-lg border border-dashed p-3"
               onSubmit={(event) => {
                 event.preventDefault();
                 setError(null);
@@ -148,9 +149,9 @@ export function CategoriesDialog({ onClose }: { onClose: () => void }) {
             </div>
           )}
           {error ? (
-            <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+            <Notice tone="danger" role="alert">
               {error}
-            </p>
+            </Notice>
           ) : null}
         </div>
         <div className="flex justify-end">

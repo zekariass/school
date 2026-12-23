@@ -100,7 +100,7 @@ export function ExamScreen({ userId, schoolId, sittingId }: { userId: string; sc
 
   if (phase.kind === "ended" && phase.reason === "signIn") {
     return (
-      <div role="alert" className="flex flex-col items-center gap-3 rounded-3xl border bg-card px-6 py-10 text-center" data-testid="exam-sign-in">
+      <div role="alert" className="flex flex-col items-center gap-3 rounded-lg border bg-card px-6 py-10 text-center" data-testid="exam-sign-in">
         <LockIcon aria-hidden className="size-10 text-brand" />
         <h1 className="text-title1">{t("ended.signInTitle")}</h1>
         <p>{t("ended.signInBody")}</p>
@@ -121,7 +121,7 @@ export function ExamScreen({ userId, schoolId, sittingId }: { userId: string; sc
 
   if (phase.kind === "ended") {
     return (
-      <div role="status" className="flex flex-col items-center gap-3 rounded-3xl border bg-card px-6 py-10 text-center" data-testid="exam-ended">
+      <div role="status" className="flex flex-col items-center gap-3 rounded-lg border bg-card px-6 py-10 text-center" data-testid="exam-ended">
         <CheckCircle2Icon aria-hidden className="size-10 text-brand" />
         <h1 className="text-title1">{t(`ended.${phase.reason}Title`)}</h1>
         {card ? <p className="font-semibold break-words">{card.title}</p> : null}

@@ -53,7 +53,7 @@ export function HomePriceLine({ pricePerSessionMinor, currencyCode, className }:
 export function HomeNote({ className }: { className?: string }) {
   const t = useTranslations("groupClasses.home");
   return (
-    <p className={cn("flex items-start gap-2 rounded-2xl bg-muted p-3 text-sm", className)} data-testid="home-group-note">
+    <p className={cn("flex items-start gap-2 rounded-lg bg-muted p-3 text-sm", className)} data-testid="home-group-note">
       <HandCoinsIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
       <span>{t("paymentNote")}</span>
     </p>

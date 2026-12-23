@@ -16,6 +16,7 @@ import { ik, IDCARDS_GC_MS, issueBatch } from "@/lib/idcards/queries";
 import { fetchClasses, sk } from "@/lib/school/queries";
 import { useIssuedIdCards } from "./issued-id-cards-context";
 import { useTemplates } from "./use-idcards";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The batch print: the cards of one class (at most 500 students). Every ACTIVE student without a live card gets one; with
@@ -76,9 +77,9 @@ export function BatchPanel() {
       </div>
       {classes.isError ? <ErrorNotice message={errorMessage(classes.error, t("classesFailed"))} onRetry={() => void classes.refetch()} /> : null}
       {noTemplate ? (
-        <p role="status" className="rounded-xl bg-muted p-3 text-sm font-medium" data-testid="idcards-batch-no-template">
+        <Notice tone="neutral" role="status" data-testid="idcards-batch-no-template">
           {t("noTemplate")}
-        </p>
+        </Notice>
       ) : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectField
@@ -101,14 +102,14 @@ export function BatchPanel() {
       </div>
       <CheckboxField label={t("replaceLabel")} hint={t("replaceHint")} checked={form.replaceExisting} onChange={(v) => setForm({ ...form, replaceExisting: v })} />
       {nothingNew ? (
-        <p role="status" className="rounded-xl bg-muted p-3 text-sm font-medium" data-testid="idcards-batch-nothing-new">
+        <Notice tone="neutral" role="status" data-testid="idcards-batch-nothing-new">
           {t("nothingNew")}
-        </p>
+        </Notice>
       ) : null}
       {generate.isError && !confirming ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {errorMessage(generate.error, t("failed"))}
-        </p>
+        </Notice>
       ) : null}
       <div>
         <Button size="lg" disabled={!form.classId || noTemplate} onClick={() => setConfirming(true)} data-testid="idcards-batch-generate">

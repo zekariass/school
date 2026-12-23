@@ -22,16 +22,16 @@ export function FamilyCard({ card, heading }: { card: IdCard; heading?: string }
   const formatDate = useFormatDate();
   const ended = card.state === "REVOKED" || card.state === "REPLACED";
   return (
-    <li className="flex gap-3 rounded-2xl border bg-card p-3" data-testid="family-idcard" data-state={card.state}>
+    <li className="flex gap-3 rounded-lg border bg-card p-3" data-testid="family-idcard" data-state={card.state}>
       <MediaImage
         mediaId={card.photoMediaId}
         variant="SMALL"
         alt={t("photoAlt", { name: card.displayName })}
         width={72}
         height={90}
-        className="h-[90px] w-[72px] shrink-0 rounded-xl object-cover"
+        className="h-[90px] w-[72px] shrink-0 rounded-md object-cover"
         fallback={
-          <span aria-hidden className="grid h-[90px] w-[72px] shrink-0 place-items-center rounded-xl bg-muted text-xs text-muted-foreground">
+          <span aria-hidden className="grid h-[90px] w-[72px] shrink-0 place-items-center rounded-md bg-muted text-xs text-muted-foreground">
             {t("noPhoto")}
           </span>
         }
@@ -39,7 +39,7 @@ export function FamilyCard({ card, heading }: { card: IdCard; heading?: string }
       <div className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
         {heading ? <p className="font-semibold">{heading}</p> : null}
         <p className="flex flex-wrap items-center gap-2">
-          <Badge variant={card.state === "ACTIVE" ? "default" : card.state === "REVOKED" ? "destructive" : "outline"}>{t(`state.${card.state as "ACTIVE"}`)}</Badge>
+          <Badge variant={card.state === "ACTIVE" ? "success" : card.state === "REVOKED" ? "destructive" : "outline"}>{t(`state.${card.state as "ACTIVE"}`)}</Badge>
           <span className="font-semibold break-words">{card.schoolName}</span>
         </p>
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
@@ -140,7 +140,7 @@ export function TransferredNotice({ schoolName, leftOn, childName }: { schoolNam
   return (
     <Card className="shadow-none" data-testid="transferred-school">
       <CardContent className="flex items-start gap-3">
-        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
           <ArrowRightLeftIcon className="size-5" />
         </span>
         <div className="min-w-0 text-sm">

@@ -41,7 +41,7 @@ export function ParentCodePrintView({ classId }: { classId: string }) {
           <span className="grid size-14 place-items-center rounded-lg bg-muted text-muted-foreground">
             <RefreshCwIcon className="size-7" aria-hidden />
           </span>
-          <h1 className="text-xl font-bold">{t("lostTitle")}</h1>
+          <h1 className="text-title2">{t("lostTitle")}</h1>
           <p className="max-w-sm text-muted-foreground">{t("lostBody")}</p>
           <Button asChild>
             <Link href={back}>{t("issueAgain")}</Link>
@@ -67,7 +67,7 @@ export function ParentCodePrintView({ classId }: { classId: string }) {
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold">{tClass("sheetTitle", { class: sheet.className })}</h1>
+            <h1 className="text-title1">{tClass("sheetTitle", { class: sheet.className })}</h1>
             <p className="text-muted-foreground">{t("summary", { count: cards.length, pages: pages.length })}</p>
           </div>
           <div className="flex flex-wrap items-end gap-3">

@@ -390,9 +390,9 @@ function MappingEditor({
           </ul>
 
           {missing.length > 0 ? (
-            <p role="alert" className="rounded-lg bg-warning/15 p-3 text-sm font-medium">
+            <Notice tone="warning" role="alert">
               {t("mapping.missing", { fields: missing.map(nameOf).join(", ") })}
-            </p>
+            </Notice>
           ) : null}
         </CardContent>
       </Card>

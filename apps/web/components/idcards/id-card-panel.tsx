@@ -22,6 +22,7 @@ import { fetchStaffCards, fetchStudentCards, ik, IDCARDS_GC_MS, issueCard, setCa
 import { SP } from "@/lib/school/access";
 import { IssuedIdCardDialog, ReplaceIdCardDialog, RevokeIdCardDialog, type Issued } from "./card-dialogs";
 import { useTemplates } from "./use-idcards";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The ID card of one student (or staff member), for holders of `school.idcards.manage`: the card's state and photo, issue,
@@ -148,12 +149,12 @@ function PanelBody({ subject, name, backPath, status }: { subject: CardSubject; 
                 </Button>
               </div>
             ) : noTemplate ? (
-              <p className="rounded-xl bg-muted/60 p-3 text-sm text-muted-foreground" data-testid="idcard-no-template">
+              <Notice tone="neutral" data-testid="idcard-no-template">
                 {t("noTemplate")}{" "}
                 <Link href={idCardsPath(school.slug)} className="font-semibold text-brand hover:underline">
                   {t("goTemplates")}
                 </Link>
-              </p>
+              </Notice>
             ) : (
               <div className="flex flex-wrap items-end gap-3">
                 {activeTemplates.length > 1 ? (
@@ -173,11 +174,11 @@ function PanelBody({ subject, name, backPath, status }: { subject: CardSubject; 
             )}
           </>
         ) : null}
-        {cards.isSuccess && !canIssue ? <p className="rounded-xl bg-muted/60 p-3 text-sm text-muted-foreground">{t("needsActive")}</p> : null}
+        {cards.isSuccess && !canIssue ? <Notice tone="neutral">{t("needsActive")}</Notice> : null}
         {issue.isError ? (
-          <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+          <Notice tone="danger" role="alert">
             {errorMessage(issue.error, t("failed"))}
-          </p>
+          </Notice>
         ) : null}
       </CardContent>
 
@@ -216,7 +217,7 @@ export function CardState({ card }: { card: IdCard }) {
   const formatDate = useFormatDate();
   const formatInstant = useFormatInstant();
   return (
-    <div className="flex gap-3 rounded-xl border px-3 py-2 text-sm" data-testid="idcard-state" data-state={card.state}>
+    <div className="flex gap-3 rounded-lg border px-3 py-2 text-sm" data-testid="idcard-state" data-state={card.state}>
       <MediaImage
         mediaId={card.photoMediaId}
         variant="THUMB"
@@ -232,7 +233,7 @@ export function CardState({ card }: { card: IdCard }) {
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={card.state === "ACTIVE" ? "default" : card.state === "REVOKED" ? "destructive" : "outline"}>{t(`state.${card.state as "ACTIVE"}`)}</Badge>
+          <Badge variant={card.state === "ACTIVE" ? "success" : card.state === "REVOKED" ? "destructive" : "outline"}>{t(`state.${card.state as "ACTIVE"}`)}</Badge>
           <span className="font-mono">{card.cardNo}</span>
           {card.studentNumber ? <span className="font-mono text-muted-foreground">{card.studentNumber}</span> : null}
         </div>

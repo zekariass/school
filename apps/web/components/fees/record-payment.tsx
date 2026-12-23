@@ -60,7 +60,7 @@ export function RecordPayment() {
           {t("back")}
         </Link>
         <div>
-          <h2 className="text-2xl font-bold">{t("title")}</h2>
+          <h2 className="text-title1">{t("title")}</h2>
           <p className="text-muted-foreground">{t("intro")}</p>
         </div>
         {studentId ? (

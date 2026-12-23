@@ -61,7 +61,7 @@ export function CreditPanel({ studentId }: { studentId: string }) {
           <CardContent className="flex flex-col gap-3">
             {credit.data.balances.map((balance) => (
               <div key={balance.currencyCode}>
-                <p className="text-xl font-extrabold tabular-nums" data-testid="credit-balance">
+                <p className="font-heading text-heading tabular-nums" data-testid="credit-balance">
                   {t("balance", { amount: money(balance.balanceMinor, balance.currencyCode) })}
                 </p>
                 {balance.pendingMinor ? <p className="text-sm text-muted-foreground">{t("pending", { amount: money(balance.pendingMinor, balance.currencyCode) })}</p> : null}

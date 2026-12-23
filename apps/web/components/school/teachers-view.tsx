@@ -26,6 +26,7 @@ import { useSchool } from "./school-context";
 import { StaffDetailDialog } from "./staff-detail";
 import { StudentAvatar } from "./student-avatar";
 import { pageContainerClass } from "@/components/school/page-header";
+import { Notice } from "@/components/ui/notice";
 
 const TYPES = ["TEACHER", "ADMINISTRATOR", "SUPPORT_STAFF"] as const;
 const STATUSES = ["ACTIVE", "INVITED", "SUSPENDED", "FORMER"] as const;
@@ -236,7 +237,7 @@ function AddStaffDialog({ onClose }: { onClose: () => void }) {
           {(props) => <Input {...props} type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />}
         </FormField>
       </div>
-      <p className="rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground">{t("smsNote")}</p>
+      <Notice tone="neutral">{t("smsNote")}</Notice>
       <SelectField
         label={t("staffType")}
         value={staffType}

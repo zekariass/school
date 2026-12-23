@@ -100,7 +100,7 @@ export function ReviewStage({ job, onChangeColumns }: { job: ImportJob; onChange
                   : "rounded-lg border bg-card p-3"
             }
           >
-            <dd className="text-2xl font-bold tabular-nums">{tile.value}</dd>
+            <dd className="font-heading text-title2 tabular-nums">{tile.value}</dd>
             <dt className="text-sm text-muted-foreground">{t(`counts.${tile.key}`)}</dt>
           </div>
         ))}

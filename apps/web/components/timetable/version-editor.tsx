@@ -25,6 +25,7 @@ import { TimetableGate } from "./timetable-gate";
 import { useLookups, useToday } from "./use-timetable";
 import { CopyVersionDialog, DeleteVersionDialog, PublishDialog, RenameVersionDialog } from "./version-dialogs";
 import { versionPath } from "./versions-view";
+import { Notice } from "@/components/ui/notice";
 
 /** The page of one version: its grid (editable while it is a DRAFT), its coverage, and publishing. */
 export function VersionEditor({ versionId }: { versionId: string }) {
@@ -86,7 +87,7 @@ function Editor({ versionId, timeZone, generatorEnabled }: { versionId: string; 
         }
         actions={
           <>
-            <Badge variant={v.status === "PUBLISHED" ? "default" : "outline"}>{t(`status.${v.status}`)}</Badge>
+            <Badge variant={v.status === "PUBLISHED" ? "success" : "outline"}>{t(`status.${v.status}`)}</Badge>
             {draft ? (
               <Button variant="outline" onClick={() => setDialog("rename")}>
                 <PencilIcon className="size-4" aria-hidden />
@@ -119,13 +120,13 @@ function Editor({ versionId, timeZone, generatorEnabled }: { versionId: string; 
         }
       />
       {!draft ? (
-        <p role="status" className="rounded-2xl bg-muted p-3 text-sm">
+        <Notice tone="neutral" role="status">
           {t("notDraft")}
-        </p>
+        </Notice>
       ) : v.entryCount === 0 ? (
-        <p role="status" className="rounded-2xl bg-muted p-3 text-sm">
+        <Notice tone="neutral" role="status">
           {t("emptyDraft")}
-        </p>
+        </Notice>
       ) : null}
 
       <Tabs value={tab} onValueChange={setTab}>

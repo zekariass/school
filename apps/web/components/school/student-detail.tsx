@@ -176,7 +176,7 @@ export function StudentCard({ student, compact = false }: { student: StudentView
             {student.leftOn ? <Field label={t("left")} value={format(student.leftOn)} /> : null}
           </dl>
         ) : (
-          <p className="rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground">{t("basicNote")}</p>
+          <Notice tone="neutral">{t("basicNote")}</Notice>
         )}
       </CardContent>
 
@@ -354,7 +354,7 @@ function LoginCodesCard({ student }: { student: StudentView }) {
         )}
 
         {withdrawn ? null : classes.length === 0 ? (
-          <p className="rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground">{t("needsClass")}</p>
+          <Notice tone="neutral">{t("needsClass")}</Notice>
         ) : (
           <div className="flex flex-wrap items-end gap-3">
             {classes.length > 1 ? (

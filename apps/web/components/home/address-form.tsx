@@ -48,7 +48,7 @@ export function AddressForm({ requestId, given }: { requestId: string; given: bo
   const shownProblem = submitted ? problem : null;
 
   return (
-    <section aria-labelledby="home-address-form" className="flex flex-col gap-3 rounded-3xl border bg-card p-5" data-testid="address-form">
+    <section aria-labelledby="home-address-form" className="flex flex-col gap-3 rounded-lg border bg-card p-5" data-testid="address-form">
       <h2 id="home-address-form" className="flex items-center gap-2 text-heading">
         <HouseIcon className="size-5 text-brand" aria-hidden />
         {given ? t("formTitleChange") : t("formTitle")}

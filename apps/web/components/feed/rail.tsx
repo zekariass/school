@@ -113,7 +113,7 @@ export function ClassInfoCard({
           {typeof studentCount === "number" ? (
             <div className="flex flex-col-reverse px-2">
               <dt className="text-sm text-muted-foreground">{t("students")}</dt>
-              <dd className="text-xl font-bold">{studentCount}</dd>
+              <dd className="font-heading text-heading">{studentCount}</dd>
             </div>
           ) : (
             <span />
@@ -121,7 +121,7 @@ export function ClassInfoCard({
           {typeof teacherCount === "number" ? (
             <div className="flex flex-col-reverse px-3">
               <dt className="text-sm text-muted-foreground">{t("teachers")}</dt>
-              <dd className="text-xl font-bold">{teacherCount}</dd>
+              <dd className="font-heading text-heading">{teacherCount}</dd>
             </div>
           ) : null}
         </dl>

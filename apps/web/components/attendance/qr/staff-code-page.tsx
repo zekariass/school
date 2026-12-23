@@ -94,15 +94,15 @@ function OpenForm({ back }: { back: string }) {
             <QrCodeIcon className="size-6" aria-hidden />
           </span>
           <div>
-            <h1 className="text-xl font-bold">{t("title")}</h1>
+            <h1 className="text-title2">{t("title")}</h1>
             <p className="text-muted-foreground">{t("intro")}</p>
           </div>
         </div>
         {off ? (
-          <div role="status" className="flex flex-col gap-2 rounded-lg border border-warning bg-warning/10 p-4" data-testid="staff-method-off">
+          <Notice tone="warning" role="status" data-testid="staff-method-off">
             <h2 className="font-bold">{t("offTitle")}</h2>
             <p>{t("offBody")}</p>
-          </div>
+          </Notice>
         ) : (
           <form
             noValidate

@@ -24,6 +24,7 @@ import { HomeStatusChip, TimesList, useAgeBandText, useHomeProblemText, useReaso
 import { InlineProblem, ReasonAction, TimeChoice } from "./parts";
 import { PaymentNote } from "./payment-note";
 import { TimeRowsField } from "./time-rows-field";
+import { Notice } from "@/components/ui/notice";
 
 /** How often a request that waits for the tutor is read again. */
 const POLL_MS = 60_000;
@@ -124,13 +125,11 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
       </div>
 
       {status === "REQUESTED" && request.expiresAt ? (
-        <p role="status" className="flex items-start gap-2 rounded-2xl bg-accent p-4 text-sm font-medium text-accent-foreground" data-testid="tutor-home-answer-by">
-          <InfoIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-          {expired ? t("expired") : t("answerBy", { until: `${when.day(request.expiresAt)}, ${when.clock(request.expiresAt)}` })}
-        </p>
+        <Notice tone="info" icon={InfoIcon} role="status" data-testid="tutor-home-answer-by">{expired ? t("expired") : t("answerBy", { until: `${when.day(request.expiresAt)}, ${when.clock(request.expiresAt)}` })}
+        </Notice>
       ) : null}
 
-      <dl className="grid gap-x-6 gap-y-3 rounded-3xl border bg-card p-5 text-sm sm:grid-cols-[10rem_1fr]" data-testid="tutor-home-summary">
+      <dl className="grid gap-x-6 gap-y-3 rounded-lg border bg-card p-5 text-sm sm:grid-cols-[10rem_1fr]" data-testid="tutor-home-summary">
         {learner ? (
           <>
             <dt className="text-muted-foreground">{t("learner")}</dt>
@@ -167,7 +166,7 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
       </dl>
 
       {caps?.canAccept ? (
-        <section className="flex flex-col gap-3 rounded-3xl border bg-card p-5" aria-label={t("acceptTitle")} data-testid="tutor-home-accept">
+        <section className="flex flex-col gap-3 rounded-lg border bg-card p-5" aria-label={t("acceptTitle")} data-testid="tutor-home-accept">
           <h2 className="text-heading">{t("acceptTitle")}</h2>
           <p className="text-sm text-muted-foreground">{t("acceptBody")}</p>
           <TimeChoice legend={t("acceptChoose")} times={request.preferredTimes ?? []} selected={selected} onToggle={toggle} testId="tutor-home-accept-times" />
@@ -239,7 +238,7 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
       {status === "ACCEPTED" && request.readableUntil ? <p className="text-sm text-muted-foreground">{t("readableUntil", { until: `${when.day(request.readableUntil)}, ${when.clock(request.readableUntil)}` })}</p> : null}
 
       {status === "DECLINED" || status === "CANCELLED" ? (
-        <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" aria-label={tc("title")} data-testid="tutor-home-closed">
+        <section className="flex flex-col gap-1 rounded-lg border bg-card p-5 text-sm" aria-label={tc("title")} data-testid="tutor-home-closed">
           <h2 className="text-heading">{tc("title")}</h2>
           <p>{request.closedBy === "SYSTEM" ? (request.reasonCode === "EXPIRED" ? tc("expired") : tc("bySystem")) : request.closedBy === "FAMILY" ? tc("byFamilyForTutor") : request.closedBy === "TUTOR" ? tc("byYou") : tc("generic")}</p>
           {request.reasonCode ? <p className="text-muted-foreground">{reasonText(request.reasonCode)}</p> : null}

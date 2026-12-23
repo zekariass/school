@@ -114,12 +114,12 @@ export function FeedbackDialog({ schoolId, itemId, existing, onClose }: { school
         ) : null}
 
         {unavailable ? (
-          <div className="flex flex-col items-start gap-2 rounded-lg border border-warning/50 bg-warning/10 p-3 text-sm">
+          <Notice tone="warning">
             <p>{t("rubricGone")}</p>
             <Button type="button" variant="outline" size="sm" onClick={() => setState({ ...state, rubricId: "" })} data-testid="portfolio-feedback-drop-rubric">
               {t("withoutRubric")}
             </Button>
-          </div>
+          </Notice>
         ) : null}
         {rubric ? (
           <RubricPicker rubric={rubric} choices={state.choices} onChange={(choices) => setState({ ...state, choices })} commentMaxLength={MAX_CRITERION_COMMENT} />

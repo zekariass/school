@@ -70,7 +70,7 @@ export function SchoolAddressSection() {
             <MapPinIcon className="size-5 text-brand" />
           </span>
           <div className="min-w-0">
-            <h2 id="school-address-title" className="text-lg font-extrabold">
+            <h2 id="school-address-title" className="text-heading">
               {t("title")}
             </h2>
             <p className="text-sm text-muted-foreground">{t("description")}</p>

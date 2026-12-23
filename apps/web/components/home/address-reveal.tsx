@@ -52,7 +52,7 @@ export function AddressReveal({ requestId, role, shown: initial }: { requestId: 
   };
 
   return (
-    <section aria-label={t("title")} className="flex flex-col gap-3 rounded-3xl border bg-card p-5" data-testid="address-reveal" data-shown={shown ? "yes" : "no"}>
+    <section aria-label={t("title")} className="flex flex-col gap-3 rounded-lg border bg-card p-5" data-testid="address-reveal" data-shown={shown ? "yes" : "no"}>
       <h2 className="flex items-center gap-2 text-heading">
         <MapPinIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
@@ -64,7 +64,7 @@ export function AddressReveal({ requestId, role, shown: initial }: { requestId: 
               {t("requestedBy", { name: shown.requesterName })}
             </p>
           ) : null}
-          <p className="rounded-2xl bg-muted p-4 text-base font-medium break-words whitespace-pre-wrap" data-testid="address-text">
+          <p className="rounded-lg bg-muted p-4 text-base font-medium break-words whitespace-pre-wrap" data-testid="address-text">
             {shown.address}
           </p>
           <p className="text-sm text-muted-foreground">{t("shownNote")}</p>

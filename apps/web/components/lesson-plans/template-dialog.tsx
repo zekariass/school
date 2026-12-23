@@ -197,7 +197,7 @@ function SectionCard({
   const t = useTranslations("school.lessonPlans.setup.dialog");
   const number = index + 1;
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="lesson-plan-template-section">
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="lesson-plan-template-section">
       <div className="flex items-center gap-2">
         <h3 className="min-w-0 flex-1 text-sm font-semibold">{t("section", { number })}</h3>
         <Button type="button" variant="ghost" size="icon" className="size-11" aria-label={t("moveUp", { number })} disabled={index === 0} onClick={() => onMove(-1)}>

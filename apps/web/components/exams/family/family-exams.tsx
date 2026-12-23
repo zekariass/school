@@ -136,7 +136,7 @@ function ExamItem({ card, studentId, schoolId }: { card: FamilyExamCard; student
           {card.subjectName ? <p className="text-sm text-muted-foreground">{card.subjectName}</p> : null}
         </div>
         <span className="flex flex-wrap gap-2">
-          <Badge variant={card.state === "OPEN" ? "default" : "outline"}>{t(`state.${card.state}`)}</Badge>
+          <Badge variant={card.state === "OPEN" ? "success" : "outline"}>{t(`state.${card.state}`)}</Badge>
           <Badge variant="secondary">{g(`attempt.${note}`)}</Badge>
         </span>
       </div>

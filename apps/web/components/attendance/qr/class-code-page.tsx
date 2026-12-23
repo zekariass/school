@@ -131,7 +131,7 @@ function OpenForm({ cls, base, canManageSettings }: { cls: ClassView; base: stri
             <QrCodeIcon className="size-6" aria-hidden />
           </span>
           <div>
-            <h1 className="text-xl font-bold">{t("title")}</h1>
+            <h1 className="text-title2">{t("title")}</h1>
             <p className="text-muted-foreground">
               {cls.name}. {t("intro")}
             </p>
@@ -139,7 +139,7 @@ function OpenForm({ cls, base, canManageSettings }: { cls: ClassView; base: stri
         </div>
 
         {off ? (
-          <div role="status" className="flex flex-col gap-3 rounded-lg border border-warning bg-warning/10 p-4" data-testid="method-off">
+          <Notice tone="warning" role="status" data-testid="method-off">
             <h2 className="font-bold">{t("methodOffTitle")}</h2>
             <p>{t("methodOffBody")}</p>
             <div className="flex flex-wrap gap-2">
@@ -152,17 +152,15 @@ function OpenForm({ cls, base, canManageSettings }: { cls: ClassView; base: stri
                 </Button>
               ) : null}
             </div>
-          </div>
+          </Notice>
         ) : (
           <>
             {roll.data?.locked ? (
-              <p role="status" className="flex items-start gap-2 rounded-lg border border-warning bg-warning/10 p-3 text-sm" data-testid="roll-locked">
-                <LockIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-                <span>
+              <Notice tone="warning" icon={LockIcon} role="status" data-testid="roll-locked"><span>
                   <span className="block font-semibold">{t("lockedTitle")}</span>
                   {t("lockedBody")}
                 </span>
-              </p>
+              </Notice>
             ) : null}
             <form
               noValidate

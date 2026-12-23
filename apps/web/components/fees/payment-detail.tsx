@@ -68,7 +68,7 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-2xl font-bold">
+          <h2 className="text-title1">
             <Money minor={data.amountMinor} currency={data.currencyCode} /> · {tm(data.method)}
           </h2>
           <p className="text-muted-foreground">

@@ -311,10 +311,8 @@ function RsvpPanel({ event }: { event: EventView }) {
   if (mode === "none" && !totals && !participants) return null;
   if (mode === "recurring") {
     return (
-      <p className="flex items-start gap-2 rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground" data-testid="rsvp-recurring">
-        <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-        {t("rsvp.recurring")}
-      </p>
+      <Notice tone="neutral" icon={InfoIcon} data-testid="rsvp-recurring">{t("rsvp.recurring")}
+      </Notice>
     );
   }
   return (

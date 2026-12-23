@@ -1,12 +1,13 @@
 "use client";
 
-import { FlagIcon, InfoIcon } from "lucide-react";
+import { FlagIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { RelativeTime } from "@/components/feed/relative-time";
 import { Button } from "@/components/ui/button";
 import type { InquiryMessage } from "@/lib/tutor-inquiries/types";
 import { messageText } from "@/lib/tutor-inquiries/view";
 import { cn } from "@/lib/utils";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The messages of a tutor conversation, oldest first. Every message is plain text (React escapes it; line breaks are kept; no
@@ -57,12 +58,11 @@ export function MessageList({
               ) : null}
             </div>
             {message.safetyNotice && message.noticeText ? (
-              <p role="note" className="flex max-w-[92%] items-start gap-2 rounded-lg border border-warning/50 bg-warning/10 p-2.5 text-sm sm:max-w-[80%]" data-testid="inquiry-message-notice">
-                <InfoIcon className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+              <Notice tone="warning" role="note" className="max-w-[92%] sm:max-w-[80%]" data-testid="inquiry-message-notice">
                 <span dir="auto" className="[overflow-wrap:anywhere]">
                   {message.noticeText}
                 </span>
-              </p>
+              </Notice>
             ) : null}
           </li>
         );

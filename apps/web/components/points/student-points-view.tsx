@@ -148,7 +148,7 @@ function Section({
             <dl className="flex flex-col gap-1">
               <div className="flex items-baseline gap-2">
                 <dt className="text-sm text-muted-foreground">{t("total")}</dt>
-                <dd className="text-3xl font-extrabold tabular-nums" data-testid="section-total">
+                <dd className="font-heading text-numeral tabular-nums" data-testid="section-total">
                   {section.total ?? 0}
                 </dd>
               </div>

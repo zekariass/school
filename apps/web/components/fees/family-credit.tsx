@@ -33,7 +33,7 @@ export function FamilyCredits({ studentId }: { studentId?: string }) {
         {tf("back")}
       </Link>
       <header className="flex flex-col gap-1">
-        <h1 id="family-credit-title" className="text-3xl font-bold">
+        <h1 id="family-credit-title" className="text-title1">
           {t("title")}
         </h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
@@ -70,7 +70,7 @@ function Account({ account }: { account: GuardianCredit }) {
           <h2 className="text-heading">{account.studentName}</h2>
           <p className="text-sm text-muted-foreground">{account.schoolName}</p>
         </div>
-        <p className="text-2xl font-extrabold tabular-nums">{t("balance", { amount: money(account.balanceMinor, account.currencyCode) })}</p>
+        <p className="font-heading text-title2 tabular-nums">{t("balance", { amount: money(account.balanceMinor, account.currencyCode) })}</p>
         <h3 className="text-sm font-semibold">{t("history")}</h3>
         <ul className="flex flex-col divide-y">
           {account.entries.map((entry) => {

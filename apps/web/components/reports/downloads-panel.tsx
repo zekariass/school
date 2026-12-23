@@ -149,10 +149,10 @@ function Jobs({ scope }: { scope: ReportScope }) {
   );
 }
 
-const STATUS_TONE: Record<JobStatus, "default" | "secondary" | "destructive" | "outline"> = {
-  QUEUED: "secondary",
-  RUNNING: "secondary",
-  COMPLETED: "default",
+const STATUS_TONE: Record<JobStatus, "success" | "info" | "destructive" | "outline"> = {
+  QUEUED: "info",
+  RUNNING: "info",
+  COMPLETED: "success",
   FAILED: "destructive",
   CANCELLED: "outline",
   EXPIRED: "outline",
@@ -186,7 +186,7 @@ function JobRow({ scope, job, now }: { scope: ReportScope; job: ReportJob; now: 
   const failure = [open, cancel, remove].find((m) => m.isError);
 
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border bg-card p-4" data-testid="download-row">
+    <div className="flex flex-col gap-2 rounded-lg border bg-card p-4" data-testid="download-row">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="font-semibold">{label(job.type)}</h3>
@@ -199,8 +199,8 @@ function JobRow({ scope, job, now }: { scope: ReportScope; job: ReportJob; now: 
       {isActive(job) ? (
         <div className="flex flex-col gap-1" role="status">
           {progress !== null ? (
-            <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
-              <div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
+            <div className="h-2 overflow-hidden rounded-sm bg-muted" aria-hidden>
+              <div className="h-full rounded-sm bg-primary" style={{ width: `${progress}%` }} />
             </div>
           ) : null}
           <p className="text-sm text-muted-foreground">

@@ -59,9 +59,9 @@ function BalanceBlock({ balance }: { balance: WalletBalance }) {
       <h3 className="text-sm font-semibold text-muted-foreground">{balance.currencyCode}</h3>
       <dl className="grid gap-3 sm:grid-cols-2">
         {tiles.map((tile) => (
-          <div key={tile.key} className="rounded-2xl border bg-card p-4" data-testid={`wallet-${tile.key}`}>
+          <div key={tile.key} className="rounded-lg border bg-card p-4" data-testid={`wallet-${tile.key}`}>
             <dt className="text-sm text-muted-foreground">{t(tile.key)}</dt>
-            <dd className="text-xl font-bold tabular-nums">{amount(tile.minor ?? 0, balance.currencyCode)}</dd>
+            <dd className="font-heading text-heading tabular-nums">{amount(tile.minor ?? 0, balance.currencyCode)}</dd>
             <dd className="text-xs text-muted-foreground">{tile.hint}</dd>
           </div>
         ))}

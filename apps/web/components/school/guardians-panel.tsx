@@ -35,6 +35,7 @@ import {
 import { ParentCodeDialog } from "./parent-code-dialog";
 import { useSchool } from "./school-context";
 import { useIssueParentCodes } from "./use-issue-parent-codes";
+import { Notice } from "@/components/ui/notice";
 
 type Dialog =
   | { kind: "invite" }
@@ -79,7 +80,7 @@ export function GuardiansPanel({ student }: { student: StudentView }) {
       <CardContent className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">{t("intro", { name: student.displayName })}</p>
         {!abilities.canManageLinks ? (
-          <p className="rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground">{t("teacherNote")}</p>
+          <Notice tone="neutral">{t("teacherNote")}</Notice>
         ) : null}
 
         {links.isPending ? (

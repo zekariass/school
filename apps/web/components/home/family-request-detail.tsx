@@ -20,6 +20,7 @@ import { AddressReveal } from "./address-reveal";
 import { HomeStatusChip, TimesList, useHomeProblemText, useReasonText } from "./hooks";
 import { InlineProblem, ReasonAction, TimeChoice } from "./parts";
 import { PaymentNote } from "./payment-note";
+import { Notice } from "@/components/ui/notice";
 
 /** How often a request that is waiting for somebody is read again (the notice also tells the person). */
 const POLL_MS = 60_000;
@@ -95,19 +96,15 @@ export function RequestBody({ request, requestId, now }: { request: FamilyReques
       </div>
 
       {status === "REQUESTED" ? (
-        <p role="status" className="flex items-start gap-2 rounded-2xl bg-accent p-4 text-sm font-medium text-accent-foreground" data-testid="home-waiting">
-          <InfoIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-          {request.expiresAt && !expired ? t("waiting", { until: `${when.day(request.expiresAt)}, ${when.clock(request.expiresAt)}` }) : t("waitingNoDate")}
-        </p>
+        <Notice tone="info" icon={InfoIcon} role="status" data-testid="home-waiting">{request.expiresAt && !expired ? t("waiting", { until: `${when.day(request.expiresAt)}, ${when.clock(request.expiresAt)}` }) : t("waitingNoDate")}
+        </Notice>
       ) : null}
       {status === "ACCEPTED" ? (
-        <p role="status" className="flex items-start gap-2 rounded-2xl bg-accent p-4 text-sm font-medium text-accent-foreground" data-testid="home-accepted">
-          <InfoIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-          {request.addressGiven ? t("acceptedAddressGiven") : t("accepted")}
-        </p>
+        <Notice tone="info" icon={InfoIcon} role="status" data-testid="home-accepted">{request.addressGiven ? t("acceptedAddressGiven") : t("accepted")}
+        </Notice>
       ) : null}
 
-      <dl className="grid gap-x-6 gap-y-3 rounded-3xl border bg-card p-5 text-sm sm:grid-cols-[10rem_1fr]" data-testid="home-summary">
+      <dl className="grid gap-x-6 gap-y-3 rounded-lg border bg-card p-5 text-sm sm:grid-cols-[10rem_1fr]" data-testid="home-summary">
         <dt className="text-muted-foreground">{t("learner")}</dt>
         <dd className="font-semibold break-words" data-testid="home-learner">
           {learner?.available === false || !learner?.firstName ? t("learnerUnavailable") : learner.firstName}
@@ -140,7 +137,7 @@ export function RequestBody({ request, requestId, now }: { request: FamilyReques
       ) : null}
 
       {status === "DECLINED" || status === "CANCELLED" ? (
-        <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" aria-label={tc("title")} data-testid="home-closed">
+        <section className="flex flex-col gap-1 rounded-lg border bg-card p-5 text-sm" aria-label={tc("title")} data-testid="home-closed">
           <h2 className="text-heading">{tc("title")}</h2>
           <p>{closedLine(request, tc)}</p>
           {request.reasonCode ? <p className="text-muted-foreground">{reasonText(request.reasonCode)}</p> : null}
@@ -199,7 +196,7 @@ function Proposal({ request, requestId, expired, replace }: { request: FamilyReq
     });
 
   return (
-    <section className="flex flex-col gap-4 rounded-3xl border bg-card p-5" aria-label={t("title")} data-testid="home-proposal">
+    <section className="flex flex-col gap-4 rounded-lg border bg-card p-5" aria-label={t("title")} data-testid="home-proposal">
       <h2 className="text-heading">{t("title")}</h2>
       <p className="text-sm text-muted-foreground">{expired ? t("expired") : t("body")}</p>
       {caps?.canAcceptProposal ? <TimeChoice legend={t("choose")} times={proposed} selected={selected} onToggle={toggle} testId="home-proposal-times" /> : null}

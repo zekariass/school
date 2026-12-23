@@ -91,7 +91,7 @@ export function FamilyTimetableLink({ schoolIds, studentId }: { schoolIds: reado
   return (
     <Link
       href={`/family/timetable?child=${studentId}`}
-      className="inline-flex min-h-11 items-center gap-2 self-start rounded-xl border px-4 text-sm font-semibold hover:bg-accent"
+      className="inline-flex min-h-11 items-center gap-2 self-start rounded-md border px-4 text-sm font-semibold hover:bg-accent"
       data-testid="child-timetable-link"
     >
       <CalendarClockIcon className="size-4" aria-hidden />

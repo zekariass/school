@@ -155,7 +155,7 @@ export function SessionRunner({ kind, sessionId, title, links }: { kind: "class"
     <Overlay>
       <header className="sticky top-0 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-b bg-background/95 px-4 py-3 backdrop-blur">
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-bold">{kind === "class" ? title : t("staffTitle")}</h1>
+          <h1 className="text-title2 truncate">{kind === "class" ? title : t("staffTitle")}</h1>
           <p className="text-sm text-muted-foreground">
             {kind === "staff" ? [title, subtitle].filter(Boolean).join(" · ") : subtitle}
           </p>
@@ -331,7 +331,7 @@ function ClosedPanel({ kind, count, links }: { kind: "class" | "staff"; count: n
   const t = useTranslations("school.attendanceQr.run");
   return (
     <div className="flex max-w-md flex-col items-center gap-4 rounded-lg border p-8 text-center" data-testid="session-closed">
-      <h2 className="text-2xl font-bold">{t("closedTitle")}</h2>
+      <h2 className="text-title1">{t("closedTitle")}</h2>
       <p className="text-muted-foreground">{t("closedBody")}</p>
       <p className="font-semibold">{t("closedSummary", { count })}</p>
       <div className="flex flex-wrap justify-center gap-2">

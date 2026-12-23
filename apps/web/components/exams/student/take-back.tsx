@@ -57,7 +57,7 @@ export function TakeBackCard({
     <form
       role="alert"
       autoComplete="off"
-      className="flex flex-col gap-3 rounded-2xl border border-destructive/40 bg-card p-4"
+      className="flex flex-col gap-3 rounded-lg border border-destructive/40 bg-card p-4"
       data-testid="exam-held"
       onSubmit={(event) => {
         event.preventDefault();

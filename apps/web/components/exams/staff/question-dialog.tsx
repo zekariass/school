@@ -21,6 +21,7 @@ import type { BankQuestionDetail, BankQuestionRequest } from "@/lib/exams/staff/
 import { questionProblems } from "@/lib/quizzes/staff/question-form";
 import type { QuizQuestion } from "@/lib/quizzes/staff/types";
 import { useBankQuestion, useKeyTracker } from "./use-banks";
+import { Notice } from "@/components/ui/notice";
 
 interface Props {
   schoolId: string;
@@ -181,7 +182,7 @@ function QuestionForm({ schoolId, bankId, questionId, detail, languageCodes, onC
     >
       {detail ? (
         <p>
-          <Badge variant={detail.status === "APPROVED" ? "default" : "outline"}>{t(`status.${detail.status}`)}</Badge>
+          <Badge variant={detail.status === "APPROVED" ? "success" : "outline"}>{t(`status.${detail.status}`)}</Badge>
         </p>
       ) : null}
       {editable ? (
@@ -218,9 +219,9 @@ function QuestionForm({ schoolId, bankId, questionId, detail, languageCodes, onC
       ) : null}
       {retiring ? <p className="text-sm font-medium">{t("retireBody")}</p> : null}
       {error ? (
-        <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {error}
-        </p>
+        </Notice>
       ) : null}
     </Shell>
   );

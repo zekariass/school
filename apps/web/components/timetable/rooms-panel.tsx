@@ -44,7 +44,7 @@ export function RoomsPanel() {
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {rooms.data.map((room) => (
-            <li key={room.id} className="flex items-center justify-between gap-3 rounded-2xl border bg-card p-4">
+            <li key={room.id} className="flex items-center justify-between gap-3 rounded-lg border bg-card p-4">
               <div className="min-w-0">
                 <p className="truncate font-bold">{room.name}</p>
                 <p className="text-sm text-muted-foreground">

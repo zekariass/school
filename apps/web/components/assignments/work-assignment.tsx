@@ -81,7 +81,7 @@ export function WorkAssignment({
 function MyGroup({ group, forChild }: { group: AssignmentGroup | undefined; forChild: boolean }) {
   const t = useTranslations("school.assignments.myGroup");
   return (
-    <section aria-labelledby="work-group-title" className="flex flex-col gap-1 rounded-2xl border bg-card p-5" data-testid="work-my-group">
+    <section aria-labelledby="work-group-title" className="flex flex-col gap-1 rounded-lg border bg-card p-5" data-testid="work-my-group">
       <h2 id="work-group-title" className="flex items-center gap-2 text-heading">
         <UsersIcon className="size-5 text-brand" aria-hidden />
         {group ? t("title", { name: group.name }) : t("none")}
@@ -98,7 +98,7 @@ function Details({ assignment, latest, studentId }: { assignment: Assignment; la
   // The child's own deadline (with an extension applied), never the assignment's.
   const deadline = familyDeadline(assignment, studentId);
   return (
-    <header className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
+    <header className="flex flex-col gap-3 rounded-lg border bg-card p-5">
       <div className="flex flex-wrap items-center gap-2">
         <AttemptBadge latest={latest} />
         <DueBadge dueAt={deadline?.dueAt} />
@@ -155,7 +155,7 @@ function Work({
   return (
     <div className="flex flex-col gap-6">
       {feedback ? (
-        <section aria-labelledby="work-feedback-title" className="flex flex-col gap-2 rounded-2xl border border-primary/30 bg-accent/40 p-5" data-testid="work-feedback">
+        <section aria-labelledby="work-feedback-title" className="flex flex-col gap-2 rounded-lg border border-primary/30 bg-accent/40 p-5" data-testid="work-feedback">
           <h2 id="work-feedback-title" className="flex items-center gap-2 text-heading">
             <MessageSquareTextIcon className="size-5 text-brand" aria-hidden />
             {t("work.feedback")}
@@ -191,14 +191,14 @@ function AttemptCard({ attempt }: { attempt: Submission }) {
   const t = useTranslations("school.assignments");
   const format = useFormatInstant();
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border bg-card p-4" data-testid="work-attempt" data-status={attempt.status}>
+    <li className="flex flex-col gap-2 rounded-lg border bg-card p-4" data-testid="work-attempt" data-status={attempt.status}>
       <div className="flex flex-wrap items-center gap-2">
         <AttemptBadge latest={attempt} />
         <span className="text-sm text-muted-foreground">{t("work.attempt", { number: attempt.attemptNumber ?? 1 })}</span>
         {attempt.submittedAt ? <span className="text-sm text-muted-foreground">{t("work.handedInAt", { when: format(attempt.submittedAt) })}</span> : null}
         {attempt.submittedByRole === "GUARDIAN" ? <span className="text-sm text-muted-foreground">{t("work.byGuardian")}</span> : null}
       </div>
-      {attempt.textContent ? <p className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xl bg-muted/40 p-3 text-sm">{attempt.textContent}</p> : null}
+      {attempt.textContent ? <p className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-lg bg-muted/40 p-3 text-sm">{attempt.textContent}</p> : null}
       <FilesView files={attempt.files} label={t("work.files")} />
       <Contributions items={attempt.contributions} format={format} />
     </li>

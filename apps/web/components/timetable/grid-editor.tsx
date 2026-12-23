@@ -134,11 +134,11 @@ export function GridEditor({
       {moveClashes.length > 0 ? <ClashNotice clashes={moveClashes} entries={entries} periods={periods} names={names} title={t("moveClash")} /> : null}
 
       {options[mode].length === 0 ? (
-        <p role="status" className="rounded-2xl border border-dashed p-6 text-center text-muted-foreground">
+        <p role="status" className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">
           {t(`none.${mode}`)}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border" data-testid="grid">
+        <div className="overflow-x-auto rounded-lg border" data-testid="grid">
           <table className="w-full min-w-[40rem] border-collapse text-sm">
             <caption className="sr-only">{t("caption", { name: options[mode].find((o) => o.value === currentId)?.label ?? "" })}</caption>
             <thead>
@@ -282,7 +282,7 @@ function LessonTile({
   const lockMark = entry.locked && !lockButton ? <LockIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-label={t("lockedMark")} role="img" /> : null;
   if (!canEdit) {
     return (
-      <div className="flex gap-1 rounded-xl bg-accent/50 p-2 text-start" data-testid="grid-lesson">
+      <div className="flex gap-1 rounded-lg bg-accent/50 p-2 text-start" data-testid="grid-lesson">
         <span className="min-w-0 flex-1">{content}</span>
         {lockMark}
       </div>
@@ -302,7 +302,7 @@ function LessonTile({
         onClick={onOpen}
         aria-label={t("open", { subject, detail })}
         className={cn(
-          "relative flex min-h-11 w-full items-start gap-1 rounded-xl bg-accent/50 p-2 text-start outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "relative flex min-h-11 w-full items-start gap-1 rounded-md bg-accent/50 p-2 text-start outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           lockable && "pe-11",
           entry.locked && "ring-2 ring-primary/40",
         )}

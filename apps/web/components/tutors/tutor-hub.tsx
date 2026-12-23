@@ -28,6 +28,7 @@ import { QualificationsTab } from "./qualifications-tab";
 import { ToneBadge } from "./shared";
 import { TeachingTab } from "./teaching-tab";
 import { VerificationTab } from "./verification-tab";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The tutor's own area. Everything is decided by what `GET /tutors/capabilities` answers: directory off for the
@@ -96,9 +97,9 @@ function ProfileArea({ userId, initialTab }: { userId: string; initialTab: strin
         }
       />
       {data.returnedToReview ? (
-        <p role="status" className="rounded-lg border border-warning/50 bg-warning/10 p-3 text-sm font-medium" data-testid="tutor-returned">
+        <Notice tone="warning" role="status" data-testid="tutor-returned">
           {t("returnedToReview")}
-        </p>
+        </Notice>
       ) : null}
       <Tabs defaultValue={TABS.find((tab) => tab === initialTab) ?? "profile"}>
         {/* One row that scrolls sideways on a phone (up to eleven tabs would otherwise wrap into four rows); it wraps again from `md`. */}

@@ -140,7 +140,7 @@ function DetailBody({
           {wasNew && !tombstone ? <span className="rounded-sm bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">{t("detail.new")}</span> : null}
           {(a.can.edit || a.can.viewReport || isAuthor) ? <span className="rounded-sm border px-2.5 py-0.5 text-xs font-semibold">{t(`status.${a.status}`)}</span> : null}
         </div>
-        <h1 className="text-2xl leading-tight font-bold [overflow-wrap:anywhere]" dir="auto" data-testid="announcement-title">
+        <h1 className="text-title1 [overflow-wrap:anywhere]" dir="auto" data-testid="announcement-title">
           {shown.title}
         </h1>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
@@ -227,7 +227,7 @@ function AckPanel({ announcement: a, schoolId, viewerId, onChanged }: { announce
     );
   }
   return (
-    <div className="flex flex-col gap-3 rounded-lg border-2 border-warning bg-warning/10 p-4" data-testid="ack-needed" data-ack-state={state}>
+    <Notice tone="warning" data-testid="ack-needed" data-ack-state={state}>
       <p className="font-semibold">{state === "again" ? t("again") : t("needs")}</p>
       {canAcknowledge(a, viewerId) ? (
         <div>
@@ -240,6 +240,6 @@ function AckPanel({ announcement: a, schoolId, viewerId, onChanged }: { announce
       {ack.isError ? (
         <ErrorNotice message={errorMessage(ack.error, t("failed"))} />
       ) : null}
-    </div>
+    </Notice>
   );
 }

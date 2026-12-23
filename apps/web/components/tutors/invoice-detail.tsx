@@ -86,7 +86,7 @@ export function InvoiceFacts({ invoice }: { invoice: PlatformInvoice }) {
     { key: "service", label: t("fields.service"), value: t("service") },
     { key: "period", label: t("fields.period"), value: t("periodValue", { from: formatDate(invoice.periodStart), to: formatDate(invoice.periodEnd) }) },
     ...(typeof invoice.amountMinor === "number"
-      ? [{ key: "amount", label: kind === "paid" ? t("fields.amountPaid") : t("fields.amount"), value: <span className="text-xl font-bold tabular-nums">{money(invoice.amountMinor, invoice.currencyCode)}</span> }]
+      ? [{ key: "amount", label: kind === "paid" ? t("fields.amountPaid") : t("fields.amount"), value: <span className="font-heading text-heading tabular-nums">{money(invoice.amountMinor, invoice.currencyCode)}</span> }]
       : []),
     ...(promotion ? [{ key: "promotion", label: t("fields.promotion"), value: t("promotionValue", { standard: money(promotion.standardMinor, invoice.currencyCode) }) }] : []),
     { key: "issued", label: t("fields.issued"), value: formatInstant(invoice.issuedAt) },

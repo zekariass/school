@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useFormatInstant } from "@/components/calendar-preference";
 import { getBrowserApi } from "@/lib/api-client";
 import { ApiRequestError, unwrap } from "@/lib/api-error";
+import { Notice } from "@/components/ui/notice";
 
 async function fetchMeta() {
   const started = Date.now();
@@ -70,10 +71,10 @@ export function StatusView() {
 
 function Detail({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="rounded-lg bg-muted/60 p-4">
+    <Notice tone="neutral">
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className="mt-1 text-lg font-semibold break-words">{value}</dd>
-    </div>
+    </Notice>
   );
 }
 
@@ -91,7 +92,7 @@ function StatusError({ error, onRetry }: { error: unknown; onRetry: () => void }
   const t = useTranslations();
   const problem = error instanceof ApiRequestError ? error.problem : undefined;
   return (
-    <div role="alert" className="flex flex-col gap-3 rounded-lg bg-destructive/10 p-4 text-destructive">
+    <Notice tone="danger" role="alert">
       <p className="text-lg font-semibold">{problem?.title ?? t("status.errorTitle")}</p>
       <p className="text-sm">{problem?.detail ?? t("status.errorBody")}</p>
       {problem?.code ? (
@@ -100,6 +101,6 @@ function StatusError({ error, onRetry }: { error: unknown; onRetry: () => void }
       <Button variant="outline" className="self-start" onClick={onRetry}>
         {t("common.retry")}
       </Button>
-    </div>
+    </Notice>
   );
 }

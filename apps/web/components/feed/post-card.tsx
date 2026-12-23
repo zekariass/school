@@ -288,10 +288,8 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
 
           {withheld ? <WithheldPlaceholder /> : <MediaGrid items={post.media} />}
           {warn ? (
-            <p role="note" className="flex items-start gap-2 rounded-lg bg-warning/10 p-3 text-sm" data-testid="media-withheld-warning">
-              <EyeOffIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-              {t("withheldWarning")}
-            </p>
+            <Notice tone="warning" icon={EyeOffIcon} role="note" data-testid="media-withheld-warning">{t("withheldWarning")}
+            </Notice>
           ) : null}
 
           {post.tags.length > 0 && variant === "achievement" ? (

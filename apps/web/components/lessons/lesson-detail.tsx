@@ -23,6 +23,7 @@ import { CancelLesson, DisputeLesson, JoinControls } from "./lesson-actions";
 import { PayPanel } from "./pay-panel";
 import { ReviewPanel } from "@/components/reviews/review-panel";
 import { ReportLesson } from "./report-lesson";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * One lesson of the family (`/tutoring/lessons/{bookingId}`): the lesson in a card with its status chip, and below it what the
@@ -80,10 +81,8 @@ export function LessonBody({ booking, now }: { booking: Booking; now: number }) 
         <StatusChip status={status} />
       </div>
       {status === "CONFIRMED" ? (
-        <p role="status" className="flex items-start gap-2 rounded-2xl bg-accent p-4 text-sm font-medium text-accent-foreground" data-testid="lesson-booked">
-          <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-          {t("booked")}
-        </p>
+        <Notice tone="info" icon={CircleCheckIcon} role="status" data-testid="lesson-booked">{t("booked")}
+        </Notice>
       ) : null}
 
       <LessonSummary booking={booking} />
@@ -91,7 +90,7 @@ export function LessonBody({ booking, now }: { booking: Booking; now: number }) 
       {status === "HELD" || status === "EXPIRED" ? <PayPanel booking={booking} now={now} /> : null}
 
       {status === "CONFIRMED" || status === "IN_PROGRESS" ? (
-        <section className="flex flex-col gap-4 rounded-3xl border bg-card p-5" aria-label={t("actions")} data-testid="lesson-actions">
+        <section className="flex flex-col gap-4 rounded-lg border bg-card p-5" aria-label={t("actions")} data-testid="lesson-actions">
           <JoinControls lesson={booking} role="family" now={now} />
           <p className="flex items-start gap-2 text-sm text-muted-foreground" data-testid="not-recorded">
             <VideoOffIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -102,7 +101,7 @@ export function LessonBody({ booking, now }: { booking: Booking; now: number }) 
       ) : null}
 
       {status === "COMPLETED" ? (
-        <section className="flex flex-col gap-3 rounded-3xl border bg-card p-5" aria-label={t("actions")} data-testid="lesson-complete">
+        <section className="flex flex-col gap-3 rounded-lg border bg-card p-5" aria-label={t("actions")} data-testid="lesson-complete">
           <p className="text-sm text-muted-foreground">{t("completedBody")}</p>
           {caps?.canDispute ? <DisputeLesson id={id} until={caps.disputeUntil} /> : null}
         </section>
@@ -143,7 +142,7 @@ export function LessonSummary({ booking }: { booking: Booking }) {
   const tutorZone = booking.timeZone;
   const reference = referenceOf(booking.reference);
   return (
-    <dl className="grid gap-x-6 gap-y-3 rounded-3xl border bg-card p-5 text-sm sm:grid-cols-[10rem_1fr]" data-testid="lesson-summary">
+    <dl className="grid gap-x-6 gap-y-3 rounded-lg border bg-card p-5 text-sm sm:grid-cols-[10rem_1fr]" data-testid="lesson-summary">
       {reference ? (
         <>
           <dt className="text-muted-foreground">{t("reference")}</dt>
@@ -187,7 +186,7 @@ function Cancelled({ booking }: { booking: Booking }) {
   if (!c) return null;
   const known = (["FAMILY", "TUTOR", "PLATFORM"] as const).find((role) => role === c.byRole);
   return (
-    <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" aria-label={t("cancelledTitle")} data-testid="lesson-cancelled">
+    <section className="flex flex-col gap-1 rounded-lg border bg-card p-5 text-sm" aria-label={t("cancelledTitle")} data-testid="lesson-cancelled">
       <h2 className="text-heading">{t("cancelledTitle")}</h2>
       <p>
         {known ? tb(known) : t("cancelledGeneric")}
@@ -204,7 +203,7 @@ function RefundLine({ booking, line }: { booking: Booking; line: "owed" | "appro
   const when = useWhen();
   const r = booking.refund;
   return (
-    <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" aria-label={t("title")} data-testid="lesson-refund" data-refund={r?.status}>
+    <section className="flex flex-col gap-1 rounded-lg border bg-card p-5 text-sm" aria-label={t("title")} data-testid="lesson-refund" data-refund={r?.status}>
       <h2 className="flex items-center gap-2 text-heading">
         <InfoIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
@@ -222,7 +221,7 @@ function DisputeInfo({ booking }: { booking: Booking }) {
   if (!d) return null;
   const decided = d.status === "DECIDED";
   return (
-    <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" aria-label={t("infoTitle")} data-testid="lesson-dispute">
+    <section className="flex flex-col gap-1 rounded-lg border bg-card p-5 text-sm" aria-label={t("infoTitle")} data-testid="lesson-dispute">
       <h2 className="text-heading">{t("infoTitle")}</h2>
       <p>{decided ? (d.outcome === "REFUNDED" ? t("decidedRefunded") : t("decidedCompleted")) : t("open")}</p>
       {d.reasonCode ? <p className="text-muted-foreground">{tr(d.reasonCode)}</p> : null}

@@ -26,6 +26,7 @@ import { VisibilityNote } from "./collections-view";
 import { ResourceCard } from "./resource-card";
 import { useCollection, useLibraryCapabilities, useResources } from "./use-library";
 import { useNameLookup } from "./use-names";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * One collection: its resources in order, exactly those the API says the caller can read. The owner edits the collection,
@@ -130,9 +131,9 @@ export function CollectionDetail({ collectionId }: { collectionId: string }) {
         </div>
       ) : null}
       {error ? (
-        <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {error}
-        </p>
+        </Notice>
       ) : null}
 
       {items.length === 0 ? (
@@ -216,7 +217,7 @@ function PickResourcesDialog({
         ) : (
           <ul className="flex max-h-72 flex-col gap-1.5 overflow-y-auto">
             {items.map((resource) => (
-              <li key={resource.id} className="flex items-center gap-2 rounded-xl border p-2.5">
+              <li key={resource.id} className="flex items-center gap-2 rounded-lg border p-2.5">
                 <span className="min-w-0 flex-1 truncate text-sm font-medium">{resource.title}</span>
                 <Button type="button" variant="outline" size="sm" disabled={chosenIds.has(resource.id)} onClick={() => onPick(resource)}>
                   <PlusIcon aria-hidden />

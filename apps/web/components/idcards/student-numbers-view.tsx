@@ -49,6 +49,7 @@ import { createFormat, deactivateFormat, fetchFormats, generateNumbers, ik, IDCA
 import { SP } from "@/lib/school/access";
 import { fetchCampuses, sk } from "@/lib/school/queries";
 import { FeatureOffNotice } from "./id-cards-view";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * Student numbers (school settings): the number format with a preview of the next numbers, activating a new format (it
@@ -116,7 +117,7 @@ function FormatsCard({ formats }: { formats: readonly NumberFormat[] }) {
         ) : (
           <ul className="flex flex-col gap-2" data-testid="number-formats-active">
             {active.map((format) => (
-              <li key={format.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-3 py-2 text-sm">
+              <li key={format.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-3 py-2 text-sm">
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 font-semibold">
                     <Badge variant={format.campusId ? "secondary" : "default"}>{format.campusId ? t("campusFormat") : t("schoolFormat")}</Badge>
@@ -257,12 +258,12 @@ function NewFormatCard({ formats }: { formats: readonly NumberFormat[] }) {
           ) : null}
         </div>
         {replaced ? (
-          <p role="note" className="rounded-xl bg-muted p-3 text-sm font-medium" data-testid="format-replaces">
+          <Notice tone="neutral" role="note" data-testid="format-replaces">
             {t("replaces")}
-          </p>
+          </Notice>
         ) : null}
         {preview.data ? (
-          <div className="rounded-xl border p-3" data-testid="format-preview">
+          <div className="rounded-lg border p-3" data-testid="format-preview">
             <h3 className="text-sm font-semibold">{t("previewTitle", { year: preview.data.year })}</h3>
             <ul className="flex flex-wrap gap-2 pt-2">
               {preview.data.examples.map((example) => (
@@ -360,7 +361,7 @@ function BulkNumberingCard({ hasFormat }: { hasFormat: boolean }) {
       </CardHeader>
       <CardContent className="flex flex-col gap-4" data-testid="bulk-numbering">
         <p className="text-sm text-muted-foreground">{t("intro")}</p>
-        {!hasFormat ? <p className="rounded-xl bg-muted/60 p-3 text-sm text-muted-foreground">{t("needsFormat")}</p> : null}
+        {!hasFormat ? <Notice tone="neutral">{t("needsFormat")}</Notice> : null}
         <div>
           <Button variant="outline" disabled={!hasFormat || dry.isPending} onClick={() => dry.mutate()} data-testid="bulk-dry-run">
             {t("check")}
@@ -380,7 +381,7 @@ function BulkNumberingCard({ hasFormat }: { hasFormat: boolean }) {
                   <StatTile icon={PlayIcon} tone="sky" value={<span className="font-mono text-lg">{summary.last}</span>} label={t("last")} />
                 </div>
                 <p className="text-sm text-muted-foreground">{t("order")}</p>
-                <ol className="max-h-72 divide-y overflow-y-auto rounded-xl border text-sm" data-testid="bulk-order" tabIndex={0} aria-label={t("order")}>
+                <ol className="max-h-72 divide-y overflow-y-auto rounded-lg border text-sm" data-testid="bulk-order" tabIndex={0} aria-label={t("order")}>
                   {shown.order.map((item) => (
                     <li key={item.studentId} className="flex items-center justify-between gap-3 px-3 py-2">
                       <span className="min-w-0 break-words">{item.displayName}</span>
@@ -402,10 +403,10 @@ function BulkNumberingCard({ hasFormat }: { hasFormat: boolean }) {
           </div>
         ) : null}
         {done ? (
-          <p role="status" className="rounded-xl bg-meadow-100 p-3 text-sm font-medium text-meadow-800 dark:bg-meadow-900/60 dark:text-meadow-200" data-testid="bulk-done">
+          <Notice tone="success" role="status" data-testid="bulk-done">
             {t("done", { count: done.batch })}
             {done.total > done.batch ? ` ${t("doneMore", { count: done.total - done.batch })}` : ""}
-          </p>
+          </Notice>
         ) : null}
       </CardContent>
       {confirming && shown ? (

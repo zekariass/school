@@ -49,7 +49,7 @@ function List({ now: nowOverride }: { now?: number }) {
     <div className="flex flex-col gap-6" data-testid="group-enrolments">
       <PageHeader icon={UsersIcon} title={t("title")} description={t("subtitle")} />
       <LessonsSwitch current="group" />
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-3">
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-3">
         <ChipGroup<EnrolmentScope>
           label={t("scope")}
           testId="enrolments-scope"
@@ -97,7 +97,7 @@ export function EnrolmentRow({ enrolment, now }: { enrolment: GroupEnrolment; no
   const paid = enrolment.status === "CONFIRMED" || enrolment.status === "COMPLETED";
   const open = next ? sessionJoinState(next, now) === "open" : false;
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="enrolment-row" data-status={enrolment.status}>
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="enrolment-row" data-status={enrolment.status}>
       <Link href={enrolmentHref(enrolment.id ?? "")} className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="font-semibold break-words">{enrolment.classTitle}</p>

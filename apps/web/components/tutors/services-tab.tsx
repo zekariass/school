@@ -48,9 +48,9 @@ export function ServicesTab({ profile }: { profile: TutorProfile }) {
         </CardHeader>
         <CardContent className="flex flex-col gap-1">
           {view.bookingOpen === false ? (
-            <p role="status" className="mb-2 rounded-lg bg-muted p-3 text-sm" data-testid="services-not-open">
+            <Notice tone="neutral" role="status" data-testid="services-not-open" className="mb-2">
               {t("notOpen")}
-            </p>
+            </Notice>
           ) : null}
           <ul className="flex flex-col divide-y">
             {SERVICE_SWITCHES.map((entry) => (

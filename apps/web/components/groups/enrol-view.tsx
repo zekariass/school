@@ -24,6 +24,7 @@ import type { GroupClass } from "@/lib/groups/types";
 import { LEARNERS_GC_MS, OWN_STALE_MS, createLearner, fetchLearners, tgk } from "@/lib/tutoring/queries";
 import { usePriceLines, useRhythm, ZoneNote } from "./parts";
 import { RequestPlace } from "./request-place";
+import { Notice } from "@/components/ui/notice";
 
 /** The state the page starts in. Only tests pass it: it shows the states that otherwise need a click (a refused hold, the notice). */
 export interface EnrolInitial {
@@ -119,15 +120,13 @@ function Enrol({ classId, sectionId, initial }: { classId: string; sectionId: st
       {data ? <ClassHeader data={data} /> : null}
 
       {blocked ? (
-        <p role="status" className="flex items-start gap-2 rounded-2xl bg-muted p-4 text-sm" data-testid={`enrol-blocked-${blocked}`}>
-          <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>
+        <Notice tone="neutral" icon={InfoIcon} role="status" data-testid={`enrol-blocked-${blocked}`}><span>
             {t(`blocked.${blocked}`)}{" "}
             <Link href={backHref} className="font-semibold text-brand underline-offset-4 hover:underline">
               {t("chooseAnother")}
             </Link>
           </span>
-        </p>
+        </Notice>
       ) : null}
 
       <section aria-labelledby="enrol-learner" className="flex flex-col gap-3">
@@ -155,7 +154,7 @@ function Enrol({ classId, sectionId, initial }: { classId: string; sectionId: st
         {split.ineligible.length > 0 ? (
           <ul className="flex flex-col gap-1 text-sm text-muted-foreground" data-testid="enrol-mismatch">
             {split.ineligible.map(({ learner, reason }) => (
-              <li key={learner.id} className="flex items-start gap-2 rounded-xl bg-muted/60 p-3">
+              <li key={learner.id} className="flex items-start gap-2 rounded-lg bg-muted/60 p-3">
                 <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
                 <span>{t(`mismatch.${reason}`, { name: learner.firstName ?? "" })}</span>
               </li>
@@ -163,10 +162,8 @@ function Enrol({ classId, sectionId, initial }: { classId: string; sectionId: st
           </ul>
         ) : null}
         {chosen?.minor ? (
-          <p className="flex items-start gap-2 rounded-2xl bg-muted p-3 text-sm" data-testid="enrol-minor">
-            <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {t("minorNote", { name: chosen.firstName ?? "" })}
-          </p>
+          <Notice tone="neutral" icon={InfoIcon} data-testid="enrol-minor">{t("minorNote", { name: chosen.firstName ?? "" })}
+          </Notice>
         ) : null}
       </section>
 
@@ -175,7 +172,7 @@ function Enrol({ classId, sectionId, initial }: { classId: string; sectionId: st
       {noticeNeeded ? <FamilyNoticeStep onAccepted={send} /> : null}
 
       {holdError !== undefined && !noticeNeeded ? (
-        <div role="alert" className="flex flex-col gap-2 rounded-2xl bg-destructive/10 p-4 text-sm text-destructive" data-testid={`enrol-problem-${problem ?? "other"}`}>
+        <Notice tone="danger" role="alert" data-testid={`enrol-problem-${problem ?? "other"}`}>
           <p className="font-medium">{problemText(holdError, t("holdFailed"))}</p>
           {problem === "alreadyEnrolled" ? (
             <Link href={existing ? enrolmentHref(existing) : ENROLMENTS_HREF} className="font-semibold underline underline-offset-4" data-testid="enrol-existing">
@@ -187,7 +184,7 @@ function Enrol({ classId, sectionId, initial }: { classId: string; sectionId: st
               {problem === "sectionFull" ? t("fullAction") : t("chooseAnother")}
             </Link>
           ) : null}
-        </div>
+        </Notice>
       ) : null}
 
       <div className="flex flex-col gap-2">
@@ -208,7 +205,7 @@ function ClassHeader({ data }: { data: GroupClass }) {
   const price = shownPrice(data.weeklyTimes, data.pricePerSessionMinor);
   return (
     <section aria-label={t("theClass")} className="flex items-center gap-4" data-testid="enrol-class">
-      <div className="aspect-video w-28 shrink-0 overflow-hidden rounded-xl bg-muted">
+      <div className="aspect-video w-28 shrink-0 overflow-hidden rounded-lg bg-muted">
         <MediaImage
           mediaId={data.imageMediaId}
           variant="THUMB"
@@ -244,8 +241,8 @@ function NoEligible({ adultsClass, onAddChild }: { adultsClass: boolean; onAddCh
     },
   );
   return (
-    <div role="status" className="flex flex-col items-start gap-3 rounded-2xl border border-dashed bg-card/50 p-5" data-testid="enrol-no-eligible">
-      <span aria-hidden className="grid size-12 place-items-center rounded-2xl bg-accent">
+    <div role="status" className="flex flex-col items-start gap-3 rounded-lg border border-dashed bg-card/50 p-5" data-testid="enrol-no-eligible">
+      <span aria-hidden className="grid size-12 place-items-center rounded-md bg-accent">
         {adultsClass ? <UserRoundIcon className="size-6 text-brand" /> : <BabyIcon className="size-6 text-brand" />}
       </span>
       <p className="text-muted-foreground">{adultsClass ? t("noEligibleAdults") : t("noEligibleChildren")}</p>

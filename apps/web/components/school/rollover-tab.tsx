@@ -482,7 +482,7 @@ function ResultCard({ job, toYear }: { job: RolloverJob; toYear: string }) {
   const [printing, setPrinting] = useState(false);
   return (
     <section role="status" aria-label={t("doneTitle")} className="flex flex-col gap-3 rounded-lg border bg-card p-5">
-      <h2 className="text-lg font-extrabold">{t("doneTitle")}</h2>
+      <h2 className="text-heading">{t("doneTitle")}</h2>
       <p>
         {t("doneBody", {
           promoted: job.result.promoted,
@@ -520,7 +520,7 @@ function History({
   if (jobs.isPending || jobs.isError || shown.length === 0) return null;
   return (
     <section aria-label={t("historyTitle")} className="flex flex-col gap-3">
-      <h2 className="text-lg font-extrabold">{t("historyTitle")}</h2>
+      <h2 className="text-heading">{t("historyTitle")}</h2>
       <ul className="flex flex-col gap-2">
         {shown.map((job) => (
           <li key={job.id} className="flex flex-wrap items-center gap-3 rounded-lg border p-3">

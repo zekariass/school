@@ -37,6 +37,7 @@ import { rejectionKey } from "@/lib/grading/entry";
 import { fetchAssessmentResults, fetchAssessments, gk, writeResults } from "@/lib/grading/queries";
 import type { Assessment, AssessmentResults } from "@/lib/grading/types";
 import { fetchPeriods, fetchSubjects, sk, type ClassView } from "@/lib/school/queries";
+import { Notice } from "@/components/ui/notice";
 
 const base = { gcTime: ASSIGNMENTS_GC_MS, retry: false, staleTime: 20_000 } as const;
 
@@ -72,7 +73,7 @@ export function GradebookSection({ assignment, cls }: { assignment: Assignment; 
   const assessment = link.data?.assessment;
 
   return (
-    <section aria-labelledby="assignment-gradebook-title" className="flex flex-col gap-4 rounded-2xl border bg-card p-5" data-testid="assignment-gradebook">
+    <section aria-labelledby="assignment-gradebook-title" className="flex flex-col gap-4 rounded-lg border bg-card p-5" data-testid="assignment-gradebook">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="assignment-gradebook-title" className="text-title2">
           {t("title")}
@@ -138,9 +139,9 @@ function Linked({ assignment, link, assessment }: { assignment: Assignment; link
       </p>
       <p className="text-sm text-muted-foreground">{published ? t("published") : t("notPublished")}</p>
       {link.planActive && !assessment.assessmentPlanComponentId ? (
-        <p role="status" className="rounded-xl bg-muted p-3 text-sm font-medium" data-testid="gradebook-plan-note">
+        <Notice tone="neutral" role="status" data-testid="gradebook-plan-note">
           {t("planNote")}
-        </p>
+        </Notice>
       ) : null}
       <Link href={`/s/${encodeURIComponent(school.slug)}/classes/${assignment.classId}?tab=grades`} className="inline-flex min-h-11 items-center self-start text-sm font-medium text-brand hover:underline">
         {t("openGradebook")}

@@ -66,7 +66,7 @@ export function ExtensionsSection({ schoolId, timeZone, assignment, onExtend }: 
       ) : (
         <ul className="flex flex-col gap-2">
           {items.map((x) => (
-            <li key={x.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3" data-testid="extension-row">
+            <li key={x.id} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3" data-testid="extension-row">
               <CalendarClockIcon className="size-5 text-brand" aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{label(x)}</p>

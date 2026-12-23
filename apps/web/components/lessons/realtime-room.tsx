@@ -103,7 +103,7 @@ export default function RealtimeRoom({
   }, [meeting, registerLeave]);
 
   return (
-    <div className="h-[70dvh] min-h-96 overflow-hidden rounded-3xl border bg-card" role="region" aria-label={label} data-testid="realtime-room">
+    <div className="h-[70dvh] min-h-96 overflow-hidden rounded-lg border bg-card" role="region" aria-label={label} data-testid="realtime-room">
       <RealtimeKitProvider
         value={kitMeeting}
         fallback={

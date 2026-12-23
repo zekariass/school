@@ -13,6 +13,7 @@ import { ArrearsReportView } from "./report-arrears";
 import { CashBookView } from "./report-cash-book";
 import { CollectionsReportView } from "./report-collections";
 import { RegisterReportView } from "./report-register";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The fee reports of a school. Who may see them, and whether they cover the whole school or one campus, is the API's answer;
@@ -36,9 +37,9 @@ export function ReportsView() {
   return (
     <div className="flex flex-col gap-4">
       {access.data.scope === "CAMPUS" ? (
-        <p role="status" className="rounded-lg bg-accent p-3 text-sm font-medium text-accent-foreground">
+        <Notice tone="info" role="status">
           {t("scopeCampus", { campuses })}
-        </p>
+        </Notice>
       ) : null}
       <div role="group" aria-label={t("kindsLabel")} className="flex flex-wrap gap-2">
         {REPORT_KINDS.map((id) => (

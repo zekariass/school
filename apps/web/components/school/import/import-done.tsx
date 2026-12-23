@@ -61,7 +61,7 @@ export function DoneStage({ job }: { job: ImportJob }) {
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {tiles.map((tile) => (
             <div key={tile.key} className="rounded-lg border bg-card p-3">
-              <dd className="text-2xl font-bold tabular-nums">{tile.value}</dd>
+              <dd className="font-heading text-title2 tabular-nums">{tile.value}</dd>
               <dt className="text-sm text-muted-foreground">{t(tile.key)}</dt>
             </div>
           ))}

@@ -23,6 +23,7 @@ import { runCanBillForReal, runCanDecide, runIsActive, summarizeRun } from "@/li
 import { ListBody, useFeeList, useProblemMessage } from "./fees-ui";
 import { useStructureOptions } from "./lookups";
 import { RunDialog, RunStageBadge } from "./runs-view";
+import { Notice } from "@/components/ui/notice";
 
 /** One invoice run: its counts, who approved it, the students it could not bill, and what may be done next. */
 export function RunDetail({ runId }: { runId: string }) {
@@ -56,7 +57,7 @@ export function RunDetail({ runId }: { runId: string }) {
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-2xl font-bold">{data.dryRun ? t("detail.previewTitle") : t("detail.title")}</h2>
+          <h2 className="text-title1">{data.dryRun ? t("detail.previewTitle") : t("detail.title")}</h2>
           <p className="text-muted-foreground">
             {structure}
             {structure ? " · " : ""}
@@ -100,7 +101,7 @@ export function RunDetail({ runId }: { runId: string }) {
         ) : null}
       </dl>
 
-      {data.awaitingApproval ? <p className="rounded-lg bg-accent p-4 text-accent-foreground">{t("detail.awaiting")}</p> : null}
+      {data.awaitingApproval ? <Notice tone="info">{t("detail.awaiting")}</Notice> : null}
       {data.dryRun && data.status === "DONE" ? <p className="text-muted-foreground">{t("detail.previewNote")}</p> : null}
 
       {manage ? (

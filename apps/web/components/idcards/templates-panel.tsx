@@ -86,12 +86,12 @@ function TemplateRow({ template, onEdit }: { template: IdCardTemplate; onEdit: (
   const tAccent = useTranslations("school.idcards.accent");
   const layout = readLayout(template.layout, template.subjectType);
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border bg-card p-3" data-testid={`idcards-template-${template.id}`}>
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-card p-3" data-testid={`idcards-template-${template.id}`}>
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-2 font-semibold break-words">
           {template.name}
           <Badge variant="secondary">{t(`kind.${template.subjectType}`)}</Badge>
-          <Badge variant={template.active ? "default" : "outline"}>{template.active ? t("active") : t("inactive")}</Badge>
+          <Badge variant={template.active ? "success" : "outline"}>{template.active ? t("active") : t("inactive")}</Badge>
         </p>
         <p className="text-sm text-muted-foreground">
           {t("summary", { months: template.validityMonths, accent: tAccent(layout.accent) })}

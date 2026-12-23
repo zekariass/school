@@ -313,11 +313,13 @@ function ComposerForm({ schoolId, classId, post, onClose, caps }: ComposerProps 
       ) : null}
 
       {showProblems && blocking.length > 0 ? (
-        <ul role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-medium text-destructive">
-          {blocking.map((problem) => (
-            <li key={problem}>{tp(problem)}</li>
-          ))}
-        </ul>
+        <Notice tone="danger" role="alert">
+          <ul>
+            {blocking.map((problem) => (
+              <li key={problem}>{tp(problem)}</li>
+            ))}
+          </ul>
+        </Notice>
       ) : null}
       {showProblems && confirmNeeded && blocking.length === 0 ? (
         <Notice tone="danger" role="alert">

@@ -14,6 +14,7 @@ import type { CaseRead, CaseReadMessage } from "@/lib/tutor-inquiries/types";
 import { CASE_REASON_MAX, CASE_REASON_MIN, charCount, checkCaseReason, messageText } from "@/lib/tutor-inquiries/view";
 import { knownOr } from "@/lib/moderation/view";
 import { cn } from "@/lib/utils";
+import { Notice } from "@/components/ui/notice";
 
 const NOTICE_KINDS = ["PHONE", "EMAIL", "LINK", "CONTACT", "PAYMENT"] as const;
 const INQUIRY_STATUSES = ["OPEN", "REPLIED", "CLOSED", "BLOCKED", "OTHER"] as const;
@@ -75,10 +76,10 @@ export function TutorCaseRead({ caseId, conversationId, targetId }: { caseId: st
       ) : null}
 
       {error ? (
-        <div role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="tutor-case-read-error">
+        <Notice tone="danger" role="alert" data-testid="tutor-case-read-error">
           <p>{missing ? t("gone") : errorMessage(error, t("failed"))}</p>
           {error instanceof ApiRequestError && error.status === 429 && error.retryAfter ? <p>{t("retryAfter", { seconds: error.retryAfter })}</p> : null}
-        </div>
+        </Notice>
       ) : null}
 
       {pages[0] ? <Header page={pages[0]} /> : null}

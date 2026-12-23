@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { CheckCircle2Icon, HeartHandshakeIcon, SettingsIcon, TriangleAlertIcon } from "lucide-react";
+import { CheckCircle2Icon, HeartHandshakeIcon, SettingsIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useFormatInstant } from "@/components/calendar-preference";
@@ -20,6 +20,7 @@ import { PageHeader } from "./page-header";
 import { RequirePermission } from "./require-permission";
 import { useSchool } from "./school-context";
 import { pageContainerClass } from "@/components/school/page-header";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The verification queue: links waiting for the school, with the invited contact set against the
@@ -81,7 +82,7 @@ export function FamiliesView() {
           <div className="flex flex-col gap-3">
             <ErrorNotice message={errorMessage(queue.error, tq("loadFailed"))} onRetry={() => void queue.refetch()} />
             {!abilities.canManageLinks ? (
-              <p className="rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground">{tq("restrictedForTeachers")}</p>
+              <Notice tone="neutral">{tq("restrictedForTeachers")}</Notice>
             ) : null}
           </div>
         ) : items.length === 0 ? (
@@ -139,10 +140,7 @@ function QueueRow({
               {t("contactMatches")}
             </p>
           ) : comparison === "differs" ? (
-            <p className="flex items-center gap-2 rounded-lg bg-warning/15 p-2 text-sm font-medium">
-              <TriangleAlertIcon className="size-4 shrink-0" aria-hidden />
-              {t("contactDiffers")}
-            </p>
+            <Notice tone="warning">{t("contactDiffers")}</Notice>
           ) : null}
           {link.decisionNote ? <p className="text-sm text-muted-foreground">{link.decisionNote}</p> : null}
           {showActions ? (

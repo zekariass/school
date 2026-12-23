@@ -21,6 +21,7 @@ import type { Receipt } from "@/lib/lessons/types";
 import { serviceKind } from "@/lib/tutoring/services";
 import { showsTutorZone, zoneLabel } from "@/lib/tutoring/week";
 import { useAmount, useWhen } from "./hooks";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The receipt of a paid lesson (`/tutoring/lessons/{bookingId}/receipt`): the booking reference and receipt number, the tutor's
@@ -43,9 +44,9 @@ function ReceiptPage({ bookingId }: { bookingId: string }) {
       return (
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-4" data-testid="receipt-none">
           <BackLink bookingId={bookingId} />
-          <p role="status" className="rounded-2xl bg-muted p-4 text-sm">
+          <Notice tone="neutral" role="status">
             {t("none")}
-          </p>
+          </Notice>
         </div>
       );
     }
@@ -106,7 +107,7 @@ export function ReceiptBody({ receipt }: { receipt: Receipt }) {
       ),
     },
     { key: "length", label: t("fields.length"), value: t("minutes", { minutes: receipt.durationMinutes ?? 0 }) },
-    { key: "amount", label: t("fields.amount"), value: <span className="text-xl font-bold tabular-nums">{amount(receipt.amountMinor, receipt.currencyCode)}</span> },
+    { key: "amount", label: t("fields.amount"), value: <span className="font-heading text-heading tabular-nums">{amount(receipt.amountMinor, receipt.currencyCode)}</span> },
     ...(receipt.paidAt ? [{ key: "paid", label: t("fields.paid"), value: `${when.day(receipt.paidAt)}, ${when.clock(receipt.paidAt)}` }] : []),
     ...(receipt.providerCode ? [{ key: "provider", label: t("fields.provider"), value: tp(knownProvider(receipt.providerCode)) }] : []),
     ...(receipt.providerReference ? [{ key: "providerReference", label: t("fields.providerReference"), value: <span className="break-all">{receipt.providerReference}</span> }] : []),

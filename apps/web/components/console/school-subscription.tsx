@@ -84,7 +84,7 @@ export function SchoolSubscription({ school }: { school: School }) {
           ) : (
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-xl font-bold">
+                <span className="font-heading text-heading">
                   {plans.data?.find((p) => p.code === current)?.name ?? current}
                 </span>
                 {configuration.data.planIsFreeFallback ? (

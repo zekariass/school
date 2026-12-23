@@ -35,6 +35,7 @@ import { EmptyNotice } from "./states";
 import { FormField } from "./form-field";
 import { ProblemNotice } from "./problem-notice";
 import { useSubmit } from "./use-submit";
+import { Notice } from "@/components/ui/notice";
 
 const selectClass = "h-11 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-2 focus-visible:border-ring disabled:opacity-50";
 
@@ -321,14 +322,14 @@ function ProviderCard({ provider, canManage }: { provider: SmsProvider; canManag
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           {provider.missingSecrets.length > 0 ? (
-            <div role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+            <Notice tone="danger" role="alert">
               <p className="font-medium">{t("providers.missingSecrets")}</p>
               <ul className="list-disc ps-5 font-mono">
                 {provider.missingSecrets.map((n) => (
                   <li key={n}>{n}</li>
                 ))}
               </ul>
-            </div>
+            </Notice>
           ) : null}
           {provider.problems.length > 0 ? (
             <ul className="list-disc ps-5 text-sm text-destructive" role="alert">

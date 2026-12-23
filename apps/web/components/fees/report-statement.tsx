@@ -41,7 +41,7 @@ export function StatementReportView({ studentId }: { studentId: string }) {
         {t("back")}
       </Link>
       <div className="flex flex-col gap-1">
-        <h2 className="text-2xl font-bold">{t("title", { name: studentName })}</h2>
+        <h2 className="text-title1">{t("title", { name: studentName })}</h2>
         <p className="text-sm text-muted-foreground">{t("asOf", { date: format(asOf) })}</p>
       </div>
       <ExportButton fetchFile={() => downloadStatementCsv(school.id, studentId)} fileName="fee-statement.csv" />

@@ -52,7 +52,7 @@ export function StatusBadge({ kind, status, testId }: { kind: "public" | "stored
   const t = useTranslations("governance.status");
   const tone = statusTone(status);
   return (
-    <Badge data-testid={testId} variant={tone === "good" ? "default" : tone === "bad" ? "destructive" : "secondary"}>
+    <Badge data-testid={testId} variant={tone === "good" ? "success" : tone === "bad" ? "destructive" : "secondary"}>
       {kind === "public" ? t(`public.${status as PublicStatus}`) : t(`stored.${status as StoredStatus}`)}
     </Badge>
   );
@@ -290,15 +290,15 @@ export function HoldRows({
   return (
     <ul className="flex flex-col gap-2" data-testid="governance-holds">
       {holds.map((hold) => (
-        <li key={hold.id} className="flex flex-wrap items-start gap-3 rounded-2xl border bg-card p-3" data-active={holdIsActive(hold)}>
-          <span aria-hidden className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
+        <li key={hold.id} className="flex flex-wrap items-start gap-3 rounded-lg border bg-card p-3" data-active={holdIsActive(hold)}>
+          <span aria-hidden className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-md bg-accent text-accent-foreground">
             <Icon className="size-4 text-brand" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 font-semibold">
               {t(`targetKind.${hold.targetType}`)}
               <code className="text-sm font-normal text-muted-foreground">{shortId(hold.targetId)}</code>
-              <Badge variant={holdIsActive(hold) ? "default" : "secondary"}>{holdIsActive(hold) ? t("inForce") : t("lifted")}</Badge>
+              <Badge variant={holdIsActive(hold) ? "warning" : "secondary"}>{holdIsActive(hold) ? t("inForce") : t("lifted")}</Badge>
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
               {tt(hold.reasonCode)} · {t("placedOn", { when: formatInstant(hold.placedAt) })}

@@ -95,12 +95,12 @@ function TopicNode({
   const where = showWhere && names ? [names.subject(topic.subjectId), names.level(topic.levelId)].filter(Boolean).join(" · ") : "";
 
   return (
-    <li className="rounded-2xl border bg-card" data-testid="curriculum-topic">
+    <li className="rounded-lg border bg-card" data-testid="curriculum-topic">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="flex min-h-11 w-full items-center gap-2 rounded-2xl px-3 py-2 text-start hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+        className="flex min-h-11 w-full items-center gap-2 rounded-md px-3 py-2 text-start hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
       >
         <ChevronRightIcon aria-hidden className={cn("size-4 shrink-0 transition-transform motion-reduce:transition-none rtl:rotate-180", open && "rotate-90 rtl:rotate-90")} />
         <span className="min-w-0 flex-1">

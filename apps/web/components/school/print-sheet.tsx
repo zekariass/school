@@ -40,7 +40,7 @@ export function PrintSheetView({ classId }: { classId: string }) {
           <span className="grid size-14 place-items-center rounded-lg bg-muted text-muted-foreground">
             <RefreshCwIcon className="size-7" aria-hidden />
           </span>
-          <h1 className="text-xl font-bold">{t("lostTitle")}</h1>
+          <h1 className="text-title2">{t("lostTitle")}</h1>
           <p className="max-w-sm text-muted-foreground">{t("lostBody")}</p>
           <Button asChild>
             <Link href={back}>{t("issueAgain")}</Link>
@@ -67,7 +67,7 @@ export function PrintSheetView({ classId }: { classId: string }) {
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold">{t("heading", { class: sheet.className })}</h1>
+            <h1 className="text-title1">{t("heading", { class: sheet.className })}</h1>
             <p className="text-muted-foreground">
               {t("summary", { count: printable.length, pages: pages.length })}
               {expiry ? ` · ${t("validUntil", { date: formatInstant(expiry) })}` : ""}
@@ -205,7 +205,7 @@ export function BulkPrintView() {
           <span className="grid size-14 place-items-center rounded-lg bg-muted text-muted-foreground">
             <RefreshCwIcon className="size-7" aria-hidden />
           </span>
-          <h1 className="text-xl font-bold">{t("lostTitle")}</h1>
+          <h1 className="text-title2">{t("lostTitle")}</h1>
           <p className="max-w-sm text-muted-foreground">{tb("lostBody")}</p>
           <Button asChild>
             <Link href={back}>{tb("issueAgain")}</Link>
@@ -235,7 +235,7 @@ export function BulkPrintView() {
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold">{tb("heading", { classes: classes.length })}</h1>
+            <h1 className="text-title1">{tb("heading", { classes: classes.length })}</h1>
             <p className="text-muted-foreground">{t("summary", { count: cardCount, pages: pageCount })}</p>
           </div>
           <div className="flex flex-wrap items-end gap-3">

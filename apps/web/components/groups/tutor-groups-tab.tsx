@@ -83,9 +83,9 @@ export function ClassCard({ mine, onEdit, onSection, onArchive }: { mine: ClassM
   const actions = classActions(mine.status);
   const status = mine.status ?? "DRAFT";
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border p-4" data-testid="tutor-class" data-status={status}>
+    <li className="flex flex-col gap-3 rounded-lg border p-4" data-testid="tutor-class" data-status={status}>
       <div className="flex flex-wrap items-start gap-4">
-        <div className="aspect-video w-32 shrink-0 overflow-hidden rounded-xl bg-muted">
+        <div className="aspect-video w-32 shrink-0 overflow-hidden rounded-lg bg-muted">
           <MediaImage
             mediaId={mine.imageMediaId}
             variant="THUMB"
@@ -175,7 +175,7 @@ function SectionLine({ section, minutes, maxLearners, home }: { section: Section
   const rhythm = useRhythm();
   return (
     <li>
-      <Link href={tutorSectionHref(section.id ?? "")} className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3 hover:bg-accent/40" data-testid="tutor-section-line">
+      <Link href={tutorSectionHref(section.id ?? "")} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 hover:bg-accent/40" data-testid="tutor-section-line">
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{rhythm.line({ firstSessionAt: firstInstantOf(section) }, minutes)}</p>
           <p className="text-sm text-muted-foreground">

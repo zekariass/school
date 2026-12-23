@@ -5,11 +5,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { useFormatDate } from "@/components/calendar-preference";
 import { EmptyNotice } from "@/components/console/states";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { formatCount, formatRatio, formatSeconds } from "@/lib/analytics/format";
 import { isKnownDimension, isKnownMetric, isKnownRate, nameKey, shapeReport, type AreaTable, type FigureRow, type RateRow, type ReleaseGateReport, type WeekColumn } from "@/lib/analytics/shape";
 
-const NUMBER_CELL = "text-end tabular-nums";
 const ROW_HEAD = "sticky start-0 z-10 min-w-56 max-w-72 bg-card whitespace-normal";
 
 /**
@@ -63,7 +62,7 @@ function TableSection({ title, hint, headingId, children }: { title: string; hin
 /** The scrolling frame of a wide table: reachable and scrollable by keyboard, named by its heading. */
 function Scroller({ labelledBy, children }: { labelledBy: string; children: React.ReactNode }) {
   return (
-    <div role="region" aria-labelledby={labelledBy} tabIndex={0} className="rounded-2xl border bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+    <div role="region" aria-labelledby={labelledBy} tabIndex={0} className="rounded-lg border bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
       {children}
     </div>
   );
@@ -107,9 +106,9 @@ function RatesTable({ weeks, rates, showSchools, labelledBy }: { weeks: readonly
                 {t("week.schools")}
               </TableHead>
               {weeks.map((w) => (
-                <TableCell key={w.weekStart} className={`${NUMBER_CELL} text-muted-foreground`}>
+                <TableNumberCell key={w.weekStart} className="text-muted-foreground">
                   {formatCount(w.schoolsReporting, locale)}
-                </TableCell>
+                </TableNumberCell>
               ))}
             </TableRow>
           ) : null}
@@ -119,7 +118,7 @@ function RatesTable({ weeks, rates, showSchools, labelledBy }: { weeks: readonly
                 {label(row.rate)}
               </TableHead>
               {row.cells.map((cell, i) => (
-                <TableCell key={weeks[i]!.weekStart} className={NUMBER_CELL}>
+                <TableNumberCell key={weeks[i]!.weekStart}>
                   {cell === null ? (
                     <Missing />
                   ) : cell.value === undefined ? (
@@ -137,7 +136,7 @@ function RatesTable({ weeks, rates, showSchools, labelledBy }: { weeks: readonly
                       </span>
                     </>
                   )}
-                </TableCell>
+                </TableNumberCell>
               ))}
             </TableRow>
           ))}
@@ -186,7 +185,7 @@ function FigureCell({ cell, hasSum }: { cell: FigureRow["cells"][number]; hasSum
   const t = useTranslations("analytics");
   const locale = useLocale();
   return (
-    <TableCell className={NUMBER_CELL}>
+    <TableNumberCell>
       {cell === null ? (
         <Missing />
       ) : (
@@ -197,7 +196,7 @@ function FigureCell({ cell, hasSum }: { cell: FigureRow["cells"][number]; hasSum
           ) : null}
         </>
       )}
-    </TableCell>
+    </TableNumberCell>
   );
 }
 

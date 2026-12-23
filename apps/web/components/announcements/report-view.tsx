@@ -99,7 +99,7 @@ function Stat({ label, value, of, hint, testId }: { label: string; value: number
     <div className="flex flex-col gap-1 rounded-lg border bg-card p-4" data-testid={testId}>
       <dt className="text-sm font-semibold text-muted-foreground">{label}</dt>
       <dd className="flex flex-wrap items-baseline gap-x-2">
-        <span className="text-3xl font-bold tabular-nums" data-testid={`${testId}-value`}>
+        <span className="font-heading text-numeral tabular-nums" data-testid={`${testId}-value`}>
           {value}
         </span>
         {of !== undefined ? (
@@ -166,7 +166,7 @@ function ChannelTable({ report }: { report: ReportSummary }) {
             <TableRow key={key} data-testid={`channel-${key}`}>
               <TableHead scope="row" className="font-semibold">{t(`channel.${key}`)}</TableHead>
               <TableNumberCell>{counts.sent}</TableNumberCell>
-              <TableCell className={cn("text-end tabular-nums", counts.failed > 0 && "font-bold text-destructive")}>{counts.failed}</TableCell>
+              <TableNumberCell className={cn(counts.failed > 0 && "font-bold text-destructive")}>{counts.failed}</TableNumberCell>
               <TableNumberCell>{counts.skipped}</TableNumberCell>
               <TableNumberCell>{counts.pending}</TableNumberCell>
             </TableRow>

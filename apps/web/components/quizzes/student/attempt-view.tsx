@@ -22,6 +22,7 @@ import type { PaperAttempt } from "@/lib/quizzes/student/types";
 import { cn } from "@/lib/utils";
 import { QuestionInput } from "./question-input";
 import { usePaper } from "./use-student-quizzes";
+import { Notice } from "@/components/ui/notice";
 
 /** While time is up and the API has not yet ended the attempt, it is asked again this often. */
 const ENDING_POLL_MS = 3000;
@@ -242,10 +243,8 @@ export function Paper({ schoolId, quizId, attemptId, attempt, receivedAt }: Atte
         {warning ? t(`warning.${warning}`) : ""}
       </p>
       {timeUp ? (
-        <p role="status" className="flex items-center gap-2 rounded-lg bg-muted p-3 font-medium">
-          <AlertTriangleIcon aria-hidden className="size-5 shrink-0" />
-          {t("warning.up")}
-        </p>
+        <Notice tone="neutral" icon={AlertTriangleIcon} role="status">{t("warning.up")}
+        </Notice>
       ) : null}
 
       <form autoComplete="off" onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-4">

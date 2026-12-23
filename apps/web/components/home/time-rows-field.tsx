@@ -61,7 +61,7 @@ export function TimeRowsField({
       {rows.map((row, index) => {
         const problem = problems?.[index] ?? null;
         return (
-          <div key={index} role="group" aria-label={t("timeRow", { n: index + 1 })} className="flex flex-col gap-2 rounded-2xl border p-3" data-testid={`${testId}-row`}>
+          <div key={index} role="group" aria-label={t("timeRow", { n: index + 1 })} className="flex flex-col gap-2 rounded-lg border p-3" data-testid={`${testId}-row`}>
             <div className="flex flex-wrap items-end gap-3">
               <FormField label={t("date")} {...(row.date ? { hint: formatDate(row.date) } : {})} className="min-w-40 flex-1">
                 {(props) => <Input {...props} type="date" min={today} value={row.date} onChange={(event) => setRow(index, { date: event.target.value })} />}

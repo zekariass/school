@@ -150,7 +150,7 @@ export function DocumentRow({ doc, caps, onAction }: { doc: SchoolDocument; caps
   const name = doc.studentName ?? t("registry.unknownStudent");
 
   return (
-    <Card className="shadow-sm" data-testid={`document-${doc.id}`}>
+    <Card data-testid={`document-${doc.id}`}>
       <CardContent className="flex flex-col gap-3 px-4 py-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">

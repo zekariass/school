@@ -36,14 +36,14 @@ export function StaffReports() {
         <h2 id="staff-reports-title" className="text-heading">
           {t("title")}
         </h2>
-        <div role="group" aria-label={t("kind")} className="inline-flex gap-1 rounded-lg bg-muted p-1">
+        <div role="group" aria-label={t("kind")} className="inline-flex gap-1 rounded-md border-[1.5px] border-border-strong bg-raised p-1">
           {(["monthly", "daily"] as const).map((k) => (
             <button
               key={k}
               type="button"
               aria-pressed={kind === k}
               onClick={() => setKind(k)}
-              className={cn("min-h-10 rounded-lg px-4 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background", kind === k ? "bg-background" : "text-muted-foreground")}
+              className={cn("min-h-10 rounded-sm px-4 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background", kind === k ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-pressed")}
               data-testid={`staff-report-${k}`}
             >
               {t(k)}

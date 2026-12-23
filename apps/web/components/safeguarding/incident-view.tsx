@@ -147,9 +147,9 @@ function IncidentBody({ incidentId, initial }: { incidentId: string; initial: In
             </Button>
           </p>
         ) : null}
-        <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground" data-testid="incident-nobody-told">
+        <Notice tone="neutral" data-testid="incident-nobody-told">
           {t("nobodyTold")}
-        </p>
+        </Notice>
       </header>
 
       {error ? (

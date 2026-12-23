@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { Badge } from "./badge";
 import { buttonVariants } from "./button";
 import { Card } from "./card";
+import { ChipCheck } from "./chip";
 import { Input } from "./input";
 import { Notice } from "./notice";
 import { Skeleton } from "./skeleton";
@@ -184,5 +185,15 @@ describe("the primitives carry no shadow, capsule or palette scale", () => {
     expect(source, "no text-primary (the fill is not a text colour)").not.toMatch(/text-primary(?!-)/);
     // Capsules are for dots, counters and the switch only.
     if (name !== "switch.tsx" && name !== "badge.tsx") expect(source).not.toContain("rounded-full");
+  });
+});
+
+describe("ChipCheck", () => {
+  it("marks a selected chip with a decorative check and nothing otherwise", () => {
+    const on = html(<ChipCheck selected />);
+    expect(on).toContain("<svg");
+    expect(on).toContain('aria-hidden="true"');
+    expect(on).toContain('data-slot="chip-check"');
+    expect(html(<ChipCheck selected={false} />)).toBe("");
   });
 });

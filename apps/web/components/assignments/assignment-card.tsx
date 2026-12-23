@@ -18,7 +18,7 @@ export function AssignmentCard({ assignment, href, timeZone }: { assignment: Ass
     <li>
       <Link
         href={href}
-        className="flex min-h-11 flex-col gap-2 rounded-2xl border bg-card p-4 transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+        className="flex min-h-11 flex-col gap-2 rounded-lg border bg-card p-4 transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         data-testid="assignment-card"
       >
         <span className="flex flex-wrap items-center gap-2">

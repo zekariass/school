@@ -101,7 +101,7 @@ function CardRow({ card, slug, onRevoke }: { card: IdCard; slug: string; onRevok
   const zone = useDisplayPlace()?.timeZone ?? school.timezone;
   const [today] = useState(() => localDateIn(zone, new Date()));
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border bg-card p-3" data-testid={`idcard-row-${card.id}`}>
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-card p-3" data-testid={`idcard-row-${card.id}`}>
       <MediaImage
         mediaId={card.photoMediaId}
         variant="THUMB"
@@ -114,7 +114,7 @@ function CardRow({ card, slug, onRevoke }: { card: IdCard; slug: string; onRevok
       <div className="min-w-0 flex-1">
         <p className="font-semibold break-words">{card.displayName}</p>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          <Badge variant={card.state === "ACTIVE" ? "default" : card.state === "REVOKED" ? "destructive" : "outline"}>{tc(`state.${card.state as "ACTIVE"}`)}</Badge>
+          <Badge variant={card.state === "ACTIVE" ? "success" : card.state === "REVOKED" ? "destructive" : "outline"}>{tc(`state.${card.state as "ACTIVE"}`)}</Badge>
           {card.subjectType === "STAFF" ? <Badge variant="secondary">{t("staffTag")}</Badge> : null}
           <span className="font-mono">{card.cardNo}</span>
           {card.studentNumber ? <span className="font-mono">{card.studentNumber}</span> : null}

@@ -52,7 +52,7 @@ export function TutorReviewsTab() {
         {query.isPending ? <LoadingRows rows={3} /> : null}
         {query.isError ? <ErrorNotice message={problemText(query.error, t("loadFailed"))} onRetry={() => void query.refetch()} /> : null}
         {summary && summary.reviewsEnabled === false ? (
-          <p role="status" className="rounded-xl border p-3 text-sm" data-testid="reviews-off">
+          <p role="status" className="rounded-lg border p-3 text-sm" data-testid="reviews-off">
             {t("off")}
           </p>
         ) : null}
@@ -69,7 +69,7 @@ export function TutorReviewsTab() {
           </div>
         ) : null}
         {summary && summary.reviewsEnabled && !summary.shownPublicly ? (
-          <p role="status" className="rounded-xl border p-3 text-sm" data-testid="not-public-yet">
+          <p role="status" className="rounded-lg border p-3 text-sm" data-testid="not-public-yet">
             {t("notShown", { min: summary.publicMinimum ?? 0 })}
           </p>
         ) : null}

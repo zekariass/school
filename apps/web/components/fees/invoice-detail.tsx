@@ -48,7 +48,7 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-2xl font-bold">{t("title", { number: data.number })}</h2>
+          <h2 className="text-title1">{t("title", { number: data.number })}</h2>
           <p className="text-muted-foreground">
             <Link href={`${base}/students/${data.studentId}`} className="font-semibold underline-offset-4 hover:underline">
               {data.studentName}

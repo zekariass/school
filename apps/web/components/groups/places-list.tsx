@@ -57,7 +57,7 @@ export function PlaceRow({ place }: { place: GroupPlace }) {
   const when = useWhen();
   const first = [...(place.sessions ?? [])].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0))[0];
   return (
-    <li className="flex flex-col gap-1 rounded-2xl border bg-card p-4" data-testid="place-list-row" data-status={place.status}>
+    <li className="flex flex-col gap-1 rounded-lg border bg-card p-4" data-testid="place-list-row" data-status={place.status}>
       <Link href={placeHref(place.id ?? "")} className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="font-semibold break-words">{place.classTitle}</p>

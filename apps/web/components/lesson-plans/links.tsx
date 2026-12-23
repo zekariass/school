@@ -87,7 +87,7 @@ export function ObjectivesSection({ plan, beforeChange }: { plan: Plan; beforeCh
       ) : (
         <ul className="flex flex-col gap-1.5">
           {list.map((tag) => (
-            <li key={tag.objective.id} className="flex items-start gap-2 rounded-xl border p-2.5">
+            <li key={tag.objective.id} className="flex items-start gap-2 rounded-lg border p-2.5">
               <ObjectiveText objective={tag.objective} />
             </li>
           ))}
@@ -150,14 +150,14 @@ export function ResourcesSection({ plan, beforeChange }: { plan: Plan; beforeCha
           {plan.resources.map((resource) => (
             <li key={resource.resourceId}>
               {on ? (
-                <Link href={resourcePath(school.slug, resource.resourceId)} className="flex min-h-11 flex-wrap items-center gap-2 rounded-xl border p-2.5 text-sm hover:bg-muted">
+                <Link href={resourcePath(school.slug, resource.resourceId)} className="flex min-h-11 flex-wrap items-center gap-2 rounded-lg border p-2.5 text-sm hover:bg-muted">
                   <span className="min-w-0 flex-1 font-medium">{resource.title}</span>
                   <span className="text-muted-foreground">
                     <ResourceType type={resource.resourceType} />
                   </span>
                 </Link>
               ) : (
-                <p className="rounded-xl border p-2.5 text-sm">{resource.title}</p>
+                <p className="rounded-lg border p-2.5 text-sm">{resource.title}</p>
               )}
             </li>
           ))}
@@ -214,7 +214,7 @@ function ResourcesDialog({ plan, onClose }: { plan: Plan; onClose: () => void })
           ) : (
             <ul className="flex flex-col gap-1.5">
               {chosen.map((resource) => (
-                <li key={resource.resourceId} className="flex items-center gap-2 rounded-xl border p-2.5 text-sm">
+                <li key={resource.resourceId} className="flex items-center gap-2 rounded-lg border p-2.5 text-sm">
                   <span className="min-w-0 flex-1">{resource.title}</span>
                   <Button type="button" variant="ghost" size="icon" className="size-11" aria-label={t("remove", { title: resource.title })} onClick={() => setChosen(chosen.filter((r) => r.resourceId !== resource.resourceId))}>
                     <XIcon aria-hidden />
@@ -243,7 +243,7 @@ function ResourcesDialog({ plan, onClose }: { plan: Plan; onClose: () => void })
           ) : (
             <ul className="flex max-h-56 flex-col gap-1.5 overflow-y-auto">
               {query.data.items.map((resource) => (
-                <li key={resource.id} className="flex items-center gap-2 rounded-xl border p-2.5 text-sm">
+                <li key={resource.id} className="flex items-center gap-2 rounded-lg border p-2.5 text-sm">
                   <span className="min-w-0 flex-1">{resource.title}</span>
                   <Button
                     type="button"

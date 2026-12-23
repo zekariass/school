@@ -15,7 +15,7 @@ import { StatTile } from "@/components/school/stat-tile";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
 import { accountProblems, accountTone, payoutTone, type AccountDraft, type AccountStatus, type EntryType, type PayoutStatus } from "@/lib/settlements/core";
@@ -81,7 +81,7 @@ export function SchoolPayoutsView() {
           {t("account.title")}
         </h2>
         {o.account ? (
-          <Card className="shadow-sm">
+          <Card>
             <CardContent className="flex flex-wrap items-center justify-between gap-3 px-4 py-4">
               <div className="flex min-w-0 flex-col">
                 <span className="font-semibold">{o.account.bankName}</span>
@@ -132,9 +132,9 @@ export function SchoolPayoutsView() {
                         {formatInstant(p.createdAt)}
                       </Link>
                     </TableCell>
-                    <TableCell className="text-end font-semibold">
+                    <TableNumberCell className="font-semibold">
                       <Money minor={p.amountMinor} currency={p.currencyCode} />
-                    </TableCell>
+                    </TableNumberCell>
                     <TableCell>
                       <PayoutStatusBadge status={p.status} />
                     </TableCell>
@@ -170,9 +170,9 @@ export function SchoolPayoutsView() {
                     <TableCell className="whitespace-normal">{te(e.entryType as EntryType)}</TableCell>
                     <TableCell className="tabular-nums">{e.receiptNumber ?? "—"}</TableCell>
                     <TableCell>{formatInstant(e.availableAt)}</TableCell>
-                    <TableCell className="text-end font-semibold">
+                    <TableNumberCell className="font-semibold">
                       <Money minor={e.amountMinor} currency={e.currencyCode} />
-                    </TableCell>
+                    </TableNumberCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -235,7 +235,6 @@ function AccountDialog({ onClose }: { onClose: () => void }) {
         {(props) => (
           <Input
             {...props}
-            className="rounded-xl"
             autoComplete="off"
             spellCheck={false}
             inputMode="text"
@@ -276,7 +275,7 @@ export function SchoolPayoutDetail({ payoutId }: { payoutId: string }) {
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-2xl font-bold">
+          <h2 className="text-title1">
             <Money minor={p.amountMinor} currency={p.currencyCode} />
           </h2>
           <p className="text-muted-foreground">{t("detail.subtitle", { date: formatInstant(p.createdAt), account: p.accountMasked })}</p>
@@ -335,9 +334,9 @@ export function SchoolPayoutDetail({ payoutId }: { payoutId: string }) {
                     <TableCell>{formatInstant(l.occurredAt)}</TableCell>
                     <TableCell className="whitespace-normal">{te(l.entryType as EntryType)}</TableCell>
                     <TableCell className="tabular-nums">{l.receiptNumber ?? "—"}</TableCell>
-                    <TableCell className="text-end font-semibold">
+                    <TableNumberCell className="font-semibold">
                       <Money minor={l.amountMinor} currency={l.currencyCode} />
-                    </TableCell>
+                    </TableNumberCell>
                   </TableRow>
                 ))}
               </TableBody>

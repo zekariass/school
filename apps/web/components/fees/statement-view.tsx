@@ -41,7 +41,7 @@ export function StatementView({ studentId }: { studentId: string }) {
         {t("back")}
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold">{t("title", { name: studentName })}</h2>
+        <h2 className="text-title1">{t("title", { name: studentName })}</h2>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline">
             <Link href={`${base}/receipts?studentId=${studentId}`}>{t("receipts")}</Link>

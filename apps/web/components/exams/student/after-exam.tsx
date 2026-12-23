@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { schoolResultsPath } from "@/lib/grading/paths";
 import { quizReviewPath } from "@/lib/quizzes/paths";
 
-const linkClass = "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold hover:bg-accent";
+const linkClass = "inline-flex min-h-11 items-center rounded-md border-[1.5px] border-border-strong bg-raised px-4 text-button hover:bg-pressed";
 
 /**
  * What follows an exam that is over: marks and released answers are the quiz engine's, shown by its own pages and offered only

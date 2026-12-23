@@ -16,6 +16,7 @@ import { itemTypeKey, knownOr, roleKey } from "@/lib/moderation/view";
 import { cn } from "@/lib/utils";
 import { useModerationScope } from "./scope";
 import { TutorCaseRead } from "./tutor-case-read";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The reported content, read through its owner's audited path (`GET /moderation/cases/{id}/content`). It is read only
@@ -58,7 +59,7 @@ export function ContentPanel({ caseId, targetId, skip }: { caseId: string; /** T
         </p>
       ) : null}
       {outcome ? (
-        <div role="alert" className="flex flex-col gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive" data-testid="content-error">
+        <Notice tone="danger" role="alert" data-testid="content-error">
           <p className="font-medium">
             {outcome.kind === "nothing"
               ? t("gone")
@@ -72,7 +73,7 @@ export function ContentPanel({ caseId, targetId, skip }: { caseId: string; /** T
               {t("retry")}
             </Button>
           </div>
-        </div>
+        </Notice>
       ) : null}
       {query.data ? <ContentBody content={query.data} caseId={caseId} targetId={targetId} /> : null}
     </section>

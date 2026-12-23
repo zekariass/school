@@ -15,6 +15,7 @@ import { FormField } from "@/components/console/form-field";
 import { Button } from "@/components/ui/button";
 import { getBrowserApi } from "@/lib/api-client";
 import { ApiRequestError, ensureOk } from "@/lib/api-error";
+import { Notice } from "@/components/ui/notice";
 
 /** Where "Sign in again" returns to when a first password needs a fresh sign-in (`auth.reauthentication_required`). */
 function signInAgainHref(locale: string): string {
@@ -124,7 +125,7 @@ export function ChangePasswordForm({
 
       <div aria-live="polite" className="empty:hidden">
         {problemText && !problemField ? (
-          <div role="alert" className="flex flex-col items-start gap-2 rounded-lg bg-destructive/10 p-3 text-sm font-medium text-destructive">
+          <Notice tone="danger" role="alert">
             <p>{problemText}</p>
             {needsSignIn ? (
               <Button
@@ -143,7 +144,7 @@ export function ChangePasswordForm({
                 {t("signInAgain")}
               </Button>
             ) : null}
-          </div>
+          </Notice>
         ) : null}
       </div>
 
