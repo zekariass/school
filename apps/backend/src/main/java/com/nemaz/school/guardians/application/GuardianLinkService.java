@@ -525,6 +525,11 @@ public class GuardianLinkService {
 		if (link.status() != LinkStatus.PENDING) {
 			throw ApiException.conflict("guardian_link.not_pending");
 		}
+		// Four eyes (U-53): a teacher never approves or rejects a request that came from their own invitation or parent code,
+		// so one person cannot both name an adult and make them a verified guardian. Administrators verify as before.
+		if (!this.rules.manages(user, schoolId) && invitedBy(link.invitationId()).filter(user.userId()::equals).isPresent()) {
+			throw ApiException.forbidden("guardian_link.verify_own_invitation");
+		}
 		return link;
 	}
 
@@ -549,7 +554,22 @@ public class GuardianLinkService {
 			.filter((st) -> this.rules.activeStudent(schoolId, st))
 			.filter((st) -> manager || this.rules.mayReadLinks(user, schoolId, st))
 			.orElseThrow(() -> ApiException.notFound("guardian_link.not_found"));
-		return find(linkId).filter((r) -> r.studentId().equals(studentId)).orElseThrow();
+		LinkRow link = find(linkId).filter((r) -> r.studentId().equals(studentId)).orElseThrow();
+		// D9: a custody-restricted link is invisible to everyone but administrators, also by its id.
+		if (!manager && link.custodyRestricted()) {
+			throw ApiException.notFound("guardian_link.not_found");
+		}
+		return link;
+	}
+
+	private java.util.Optional<UUID> invitedBy(UUID invitationId) {
+		if (invitationId == null) {
+			return java.util.Optional.empty();
+		}
+		return this.jdbc.sql("select invited_by from invitations where id = :id")
+			.param("id", invitationId)
+			.query(UUID.class)
+			.optional();
 	}
 
 	private void welcome(ProvisionedUser adult, SchoolRef school) {

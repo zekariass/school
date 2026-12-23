@@ -141,7 +141,8 @@ class GuardianAccessTest extends GuardianTestSupport {
 		assertThat(this.jdbc.queryForList("select coalesce(metadata::text, '') || coalesce(changes::text, '') from audit_logs"
 				+ " where target_id = ?", String.class, link)).isNotEmpty()
 			.noneMatch((row) -> row.contains("Court order"));
-		call(HttpMethod.PATCH, linkUrl, s.lead(), Map.of("custodyRestricted", false), 403);
+		// ...not even by its id: a teacher who tries to change it is told it does not exist
+		call(HttpMethod.PATCH, linkUrl, s.lead(), Map.of("custodyRestricted", false), 404);
 
 		call(HttpMethod.PATCH, linkUrl, s.admin(), Map.of("custodyRestricted", false), 200);
 		get(classUrl, guardian);
@@ -155,6 +156,46 @@ class GuardianAccessTest extends GuardianTestSupport {
 		call(HttpMethod.GET, classUrl, guardian, null, 404);
 		assertThat(get("/api/v1/me", guardian).get("memberships")).isEmpty();
 		call(HttpMethod.PATCH, linkUrl, s.admin(), Map.of("primary", true), 409);
+	}
+
+	@Test
+	void aTeacherNeverApprovesOrRejectsARequestFromTheirOwnInvitation() throws Exception {
+		Setup s = setup("Four eyes school");
+		String phone = newPhone();
+		String token = inviteBySms(s, s.lead(), phone);
+		acceptWithCode(token(token), phone, Map.of("displayName", "Almaz Bekele", "preferredLanguage", "en"));
+		String base = school(s.schoolId()) + "/guardian-links/" + linkOf(s.studentId(), userByPhone(phone)).get("id").asString();
+		assertThat(errorCode(post(base + "/approve", s.lead(), null, 403))).isEqualTo("guardian_link.verify_own_invitation");
+		assertThat(errorCode(post(base + "/reject", s.lead(), Map.of("note", "x"), 403)))
+			.isEqualTo("guardian_link.verify_own_invitation");
+		assertThat(linkOf(s.studentId(), userByPhone(phone)).get("status").asString()).isEqualTo("PENDING");
+		// another lead teacher of the same student may decide it
+		UUID otherLead = this.personas.newTeacher(s.schoolId(), "four-eyes-other-lead");
+		UUID otherClass = this.personas.newClass(s.schoolId(), "1A art");
+		this.personas.addTeacherToClass(s.schoolId(), otherClass, otherLead, "LEAD", null);
+		this.personas.addStudentToClass(s.schoolId(), otherClass, s.studentId());
+		assertThat(post(base + "/approve", as(otherLead), null, 200).get("status").asString()).isEqualTo("ACTIVE");
+
+		// an administrator still verifies an invitation of their own
+		String second = newPhone();
+		String adminToken = inviteBySms(s, s.admin(), second);
+		acceptWithCode(token(adminToken), second, Map.of("displayName", "Hana Bekele", "preferredLanguage", "en"));
+		String secondLink = linkOf(s.studentId(), userByPhone(second)).get("id").asString();
+		post(school(s.schoolId()) + "/guardian-links/" + secondLink + "/approve", s.admin(), null, 200);
+	}
+
+	@Test
+	void aCustodyRestrictedRequestIsInvisibleToTeachersEvenByItsId() throws Exception {
+		Setup s = setup("Restricted request school");
+		UUID co = this.personas.newTeacher(s.schoolId(), "restricted-co");
+		this.personas.addTeacherToClass(s.schoolId(), s.classId(), co, "CO_TEACHER", null);
+		UUID link = this.personas.linkGuardian(s.studentId(), this.personas.newUser("restricted-adult").userId(), "PENDING", true);
+		String base = school(s.schoolId()) + "/guardian-links/" + link;
+		for (Persona teacher : List.of(s.lead(), as(co))) {
+			assertThat(errorCode(post(base + "/approve", teacher, null, 404))).isEqualTo("guardian_link.not_found");
+			assertThat(errorCode(post(base + "/reject", teacher, Map.of("note", "x"), 404))).isEqualTo("guardian_link.not_found");
+		}
+		post(base + "/reject", s.admin(), Map.of("note", "Restricted"), 200);
 	}
 
 	@Test
