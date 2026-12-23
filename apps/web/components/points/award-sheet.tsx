@@ -233,7 +233,7 @@ export function SkillTile({
       style={{ backgroundColor: background, color: readableOn(background) }}
       className={cn(
         "flex min-h-24 w-full flex-col items-center justify-center gap-1 rounded-lg p-3 text-center font-bold transition-transform",
-        "motion-safe:active:scale-95 motion-safe:hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60",
+        "motion-safe:active:scale-95 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60",
         category.polarity === "NEEDS_WORK" && "outline-2 -outline-offset-4 outline-dashed outline-current",
       )}
     >

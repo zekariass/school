@@ -43,7 +43,7 @@ export function AnnouncementListItem({
         data-announcement-id={card.id}
         data-new={isNew ? "true" : undefined}
         className={cn(
-          "flex min-h-16 items-center gap-3 rounded-lg border bg-card p-4 transition-all hover:-translate-y-0.5 hover:bg-accent",
+          "flex min-h-16 items-center gap-3 rounded-lg border bg-card p-4 transition-all hover:bg-accent",
           urgent && "border-destructive border-s-4",
           isNew && !urgent && "border-primary/50 bg-primary/5",
           withdrawn && "bg-muted/50 text-muted-foreground",
