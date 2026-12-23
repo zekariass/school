@@ -15,6 +15,8 @@ export const P = {
   // M13d (Safeguarding_Rules S7): all held at PLATFORM scope.
   usersSearch: "platform.users.search",
   usersLock: "platform.users.lock",
+  // U-51: platform administrators reset another account's second factor
+  usersMfaReset: "platform.users.mfa_reset",
   supportView: "platform.support.view",
   healthRead: "platform.health.read",
   // M14a (D44): the release-gate analytics, held at PLATFORM scope.

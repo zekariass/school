@@ -26,6 +26,19 @@ final class MatrixAllowList {
 		publicEndpoint("POST /api/v1/auth/otp/verify", signIn + "OtpSignInTest");
 		publicEndpoint("POST /api/v1/auth/password", signIn + "PasswordSignInTest");
 		publicEndpoint("POST /api/v1/auth/login-code", signIn + "LoginCodeSignInTest");
+		// u51 second factor
+		publicEndpoint("POST /api/v1/auth/mfa/verify", signIn + "SecondFactorTest (the challenge token of the first step is the "
+				+ "credential: single use, five answers, five minutes; replay, limits) and SecondFactorNoSecretLeakTest");
+		String ownFactor = "needs a sign-in but acts only on the caller's own second factor (no id in the path), and would switch the shared "
+				+ "personas' second factor on or off for the other cases: tested by ";
+		publicEndpoint("POST /api/v1/me/mfa/totp", ownFactor + "SecondFactorTest#enrolmentShowsTheSecretOnceAndNeedsAFirstCode and "
+				+ "#anAccountManagedByASchoolCannotEnrol");
+		publicEndpoint("POST /api/v1/me/mfa/totp/confirm", ownFactor + "SecondFactorTest#enrolmentShowsTheSecretOnceAndNeedsAFirstCode and "
+				+ "#aShownSecretWaitsFifteenMinutesForItsFirstCode");
+		publicEndpoint("POST /api/v1/me/mfa/verify", ownFactor + "SecondFactorTest#everySessionOfAnEnrolledAccountMustProveTheFactor, "
+				+ "#aCodeIsNeverAcceptedTwice and #codeChecksAreLimitedPerAccount");
+		publicEndpoint("POST /api/v1/me/mfa/disable", ownFactor + "SecondFactorTest#switchingOffNeedsAFreshCodeAndEndsTheOtherSessions");
+		publicEndpoint("POST /api/v1/me/mfa/recovery-codes", ownFactor + "SecondFactorTest#recoveryCodesWorkOnceAndCanBeReplaced");
 		publicEndpoint("POST /api/v1/auth/refresh", signIn + "TokenLifecycleTest (the refresh token is the credential, not a bearer token)");
 		publicEndpoint("POST /api/v1/auth/logout", signIn + "TokenLifecycleTest (the refresh token is the credential, not a bearer token)");
 		publicEndpoint("POST /api/v1/invitations/otp", "public by design (SecurityConfig): a guardian invited by a school proves a phone or "

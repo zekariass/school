@@ -192,6 +192,36 @@ public class AuthRateLimits {
 				FailureMode.CLOSED);
 	}
 
+	// u51 second factor -------------------------------------------------------------------------------------------------------------
+
+	/**
+	 * Every check of a second-factor code of one account (the sign-in challenge, step-up, enrolment, switching off, new recovery
+	 * codes): 10 per 15 minutes and 30 per day, right or wrong. With three valid codes per window that keeps a guesser below one
+	 * chance in ten thousand a day. Fails closed.
+	 */
+	void secondFactorCheck(java.util.UUID userId) {
+		this.limiter.consume("mfa-verify-user", userId.toString(), 10, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
+		this.limiter.consume("mfa-verify-user-day", userId.toString(), 30, Duration.ofDays(1), CODE, FailureMode.CLOSED);
+	}
+
+	/** 50 sign-in challenge answers per client address per 15 minutes (the challenge token is the credential). Fails closed. */
+	void secondFactorChallenge(String address) {
+		String ip = ClientRequests.addressBucket(address);
+		if (ip != null) {
+			this.limiter.consume("mfa-challenge-ip", ip, 50, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
+		}
+	}
+
+	/** 10 new enrolment secrets per account per hour. Fails closed. */
+	void secondFactorEnrol(java.util.UUID userId) {
+		this.limiter.consume("mfa-enrol-user", userId.toString(), 10, Duration.ofHours(1), CODE, FailureMode.CLOSED);
+	}
+
+	/** 20 second-factor resets per platform administrator per hour. Fails closed. */
+	void secondFactorReset(java.util.UUID actorId) {
+		this.limiter.consume("mfa-reset-actor", actorId.toString(), 20, Duration.ofHours(1), CODE, FailureMode.CLOSED);
+	}
+
 	/** 10 per identifier and 50 per client address per 15 minutes. */
 	void password(String identifier, String address) {
 		String ip = ClientRequests.addressBucket(address);

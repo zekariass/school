@@ -156,7 +156,8 @@ public class MeController {
 			@NotNull @Schema(description = "ACTIVE school memberships as teacher, student or other staff (not administrative roles, which are in roleAssignments); clients build navigation and the mobile role from them") List<SchoolMembership> memberships,
 			@Schema(description = "users.home_country_code: the country the person chose or was registered in; absent when unknown") String homeCountryCode,
 			@NotNull @Schema(description = "The country that applies to this person where no school is meant: their home country, else the platform default country") CountryConfig country,
-			@NotNull @Schema(description = "Configurations of `country` and of the countries of the memberships' schools: look up membership.countryCode here (calendars, languages, calling code)") List<CountryConfig> countries) {
+			@NotNull @Schema(description = "Configurations of `country` and of the countries of the memberships' schools: look up membership.countryCode here (calendars, languages, calling code)") List<CountryConfig> countries,
+			@Schema(description = "U-51: the second factor. When required and not enrolled, show the enrolment step before anything else (every other call answers 403 mfa.enrolment_required); when enrolled and the session is not verified, ask for a code (POST /me/mfa/verify)") MeSecondFactor secondFactor) {
 
 		static MeResponse from(Me me, Locale locale) {
 			User u = me.user();
@@ -175,9 +176,14 @@ public class MeController {
 					u.getCalendarPreference(), u.getStatus(), me.hasPassword(), me.mustChangePassword(), u.getLastLoginAt(),
 					me.assignments().stream().map(RoleAssignmentSummary::from).toList(), scopes, me.avatar(), me.memberships(),
 					u.getHomeCountryCode(), CountryConfig.of(me.country(), locale.getLanguage()),
-					me.countries().stream().map((c) -> CountryConfig.of(c, locale.getLanguage())).toList());
+					me.countries().stream().map((c) -> CountryConfig.of(c, locale.getLanguage())).toList(),
+					(me.mfa() != null) ? new MeSecondFactor(me.mfa().enrolled(), me.mfa().required(), me.mfa().sessionVerified()) : null);
 		}
 
+	}
+
+	/** U-51: whether the second factor is on, whether the account's roles require it, and whether this session proved it. */
+	public record MeSecondFactor(@NotNull boolean enrolled, @NotNull boolean required, @NotNull boolean sessionVerified) {
 	}
 
 	private static final class ScopeAccumulator {

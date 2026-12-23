@@ -20,6 +20,8 @@ export default function AuthLayout() {
       <Stack.Screen name="verify" options={{ ...header, title: t('mobile.verify.title'), headerTitle: '' }} />
       <Stack.Screen name="student-code" options={{ ...header, title: t('mobile.studentCode.title') }} />
       <Stack.Screen name="password-sign-in" options={{ ...header, title: t('auth.passwordSignIn.title'), headerTitle: '' }} />
+      {/* U-51: the second step of a sign-in of an account with a second factor. */}
+      <Stack.Screen name="second-factor" options={{ ...header, title: t('secondFactor.signIn.title') }} />
     </Stack>
   );
 }

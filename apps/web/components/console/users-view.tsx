@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { LifeBuoyIcon, LockIcon, LockOpenIcon, UserSearchIcon } from "lucide-react";
+import { LifeBuoyIcon, LockIcon, LockOpenIcon, ShieldOffIcon, UserSearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { useFormatInstant } from "@/components/calendar-preference";
@@ -39,6 +39,7 @@ import {
   type UserSummary,
 } from "@/lib/console/platform-admin";
 import { NOTE_MAX, REASON_MAX, REASON_MIN, noteProblem, reasonProblem } from "@/lib/console/support";
+import { SECOND_FACTOR_RESET_REASONS, resetUserSecondFactor, type SecondFactorResetReason } from "@/lib/second-factor";
 import { SEARCH_KINDS, parseUserSearch, type SearchKind, type SearchProblem } from "@/lib/console/user-search";
 import { shortId } from "@/lib/short-id";
 import { useCan } from "./console-context";
@@ -173,10 +174,14 @@ class SearchInputError extends Error {
 
 export function UserCard({ user, onStatus }: { user: UserSummary; onStatus: (status: UserSummary["status"]) => void }) {
   const t = useTranslations("console");
+  const tf = useTranslations("secondFactor.console");
   const formatInstant = useFormatInstant();
   const canLock = useCan(P.usersLock);
   const canSupport = useCan(P.supportView);
-  const [dialog, setDialog] = useState<"lock" | "unlock" | "support" | null>(null);
+  const canResetFactor = useCan(P.usersMfaReset);
+  const [dialog, setDialog] = useState<"lock" | "unlock" | "support" | "factor" | null>(null);
+  const [secondFactor, setSecondFactor] = useState(user.secondFactor);
+  const [factorReset, setFactorReset] = useState(false);
   const [history, setHistory] = useState(false);
 
   const locked = user.status === "LOCKED";
@@ -196,6 +201,7 @@ export function UserCard({ user, onStatus }: { user: UserSummary; onStatus: (sta
             <Badge variant={locked ? "destructive" : user.status === "ACTIVE" ? "success" : "outline"}>
               {t(`users.status.${user.status}`)}
             </Badge>
+            {secondFactor ? <Badge variant="outline">{tf("badge")}</Badge> : null}
           </CardTitle>
           {user.platformRoles.length ? (
             <CardDescription className="flex flex-wrap items-center gap-2">
@@ -217,6 +223,11 @@ export function UserCard({ user, onStatus }: { user: UserSummary; onStatus: (sta
               </div>
             ))}
           </dl>
+          {factorReset ? (
+            <p role="status" className="rounded-xl bg-success/10 p-3 text-sm font-medium text-success">
+              {tf("resetDone")}
+            </p>
+          ) : null}
           <div className="flex flex-wrap gap-2">
             {canLock ? (
               locked ? (
@@ -230,6 +241,12 @@ export function UserCard({ user, onStatus }: { user: UserSummary; onStatus: (sta
                   {t("users.lock")}
                 </Button>
               )
+            ) : null}
+            {canResetFactor && secondFactor ? (
+              <Button variant="outline" onClick={() => setDialog("factor")}>
+                <ShieldOffIcon className="size-4" aria-hidden />
+                {tf("reset")}
+              </Button>
             ) : null}
             {canSupport ? (
               <Button variant="outline" onClick={() => setDialog("support")}>
@@ -260,7 +277,90 @@ export function UserCard({ user, onStatus }: { user: UserSummary; onStatus: (sta
         />
       ) : null}
       {dialog === "support" ? <SupportOpenDialog user={user} onClose={() => setDialog(null)} /> : null}
+      {dialog === "factor" ? (
+        <SecondFactorResetDialog
+          user={user}
+          onClose={() => setDialog(null)}
+          onDone={() => {
+            setSecondFactor(false);
+            setFactorReset(true);
+            setDialog(null);
+          }}
+        />
+      ) : null}
     </>
+  );
+}
+
+/**
+ * U-51: removes another account's second factor (a lost phone). A reason code is required; every session of the account ends and
+ * its owner is told. The administrator's own fresh second factor is asked for by the step-up dialog. No `Idempotency-Key`: a repeat
+ * is a harmless 409.
+ */
+function SecondFactorResetDialog({
+  user,
+  onClose,
+  onDone,
+}: {
+  user: Pick<UserSummary, "id" | "displayName">;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const t = useTranslations("console");
+  const tf = useTranslations("secondFactor.console");
+  const [reasonCode, setReasonCode] = useState<SecondFactorResetReason | "">("");
+  const submit = useMutation({
+    gcTime: 0,
+    mutationFn: async () => {
+      if (!reasonCode) throw new Error("reason");
+      await resetUserSecondFactor(user.id, reasonCode);
+    },
+    onSuccess: () => onDone(),
+  });
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && !submit.isPending && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{tf("resetTitle", { name: user.displayName })}</DialogTitle>
+          <DialogDescription>{tf("resetBody")}</DialogDescription>
+        </DialogHeader>
+        <form
+          noValidate
+          className="flex flex-col gap-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (reasonCode) submit.mutate();
+          }}
+        >
+          <FormField label={tf("reason")}>
+            {(props) => (
+              <Select value={reasonCode} onValueChange={(v) => setReasonCode(v as SecondFactorResetReason)}>
+                <SelectTrigger {...props} className="w-full">
+                  <SelectValue placeholder={tf("reasonChoose")} />
+                </SelectTrigger>
+                <SelectContent>
+                  {SECOND_FACTOR_RESET_REASONS.map((code) => (
+                    <SelectItem key={code} value={code}>
+                      {tf(`reasonCode.${code}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </FormField>
+          {submit.isError ? <ProblemNotice error={submit.error} fallback={t("saveFailed")} /> : null}
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose} disabled={submit.isPending}>
+              {t("cancel")}
+            </Button>
+            <Button type="submit" variant="destructive" disabled={!reasonCode || submit.isPending}>
+              {submit.isPending ? t("saving") : tf("resetConfirm")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 
