@@ -85,8 +85,8 @@ export const updateArt = async (schoolId: string, artId: string, body: S["Update
 export const deleteArt = async (schoolId: string, artId: string) =>
   ensureOk(await api().DELETE("/api/v1/schools/{schoolId}/certificates/art/{artId}", { params: { path: { schoolId, artId } } }));
 
-/** The id of the school's logo (media), for the editor's preview; `undefined` when the school has none. Nothing else is kept. */
-export async function fetchLogoId(slug: string): Promise<string | undefined> {
+/** The id of the school's logo (media), for the editor's preview; `null` when the school has none (a query function must never return `undefined`). Nothing else is kept. */
+export async function fetchLogoId(slug: string): Promise<string | null> {
   const school = unwrap(await api().GET("/api/v1/schools/by-slug/{slug}", { params: { path: { slug } } }));
-  return school.logo?.id;
+  return school.logo?.id ?? null;
 }
