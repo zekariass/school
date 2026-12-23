@@ -97,7 +97,7 @@ export function LibraryView() {
 }
 
 const TAB_CLASS =
-  "h-12 min-h-11 flex-none gap-2 rounded-none px-3.5 text-sm font-semibold data-[state=active]:text-primary md:text-base group-data-[variant=line]/tabs-list:after:bottom-0 group-data-[variant=line]/tabs-list:after:h-[3px] group-data-[variant=line]/tabs-list:after:rounded-full group-data-[variant=line]/tabs-list:after:bg-primary";
+  "h-12 min-h-11 flex-none gap-2 rounded-none px-3.5 text-sm font-semibold data-[state=active]:text-brand md:text-base group-data-[variant=line]/tabs-list:after:bottom-0 group-data-[variant=line]/tabs-list:after:h-[3px] group-data-[variant=line]/tabs-list:after:rounded-full group-data-[variant=line]/tabs-list:after:bg-primary";
 
 function Browse({ canContribute, canManage, resourceTypes }: { canContribute: boolean; canManage: boolean; resourceTypes: readonly string[] }) {
   const t = useTranslations("school.library");

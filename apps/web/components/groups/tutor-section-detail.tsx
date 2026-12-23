@@ -288,7 +288,7 @@ function Roster({ roster, sessions }: { roster: readonly RosterEntry[]; sessions
   return (
     <section aria-labelledby="tutor-roster" className="flex flex-col gap-3">
       <h2 id="tutor-roster" className="flex items-center gap-2 text-lg font-semibold">
-        <UsersIcon className="size-5 text-primary" aria-hidden />
+        <UsersIcon className="size-5 text-brand" aria-hidden />
         {t("roster")}
       </h2>
       {roster.length === 0 ? (

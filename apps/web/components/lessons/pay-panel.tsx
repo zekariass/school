@@ -46,12 +46,12 @@ export function PayPanel({ booking, now: nowOverride }: { booking: Booking; now?
   return (
     <section aria-labelledby="pay-title" className="flex flex-col gap-4 rounded-3xl border bg-card p-5" data-testid="pay-panel">
       <h2 id="pay-title" className="flex items-center gap-2 text-lg font-semibold">
-        <CreditCardIcon className="size-5 text-primary" aria-hidden />
+        <CreditCardIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
       </h2>
       <p className="text-sm text-muted-foreground">{t("lead")}</p>
       <p className="flex items-center gap-2 text-base" data-testid="hold-countdown">
-        <ClockIcon className="size-5 shrink-0 text-primary" aria-hidden />
+        <ClockIcon className="size-5 shrink-0 text-brand" aria-hidden />
         <span>{t("timeLeft")}</span>
         <time className="font-bold tabular-nums" role="timer" aria-live="off" dateTime={booking.holdExpiresAt}>
           {formatCountdown(remaining)}
@@ -79,7 +79,7 @@ export function HoldExpired({ tutorId }: { tutorId: string | undefined }) {
   return (
     <section className="flex flex-col items-start gap-3 rounded-3xl border border-dashed bg-card/50 p-5" role="status" data-testid="hold-expired">
       <span aria-hidden className="grid size-12 place-items-center rounded-2xl bg-accent">
-        <TimerOffIcon className="size-6 text-primary" />
+        <TimerOffIcon className="size-6 text-brand" />
       </span>
       <h2 className="text-lg font-semibold">{t("expiredTitle")}</h2>
       <p className="text-muted-foreground">{t("expiredBody")}</p>
@@ -144,7 +144,7 @@ export function PayLessonDialog({ booking, onClose }: { booking: Booking; onClos
     return (
       <p role="status" className="rounded-2xl bg-muted p-4 text-sm">
         {t("cannotOpen")}{" "}
-        <Link href={PAYMENT_RETURN_PATH} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+        <Link href={PAYMENT_RETURN_PATH} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
           {t("checkStarted")}
         </Link>
       </p>

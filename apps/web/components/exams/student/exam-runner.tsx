@@ -203,7 +203,7 @@ export function ExamPaperView({
             {t("signedOut")}
           </p>
           {/* Another tab: this one keeps the answers. */}
-          <a href={`/${locale}/sign-in`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-semibold text-primary underline">
+          <a href={`/${locale}/sign-in`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-semibold text-brand underline">
             {t("signInNewTab")}
           </a>
         </div>

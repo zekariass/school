@@ -74,7 +74,7 @@ export function StudentNav({ schools = [] }: { schools?: readonly { schoolId: st
                   active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
-                <tab.icon className={cn("size-5", active && "text-primary")} aria-hidden />
+                <tab.icon className={cn("size-5", active && "text-brand")} aria-hidden />
                 {tab.key === "messages" ? t("messaging") : tab.key === "documents" ? t("reportCards") : tab.key === "points" ? t("pointsShort") : t(tab.key)}
                 {tab.key === "messages" && badge ? (
                   <span

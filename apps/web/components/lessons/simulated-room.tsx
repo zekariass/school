@@ -15,7 +15,7 @@ export function SimulatedRoom({ role, expiresAt }: { role: string | undefined; e
   return (
     <div className="flex min-h-72 flex-col items-center justify-center gap-3 rounded-3xl border border-dashed bg-muted/40 p-8 text-center" role="region" aria-label={t("roomLabel")} data-testid="simulated-room" data-role={role}>
       <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-accent">
-        <FlaskConicalIcon className="size-7 text-primary" />
+        <FlaskConicalIcon className="size-7 text-brand" />
       </span>
       <h2 className="text-xl font-bold">{t("simulatedTitle")}</h2>
       <p className="max-w-md text-muted-foreground">{t("simulatedBody")}</p>

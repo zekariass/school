@@ -207,7 +207,7 @@ export function SessionRunner({ kind, sessionId, title, links }: { kind: "class"
           {showing ? (
             <p className="mt-4 text-sm text-muted-foreground">
               {t("leaveNote")}{" "}
-              <Link href={links.roll} className="font-semibold text-primary hover:underline" data-testid="manual-roll-link">
+              <Link href={links.roll} className="font-semibold text-brand hover:underline" data-testid="manual-roll-link">
                 {t("openRoll")}
               </Link>
             </p>

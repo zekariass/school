@@ -59,7 +59,7 @@ async function SchoolPicker() {
           </Card>
         )}
         {hasConsoleAccess(me) ? (
-          <Link href="/platform" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
+          <Link href="/platform" className="text-sm font-semibold text-brand underline-offset-4 hover:underline">
             {t("openConsole")}
           </Link>
         ) : null}

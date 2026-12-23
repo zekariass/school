@@ -53,7 +53,7 @@ export function PayInvoice({ invoice }: { invoice: GuardianInvoiceDetail }) {
         {startedHere ? (
           <p className="text-sm">
             {t("started")}{" "}
-            <Link href={PAYMENT_RETURN_PATH} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+            <Link href={PAYMENT_RETURN_PATH} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
               {t("checkStarted")}
             </Link>
           </p>
@@ -161,7 +161,7 @@ function PayDialog({ choice, invoiceId, onClose }: { choice: Choice; invoiceId: 
     return (
       <p role="status" className="rounded-2xl bg-muted p-4 text-sm">
         {t("cannotOpen")}{" "}
-        <Link href={PAYMENT_RETURN_PATH} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+        <Link href={PAYMENT_RETURN_PATH} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
           {t("checkStarted")}
         </Link>
       </p>

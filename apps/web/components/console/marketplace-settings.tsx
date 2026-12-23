@@ -96,7 +96,7 @@ export function MarketplaceSettingsView() {
       <ScopePicker allowed={allowed} onChange={setScope} />
       {scope ? <SettingGroups scope={scope} /> : <p className="text-muted-foreground">{t("settings.pickCountry")}</p>}
       {canAudit ? (
-        <Link href="/platform/audit-log?action=setting." className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+        <Link href="/platform/audit-log?action=setting." className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-brand underline-offset-4 hover:underline">
           <ScrollTextIcon className="size-4" aria-hidden />
           {t("settings.auditLink")}
         </Link>
@@ -157,7 +157,7 @@ export function SettingGroups({ scope }: { scope: ScopeRef }) {
               <p className="font-semibold">{t("settings.renewalStatement")}</p>
               <p className="text-sm text-muted-foreground">{t("settings.renewalBody")}</p>
               {canBilling ? (
-                <Link href="/platform/billing" className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+                <Link href="/platform/billing" className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-brand underline-offset-4 hover:underline">
                   <CircleDollarSignIcon className="size-4" aria-hidden />
                   {t("settings.pricesLink")}
                 </Link>

@@ -45,7 +45,7 @@ export function WorkAssignment({
 
   return (
     <div className="flex flex-col gap-6" data-testid="work-assignment">
-      <Link href={backHref} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-medium text-primary hover:underline">
+      <Link href={backHref} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-medium text-brand hover:underline">
         <ArrowLeftIcon className="size-4" aria-hidden />
         {backLabel}
       </Link>
@@ -83,7 +83,7 @@ function MyGroup({ group, forChild }: { group: AssignmentGroup | undefined; forC
   return (
     <section aria-labelledby="work-group-title" className="flex flex-col gap-1 rounded-2xl border bg-card p-5" data-testid="work-my-group">
       <h2 id="work-group-title" className="flex items-center gap-2 text-lg font-bold">
-        <UsersIcon className="size-5 text-primary" aria-hidden />
+        <UsersIcon className="size-5 text-brand" aria-hidden />
         {group ? t("title", { name: group.name }) : t("none")}
       </h2>
       {group && !forChild ? <p className="text-sm">{group.members.map((m) => m.displayName ?? t("someone")).join(", ")}</p> : null}
@@ -114,7 +114,7 @@ function Details({ assignment, latest, studentId }: { assignment: Assignment; la
             <CalendarClockIcon className="size-4" aria-hidden />
             {deadline.dueAt ? t("card.due", { when: format(deadline.dueAt) }) : t("card.noDue")}
           </p>
-          {deadline.extended ? <p className="text-sm font-medium text-primary">{t("work.moreTime")}</p> : null}
+          {deadline.extended ? <p className="text-sm font-medium text-brand">{t("work.moreTime")}</p> : null}
           <p className="text-sm text-muted-foreground">
             {`${t("detail.late")}: `}
             {assignment.allowLate ? (deadline.lateUntil ? t("detail.lateUntil", { when: format(deadline.lateUntil) }) : t("detail.lateAllowed")) : t("detail.lateNot")}
@@ -157,7 +157,7 @@ function Work({
       {feedback ? (
         <section aria-labelledby="work-feedback-title" className="flex flex-col gap-2 rounded-2xl border border-primary/30 bg-accent/40 p-5" data-testid="work-feedback">
           <h2 id="work-feedback-title" className="flex items-center gap-2 text-lg font-bold">
-            <MessageSquareTextIcon className="size-5 text-primary" aria-hidden />
+            <MessageSquareTextIcon className="size-5 text-brand" aria-hidden />
             {t("work.feedback")}
           </h2>
           <p className="whitespace-pre-wrap">{feedback.feedback}</p>

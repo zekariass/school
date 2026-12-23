@@ -173,7 +173,7 @@ function BackLink({ base, compact }: { base: string; compact?: boolean }) {
     );
   }
   return (
-    <Link href={base} className="inline-flex items-center gap-2 font-semibold text-primary" data-testid="back-to-inbox">
+    <Link href={base} className="inline-flex items-center gap-2 font-semibold text-brand" data-testid="back-to-inbox">
       <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
       {t("back")}
     </Link>
@@ -191,7 +191,7 @@ function BannerView({ banner }: { banner: Banner }) {
       data-testid={`banner-${banner.kind}`}
       className={safeguarding ? "flex items-start gap-3 rounded-2xl border border-primary/40 bg-primary/5 p-3 text-sm" : "flex items-start gap-3 rounded-2xl border bg-muted p-3 text-sm"}
     >
-      <Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+      <Icon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
       <p>{banner.kind === "closed" ? t(`closed.${banner.status === "ARCHIVED" ? "ARCHIVED" : "LOCKED"}`) : t(banner.kind)}</p>
     </div>
   );

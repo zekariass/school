@@ -52,7 +52,7 @@ function Editor({ versionId, timeZone, generatorEnabled }: { versionId: string; 
   const [tab, setTab] = useState("grid");
 
   const back = (
-    <Link href={`/s/${encodeURIComponent(school.slug)}/timetable`} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline">
+    <Link href={`/s/${encodeURIComponent(school.slug)}/timetable`} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline">
       <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
       {t("back")}
     </Link>

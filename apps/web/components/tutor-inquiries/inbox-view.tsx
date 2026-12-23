@@ -132,7 +132,7 @@ function BlocksCard() {
   return (
     <section aria-label={t("title")} className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="inquiry-blocks">
       <h2 className="flex items-center gap-2 text-lg font-bold">
-        <BanIcon className="size-5 text-primary" aria-hidden />
+        <BanIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
       </h2>
       <p className="text-sm text-muted-foreground">{t("hint")}</p>

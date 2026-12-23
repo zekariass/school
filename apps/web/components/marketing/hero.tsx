@@ -13,7 +13,7 @@ export function Hero() {
       <span aria-hidden className="pointer-events-none absolute start-1/3 -bottom-24 -z-10 size-56 rounded-full bg-coral-300/20" />
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-12 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:py-24">
         <div>
-          <p className="inline-flex rounded-full bg-card/80 px-4 py-1.5 text-sm font-bold text-primary shadow-xs ring-1 ring-primary/15">{t("hero.eyebrow")}</p>
+          <p className="inline-flex rounded-full bg-card/80 px-4 py-1.5 text-sm font-bold text-brand shadow-xs ring-1 ring-primary/15">{t("hero.eyebrow")}</p>
           <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl lg:leading-[1.05]">{t("headline")}</h1>
           <p className="mt-5 max-w-xl text-lg text-pretty text-muted-foreground sm:text-xl">{t("valueProposition")}</p>
           <div className="mt-8">
@@ -21,7 +21,7 @@ export function Hero() {
           </div>
           <p className="mt-5 text-sm text-muted-foreground">
             {t("hero.parentCode")}{" "}
-            <Link href="/connect" className="font-bold text-primary underline-offset-4 hover:underline">
+            <Link href="/connect" className="font-bold text-brand underline-offset-4 hover:underline">
               {t("hero.parentCodeLink")}
             </Link>
           </p>

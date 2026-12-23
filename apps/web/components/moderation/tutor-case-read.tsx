@@ -137,7 +137,7 @@ export function CaseReadMessages({ pages, inquirerRole, targetId }: { pages: rea
           >
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
               <span className="font-semibold">{message.senderRole === "TUTOR" ? ta("role.TUTOR") : ta(`role.${inquirerRole}`)}</span>
-              {message.id === targetId ? <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary" data-testid="tutor-case-reported">{t("reportedMessage")}</span> : null}
+              {message.id === targetId ? <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-brand" data-testid="tutor-case-reported">{t("reportedMessage")}</span> : null}
               {message.status !== "SENT" ? <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold">{t(`messageStatus.${knownOr(message.status, MESSAGE_STATUSES, "OTHER")}`)}</span> : null}
               {kinds.map((kind) => (
                 <span key={kind} className="rounded-full border border-warning/60 bg-warning/10 px-2 py-0.5 text-xs font-semibold">

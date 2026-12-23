@@ -30,7 +30,7 @@ export function ReviewPanel({ source, state }: { source: ReviewSource; state: Re
     return (
       <section className="flex flex-col gap-3 rounded-3xl border bg-card p-5" aria-label={t("section")} data-testid="review-panel" data-control="write">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <StarIcon className="size-5 text-primary" aria-hidden />
+          <StarIcon className="size-5 text-brand" aria-hidden />
           {t("rateTitle")}
         </h2>
         <p className="text-sm text-muted-foreground">{t("rateBody")}</p>
@@ -67,7 +67,7 @@ function OwnReviewCard({ source, review }: { source: ReviewSource; review: OwnRe
   return (
     <section className="flex flex-col gap-3 rounded-3xl border bg-card p-5" aria-label={t("section")} data-testid="review-panel" data-control="own" data-status={status}>
       <h2 className="flex items-center gap-2 text-lg font-semibold">
-        <MessageSquareQuoteIcon className="size-5 text-primary" aria-hidden />
+        <MessageSquareQuoteIcon className="size-5 text-brand" aria-hidden />
         {t("yours")}
       </h2>
       {status === "WITHDRAWN" ? (

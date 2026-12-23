@@ -63,7 +63,7 @@ export function GradesTab() {
         <ol className="flex flex-col gap-2">
           {rows.map((grade) => (
             <li key={grade.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card px-4 py-2">
-              <span className="grid size-9 place-items-center rounded-full bg-primary/10 font-bold text-primary">
+              <span className="grid size-9 place-items-center rounded-full bg-primary/10 font-bold text-brand">
                 {grade.sequence}
               </span>
               <span className="min-w-0 flex-1">

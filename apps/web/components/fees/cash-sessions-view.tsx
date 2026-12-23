@@ -150,7 +150,7 @@ function MySession() {
       {sentBack.rows.map((session: CashSession) => (
         <p key={session.id} className="rounded-2xl border border-dashed p-4 text-sm">
           {t("sentBack")}{" "}
-          <Link href={`${base}/cash/${session.id}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+          <Link href={`${base}/cash/${session.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
             {t("countAgain")}
           </Link>
         </p>

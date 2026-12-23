@@ -39,7 +39,7 @@ export function EmergencyLine() {
       aria-label={t("title")}
       data-testid="sign-in-emergency"
     >
-      <LifeBuoyIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+      <LifeBuoyIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
       <div className="flex flex-col gap-1">
         <p className="font-semibold">{t("title")}</p>
         <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{line.kind === "text" ? line.text : t("fallback")}</p>

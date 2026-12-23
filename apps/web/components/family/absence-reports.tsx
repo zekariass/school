@@ -61,7 +61,7 @@ export function AbsenceReports({ schoolId, studentId, childName }: { schoolId: s
         <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <CardTitle id={`absence-title-${studentId}`} className="flex items-center gap-2 text-xl">
-              <CalendarOffIcon className="size-5 text-primary" aria-hidden />
+              <CalendarOffIcon className="size-5 text-brand" aria-hidden />
               {t("title")}
             </CardTitle>
             <p className="pt-1 text-sm text-muted-foreground">{t("intro")}</p>

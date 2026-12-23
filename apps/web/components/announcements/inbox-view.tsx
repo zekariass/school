@@ -47,7 +47,7 @@ export function InboxView() {
               >
                 {t(`filters.${value}`)}
                 {count > 0 ? (
-                  <span className={cn("grid min-w-5 place-items-center rounded-full px-1.5 text-xs font-bold", filter === value ? "bg-primary-foreground text-primary" : "bg-destructive text-white")}>
+                  <span className={cn("grid min-w-5 place-items-center rounded-full px-1.5 text-xs font-bold", filter === value ? "bg-primary-foreground text-brand" : "bg-destructive text-white")}>
                     {count > 99 ? "99+" : count}
                   </span>
                 ) : null}

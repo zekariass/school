@@ -56,7 +56,7 @@ export function ConcernView() {
       <div className="mx-auto flex max-w-2xl flex-col gap-4" data-testid="concern-sent">
         <PageHeader title={t("title")} />
         <p className="flex items-start gap-3 rounded-2xl border bg-card p-4">
-          <CheckCircle2Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+          <CheckCircle2Icon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
           <span>{t("sent")}</span>
         </p>
         <div>

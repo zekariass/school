@@ -40,7 +40,7 @@ export function FamilyHome() {
         >
           <BellRingIcon className="size-5 shrink-0" aria-hidden />
           <span className="flex-1">{t("consentNeeded")}</span>
-          <span className="text-primary">{t("consentReview")}</span>
+          <span className="text-brand">{t("consentReview")}</span>
         </Link>
       ) : null}
 

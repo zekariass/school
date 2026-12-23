@@ -37,7 +37,7 @@ export function SampleNotice() {
   const t = useTranslations("school.lessonPlans.sample");
   return (
     <p className="flex items-start gap-2 rounded-2xl border bg-muted p-3 text-sm" data-testid="lesson-plan-sample">
-      <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
+      <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" />
       {t("notice")}
     </p>
   );

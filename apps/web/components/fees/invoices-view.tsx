@@ -69,7 +69,7 @@ export function InvoicesView() {
       ) : null}
       {student ? (
         <p>
-          <Link href={`${base}/students/${student.id}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+          <Link href={`${base}/students/${student.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
             {t("statementOf", { name: student.name })}
           </Link>
         </p>
@@ -93,7 +93,7 @@ export function InvoicesView() {
                 {rows.map((invoice) => (
                   <TableRow key={invoice.id}>
                     <TableCell>
-                      <Link href={`${base}/invoices/${invoice.id}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+                      <Link href={`${base}/invoices/${invoice.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
                         {invoice.number}
                       </Link>
                     </TableCell>

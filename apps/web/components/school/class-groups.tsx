@@ -62,7 +62,7 @@ export function ClassGroupsTab({ cls }: { cls: ClassView }) {
           {groups.data.map((group) => (
             <li key={group.id} className="flex flex-col gap-2 rounded-2xl border bg-card p-4">
               <div className="flex items-start gap-3">
-                <UsersRoundIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <UsersRoundIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
                 <div className="min-w-0 flex-1">
                   <h3 className="truncate font-bold">{group.name}</h3>
                   <p className="text-sm text-muted-foreground">{t("members", { count: group.studentIds.length })}</p>

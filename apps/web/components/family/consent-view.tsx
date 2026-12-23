@@ -98,7 +98,7 @@ function ChildSection({
         <CardTitle className="text-xl">{child.childName}</CardTitle>
         <p className="text-sm text-muted-foreground">{child.schoolName}</p>
         <p className="flex items-start gap-2 text-sm font-medium">
-          <InfoIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+          <InfoIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
           {t("perChild", { child: child.childName })}
         </p>
       </CardHeader>
@@ -143,7 +143,7 @@ function ItemCard({
     <section className="flex flex-col gap-3 rounded-2xl border p-4" aria-label={t(`type.${item.consentType}`)} data-testid={`consent-${item.consentType}`}>
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="flex items-center gap-2 text-lg font-bold">
-          <ShieldCheckIcon className="size-5 shrink-0 text-primary" aria-hidden />
+          <ShieldCheckIcon className="size-5 shrink-0 text-brand" aria-hidden />
           {t(`type.${item.consentType}`)}
         </h3>
         <Badge variant={state === "GRANTED" ? "default" : state === "NONE" ? "outline" : "destructive"}>

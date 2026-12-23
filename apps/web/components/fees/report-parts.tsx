@@ -47,7 +47,7 @@ export function ExportButton({
       </div>
       {download.isError ? <ErrorNotice message={errorMessage(download.error, t("exportFailed"))} /> : null}
       {download.isError && downloadsHref && download.error instanceof ApiRequestError && backgroundReportOf(download.error.problem) ? (
-        <Link href={downloadsHref} className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4">
+        <Link href={downloadsHref} className="inline-flex min-h-11 items-center text-sm font-medium text-brand underline underline-offset-4">
           {t("openDownloads")}
         </Link>
       ) : null}

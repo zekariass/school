@@ -34,7 +34,7 @@ export function FamilyNoticeStep({ onAccepted }: { onAccepted: () => void }) {
     <Card data-testid="family-notice" role="region" aria-label={t("title")}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <ShieldCheckIcon className="size-5 text-primary" aria-hidden />
+          <ShieldCheckIcon className="size-5 text-brand" aria-hidden />
           {data.title ?? t("title")}
         </CardTitle>
         <CardDescription>{t("lead")}</CardDescription>

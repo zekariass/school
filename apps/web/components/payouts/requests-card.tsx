@@ -114,7 +114,7 @@ function Timeline({ steps }: { steps: Step[] }) {
         const Icon = step.state === "done" ? CircleCheckIcon : step.state === "stopped" ? CircleXIcon : step.state === "current" ? CircleDashedIcon : CircleIcon;
         return (
           <li key={step.key} className="flex items-center gap-2 text-sm" data-step={step.key} data-state={step.state}>
-            <Icon className={step.state === "stopped" ? "size-4 text-destructive" : step.state === "done" ? "size-4 text-primary" : "size-4 text-muted-foreground"} aria-hidden />
+            <Icon className={step.state === "stopped" ? "size-4 text-destructive" : step.state === "done" ? "size-4 text-brand" : "size-4 text-muted-foreground"} aria-hidden />
             <span className={step.state === "todo" ? "text-muted-foreground" : "font-medium"}>{t(step.key)}</span>
             {step.at ? <span className="text-muted-foreground">{`${when.day(step.at)}, ${when.clock(step.at)}`}</span> : null}
             <span className="sr-only">{t(`state.${step.state}`)}</span>

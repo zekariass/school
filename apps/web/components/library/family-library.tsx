@@ -56,7 +56,7 @@ function LibraryScreen({ audience, schools }: { audience: LibraryAudience; schoo
     <section className="flex flex-col gap-5" aria-labelledby="family-library-title" data-testid="family-library">
       <header className="flex flex-col gap-1">
         <h1 id="family-library-title" className="flex items-center gap-3 text-3xl font-bold">
-          <LibraryBigIcon className="size-7 text-primary" aria-hidden />
+          <LibraryBigIcon className="size-7 text-brand" aria-hidden />
           {t("title")}
         </h1>
         <p className="text-muted-foreground">{t(audience === "student" ? "subtitleStudent" : "subtitleGuardian")}</p>
@@ -203,12 +203,12 @@ export function FamilyResource({ audience, schoolId, resourceId }: { audience: L
 
   return (
     <article className="flex flex-col gap-4" data-testid="family-library-resource">
-      <Link href={familyLibraryBase(audience)} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-primary underline-offset-2 hover:underline">
+      <Link href={familyLibraryBase(audience)} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-brand underline-offset-2 hover:underline">
         <ArrowLeftIcon className="size-4" aria-hidden />
         {tf("back")}
       </Link>
       <h1 className="flex items-center gap-3 text-3xl font-bold [overflow-wrap:anywhere]">
-        <LibraryBigIcon className="size-7 shrink-0 text-primary" aria-hidden />
+        <LibraryBigIcon className="size-7 shrink-0 text-brand" aria-hidden />
         {resource.title}
       </h1>
       <div className="flex flex-wrap items-center gap-2">

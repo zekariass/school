@@ -26,7 +26,7 @@ export function RailCard({ title, icon, action, children, testId }: { title: str
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3 rounded-2xl border bg-card p-4 text-card-foreground shadow-sm" data-testid={testId}>
       <header className="flex items-center gap-3">
-        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-brand">
           {icon}
         </span>
         <h2 id={id} className="min-w-0 flex-1 truncate text-base font-bold">
@@ -98,7 +98,7 @@ export function ClassInfoCard({
                   href="/messages/new"
                   aria-label={t("messageLabel", { name: teacher.name })}
                   title={t("message")}
-                  className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary hover:bg-primary/20 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                  className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-brand hover:bg-primary/20 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
                   data-testid="rail-message"
                 >
                   <MailIcon className="size-5" aria-hidden />
@@ -171,7 +171,7 @@ export function UpcomingCard({
       icon={<CalendarDaysIcon className="size-5" />}
       testId="rail-upcoming"
       action={
-        <Link href={calendarHref} className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-primary hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none" data-testid="rail-upcoming-all">
+        <Link href={calendarHref} className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-brand hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none" data-testid="rail-upcoming-all">
           {t("viewAll")}
         </Link>
       }
@@ -195,7 +195,7 @@ function UpcomingRow({ item, system, locale }: { item: CalendarItem; system: "gr
   const line = `${weekday} · ${item.allDay ? t("allDay") : timeOfDay(item.startAt, item.timeZone, locale)}`;
   const body = (
     <>
-      <span aria-hidden className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-primary/10 text-primary">
+      <span aria-hidden className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-primary/10 text-brand">
         <span className="text-[0.65rem] leading-none font-bold uppercase">{badge.month}</span>
         <span className="text-lg leading-tight font-bold">{badge.day}</span>
       </span>
@@ -252,7 +252,7 @@ export function RecentAchievementsCard({
           <button
             type="button"
             onClick={onViewAll}
-            className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-primary hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-brand hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
             data-testid="rail-recent-all"
           >
             {viewAllLabel ?? t("viewAll")}

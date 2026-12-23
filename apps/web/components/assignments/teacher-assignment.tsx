@@ -103,7 +103,7 @@ function Page({ assignment }: { assignment: Assignment }) {
 
   return (
     <div className={pageContainerClass("wide")} data-testid="teacher-assignment">
-      <Link href={`/s/${encodeURIComponent(school.slug)}/classes/${assignment.classId}?tab=assignments`} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-medium text-primary hover:underline">
+      <Link href={`/s/${encodeURIComponent(school.slug)}/classes/${assignment.classId}?tab=assignments`} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-medium text-brand hover:underline">
         <ArrowLeftIcon className="size-4" aria-hidden />
         {t("backToClass", { name: assignment.className ?? "" })}
       </Link>

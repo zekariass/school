@@ -60,7 +60,7 @@ export function LessonsSwitch({ current }: { current: "online" | "home" | "group
                   current === item.key ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
-                <item.icon className={cn("size-5", current === item.key && "text-primary")} aria-hidden />
+                <item.icon className={cn("size-5", current === item.key && "text-brand")} aria-hidden />
                 {item.label}
               </Link>
             </li>

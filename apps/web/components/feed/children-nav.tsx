@@ -54,7 +54,7 @@ export function ChildrenNav({
                 label={t("showAll")}
                 testId="filter-all"
                 avatar={
-                  <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+                  <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-brand">
                     <UsersIcon className="size-5" />
                   </span>
                 }

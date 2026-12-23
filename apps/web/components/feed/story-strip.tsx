@@ -42,7 +42,7 @@ export function StoryStrip({
         {create ? (
           <li className="shrink-0">
             <button type="button" onClick={() => setComposing(true)} className="flex w-20 flex-col items-center gap-1 text-center" data-testid="story-add">
-              <span className="grid size-16 place-items-center rounded-full border-2 border-dashed border-primary text-primary">
+              <span className="grid size-16 place-items-center rounded-full border-2 border-dashed border-primary text-brand">
                 <PlusIcon aria-hidden />
               </span>
               <span className="w-full truncate text-xs font-medium">{t("add")}</span>
@@ -67,7 +67,7 @@ export function StoryStrip({
                   {story.media && !story.mediaWithheld ? (
                     <MediaImage mediaId={story.media.mediaId} variant="THUMB" alt="" width={64} height={64} className="size-full rounded-full object-cover" />
                   ) : (
-                    <span className="grid size-full place-items-center rounded-full bg-primary/10 text-primary">
+                    <span className="grid size-full place-items-center rounded-full bg-primary/10 text-brand">
                       <TypeIcon aria-hidden />
                     </span>
                   )}

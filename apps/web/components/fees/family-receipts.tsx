@@ -13,7 +13,7 @@ import { ListBody, Money, ReceiptStatusBadge, useFeeList } from "./fees-ui";
 import { ReceiptBody } from "./receipt-body";
 import { ReceiptPdfButton } from "./receipt-pdf-button";
 
-const BACK = "inline-flex min-h-11 items-center gap-2 self-start font-semibold text-primary underline-offset-4 hover:underline";
+const BACK = "inline-flex min-h-11 items-center gap-2 self-start font-semibold text-brand underline-offset-4 hover:underline";
 
 /** The receipts of the guardian's children, newest first: only what `GET /me/fees/receipts` returns. */
 export function FamilyReceipts() {

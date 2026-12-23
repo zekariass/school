@@ -242,7 +242,7 @@ export function ReviewersPanel() {
         groups.map((group) => (
           <section key={group.subjectId ?? "all"} className="flex flex-col gap-2" aria-label={group.subjectName ?? t("allSubjects")}>
             <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <NotebookPenIcon aria-hidden className="size-5 text-primary" />
+              <NotebookPenIcon aria-hidden className="size-5 text-brand" />
               {group.subjectName ?? t("allSubjects")}
             </h2>
             <ul className="flex flex-col gap-2">

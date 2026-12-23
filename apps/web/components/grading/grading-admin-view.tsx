@@ -52,7 +52,7 @@ function Content() {
                 key={id}
                 value={id}
                 data-testid={`grading-tab-${id}`}
-                className="h-12 min-h-11 flex-none rounded-none px-3.5 text-sm font-semibold data-[state=active]:text-primary md:text-base group-data-[variant=line]/tabs-list:after:bottom-0 group-data-[variant=line]/tabs-list:after:h-[3px] group-data-[variant=line]/tabs-list:after:rounded-full group-data-[variant=line]/tabs-list:after:bg-primary"
+                className="h-12 min-h-11 flex-none rounded-none px-3.5 text-sm font-semibold data-[state=active]:text-brand md:text-base group-data-[variant=line]/tabs-list:after:bottom-0 group-data-[variant=line]/tabs-list:after:h-[3px] group-data-[variant=line]/tabs-list:after:rounded-full group-data-[variant=line]/tabs-list:after:bg-primary"
               >
                 {t(`tabs.${id}`)}
               </TabsTrigger>

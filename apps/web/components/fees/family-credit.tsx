@@ -11,7 +11,7 @@ import { errorMessage } from "@/lib/console/errors";
 import { FEES_GC_MS, fetchFamilyCredits, fk, type GuardianCredit } from "@/lib/fees/queries";
 import { Money, useMoney } from "./fees-ui";
 
-const LINK = "inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline";
+const LINK = "inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline";
 
 export function useFamilyCredits(studentId?: string) {
   return useQuery({ queryKey: fk.familyCredits(studentId), queryFn: () => fetchFamilyCredits(studentId), gcTime: FEES_GC_MS, retry: false });

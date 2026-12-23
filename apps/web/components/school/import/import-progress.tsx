@@ -16,7 +16,7 @@ export function ProgressPanel({ job, phase }: { job: ImportJob; phase: "check" |
     <Card>
       <CardContent className="flex flex-col gap-4 py-8">
         <div className="flex items-center gap-3">
-          <Loader2Icon className="size-6 shrink-0 animate-spin text-primary motion-reduce:animate-none" aria-hidden />
+          <Loader2Icon className="size-6 shrink-0 animate-spin text-brand motion-reduce:animate-none" aria-hidden />
           <h2 className="text-xl font-bold">{t(`${phase}.title`)}</h2>
         </div>
         <ProgressBar value={value} label={t("label")} />

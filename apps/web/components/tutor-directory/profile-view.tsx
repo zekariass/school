@@ -153,7 +153,7 @@ export function ProfileView({
             <ul className="flex flex-col gap-1">
               {locations.map((location) => (
                 <li key={location.id} className="flex items-start gap-1.5">
-                  <MapPinIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                  <MapPinIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
                   <span>
                     <PlaceLine location={location} />
                   </span>
@@ -278,7 +278,7 @@ function SubjectsAndLevels({ subjects }: { subjects: readonly DirectorySubject[]
               onClick={() => setOpen((current) => (current.has(group.key) ? new Set([...current].filter((k) => k !== group.key)) : new Set([...current, group.key])))}
             >
               <span className="flex items-center gap-2">
-                <GraduationCapIcon className="size-4 text-primary" aria-hidden />
+                <GraduationCapIcon className="size-4 text-brand" aria-hidden />
                 {group.name}
               </span>
               <ChevronDownIcon className={cn("size-4 transition-transform motion-reduce:transition-none", isOpen && "rotate-180")} aria-hidden />
@@ -327,7 +327,7 @@ function QualificationList({ qualifications }: { qualifications: readonly Qualif
               {group.items.map((q, index) => (
                 <li key={index} className="flex items-start gap-3">
                   <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent">
-                    <AwardIcon className="size-5 text-primary" />
+                    <AwardIcon className="size-5 text-brand" />
                   </span>
                   <span className="min-w-0">
                     <span className="block font-medium break-words">{q.title}</span>

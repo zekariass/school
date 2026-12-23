@@ -142,7 +142,7 @@ function Linked({ assignment, link, assessment }: { assignment: Assignment; link
           {t("planNote")}
         </p>
       ) : null}
-      <Link href={`/s/${encodeURIComponent(school.slug)}/classes/${assignment.classId}?tab=grades`} className="inline-flex min-h-11 items-center self-start text-sm font-medium text-primary hover:underline">
+      <Link href={`/s/${encodeURIComponent(school.slug)}/classes/${assignment.classId}?tab=grades`} className="inline-flex min-h-11 items-center self-start text-sm font-medium text-brand hover:underline">
         {t("openGradebook")}
       </Link>
       {assignment.groupWork ? (

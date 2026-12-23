@@ -208,7 +208,7 @@ function BackLink() {
   return (
     <Link
       href={`/s/${encodeURIComponent(school.slug)}/classes`}
-      className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline"
+      className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline"
     >
       <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
       {t("back")}

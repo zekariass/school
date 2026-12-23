@@ -53,7 +53,7 @@ export function ListingSettingsTab() {
       <ScopePicker allowed={allowed} onChange={setScope} />
       {scope ? <SettingsList scope={scope} /> : <p className="text-muted-foreground">{t("settings.pickCountry")}</p>}
       {canAudit ? (
-        <Link href="/platform/audit-log?action=setting." className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+        <Link href="/platform/audit-log?action=setting." className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-brand underline-offset-4 hover:underline">
           <ScrollTextIcon className="size-4" aria-hidden />
           {t("settings.auditLink")}
         </Link>

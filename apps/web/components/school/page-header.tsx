@@ -39,7 +39,7 @@ export function PageHeader({
       <div className="flex min-w-0 items-start gap-3">
         {Icon ? (
           <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent text-accent-foreground">
-            <Icon className="size-5 text-primary" />
+            <Icon className="size-5 text-brand" />
           </span>
         ) : null}
         <div className="min-w-0">

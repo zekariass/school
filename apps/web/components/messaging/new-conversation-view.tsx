@@ -147,7 +147,7 @@ function TeacherStart({ classes }: { classes: MyClassItem[] }) {
           {capabilities.data?.canStartTeacherStudent ? (
             <div className="flex flex-col gap-2 rounded-xl border border-primary/40 bg-primary/5 p-3">
               <p className="flex items-start gap-2 text-sm">
-                <ShieldAlertIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <ShieldAlertIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
                 {t("studentNotice")}
               </p>
               <div>

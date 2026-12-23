@@ -55,7 +55,7 @@ export function RecordPayment() {
   return (
     <RequirePermission anyOf={[SP.feesRecord]}>
       <div className="flex max-w-2xl flex-col gap-5">
-        <Link href={`${base}/payments`} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-primary underline-offset-4 hover:underline">
+        <Link href={`${base}/payments`} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-brand underline-offset-4 hover:underline">
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
         </Link>
@@ -75,7 +75,7 @@ export function RecordPayment() {
             <StudentSelect label={t("student")} value={null} onChange={(student) => setStudentId(student?.id ?? "")} from="fees" />
             <p className="text-sm text-muted-foreground">
               {t("fromInvoice")}{" "}
-              <Link href={base} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+              <Link href={base} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
                 {t("openInvoices")}
               </Link>
             </p>

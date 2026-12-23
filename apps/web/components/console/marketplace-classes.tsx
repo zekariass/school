@@ -60,7 +60,7 @@ export function MarketplaceClassesView() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="groups" className="mt-4 flex flex-col gap-4">
-          <Link href="/platform/tutoring/groups" className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary hover:underline" data-testid="all-weekly-times">
+          <Link href="/platform/tutoring/groups" className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-brand hover:underline" data-testid="all-weekly-times">
             <ChevronRightIcon className="size-4 rtl:rotate-180" aria-hidden />
             {t("allTimes")}
           </Link>

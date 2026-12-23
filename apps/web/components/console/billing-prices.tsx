@@ -133,7 +133,7 @@ function PlanCard({ plan }: { plan: BillingPlan }) {
     <div className="flex flex-col gap-4 rounded-3xl border bg-card p-4" data-testid="billing-plan-card">
       <div className="flex flex-wrap items-center gap-3">
         <span aria-hidden className="grid size-11 place-items-center rounded-2xl bg-accent">
-          <CircleDollarSignIcon className="size-6 text-primary" />
+          <CircleDollarSignIcon className="size-6 text-brand" />
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-extrabold">{plan.name}</h2>

@@ -39,7 +39,7 @@ export function ImportNew() {
   return (
     <RequirePermission anyOf={[SP.importManage]}>
       <div className={pageContainerClass("narrow")}>
-        <Link href={base} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary hover:underline">
+        <Link href={base} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-brand hover:underline">
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("backToList")}
         </Link>

@@ -17,7 +17,7 @@ export function StarRow({ value, size = "sm", className }: { value: number | und
   return (
     <span role="img" aria-label={t("rated", { rating: Math.round((value ?? 0) * 10) / 10 })} className={cn("inline-flex items-center gap-0.5", className)} data-stars={full}>
       {RATINGS.map((n) => (
-        <StarIcon key={n} aria-hidden className={cn(size === "md" ? "size-5" : "size-4", n <= full ? "fill-primary text-primary" : "text-muted-foreground")} />
+        <StarIcon key={n} aria-hidden className={cn(size === "md" ? "size-5" : "size-4", n <= full ? "fill-primary text-brand" : "text-muted-foreground")} />
       ))}
     </span>
   );
@@ -37,7 +37,7 @@ export function StarPicker({ value, onChange, legend, error }: { value: Rating |
         {RATINGS.map((n) => (
           <label key={n} className="relative grid size-11 cursor-pointer place-items-center rounded-xl has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50">
             <input type="radio" name={name} value={n} checked={value === n} onChange={() => onChange(n)} className="peer sr-only" aria-label={t("option", { rating: n })} />
-            <StarIcon aria-hidden className={cn("size-8 transition-colors motion-reduce:transition-none", value !== undefined && n <= value ? "fill-primary text-primary" : "text-muted-foreground")} />
+            <StarIcon aria-hidden className={cn("size-8 transition-colors motion-reduce:transition-none", value !== undefined && n <= value ? "fill-primary text-brand" : "text-muted-foreground")} />
           </label>
         ))}
       </div>

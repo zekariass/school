@@ -126,22 +126,22 @@ export function ClassBody({ data }: { data: GroupClass }) {
           {home ? (
             <ul className="flex flex-col gap-3" data-testid="class-expect-home">
               <li className="flex items-start gap-3">
-                <EyeOffIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <EyeOffIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
                 <span>{t("venueAfterAccept")}</span>
               </li>
               <li className="flex items-start gap-3">
-                <UsersIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <UsersIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
                 <span>{t("requestFirst")}</span>
               </li>
             </ul>
           ) : (
             <ul className="flex flex-col gap-3">
               <li className="flex items-start gap-3">
-                <EyeOffIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <EyeOffIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
                 <span>{t("hostOnly")}</span>
               </li>
               <li className="flex items-start gap-3">
-                <VideoOffIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <VideoOffIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
                 <span>{t("notRecorded")}</span>
               </li>
             </ul>
@@ -159,7 +159,7 @@ export function ClassBody({ data }: { data: GroupClass }) {
 function Fact({ icon: Icon, title, hint }: { icon: typeof RepeatIcon; title: string; hint: string }) {
   return (
     <li className="flex flex-col gap-1">
-      <Icon className="size-7 text-primary" aria-hidden />
+      <Icon className="size-7 text-brand" aria-hidden />
       <p className="text-lg font-bold">{title}</p>
       <p className="text-sm text-muted-foreground">{hint}</p>
     </li>
@@ -176,7 +176,7 @@ function TutorCard({ tutor, subject }: { tutor: NonNullable<GroupClass["tutor"]>
         {tutor.verified ? <VerifiedBadge /> : null}
         {tutor.headline ? <p className="text-sm break-words text-muted-foreground">{tutor.headline}</p> : null}
         {tutor.id ? (
-          <Link href={`/tutor-directory/${tutor.id}`} className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-primary underline-offset-4 hover:underline">
+          <Link href={`/tutor-directory/${tutor.id}`} className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-brand underline-offset-4 hover:underline">
             {t("viewTutor")}
           </Link>
         ) : null}

@@ -65,7 +65,7 @@ export function LessonCard({
         </>
       ) : null}
       {isChanged(lesson) ? (
-        <Badge variant="outline" className="self-start border-primary/50 text-primary" data-testid="lesson-status">
+        <Badge variant="outline" className="self-start border-primary/50 text-brand" data-testid="lesson-status">
           {lesson.status === "CANCELLED" ? <BanIcon aria-hidden /> : lesson.status === "SUBSTITUTED" ? <RepeatIcon aria-hidden /> : <DoorOpenIcon aria-hidden />}
           {t(`status.${lesson.status}`)}
         </Badge>
@@ -197,7 +197,7 @@ export function WeekPanel({
           ) : (
             <>
               {changedCount(week.data.lessons) > 0 ? (
-                <p role="status" className="text-sm font-medium text-primary">
+                <p role="status" className="text-sm font-medium text-brand">
                   {t("changes", { count: changedCount(week.data.lessons) })}
                 </p>
               ) : null}

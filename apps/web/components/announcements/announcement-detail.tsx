@@ -54,7 +54,7 @@ export function AnnouncementDetail({
 
   return (
     <div className="flex flex-col gap-5">
-      <Link href={backHref} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline">
+      <Link href={backHref} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {backLabel}
       </Link>

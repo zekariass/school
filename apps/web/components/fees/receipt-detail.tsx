@@ -30,7 +30,7 @@ export function ReceiptDetail({ receiptId }: { receiptId: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={`${base}/receipts`} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-primary underline-offset-4 hover:underline">
+      <Link href={`${base}/receipts`} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-brand underline-offset-4 hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>

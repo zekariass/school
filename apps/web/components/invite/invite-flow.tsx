@@ -202,7 +202,7 @@ function Connect({ keyOf, preview, signedInAs }: { keyOf: InvitationKey; preview
     <Shell title={title} description={description}>
       <div className="flex flex-col gap-5">
         <p className="flex items-start gap-3 rounded-xl bg-primary/10 p-3 text-sm">
-          <HeartHandshakeIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+          <HeartHandshakeIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
           <span>{t("howItWorks")}</span>
         </p>
         <div className="flex items-center gap-3 rounded-2xl bg-accent/60 p-3" data-testid="invite-child">
@@ -241,7 +241,7 @@ function Connect({ keyOf, preview, signedInAs }: { keyOf: InvitationKey; preview
         {mobile && keyOf.token ? (
           <a
             href={`school://invite/${keyOf.token}`}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl text-sm font-semibold text-primary hover:underline"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl text-sm font-semibold text-brand hover:underline"
           >
             {t("openApp")}
           </a>

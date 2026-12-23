@@ -104,14 +104,14 @@ export function ReportSent({ emergency, onClose, platform = false }: { emergency
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <CheckCircle2Icon className="size-5 text-primary" aria-hidden />
+            <CheckCircle2Icon className="size-5 text-brand" aria-hidden />
             {t("sentTitle")}
           </DialogTitle>
           <DialogDescription data-testid="report-sent">{t(platform ? "sentBodyPlatform" : "sentBody")}</DialogDescription>
         </DialogHeader>
         {emergency}
         <p className="text-sm">
-          <Link href="/safety" className="font-medium text-primary underline underline-offset-2" data-testid="report-safety-link">
+          <Link href="/safety" className="font-medium text-brand underline underline-offset-2" data-testid="report-safety-link">
             {t("safetyLink")}
           </Link>
         </p>

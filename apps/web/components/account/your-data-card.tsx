@@ -55,7 +55,7 @@ export function YourDataCard({ account }: { account: Account }) {
     <Card data-testid="your-data-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <ShieldCheckIcon aria-hidden className="size-5 text-primary" />
+          <ShieldCheckIcon aria-hidden className="size-5 text-brand" />
           {t("title")}
         </CardTitle>
         <CardDescription>{t("description")}</CardDescription>

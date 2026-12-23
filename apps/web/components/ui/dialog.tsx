@@ -148,7 +148,7 @@ function DialogDescription({
 }
 
 const DIALOG_ICON_TONES = {
-  brand: "bg-accent text-primary",
+  brand: "bg-accent text-brand",
   danger: "bg-destructive/10 text-destructive",
 } as const
 

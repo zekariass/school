@@ -86,7 +86,7 @@ export function ChildIdCards({ studentId, childName, hideSchoolIds = [] }: { stu
   return (
     <section className="flex flex-col gap-3" aria-labelledby={`idcards-${studentId}`} data-testid="child-idcards">
       <h2 id={`idcards-${studentId}`} className="flex items-center gap-2 text-lg font-bold">
-        <IdCardIcon className="size-5 text-primary" aria-hidden />
+        <IdCardIcon className="size-5 text-brand" aria-hidden />
         {t("childTitle", { name: childName })}
       </h2>
       <ul className="flex flex-col gap-2">

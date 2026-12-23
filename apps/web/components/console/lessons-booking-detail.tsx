@@ -161,7 +161,7 @@ function Detail({ booking, canManage }: { booking: PlatformBooking; canManage: b
       {booking.dispute ? (
         <section className="flex flex-col gap-2 rounded-3xl border bg-card p-5 text-sm" aria-label={t("dispute")} data-testid="ops-dispute">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <FlagIcon className="size-5 text-primary" aria-hidden />
+            <FlagIcon className="size-5 text-brand" aria-hidden />
             {t("dispute")}
           </h2>
           <p>{booking.dispute.status === "DECIDED" ? t("disputeDecided", { outcome: knownOutcome(booking.dispute.outcome) ? t(`outcomes.${knownOutcome(booking.dispute.outcome)!}`) : "" }) : t("disputeOpen")}</p>

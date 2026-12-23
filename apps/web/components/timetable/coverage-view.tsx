@@ -43,7 +43,7 @@ export function CoverageView({
         <StatTile icon={UserXIcon} tone="coral" value={summary.lessonsWithoutTeacher} label={t("tiles.noTeacher")} testId="coverage-no-teacher" />
       </div>
       {allComplete(rows) ? (
-        <p role="status" className="text-sm font-medium text-primary">
+        <p role="status" className="text-sm font-medium text-brand">
           {t("allComplete")}
         </p>
       ) : (

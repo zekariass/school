@@ -41,7 +41,7 @@ export function EmptyNotice({ children, icon: Icon = InboxIcon, action }: { chil
   return (
     <div role="status" className="flex flex-col items-center gap-3 rounded-3xl border border-dashed bg-card/50 px-6 py-10 text-center">
       <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-accent">
-        <Icon className="size-7 text-primary" />
+        <Icon className="size-7 text-brand" />
       </span>
       <p className="max-w-md text-muted-foreground">{children}</p>
       {action ? <div className="pt-1">{action}</div> : null}

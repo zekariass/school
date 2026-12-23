@@ -49,12 +49,12 @@ export function PayEnrolmentPanel({ enrolment, now: nowOverride }: { enrolment: 
   return (
     <section aria-labelledby="group-pay-title" className="flex flex-col gap-4 rounded-3xl border bg-card p-5" data-testid="group-pay-panel">
       <h2 id="group-pay-title" className="flex items-center gap-2 text-lg font-semibold">
-        <CreditCardIcon className="size-5 text-primary" aria-hidden />
+        <CreditCardIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
       </h2>
       <p className="text-sm text-muted-foreground">{t("lead")}</p>
       <p className="flex items-center gap-2 text-base" data-testid="group-hold-countdown">
-        <ClockIcon className="size-5 shrink-0 text-primary" aria-hidden />
+        <ClockIcon className="size-5 shrink-0 text-brand" aria-hidden />
         <span>{t("timeLeft")}</span>
         <time className="font-bold tabular-nums" role="timer" aria-live="off" dateTime={enrolment.holdExpiresAt}>
           {formatCountdown(remaining)}
@@ -85,7 +85,7 @@ export function PaymentChecking() {
   return (
     <section className="flex flex-col items-start gap-3 rounded-3xl border bg-card p-5" role="status" data-testid="group-payment-checking">
       <h2 className="flex items-center gap-2 text-lg font-semibold">
-        <Loader2Icon className="size-5 text-primary motion-safe:animate-spin" aria-hidden />
+        <Loader2Icon className="size-5 text-brand motion-safe:animate-spin" aria-hidden />
         {t("checkingTitle")}
       </h2>
       <p className="text-muted-foreground">{t("checkingBody")}</p>
@@ -102,7 +102,7 @@ export function HoldExpired({ classId }: { classId: string | undefined }) {
   return (
     <section className="flex flex-col items-start gap-3 rounded-3xl border border-dashed bg-card/50 p-5" role="status" data-testid="group-hold-expired">
       <span aria-hidden className="grid size-12 place-items-center rounded-2xl bg-accent">
-        <TimerOffIcon className="size-6 text-primary" />
+        <TimerOffIcon className="size-6 text-brand" />
       </span>
       <h2 className="text-lg font-semibold">{t("expiredTitle")}</h2>
       <p className="text-muted-foreground">{t("expiredBody")}</p>
@@ -167,7 +167,7 @@ export function PayEnrolmentDialog({ enrolment, onClose }: { enrolment: GroupEnr
     return (
       <p role="status" className="rounded-2xl bg-muted p-4 text-sm">
         {t("cannotOpen")}{" "}
-        <Link href={PAYMENT_RETURN_PATH} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+        <Link href={PAYMENT_RETURN_PATH} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
           {t("checkStarted")}
         </Link>
       </p>

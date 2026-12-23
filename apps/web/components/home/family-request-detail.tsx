@@ -88,7 +88,7 @@ export function RequestBody({ request, requestId, now }: { request: FamilyReques
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <HouseIcon className="size-6 text-primary" aria-hidden />
+          <HouseIcon className="size-6 text-brand" aria-hidden />
           {t("title", { name: request.tutorName ?? "" })}
         </h1>
         <HomeStatusChip status={status} />
@@ -96,13 +96,13 @@ export function RequestBody({ request, requestId, now }: { request: FamilyReques
 
       {status === "REQUESTED" ? (
         <p role="status" className="flex items-start gap-2 rounded-2xl bg-accent p-4 text-sm font-medium text-accent-foreground" data-testid="home-waiting">
-          <InfoIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+          <InfoIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
           {request.expiresAt && !expired ? t("waiting", { until: `${when.day(request.expiresAt)}, ${when.clock(request.expiresAt)}` }) : t("waitingNoDate")}
         </p>
       ) : null}
       {status === "ACCEPTED" ? (
         <p role="status" className="flex items-start gap-2 rounded-2xl bg-accent p-4 text-sm font-medium text-accent-foreground" data-testid="home-accepted">
-          <InfoIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+          <InfoIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
           {request.addressGiven ? t("acceptedAddressGiven") : t("accepted")}
         </p>
       ) : null}

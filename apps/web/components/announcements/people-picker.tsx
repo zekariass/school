@@ -101,7 +101,7 @@ export function PeoplePicker({
             </ul>
             <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
               <span>{t("count", { count: people.length })}</span>
-              <button type="button" className="font-semibold text-primary hover:underline" onClick={() => onChange([])}>
+              <button type="button" className="font-semibold text-brand hover:underline" onClick={() => onChange([])}>
                 {t("clear")}
               </button>
             </div>

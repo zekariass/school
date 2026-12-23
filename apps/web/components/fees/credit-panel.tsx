@@ -17,7 +17,7 @@ import { FEES_GC_MS, fetchCredit, fk, type Credit } from "@/lib/fees/queries";
 import { ReturnCreditDialog, UseCreditDialog } from "./credit-dialogs";
 import { Money, useMoney } from "./fees-ui";
 
-const LINK = "inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline";
+const LINK = "inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline";
 
 /**
  * A student's credit at the school (money received above what was asked): the API's balance per currency, what waits for a

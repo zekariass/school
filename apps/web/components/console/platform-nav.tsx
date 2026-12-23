@@ -28,7 +28,7 @@ export function PlatformNav({ orientation }: { orientation: "vertical" | "horizo
             active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
         >
-          <Icon className={cn("size-5", active && "text-primary")} aria-hidden />
+          <Icon className={cn("size-5", active && "text-brand")} aria-hidden />
           {t(id)}
         </Link>
       </li>

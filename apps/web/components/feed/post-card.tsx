@@ -158,7 +158,7 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
         <CardContent className="flex flex-col gap-4 px-5">
           <header className="flex items-start gap-3">
             {variant === "achievement" ? (
-              <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary" data-testid="achievement-badge">
+              <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-brand" data-testid="achievement-badge">
                 <TrophyIcon className="size-6" />
               </span>
             ) : (
@@ -166,7 +166,7 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
             )}
             <div className="min-w-0 flex-1">
               {variant === "achievement" ? (
-                <p className="text-lg leading-tight font-bold text-primary" data-testid="achievement-title">
+                <p className="text-lg leading-tight font-bold text-brand" data-testid="achievement-title">
                   {tr("achievement")}
                 </p>
               ) : null}
@@ -175,7 +175,7 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
                 <span
                   className={cn(
                     "rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                    roleChipTone(post.author.role) === "accent" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
+                    roleChipTone(post.author.role) === "accent" ? "bg-primary/10 text-brand" : "bg-muted text-muted-foreground",
                   )}
                   data-testid="role-chip"
                 >
@@ -298,7 +298,7 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
               {post.tags.map((tag) => (
                 <li key={tag.studentId} className="flex flex-col items-center gap-1.5">
                   <StudentAvatar id={tag.studentId} name={tag.displayName} mediaId={tag.avatar?.id} size={56} className="ring-2 ring-primary/40 ring-offset-2 ring-offset-card" />
-                  <span className="max-w-28 truncate rounded-full bg-primary/10 px-3 py-0.5 text-sm font-semibold text-primary" data-testid="post-tag">
+                  <span className="max-w-28 truncate rounded-full bg-primary/10 px-3 py-0.5 text-sm font-semibold text-brand" data-testid="post-tag">
                     {tag.displayName}
                   </span>
                 </li>
@@ -491,7 +491,7 @@ function ReactionBar({
             disabled={disabled}
             onClick={() => onReact(reaction)}
             data-testid={`react-${reaction}`}
-            className={cn("min-h-11 min-w-11 rounded-full bg-card px-3.5", mine === reaction && "border-primary bg-primary/10 text-primary hover:bg-primary/15")}
+            className={cn("min-h-11 min-w-11 rounded-full bg-card px-3.5", mine === reaction && "border-primary bg-primary/10 text-brand hover:bg-primary/15")}
           >
             <span aria-hidden>{REACTION_EMOJI[reaction]}</span>
             {count > 0 ? <span data-testid={`react-count-${reaction}`}>{count}</span> : null}

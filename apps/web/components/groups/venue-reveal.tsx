@@ -55,7 +55,7 @@ export function VenueReveal({ target, shown: initial }: { target: VenueTarget; s
   return (
     <section aria-label={t("title")} className="flex flex-col gap-3 rounded-3xl border bg-card p-5" data-testid="venue-reveal" data-shown={shown ? "yes" : "no"}>
       <h2 className="flex items-center gap-2 text-lg font-semibold">
-        <MapPinIcon className="size-5 text-primary" aria-hidden />
+        <MapPinIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
       </h2>
       {shown ? (

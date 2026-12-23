@@ -71,7 +71,7 @@ export function VersionsView() {
                     <CardContent className="flex flex-wrap items-center justify-between gap-3">
                       <div className="min-w-0">
                         <p className="flex flex-wrap items-center gap-2">
-                          <Link href={versionPath(school.slug, version.id)} className="min-h-6 truncate text-base font-bold text-primary hover:underline">
+                          <Link href={versionPath(school.slug, version.id)} className="min-h-6 truncate text-base font-bold text-brand hover:underline">
                             {version.name}
                           </Link>
                           <Badge variant={version.status === "PUBLISHED" ? "default" : "outline"}>{t(`status.${version.status}`)}</Badge>

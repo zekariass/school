@@ -80,7 +80,7 @@ export function RequestFields({ draft, onChange, learners, learnersLoading, area
         {!learnersLoading && list.length === 0 ? (
           <div role="status" className="flex flex-col items-start gap-3 rounded-2xl border border-dashed p-4" data-testid="home-form-no-learners">
             <span aria-hidden className="grid size-10 place-items-center rounded-xl bg-accent">
-              <BabyIcon className="size-5 text-primary" />
+              <BabyIcon className="size-5 text-brand" />
             </span>
             <p className="text-sm text-muted-foreground">{t("noLearners")}</p>
           </div>
@@ -219,7 +219,7 @@ export function RequestDialog({
         />
         {problem === "exists" ? (
           <p className="text-sm">
-            <Link href={FAMILY_LIST_HREF} className="font-semibold text-primary underline underline-offset-4" data-testid="home-form-exists-link">
+            <Link href={FAMILY_LIST_HREF} className="font-semibold text-brand underline underline-offset-4" data-testid="home-form-exists-link">
               {t("existsLink")}
             </Link>
           </p>

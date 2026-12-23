@@ -57,7 +57,7 @@ export function StudentPointsView({
     <div className="flex flex-col gap-6" data-testid="student-points">
       {heading ? (
         <h2 className="flex items-center gap-2 text-lg font-bold">
-          <SchoolIcon className="size-5 text-primary" aria-hidden />
+          <SchoolIcon className="size-5 text-brand" aria-hidden />
           {heading}
         </h2>
       ) : null}
@@ -129,7 +129,7 @@ function Section({
         <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <CardTitle id={headingId} className="flex items-center gap-2 text-xl">
-              <Icon className="size-5 text-primary" aria-hidden />
+              <Icon className="size-5 text-brand" aria-hidden />
               {title}
             </CardTitle>
             <p className="pt-1 text-sm text-muted-foreground">{description}</p>
@@ -284,7 +284,7 @@ function BadgesEarned({ badges }: { badges: StudentPoints["badges"] }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-xl">
-          <AwardIcon className="size-5 text-primary" aria-hidden />
+          <AwardIcon className="size-5 text-brand" aria-hidden />
           {t("badges")}
         </CardTitle>
       </CardHeader>

@@ -60,7 +60,7 @@ export function ResourceCard({ resource, href, names }: { resource: LibraryResou
           <span className="flex flex-wrap items-center gap-1.5">
             {isOutOfCirculation(resource.status) ? <StatusBadge status={resource.status} /> : null}
             <LicenseBadge code={resource.licenseType} />
-            {resource.mine ? <span className="text-xs font-semibold text-primary">{t("mine")}</span> : null}
+            {resource.mine ? <span className="text-xs font-semibold text-brand">{t("mine")}</span> : null}
           </span>
         </span>
       </Link>

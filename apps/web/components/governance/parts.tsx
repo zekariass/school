@@ -292,7 +292,7 @@ export function HoldRows({
       {holds.map((hold) => (
         <li key={hold.id} className="flex flex-wrap items-start gap-3 rounded-2xl border bg-card p-3" data-active={holdIsActive(hold)}>
           <span aria-hidden className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
-            <Icon className="size-4 text-primary" />
+            <Icon className="size-4 text-brand" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 font-semibold">

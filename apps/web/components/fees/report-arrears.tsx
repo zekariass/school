@@ -56,7 +56,7 @@ export function ArrearsReportView() {
                 {rows.map((row) => (
                   <TableRow key={row.invoiceId}>
                     <TableCell className="whitespace-normal">
-                      <Link href={`${base}/reports/students/${row.studentId}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+                      <Link href={`${base}/reports/students/${row.studentId}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
                         {row.studentName}
                       </Link>
                     </TableCell>

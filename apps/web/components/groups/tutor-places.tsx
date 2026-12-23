@@ -43,7 +43,7 @@ export function TutorPlaces({ places, maxLearners }: { places: readonly RosterPl
   return (
     <section aria-labelledby="tutor-places" className="flex flex-col gap-3" data-testid="tutor-places">
       <h2 id="tutor-places" className="flex items-center gap-2 text-lg font-semibold">
-        <UsersIcon className="size-5 text-primary" aria-hidden />
+        <UsersIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
       </h2>
       <p className="text-sm text-muted-foreground" data-testid="places-counts">

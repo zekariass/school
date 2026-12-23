@@ -65,14 +65,14 @@ export function CollectionsView({ canCreate }: { canCreate: boolean }) {
                 data-testid="library-collection-card"
               >
                 <span className="flex items-center gap-2">
-                  <FolderIcon className="size-5 shrink-0 text-primary" aria-hidden />
+                  <FolderIcon className="size-5 shrink-0 text-brand" aria-hidden />
                   <span className="line-clamp-2 text-base font-bold break-words">{collection.title}</span>
                 </span>
                 {collection.description ? <span className="line-clamp-2 text-sm text-muted-foreground">{collection.description}</span> : null}
                 <span className="mt-auto flex flex-wrap items-center gap-x-3 pt-1 text-xs text-muted-foreground">
                   <span>{t("count", { count: collection.resourceCount })}</span>
                   <VisibilityNote visibility={collection.visibility} />
-                  {collection.mine ? <span className="font-semibold text-primary">{t("mine")}</span> : null}
+                  {collection.mine ? <span className="font-semibold text-brand">{t("mine")}</span> : null}
                 </span>
               </Link>
             </li>

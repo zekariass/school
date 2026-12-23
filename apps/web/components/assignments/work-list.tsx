@@ -85,7 +85,7 @@ function WorkCard({ entry, studentId, href }: { entry: StudentAssignmentEntry; s
           <span className="inline-flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
             <CalendarClockIcon className="size-4" aria-hidden />
             {deadline.dueAt ? t("card.due", { when: format(deadline.dueAt) }) : t("card.noDue")}
-            {deadline.extended ? <span className="font-medium text-primary">{t("work.moreTime")}</span> : null}
+            {deadline.extended ? <span className="font-medium text-brand">{t("work.moreTime")}</span> : null}
           </span>
         ) : null}
         {assignment.groupWork ? <span className="text-sm text-muted-foreground">{t("detail.groupWork")}</span> : null}

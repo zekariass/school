@@ -59,7 +59,7 @@ export function StudentDetail({ studentId }: { studentId: string }) {
   const data = student.data;
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <Link href={back} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">
+      <Link href={back} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>

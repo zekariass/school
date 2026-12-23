@@ -72,7 +72,7 @@ export function ClassCodesTab({ cls }: { cls: ClassView }) {
       <Card className="shadow-none">
         <CardContent className="flex flex-col gap-4">
           <div className="flex items-start gap-3">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-brand">
               <QrCodeIcon className="size-6" aria-hidden />
             </span>
             <div>

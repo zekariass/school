@@ -105,7 +105,7 @@ export function RefundRow({ refund }: { refund: PlatformRefund }) {
             ) : (
               <>
                 {t("refundRow.lesson")}{" "}
-                <Link href={`/platform/tutoring/bookings/${refund.bookingId}`} className="font-mono text-xs font-semibold text-primary underline-offset-4 hover:underline">
+                <Link href={`/platform/tutoring/bookings/${refund.bookingId}`} className="font-mono text-xs font-semibold text-brand underline-offset-4 hover:underline">
                   {shortId(refund.bookingId)}
                 </Link>
               </>

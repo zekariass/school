@@ -81,7 +81,7 @@ export function RoutinesTool({ cls }: { cls: ClassView }) {
               <Card data-testid="routine-card" className="h-full">
                 <CardContent className="flex h-full flex-col gap-3">
                   <div className="flex items-start gap-3">
-                    <ListChecksIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                    <ListChecksIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
                     <div className="min-w-0 flex-1">
                       <h3 className="font-bold break-words">{template.title}</h3>
                       <p className="flex flex-wrap items-center gap-1.5 pt-1 text-xs text-muted-foreground">

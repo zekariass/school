@@ -70,7 +70,7 @@ export function IdCardPrint() {
       <style>{`@page { size: A4; margin: 8mm; } @media print { html, body { background: #fff !important; } }`}</style>
 
       <div className="flex flex-col gap-4 print:hidden">
-        <Link href={sheet.backPath} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline">
+        <Link href={sheet.backPath} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline">
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
         </Link>

@@ -118,7 +118,7 @@ function ResourceBody({ resource, capabilities }: { resource: LibraryResource; c
 
   return (
     <div className={pageContainerClass("narrow")} data-testid="library-resource" data-status={resource.status}>
-      <Link href={libraryPath(school.slug)} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-primary underline-offset-2 hover:underline">
+      <Link href={libraryPath(school.slug)} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-brand underline-offset-2 hover:underline">
         <ArrowLeftIcon className="size-4" aria-hidden />
         {t("back")}
       </Link>

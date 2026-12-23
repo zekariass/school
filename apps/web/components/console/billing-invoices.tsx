@@ -148,7 +148,7 @@ export function InvoicesTab() {
       </ul>
       <LoadMore hasMore={!!query.hasNextPage} loading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()} />
       {canAudit ? (
-        <Link href="/platform/audit-log?action=billing." className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+        <Link href="/platform/audit-log?action=billing." className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-brand underline-offset-4 hover:underline">
           {t("invoices.auditLink")}
         </Link>
       ) : null}

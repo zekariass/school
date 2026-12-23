@@ -106,7 +106,7 @@ export function GroupsTool({ cls }: { cls: ClassView }) {
               {groups.map((ids, index) => (
                 <li key={index} className="flex flex-col gap-2 rounded-2xl border bg-card p-4" data-testid="group-card">
                   <h3 className="flex items-center gap-2 font-bold">
-                    <UsersRoundIcon className="size-5 text-primary" aria-hidden />
+                    <UsersRoundIcon className="size-5 text-brand" aria-hidden />
                     {t("groupName", { n: index + 1 })}
                     <span className="text-sm font-normal text-muted-foreground">{t("members", { count: ids.length })}</span>
                   </h3>

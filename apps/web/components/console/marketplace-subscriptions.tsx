@@ -182,7 +182,7 @@ export function RunRow({ run, linkToHistory = true }: { run: ListingRun; linkToH
         {linkToHistory && run.tutorId ? (
           <Link
             href={`/platform/marketplace/subscriptions/${run.tutorId}`}
-            className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-semibold text-brand underline-offset-4 hover:underline"
             data-testid="run-history-link"
           >
             {t("actions.history")}
@@ -328,7 +328,7 @@ export function MarketplaceTutorHistory({ tutorId }: { tutorId: string }) {
   const actions = query.data?.actions ?? [];
   return (
     <MarketplaceFrame page="subscriptions" title={t("history.title", { id: shortId(tutorId) })} description={t("history.subtitle")}>
-      <Link href="/platform/marketplace/subscriptions" className="inline-flex min-h-11 w-fit items-center text-sm font-semibold text-primary underline-offset-4 hover:underline">
+      <Link href="/platform/marketplace/subscriptions" className="inline-flex min-h-11 w-fit items-center text-sm font-semibold text-brand underline-offset-4 hover:underline">
         {t("history.back")}
       </Link>
       <p className="font-mono text-xs break-all text-muted-foreground" data-testid="history-tutor-id">

@@ -50,7 +50,7 @@ export function RunDetail({ runId }: { runId: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={`${base}/runs`} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-primary underline-offset-4 hover:underline">
+      <Link href={`${base}/runs`} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-brand underline-offset-4 hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>
@@ -127,7 +127,7 @@ export function RunDetail({ runId }: { runId: string }) {
       ) : null}
       {!data.dryRun && data.status === "DONE" ? (
         <p>
-          <Link href={`${base}?runId=${data.id}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+          <Link href={`${base}?runId=${data.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
             {t("detail.seeInvoices")}
           </Link>
         </p>

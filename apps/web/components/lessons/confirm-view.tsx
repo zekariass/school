@@ -160,7 +160,7 @@ function Confirm({ link, now: nowOverride, initial }: { link: BookingLink; now?:
           <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
             {blocked === "cannotBook" ? (unavailable ? tp(`unavailable.${unavailable}`) : t("blocked.cannotBook")) : t(`blocked.${blocked}`)}{" "}
-            <Link href={backHref} className="font-semibold text-primary underline-offset-4 hover:underline">
+            <Link href={backHref} className="font-semibold text-brand underline-offset-4 hover:underline">
               {t("chooseAnother")}
             </Link>
           </span>
@@ -184,7 +184,7 @@ function Confirm({ link, now: nowOverride, initial }: { link: BookingLink; now?:
         {learners.data && list.length === 0 ? (
           <div role="status" className="flex flex-col items-start gap-3 rounded-2xl border border-dashed bg-card/50 p-5" data-testid="confirm-no-learners">
             <span aria-hidden className="grid size-12 place-items-center rounded-2xl bg-accent">
-              <BabyIcon className="size-6 text-primary" />
+              <BabyIcon className="size-6 text-brand" />
             </span>
             <p className="text-muted-foreground">{t("noLearners")}</p>
             <Button type="button" className="min-h-11" onClick={() => setAdding(true)}>

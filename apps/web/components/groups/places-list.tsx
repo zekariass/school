@@ -39,7 +39,7 @@ export function PlacesList({ scope }: { scope: EnrolmentScope }) {
   return (
     <section aria-labelledby="home-places" className="flex flex-col gap-3" data-testid="places-section">
       <h2 id="home-places" className="flex items-center gap-2 text-lg font-semibold">
-        <HouseIcon className="size-5 text-primary" aria-hidden />
+        <HouseIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
       </h2>
       <ul className="flex flex-col gap-3" data-testid="places-list">

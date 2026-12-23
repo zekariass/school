@@ -72,7 +72,7 @@ export function CreditApplicationDetail({ applicationId }: { applicationId: stri
       confirmBody={t("approveBody", { amount: money(data.amountMinor, data.currencyCode), name: data.studentName, number: data.invoiceNumber })}
     >
       <Fact label={t("invoice")}>
-        <Link href={`${base}/invoices/${data.invoiceId}`} className={`${LINK} text-primary`}>
+        <Link href={`${base}/invoices/${data.invoiceId}`} className={`${LINK} text-brand`}>
           {data.invoiceNumber}
         </Link>
       </Fact>
@@ -219,7 +219,7 @@ function RecordPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={backHref} className={`${LINK} gap-2 self-start text-primary`}>
+      <Link href={backHref} className={`${LINK} gap-2 self-start text-brand`}>
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>

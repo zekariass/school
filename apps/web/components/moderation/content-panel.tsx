@@ -140,7 +140,7 @@ function ItemCard({ item }: { item: ReviewItem }) {
         <span className="font-semibold">{t(`type.${itemTypeKey(item.type)}`)}</span>
         <span className="text-muted-foreground">{tRole(roleKey(item.authorRole))}</span>
         {item.status ? <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold">{t(`status.${knownOr(item.status, ITEM_STATUSES, "VISIBLE")}`)}</span> : null}
-        {item.highlighted ? <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{t("reported")}</span> : null}
+        {item.highlighted ? <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-brand">{t("reported")}</span> : null}
         {item.createdAt ? <RelativeTime instant={item.createdAt} className="text-xs text-muted-foreground" /> : null}
       </p>
       {item.text ? (

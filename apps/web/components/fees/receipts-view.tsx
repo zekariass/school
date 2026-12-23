@@ -67,7 +67,7 @@ export function ReceiptsView() {
                 {rows.map((receipt) => (
                   <TableRow key={receipt.id}>
                     <TableCell>
-                      <Link href={`${base}/receipts/${receipt.id}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+                      <Link href={`${base}/receipts/${receipt.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
                         {receipt.number}
                       </Link>
                     </TableCell>

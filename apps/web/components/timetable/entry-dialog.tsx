@@ -227,7 +227,7 @@ export function EntryDialog({
       ) : checkClashes.length > 0 ? (
         <ClashNotice clashes={checkClashes} entries={entries} periods={periods} names={names} title={t("clashTitle")} />
       ) : check.data?.ok ? (
-        <p role="status" className="text-sm font-medium text-primary">
+        <p role="status" className="text-sm font-medium text-brand">
           {t("noClash")}
         </p>
       ) : null}

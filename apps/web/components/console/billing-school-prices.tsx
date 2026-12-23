@@ -57,7 +57,7 @@ function SchoolPlanSection({ plan, countries }: { plan: BillingPlan; countries: 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span aria-hidden className="grid size-11 place-items-center rounded-2xl bg-accent">
-            <LayersIcon className="size-6 text-primary" />
+            <LayersIcon className="size-6 text-brand" />
           </span>
           <div>
             <h3 id={`school-plan-${plan.code}`} className="text-xl font-extrabold">

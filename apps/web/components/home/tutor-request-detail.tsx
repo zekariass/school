@@ -117,7 +117,7 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <HouseIcon className="size-6 text-primary" aria-hidden />
+          <HouseIcon className="size-6 text-brand" aria-hidden />
           {t("title")}
         </h1>
         <HomeStatusChip status={status} />
@@ -125,7 +125,7 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
 
       {status === "REQUESTED" && request.expiresAt ? (
         <p role="status" className="flex items-start gap-2 rounded-2xl bg-accent p-4 text-sm font-medium text-accent-foreground" data-testid="tutor-home-answer-by">
-          <InfoIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+          <InfoIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
           {expired ? t("expired") : t("answerBy", { until: `${when.day(request.expiresAt)}, ${when.clock(request.expiresAt)}` })}
         </p>
       ) : null}

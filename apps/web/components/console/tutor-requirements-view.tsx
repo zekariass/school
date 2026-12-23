@@ -76,7 +76,7 @@ function EffectNotice() {
   return (
     <section aria-labelledby="effect-title" className="flex flex-col gap-2 rounded-2xl bg-accent/60 p-4 text-sm">
       <h2 id="effect-title" className="flex items-center gap-2 font-semibold text-accent-foreground">
-        <InfoIcon className="size-4 text-primary" aria-hidden />
+        <InfoIcon className="size-4 text-brand" aria-hidden />
         {t("effect.title")}
       </h2>
       <ul className="ml-5 list-disc space-y-1 text-muted-foreground">

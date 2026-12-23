@@ -51,12 +51,12 @@ export function FamilyFees() {
         </div>
         <div className="flex flex-wrap gap-x-4">
           {credits.data && credits.data.length > 0 ? (
-            <Link href="/family/fees/credits" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline">
+            <Link href="/family/fees/credits" className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand underline-offset-4 hover:underline">
               <WalletIcon className="size-4" aria-hidden />
               {t("credit.link")}
             </Link>
           ) : null}
-          <Link href="/family/fees/receipts" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline">
+          <Link href="/family/fees/receipts" className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand underline-offset-4 hover:underline">
             <ReceiptTextIcon className="size-4" aria-hidden />
             {t("receipts")}
           </Link>
@@ -189,7 +189,7 @@ export function FamilyInvoice({ invoiceId }: { invoiceId: string }) {
   const data = invoice.data;
   return (
     <section aria-labelledby="family-invoice-title" className="flex flex-col gap-6" data-testid="family-invoice">
-      <Link href="/family/fees" className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-primary underline-offset-4 hover:underline">
+      <Link href="/family/fees" className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-brand underline-offset-4 hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>
@@ -209,7 +209,7 @@ export function FamilyInvoice({ invoiceId }: { invoiceId: string }) {
       </header>
       <PayInvoice invoice={data} />
       <InvoiceBody currency={data.currencyCode} lines={data.lines} installments={data.installments} totals={data} />
-      <Link href="/family/fees/receipts" className="inline-flex min-h-11 items-center self-start font-semibold text-primary underline-offset-4 hover:underline">
+      <Link href="/family/fees/receipts" className="inline-flex min-h-11 items-center self-start font-semibold text-brand underline-offset-4 hover:underline">
         {t("receipts")}
       </Link>
     </section>

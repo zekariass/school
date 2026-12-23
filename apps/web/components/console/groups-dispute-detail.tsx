@@ -115,7 +115,7 @@ function Detail({ dispute }: { dispute: PlatformGroupDispute }) {
 
       <section className="flex flex-col gap-2 rounded-3xl border bg-card p-5 text-sm" aria-label={t("dispute")} data-testid="group-dispute">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <FlagIcon className="size-5 text-primary" aria-hidden />
+          <FlagIcon className="size-5 text-brand" aria-hidden />
           {t("dispute")}
         </h2>
         <p>{open ? t("open") : dispute.outcome === "REFUNDED" ? t("decidedRefunded") : t("decidedCompleted")}</p>

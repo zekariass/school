@@ -62,7 +62,7 @@ export function RatingSummary({
       ) : null}
       {recentlyBooked !== undefined ? (
         <p className="flex items-center gap-1.5 text-sm text-muted-foreground" data-testid="recently-booked">
-          <TrendingUpIcon className="size-4 text-primary" aria-hidden />
+          <TrendingUpIcon className="size-4 text-brand" aria-hidden />
           {t("recentlyBooked", { count: recentlyBooked })}
         </p>
       ) : null}

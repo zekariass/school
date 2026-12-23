@@ -61,7 +61,7 @@ export function ScheduledView() {
           const text = m.body ? previewLine(messageSegments(m.body).map((s) => s.text).join(""), 160) : null;
           return (
             <li key={m.id} className="flex flex-wrap items-start gap-3 rounded-2xl border bg-card p-3" data-testid="scheduled-row">
-              <CalendarClockIcon className="mt-1 size-5 shrink-0 text-primary" aria-hidden />
+              <CalendarClockIcon className="mt-1 size-5 shrink-0 text-brand" aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{c ? t("to", { name: title(c) }) : t("toUnknown")}</p>
                 {text ? (

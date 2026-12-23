@@ -25,7 +25,7 @@ export function ChildDetail({ studentId }: { studentId: string }) {
   const children = useQuery({ queryKey: familyKeys.children, queryFn: fetchMyChildren });
 
   const back = (
-    <Link href="/family" className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline">
+    <Link href="/family" className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline">
       <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
       {t("backToChildren")}
     </Link>

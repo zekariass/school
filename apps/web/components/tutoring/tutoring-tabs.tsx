@@ -45,7 +45,7 @@ export function TutoringTabs() {
                   active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
-                <tab.icon className={cn("size-5", active && "text-primary")} aria-hidden />
+                <tab.icon className={cn("size-5", active && "text-brand")} aria-hidden />
                 {t(tab.key)}
               </Link>
             </li>

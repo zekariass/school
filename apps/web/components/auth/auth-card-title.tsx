@@ -6,7 +6,7 @@ export function AuthCardTitle({ icon: Icon, title, description }: { icon: Lucide
   return (
     <CardHeader className="gap-3">
       <span aria-hidden className="grid size-12 place-items-center rounded-2xl bg-accent">
-        <Icon className="size-6 text-primary" />
+        <Icon className="size-6 text-brand" />
       </span>
       <CardTitle role="heading" aria-level={1} className="text-2xl">
         {title}

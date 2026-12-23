@@ -48,7 +48,7 @@ function ReviewContent() {
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-5" data-testid="review-mode">
       <div role="note" className="flex items-start gap-3 rounded-2xl border-2 border-primary bg-primary/10 p-4" data-testid="review-banner">
-        <ShieldCheckIcon className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden />
+        <ShieldCheckIcon className="mt-0.5 size-6 shrink-0 text-brand" aria-hidden />
         <div>
           <p className="text-lg font-bold">{t("banner.title")}</p>
           <p className="text-sm">{t("banner.body")}</p>

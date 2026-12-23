@@ -43,7 +43,7 @@ export function ApprovalsView() {
     <div className={pageContainerClass("narrow")}>
         <Link
           href={`/s/${encodeURIComponent(school.slug)}/feed`}
-          className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline"
+          className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline"
         >
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
@@ -102,7 +102,7 @@ function PendingCard({ post }: { post: Post }) {
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="font-medium text-muted-foreground">{t("tagged")}</span>
             {post.tags.map((tag) => (
-              <span key={tag.studentId} className="max-w-40 truncate rounded-full bg-primary/10 px-3 py-0.5 font-semibold text-primary">
+              <span key={tag.studentId} className="max-w-40 truncate rounded-full bg-primary/10 px-3 py-0.5 font-semibold text-brand">
                 {tag.displayName}
               </span>
             ))}

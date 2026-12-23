@@ -28,7 +28,7 @@ export function AuthorName({ author, className }: { author: FeedAuthor; classNam
 export function AuthorAvatar({ author, size = 40 }: { author: FeedAuthor; size?: number }) {
   const Icon = ROLE_ICON[author.role];
   const fallback = (
-    <span aria-hidden style={{ width: size, height: size }} className="grid shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+    <span aria-hidden style={{ width: size, height: size }} className="grid shrink-0 place-items-center rounded-full bg-primary/10 text-brand">
       <Icon style={{ width: size * 0.5, height: size * 0.5 }} />
     </span>
   );

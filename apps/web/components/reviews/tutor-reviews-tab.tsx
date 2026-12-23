@@ -43,7 +43,7 @@ export function TutorReviewsTab() {
     <Card data-testid="tutor-reviews">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <StarIcon className="size-5 text-primary" aria-hidden />
+          <StarIcon className="size-5 text-brand" aria-hidden />
           {t("title")}
         </CardTitle>
         <CardDescription>{t("hint")}</CardDescription>

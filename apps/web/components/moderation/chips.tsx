@@ -46,7 +46,7 @@ export function Pill({ tone = "muted", children, testId }: { tone?: "muted" | "u
       className={cn(
         "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold",
         tone === "urgent" && "bg-destructive/10 text-destructive",
-        tone === "primary" && "bg-primary/10 text-primary",
+        tone === "primary" && "bg-primary/10 text-brand",
         tone === "muted" && "bg-secondary text-secondary-foreground",
       )}
     >

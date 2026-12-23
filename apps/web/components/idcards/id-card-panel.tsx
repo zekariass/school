@@ -150,7 +150,7 @@ function PanelBody({ subject, name, backPath, status }: { subject: CardSubject; 
             ) : noTemplate ? (
               <p className="rounded-xl bg-muted/60 p-3 text-sm text-muted-foreground" data-testid="idcard-no-template">
                 {t("noTemplate")}{" "}
-                <Link href={idCardsPath(school.slug)} className="font-semibold text-primary hover:underline">
+                <Link href={idCardsPath(school.slug)} className="font-semibold text-brand hover:underline">
                   {t("goTemplates")}
                 </Link>
               </p>

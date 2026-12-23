@@ -23,7 +23,7 @@ export function TutorEntryCard() {
     <Card data-testid="tutor-entry">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <GraduationCapIcon className="size-5 text-primary" aria-hidden />
+          <GraduationCapIcon className="size-5 text-brand" aria-hidden />
           {t("title")}
         </CardTitle>
         <CardDescription>{has ? t("has") : t("create")}</CardDescription>

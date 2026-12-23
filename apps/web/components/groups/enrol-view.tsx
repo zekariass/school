@@ -123,7 +123,7 @@ function Enrol({ classId, sectionId, initial }: { classId: string; sectionId: st
           <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
             {t(`blocked.${blocked}`)}{" "}
-            <Link href={backHref} className="font-semibold text-primary underline-offset-4 hover:underline">
+            <Link href={backHref} className="font-semibold text-brand underline-offset-4 hover:underline">
               {t("chooseAnother")}
             </Link>
           </span>
@@ -246,7 +246,7 @@ function NoEligible({ adultsClass, onAddChild }: { adultsClass: boolean; onAddCh
   return (
     <div role="status" className="flex flex-col items-start gap-3 rounded-2xl border border-dashed bg-card/50 p-5" data-testid="enrol-no-eligible">
       <span aria-hidden className="grid size-12 place-items-center rounded-2xl bg-accent">
-        {adultsClass ? <UserRoundIcon className="size-6 text-primary" /> : <BabyIcon className="size-6 text-primary" />}
+        {adultsClass ? <UserRoundIcon className="size-6 text-brand" /> : <BabyIcon className="size-6 text-brand" />}
       </span>
       <p className="text-muted-foreground">{adultsClass ? t("noEligibleAdults") : t("noEligibleChildren")}</p>
       {adultsClass ? (

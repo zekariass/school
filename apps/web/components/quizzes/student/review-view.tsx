@@ -20,7 +20,7 @@ export function ReviewScreen({ schoolId, quizId }: { schoolId: string; quizId: s
   const query = useReview(schoolId, quizId);
   return (
     <div className="flex flex-col gap-4">
-      <Link href={STUDENT_QUIZZES} className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-primary hover:underline">
+      <Link href={STUDENT_QUIZZES} className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-brand hover:underline">
         {t("back")}
       </Link>
       {query.data ? (

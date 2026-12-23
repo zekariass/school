@@ -41,7 +41,7 @@ export function AttemptScreen(props: AttemptProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href={STUDENT_QUIZZES} className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-primary hover:underline">
+      <Link href={STUDENT_QUIZZES} className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-brand hover:underline">
         {t("back")}
       </Link>
       {query.data ? (
@@ -64,7 +64,7 @@ function HandedIn({ attempt }: { attempt: PaperAttempt }) {
   const formatInstant = useFormatInstant();
   return (
     <div role="status" className="flex flex-col items-center gap-3 rounded-3xl border bg-card px-6 py-10 text-center" data-testid="quiz-handed-in">
-      <CheckCircle2Icon aria-hidden className="size-10 text-primary" />
+      <CheckCircle2Icon aria-hidden className="size-10 text-brand" />
       <h1 className="text-2xl font-bold break-words">{attempt.title}</h1>
       <p className="font-semibold">{t("handedIn")}</p>
       {attempt.submittedAt ? <p className="text-sm text-muted-foreground">{t("handedInAt", { time: formatInstant(attempt.submittedAt) })}</p> : null}

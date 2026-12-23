@@ -299,7 +299,7 @@ function PeriodsOfYear({ year }: { year: AcademicYear }) {
             .sort((a, b) => a.sequence - b.sequence)
             .map((period) => (
               <li key={period.id} className="flex flex-wrap items-center gap-3 rounded-lg bg-card px-3 py-2">
-                <span className="grid size-8 place-items-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                <span className="grid size-8 place-items-center rounded-full bg-primary/10 text-sm font-bold text-brand">
                   {period.sequence}
                 </span>
                 <span className="min-w-0 flex-1">

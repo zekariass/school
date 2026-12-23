@@ -60,7 +60,7 @@ export function PrintSheetView({ classId }: { classId: string }) {
       <style>{`@page { size: A4; margin: 8mm; } @media print { html, body { background: #fff !important; } }`}</style>
 
       <div className="flex flex-col gap-4 print:hidden">
-        <Link href={back} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline">
+        <Link href={back} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline">
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back", { class: sheet.className })}
         </Link>
@@ -231,7 +231,7 @@ export function BulkPrintView() {
       <style>{`@page { size: A4; margin: 8mm; } @media print { html, body { background: #fff !important; } }`}</style>
 
       <div className="flex flex-col gap-4 print:hidden">
-        <Link href={back} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline">
+        <Link href={back} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline">
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {tb("back")}
         </Link>

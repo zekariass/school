@@ -118,7 +118,7 @@ function IncidentBody({ incidentId, initial }: { incidentId: string; initial: In
     <>
       <header className="flex flex-col gap-2">
         <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <ShieldCheckIcon className="size-6 text-primary" aria-hidden />
+          <ShieldCheckIcon className="size-6 text-brand" aria-hidden />
           {ti(`category.${knownOr(summary.category, INCIDENT_CATEGORIES, "OTHER")}`)}
         </h1>
         <p className="flex flex-wrap items-center gap-2" data-testid="incident-facts">

@@ -61,7 +61,7 @@ export function VersionView({ versionId }: { versionId: string }) {
 
   return (
     <div className={pageContainerClass("wide")} data-testid="curriculum-version">
-      <Link href="/platform/curriculum" className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline">
+      <Link href="/platform/curriculum" className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>

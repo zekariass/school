@@ -129,7 +129,7 @@ export function SchoolPayoutsView() {
                   {rows.map((p) => (
                     <TableRow key={p.id}>
                       <TableCell>
-                        <Link href={`${base}/${p.id}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+                        <Link href={`${base}/${p.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
                           {formatInstant(p.createdAt)}
                         </Link>
                       </TableCell>
@@ -274,7 +274,7 @@ export function SchoolPayoutDetail({ payoutId }: { payoutId: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={back} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-primary underline-offset-4 hover:underline">
+      <Link href={back} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-brand underline-offset-4 hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("detail.back")}
       </Link>

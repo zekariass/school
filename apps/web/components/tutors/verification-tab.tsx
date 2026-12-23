@@ -53,7 +53,7 @@ export function VerificationPanel({ view, userId }: { view: TutorVerification; u
       <CardContent className="flex flex-col gap-4">
         <div className="flex flex-col gap-1 rounded-2xl bg-accent/50 p-4" role="status" data-testid="tutor-stage" data-stage={stage}>
           <p className="flex items-center gap-2 font-semibold">
-            <ShieldCheckIcon className="size-5 text-primary" aria-hidden />
+            <ShieldCheckIcon className="size-5 text-brand" aria-hidden />
             {t(`verification.stage.${stage}`)}
           </p>
           {stage === "needsInfo" || stage === "rejected" ? <ReasonLine code={view.reasonCode} /> : null}

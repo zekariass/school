@@ -94,7 +94,7 @@ export function EnrolmentBody({ enrolment, now }: { enrolment: GroupEnrolment; n
       </div>
       {status === "CONFIRMED" ? (
         <p role="status" className="flex items-start gap-2 rounded-2xl bg-accent p-4 text-sm font-medium text-accent-foreground" data-testid="enrolment-booked">
-          <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+          <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
           {t("booked")}
         </p>
       ) : null}
@@ -231,7 +231,7 @@ function DisputeLine({ state }: { state: Exclude<SessionDisputeState, "none"> })
   const t = useTranslations("groupClasses.dispute");
   return (
     <p className="flex items-start gap-2 rounded-xl bg-muted/60 p-3 text-sm" data-testid="session-dispute" data-state={state}>
-      <FlagIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+      <FlagIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
       {state === "open" ? t("open") : state === "refunded" ? t("decidedRefunded") : t("decidedCompleted")}
     </p>
   );
@@ -409,7 +409,7 @@ function RefundLines({ enrolment, totals }: { enrolment: GroupEnrolment; totals:
   return (
     <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" aria-label={t("title")} data-testid="enrolment-refund">
       <h2 className="flex items-center gap-2 text-lg font-semibold">
-        <InfoIcon className="size-5 text-primary" aria-hidden />
+        <InfoIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
       </h2>
       {totals.owed > 0 ? <p data-line="owed">{t("owed", { amount: amount(totals.owed, enrolment.currencyCode) })}</p> : null}

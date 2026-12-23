@@ -128,7 +128,7 @@ export function HealthPanel({ health }: { health: HealthOverview }) {
       <section className="flex flex-col gap-3" aria-label={t("health.sms.title")} data-testid="health-sms">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">{t("health.sms.title")}</h2>
-          <Link href="/platform/sms" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline">
+          <Link href="/platform/sms" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline-offset-4 hover:underline">
             {t("health.sms.manage")}
           </Link>
         </div>

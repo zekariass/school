@@ -135,7 +135,7 @@ export function CalendarMock({ className }: { className?: string }) {
   return (
     <div aria-hidden className={cn("rounded-3xl border bg-card p-4 text-start text-card-foreground shadow-xl sm:p-5", className)}>
       <div className="mb-3 flex items-center gap-2 font-bold">
-        <CalendarDaysIcon className="size-5 text-primary" />
+        <CalendarDaysIcon className="size-5 text-brand" />
         {t("mock.monthLabel")}
       </div>
       <ul className="divide-y">

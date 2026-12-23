@@ -162,7 +162,7 @@ export function DayGrid({
                     type="button"
                     tabIndex={-1}
                     onClick={() => onSelectDay(cell.iso)}
-                    className="self-start rounded-md px-1.5 text-xs font-semibold text-primary hover:underline"
+                    className="self-start rounded-md px-1.5 text-xs font-semibold text-brand hover:underline"
                     data-testid="calendar-more"
                   >
                     {t("more", { count: hidden })}

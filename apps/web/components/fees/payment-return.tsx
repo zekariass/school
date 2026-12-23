@@ -166,7 +166,7 @@ export function ReturnOutcome({
       <Card className="shadow-none">
         <CardContent className="flex flex-col items-center gap-3 py-8 text-center" data-testid={`payment-${outcome}`}>
           <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-accent">
-            <Icon className={cn("size-7", outcome === "succeeded" ? "text-primary" : "text-foreground")} />
+            <Icon className={cn("size-7", outcome === "succeeded" ? "text-brand" : "text-foreground")} />
           </span>
           <div role="status" className="flex flex-col gap-2">
             <h2 className="text-xl font-bold">{t(`${outcome}.title`)}</h2>

@@ -230,7 +230,7 @@ function LeaderboardCard({ classId }: { classId: string }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
-          <TrophyIcon className="size-5 text-primary" aria-hidden />
+          <TrophyIcon className="size-5 text-brand" aria-hidden />
           {t("title")}
         </CardTitle>
       </CardHeader>

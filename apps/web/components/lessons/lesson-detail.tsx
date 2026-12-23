@@ -81,7 +81,7 @@ export function LessonBody({ booking, now }: { booking: Booking; now: number }) 
       </div>
       {status === "CONFIRMED" ? (
         <p role="status" className="flex items-start gap-2 rounded-2xl bg-accent p-4 text-sm font-medium text-accent-foreground" data-testid="lesson-booked">
-          <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+          <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
           {t("booked")}
         </p>
       ) : null}
@@ -206,7 +206,7 @@ function RefundLine({ booking, line }: { booking: Booking; line: "owed" | "appro
   return (
     <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" aria-label={t("title")} data-testid="lesson-refund" data-refund={r?.status}>
       <h2 className="flex items-center gap-2 text-lg font-semibold">
-        <InfoIcon className="size-5 text-primary" aria-hidden />
+        <InfoIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
       </h2>
       <p>{t(line, { amount: amount(r?.amountMinor, r?.currencyCode) })}</p>

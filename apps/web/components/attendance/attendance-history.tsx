@@ -34,7 +34,7 @@ export function AttendanceHistory({ schoolId, studentId, audience, heading }: { 
       <Card>
         <CardHeader>
           <CardTitle id={`attendance-title-${studentId}`} className="flex items-center gap-2 text-xl">
-            <ClipboardCheckIcon className="size-5 text-primary" aria-hidden />
+            <ClipboardCheckIcon className="size-5 text-brand" aria-hidden />
             {audience === "student" ? t("studentTitle") : t("title")}
           </CardTitle>
           <p className="text-sm text-muted-foreground">{heading ? `${heading} · ` : ""}{audience === "student" ? t("studentSubtitle") : t("subtitle")}</p>

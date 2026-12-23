@@ -50,7 +50,7 @@ export function AddressForm({ requestId, given }: { requestId: string; given: bo
   return (
     <section aria-labelledby="home-address-form" className="flex flex-col gap-3 rounded-3xl border bg-card p-5" data-testid="address-form">
       <h2 id="home-address-form" className="flex items-center gap-2 text-lg font-semibold">
-        <HouseIcon className="size-5 text-primary" aria-hidden />
+        <HouseIcon className="size-5 text-brand" aria-hidden />
         {given ? t("formTitleChange") : t("formTitle")}
       </h2>
       <p className="text-sm text-muted-foreground">{t("formBody")}</p>
@@ -90,7 +90,7 @@ export function AddressForm({ requestId, given }: { requestId: string; given: bo
         ) : null}
         {saved ? (
           <p role="status" className="flex items-center gap-2 text-sm font-medium" data-testid="address-saved">
-            <CheckCircle2Icon className="size-4 text-primary" aria-hidden />
+            <CheckCircle2Icon className="size-4 text-brand" aria-hidden />
             {t("saved")}
           </p>
         ) : null}

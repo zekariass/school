@@ -6,7 +6,7 @@ export default async function NotFound() {
   const t = await getTranslations("errors");
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
-      <p className="text-6xl font-extrabold text-primary" aria-hidden>
+      <p className="text-6xl font-extrabold text-brand" aria-hidden>
         404
       </p>
       <h1 className="text-2xl font-bold">{t("notFoundTitle")}</h1>

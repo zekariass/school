@@ -28,7 +28,7 @@ export function AreaLine({ area, className }: { area: GroupArea | undefined; cla
   if (!name) return null;
   return (
     <p className={cn("flex items-center gap-1.5 text-sm text-muted-foreground", className)} data-testid="home-area">
-      <MapPinIcon className="size-4 shrink-0 text-primary" aria-hidden />
+      <MapPinIcon className="size-4 shrink-0 text-brand" aria-hidden />
       <span>{t("heldIn", { area: name })}</span>
     </p>
   );
@@ -43,7 +43,7 @@ export function HomePriceLine({ pricePerSessionMinor, currencyCode, className }:
   const amount = useAmount();
   return (
     <p className={cn("flex items-start gap-1.5 text-sm", className)} data-testid="home-price">
-      <HandCoinsIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+      <HandCoinsIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
       <span>{pricePerSessionMinor === undefined ? t("priceArranged") : t("priceInformative", { amount: amount(pricePerSessionMinor, currencyCode) })}</span>
     </p>
   );
@@ -54,7 +54,7 @@ export function HomeNote({ className }: { className?: string }) {
   const t = useTranslations("groupClasses.home");
   return (
     <p className={cn("flex items-start gap-2 rounded-2xl bg-muted p-3 text-sm", className)} data-testid="home-group-note">
-      <HandCoinsIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+      <HandCoinsIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
       <span>{t("paymentNote")}</span>
     </p>
   );

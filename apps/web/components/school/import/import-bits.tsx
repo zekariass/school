@@ -67,7 +67,7 @@ export function ImportSteps({ current }: { current: Step | null }) {
               className={cn(
                 "grid size-7 shrink-0 place-items-center rounded-full border text-sm font-semibold",
                 active && "border-primary bg-primary text-primary-foreground",
-                done && "border-primary bg-primary/10 text-primary",
+                done && "border-primary bg-primary/10 text-brand",
                 !active && !done && "text-muted-foreground",
               )}
             >

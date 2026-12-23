@@ -99,7 +99,7 @@ export function RunsView() {
                 {rows.map((run) => (
                   <TableRow key={run.id}>
                     <TableCell>
-                      <Link href={`${base}/runs/${run.id}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+                      <Link href={`${base}/runs/${run.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
                         {format(run.issueDate)}
                       </Link>
                     </TableCell>
