@@ -59,7 +59,7 @@ export function CreditListView() {
             type="button"
             aria-pressed={flow === id}
             onClick={() => show(id)}
-            className={cn("min-h-11 rounded-md border px-4 text-sm font-medium", flow === id ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("min-h-11 rounded-md border-[1.5px] px-4 text-sm font-medium", flow === id ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
           >
             {id === "application" ? t("applications") : t("returns")}
           </button>

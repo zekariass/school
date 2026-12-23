@@ -227,7 +227,7 @@ export function Paper({ schoolId, quizId, attemptId, attempt, receivedAt }: Atte
                     type="button"
                     onClick={() => jump(question.id)}
                     aria-label={t(done ? "jumpAnswered" : "jump", { number: index + 1 })}
-                    className={cn("grid size-9 place-items-center rounded-full border text-sm font-semibold", done ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+                    className={cn("grid size-9 place-items-center rounded-full border text-sm font-semibold", done ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
                   >
                     {index + 1}
                   </button>

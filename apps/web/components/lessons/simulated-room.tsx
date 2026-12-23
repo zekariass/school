@@ -17,7 +17,7 @@ export function SimulatedRoom({ role, expiresAt }: { role: string | undefined; e
       <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-accent">
         <FlaskConicalIcon className="size-7 text-brand" />
       </span>
-      <h2 className="text-xl font-bold">{t("simulatedTitle")}</h2>
+      <h2 className="text-title2">{t("simulatedTitle")}</h2>
       <p className="max-w-md text-muted-foreground">{t("simulatedBody")}</p>
       {role ? <p className="text-sm">{t("seat", { role: t(role === "HOST" ? "roles.HOST" : role === "OBSERVER" ? "roles.OBSERVER" : "roles.LEARNER") })}</p> : null}
       {ends ? <p className="text-sm text-muted-foreground">{t("seatEnds", { time: ends })}</p> : null}

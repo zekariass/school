@@ -141,7 +141,7 @@ export function RequestBody({ request, requestId, now }: { request: FamilyReques
 
       {status === "DECLINED" || status === "CANCELLED" ? (
         <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" aria-label={tc("title")} data-testid="home-closed">
-          <h2 className="text-lg font-semibold">{tc("title")}</h2>
+          <h2 className="text-heading">{tc("title")}</h2>
           <p>{closedLine(request, tc)}</p>
           {request.reasonCode ? <p className="text-muted-foreground">{reasonText(request.reasonCode)}</p> : null}
         </section>
@@ -200,7 +200,7 @@ function Proposal({ request, requestId, expired, replace }: { request: FamilyReq
 
   return (
     <section className="flex flex-col gap-4 rounded-3xl border bg-card p-5" aria-label={t("title")} data-testid="home-proposal">
-      <h2 className="text-lg font-semibold">{t("title")}</h2>
+      <h2 className="text-heading">{t("title")}</h2>
       <p className="text-sm text-muted-foreground">{expired ? t("expired") : t("body")}</p>
       {caps?.canAcceptProposal ? <TimeChoice legend={t("choose")} times={proposed} selected={selected} onToggle={toggle} testId="home-proposal-times" /> : null}
       {accept.isError ? <InlineProblem error={accept.error} fallback={t("acceptFailed")} testId="home-proposal-problem" /> : null}

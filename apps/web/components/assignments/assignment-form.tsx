@@ -219,7 +219,7 @@ export function AssignmentFormDialog({
                 data-testid={`assignment-audience-${value}`}
                 className={cn(
                   "min-h-11 rounded-full border px-4 text-sm font-medium",
-                  state.audience === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
+                  state.audience === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
                 )}
               >
                 {t(`audienceChoice.${value}`)}
@@ -297,7 +297,7 @@ export function AssignmentFormDialog({
                   data-testid={`assignment-publish-${value}`}
                   className={cn(
                     "min-h-11 rounded-full border px-4 text-sm font-medium",
-                    state.publish === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
+                    state.publish === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
                   )}
                 >
                   {t(`publishChoice.${value}`)}

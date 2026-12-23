@@ -156,7 +156,7 @@ function MyWork({ school, itemHref }: { school: StudentSchool; itemHref: (item: 
             type="button"
             aria-pressed={status === value}
             onClick={() => setStatus(value)}
-            className={cn("min-h-10 rounded-md border px-4 text-sm font-medium", status === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("min-h-10 rounded-md border-[1.5px] px-4 text-sm font-medium", status === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
             data-testid={`portfolio-filter-${value}`}
           >
             {value === "ALL" ? t("all") : ts(value)}

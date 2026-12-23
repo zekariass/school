@@ -51,7 +51,7 @@ export function ClassAssignmentsTab({
     <section aria-labelledby="class-assignments-title" className="flex flex-col gap-4" data-testid="class-assignments">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="class-assignments-title" className="text-xl font-bold">
+          <h2 id="class-assignments-title" className="text-title2">
             {t("tab.title")}
           </h2>
           <p className="text-sm text-muted-foreground">{t("tab.help")}</p>
@@ -72,7 +72,7 @@ export function ClassAssignmentsTab({
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
             data-testid={`assignment-filter-${value}`}
-            className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", filter === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", filter === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
           >
             {value === "ALL" ? t("tab.all") : t(`status.${value}`)}
           </button>

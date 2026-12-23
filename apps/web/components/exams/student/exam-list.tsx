@@ -83,7 +83,7 @@ function Card({ schoolId, card }: { schoolId: string; card: ExamCard }) {
     <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm" data-testid="exam-card">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-lg font-bold break-words">{card.title}</h2>
+          <h2 className="text-heading break-words">{card.title}</h2>
           {card.subjectName ? <p className="text-sm text-muted-foreground">{card.subjectName}</p> : null}
         </div>
         <span className="flex flex-wrap gap-2">

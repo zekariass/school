@@ -24,7 +24,7 @@ export function PlanHistory({ plan }: { plan: Plan }) {
 
   return (
     <section aria-labelledby="lesson-plan-history-title" className="flex flex-col gap-3" data-testid="lesson-plan-history">
-      <h2 id="lesson-plan-history-title" className="text-lg font-bold">
+      <h2 id="lesson-plan-history-title" className="text-heading">
         {t("title")}
       </h2>
       {revisions.length === 0 ? (

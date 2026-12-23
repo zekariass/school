@@ -339,7 +339,7 @@ export function MarketplaceTutorHistory({ tutorId }: { tutorId: string }) {
       {query.isSuccess ? (
         <>
           <section aria-labelledby="history-runs" className="flex flex-col gap-3">
-            <h2 id="history-runs" className="text-lg font-bold">
+            <h2 id="history-runs" className="text-heading">
               {t("history.runs")}
             </h2>
             {runs.length === 0 ? <EmptyNotice>{t("history.noRuns")}</EmptyNotice> : null}
@@ -350,7 +350,7 @@ export function MarketplaceTutorHistory({ tutorId }: { tutorId: string }) {
             </ul>
           </section>
           <section aria-labelledby="history-actions" className="flex flex-col gap-3">
-            <h2 id="history-actions" className="text-lg font-bold">
+            <h2 id="history-actions" className="text-heading">
               {t("history.actions")}
             </h2>
             {actions.length === 0 ? <EmptyNotice>{t("history.noActions")}</EmptyNotice> : null}
@@ -361,7 +361,7 @@ export function MarketplaceTutorHistory({ tutorId }: { tutorId: string }) {
             </ul>
           </section>
           <section aria-labelledby="history-invoices" className="flex flex-col gap-3">
-            <h2 id="history-invoices" className="text-lg font-bold">
+            <h2 id="history-invoices" className="text-heading">
               {t("history.invoices")}
             </h2>
             {invoices.length === 0 ? <EmptyNotice>{t("history.noInvoices")}</EmptyNotice> : null}

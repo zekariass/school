@@ -170,7 +170,7 @@ function DetailBody({
                   aria-pressed={shown.language === code}
                   onClick={() => setLanguage(code)}
                   data-testid={`language-${code}`}
-                  className={cn("min-h-9 rounded-md border px-3 text-sm font-medium", shown.language === code ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+                  className={cn("min-h-9 rounded-md border-[1.5px] px-3 text-sm font-medium", shown.language === code ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
                 >
                   {code === "und" ? "—" : languageLabel(code, locale)}
                   {code === (a.bodyLanguageCode ?? "und") ? " ·" : ""}

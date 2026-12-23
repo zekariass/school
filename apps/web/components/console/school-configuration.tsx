@@ -39,7 +39,7 @@ export function SchoolConfigurationView({ school }: { school: School }) {
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">{t("configuration.features")}</h2>
+        <h2 className="text-heading">{t("configuration.features")}</h2>
         <p className="text-sm text-muted-foreground">{t("configuration.featuresHint")}</p>
         <Table>
           <TableHeader>
@@ -93,7 +93,7 @@ export function SchoolConfigurationView({ school }: { school: School }) {
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">{t("configuration.settings")}</h2>
+        <h2 className="text-heading">{t("configuration.settings")}</h2>
         <Table>
           <TableHeader>
             <TableRow>

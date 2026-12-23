@@ -88,7 +88,7 @@ export function ClassGradesTab({ cls }: { cls: ClassView }) {
     <section aria-labelledby="class-grades-title" className="flex flex-col gap-4" data-testid="class-grades">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="class-grades-title" className="text-xl font-bold">
+          <h2 id="class-grades-title" className="text-title2">
             {t("tab.title")}
           </h2>
           <p className="text-sm text-muted-foreground">{t("tab.help")}</p>
@@ -137,7 +137,7 @@ export function ClassGradesTab({ cls }: { cls: ClassView }) {
                 aria-pressed={view === value}
                 onClick={() => setView(value)}
                 data-testid={`grades-view-${value}`}
-                className={cn("min-h-10 rounded-md border px-4 text-sm font-medium", view === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+                className={cn("min-h-10 rounded-md border-[1.5px] px-4 text-sm font-medium", view === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
               >
                 {value === "quizzes" ? tq("tab") : t(`views.${value}`)}
               </button>

@@ -82,7 +82,7 @@ export function SchoolFeedView() {
                     type="button"
                     aria-pressed={view === v}
                     onClick={() => setView(v)}
-                    className={cn("min-h-11 rounded-md border px-4 text-sm font-medium", view === v ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+                    className={cn("min-h-11 rounded-md border-[1.5px] px-4 text-sm font-medium", view === v ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
                   >
                     {t(v)}
                   </button>

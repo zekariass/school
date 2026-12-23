@@ -167,7 +167,7 @@ function Counts({ session }: { session: CashSession }) {
   if (session.counts.length === 0) return null;
   return (
     <section aria-labelledby="cash-counts" className="flex flex-col gap-3">
-      <h3 id="cash-counts" className="text-lg font-bold">
+      <h3 id="cash-counts" className="text-heading">
         {t("counts")}
       </h3>
       {session.counts.map((count: CashCount) => (
@@ -215,7 +215,7 @@ function SessionPayments({ sessionId }: { sessionId: string }) {
   const base = `/s/${school.slug}/fees`;
   return (
     <section aria-labelledby="cash-payments" className="flex flex-col gap-3">
-      <h3 id="cash-payments" className="text-lg font-bold">
+      <h3 id="cash-payments" className="text-heading">
         {t("payments")}
       </h3>
       <ListBody list={list} loadFailed={t("loadFailed")} empty={t("noPayments")} emptyIcon={CalculatorIcon}>

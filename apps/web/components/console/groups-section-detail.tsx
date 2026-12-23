@@ -139,7 +139,7 @@ function Detail({ section, canManage }: { section: PlatformSection; canManage: b
 
       {(section.sessions ?? []).length > 0 ? (
         <section aria-labelledby="ops-group-sessions" className="flex flex-col gap-2">
-          <h2 id="ops-group-sessions" className="text-lg font-semibold">
+          <h2 id="ops-group-sessions" className="text-heading">
             {t("sessions")}
           </h2>
           <ol className="flex flex-col gap-2" data-testid="ops-group-sessions">
@@ -161,7 +161,7 @@ function Detail({ section, canManage }: { section: PlatformSection; canManage: b
       ) : null}
 
       <section aria-labelledby="ops-group-enrolments" className="flex flex-col gap-2">
-        <h2 id="ops-group-enrolments" className="text-lg font-semibold">
+        <h2 id="ops-group-enrolments" className="text-heading">
           {t("enrolments")}
         </h2>
         {(section.enrolments ?? []).length === 0 ? <p className="text-sm text-muted-foreground">{t("noEnrolments")}</p> : null}

@@ -48,7 +48,7 @@ export function InboxView() {
           <div className="flex flex-col gap-6">
             {groupByChild(items).map((group) => (
               <section key={group.studentId ?? "none"} aria-labelledby={`child-${group.studentId ?? "none"}`} className="flex flex-col gap-2">
-                <h2 id={`child-${group.studentId ?? "none"}`} className="text-lg font-bold">
+                <h2 id={`child-${group.studentId ?? "none"}`} className="text-heading">
                   {group.childName ? t("inbox.aboutChild", { child: group.childName }) : t("inbox.otherConversations")}
                 </h2>
                 <ul className="flex flex-col gap-2">

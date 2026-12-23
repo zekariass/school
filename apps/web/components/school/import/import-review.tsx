@@ -70,7 +70,7 @@ export function ReviewStage({ job, onChangeColumns }: { job: ImportJob; onChange
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h2 className="text-xl font-bold">{t("title")}</h2>
+        <h2 className="text-title2">{t("title")}</h2>
         <p className="text-muted-foreground">{t("help")}</p>
       </div>
 

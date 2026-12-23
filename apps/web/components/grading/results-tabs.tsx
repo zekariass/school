@@ -122,7 +122,7 @@ function SubjectBlock({ section }: { section: SubjectSection }) {
   const id = `subject-${section.key || "none"}`;
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3" data-testid="results-subject">
-      <h2 id={id} className="text-lg font-bold">
+      <h2 id={id} className="text-heading">
         {section.name ?? t("noSubject")}
       </h2>
       {section.lines.map((line) => (
@@ -151,8 +151,8 @@ function Chips({ label, items, selected, onPick, testId }: { label: string; item
           onClick={() => onPick(item.key)}
           data-testid={testId}
           className={cn(
-            "min-h-11 shrink-0 rounded-md border px-4 text-sm font-medium whitespace-nowrap",
-            selected === item.key ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
+            "min-h-11 shrink-0 rounded-md border-[1.5px] px-4 text-sm font-medium whitespace-nowrap",
+            selected === item.key ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
           )}
         >
           {item.label}

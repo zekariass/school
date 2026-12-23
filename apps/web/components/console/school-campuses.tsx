@@ -40,7 +40,7 @@ export function SchoolCampuses({ school }: { school: School }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">{t("schoolTabs.campuses")}</h2>
+        <h2 className="text-heading">{t("schoolTabs.campuses")}</h2>
         {canManage ? (
           <Button onClick={() => setEditing("new")}>
             <PlusIcon className="size-4" aria-hidden />

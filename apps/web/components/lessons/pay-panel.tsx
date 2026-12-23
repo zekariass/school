@@ -45,7 +45,7 @@ export function PayPanel({ booking, now: nowOverride }: { booking: Booking; now?
 
   return (
     <section aria-labelledby="pay-title" className="flex flex-col gap-4 rounded-3xl border bg-card p-5" data-testid="pay-panel">
-      <h2 id="pay-title" className="flex items-center gap-2 text-lg font-semibold">
+      <h2 id="pay-title" className="flex items-center gap-2 text-heading">
         <CreditCardIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
       </h2>
@@ -81,7 +81,7 @@ export function HoldExpired({ tutorId }: { tutorId: string | undefined }) {
       <span aria-hidden className="grid size-12 place-items-center rounded-2xl bg-accent">
         <TimerOffIcon className="size-6 text-brand" />
       </span>
-      <h2 className="text-lg font-semibold">{t("expiredTitle")}</h2>
+      <h2 className="text-heading">{t("expiredTitle")}</h2>
       <p className="text-muted-foreground">{t("expiredBody")}</p>
       <Button asChild>
         <Link href={tutorId ? `/tutor-directory/${tutorId}` : "/tutor-directory"}>{t("startAgain")}</Link>

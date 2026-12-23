@@ -179,7 +179,7 @@ function Exceptions({ runId }: { runId: string }) {
   const list = useFeeList(fk.runExceptions(school.id, runId), (cursor) => fetchRunExceptions(school.id, runId, cursor));
   return (
     <section aria-labelledby="run-exceptions" className="flex flex-col gap-2">
-      <h2 id="run-exceptions" className="text-lg font-bold">
+      <h2 id="run-exceptions" className="text-heading">
         {te("title")}
       </h2>
       <p className="text-sm text-muted-foreground">{te("intro")}</p>

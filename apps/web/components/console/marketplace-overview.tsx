@@ -54,7 +54,7 @@ export function MarketplaceOverview() {
       </ul>
       {related.length > 0 ? (
         <section aria-labelledby="marketplace-related" className="flex flex-col gap-3">
-          <h2 id="marketplace-related" className="text-lg font-bold">
+          <h2 id="marketplace-related" className="text-heading">
             {t("overview.related")}
           </h2>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

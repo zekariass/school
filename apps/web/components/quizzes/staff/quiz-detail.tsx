@@ -155,7 +155,7 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
         {t("back")}
       </Button>
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="text-xl font-bold break-words">{quiz.title}</h3>
+        <h3 className="text-title2 break-words">{quiz.title}</h3>
         <Badge variant={quiz.status === "PUBLISHED" ? "success" : "outline"}>{t(`status.${quiz.status}`)}</Badge>
         {quiz.closed ? <Badge variant="info">{t("status.closed")}</Badge> : null}
       </div>

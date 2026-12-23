@@ -64,7 +64,7 @@ export function ImportRows({
 
   return (
     <section aria-labelledby="rows-heading" className="flex flex-col gap-3">
-      <h3 id="rows-heading" className="text-lg font-bold">
+      <h3 id="rows-heading" className="text-heading">
         {t("rows.title")}
       </h3>
       <div role="group" aria-label={t("filters.label")} className="flex flex-wrap gap-2">

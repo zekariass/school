@@ -160,7 +160,7 @@ function Detail({ booking, canManage }: { booking: PlatformBooking; canManage: b
 
       {booking.dispute ? (
         <section className="flex flex-col gap-2 rounded-lg border bg-card p-5 text-sm" aria-label={t("dispute")} data-testid="ops-dispute">
-          <h2 className="flex items-center gap-2 text-lg font-semibold">
+          <h2 className="flex items-center gap-2 text-heading">
             <FlagIcon className="size-5 text-brand" aria-hidden />
             {t("dispute")}
           </h2>

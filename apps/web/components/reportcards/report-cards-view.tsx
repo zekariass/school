@@ -79,7 +79,7 @@ function Content() {
                   aria-pressed={view === value}
                   onClick={() => setView(value)}
                   data-testid={`documents-view-${value}`}
-                  className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", view === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+                  className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", view === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
                 >
                   {t(`views.${value}`)}
                 </button>

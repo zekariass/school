@@ -149,7 +149,7 @@ function ChannelTable({ report }: { report: ReportSummary }) {
   ];
   return (
     <section className="flex flex-col gap-2" aria-label={t("channelsTitle")}>
-      <h2 className="text-lg font-bold">{t("channelsTitle")}</h2>
+      <h2 className="text-heading">{t("channelsTitle")}</h2>
       <Table data-testid="channel-table">
         <TableHeader>
           <TableRow>
@@ -262,7 +262,7 @@ function RecipientTable({ schoolId, announcementId, requiresAcknowledgement }: {
 
   return (
     <section className="flex flex-col gap-3" aria-label={t("recipients")}>
-      <h2 className="text-lg font-bold">{t("recipients")}</h2>
+      <h2 className="text-heading">{t("recipients")}</h2>
       <div role="group" aria-label={t("filterLabel")} className="flex flex-wrap gap-2">
         {filters.map((value) => (
           <button
@@ -271,7 +271,7 @@ function RecipientTable({ schoolId, announcementId, requiresAcknowledgement }: {
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
             data-testid={`recipient-filter-${value}`}
-            className={cn("min-h-10 rounded-md border px-4 text-sm font-medium", filter === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("min-h-10 rounded-md border-[1.5px] px-4 text-sm font-medium", filter === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
           >
             {t(`filters.${value}`)}
           </button>

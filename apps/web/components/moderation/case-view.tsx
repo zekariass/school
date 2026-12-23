@@ -211,7 +211,7 @@ export function ReportsList({ reports, identityVisible }: { reports: readonly Ca
   const tRole = useTranslations("moderation.roles");
   return (
     <section aria-label={t("title")} className="flex flex-col gap-2" data-testid="case-reports">
-      <h2 className="text-lg font-bold">{t("title")}</h2>
+      <h2 className="text-heading">{t("title")}</h2>
       {identityVisible ? <p className="text-sm text-muted-foreground">{t("identityVisible")}</p> : <p className="text-sm text-muted-foreground">{t("identityHidden")}</p>}
       {reports.length === 0 ? <EmptyNotice>{t("none")}</EmptyNotice> : null}
       <ul className="flex flex-col gap-2">
@@ -246,7 +246,7 @@ export function HistoryList({ actions, userId }: { actions: readonly CaseAction[
   const sorted = [...actions].sort((a, b) => (a.createdAt ?? "").localeCompare(b.createdAt ?? ""));
   return (
     <section aria-label={t("title")} className="flex flex-col gap-2" data-testid="case-history">
-      <h2 className="text-lg font-bold">{t("title")}</h2>
+      <h2 className="text-heading">{t("title")}</h2>
       {sorted.length === 0 ? <EmptyNotice>{t("none")}</EmptyNotice> : null}
       <ol className="flex flex-col gap-2">
         {sorted.map((a, index) => {

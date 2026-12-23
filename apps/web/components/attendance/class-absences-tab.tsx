@@ -67,7 +67,7 @@ export function ClassAbsencesTab({ cls }: { cls: ClassView }) {
   return (
     <div className="flex flex-col gap-4" data-testid="absence-inbox">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-bold">{t("title")}</h2>
+        <h2 className="text-heading">{t("title")}</h2>
         <p className="text-sm text-muted-foreground">{t("intro")}</p>
         <p className="text-sm text-muted-foreground">{t("privacy")}</p>
       </div>

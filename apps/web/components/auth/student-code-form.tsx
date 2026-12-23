@@ -140,7 +140,7 @@ export function StudentCodeView({
       <AuthCardTitle icon={BackpackIcon} title={t("title")} description={t("subtitle")} />
       <CardContent className="flex flex-col gap-6">
         <section aria-label={t("scan.title")} className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold">{t("scan.title")}</h2>
+          <h2 className="text-heading">{t("scan.title")}</h2>
           <QrScanner onCode={onScanned} paused={pending || blockedFor > 0} />
         </section>
 
@@ -152,7 +152,7 @@ export function StudentCodeView({
             if (ready) onSubmit();
           }}
         >
-          <h2 className="text-lg font-bold">{t("type.title")}</h2>
+          <h2 className="text-heading">{t("type.title")}</h2>
           <div className="flex flex-col gap-2">
             <Label htmlFor={inputId}>{t("type.label")}</Label>
             <CodeSlots

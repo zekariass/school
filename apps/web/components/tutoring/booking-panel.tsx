@@ -132,7 +132,7 @@ export function BookingPanel({
   return (
     <section aria-label={t("title")} className="flex flex-col gap-4 rounded-lg border bg-card p-4" data-testid="booking-panel">
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-bold">{t("title")}</h2>
+        <h2 className="text-title2">{t("title")}</h2>
         <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
           {duration !== undefined ? <span>{t("minutes", { minutes: duration })}</span> : null}
           <ServiceKindLabel kind={serviceKind(service)} className="inline-flex items-center gap-1.5" />

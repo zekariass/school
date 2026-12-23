@@ -172,7 +172,7 @@ function IncidentBody({ incidentId, initial }: { incidentId: string; initial: In
       {detail ? (
         <>
           <section aria-label={t("narrative")} className="flex flex-col gap-2 rounded-lg border bg-card p-4" data-testid="incident-narrative">
-            <h2 className="text-lg font-bold">{t("narrative")}</h2>
+            <h2 className="text-heading">{t("narrative")}</h2>
             <p dir="auto" className="whitespace-pre-wrap [overflow-wrap:anywhere]">
               {detail.narrative}
             </p>
@@ -188,7 +188,7 @@ function IncidentBody({ incidentId, initial }: { incidentId: string; initial: In
         </>
       ) : (
         <section aria-label={t("open.title")} className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="incident-open">
-          <h2 className="text-lg font-bold">{t("open.title")}</h2>
+          <h2 className="text-heading">{t("open.title")}</h2>
           <p className="text-sm text-muted-foreground">{t("open.help")}</p>
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-sm font-medium">{t("open.reasonLabel")}</legend>

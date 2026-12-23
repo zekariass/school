@@ -82,7 +82,7 @@ export function SchemesView() {
     <div className="flex flex-col gap-6" data-testid="schemes-view">
       <section aria-labelledby="schemes-own" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="schemes-own" className="text-lg font-bold">
+          <h2 id="schemes-own" className="text-heading">
             {t("own.title")}
           </h2>
           <Button type="button" onClick={() => { setError(null); setDialog({ kind: "new" }); }} data-testid="scheme-new">
@@ -125,7 +125,7 @@ export function SchemesView() {
 
       <section aria-labelledby="schemes-templates" className="flex flex-col gap-3">
         <div>
-          <h2 id="schemes-templates" className="text-lg font-bold">
+          <h2 id="schemes-templates" className="text-heading">
             {t("templates.title")}
           </h2>
           <p className="text-sm text-muted-foreground">{t("templates.help")}</p>

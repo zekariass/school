@@ -132,7 +132,7 @@ function Enrol({ classId, sectionId, initial }: { classId: string; sectionId: st
 
       <section aria-labelledby="enrol-learner" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="enrol-learner" className="text-lg font-semibold">
+          <h2 id="enrol-learner" className="text-heading">
             {t("learner")}
           </h2>
           {data && split.eligible.length > 0 && data.ageGroups?.every((g) => g !== "ADULT") ? (
@@ -224,7 +224,7 @@ function ClassHeader({ data }: { data: GroupClass }) {
         />
       </div>
       <div className="min-w-0">
-        <h2 className="text-lg font-bold break-words">{data.title}</h2>
+        <h2 className="text-heading break-words">{data.title}</h2>
         {price !== undefined ? <p className="text-sm text-muted-foreground">{t("perSession", { amount: amount(price, data.weeklyTimes?.[0]?.currencyCode ?? data.currencyCode) })}</p> : null}
         {data.tutor?.displayName ? <p className="text-sm text-muted-foreground">{t("with", { tutor: data.tutor.displayName })}</p> : null}
       </div>

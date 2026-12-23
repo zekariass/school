@@ -56,7 +56,7 @@ export function StatementReportView({ studentId }: { studentId: string }) {
         </div>
       ))}
       <section className="flex flex-col gap-2">
-        <h3 className="text-lg font-bold">{t("invoicesTitle")}</h3>
+        <h3 className="text-heading">{t("invoicesTitle")}</h3>
         {invoices.length === 0 ? (
           <EmptyNotice icon={ReceiptTextIcon}>{t("noInvoices")}</EmptyNotice>
         ) : (
@@ -96,7 +96,7 @@ export function StatementReportView({ studentId }: { studentId: string }) {
         )}
       </section>
       <section className="flex flex-col gap-2">
-        <h3 className="text-lg font-bold">{t("movementsTitle")}</h3>
+        <h3 className="text-heading">{t("movementsTitle")}</h3>
         {movements.length === 0 ? (
           <EmptyNotice icon={BanknoteIcon}>{t("noMovements")}</EmptyNotice>
         ) : (

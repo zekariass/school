@@ -54,7 +54,7 @@ export function VenueCard({ sectionId, given, editable }: { sectionId: string; g
       {given ? <VenueReveal target={{ kind: "tutor", sectionId }} /> : null}
       {editable ? (
         <section aria-labelledby="venue-form" className="flex flex-col gap-3 rounded-3xl border bg-card p-5" data-testid="venue-form">
-          <h2 id="venue-form" className="flex items-center gap-2 text-lg font-semibold">
+          <h2 id="venue-form" className="flex items-center gap-2 text-heading">
             <MapPinIcon className="size-5 text-brand" aria-hidden />
             {given ? t("formTitleChange") : t("formTitle")}
           </h2>

@@ -168,7 +168,7 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
 
       {caps?.canAccept ? (
         <section className="flex flex-col gap-3 rounded-3xl border bg-card p-5" aria-label={t("acceptTitle")} data-testid="tutor-home-accept">
-          <h2 className="text-lg font-semibold">{t("acceptTitle")}</h2>
+          <h2 className="text-heading">{t("acceptTitle")}</h2>
           <p className="text-sm text-muted-foreground">{t("acceptBody")}</p>
           <TimeChoice legend={t("acceptChoose")} times={request.preferredTimes ?? []} selected={selected} onToggle={toggle} testId="tutor-home-accept-times" />
           {accept.isError ? <InlineProblem error={accept.error} fallback={t("acceptFailed")} testId="tutor-home-accept-problem" /> : null}
@@ -240,7 +240,7 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
 
       {status === "DECLINED" || status === "CANCELLED" ? (
         <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" aria-label={tc("title")} data-testid="tutor-home-closed">
-          <h2 className="text-lg font-semibold">{tc("title")}</h2>
+          <h2 className="text-heading">{tc("title")}</h2>
           <p>{request.closedBy === "SYSTEM" ? (request.reasonCode === "EXPIRED" ? tc("expired") : tc("bySystem")) : request.closedBy === "FAMILY" ? tc("byFamilyForTutor") : request.closedBy === "TUTOR" ? tc("byYou") : tc("generic")}</p>
           {request.reasonCode ? <p className="text-muted-foreground">{reasonText(request.reasonCode)}</p> : null}
         </section>

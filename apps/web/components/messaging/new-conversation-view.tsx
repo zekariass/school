@@ -66,7 +66,7 @@ function GuardianStart({ kids }: { kids: MyChild[] }) {
 
   return (
     <section aria-labelledby="start-guardian" className="flex flex-col gap-4 rounded-lg border bg-card p-4">
-      <h2 id="start-guardian" className="text-xl font-bold">
+      <h2 id="start-guardian" className="text-title2">
         {t("guardianTitle")}
       </h2>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -125,7 +125,7 @@ function TeacherStart({ classes }: { classes: MyClassItem[] }) {
 
   return (
     <section aria-labelledby="start-teacher" className="flex flex-col gap-4 rounded-lg border bg-card p-4">
-      <h2 id="start-teacher" className="text-xl font-bold">
+      <h2 id="start-teacher" className="text-title2">
         {t("teacherTitle")}
       </h2>
       <div className="grid gap-3 sm:grid-cols-2">

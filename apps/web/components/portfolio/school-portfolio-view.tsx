@@ -32,7 +32,7 @@ export function SchoolPortfolioView() {
           <Suspense fallback={<LoadingRows rows={2} />}>
             <Showcase schoolId={school.id} itemHref={href} />
           </Suspense>
-          <h2 className="pt-4 text-xl font-bold">{t("galleryTitle")}</h2>
+          <h2 className="pt-4 text-title2">{t("galleryTitle")}</h2>
         </>
       ) : null}
       <ItemList

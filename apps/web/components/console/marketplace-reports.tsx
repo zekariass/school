@@ -155,7 +155,7 @@ export function ReportBody({ report }: { report: TutoringReport }) {
         {t("generated", { from: formatDate(report.from), to: formatDate(report.to), when: report.generatedAt ? formatInstant(report.generatedAt) : "" })}
       </p>
       <section aria-labelledby="report-counts" className="flex flex-col gap-3">
-        <h2 id="report-counts" className="text-lg font-bold">
+        <h2 id="report-counts" className="text-heading">
           {t("countsHeading")}
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -166,7 +166,7 @@ export function ReportBody({ report }: { report: TutoringReport }) {
         </div>
       </section>
       <section aria-labelledby="report-runs" className="flex flex-col gap-2">
-        <h2 id="report-runs" className="text-lg font-bold">
+        <h2 id="report-runs" className="text-heading">
           {t("runsHeading")}
         </h2>
         {summary.runsByStatus.length === 0 ? <p className="text-sm text-muted-foreground">{t("none")}</p> : null}
@@ -182,7 +182,7 @@ export function ReportBody({ report }: { report: TutoringReport }) {
         </ul>
       </section>
       <section aria-labelledby="report-classroom" className="flex flex-col gap-2">
-        <h2 id="report-classroom" className="text-lg font-bold">
+        <h2 id="report-classroom" className="text-heading">
           {t("classroomHeading")}
         </h2>
         <p className="text-sm" data-testid="report-total-minutes">
@@ -212,7 +212,7 @@ export function ReportBody({ report }: { report: TutoringReport }) {
         ) : null}
       </section>
       <section aria-labelledby="report-money" className="flex flex-col gap-3">
-        <h2 id="report-money" className="text-lg font-bold">
+        <h2 id="report-money" className="text-heading">
           {t("moneyHeading")}
         </h2>
         <p className="text-sm text-muted-foreground">{t("moneyNote", { pct: bpsToPercent(report.processingCostBps) })}</p>
@@ -223,7 +223,7 @@ export function ReportBody({ report }: { report: TutoringReport }) {
       </section>
       {summary.other.length > 0 ? (
         <section aria-labelledby="report-other" className="flex flex-col gap-2">
-          <h2 id="report-other" className="text-lg font-bold">
+          <h2 id="report-other" className="text-heading">
             {t("otherHeading")}
           </h2>
           <ul className="flex flex-col gap-1 text-sm">

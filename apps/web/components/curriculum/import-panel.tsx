@@ -82,7 +82,7 @@ export function ImportPanel({ version, rules, languages }: { version: PlatformVe
       {rules.import ? (
         <section aria-labelledby="cur-import-title" className="flex flex-col gap-4 rounded-3xl border bg-card p-4">
           <div className="flex flex-col gap-1">
-            <h2 id="cur-import-title" className="text-lg font-bold">
+            <h2 id="cur-import-title" className="text-heading">
               {t("title")}
             </h2>
             <p className="text-sm text-muted-foreground">{t("help")}</p>
@@ -163,7 +163,7 @@ function Report({ report, summary }: { report: ImportReport; summary: ReturnType
   const t = useTranslations("console.curriculum.import.report");
   return (
     <section aria-labelledby="cur-import-report" className="flex flex-col gap-4" data-testid="curriculum-import-report">
-      <h2 id="cur-import-report" className="text-lg font-bold">
+      <h2 id="cur-import-report" className="text-heading">
         {report.dryRun ? t("checked") : t("done")}
       </h2>
       {summary.clean ? (
@@ -226,7 +226,7 @@ function History({ versionId }: { versionId: string }) {
   const runs = useImportRuns(versionId);
   return (
     <section aria-labelledby="cur-import-history" className="flex flex-col gap-2">
-      <h2 id="cur-import-history" className="text-lg font-bold">
+      <h2 id="cur-import-history" className="text-heading">
         {t("title")}
       </h2>
       {runs.isPending ? <LoadingRows rows={2} /> : null}

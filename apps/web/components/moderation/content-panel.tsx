@@ -39,7 +39,7 @@ export function ContentPanel({ caseId, targetId, skip }: { caseId: string; /** T
 
   return (
     <section aria-label={t("title")} className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="content-panel">
-      <h2 className="text-lg font-bold">{t("title")}</h2>
+      <h2 className="text-heading">{t("title")}</h2>
       {!asked ? (
         <>
           <p className="text-sm text-muted-foreground">{t("audited")}</p>

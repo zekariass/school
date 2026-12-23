@@ -70,7 +70,7 @@ function ReviewContent() {
             aria-controls={`review-panel-${value}`}
             onClick={() => setTab(value)}
             data-testid={`review-tab-${value}`}
-            className={cn("min-h-10 rounded-md border px-4 text-sm font-semibold", tab === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("min-h-10 rounded-md border-[1.5px] px-4 text-sm font-semibold", tab === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
           >
             {t(`tabs.${value}`)}
           </button>
@@ -139,7 +139,7 @@ function ReportsTab({ schoolId, onRead }: { schoolId: string; onRead: (id: strin
     <>
       <div className="flex gap-2" role="group" aria-label={t("filter")}>
         {(["OPEN", "RESOLVED"] as const).map((s) => (
-          <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)} className={cn("min-h-10 rounded-md border px-4 text-sm font-semibold", status === s ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}>
+          <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)} className={cn("min-h-10 rounded-md border-[1.5px] px-4 text-sm font-semibold", status === s ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}>
             {t(`status.${s}`)}
           </button>
         ))}

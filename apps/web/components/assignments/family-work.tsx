@@ -49,7 +49,7 @@ export function FamilyWork({ initialStudentId }: { initialStudentId?: string }) 
       ) : (
         child.schools.map((school) => (
           <div key={`${child.studentId}-${school.schoolId}`} className="flex flex-col gap-3">
-            {child.schools.length > 1 ? <h2 className="text-lg font-bold">{school.schoolName}</h2> : null}
+            {child.schools.length > 1 ? <h2 className="text-heading">{school.schoolName}</h2> : null}
             <WorkList
               schoolId={school.schoolId}
               studentId={child.studentId}
@@ -73,7 +73,7 @@ function ChildChips({ kids, selected, onPick, label }: { kids: readonly MyChild[
           aria-pressed={selected === child.studentId}
           onClick={() => onPick(child.studentId)}
           data-testid={`work-child-${child.studentId}`}
-          className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", selected === child.studentId ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+          className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", selected === child.studentId ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
         >
           {childShortName(child, kids)}
         </button>

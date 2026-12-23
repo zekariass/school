@@ -65,7 +65,7 @@ export function SchoolAnnouncementsView() {
               aria-pressed={activeTab === value}
               onClick={() => setTab(value)}
               data-testid={`tab-${value}`}
-              className={cn("min-h-11 rounded-md border px-4 text-sm font-semibold", activeTab === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+              className={cn("min-h-11 rounded-md border-[1.5px] px-4 text-sm font-semibold", activeTab === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
             >
               {t(`tabs.${value}`)}
             </button>

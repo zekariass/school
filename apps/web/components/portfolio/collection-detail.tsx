@@ -146,7 +146,7 @@ export function CollectionBody({ collection, selfStudentId, workspaceSlug }: { c
       {collection.description ? <p className="break-words whitespace-pre-wrap">{collection.description}</p> : null}
 
       <section aria-labelledby="portfolio-collection-items" className="flex flex-col gap-3">
-        <h2 id="portfolio-collection-items" className="text-lg font-bold">
+        <h2 id="portfolio-collection-items" className="text-heading">
           {t("items")}
         </h2>
         {hasCollectionAction(collection) || own ? <p className="text-sm text-muted-foreground">{t("itemsHelp")}</p> : null}

@@ -185,7 +185,7 @@ function Sessions({ enrolment, now }: { enrolment: GroupEnrolment; now: number }
   const sessions = [...(enrolment.sessions ?? [])].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
   return (
     <section aria-labelledby="group-sessions" className="flex flex-col gap-3">
-      <h2 id="group-sessions" className="text-lg font-semibold">
+      <h2 id="group-sessions" className="text-heading">
         {t("sessions")}
       </h2>
       <ol className="flex flex-col gap-2" data-testid="group-sessions">
@@ -386,7 +386,7 @@ function Cancelled({ enrolment }: { enrolment: GroupEnrolment }) {
   const known = (["FAMILY", "TUTOR", "PLATFORM"] as const).find((role) => role === c?.byRole);
   return (
     <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" aria-label={t("cancelledTitle")} data-testid="enrolment-cancelled">
-      <h2 className="text-lg font-semibold">{t("cancelledTitle")}</h2>
+      <h2 className="text-heading">{t("cancelledTitle")}</h2>
       {c ? (
         <>
           <p>
@@ -408,7 +408,7 @@ function RefundLines({ enrolment, totals }: { enrolment: GroupEnrolment; totals:
   const amount = useAmount();
   return (
     <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" aria-label={t("title")} data-testid="enrolment-refund">
-      <h2 className="flex items-center gap-2 text-lg font-semibold">
+      <h2 className="flex items-center gap-2 text-heading">
         <InfoIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
       </h2>

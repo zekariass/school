@@ -42,7 +42,7 @@ export function RubricPicker({
                   aria-checked={selected}
                   onClick={() => onChange({ ...choices, [criterion.id]: { levelId: level.id, comment: choices[criterion.id]?.comment ?? "" } })}
                   data-testid="rubric-level"
-                  className={cn("min-h-11 rounded-md border px-3 text-start text-sm", selected ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+                  className={cn("min-h-11 rounded-md border-[1.5px] px-3 text-start text-sm", selected ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
                 >
                   <span className="font-semibold">{level.label}</span>
                   <span className="ms-2 tabular-nums">{t("points", { points: level.points })}</span>

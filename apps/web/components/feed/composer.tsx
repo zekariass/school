@@ -245,8 +245,8 @@ function ComposerForm({ schoolId, classId, post, onClose, caps }: ComposerProps 
               aria-pressed={state.postType === kind}
               onClick={() => setState({ ...state, postType: kind })}
               className={cn(
-                "min-h-10 rounded-md border px-4 text-sm font-medium",
-                state.postType === kind ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
+                "min-h-10 rounded-md border-[1.5px] px-4 text-sm font-medium",
+                state.postType === kind ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
               )}
             >
               {t(`kinds.${kind}`)}
@@ -271,8 +271,8 @@ function ComposerForm({ schoolId, classId, post, onClose, caps }: ComposerProps 
               <label
                 key={timing}
                 className={cn(
-                  "flex min-h-10 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-medium",
-                  state.timing === timing ? "border-primary bg-primary/10" : "hover:bg-accent",
+                  "flex min-h-10 cursor-pointer items-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium",
+                  state.timing === timing ? "border-2 border-primary bg-primary-soft" : "border-input bg-raised hover:bg-pressed",
                 )}
               >
                 <input

@@ -217,7 +217,7 @@ function ResourceBody({ resource, capabilities }: { resource: LibraryResource; c
       ) : null}
 
       <section aria-labelledby="library-about-title" className="flex flex-col gap-2">
-        <h2 id="library-about-title" className="text-lg font-bold">
+        <h2 id="library-about-title" className="text-heading">
           {t("about")}
         </h2>
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2" data-testid="library-facts">

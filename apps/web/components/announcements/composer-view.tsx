@@ -367,7 +367,7 @@ function ComposerForm({
                 {(["now", "schedule", "draft"] as Timing[]).map((timing) => (
                   <label
                     key={timing}
-                    className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-semibold", state.timing === timing ? "border-primary bg-primary/10" : "hover:bg-accent")}
+                    className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-semibold", state.timing === timing ? "border-2 border-primary bg-primary-soft" : "border-input bg-raised hover:bg-pressed")}
                   >
                     <input type="radio" name="ann-timing" className="accent-primary" checked={state.timing === timing} onChange={() => set({ timing })} data-testid={`timing-${timing}`} />
                     {t(`when.${timing}`)}
@@ -556,7 +556,7 @@ function MaterialChoice({
       {([true, false] as const).map((value) => (
         <label
           key={String(value)}
-          className={cn("flex min-h-14 cursor-pointer items-start gap-3 rounded-lg border p-3", material === value ? "border-primary bg-primary/10" : "hover:bg-accent")}
+          className={cn("flex min-h-14 cursor-pointer items-start gap-3 rounded-lg border p-3", material === value ? "border-2 border-primary bg-primary-soft" : "border-input bg-raised hover:bg-pressed")}
         >
           <input type="radio" name="material" className="mt-1 size-5 accent-primary" checked={material === value} onChange={() => onChange(value)} data-testid={value ? "material-yes" : "material-no"} />
           <span className="text-sm">

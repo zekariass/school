@@ -81,7 +81,7 @@ export function GroupsSection({ schoolId, timeZone, assignment, onExtend }: { sc
     <section aria-labelledby="assignment-groups-title" className="flex flex-col gap-4" data-testid="assignment-groups">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="assignment-groups-title" className="text-xl font-bold">
+          <h2 id="assignment-groups-title" className="text-title2">
             {t("title")}
           </h2>
           <p className="text-sm text-muted-foreground">{t("help", { max: assignment.groupMaxSize ?? 0 })}</p>
@@ -185,7 +185,7 @@ function GroupCard({
   return (
     <li className="flex flex-col gap-2 rounded-2xl border bg-card p-4" data-testid="group-card">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="min-w-0 flex-1 text-lg font-bold">{group.name}</h3>
+        <h3 className="min-w-0 flex-1 text-heading">{group.name}</h3>
         <Badge variant="secondary">{ts(group.handInStatus === "NOT_STARTED" ? "notStarted" : (group.handInStatus as "SUBMITTED"))}</Badge>
       </div>
       <p className="text-sm text-muted-foreground">{group.members.length > 0 ? group.members.map((m) => m.displayName ?? t("student")).join(", ") : t("noMembers")}</p>

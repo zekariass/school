@@ -41,7 +41,7 @@ export function CardsList() {
   return (
     <section className="flex flex-col gap-4" aria-labelledby="idcards-list-title" data-testid="idcards-list">
       <div>
-        <h2 id="idcards-list-title" className="text-lg font-bold">
+        <h2 id="idcards-list-title" className="text-heading">
           {t("title")}
         </h2>
         <p className="text-muted-foreground">{t("intro")}</p>

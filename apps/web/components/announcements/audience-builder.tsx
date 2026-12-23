@@ -67,7 +67,7 @@ export function AudienceBuilder({
             disabled={disabled}
             onClick={() => onChange(withKind(state, kind))}
             data-testid={`kind-${kind}`}
-            className={cn("min-h-11 rounded-md border px-4 text-sm font-semibold", state.kind === kind ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("min-h-11 rounded-md border-[1.5px] px-4 text-sm font-semibold", state.kind === kind ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
           >
             {t(`kinds.${kind}`)}
           </button>
@@ -105,7 +105,7 @@ export function AudienceBuilder({
 function RoleChip({ role, checked, onToggle }: { role: RecipientRole; checked: boolean; onToggle: () => void }) {
   const t = useTranslations("school.announcements.composer.audience.roleLabels");
   return (
-    <label className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-semibold", checked ? "border-primary bg-primary/10" : "hover:bg-accent")}>
+    <label className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-semibold", checked ? "border-2 border-primary bg-primary-soft" : "border-input bg-raised hover:bg-pressed")}>
       <input type="checkbox" className="size-4 accent-primary" checked={checked} onChange={onToggle} data-testid={`role-${role}`} />
       {t(role)}
     </label>
@@ -121,7 +121,7 @@ function ChoiceList({ label, choices, selected, onToggle, empty }: { label: stri
       ) : (
         <div className="grid gap-1 sm:grid-cols-2">
           {choices.map((c) => (
-            <label key={c.id} className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 text-sm font-medium", selected.includes(c.id) ? "border-primary bg-primary/10" : "hover:bg-accent")}>
+            <label key={c.id} className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-md border-[1.5px] px-3 text-sm font-medium", selected.includes(c.id) ? "border-2 border-primary bg-primary-soft" : "border-input bg-raised hover:bg-pressed")}>
               <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={selected.includes(c.id)} onChange={() => onToggle(c.id)} data-testid={`choice-${c.id}`} />
               <span className="min-w-0 truncate">{c.label}</span>
             </label>

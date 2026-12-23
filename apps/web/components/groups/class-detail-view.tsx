@@ -197,7 +197,7 @@ export function TimesPanel({ data, times, price, currency }: { data: GroupClass;
   return (
     <div className="flex flex-col gap-4 rounded-3xl border bg-card p-5 shadow-sm" data-testid="times-panel">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-xl font-bold">{t("timesTitle")}</h2>
+        <h2 className="text-title2">{t("timesTitle")}</h2>
         {!home && price !== undefined ? <p className="font-bold whitespace-nowrap">{t("pricePerSession", { amount: amount(price, currency) })}</p> : null}
       </div>
       {home ? <HomeNote /> : null}

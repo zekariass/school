@@ -33,7 +33,7 @@ export function StaffReports() {
   return (
     <section className="flex flex-col gap-4" aria-labelledby="staff-reports-title" data-testid="staff-reports">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="staff-reports-title" className="text-lg font-bold">
+        <h2 id="staff-reports-title" className="text-heading">
           {t("title")}
         </h2>
         <div role="group" aria-label={t("kind")} className="inline-flex gap-1 rounded-lg bg-muted p-1">

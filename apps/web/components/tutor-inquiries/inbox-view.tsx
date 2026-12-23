@@ -60,7 +60,7 @@ function Side({ role, heading }: { role: InboxRole; heading: boolean }) {
   const items = (inbox.data?.pages ?? []).flatMap((page) => page.items);
   return (
     <section aria-label={t(`sides.${role}`)} className="flex flex-col gap-3" data-testid={`inquiry-side-${role}`}>
-      {heading ? <h2 className="text-lg font-bold">{t(`sides.${role}`)}</h2> : null}
+      {heading ? <h2 className="text-heading">{t(`sides.${role}`)}</h2> : null}
       {inbox.isPending ? <LoadingRows rows={3} /> : null}
       {inbox.isError ? <ErrorNotice message={problemText(inbox.error, t("loadFailed"))} onRetry={() => void inbox.refetch()} /> : null}
       {inbox.data && items.length === 0 ? (
@@ -131,7 +131,7 @@ function BlocksCard() {
   if (items.length === 0 && !blocks.isError) return null;
   return (
     <section aria-label={t("title")} className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="inquiry-blocks">
-      <h2 className="flex items-center gap-2 text-lg font-bold">
+      <h2 className="flex items-center gap-2 text-heading">
         <BanIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
       </h2>

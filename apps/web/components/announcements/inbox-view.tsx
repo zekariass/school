@@ -41,8 +41,8 @@ export function InboxView() {
                 onClick={() => setFilter(value)}
                 data-testid={`inbox-filter-${value}`}
                 className={cn(
-                  "inline-flex min-h-11 items-center gap-2 rounded-md border px-4 text-sm font-semibold",
-                  filter === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
+                  "inline-flex min-h-11 items-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-semibold",
+                  filter === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
                 )}
               >
                 {t(`filters.${value}`)}

@@ -74,7 +74,7 @@ export function ReviewPanel({
 
   return (
     <section aria-labelledby="lesson-plan-review-title" className="flex flex-col gap-3 rounded-3xl border bg-card p-5 shadow-xs sm:p-6" data-testid="lesson-plan-review">
-      <h2 id="lesson-plan-review-title" className="text-lg font-bold">
+      <h2 id="lesson-plan-review-title" className="text-heading">
         {t("title")}
       </h2>
       <p className="text-sm text-muted-foreground">{t("help", { number: readRevision })}</p>

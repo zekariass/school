@@ -57,7 +57,7 @@ export function StructuresView() {
                   <CardContent className="flex flex-col gap-3">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h2 className="text-lg font-bold">{structure.name}</h2>
+                        <h2 className="text-heading">{structure.name}</h2>
                         <p className="text-sm text-muted-foreground">
                           {[yearName(structure.academicYearId), gradeName(structure.gradeLevelId) ?? t("allGrades")].filter(Boolean).join(" · ")}
                         </p>

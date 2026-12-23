@@ -39,7 +39,7 @@ export function CreditPanel({ studentId }: { studentId: string }) {
   return (
     <section aria-labelledby="student-credit" className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="student-credit" className="text-lg font-bold">
+        <h3 id="student-credit" className="text-heading">
           {t("title")}
         </h3>
         <Link href={`${base}/credit?studentId=${studentId}`} className={LINK}>

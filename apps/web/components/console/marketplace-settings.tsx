@@ -147,7 +147,7 @@ export function SettingGroups({ scope }: { scope: ScopeRef }) {
       {groups.map((group) => (
         <section key={group.id} aria-labelledby={`market-group-${group.id}`} className="flex flex-col gap-3" data-testid={`market-group-${group.id}`}>
           <div>
-            <h2 id={`market-group-${group.id}`} className="text-xl font-bold">
+            <h2 id={`market-group-${group.id}`} className="text-title2">
               {t(`settings.groups.${group.id}.title`)}
             </h2>
             <p className="text-sm text-muted-foreground">{t(`settings.groups.${group.id}.body`)}</p>
@@ -390,7 +390,7 @@ export function PriceFloorSample({ scope, durations, maxLearners }: { scope: Sco
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-dashed bg-card p-4" data-testid="price-floor">
       <div>
-        <h3 className="text-lg font-bold">{t("title")}</h3>
+        <h3 className="text-heading">{t("title")}</h3>
         <p className="text-sm text-muted-foreground">{t("intro")}</p>
       </div>
       <form

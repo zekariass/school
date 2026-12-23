@@ -18,7 +18,7 @@ export function ProgressPanel({ job, phase }: { job: ImportJob; phase: "check" |
       <CardContent className="flex flex-col gap-4 py-8">
         <div className="flex items-center gap-3">
           <Loader2Icon className="size-6 shrink-0 animate-spin text-brand motion-reduce:animate-none" aria-hidden />
-          <h2 className="text-xl font-bold">{t(`${phase}.title`)}</h2>
+          <h2 className="text-title2">{t(`${phase}.title`)}</h2>
         </div>
         <ProgressBar value={value} label={t("label")} />
         <p role="status" aria-live="polite" className="text-sm font-medium">
@@ -50,7 +50,7 @@ export function CheckFailed({
       <CardContent className="flex flex-col gap-4 py-8">
         <div className="flex items-center gap-3">
           <TriangleAlertIcon className="size-6 shrink-0 text-destructive" aria-hidden />
-          <h2 className="text-xl font-bold">{t("title")}</h2>
+          <h2 className="text-title2">{t("title")}</h2>
         </div>
         {job.failure ? (
           <Notice tone="danger" role="alert">

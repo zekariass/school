@@ -202,7 +202,7 @@ function CancelledNote({ section }: { section: SectionMine }) {
   const known = (["FAMILY", "TUTOR", "PLATFORM"] as const).find((role) => role === c?.byRole);
   return (
     <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" data-testid="section-cancelled">
-      <h2 className="text-lg font-semibold">{t("cancelledTitle")}</h2>
+      <h2 className="text-heading">{t("cancelledTitle")}</h2>
       <p>{known ? tb(known) : t("cancelledGeneric")}</p>
       {c?.reasonCode ? <p className="text-muted-foreground">{c.reasonCode === "MIN_NOT_REACHED" ? t("minNotReached") : tr(knownCancel(c.reasonCode))}</p> : null}
       <p className="text-muted-foreground">{section.deliveryMode === "HOME" ? t("cancelledHomeNote") : t("refundedNote")}</p>
@@ -220,7 +220,7 @@ function SessionsList({ sessions, now, home }: { sessions: SessionMine[]; now: n
   if (sessions.length === 0) return null;
   return (
     <section aria-labelledby="tutor-sessions" className="flex flex-col gap-3">
-      <h2 id="tutor-sessions" className="text-lg font-semibold">
+      <h2 id="tutor-sessions" className="text-heading">
         {t("sessions")}
       </h2>
       <ol className="flex flex-col gap-2" data-testid="tutor-sessions">
@@ -287,7 +287,7 @@ function Roster({ roster, sessions }: { roster: readonly RosterEntry[]; sessions
   const tb = useTranslations("lessons.ageBand");
   return (
     <section aria-labelledby="tutor-roster" className="flex flex-col gap-3">
-      <h2 id="tutor-roster" className="flex items-center gap-2 text-lg font-semibold">
+      <h2 id="tutor-roster" className="flex items-center gap-2 text-heading">
         <UsersIcon className="size-5 text-brand" aria-hidden />
         {t("roster")}
       </h2>

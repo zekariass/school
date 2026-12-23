@@ -63,7 +63,7 @@ function KindPicker({ kind, onChange }: { kind: ImportKind; onChange: (kind: Imp
   const legend = useId();
   return (
     <div role="radiogroup" aria-labelledby={legend} className="flex flex-col gap-2">
-      <h2 id={legend} className="text-lg font-bold">
+      <h2 id={legend} className="text-heading">
         {t("new.kindLegend")}
       </h2>
       <div className="grid gap-2 sm:grid-cols-2">

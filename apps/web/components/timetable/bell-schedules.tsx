@@ -90,7 +90,7 @@ export function BellSchedules() {
                 <CardContent className="flex flex-col gap-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
-                      <h3 className="min-w-0 truncate text-lg font-bold">{schedule.name}</h3>
+                      <h3 className="min-w-0 truncate text-heading">{schedule.name}</h3>
                       {schedule.defaultSchedule ? (
                         <Badge>
                           <StarIcon aria-hidden />

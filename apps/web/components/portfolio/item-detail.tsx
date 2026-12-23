@@ -186,13 +186,13 @@ function ItemBody({ item, selfStudentId }: { item: PortfolioItem; selfStudentId?
       <ItemMedia item={item} />
       {item.description ? (
         <section className="flex flex-col gap-1">
-          <h2 className="text-lg font-bold">{t("description")}</h2>
+          <h2 className="text-heading">{t("description")}</h2>
           <p className="break-words whitespace-pre-wrap">{item.description}</p>
         </section>
       ) : null}
       {item.reflection ? (
         <section className="flex flex-col gap-1">
-          <h2 className="text-lg font-bold">{t("reflection")}</h2>
+          <h2 className="text-heading">{t("reflection")}</h2>
           <p className="break-words whitespace-pre-wrap" data-testid="portfolio-item-reflection">
             {item.reflection}
           </p>
@@ -200,7 +200,7 @@ function ItemBody({ item, selfStudentId }: { item: PortfolioItem; selfStudentId?
       ) : null}
       {item.taggedStudents && item.taggedStudents.length > 0 ? (
         <section className="flex flex-col gap-1">
-          <h2 className="text-lg font-bold">{t("tagged")}</h2>
+          <h2 className="text-heading">{t("tagged")}</h2>
           <ul className="flex flex-wrap gap-1.5">
             {item.taggedStudents.map((tag) => (
               <li key={tag.studentId} className="rounded-md bg-muted px-3 py-1 text-sm font-medium">

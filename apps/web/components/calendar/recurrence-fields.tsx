@@ -121,7 +121,7 @@ export function RecurrenceFields({
                       data-testid={`recurrence-day-${code}`}
                       className={cn(
                         "grid h-11 min-w-11 place-items-center rounded-full border px-2 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                        on ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
+                        on ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
                         locked && "opacity-90",
                       )}
                     >

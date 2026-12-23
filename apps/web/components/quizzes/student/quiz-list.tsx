@@ -139,7 +139,7 @@ function Card({ schoolId, card, onStart }: { schoolId: string; card: QuizCard; o
     <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="quiz-card">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-lg font-bold break-words">{card.title}</h2>
+          <h2 className="text-heading break-words">{card.title}</h2>
           {card.subjectName ? <p className="text-sm text-muted-foreground">{card.subjectName}</p> : null}
         </div>
         <Badge variant={card.state === "OPEN" ? "default" : "outline"} data-testid="quiz-card-state">

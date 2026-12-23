@@ -127,7 +127,7 @@ export function HandInEditor({
       }}
       data-testid="assignment-handin"
     >
-      <h2 className="text-lg font-bold">{t(group ? "groupTitle" : draft ? "continueTitle" : forChild ? "titleForChild" : "title")}</h2>
+      <h2 className="text-heading">{t(group ? "groupTitle" : draft ? "continueTitle" : forChild ? "titleForChild" : "title")}</h2>
       {group ? <p className="text-sm text-muted-foreground">{t("groupHelp")}</p> : null}
       {changedElsewhere || stale ? (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl border border-warning/60 bg-warning/15 p-3 text-sm" data-testid="assignment-handin-changed">

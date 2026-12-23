@@ -102,7 +102,7 @@ function Oversight() {
   return (
     <section className="flex flex-col gap-4">
       <div>
-        <h2 className="text-xl font-bold">{t("support.oversight.title")}</h2>
+        <h2 className="text-title2">{t("support.oversight.title")}</h2>
         <p className="text-muted-foreground">{t("support.oversight.hint")}</p>
       </div>
       <form

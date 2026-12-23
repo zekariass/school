@@ -65,7 +65,7 @@ export function PlansView() {
                 <Card className="h-full shadow-none">
                   <CardContent className="flex h-full flex-col gap-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h2 className="text-lg font-bold">{plan.name}</h2>
+                      <h2 className="text-heading">{plan.name}</h2>
                       <Badge variant={plan.active ? "success" : "outline"}>{plan.active ? t("active") : t("retired")}</Badge>
                     </div>
                     <ol className="flex flex-col gap-1 text-sm">

@@ -170,7 +170,7 @@ export function ReturnOutcome({
             <Icon className={cn("size-7", outcome === "succeeded" ? "text-brand" : "text-foreground")} />
           </span>
           <div role="status" className="flex flex-col gap-2">
-            <h2 className="text-xl font-bold">{t(`${outcome}.title`)}</h2>
+            <h2 className="text-title2">{t(`${outcome}.title`)}</h2>
             <p className="max-w-md text-muted-foreground">{t(`${outcome}.body`)}</p>
           </div>
           {view.amountMinor === undefined ? null : (
@@ -228,7 +228,7 @@ function Unknown({ kind }: { kind: ReturnKind }) {
             <CircleHelpIcon className="size-7" />
           </span>
           <div role="status" className="flex flex-col gap-2">
-            <h2 className="text-xl font-bold">{t("unknown.title")}</h2>
+            <h2 className="text-title2">{t("unknown.title")}</h2>
             <p className="max-w-md text-muted-foreground">{t("unknown.body")}</p>
           </div>
           <Button asChild>
@@ -245,7 +245,7 @@ function Unknown({ kind }: { kind: ReturnKind }) {
           <CircleHelpIcon className="size-7" />
         </span>
         <div role="status" className="flex flex-col gap-2">
-          <h2 className="text-xl font-bold">{t("unknown.title")}</h2>
+          <h2 className="text-title2">{t("unknown.title")}</h2>
           <p className="max-w-md text-muted-foreground">{t("unknown.body")}</p>
         </div>
         <div className="flex flex-wrap justify-center gap-2">

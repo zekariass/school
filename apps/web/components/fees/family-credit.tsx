@@ -67,7 +67,7 @@ function Account({ account }: { account: GuardianCredit }) {
     <Card className="shadow-none">
       <CardContent className="flex flex-col gap-3">
         <div>
-          <h2 className="text-lg font-bold">{account.studentName}</h2>
+          <h2 className="text-heading">{account.studentName}</h2>
           <p className="text-sm text-muted-foreground">{account.schoolName}</p>
         </div>
         <p className="text-2xl font-extrabold tabular-nums">{t("balance", { amount: money(account.balanceMinor, account.currencyCode) })}</p>

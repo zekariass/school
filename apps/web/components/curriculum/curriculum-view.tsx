@@ -59,7 +59,7 @@ export function CurriculumView() {
       />
 
       <section aria-labelledby="cur-systems" className="flex flex-col gap-3">
-        <h2 id="cur-systems" className="text-lg font-bold">
+        <h2 id="cur-systems" className="text-heading">
           {t("systems")}
         </h2>
         {systems.query.isPending ? <LoadingRows rows={2} /> : null}
@@ -99,7 +99,7 @@ export function CurriculumView() {
       </section>
 
       <section aria-labelledby="cur-versions" className="flex flex-col gap-3">
-        <h2 id="cur-versions" className="text-lg font-bold">
+        <h2 id="cur-versions" className="text-heading">
           {t("versions")}
         </h2>
         <div className="grid gap-3 rounded-2xl border bg-card p-3 sm:grid-cols-2">

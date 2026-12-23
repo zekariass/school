@@ -42,7 +42,7 @@ export function ChildrenNav({
   return (
     <div className="flex flex-col gap-4" data-testid="children-nav">
       <nav aria-labelledby="feed-children-title" className="flex flex-col gap-2">
-        <h2 id="feed-children-title" className="px-1 text-lg font-bold">
+        <h2 id="feed-children-title" className="px-1 text-heading">
           {t("title")}
         </h2>
         <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:flex-col lg:overflow-visible lg:pb-0">

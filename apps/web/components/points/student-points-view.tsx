@@ -57,7 +57,7 @@ export function StudentPointsView({
   return (
     <div className="flex flex-col gap-6" data-testid="student-points">
       {heading ? (
-        <h2 className="flex items-center gap-2 text-lg font-bold">
+        <h2 className="flex items-center gap-2 text-heading">
           <SchoolIcon className="size-5 text-brand" aria-hidden />
           {heading}
         </h2>

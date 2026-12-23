@@ -106,7 +106,7 @@ export function BankPanel({ schoolId, bankId, bank, onOpenBank, languageCodes }:
   return (
     <div className="flex flex-col gap-4" data-testid="bank-detail">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-xl font-bold break-words">{bank.name}</h2>
+        <h2 className="text-title2 break-words">{bank.name}</h2>
         {bank.platform ? <Badge>{t("platform")}</Badge> : <Badge variant="outline">{t(`visibility.${bank.visibility}`)}</Badge>}
         {archived ? <Badge variant="info">{t("archived")}</Badge> : null}
       </div>

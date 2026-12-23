@@ -44,7 +44,7 @@ export function FamilyProgress({ initialStudentId }: { initialStudentId?: string
               aria-pressed={selected?.studentId === child.studentId}
               onClick={() => setPicked(child.studentId)}
               data-testid={`progress-child-${child.studentId}`}
-              className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", selected?.studentId === child.studentId ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+              className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", selected?.studentId === child.studentId ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
             >
               {childShortName(child, kids)}
             </button>

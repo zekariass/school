@@ -98,7 +98,7 @@ export function AuditCounts({ filters }: { filters: AuditFilterValues }) {
   return (
     <section className="flex flex-col gap-3" aria-label={t("audit.counts.title")}>
       <div>
-        <h2 className="text-lg font-semibold">{t("audit.counts.title")}</h2>
+        <h2 className="text-heading">{t("audit.counts.title")}</h2>
         <p className="text-sm text-muted-foreground">{filters.from || filters.to ? t("audit.counts.hintRange") : t("audit.counts.hintDefault")}</p>
       </div>
       {counts.isPending ? (

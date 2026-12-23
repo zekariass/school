@@ -60,7 +60,7 @@ export function ObjectivesSection({ plan, beforeChange }: { plan: Plan; beforeCh
   return (
     <section aria-labelledby="lesson-plan-objectives-title" className="flex flex-col gap-2" data-testid="lesson-plan-objectives">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="lesson-plan-objectives-title" className="text-lg font-bold">
+        <h2 id="lesson-plan-objectives-title" className="text-heading">
           {t("title")}
         </h2>
         {on && plan.actions.canEdit && tags.data ? (
@@ -133,7 +133,7 @@ export function ResourcesSection({ plan, beforeChange }: { plan: Plan; beforeCha
   return (
     <section aria-labelledby="lesson-plan-resources-title" className="flex flex-col gap-2" data-testid="lesson-plan-resources">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="lesson-plan-resources-title" className="text-lg font-bold">
+        <h2 id="lesson-plan-resources-title" className="text-heading">
           {t("title")}
         </h2>
         {on && plan.actions.canEdit ? (

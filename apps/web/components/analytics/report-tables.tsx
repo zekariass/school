@@ -50,7 +50,7 @@ function TableSection({ title, hint, headingId, children }: { title: string; hin
   return (
     <section className="flex flex-col gap-2" aria-labelledby={headingId}>
       <div>
-        <h2 id={headingId} className="text-lg font-semibold">
+        <h2 id={headingId} className="text-heading">
           {title}
         </h2>
         {hint ? <p className="text-sm text-muted-foreground">{hint}</p> : null}

@@ -120,7 +120,7 @@ function Detail({ enrolment, canRefund }: { enrolment: PlatformEnrolment; canRef
 
       {(enrolment.refunds ?? []).length > 0 ? (
         <section className="flex flex-col gap-1 rounded-lg border bg-card p-5 text-sm" aria-label={tr("title")} data-testid="ops-enrolment-refunds">
-          <h2 className="text-lg font-semibold">{tr("title")}</h2>
+          <h2 className="text-heading">{tr("title")}</h2>
           {(enrolment.refunds ?? []).map((r) => {
             const line = refundLineOf(r);
             return line ? (
@@ -133,7 +133,7 @@ function Detail({ enrolment, canRefund }: { enrolment: PlatformEnrolment; canRef
       ) : null}
 
       <section aria-labelledby="ops-enrolment-sessions" className="flex flex-col gap-2">
-        <h2 id="ops-enrolment-sessions" className="text-lg font-semibold">
+        <h2 id="ops-enrolment-sessions" className="text-heading">
           {t("sessions")}
         </h2>
         {canRefund && refundable.length > 0 ? <p className="text-sm text-muted-foreground">{t("hint")}</p> : null}

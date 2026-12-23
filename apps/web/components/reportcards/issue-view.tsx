@@ -166,7 +166,7 @@ export function IssueResult({ result, names }: { result: ClassIssueResult; names
   const t = useTranslations("school.reportcards");
   return (
     <section aria-labelledby="issue-result-title" className="flex flex-col gap-3" data-testid="issue-result">
-      <h2 id="issue-result-title" className="text-lg font-bold">
+      <h2 id="issue-result-title" className="text-heading">
         {t("issue.result")}
       </h2>
       <ul role="status" className="flex flex-wrap gap-2">

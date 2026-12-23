@@ -28,7 +28,7 @@ function History({ queryKey, load }: { queryKey: QueryKey; load: () => Promise<P
 
   return (
     <section aria-labelledby="portfolio-history-title" className="flex flex-col gap-3" data-testid="portfolio-history">
-      <h2 id="portfolio-history-title" className="text-lg font-bold">
+      <h2 id="portfolio-history-title" className="text-heading">
         {t("title")}
       </h2>
       {history.isPending ? (

@@ -102,7 +102,7 @@ export function ClassCard({ mine, onEdit, onSection, onArchive }: { mine: ClassM
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-lg font-bold break-words">{mine.title}</h3>
+            <h3 className="text-heading break-words">{mine.title}</h3>
             <ToneBadge tone={CLASS_TONES[status]} testId="class-status">
               {tc(status)}
             </ToneBadge>

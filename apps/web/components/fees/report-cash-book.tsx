@@ -48,7 +48,7 @@ export function CashBookView() {
       ))}
       {first && first.days.length > 0 ? (
         <section className="flex flex-col gap-2">
-          <h3 className="text-lg font-bold">{t("daysTitle")}</h3>
+          <h3 className="text-heading">{t("daysTitle")}</h3>
           <Table>
             <caption className="sr-only">{t("daysTitle")}</caption>
             <TableHeader>
@@ -83,7 +83,7 @@ export function CashBookView() {
           </Table>
         </section>
       ) : null}
-      <h3 className="text-lg font-bold">{t("entriesTitle")}</h3>
+      <h3 className="text-heading">{t("entriesTitle")}</h3>
       <ListBody list={list} loadFailed={t("loadFailed")} empty={t("empty")} emptyIcon={BanknoteIcon}>
         {(rows: CashBook["items"]) => (
           <Table>

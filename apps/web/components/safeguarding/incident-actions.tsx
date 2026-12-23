@@ -37,7 +37,7 @@ export function IncidentActions({
   const statuses = nextIncidentStatuses(summary.status);
   return (
     <section aria-label={t("title")} className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="incident-actions">
-      <h2 className="text-lg font-bold">{t("title")}</h2>
+      <h2 className="text-heading">{t("title")}</h2>
       <NoteForm incidentId={incidentId} onChanged={onChanged} />
       <div className="flex flex-wrap gap-2">
         {statuses.length > 0 ? (

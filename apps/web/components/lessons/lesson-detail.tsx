@@ -188,7 +188,7 @@ function Cancelled({ booking }: { booking: Booking }) {
   const known = (["FAMILY", "TUTOR", "PLATFORM"] as const).find((role) => role === c.byRole);
   return (
     <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" aria-label={t("cancelledTitle")} data-testid="lesson-cancelled">
-      <h2 className="text-lg font-semibold">{t("cancelledTitle")}</h2>
+      <h2 className="text-heading">{t("cancelledTitle")}</h2>
       <p>
         {known ? tb(known) : t("cancelledGeneric")}
         {c.at ? ` · ${when.day(c.at)}, ${when.clock(c.at)}` : ""}
@@ -205,7 +205,7 @@ function RefundLine({ booking, line }: { booking: Booking; line: "owed" | "appro
   const r = booking.refund;
   return (
     <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" aria-label={t("title")} data-testid="lesson-refund" data-refund={r?.status}>
-      <h2 className="flex items-center gap-2 text-lg font-semibold">
+      <h2 className="flex items-center gap-2 text-heading">
         <InfoIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
       </h2>
@@ -223,7 +223,7 @@ function DisputeInfo({ booking }: { booking: Booking }) {
   const decided = d.status === "DECIDED";
   return (
     <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" aria-label={t("infoTitle")} data-testid="lesson-dispute">
-      <h2 className="text-lg font-semibold">{t("infoTitle")}</h2>
+      <h2 className="text-heading">{t("infoTitle")}</h2>
       <p>{decided ? (d.outcome === "REFUNDED" ? t("decidedRefunded") : t("decidedCompleted")) : t("open")}</p>
       {d.reasonCode ? <p className="text-muted-foreground">{tr(d.reasonCode)}</p> : null}
     </section>

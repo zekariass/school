@@ -86,7 +86,7 @@ export function FamilyDocuments() {
               type="button"
               aria-pressed={child?.studentId === kid.studentId}
               onClick={() => setPicked(kid.studentId)}
-              className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", child?.studentId === kid.studentId ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+              className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", child?.studentId === kid.studentId ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
             >
               {childShortName(kid, kids)}
             </button>
@@ -109,7 +109,7 @@ export function SchoolDocuments({ schoolId, schoolName, studentId }: { schoolId:
 
   return (
     <section className="flex flex-col gap-3" data-testid={`documents-${schoolId}`}>
-      <h2 className="text-lg font-bold">{schoolName}</h2>
+      <h2 className="text-heading">{schoolName}</h2>
       {documents.isPending ? (
         <LoadingRows rows={2} />
       ) : failure === "off" ? (

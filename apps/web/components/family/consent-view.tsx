@@ -143,7 +143,7 @@ function ItemCard({
   return (
     <section className="flex flex-col gap-3 rounded-lg border p-4" aria-label={t(`type.${item.consentType}`)} data-testid={`consent-${item.consentType}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="flex items-center gap-2 text-lg font-bold">
+        <h3 className="flex items-center gap-2 text-heading">
           <ShieldCheckIcon className="size-5 shrink-0 text-brand" aria-hidden />
           {t(`type.${item.consentType}`)}
         </h3>

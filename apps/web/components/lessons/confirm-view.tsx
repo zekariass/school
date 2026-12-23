@@ -115,7 +115,7 @@ function Confirm({ link, now: nowOverride, initial }: { link: BookingLink; now?:
 
       {data ? (
         <section aria-labelledby="confirm-lesson" className="flex flex-col gap-3 rounded-3xl border bg-card p-4">
-          <h2 id="confirm-lesson" className="text-lg font-semibold">
+          <h2 id="confirm-lesson" className="text-heading">
             {t("lesson")}
           </h2>
           <p className="text-xl font-bold" data-testid="confirm-tutor">
@@ -169,7 +169,7 @@ function Confirm({ link, now: nowOverride, initial }: { link: BookingLink; now?:
 
       <section aria-labelledby="confirm-child" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="confirm-child" className="text-lg font-semibold">
+          <h2 id="confirm-child" className="text-heading">
             {t("child")}
           </h2>
           {list.length > 0 ? (

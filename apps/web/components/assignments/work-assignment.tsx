@@ -82,7 +82,7 @@ function MyGroup({ group, forChild }: { group: AssignmentGroup | undefined; forC
   const t = useTranslations("school.assignments.myGroup");
   return (
     <section aria-labelledby="work-group-title" className="flex flex-col gap-1 rounded-2xl border bg-card p-5" data-testid="work-my-group">
-      <h2 id="work-group-title" className="flex items-center gap-2 text-lg font-bold">
+      <h2 id="work-group-title" className="flex items-center gap-2 text-heading">
         <UsersIcon className="size-5 text-brand" aria-hidden />
         {group ? t("title", { name: group.name }) : t("none")}
       </h2>
@@ -156,7 +156,7 @@ function Work({
     <div className="flex flex-col gap-6">
       {feedback ? (
         <section aria-labelledby="work-feedback-title" className="flex flex-col gap-2 rounded-2xl border border-primary/30 bg-accent/40 p-5" data-testid="work-feedback">
-          <h2 id="work-feedback-title" className="flex items-center gap-2 text-lg font-bold">
+          <h2 id="work-feedback-title" className="flex items-center gap-2 text-heading">
             <MessageSquareTextIcon className="size-5 text-brand" aria-hidden />
             {t("work.feedback")}
           </h2>
@@ -173,7 +173,7 @@ function Work({
 
       {handed.length > 0 ? (
         <section aria-labelledby="work-attempts-title" className="flex flex-col gap-3">
-          <h2 id="work-attempts-title" className="text-lg font-bold">
+          <h2 id="work-attempts-title" className="text-heading">
             {t("work.attempts")}
           </h2>
           <ul className="flex flex-col gap-3">

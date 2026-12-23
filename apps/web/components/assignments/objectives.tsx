@@ -40,7 +40,7 @@ export function ObjectiveList({ schoolId, assignmentId, canEdit }: { schoolId: s
   return (
     <section aria-labelledby="assignment-objectives-title" className="flex flex-col gap-2" data-testid="assignment-objectives">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="assignment-objectives-title" className="text-lg font-bold">
+        <h2 id="assignment-objectives-title" className="text-heading">
           {t("title")}
         </h2>
         {canEdit ? (

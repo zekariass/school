@@ -108,7 +108,7 @@ function GroupClasses({ capabilities }: { capabilities: DirectoryCapabilities })
             ))}
           </div>
           {filtered ? <ActiveFilterChips chips={chips} testId="group-active-filters" /> : null}
-          <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
+          <h2 ref={headingRef} tabIndex={-1} className="text-heading outline-none">
             {t("resultsHeading")}
           </h2>
           <p role="status" className="sr-only" data-testid="group-results-status">
@@ -154,8 +154,8 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "min-h-11 shrink-0 rounded-md border px-4 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
-        on ? "border-primary bg-accent text-accent-foreground" : "bg-background hover:bg-muted",
+        "min-h-11 shrink-0 rounded-md border-[1.5px] px-4 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
+        on ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
       )}
     >
       {children}

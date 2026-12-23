@@ -402,7 +402,7 @@ function Memberships({ view }: { view: SupportAccountView }) {
 function Block({ title, empty, emptyText, children }: { title: string; empty: boolean; emptyText: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h2 className="text-heading">{title}</h2>
       {empty ? <p className="text-muted-foreground">{emptyText}</p> : <div className="rounded-lg border">{children}</div>}
     </section>
   );

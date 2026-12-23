@@ -43,7 +43,7 @@ export function WorkList({ schoolId, studentId, hrefFor, testId }: { schoolId: s
             aria-pressed={group === value}
             onClick={() => setGroup(value)}
             data-testid={`work-group-${value}`}
-            className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", group === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", group === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
           >
             {t(`work.group.${value}`, { count: inGroup(entries, value).length })}
           </button>

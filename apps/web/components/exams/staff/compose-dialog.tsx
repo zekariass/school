@@ -106,7 +106,7 @@ export function ComposeDialog({
             type="button"
             aria-pressed={state.mode === mode}
             onClick={() => set({ mode })}
-            className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", state.mode === mode ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", state.mode === mode ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
           >
             {t(mode)}
           </button>

@@ -77,7 +77,7 @@ export function SchoolPayoutsView() {
       </div>
 
       <section aria-labelledby="payout-account" className="flex flex-col gap-3">
-        <h2 id="payout-account" className="text-lg font-bold">
+        <h2 id="payout-account" className="text-heading">
           {t("account.title")}
         </h2>
         {o.account ? (
@@ -110,7 +110,7 @@ export function SchoolPayoutsView() {
       </section>
 
       <section aria-labelledby="payout-list" className="flex flex-col gap-3">
-        <h2 id="payout-list" className="text-lg font-bold">
+        <h2 id="payout-list" className="text-heading">
           {t("payouts.title")}
         </h2>
         <ListBody list={payouts} loadFailed={t("loadFailed")} empty={t("payouts.empty")} emptyIcon={SendIcon}>
@@ -148,7 +148,7 @@ export function SchoolPayoutsView() {
       </section>
 
       <section aria-labelledby="payout-ledger" className="flex flex-col gap-3">
-        <h2 id="payout-ledger" className="text-lg font-bold">
+        <h2 id="payout-ledger" className="text-heading">
           {t("ledger.title")}
         </h2>
         <ListBody list={entries} loadFailed={t("loadFailed")} empty={t("ledger.empty")} emptyIcon={WalletIcon}>
@@ -315,7 +315,7 @@ export function SchoolPayoutDetail({ payoutId }: { payoutId: string }) {
       </dl>
       <ExportButton fetchFile={() => downloadStatementCsv(school.id, payoutId)} fileName="payout-statement.csv" />
       <section aria-labelledby="payout-statement" className="flex flex-col gap-3">
-        <h3 id="payout-statement" className="text-lg font-bold">
+        <h3 id="payout-statement" className="text-heading">
           {t("detail.statement", { count: p.lineCount })}
         </h3>
         <ListBody list={lines} loadFailed={t("loadFailed")} empty={t("detail.noLines")}>

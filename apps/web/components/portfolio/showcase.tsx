@@ -13,7 +13,7 @@ export function Showcase({ schoolId, classId, itemHref }: { schoolId: string; /*
   const heading = classId ? "portfolio-class-showcase-title" : "portfolio-school-showcase-title";
   return (
     <section aria-labelledby={heading} className="flex flex-col gap-3">
-      <h2 id={heading} className="text-xl font-bold">
+      <h2 id={heading} className="text-title2">
         {t(classId ? "classTitle" : "schoolTitle")}
       </h2>
       <p className="text-sm text-muted-foreground">{t("help")}</p>

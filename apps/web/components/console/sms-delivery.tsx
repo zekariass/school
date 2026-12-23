@@ -90,7 +90,7 @@ export function Totals({
         <EmptyNotice>{t("delivery.empty")}</EmptyNotice>
       ) : (
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">{t("delivery.perProvider")}</h2>
+          <h2 className="text-heading">{t("delivery.perProvider")}</h2>
           <Table>
             <TableHeader>
               <TableRow>
@@ -122,7 +122,7 @@ export function Totals({
       )}
       {errors.length > 0 ? (
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">{t("delivery.reasons")}</h2>
+          <h2 className="text-heading">{t("delivery.reasons")}</h2>
           <Table>
             <TableHeader>
               <TableRow>
@@ -168,7 +168,7 @@ function Alerts({ alerts, canManage }: { alerts: SmsAlert[]; canManage: boolean 
   }
   return (
     <section className="flex flex-col gap-3" aria-label={t("alerts.title")}>
-      <h2 className="flex items-center gap-2 text-lg font-semibold">
+      <h2 className="flex items-center gap-2 text-heading">
         <BellRingIcon className="size-5 text-destructive" aria-hidden />
         {t("alerts.title")}
       </h2>

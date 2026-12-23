@@ -123,7 +123,7 @@ function JobPage({ job }: { job: ImportJob }) {
       ) : (
         <Card>
           <CardContent className="flex flex-col gap-2 py-8">
-            <h2 className="text-xl font-bold">{t("cancelled.title")}</h2>
+            <h2 className="text-title2">{t("cancelled.title")}</h2>
             <p className="text-muted-foreground">{t("cancelled.body")}</p>
           </CardContent>
         </Card>

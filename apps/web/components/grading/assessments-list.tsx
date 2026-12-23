@@ -54,7 +54,7 @@ export function AssessmentsList({
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
             data-testid={`assessment-filter-${value}`}
-            className={cn("min-h-10 rounded-md border px-4 text-sm font-medium", filter === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("min-h-10 rounded-md border-[1.5px] px-4 text-sm font-medium", filter === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
           >
             {value === "ALL" ? t("assessments.all") : t(`status.${value}`)}
           </button>

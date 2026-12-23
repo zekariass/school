@@ -48,7 +48,7 @@ export function PayEnrolmentPanel({ enrolment, now: nowOverride }: { enrolment: 
 
   return (
     <section aria-labelledby="group-pay-title" className="flex flex-col gap-4 rounded-3xl border bg-card p-5" data-testid="group-pay-panel">
-      <h2 id="group-pay-title" className="flex items-center gap-2 text-lg font-semibold">
+      <h2 id="group-pay-title" className="flex items-center gap-2 text-heading">
         <CreditCardIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
       </h2>
@@ -84,7 +84,7 @@ export function PaymentChecking() {
   const t = useTranslations("groupClasses.pay");
   return (
     <section className="flex flex-col items-start gap-3 rounded-3xl border bg-card p-5" role="status" data-testid="group-payment-checking">
-      <h2 className="flex items-center gap-2 text-lg font-semibold">
+      <h2 className="flex items-center gap-2 text-heading">
         <Loader2Icon className="size-5 text-brand motion-safe:animate-spin" aria-hidden />
         {t("checkingTitle")}
       </h2>
@@ -104,7 +104,7 @@ export function HoldExpired({ classId }: { classId: string | undefined }) {
       <span aria-hidden className="grid size-12 place-items-center rounded-2xl bg-accent">
         <TimerOffIcon className="size-6 text-brand" />
       </span>
-      <h2 className="text-lg font-semibold">{t("expiredTitle")}</h2>
+      <h2 className="text-heading">{t("expiredTitle")}</h2>
       <p className="text-muted-foreground">{t("expiredBody")}</p>
       <Button asChild>
         <Link href={classId ? groupClassHref(classId) : "/tutoring/group-classes"}>{t("startAgain")}</Link>

@@ -51,7 +51,7 @@ export function CommentsPanel({ schoolId, itemId, canComment }: { schoolId: stri
 
   return (
     <section aria-labelledby="portfolio-comments-title" className="flex flex-col gap-3" data-testid="portfolio-comments">
-      <h2 id="portfolio-comments-title" className="text-lg font-bold">
+      <h2 id="portfolio-comments-title" className="text-heading">
         {t("title")}
       </h2>
       <p className="text-sm text-muted-foreground">{t("privacy")}</p>

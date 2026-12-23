@@ -56,7 +56,7 @@ export function SchoolAdmins({ school }: { school: School }) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">{t("admins.title")}</h2>
+          <h2 className="text-heading">{t("admins.title")}</h2>
           <p className="text-sm text-muted-foreground">{t("admins.hint")}</p>
         </div>
         <Button onClick={() => setAdding(true)}>

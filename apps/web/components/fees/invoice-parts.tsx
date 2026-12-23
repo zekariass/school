@@ -29,7 +29,7 @@ export function InvoiceBody({
   return (
     <div className="flex flex-col gap-6">
       <section aria-labelledby="invoice-lines" className="flex flex-col gap-2">
-        <h2 id="invoice-lines" className="text-lg font-bold">
+        <h2 id="invoice-lines" className="text-heading">
           {t("lines")}
         </h2>
         <Table>
@@ -93,7 +93,7 @@ export function InvoiceBody({
 
       {installments.length > 0 ? (
         <section aria-labelledby="invoice-installments" className="flex flex-col gap-2">
-          <h2 id="invoice-installments" className="text-lg font-bold">
+          <h2 id="invoice-installments" className="text-heading">
             {t("installments")}
           </h2>
           <Table>

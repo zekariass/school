@@ -119,7 +119,7 @@ export function PlaceBody({ place }: { place: GroupPlace }) {
 
       {sessions.length > 0 ? (
         <section aria-labelledby="place-sessions" className="flex flex-col gap-3">
-          <h2 id="place-sessions" className="text-lg font-semibold">
+          <h2 id="place-sessions" className="text-heading">
             {t("sessions")}
           </h2>
           <ol className="flex flex-col gap-2" data-testid="place-sessions">
@@ -164,7 +164,7 @@ function Closure({ place }: { place: GroupPlace }) {
   const by = (["FAMILY", "TUTOR", "PLATFORM", "SYSTEM"] as const).find((role) => role === c?.byRole);
   return (
     <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" data-testid="place-closure">
-      <h2 className="text-lg font-semibold">{t("closureTitle")}</h2>
+      <h2 className="text-heading">{t("closureTitle")}</h2>
       <p>{by ? t(`closedBy.${by}`) : t("closedByUnknown")}</p>
       {c?.reasonCode ? <p className="text-muted-foreground">{tr(knownPlaceReason(c.reasonCode))}</p> : null}
       <p className="text-muted-foreground">{t("nothingPaid")}</p>

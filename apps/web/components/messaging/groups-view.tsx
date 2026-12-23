@@ -77,7 +77,7 @@ function SchoolGroups({ school, showName }: { school: SchoolRef; showName: boole
   return (
     <section aria-labelledby={`groups-${school.id}`} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={`groups-${school.id}`} className="text-xl font-bold">
+        <h2 id={`groups-${school.id}`} className="text-title2">
           {showName ? school.name : t("yourGroups")}
         </h2>
         {canCreate ? (

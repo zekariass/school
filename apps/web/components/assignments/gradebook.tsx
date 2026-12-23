@@ -74,7 +74,7 @@ export function GradebookSection({ assignment, cls }: { assignment: Assignment; 
   return (
     <section aria-labelledby="assignment-gradebook-title" className="flex flex-col gap-4 rounded-2xl border bg-card p-5" data-testid="assignment-gradebook">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="assignment-gradebook-title" className="text-xl font-bold">
+        <h2 id="assignment-gradebook-title" className="text-title2">
           {t("title")}
         </h2>
         {link.data?.canChange ? (
@@ -316,7 +316,7 @@ function ScoreList({ assignment, data }: { assignment: Assignment; data: Assessm
         if (entries.length > 0) save.mutate();
       }}
     >
-      <h3 className="text-lg font-bold">{t("scores")}</h3>
+      <h3 className="text-heading">{t("scores")}</h3>
       {editable ? <p className="text-sm text-muted-foreground">{t("scoresHelp")}</p> : null}
       <ul className="flex flex-col gap-2">
         {students.map((s) => (

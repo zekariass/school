@@ -101,7 +101,7 @@ export function FormatsPanel() {
       ) : (
         <>
           <section aria-labelledby="own-formats" className="flex flex-col gap-2">
-            <h2 id="own-formats" className="text-lg font-semibold">
+            <h2 id="own-formats" className="text-heading">
               {t("ownTitle")}
             </h2>
             {own.length === 0 ? (
@@ -115,7 +115,7 @@ export function FormatsPanel() {
             )}
           </section>
           <section aria-labelledby="shared-formats" className="flex flex-col gap-2">
-            <h2 id="shared-formats" className="text-lg font-semibold">
+            <h2 id="shared-formats" className="text-heading">
               {t("sharedTitle")}
             </h2>
             <p className="text-sm text-muted-foreground">{t("sharedHelp")}</p>
@@ -241,7 +241,7 @@ export function ReviewersPanel() {
       ) : (
         groups.map((group) => (
           <section key={group.subjectId ?? "all"} className="flex flex-col gap-2" aria-label={group.subjectName ?? t("allSubjects")}>
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
+            <h2 className="flex items-center gap-2 text-heading">
               <NotebookPenIcon aria-hidden className="size-5 text-brand" />
               {group.subjectName ?? t("allSubjects")}
             </h2>

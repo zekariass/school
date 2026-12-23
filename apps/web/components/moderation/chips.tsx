@@ -27,8 +27,8 @@ export function ChipGroup<T extends string>({
           onClick={() => onChange(option.value)}
           data-testid={testId ? `${testId}-${option.value || "any"}` : undefined}
           className={cn(
-            "min-h-9 rounded-md border px-3 text-sm font-semibold",
-            value === option.value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
+            "min-h-9 rounded-md border-[1.5px] px-3 text-sm font-semibold",
+            value === option.value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
           )}
         >
           {option.label}

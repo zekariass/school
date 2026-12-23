@@ -55,7 +55,7 @@ export function CoverageView({
             <Card className="shadow-none">
               <CardContent className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-lg font-bold">{row.className ?? t("unknownClass")}</h3>
+                  <h3 className="text-heading">{row.className ?? t("unknownClass")}</h3>
                   <Badge variant={row.complete ? "default" : "outline"}>{row.complete ? t("complete") : t("incomplete")}</Badge>
                   {row.lessonsWithoutTeacher > 0 ? <Badge variant="outline">{t("withoutTeacher", { count: row.lessonsWithoutTeacher })}</Badge> : null}
                 </div>

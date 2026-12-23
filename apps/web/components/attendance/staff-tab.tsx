@@ -245,7 +245,7 @@ function StaffNotice({ failure, message, onRetry }: { failure: StaffFailure; mes
   if (failure === "other") return <ErrorNotice message={message} onRetry={onRetry} />;
   return (
     <section role="status" className="flex flex-col gap-2 rounded-lg border border-dashed p-8 text-center" data-testid={`staff-${failure}`}>
-      <h2 className="text-lg font-bold">{t(`${failure}.title`)}</h2>
+      <h2 className="text-heading">{t(`${failure}.title`)}</h2>
       <p className="text-muted-foreground">{t(`${failure}.body`)}</p>
     </section>
   );

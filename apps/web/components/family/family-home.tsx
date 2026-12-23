@@ -36,9 +36,9 @@ export function FamilyHome() {
       {open > 0 ? (
         <Link
           href="/family/consent"
-          className="flex min-h-14 items-center gap-3 rounded-md bg-warning/15 p-4 font-semibold hover:bg-warning/25"
+          className="flex min-h-14 items-center gap-3 rounded-sm border-s-4 border-warning-fill bg-warning-soft p-4 font-semibold hover:bg-pressed"
         >
-          <BellRingIcon className="size-5 shrink-0" aria-hidden />
+          <BellRingIcon className="size-5 shrink-0 text-warning" aria-hidden />
           <span className="flex-1">{t("consentNeeded")}</span>
           <span className="text-brand">{t("consentReview")}</span>
         </Link>
@@ -102,7 +102,7 @@ function ChildCard({ child, needsDecision }: { child: MyChild; needsDecision: "n
               size={64}
             />
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-xl font-bold">{child.displayName}</h2>
+              <h2 className="truncate text-title2">{child.displayName}</h2>
               <Badge variant="secondary">{tRel(child.relationshipType)}</Badge>
             </div>
           </div>
@@ -181,7 +181,7 @@ function PendingCard({ link }: { link: PendingLink }) {
             <ClockIcon className="size-6" aria-hidden />
           </span>
           <div className="flex min-w-0 flex-col gap-1">
-            <h2 className="text-lg font-bold">{link.childFirstName}</h2>
+            <h2 className="text-heading">{link.childFirstName}</h2>
             <p className="font-medium">{t("pendingTitle")}</p>
             <p className="text-sm text-muted-foreground">
               {link.schoolName

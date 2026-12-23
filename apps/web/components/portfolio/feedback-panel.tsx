@@ -43,7 +43,7 @@ export function FeedbackPanel({ item }: { item: PortfolioItem }) {
   return (
     <section aria-labelledby="portfolio-feedback-title" className="flex flex-col gap-3" data-testid="portfolio-feedback">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="portfolio-feedback-title" className="text-lg font-bold">
+        <h2 id="portfolio-feedback-title" className="text-heading">
           {t("title")}
         </h2>
         {item.capabilities.canGiveFeedback ? (

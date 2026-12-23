@@ -25,7 +25,7 @@ export function RevisionsPanel({ schoolId, announcementId, revision }: { schoolI
   return (
     <section className="flex flex-col gap-3 rounded-lg border p-4" aria-labelledby="revisions-title" data-testid="revisions">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="revisions-title" className="flex items-center gap-2 text-lg font-bold">
+        <h2 id="revisions-title" className="flex items-center gap-2 text-heading">
           <HistoryIcon className="size-5" aria-hidden />
           {t("title")}
         </h2>

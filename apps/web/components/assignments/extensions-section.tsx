@@ -45,7 +45,7 @@ export function ExtensionsSection({ schoolId, timeZone, assignment, onExtend }: 
     <section aria-labelledby="assignment-extensions-title" className="flex flex-col gap-3" data-testid="assignment-extensions">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="assignment-extensions-title" className="text-xl font-bold">
+          <h2 id="assignment-extensions-title" className="text-title2">
             {t("title")}
           </h2>
           <p className="text-sm text-muted-foreground">{t("help")}</p>

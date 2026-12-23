@@ -64,7 +64,7 @@ export function FamilyFees() {
       </header>
 
       <div className="flex flex-col gap-3">
-        <h2 className="text-xl font-bold">{t("open")}</h2>
+        <h2 className="text-title2">{t("open")}</h2>
         {balances.isPending ? (
           <LoadingRows rows={2} />
         ) : balances.isError ? (
@@ -92,7 +92,7 @@ export function FamilyFees() {
       </div>
 
       <div className="flex flex-col gap-3">
-        <h2 className="text-xl font-bold">{t("invoices")}</h2>
+        <h2 className="text-title2">{t("invoices")}</h2>
         {kids.length > 1 ? (
           <div role="group" aria-label={t("filter")} className="flex flex-wrap gap-2">
             <Chip active={selected === null} onClick={() => setPicked(null)}>
@@ -148,7 +148,7 @@ function BalanceCard({ balance }: { balance: ChildBalance }) {
     <Card className="h-full shadow-none">
       <CardContent className="flex h-full flex-col gap-2">
         <div>
-          <h3 className="text-lg font-bold">{balance.studentName}</h3>
+          <h3 className="text-heading">{balance.studentName}</h3>
           <p className="text-sm text-muted-foreground">{balance.schoolName}</p>
         </div>
         <p className="text-2xl font-extrabold tabular-nums" data-testid={`family-balance-${balance.studentId}`}>
@@ -169,7 +169,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", active ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+      className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", active ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
     >
       {children}
     </button>

@@ -56,7 +56,7 @@ export function DoneStage({ job }: { job: ImportJob }) {
       <CardContent className="flex flex-col gap-5 py-8">
         <div className="flex items-center gap-3">
           <CircleCheckIcon className="size-7 shrink-0 text-success" aria-hidden />
-          <h2 className="text-xl font-bold">{t("title")}</h2>
+          <h2 className="text-title2">{t("title")}</h2>
         </div>
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {tiles.map((tile) => (

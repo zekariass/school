@@ -173,7 +173,7 @@ function Page({ assignment }: { assignment: Assignment }) {
         </dl>
         {assignment.instructions ? (
           <div className="flex flex-col gap-1">
-            <h2 className="text-lg font-bold">{t("detail.instructions")}</h2>
+            <h2 className="text-heading">{t("detail.instructions")}</h2>
             <p className="whitespace-pre-wrap" data-testid="assignment-instructions-text">
               {assignment.instructions}
             </p>
@@ -237,7 +237,7 @@ function RosterSection({ assignment, onExtend }: { assignment: Assignment; onExt
 
   return (
     <section aria-labelledby="assignment-roster-title" className="flex flex-col gap-4" data-testid="assignment-roster">
-      <h2 id="assignment-roster-title" className="text-xl font-bold">
+      <h2 id="assignment-roster-title" className="text-title2">
         {t("title")}
       </h2>
       {query.isPending ? (

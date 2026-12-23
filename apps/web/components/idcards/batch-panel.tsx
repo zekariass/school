@@ -69,7 +69,7 @@ export function BatchPanel() {
   return (
     <section className="flex flex-col gap-4" aria-labelledby="idcards-batch-title" data-testid="idcards-batch">
       <div>
-        <h2 id="idcards-batch-title" className="text-lg font-bold">
+        <h2 id="idcards-batch-title" className="text-heading">
           {t("title")}
         </h2>
         <p className="text-muted-foreground">{t("intro", { max: SHEET_MAX })}</p>

@@ -56,7 +56,7 @@ export function HomeRequestPanel({
   return (
     <section aria-label={t("title")} className="flex flex-col gap-4 rounded-3xl border bg-card p-4 shadow-sm" data-testid="home-request-panel">
       <div className="flex flex-col gap-1">
-        <h2 className="flex items-center gap-2 text-xl font-bold">
+        <h2 className="flex items-center gap-2 text-title2">
           <HouseIcon className="size-5 text-brand" aria-hidden />
           {t("title")}
         </h2>
