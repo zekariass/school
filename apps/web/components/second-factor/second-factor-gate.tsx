@@ -30,7 +30,7 @@ export function SecondFactorGate({ mode }: { mode: "enrol" | "verify" }) {
     <>
       <SiteHeader fluid />
       <AuthStage>
-        <Card className="w-full max-w-md shadow-md">
+        <Card className="w-full max-w-md">
           <AuthCardTitle
             icon={ShieldCheckIcon}
             title={mode === "enrol" ? t("enrolTitle") : t("verifyTitle")}
