@@ -157,8 +157,8 @@ export function certificateDocumentHtml(
   };
   const bodies = items.map((item) => bodyHtml(item.model, item.images ?? {}, source)).join('');
   const imageRules = [...shared].map(([src, token]) => `img[data-img="${token}"]{content:url("${cssUrl(src)}")}`).join('\n');
-  return `<!doctype html><html lang="${lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(options.title)}</title><style>${page}
-html,body{margin:0;padding:0;background:#fff}
+  return `<!doctype html><html lang="${lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(options.title)}</title><style>html,body{margin:0;padding:0;background:#fff}
 ${CERTIFICATE_CSS}${options.extraCss ?? ''}
+${page}
 ${imageRules}</style></head><body>${bodies}</body></html>`;
 }

@@ -260,6 +260,9 @@ describe('printable document', () => {
     const html = certificateDocumentHtml([{ model }, { model }], { title: 'Certificate' });
     expect(html.startsWith('<!doctype html>')).toBe(true);
     expect(html).toContain('@page{size:letter portrait;margin:0}');
+    // a certificate is 1 mm shorter than the sheet in print, or iOS adds a blank sheet after each one
+    expect(html).toContain('html .cert{height:calc(var(--cert-h) - 1mm)');
+    expect(html.indexOf('html .cert{height')).toBeGreaterThan(html.indexOf('.cert{position:relative'));
     expect(html).toContain('<title>Certificate</title>');
     expect(html.match(/<article class="cert"/g)).toHaveLength(2);
     expect(html).not.toContain('<script');

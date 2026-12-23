@@ -44,8 +44,14 @@ export const CERTIFICATE_CSS = `
 .cert__date{margin:0;font-size:3.7mm;color:var(--cert-muted)}
 `;
 
-/** The print rules of a document of certificates of one page geometry: no margins, one certificate per sheet. */
+/**
+ * The print rules of a document of certificates of one page geometry: no margins, one certificate per sheet. In print a
+ * certificate is 1 mm shorter than its sheet: iOS (WebKit through `UIPrintPageRenderer`, the path of `expo-print`) shrinks the
+ * page to fit and a certificate exactly as tall as the sheet then spills a fraction of a point, which made a blank sheet after
+ * every certificate (seen on the iOS simulator, 23 December 2026). The strip is white paper at the bottom edge. The rules carry
+ * an `html` prefix so that they win over the stylesheet's own `.cert` rule wherever they are placed.
+ */
 export function printPageCss(page: PageGeometry): string {
   return `@page{size:${page.cssSize};margin:0}
-@media print{html,body{margin:0!important;padding:0!important;background:#fff!important}.cert{break-after:page;page-break-after:always}.cert:last-child{break-after:auto;page-break-after:auto}}`;
+@media print{html,body{margin:0!important;padding:0!important;background:#fff!important}html .cert{height:calc(var(--cert-h) - 1mm);break-after:page;page-break-after:always}html .cert:last-child{break-after:auto;page-break-after:auto}}`;
 }
