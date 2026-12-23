@@ -65,7 +65,7 @@ function Detail({ enrolmentId, now: nowOverride }: { enrolmentId: string; now?: 
   if (query.error instanceof ApiRequestError && query.error.status === 404) return <NothingHere />;
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6" data-testid="group-enrolment">
-      <Button asChild variant="ghost" className="min-h-11 self-start">
+      <Button asChild variant="ghost" className="self-start">
         <Link href={ENROLMENTS_HREF}>
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
@@ -128,12 +128,12 @@ export function EnrolmentBody({ enrolment, now }: { enrolment: GroupEnrolment; n
 
       <div className="flex flex-wrap items-center gap-2">
         {enrolment.classId ? (
-          <Button asChild variant="outline" className="min-h-11">
+          <Button asChild variant="outline">
             <Link href={groupClassHref(enrolment.classId)}>{t("viewClass")}</Link>
           </Button>
         ) : null}
         {paid && enrolment.tutor?.id ? (
-          <Button type="button" variant="ghost" className="min-h-11" onClick={() => setReporting(true)} data-testid="report-group">
+          <Button type="button" variant="ghost" onClick={() => setReporting(true)} data-testid="report-group">
             <FlagIcon aria-hidden />
             {t("report")}
           </Button>
@@ -262,7 +262,7 @@ function DisputeGroupSession({ enrolmentId, sessionId, until }: { enrolmentId: s
   });
   return (
     <>
-      <Button type="button" variant="ghost" className="min-h-11 self-start" onClick={() => setOpen(true)} data-testid="dispute-group-session">
+      <Button type="button" variant="ghost" className="self-start" onClick={() => setOpen(true)} data-testid="dispute-group-session">
         <FlagIcon aria-hidden />
         {t("button")}
       </Button>
@@ -345,7 +345,7 @@ function CancelEnrolment({ id, refundMinor, currency }: { id: string; refundMino
       <Button
         type="button"
         variant="outline"
-        className="min-h-11 self-start"
+        className="self-start"
         onClick={() => {
           // The figure in the dialog is what the API says now: ask again as it opens (the page may have been open for a while).
           void client.invalidateQueries({ queryKey: gk.enrolment(id) });

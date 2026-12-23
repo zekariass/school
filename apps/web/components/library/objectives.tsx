@@ -226,7 +226,7 @@ export function ObjectiveFilter({
             </Button>
           </span>
         ) : (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setOpen(true)} data-testid="library-objective-filter">
+          <Button type="button" variant="outline" onClick={() => setOpen(true)} data-testid="library-objective-filter">
             <TargetIcon aria-hidden />
             {t("pick")}
           </Button>

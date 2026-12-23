@@ -39,7 +39,7 @@ function Detail({ placeId }: { placeId: string; now?: number }) {
   if (query.error instanceof ApiRequestError && query.error.status === 404) return <NothingHere />;
   return (
     <div className="flex flex-col gap-6" data-testid="group-place">
-      <Button asChild variant="ghost" className="min-h-11 self-start">
+      <Button asChild variant="ghost" className="self-start">
         <Link href={PLACES_HREF}>
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
@@ -140,12 +140,12 @@ export function PlaceBody({ place }: { place: GroupPlace }) {
 
       <div className="flex flex-wrap gap-2">
         {place.classId ? (
-          <Button asChild variant="outline" className="min-h-11">
+          <Button asChild variant="outline">
             <Link href={groupClassHref(place.classId)}>{t("viewClass")}</Link>
           </Button>
         ) : null}
         {actions.cancel ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setCancelling(true)} data-testid="place-cancel">
+          <Button type="button" variant="outline" onClick={() => setCancelling(true)} data-testid="place-cancel">
             <XCircleIcon aria-hidden />
             {place.status === "REQUESTED" ? t("withdraw") : t("cancel")}
           </Button>

@@ -107,7 +107,7 @@ export function TimeOffCard({ profile, today: todayOverride }: { profile: TutorP
           </div>
           {add.isError ? <InlineProblem error={add.error} fallback={tutors("saveFailed")} /> : null}
           <div>
-            <Button type="submit" variant="outline" className="min-h-11" disabled={add.isPending}>
+            <Button type="submit" variant="outline" disabled={add.isPending}>
               <PlusIcon className="size-4" aria-hidden />
               {t("add")}
             </Button>

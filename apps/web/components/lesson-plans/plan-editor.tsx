@@ -169,7 +169,6 @@ export function PlanEditor({ plan, onClose, onReload }: { plan: Plan; onClose: (
             <Button
               type="button"
               variant="outline"
-              className="min-h-11"
               disabled={save.isPending || plan.version === base.version}
               onClick={() => {
                 setError(null);
@@ -179,7 +178,7 @@ export function PlanEditor({ plan, onClose, onReload }: { plan: Plan; onClose: (
             >
               {t("overwrite")}
             </Button>
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => setDiscarding(true)}>
+            <Button type="button" variant="outline" onClick={() => setDiscarding(true)}>
               {t("useLatest")}
             </Button>
           </div>
@@ -193,11 +192,11 @@ export function PlanEditor({ plan, onClose, onReload }: { plan: Plan; onClose: (
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" className="min-h-11" disabled={save.isPending} data-testid="lesson-plan-save">
+        <Button type="submit" disabled={save.isPending} data-testid="lesson-plan-save">
           {save.isPending ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : null}
           {t("save")}
         </Button>
-        <Button type="button" variant="outline" className="min-h-11" disabled={save.isPending} onClick={() => (dirty ? setDiscarding(true) : onClose())}>
+        <Button type="button" variant="outline" disabled={save.isPending} onClick={() => (dirty ? setDiscarding(true) : onClose())}>
           {t("cancel")}
         </Button>
       </div>
@@ -286,7 +285,7 @@ function SectionCard({
             </div>
           ))}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <Button type="button" variant="outline" className="min-h-11" disabled={rows.length >= LIMITS.activities} onClick={() => onRows([...rows, newRow()])}>
+            <Button type="button" variant="outline" disabled={rows.length >= LIMITS.activities} onClick={() => onRows([...rows, newRow()])}>
               <PlusIcon aria-hidden />
               {t("addActivity")}
             </Button>

@@ -144,7 +144,7 @@ export function ExamPaperView({
     <div className="flex flex-col gap-4" data-testid="exam-paper">
       <div className="sticky top-0 z-10 flex flex-col gap-2 border-b bg-background py-2">
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="button" variant="ghost" className="min-h-11" onClick={() => setDialog("leave")} data-testid="exam-leave">
+          <Button type="button" variant="ghost" onClick={() => setDialog("leave")} data-testid="exam-leave">
             <LogOutIcon aria-hidden />
             {t("leave")}
           </Button>
@@ -261,17 +261,17 @@ export function ExamPaperView({
           ) : null}
         </div>
         <div className="flex items-center justify-between gap-3">
-          <Button type="button" variant="outline" className="min-h-11" disabled={state.page === 0 || state.submitting} onClick={() => run.goTo(state.page - 1)}>
+          <Button type="button" variant="outline" disabled={state.page === 0 || state.submitting} onClick={() => run.goTo(state.page - 1)}>
             <ArrowLeftIcon aria-hidden />
             {t("previous")}
           </Button>
           {lastPage ? (
-            <Button type="button" className="min-h-11" disabled={locked} onClick={() => setDialog("submit")} data-testid="exam-hand-in">
+            <Button type="button" disabled={locked} onClick={() => setDialog("submit")} data-testid="exam-hand-in">
               <SendIcon aria-hidden />
               {tq("submit")}
             </Button>
           ) : (
-            <Button type="button" className="min-h-11" disabled={state.submitting} onClick={() => run.goTo(state.page + 1)} data-testid="exam-next">
+            <Button type="button" disabled={state.submitting} onClick={() => run.goTo(state.page + 1)} data-testid="exam-next">
               {t("next")}
               <ArrowRightIcon aria-hidden />
             </Button>

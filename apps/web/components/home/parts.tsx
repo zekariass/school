@@ -100,7 +100,7 @@ export function ReasonAction({
   const Icon = icon;
   return (
     <>
-      <Button type="button" variant={variant} className="min-h-11" onClick={() => setOpen(true)} data-testid={testId}>
+      <Button type="button" variant={variant} onClick={() => setOpen(true)} data-testid={testId}>
         <Icon aria-hidden />
         {label}
       </Button>

@@ -84,10 +84,10 @@ function Lessons({ now: nowOverride }: { now?: number }) {
           action={
             scope === "UPCOMING" ? (
               <div className="flex flex-wrap justify-center gap-2">
-                <Button asChild className="min-h-11">
+                <Button asChild>
                   <Link href="/tutor-directory">{t("find")}</Link>
                 </Button>
-                <Button asChild variant="outline" className="min-h-11">
+                <Button asChild variant="outline">
                   <Link href={GROUP_LIST_HREF}>{t("findGroup")}</Link>
                 </Button>
               </div>

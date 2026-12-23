@@ -132,7 +132,7 @@ export function InvoicesTab() {
           <FormField label={t("invoices.tutorId")} hint={t("invoices.tutorIdHint")} error={tutorProblem ? t("invoices.tutorIdInvalid") : null} className="min-w-72 flex-1">
             {(props) => <Input {...props} autoComplete="off" spellCheck={false} value={tutorText} onChange={(e) => setTutorText(e.target.value)} onBlur={applyTutor} />}
           </FormField>
-          <Button type="submit" variant="outline" className="min-h-11">
+          <Button type="submit" variant="outline">
             {t("invoices.apply")}
           </Button>
         </div>
@@ -247,7 +247,7 @@ function InvoiceDialog({ invoiceId, digits, onClose }: { invoiceId: string; digi
               </dl>
               {canVoid(invoice) ? (
                 <div className="flex justify-end">
-                  <Button variant="destructive" className="min-h-11" onClick={() => setVoiding(true)}>
+                  <Button variant="destructive" onClick={() => setVoiding(true)}>
                     <UndoIcon className="size-4" aria-hidden />
                     {isReversal(invoice) ? t("void.reverseButton") : t("void.button")}
                   </Button>

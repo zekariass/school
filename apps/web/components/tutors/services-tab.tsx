@@ -180,15 +180,15 @@ function ServiceCard({ service, view, onEdit, onDelete }: { service: ServiceView
           </p>
         ) : null}
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" className="min-h-11" onClick={onEdit}>
+          <Button type="button" variant="outline" onClick={onEdit}>
             <PencilIcon aria-hidden />
             {t("edit")}
           </Button>
-          <Button type="button" variant="outline" className="min-h-11" disabled={toggle.isPending} onClick={() => toggle.mutate()}>
+          <Button type="button" variant="outline" disabled={toggle.isPending} onClick={() => toggle.mutate()}>
             {paused ? <PlayIcon aria-hidden /> : <PauseIcon aria-hidden />}
             {paused ? t("resume") : t("pause")}
           </Button>
-          <Button type="button" variant="ghost" className="min-h-11" onClick={onDelete}>
+          <Button type="button" variant="ghost" onClick={onDelete}>
             <Trash2Icon aria-hidden />
             {t("delete")}
           </Button>

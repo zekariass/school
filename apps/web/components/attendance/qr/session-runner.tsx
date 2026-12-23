@@ -166,16 +166,16 @@ export function SessionRunner({ kind, sessionId, title, links }: { kind: "class"
           </p>
         ) : null}
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" className="h-11" onClick={toggleFullscreen} aria-pressed={fullscreen} data-testid="fullscreen">
+          <Button variant="outline" onClick={toggleFullscreen} aria-pressed={fullscreen} data-testid="fullscreen">
             {fullscreen ? <ShrinkIcon className="size-4" aria-hidden /> : <ExpandIcon className="size-4" aria-hidden />}
             {fullscreen ? t("exitFullscreen") : t("fullscreen")}
           </Button>
           {showing ? (
-            <Button variant="outline" className="h-11" onClick={() => setClosing(true)} data-testid="close-session">
+            <Button variant="outline" onClick={() => setClosing(true)} data-testid="close-session">
               {t("close")}
             </Button>
           ) : null}
-          <Button variant="secondary" className="h-11" onClick={leave} data-testid="leave" aria-keyshortcuts="Escape">
+          <Button variant="secondary" onClick={leave} data-testid="leave" aria-keyshortcuts="Escape">
             <XIcon className="size-4" aria-hidden />
             {t("leave")}
             <kbd className="ms-1 rounded border px-1 text-xs text-muted-foreground">{t("leaveHint")}</kbd>

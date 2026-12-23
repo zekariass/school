@@ -67,7 +67,7 @@ function BackLink() {
   const t = useTranslations("school.lessonPlans.setup");
   const { school } = useSchool();
   return (
-    <Button asChild variant="outline" className="min-h-11">
+    <Button asChild variant="outline">
       <Link href={lessonPlansPath(school.slug)}>
         <ArrowLeftIcon aria-hidden />
         {t("back")}
@@ -89,7 +89,7 @@ export function FormatsPanel() {
     <>
       <p className="text-sm text-muted-foreground">{t("help")}</p>
       <div>
-        <Button type="button" className="min-h-11" onClick={() => setDialog({ kind: "new" })} data-testid="lesson-plan-template-new">
+        <Button type="button" onClick={() => setDialog({ kind: "new" })} data-testid="lesson-plan-template-new">
           <PlusIcon aria-hidden />
           {t("new")}
         </Button>
@@ -180,20 +180,20 @@ function TemplateRow({ template, own, onDialog }: { template: Template; own: boo
       <div className="flex flex-wrap gap-2">
         {own ? (
           <>
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => onDialog({ kind: "version", from: template })} data-testid="lesson-plan-template-version">
+            <Button type="button" variant="outline" onClick={() => onDialog({ kind: "version", from: template })} data-testid="lesson-plan-template-version">
               <PlusIcon aria-hidden />
               {t("newVersion")}
             </Button>
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => onDialog({ kind: "copy", from: template })}>
+            <Button type="button" variant="outline" onClick={() => onDialog({ kind: "copy", from: template })}>
               <CopyIcon aria-hidden />
               {t("copy")}
             </Button>
-            <Button type="button" variant="ghost" className="min-h-11" onClick={() => { retire.reset(); setRetiring(true); }}>
+            <Button type="button" variant="ghost" onClick={() => { retire.reset(); setRetiring(true); }}>
               {t("retire")}
             </Button>
           </>
         ) : (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => onDialog({ kind: "copy", from: template })} data-testid="lesson-plan-template-copy">
+          <Button type="button" variant="outline" onClick={() => onDialog({ kind: "copy", from: template })} data-testid="lesson-plan-template-copy">
             <CopyIcon aria-hidden />
             {t("copy")}
           </Button>
@@ -227,7 +227,7 @@ export function ReviewersPanel() {
     <>
       <p className="text-sm text-muted-foreground">{t("help")}</p>
       <div>
-        <Button type="button" className="min-h-11" onClick={() => setAdding(true)} data-testid="lesson-plan-reviewer-add">
+        <Button type="button" onClick={() => setAdding(true)} data-testid="lesson-plan-reviewer-add">
           <UserPlusIcon aria-hidden />
           {t("add")}
         </Button>
@@ -249,7 +249,7 @@ export function ReviewersPanel() {
               {group.reviewers.map((reviewer) => (
                 <li key={reviewer.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3" data-testid="lesson-plan-reviewer-row">
                   <span className="min-w-0 flex-1 font-semibold break-words">{reviewer.displayName ?? ""}</span>
-                  <Button type="button" variant="outline" className="min-h-11" onClick={() => setRemoving(reviewer)}>
+                  <Button type="button" variant="outline" onClick={() => setRemoving(reviewer)}>
                     <UserMinusIcon aria-hidden />
                     {t("remove")}
                     <span className="sr-only"> {reviewer.displayName ?? ""}</span>

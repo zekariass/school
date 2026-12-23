@@ -159,7 +159,7 @@ function Card({ schoolId, card, onStart }: { schoolId: string; card: QuizCard; o
           </Link>
         ) : null}
         {card.canStart ? (
-          <Button type="button" className="min-h-11" onClick={onStart} data-testid="quiz-start">
+          <Button type="button" onClick={onStart} data-testid="quiz-start">
             {t("start")}
           </Button>
         ) : null}

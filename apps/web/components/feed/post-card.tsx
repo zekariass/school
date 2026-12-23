@@ -320,7 +320,7 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
                   aria-expanded={commentsOpen}
                   onClick={() => setCommentsOpen((open) => !open)}
                   data-testid="comments-toggle"
-                  className="min-h-11 rounded-full bg-card px-4"
+                  className="rounded-full bg-card px-4"
                 >
                   <MessageCircleIcon aria-hidden />
                   {t("comments", { count: post.commentCount ?? 0 })}

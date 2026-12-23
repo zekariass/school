@@ -54,7 +54,7 @@ export function TutorRequestDetail({ requestId, now: nowOverride }: { requestId:
   if (isGone(request.error)) return <NothingHere homeHref={TUTOR_LIST_HREF} />;
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6" data-testid="tutor-home-detail">
-      <Button asChild variant="ghost" className="min-h-11 self-start">
+      <Button asChild variant="ghost" className="self-start">
         <Link href={TUTOR_LIST_HREF}>
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
@@ -172,7 +172,7 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
           <p className="text-sm text-muted-foreground">{t("acceptBody")}</p>
           <TimeChoice legend={t("acceptChoose")} times={request.preferredTimes ?? []} selected={selected} onToggle={toggle} testId="tutor-home-accept-times" />
           {accept.isError ? <InlineProblem error={accept.error} fallback={t("acceptFailed")} testId="tutor-home-accept-problem" /> : null}
-          <Button type="button" className="min-h-11 self-start" disabled={!agreement.ok || accept.isPending} onClick={() => agreement.ok && accept.mutate(agreement.times)} data-testid="tutor-home-accept-button">
+          <Button type="button" className="self-start" disabled={!agreement.ok || accept.isPending} onClick={() => agreement.ok && accept.mutate(agreement.times)} data-testid="tutor-home-accept-button">
             <CheckIcon aria-hidden />
             {accept.isPending ? t("accepting") : t("accept")}
           </Button>
@@ -182,7 +182,7 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
       {caps?.canDecline || caps?.canPropose || caps?.canCancel || caps?.canComplete ? (
         <div className="flex flex-wrap gap-2" data-testid="tutor-home-actions">
           {caps.canPropose ? (
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => setProposing(true)} data-testid="tutor-home-propose">
+            <Button type="button" variant="outline" onClick={() => setProposing(true)} data-testid="tutor-home-propose">
               <CalendarPlusIcon aria-hidden />
               {t("propose")}
             </Button>
@@ -201,7 +201,7 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
             />
           ) : null}
           {caps.canComplete ? (
-            <Button type="button" className="min-h-11" onClick={() => setCompleting(true)} data-testid="tutor-home-complete">
+            <Button type="button" onClick={() => setCompleting(true)} data-testid="tutor-home-complete">
               <CheckCheckIcon aria-hidden />
               {t("complete")}
             </Button>

@@ -98,7 +98,6 @@ function NewReport({ scope, types, loading, error }: { scope: ReportScope; types
                         {...props}
                         type={param.kind === "DATE" ? "date" : "number"}
                         inputMode={param.kind === "YEAR" ? "numeric" : undefined}
-                        className="h-11"
                         value={values[param.name] ?? ""}
                         onChange={(event) => setValues({ ...values, [param.name]: event.target.value })}
                       />
@@ -114,7 +113,7 @@ function NewReport({ scope, types, loading, error }: { scope: ReportScope; types
               </p>
             ) : null}
             <div>
-              <Button type="submit" className="min-h-11" disabled={!chosen || !!problem || start.isPending}>
+              <Button type="submit" disabled={!chosen || !!problem || start.isPending}>
                 {start.isPending ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : <PlayIcon className="size-4" aria-hidden />}
                 {start.isPending ? t("starting") : t("start")}
               </Button>
@@ -222,19 +221,19 @@ function JobRow({ scope, job, now }: { scope: ReportScope; job: ReportJob; now: 
 
       <div className="flex flex-wrap gap-2">
         {canDownload(job, now) ? (
-          <Button className="min-h-11" disabled={open.isPending} onClick={() => open.mutate()}>
+          <Button disabled={open.isPending} onClick={() => open.mutate()}>
             {open.isPending ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : <DownloadIcon className="size-4" aria-hidden />}
             {t("download")}
           </Button>
         ) : null}
         {isActive(job) && !job.cancelRequested ? (
-          <Button variant="outline" className="min-h-11" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
+          <Button variant="outline" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
             <XIcon className="size-4" aria-hidden />
             {t("cancel")}
           </Button>
         ) : null}
         {!isActive(job) ? (
-          <Button variant="ghost" className="min-h-11" disabled={remove.isPending} onClick={() => remove.mutate()}>
+          <Button variant="ghost" disabled={remove.isPending} onClick={() => remove.mutate()}>
             <Trash2Icon className="size-4" aria-hidden />
             {job.status === "COMPLETED" ? t("deleteFile") : t("remove")}
           </Button>

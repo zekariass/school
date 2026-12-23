@@ -162,19 +162,19 @@ export function RunRow({ run, linkToHistory = true }: { run: ListingRun; linkToH
       </dl>
       <div className="flex flex-wrap gap-2">
         {acts.extend ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("extend")} data-testid="run-extend">
+          <Button type="button" variant="outline" onClick={() => setDialog("extend")} data-testid="run-extend">
             <CalendarPlusIcon aria-hidden />
             {t("actions.extend")}
           </Button>
         ) : null}
         {acts.suspend ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("suspend")} data-testid="run-suspend">
+          <Button type="button" variant="outline" onClick={() => setDialog("suspend")} data-testid="run-suspend">
             <BanIcon aria-hidden />
             {t("actions.suspend")}
           </Button>
         ) : null}
         {acts.reinstate ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("reinstate")} data-testid="run-reinstate">
+          <Button type="button" variant="outline" onClick={() => setDialog("reinstate")} data-testid="run-reinstate">
             <RotateCcwIcon aria-hidden />
             {t("actions.reinstate")}
           </Button>

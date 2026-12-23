@@ -82,7 +82,7 @@ function Monthly() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           {t("month")}
-          <Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="h-11 w-44" data-testid="staff-month" />
+          <Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="w-44" data-testid="staff-month" />
         </label>
         <ExportButton pending={exportCsv.isPending} disabled={!ok} onClick={() => exportCsv.mutate()} label={t("export")} testId="export-staff-monthly" />
       </div>
@@ -154,11 +154,11 @@ function Daily() {
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1.5 text-sm font-medium">
             {t("from")}
-            <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="h-11" data-testid="staff-from" />
+            <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} data-testid="staff-from" />
           </label>
           <label className="flex flex-col gap-1.5 text-sm font-medium">
             {t("to")}
-            <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="h-11" data-testid="staff-to" />
+            <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} data-testid="staff-to" />
           </label>
         </div>
         <ExportButton pending={exportCsv.isPending} disabled={!ok} onClick={() => exportCsv.mutate()} label={t("export")} testId="export-staff-daily" />

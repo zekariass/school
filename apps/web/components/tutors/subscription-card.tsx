@@ -175,7 +175,7 @@ export function SubscriptionBody({ subscription, listingStatus }: { subscription
               </Button>
             ),
           )}
-          <Button asChild variant="ghost" className="min-h-11">
+          <Button asChild variant="ghost">
             <Link href="/tutor/invoices">
               <ReceiptIcon className="size-4" aria-hidden />
               {t("invoicesLink")}

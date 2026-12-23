@@ -53,7 +53,7 @@ function Detail({ requestId, now: nowOverride }: { requestId: string; now?: numb
   if (isGone(request.error)) return <NothingHere homeHref={FAMILY_LIST_HREF} />;
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6" data-testid="home-request-detail">
-      <Button asChild variant="ghost" className="min-h-11 self-start">
+      <Button asChild variant="ghost" className="self-start">
         <Link href={FAMILY_LIST_HREF}>
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
@@ -206,7 +206,7 @@ function Proposal({ request, requestId, expired, replace }: { request: FamilyReq
       {accept.isError ? <InlineProblem error={accept.error} fallback={t("acceptFailed")} testId="home-proposal-problem" /> : null}
       <div className="flex flex-wrap gap-2">
         {caps?.canAcceptProposal ? (
-          <Button type="button" className="min-h-11" disabled={!agreement.ok || accept.isPending} onClick={() => agreement.ok && accept.mutate(agreement.times)} data-testid="home-proposal-accept">
+          <Button type="button" disabled={!agreement.ok || accept.isPending} onClick={() => agreement.ok && accept.mutate(agreement.times)} data-testid="home-proposal-accept">
             <CheckIcon aria-hidden />
             {accept.isPending ? t("accepting") : t("accept")}
           </Button>

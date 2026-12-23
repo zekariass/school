@@ -89,7 +89,7 @@ export function PaymentChecking() {
         {t("checkingTitle")}
       </h2>
       <p className="text-muted-foreground">{t("checkingBody")}</p>
-      <Button asChild variant="outline" className="min-h-11">
+      <Button asChild variant="outline">
         <Link href={PAYMENT_RETURN_PATH}>{t("checkStarted")}</Link>
       </Button>
     </section>
@@ -106,7 +106,7 @@ export function HoldExpired({ classId }: { classId: string | undefined }) {
       </span>
       <h2 className="text-lg font-semibold">{t("expiredTitle")}</h2>
       <p className="text-muted-foreground">{t("expiredBody")}</p>
-      <Button asChild className="min-h-11">
+      <Button asChild>
         <Link href={classId ? groupClassHref(classId) : "/tutoring/group-classes"}>{t("startAgain")}</Link>
       </Button>
     </section>

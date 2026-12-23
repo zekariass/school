@@ -110,11 +110,11 @@ function PendingCard({ post }: { post: Post }) {
         ) : null}
         <ConsentStatus post={post} noTags={noTags} />
         <div className="flex flex-wrap gap-2 border-t pt-4">
-          <Button type="button" className="min-h-11" onClick={() => setDialog("approve")} data-testid="approve">
+          <Button type="button" onClick={() => setDialog("approve")} data-testid="approve">
             <CheckIcon aria-hidden />
             {t("approve")}
           </Button>
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("reject")} data-testid="reject">
+          <Button type="button" variant="outline" onClick={() => setDialog("reject")} data-testid="reject">
             <XIcon aria-hidden />
             {t("reject")}
           </Button>

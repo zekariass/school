@@ -130,11 +130,11 @@ function Detail({ dispute }: { dispute: PlatformGroupDispute }) {
 
       {open ? (
         <div className="flex flex-wrap gap-2" data-testid="group-dispute-actions">
-          <Button type="button" className="min-h-11" onClick={() => setOutcome("COMPLETED")} data-testid="group-decide-completed">
+          <Button type="button" onClick={() => setOutcome("COMPLETED")} data-testid="group-decide-completed">
             <CheckIcon aria-hidden />
             {t("decideCompleted")}
           </Button>
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setOutcome("REFUNDED")} data-testid="group-decide-refunded">
+          <Button type="button" variant="outline" onClick={() => setOutcome("REFUNDED")} data-testid="group-decide-refunded">
             <RotateCcwIcon aria-hidden />
             {t("decideRefunded")}
           </Button>

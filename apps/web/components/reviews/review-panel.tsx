@@ -36,7 +36,7 @@ export function ReviewPanel({ source, state }: { source: ReviewSource; state: Re
         <p className="text-sm text-muted-foreground">{t("rateBody")}</p>
         {state?.reviewUntil ? <p className="text-sm text-muted-foreground">{t("until", { date: `${when.day(state.reviewUntil)}, ${when.clock(state.reviewUntil)}` })}</p> : null}
         <div>
-          <Button type="button" className="min-h-11" onClick={() => setRating(true)} data-testid="rate-button">
+          <Button type="button" onClick={() => setRating(true)} data-testid="rate-button">
             <StarIcon aria-hidden />
             {source.kind === "booking" ? t("rateLesson") : t("rateClass")}
           </Button>
@@ -96,13 +96,13 @@ function OwnReviewCard({ source, review }: { source: ReviewSource; review: OwnRe
           {review.canEdit && review.editableUntil ? <p className="text-sm text-muted-foreground">{t("editUntil", { date: `${when.day(review.editableUntil)}, ${when.clock(review.editableUntil)}` })}</p> : null}
           <div className="flex flex-wrap items-center gap-2">
             {review.canEdit ? (
-              <Button type="button" variant="outline" className="min-h-11" onClick={() => setEditing(true)} data-testid="edit-review">
+              <Button type="button" variant="outline" onClick={() => setEditing(true)} data-testid="edit-review">
                 <PencilIcon aria-hidden />
                 {t("edit")}
               </Button>
             ) : null}
             {review.canWithdraw ? (
-              <Button type="button" variant="ghost" className="min-h-11" onClick={() => setWithdrawing(true)} data-testid="withdraw-review">
+              <Button type="button" variant="ghost" onClick={() => setWithdrawing(true)} data-testid="withdraw-review">
                 <Trash2Icon aria-hidden />
                 {t("withdraw")}
               </Button>

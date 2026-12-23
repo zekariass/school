@@ -90,7 +90,7 @@ export function CancelLesson({ id, role, freeUntil, onDone }: { id: string; role
   const codes = role === "tutor" ? TUTOR_CANCEL_REASONS : FAMILY_CANCEL_REASONS;
   return (
     <>
-      <Button type="button" variant="outline" className="min-h-11" onClick={() => setOpen(true)} data-testid="cancel-lesson">
+      <Button type="button" variant="outline" onClick={() => setOpen(true)} data-testid="cancel-lesson">
         <XCircleIcon aria-hidden />
         {t("button")}
       </Button>
@@ -138,7 +138,7 @@ export function DisputeLesson({ id, until }: { id: string; until?: string | unde
   });
   return (
     <>
-      <Button type="button" variant="outline" className="min-h-11" onClick={() => setOpen(true)} data-testid="dispute-lesson">
+      <Button type="button" variant="outline" onClick={() => setOpen(true)} data-testid="dispute-lesson">
         <FlagIcon aria-hidden />
         {t("button")}
       </Button>

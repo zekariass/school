@@ -36,7 +36,7 @@ function Learners({ now }: { now?: { year: number; month: number } }) {
   const list = learners.data?.items ?? [];
   const groups = splitLearners(list);
   const add = (
-    <Button type="button" className="min-h-11" disabled={!mayAddLearner(list)} onClick={() => setDialog({ kind: "add" })}>
+    <Button type="button" disabled={!mayAddLearner(list)} onClick={() => setDialog({ kind: "add" })}>
       <PlusIcon aria-hidden />
       {t("add")}
     </Button>
@@ -127,13 +127,13 @@ export function LearnerCard({ learner, onEdit, onDelete }: { learner: Learner; o
         {(onEdit && mayChangeLearner(learner)) || (onDelete && mayDeleteLearner(learner)) ? (
           <div className="flex flex-wrap gap-2">
             {onEdit && mayChangeLearner(learner) ? (
-              <Button type="button" variant="outline" className="min-h-11" aria-label={t("editNamed", { name })} onClick={() => onEdit(learner)}>
+              <Button type="button" variant="outline" aria-label={t("editNamed", { name })} onClick={() => onEdit(learner)}>
                 <PencilIcon aria-hidden />
                 {t("edit")}
               </Button>
             ) : null}
             {onDelete && mayDeleteLearner(learner) ? (
-              <Button type="button" variant="ghost" className="min-h-11" aria-label={t("deleteNamed", { name })} onClick={() => onDelete(learner)}>
+              <Button type="button" variant="ghost" aria-label={t("deleteNamed", { name })} onClick={() => onDelete(learner)}>
                 <Trash2Icon aria-hidden />
                 {t("delete")}
               </Button>

@@ -140,7 +140,7 @@ function Withdraw({ payout, onSettled }: { payout: Payout; onSettled: () => void
   const withdraw = useMutation(withdrawOptions(() => withdrawPayout(payout.id ?? ""), { close: () => setOpen(false), refresh: reload }));
   return (
     <>
-      <Button type="button" variant="outline" className="min-h-11 self-start" onClick={() => setOpen(true)} data-testid="withdraw-payout">
+      <Button type="button" variant="outline" className="self-start" onClick={() => setOpen(true)} data-testid="withdraw-payout">
         <Undo2Icon aria-hidden />
         {t("button")}
       </Button>

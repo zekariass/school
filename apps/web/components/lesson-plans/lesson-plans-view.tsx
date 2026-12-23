@@ -45,7 +45,7 @@ function Actions() {
   return (
     <>
       {caps.canManage ? (
-        <Button asChild variant="outline" className="min-h-11">
+        <Button asChild variant="outline">
           <Link href={lessonPlanSetupPath(school.slug)} data-testid="lesson-plans-setup-link">
             <SettingsIcon aria-hidden />
             {t("setup")}
@@ -53,13 +53,13 @@ function Actions() {
         </Button>
       ) : null}
       {caps.canCreate && caps.timetableAvailable ? (
-        <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("week")} data-testid="lesson-plans-week">
+        <Button type="button" variant="outline" onClick={() => setDialog("week")} data-testid="lesson-plans-week">
           <CalendarPlusIcon aria-hidden />
           {t("planWeek")}
         </Button>
       ) : null}
       {caps.canCreate ? (
-        <Button type="button" className="min-h-11" onClick={() => setDialog("new")} data-testid="lesson-plans-new">
+        <Button type="button" onClick={() => setDialog("new")} data-testid="lesson-plans-new">
           <PlusIcon aria-hidden />
           {t("newPlan")}
         </Button>

@@ -41,7 +41,7 @@ export function TutorSectionDetail({ sectionId, now: nowOverride }: { sectionId:
   if (section.error instanceof ApiRequestError && section.error.status === 404) return <NothingHere />;
   return (
     <div className="flex flex-col gap-6" data-testid="tutor-section">
-      <Button asChild variant="ghost" className="min-h-11 self-start">
+      <Button asChild variant="ghost" className="self-start">
         <Link href={TUTOR_GROUPS_HREF}>
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
@@ -133,19 +133,19 @@ export function SectionBody({ section, title, minutes, now }: { section: Section
       <div className="flex flex-wrap gap-2" data-testid="section-actions">
         {actions.publish ? <PublishButton sectionId={section.id ?? ""} needsVenue={home && !section.venueGiven} /> : null}
         {actions.edit ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("edit")} data-testid="edit-section">
+          <Button type="button" variant="outline" onClick={() => setDialog("edit")} data-testid="edit-section">
             <PencilIcon aria-hidden />
             {t("edit")}
           </Button>
         ) : null}
         {actions.moveDeadline ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("deadline")} data-testid="move-deadline">
+          <Button type="button" variant="outline" onClick={() => setDialog("deadline")} data-testid="move-deadline">
             <CalendarClockIcon aria-hidden />
             {t("moveDeadline")}
           </Button>
         ) : null}
         {actions.cancel ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("cancel")} data-testid="cancel-section">
+          <Button type="button" variant="outline" onClick={() => setDialog("cancel")} data-testid="cancel-section">
             <XCircleIcon aria-hidden />
             {t("cancel")}
           </Button>
@@ -176,7 +176,7 @@ function PublishButton({ sectionId, needsVenue }: { sectionId: string; needsVenu
   });
   return (
     <div className="flex flex-col gap-1">
-      <Button type="button" className="min-h-11" disabled={publish.isPending || needsVenue} onClick={() => publish.mutate()} data-testid="publish-section">
+      <Button type="button" disabled={publish.isPending || needsVenue} onClick={() => publish.mutate()} data-testid="publish-section">
         <SendIcon aria-hidden />
         {t("publish")}
       </Button>

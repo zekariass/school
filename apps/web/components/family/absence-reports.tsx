@@ -66,7 +66,7 @@ export function AbsenceReports({ schoolId, studentId, childName }: { schoolId: s
             </CardTitle>
             <p className="pt-1 text-sm text-muted-foreground">{t("intro")}</p>
           </div>
-          <Button className="min-h-11" onClick={() => setFormOpen(true)} data-testid="report-absence">
+          <Button onClick={() => setFormOpen(true)} data-testid="report-absence">
             <PlusIcon className="size-4" aria-hidden />
             {t("open")}
           </Button>
@@ -182,10 +182,10 @@ function AbsenceFormDialog({ schoolId, studentId, childName, onClose }: { school
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <FormField label={t("from")} error={message(errors.fromDate) ?? apiErrors.fromDate}>
-          {(props) => <Input {...props} type="date" value={form.fromDate} onChange={(e) => update({ fromDate: e.target.value })} className="h-11" data-testid="absence-from" />}
+          {(props) => <Input {...props} type="date" value={form.fromDate} onChange={(e) => update({ fromDate: e.target.value })} data-testid="absence-from" />}
         </FormField>
         <FormField label={t("to")} error={message(errors.toDate) ?? apiErrors.toDate}>
-          {(props) => <Input {...props} type="date" value={form.toDate} min={form.fromDate || undefined} onChange={(e) => update({ toDate: e.target.value })} className="h-11" data-testid="absence-to" />}
+          {(props) => <Input {...props} type="date" value={form.toDate} min={form.fromDate || undefined} onChange={(e) => update({ toDate: e.target.value })} data-testid="absence-to" />}
         </FormField>
       </div>
       <SelectField

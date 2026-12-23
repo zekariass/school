@@ -371,7 +371,7 @@ function Bio({ text }: { text: string }) {
         {text}
       </p>
       {fold ? (
-        <Button type="button" variant="link" className="min-h-11 w-fit px-0" aria-expanded={open} aria-controls={id} onClick={() => setOpen((value) => !value)} data-testid="profile-bio-toggle">
+        <Button type="button" variant="link" className="w-fit px-0" aria-expanded={open} aria-controls={id} onClick={() => setOpen((value) => !value)} data-testid="profile-bio-toggle">
           {open ? t("showLess") : t("readMore")}
         </Button>
       ) : null}

@@ -64,10 +64,10 @@ export function TimeRowsField({
           <div key={index} role="group" aria-label={t("timeRow", { n: index + 1 })} className="flex flex-col gap-2 rounded-2xl border p-3" data-testid={`${testId}-row`}>
             <div className="flex flex-wrap items-end gap-3">
               <FormField label={t("date")} {...(row.date ? { hint: formatDate(row.date) } : {})} className="min-w-40 flex-1">
-                {(props) => <Input {...props} type="date" min={today} value={row.date} onChange={(event) => setRow(index, { date: event.target.value })} className="h-11" />}
+                {(props) => <Input {...props} type="date" min={today} value={row.date} onChange={(event) => setRow(index, { date: event.target.value })} />}
               </FormField>
               <FormField label={t("start")} className="min-w-32">
-                {(props) => <Input {...props} type="time" step={60} value={row.time} onChange={(event) => setRow(index, { time: event.target.value })} className="h-11" />}
+                {(props) => <Input {...props} type="time" step={60} value={row.time} onChange={(event) => setRow(index, { time: event.target.value })} />}
               </FormField>
               <FormField label={t("length")} className="min-w-32">
                 {(props) => (
@@ -104,7 +104,7 @@ export function TimeRowsField({
           {t("timesRequired")}
         </p>
       ) : null}
-      <Button type="button" variant="outline" className="min-h-11 self-start" disabled={rows.length >= TIMES_MAX} onClick={() => onChange([...rows, blankRow(defaultLength(lengths))])} data-testid={`${testId}-add`}>
+      <Button type="button" variant="outline" className="self-start" disabled={rows.length >= TIMES_MAX} onClick={() => onChange([...rows, blankRow(defaultLength(lengths))])} data-testid={`${testId}-add`}>
         <PlusIcon aria-hidden />
         {t("addTime")}
       </Button>

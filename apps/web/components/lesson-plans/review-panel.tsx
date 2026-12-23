@@ -81,7 +81,7 @@ export function ReviewPanel({
       {newer ? (
         <div role="alert" className="flex flex-col gap-2 rounded-2xl bg-destructive/10 p-3 text-sm">
           <p className="font-medium text-destructive">{t("newer")}</p>
-          <Button type="button" variant="outline" className="min-h-11 w-fit" onClick={() => setReadRevision(plan.plan.revision)}>
+          <Button type="button" variant="outline" className="w-fit" onClick={() => setReadRevision(plan.plan.revision)}>
             {t("readNewer", { number: plan.plan.revision })}
           </Button>
         </div>
@@ -96,15 +96,15 @@ export function ReviewPanel({
       </FormField>
       {error ? <ProblemNotice error={error} fallback={t("failed")} /> : null}
       {stale ? (
-        <Button type="button" variant="outline" className="min-h-11 w-fit" onClick={() => void onReload().then(() => setError(null))}>
+        <Button type="button" variant="outline" className="w-fit" onClick={() => void onReload().then(() => setError(null))}>
           {t("reload")}
         </Button>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="button" className="min-h-11" disabled={!open || newer || decide.isPending} onClick={() => ask("APPROVED")} data-testid="lesson-plan-approve">
+        <Button type="button" disabled={!open || newer || decide.isPending} onClick={() => ask("APPROVED")} data-testid="lesson-plan-approve">
           {t("approve")}
         </Button>
-        <Button type="button" variant="outline" className="min-h-11" disabled={!open || newer || decide.isPending} onClick={() => ask("CHANGES_REQUESTED")} data-testid="lesson-plan-request-changes">
+        <Button type="button" variant="outline" disabled={!open || newer || decide.isPending} onClick={() => ask("CHANGES_REQUESTED")} data-testid="lesson-plan-request-changes">
           {t("requestChanges")}
         </Button>
       </div>

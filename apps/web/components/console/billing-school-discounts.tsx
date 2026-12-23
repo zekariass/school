@@ -59,7 +59,7 @@ export function SchoolDiscountsTab() {
         <FormField label={t("schoolId")} hint={t("schoolIdHint")} error={badId ? t("schoolIdInvalid") : null} className="min-w-72 flex-1">
           {(props) => <Input {...props} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />}
         </FormField>
-        <Button type="submit" className="min-h-11">
+        <Button type="submit">
           <SearchIcon aria-hidden />
           {t("open")}
         </Button>
@@ -91,12 +91,12 @@ function DiscountRow({ discount, onRevoke, onOpen }: { discount: SchoolDiscount;
       <div className="flex items-center gap-2">
         <ToneBadge tone={TONE[discount.state] ?? "neutral"}>{t(`state.${discount.state}`)}</ToneBadge>
         {onOpen ? (
-          <Button variant="outline" className="min-h-11" onClick={onOpen}>
+          <Button variant="outline" onClick={onOpen}>
             {t("openSchool")}
           </Button>
         ) : null}
         {onRevoke && (discount.state === "ACTIVE" || discount.state === "SCHEDULED") ? (
-          <Button variant="outline" className="min-h-11" onClick={onRevoke}>
+          <Button variant="outline" onClick={onRevoke}>
             {t("revoke")}
           </Button>
         ) : null}
@@ -125,7 +125,7 @@ function SchoolDiscounts({ schoolId }: { schoolId: string }) {
         <h3 id="school-discounts-one" className="text-lg font-extrabold">
           {t("ofSchool")}
         </h3>
-        <Button className="min-h-11" onClick={() => setAdding(true)} disabled={!list.isSuccess}>
+        <Button onClick={() => setAdding(true)} disabled={!list.isSuccess}>
           <PlusIcon aria-hidden />
           {t("add")}
         </Button>

@@ -53,7 +53,7 @@ function Detail({ bookingId, now: nowOverride }: { bookingId: string; now?: numb
   if (booking.error instanceof ApiRequestError && booking.error.status === 404) return <NothingHere />;
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6" data-testid="lesson-detail">
-      <Button asChild variant="ghost" className="min-h-11 self-start">
+      <Button asChild variant="ghost" className="self-start">
         <Link href="/tutoring/lessons">
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
@@ -119,7 +119,7 @@ export function LessonBody({ booking, now }: { booking: Booking; now: number }) 
       {hasReceipt(status) || isReportableLesson(status) ? (
         <div className="flex flex-wrap items-center gap-2" data-testid="lesson-more">
           {hasReceipt(status) ? (
-            <Button asChild variant="outline" className="min-h-11" data-testid="lesson-receipt-link">
+            <Button asChild variant="outline" data-testid="lesson-receipt-link">
               <Link href={receiptHref(id)}>
                 <ReceiptIcon aria-hidden />
                 {t("receipt")}

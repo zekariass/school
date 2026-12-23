@@ -83,7 +83,7 @@ export function ClassFeedTab({ cls }: { cls: ClassView }) {
           )}
         </div>
         {approvals ? (
-          <Button asChild variant="outline" className="min-h-11 rounded-full">
+          <Button asChild variant="outline" className="rounded-full">
             <Link href={`/s/${encodeURIComponent(school.slug)}/feed/approvals`} data-testid="approvals-link">
               <ClipboardCheckIcon aria-hidden />
               {t("approvals")}
@@ -91,7 +91,7 @@ export function ClassFeedTab({ cls }: { cls: ClassView }) {
           </Button>
         ) : null}
         {canPost ? (
-          <Button onClick={() => setComposing(true)} data-testid="new-post" className="min-h-11 rounded-full">
+          <Button onClick={() => setComposing(true)} data-testid="new-post" className="rounded-full">
             <PlusIcon aria-hidden />
             {t("newPost")}
           </Button>

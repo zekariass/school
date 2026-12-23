@@ -36,7 +36,7 @@ export function InvoicesView() {
         title={t("invoices.title")}
         description={t("invoices.hint")}
         actions={
-          <Button asChild variant="outline" className="min-h-11">
+          <Button asChild variant="outline">
             <Link href="/tutor">{t("backToListing")}</Link>
           </Button>
         }

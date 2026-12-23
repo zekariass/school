@@ -64,7 +64,7 @@ export function VenueReveal({ target, shown: initial }: { target: VenueTarget; s
             {shown.venue}
           </p>
           <p className="text-sm text-muted-foreground">{t("shownNote")}</p>
-          <Button type="button" variant="outline" className="min-h-11 self-start" onClick={hide} data-testid="venue-hide">
+          <Button type="button" variant="outline" className="self-start" onClick={hide} data-testid="venue-hide">
             <EyeOffIcon aria-hidden />
             {t("hide")}
           </Button>
@@ -72,7 +72,7 @@ export function VenueReveal({ target, shown: initial }: { target: VenueTarget; s
       ) : (
         <>
           <p className="text-sm text-muted-foreground">{target.kind === "tutor" ? t("hiddenTutor") : t("hiddenFamily")}</p>
-          <Button type="button" className="min-h-11 self-start" disabled={read.isPending} onClick={show} data-testid="venue-show">
+          <Button type="button" className="self-start" disabled={read.isPending} onClick={show} data-testid="venue-show">
             <EyeIcon aria-hidden />
             {read.isPending ? t("showing") : t("show")}
           </Button>

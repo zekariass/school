@@ -106,7 +106,7 @@ export function FamilyFeed({ kids }: { kids: readonly MyChild[] }) {
               </div>
             ) : null}
             {canContribute ? (
-              <Button onClick={() => setContributing(true)} data-testid="contribute" className="min-h-11 rounded-full">
+              <Button onClick={() => setContributing(true)} data-testid="contribute" className="rounded-full">
                 <HandHeartIcon aria-hidden />
                 {t("contributeButton")}
               </Button>

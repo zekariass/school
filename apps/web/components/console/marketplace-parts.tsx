@@ -130,7 +130,7 @@ export function TutorIdFilter({ onApply }: { onApply: (tutorId: string) => void 
       <FormField label={t("tutorId")} hint={t("tutorIdHint")} error={problem ? t("tutorIdInvalid") : null} className="min-w-72 flex-1">
         {(props) => <Input {...props} autoComplete="off" spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} onBlur={apply} />}
       </FormField>
-      <Button type="submit" variant="outline" className="min-h-11">
+      <Button type="submit" variant="outline">
         {t("apply")}
       </Button>
     </form>

@@ -228,18 +228,18 @@ function AccountDialog({ onClose }: { onClose: () => void }) {
       }}
     >
       <FormField label={t("bankName")} error={show("bankName")}>
-        {(props) => <Input {...props} className="h-11 rounded-xl" maxLength={80} value={draft.bankName} onChange={(e) => setDraft({ ...draft, bankName: e.target.value })} />}
+        {(props) => <Input {...props} maxLength={80} value={draft.bankName} onChange={(e) => setDraft({ ...draft, bankName: e.target.value })} />}
       </FormField>
       <FormField label={t("holderName")} error={show("holderName")}>
         {(props) => (
-          <Input {...props} className="h-11 rounded-xl" maxLength={100} value={draft.holderName} onChange={(e) => setDraft({ ...draft, holderName: e.target.value })} />
+          <Input {...props} maxLength={100} value={draft.holderName} onChange={(e) => setDraft({ ...draft, holderName: e.target.value })} />
         )}
       </FormField>
       <FormField label={t("accountNumber")} hint={t("accountNumberHint")} error={show("accountNumber")}>
         {(props) => (
           <Input
             {...props}
-            className="h-11 rounded-xl"
+            className="rounded-xl"
             autoComplete="off"
             spellCheck={false}
             inputMode="text"

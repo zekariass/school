@@ -69,7 +69,7 @@ function List({ now: nowOverride }: { now?: number }) {
           icon={UsersIcon}
           action={
             scope === "UPCOMING" ? (
-              <Button asChild className="min-h-11">
+              <Button asChild>
                 <Link href={GROUP_LIST_HREF}>{t("find")}</Link>
               </Button>
             ) : undefined

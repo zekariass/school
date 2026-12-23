@@ -152,11 +152,11 @@ function ReportCard({ report, canDecide: decidable, onDecide }: { report: Absenc
       ) : null}
       {decidable ? (
         <div className="flex flex-wrap gap-2">
-          <Button className="min-h-11" onClick={() => onDecide("acknowledge")} data-testid={`acknowledge-${report.id}`}>
+          <Button onClick={() => onDecide("acknowledge")} data-testid={`acknowledge-${report.id}`}>
             <CheckIcon className="size-4" aria-hidden />
             {t("acknowledge")}
           </Button>
-          <Button variant="outline" className="min-h-11" onClick={() => onDecide("decline")} data-testid={`decline-${report.id}`}>
+          <Button variant="outline" onClick={() => onDecide("decline")} data-testid={`decline-${report.id}`}>
             <XIcon className="size-4" aria-hidden />
             {t("decline")}
           </Button>

@@ -109,7 +109,7 @@ export function TutorCard({ card, headingLevel: Heading = "h2" }: { card: Direct
             {card.tutorId ? <SaveTutorButton tutorId={card.tutorId} name={name} saved={card.saved} /> : null}
           </div>
           <div className="flex flex-wrap gap-2 sm:justify-end">
-            <Button asChild className="min-h-11">
+            <Button asChild>
               <Link href={`/tutor-directory/${card.tutorId}`}>{t("card.choose")}</Link>
             </Button>
             {card.tutorId ? <MessageTutorButton tutorId={card.tutorId} subjects={card.subjects ?? []} acceptingLearners={card.acceptingLearners} className="min-h-11" /> : null}

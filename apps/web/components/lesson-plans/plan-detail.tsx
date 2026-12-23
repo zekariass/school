@@ -122,7 +122,7 @@ export function PlanPage({ plan, onReload }: { plan: Plan; onReload: () => Promi
     <>
       <PrintPlanButton planId={planId} />
       {plan.actions.canEdit ? (
-        <Button type="button" variant="outline" className="min-h-11" onClick={() => beforeChange(() => setEditing(true))} data-testid="lesson-plan-edit">
+        <Button type="button" variant="outline" onClick={() => beforeChange(() => setEditing(true))} data-testid="lesson-plan-edit">
           <PencilIcon aria-hidden />
           {t("edit")}
         </Button>
@@ -130,7 +130,6 @@ export function PlanPage({ plan, onReload }: { plan: Plan; onReload: () => Promi
       {plan.actions.canSubmit ? (
         <Button
           type="button"
-          className="min-h-11"
           onClick={() => {
             setError(null);
             setDialog("submit");
@@ -142,13 +141,13 @@ export function PlanPage({ plan, onReload }: { plan: Plan; onReload: () => Promi
         </Button>
       ) : null}
       {plan.actions.canArchive ? (
-        <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("archive")} data-testid="lesson-plan-archive">
+        <Button type="button" variant="outline" onClick={() => setDialog("archive")} data-testid="lesson-plan-archive">
           <ArchiveIcon aria-hidden />
           {t("archive")}
         </Button>
       ) : null}
       {plan.actions.canDelete ? (
-        <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("delete")} data-testid="lesson-plan-delete">
+        <Button type="button" variant="outline" onClick={() => setDialog("delete")} data-testid="lesson-plan-delete">
           <Trash2Icon aria-hidden />
           {t("delete")}
         </Button>

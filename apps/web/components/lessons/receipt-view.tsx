@@ -64,7 +64,7 @@ function ReceiptPage({ bookingId }: { bookingId: string }) {
 function BackLink({ bookingId }: { bookingId: string }) {
   const t = useTranslations("lessons.receipt");
   return (
-    <Button asChild variant="ghost" className="min-h-11 self-start print:hidden">
+    <Button asChild variant="ghost" className="self-start print:hidden">
       <Link href={lessonHref(bookingId)}>
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
@@ -131,7 +131,7 @@ export function ReceiptBody({ receipt }: { receipt: Receipt }) {
       </Card>
       <p className="text-sm text-muted-foreground">{t("note")}</p>
       <div className="flex flex-wrap items-center gap-3 print:hidden">
-        <Button type="button" variant="outline" className="min-h-11" onClick={() => window.print()} data-testid="receipt-print">
+        <Button type="button" variant="outline" onClick={() => window.print()} data-testid="receipt-print">
           <PrinterIcon className="size-4" aria-hidden />
           {t("print")}
         </Button>

@@ -165,7 +165,7 @@ function PlanCard({ plan }: { plan: BillingPlan }) {
           </label>
         </div>
         {changed ? (
-          <Button className="min-h-11" onClick={() => save.mutate(undefined)} disabled={save.isPending}>
+          <Button onClick={() => save.mutate(undefined)} disabled={save.isPending}>
             {save.isPending ? t("saving") : t("save")}
           </Button>
         ) : null}
@@ -203,13 +203,13 @@ function CountryCard({ planCode, group, countries, digits }: { planCode: string;
         </div>
         <div className="flex flex-wrap gap-2">
           {country && group.standard ? (
-            <Button variant="outline" className="min-h-11" onClick={() => setDialog({ kind: "STANDARD" })}>
+            <Button variant="outline" onClick={() => setDialog({ kind: "STANDARD" })}>
               <PlusIcon className="size-4" aria-hidden />
               {t("prices.change")}
             </Button>
           ) : null}
           {country && group.standard ? (
-            <Button variant="outline" className="min-h-11" onClick={() => setDialog({ kind: "PROMOTION" })}>
+            <Button variant="outline" onClick={() => setDialog({ kind: "PROMOTION" })}>
               <BadgePercentIcon className="size-4" aria-hidden />
               {t("prices.addPromotion")}
             </Button>
@@ -229,7 +229,7 @@ function CountryCard({ planCode, group, countries, digits }: { planCode: string;
           icon={TagsIcon}
           action={
             country ? (
-              <Button className="min-h-11" onClick={() => setDialog({ kind: "STANDARD" })}>
+              <Button onClick={() => setDialog({ kind: "STANDARD" })}>
                 {t("prices.set")}
               </Button>
             ) : undefined
@@ -257,7 +257,7 @@ function CountryCard({ planCode, group, countries, digits }: { planCode: string;
 
       {group.history.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <Button variant="ghost" className="min-h-11 w-fit" aria-expanded={showHistory} onClick={() => setShowHistory((v) => !v)}>
+          <Button variant="ghost" className="w-fit" aria-expanded={showHistory} onClick={() => setShowHistory((v) => !v)}>
             <HistoryIcon className="size-4" aria-hidden />
             {showHistory ? t("prices.hideHistory") : t("prices.showHistory", { count: group.history.length })}
           </Button>
@@ -316,7 +316,7 @@ function PriceRow({
         </p>
       </div>
       {onRetire && canRetire(price) ? (
-        <Button variant="outline" className="min-h-11" onClick={onRetire}>
+        <Button variant="outline" onClick={onRetire}>
           {t("prices.retire")}
         </Button>
       ) : null}

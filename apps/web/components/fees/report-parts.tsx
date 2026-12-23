@@ -63,11 +63,11 @@ export function PeriodFields({ period, onChange }: { period: Period; onChange: (
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           {t("from")}
-          <Input type="date" value={period.from} max={period.to || undefined} onChange={(e) => onChange({ ...period, from: e.target.value })} className="h-11" />
+          <Input type="date" value={period.from} max={period.to || undefined} onChange={(e) => onChange({ ...period, from: e.target.value })} />
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           {t("to")}
-          <Input type="date" value={period.to} min={period.from || undefined} onChange={(e) => onChange({ ...period, to: e.target.value })} className="h-11" />
+          <Input type="date" value={period.to} min={period.from || undefined} onChange={(e) => onChange({ ...period, to: e.target.value })} />
         </label>
       </div>
       <p className="text-sm text-muted-foreground">{t("rangeHint")}</p>

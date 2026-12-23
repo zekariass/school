@@ -130,7 +130,7 @@ function Detail({ section, canManage }: { section: PlatformSection; canManage: b
 
       {canManage && live ? (
         <div>
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog({ kind: "section" })} data-testid="ops-cancel-section">
+          <Button type="button" variant="outline" onClick={() => setDialog({ kind: "section" })} data-testid="ops-cancel-section">
             <XIcon aria-hidden />
             {t("cancelSection")}
           </Button>

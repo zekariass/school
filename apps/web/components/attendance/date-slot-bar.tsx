@@ -60,7 +60,7 @@ export function DateSlotBar({
             onChange={(e) => {
               if (isIsoDate(e.target.value) && e.target.value <= today) onDate(e.target.value);
             }}
-            className="h-11 w-44"
+            className="w-44"
             data-testid="roll-date"
           />
         </label>
@@ -68,7 +68,7 @@ export function DateSlotBar({
           <ChevronRightIcon className="size-5 rtl:rotate-180" aria-hidden />
         </Button>
       </div>
-      <Button variant="outline" className="h-11" disabled={busy || atToday} onClick={onToday} data-testid="go-today">
+      <Button variant="outline" disabled={busy || atToday} onClick={onToday} data-testid="go-today">
         {t("date.today")}
       </Button>
       {slots.length > 1 ? (

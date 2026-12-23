@@ -73,19 +73,19 @@ export function TutorPlaces({ places, maxLearners }: { places: readonly RosterPl
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {actions.accept ? (
-                    <Button type="button" className="min-h-11" disabled={accept.isPending} onClick={() => accept.mutate(entry.placeId ?? "")} data-testid="place-accept">
+                    <Button type="button" disabled={accept.isPending} onClick={() => accept.mutate(entry.placeId ?? "")} data-testid="place-accept">
                       <CheckIcon aria-hidden />
                       {t("accept")}
                     </Button>
                   ) : null}
                   {actions.decline ? (
-                    <Button type="button" variant="outline" className="min-h-11" onClick={() => setEnding({ kind: "decline", entry })} data-testid="place-decline">
+                    <Button type="button" variant="outline" onClick={() => setEnding({ kind: "decline", entry })} data-testid="place-decline">
                       <XIcon aria-hidden />
                       {t("decline")}
                     </Button>
                   ) : null}
                   {actions.remove ? (
-                    <Button type="button" variant="outline" className="min-h-11" onClick={() => setEnding({ kind: "remove", entry })} data-testid="place-remove">
+                    <Button type="button" variant="outline" onClick={() => setEnding({ kind: "remove", entry })} data-testid="place-remove">
                       <UserMinusIcon aria-hidden />
                       {t("remove")}
                     </Button>

@@ -102,7 +102,7 @@ function Confirm({ link, now: nowOverride, initial }: { link: BookingLink; now?:
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6" data-testid="lesson-confirm">
-      <Button asChild variant="ghost" className="min-h-11 self-start">
+      <Button asChild variant="ghost" className="self-start">
         <Link href={backHref}>
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
@@ -173,7 +173,7 @@ function Confirm({ link, now: nowOverride, initial }: { link: BookingLink; now?:
             {t("child")}
           </h2>
           {list.length > 0 ? (
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => setAdding(true)} data-testid="confirm-add-child">
+            <Button type="button" variant="outline" onClick={() => setAdding(true)} data-testid="confirm-add-child">
               <PlusIcon aria-hidden />
               {t("addChild")}
             </Button>
@@ -187,7 +187,7 @@ function Confirm({ link, now: nowOverride, initial }: { link: BookingLink; now?:
               <BabyIcon className="size-6 text-brand" />
             </span>
             <p className="text-muted-foreground">{t("noLearners")}</p>
-            <Button type="button" className="min-h-11" onClick={() => setAdding(true)}>
+            <Button type="button" onClick={() => setAdding(true)}>
               <PlusIcon aria-hidden />
               {t("addChild")}
             </Button>

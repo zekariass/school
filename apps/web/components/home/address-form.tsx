@@ -94,7 +94,7 @@ export function AddressForm({ requestId, given }: { requestId: string; given: bo
             {t("saved")}
           </p>
         ) : null}
-        <Button type="submit" className="min-h-11 self-start" disabled={sending} data-testid="address-send">
+        <Button type="submit" className="self-start" disabled={sending} data-testid="address-send">
           {sending ? t("sending") : given ? t("change") : t("send")}
         </Button>
       </form>

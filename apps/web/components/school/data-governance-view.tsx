@@ -185,7 +185,7 @@ function HoldsTab() {
           ]}
           onChange={setFilter}
         />
-        <Button className="min-h-11" onClick={() => setPlacing(true)} data-testid="place-hold">
+        <Button onClick={() => setPlacing(true)} data-testid="place-hold">
           <GavelIcon aria-hidden className="size-4" />
           {t("place")}
         </Button>
@@ -302,11 +302,11 @@ export function SchoolRequestRow({ request, schoolId }: { request: SchoolDataReq
       {request.reasonCode ? <p className="text-sm">{t("because", { reason: tr(request.reasonCode) })}</p> : null}
       {schoolCanDecide(request) ? (
         <div className="flex flex-wrap gap-2">
-          <Button className="min-h-11" onClick={() => setDeciding("APPROVE")} data-testid="school-approve">
+          <Button onClick={() => setDeciding("APPROVE")} data-testid="school-approve">
             <CheckIcon aria-hidden className="size-4" />
             {t("approve")}
           </Button>
-          <Button variant="outline" className="min-h-11" onClick={() => setDeciding("REFUSE")} data-testid="school-refuse">
+          <Button variant="outline" onClick={() => setDeciding("REFUSE")} data-testid="school-refuse">
             <HandIcon aria-hidden className="size-4" />
             {t("refuse")}
           </Button>

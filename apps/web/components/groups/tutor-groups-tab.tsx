@@ -51,7 +51,7 @@ export function TutorGroupsTab({ profile, userId }: { profile: TutorProfile; use
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div>
-            <Button type="button" className="min-h-11" onClick={() => setDialog({ kind: "create" })} data-testid="new-class">
+            <Button type="button" onClick={() => setDialog({ kind: "create" })} data-testid="new-class">
               <PlusIcon aria-hidden />
               {t("newClass")}
             </Button>
@@ -134,20 +134,20 @@ export function ClassCard({ mine, onEdit, onSection, onArchive }: { mine: ClassM
       <Sections mine={mine} />
       <div className="flex flex-wrap gap-2">
         {actions.edit ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={onEdit} data-testid="edit-class">
+          <Button type="button" variant="outline" onClick={onEdit} data-testid="edit-class">
             <PencilIcon aria-hidden />
             {t("edit")}
           </Button>
         ) : null}
         {actions.submit ? <SubmitButton classId={mine.id ?? ""} /> : null}
         {actions.addSection ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={onSection} data-testid="add-section">
+          <Button type="button" variant="outline" onClick={onSection} data-testid="add-section">
             <CalendarPlusIcon aria-hidden />
             {t("addTime")}
           </Button>
         ) : null}
         {actions.archive ? (
-          <Button type="button" variant="ghost" className="min-h-11" onClick={onArchive} data-testid="archive-class">
+          <Button type="button" variant="ghost" onClick={onArchive} data-testid="archive-class">
             <ArchiveIcon aria-hidden />
             {t("archive")}
           </Button>
@@ -199,7 +199,7 @@ function SubmitButton({ classId }: { classId: string }) {
   });
   return (
     <div className="flex flex-col gap-1">
-      <Button type="button" className="min-h-11" disabled={submit.isPending} onClick={() => submit.mutate()} data-testid="submit-class">
+      <Button type="button" disabled={submit.isPending} onClick={() => submit.mutate()} data-testid="submit-class">
         <SendIcon aria-hidden />
         {t("submit")}
       </Button>

@@ -49,7 +49,7 @@ export function PinnedAnnouncement({ schoolId, hrefFor }: { schoolId: string | n
           {t("published", { when: format(when) })}
         </p>
       </div>
-      <Button asChild variant="outline" className="min-h-11 w-full rounded-full bg-card sm:w-auto">
+      <Button asChild variant="outline" className="w-full rounded-full bg-card sm:w-auto">
         <Link href={hrefFor(card)} aria-label={t("viewLabel")} data-testid="pinned-announcement-link">
           {t("view")}
         </Link>

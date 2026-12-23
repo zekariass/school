@@ -223,12 +223,12 @@ function SettingCard({
         </div>
         <div className="flex gap-2">
           {dirty ? (
-            <Button className="min-h-11" onClick={submit} disabled={save.isPending}>
+            <Button onClick={submit} disabled={save.isPending}>
               {save.isPending ? t("saving") : t("save")}
             </Button>
           ) : null}
           {overridden ? (
-            <Button variant="outline" className="min-h-11" onClick={() => reset.mutate(undefined)} disabled={reset.isPending}>
+            <Button variant="outline" onClick={() => reset.mutate(undefined)} disabled={reset.isPending}>
               {t("settings.reset")}
             </Button>
           ) : null}

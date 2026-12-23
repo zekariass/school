@@ -43,7 +43,7 @@ function Detail({ classId }: { classId: string }) {
   if (query.isError && hasProblemCode(query.error, "tutoring.group_classes_disabled")) return <NothingHere />;
   return (
     <div className="flex flex-col gap-6" data-testid="group-class-detail">
-      <Button asChild variant="ghost" className="min-h-11 self-start">
+      <Button asChild variant="ghost" className="self-start">
         <Link href={GROUP_LIST_HREF}>
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}

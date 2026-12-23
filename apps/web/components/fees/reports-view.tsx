@@ -42,7 +42,7 @@ export function ReportsView() {
       ) : null}
       <div role="group" aria-label={t("kindsLabel")} className="flex flex-wrap gap-2">
         {REPORT_KINDS.map((id) => (
-          <Button key={id} variant={kind === id ? "default" : "outline"} aria-pressed={kind === id} className="min-h-11" onClick={() => setKind(id)}>
+          <Button key={id} variant={kind === id ? "default" : "outline"} aria-pressed={kind === id} onClick={() => setKind(id)}>
             {t(`kinds.${id}`)}
           </Button>
         ))}

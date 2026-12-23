@@ -141,12 +141,12 @@ export function Stage({ ticket, bookingId, host, group = false, onLeave, onFaile
         <RealtimeRoom authToken={ticket.token} onLeft={finish} onFailed={onFailed ?? onLeave} registerLeave={register} label={t("roomLabel")} connecting={t("connecting")} hostOnly={group && ticket.role !== "HOST"} hostRef={ticket.hostRef} />
       )}
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" className="min-h-11" onClick={finish} data-testid="classroom-leave">
+        <Button type="button" variant="outline" onClick={finish} data-testid="classroom-leave">
           <LogOutIcon aria-hidden />
           {group ? t("groupLeave") : t("leave")}
         </Button>
         {!seatIsHost && hasBooking ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setReporting(true)} data-testid="classroom-report">
+          <Button type="button" variant="outline" onClick={() => setReporting(true)} data-testid="classroom-report">
             <FlagIcon aria-hidden />
             {t("report")}
           </Button>

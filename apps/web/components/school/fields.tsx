@@ -47,7 +47,7 @@ export function SelectField({
           onValueChange={(v) => onChange(v === NONE ? "" : v)}
           disabled={disabled}
         >
-          <SelectTrigger {...props} className="w-full data-[size=default]:h-11">
+          <SelectTrigger {...props} className="w-full">
             <SelectValue placeholder={placeholder} />
           </SelectTrigger>
           <SelectContent>

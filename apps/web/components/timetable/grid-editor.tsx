@@ -209,7 +209,7 @@ export function GridEditor({
                         {canEdit && cell.entries.length === 0 ? (
                           <Button
                             variant="ghost"
-                            className="h-full min-h-11 w-full border border-dashed text-muted-foreground"
+                            className="h-full w-full border border-dashed text-muted-foreground"
                             aria-label={t("add", { day: weekdayName(cell.weekday, locale), period: label })}
                             onClick={() => setDialog({ preset: { classId: currentId, weekday: cell.weekday, periodId: cell.periodId } })}
                           >

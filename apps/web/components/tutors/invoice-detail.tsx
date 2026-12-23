@@ -50,18 +50,18 @@ export function InvoicePage({ invoice }: { invoice: PlatformInvoice }) {
       <InvoiceFacts invoice={invoice} />
       <div className="flex flex-wrap items-center gap-3 print:hidden">
         {kind === "open" ? (
-          <Button type="button" className="min-h-11" onClick={() => setPaying((n) => n + 1)} data-testid="tutor-invoice-pay">
+          <Button type="button" onClick={() => setPaying((n) => n + 1)} data-testid="tutor-invoice-pay">
             <WalletIcon className="size-4" aria-hidden />
             {t("action.pay")}
           </Button>
         ) : null}
         {kind === "paid" ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => window.print()} data-testid="tutor-invoice-print">
+          <Button type="button" variant="outline" onClick={() => window.print()} data-testid="tutor-invoice-print">
             <PrinterIcon className="size-4" aria-hidden />
             {t("invoice.print")}
           </Button>
         ) : null}
-        <Button asChild variant="outline" className="min-h-11">
+        <Button asChild variant="outline">
           <Link href="/tutor/invoices">{t("invoice.back")}</Link>
         </Button>
       </div>

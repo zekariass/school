@@ -126,7 +126,7 @@ export function RefundRow({ refund }: { refund: PlatformRefund }) {
       </div>
       {status === "REQUESTED" ? (
         <div>
-          <Button type="button" className="min-h-11" onClick={() => setDialog("approve")} data-testid="refund-approve">
+          <Button type="button" onClick={() => setDialog("approve")} data-testid="refund-approve">
             <CheckIcon aria-hidden />
             {t("refundRow.approve")}
           </Button>
@@ -134,7 +134,7 @@ export function RefundRow({ refund }: { refund: PlatformRefund }) {
       ) : null}
       {status === "APPROVED" ? (
         <div>
-          <Button type="button" className="min-h-11" onClick={() => setDialog("record")} data-testid="refund-record">
+          <Button type="button" onClick={() => setDialog("record")} data-testid="refund-record">
             <ReceiptIcon aria-hidden />
             {t("refundRow.record")}
           </Button>

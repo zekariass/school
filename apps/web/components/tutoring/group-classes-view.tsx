@@ -122,7 +122,7 @@ function GroupClasses({ capabilities }: { capabilities: DirectoryCapabilities })
               icon={SearchIcon}
               action={
                 filtered ? (
-                  <Button type="button" variant="outline" className="min-h-11" onClick={() => search({}, EMPTY_GROUP_FILTERS)}>
+                  <Button type="button" variant="outline" onClick={() => search({}, EMPTY_GROUP_FILTERS)}>
                     {tf("reset")}
                   </Button>
                 ) : undefined

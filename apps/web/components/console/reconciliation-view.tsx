@@ -214,7 +214,7 @@ function DiscrepancyRow({ discrepancy: d, onOpen }: { discrepancy: Discrepancy; 
       </div>
       <Observed d={d} />
       <div>
-        <Button variant="outline" className="min-h-11" onClick={onOpen}>
+        <Button variant="outline" onClick={onOpen}>
           {t("discrepancies.open")}
         </Button>
       </div>
@@ -260,14 +260,14 @@ function DiscrepancyDialog({ discrepancyId, onClose }: { discrepancyId: string; 
             </p>
           ) : (
             <div className="flex flex-wrap gap-2">
-              <Button className="min-h-11" onClick={() => setDialog("resolve")}>
+              <Button onClick={() => setDialog("resolve")}>
                 {t("discrepancies.resolve")}
               </Button>
-              <Button variant="outline" className="min-h-11" onClick={() => setDialog("ignore")}>
+              <Button variant="outline" onClick={() => setDialog("ignore")}>
                 {t("discrepancies.ignore")}
               </Button>
               {mayOfferReversal(payment) ? (
-                <Button variant="outline" className="min-h-11" onClick={() => setDialog("reverse")}>
+                <Button variant="outline" onClick={() => setDialog("reverse")}>
                   <Undo2Icon className="size-4" aria-hidden />
                   {t("discrepancies.reverse")}
                 </Button>
@@ -350,7 +350,7 @@ function ResolveDialog({ d, verification, onClose }: { d: Discrepancy; verificat
       />
       <FormField label={t("referenceLabel")} error={tried && problem ? t(`referenceProblems.${problem}`) : null}>
         {(props) => (
-          <Input {...props} className="h-11 rounded-xl" autoComplete="off" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} />
+          <Input {...props} autoComplete="off" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} />
         )}
       </FormField>
     </FormDialog>
@@ -490,7 +490,7 @@ function ReversalDialog({ payment, discrepancyId, onClose }: { payment: Payment;
           />
           <FormField label={t("reversal.reference")} error={tried && problem ? t(`referenceProblems.${problem}`) : null}>
             {(props) => (
-              <Input {...props} className="h-11 rounded-xl" autoComplete="off" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} />
+              <Input {...props} autoComplete="off" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} />
             )}
           </FormField>
           <CheckboxField label={t("reversal.final")} checked={final} onChange={setFinal} />
@@ -519,7 +519,7 @@ function Runs() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <Button className="min-h-11" disabled={blocked || run.isPending} onClick={() => run.mutate()}>
+        <Button disabled={blocked || run.isPending} onClick={() => run.mutate()}>
           <PlayIcon className="size-4" aria-hidden />
           {t("runNow")}
         </Button>
@@ -593,10 +593,10 @@ function Lookup() {
       >
         <FormField label={t("lookup.label")} hint={t("lookup.hint")} className="w-full sm:w-96">
           {(props) => (
-            <Input {...props} className="h-11 rounded-xl" autoComplete="off" maxLength={200} value={reference} onChange={(e) => setReference(e.target.value)} />
+            <Input {...props} autoComplete="off" maxLength={200} value={reference} onChange={(e) => setReference(e.target.value)} />
           )}
         </FormField>
-        <Button type="submit" className="min-h-11" disabled={lookup.isPending}>
+        <Button type="submit" disabled={lookup.isPending}>
           <SearchIcon className="size-4" aria-hidden />
           {t("lookup.submit")}
         </Button>
@@ -611,7 +611,7 @@ function Lookup() {
           <PaymentCard payment={found} />
           {mayOfferReversal(found) ? (
             <div>
-              <Button variant="outline" className="min-h-11" onClick={() => setReversing(true)}>
+              <Button variant="outline" onClick={() => setReversing(true)}>
                 <Undo2Icon className="size-4" aria-hidden />
                 {t("discrepancies.reverse")}
               </Button>

@@ -181,7 +181,7 @@ function MinutesField({ value, disabled, onChange }: { value: number | undefined
           setText(next);
           if (minutesTextValid(next)) onChange(parseMinutes(next));
         }}
-        className="h-11 max-w-32"
+        className="max-w-32"
         data-testid="minutes-late"
       />
       {valid ? null : (

@@ -63,7 +63,6 @@ export function PayInvoice({ invoice }: { invoice: GuardianInvoiceDetail }) {
             <p className="text-lg font-bold">{t("stillToPay", { amount: money(invoice.balanceMinor, invoice.currencyCode) })}</p>
             <div className="flex flex-wrap gap-2">
               <Button
-                className="min-h-11"
                 onClick={() =>
                   choose({
                     payableType: "SCHOOL_INVOICE",
@@ -79,7 +78,6 @@ export function PayInvoice({ invoice }: { invoice: GuardianInvoiceDetail }) {
                 <Button
                   key={instalment.id}
                   variant="outline"
-                  className="min-h-11"
                   onClick={() =>
                     choose({
                       payableType: "SCHOOL_INVOICE_INSTALLMENT",

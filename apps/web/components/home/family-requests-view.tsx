@@ -62,7 +62,7 @@ function Requests() {
         <EmptyNotice
           icon={HouseIcon}
           action={
-            <Button asChild className="min-h-11">
+            <Button asChild>
               <Link href="/tutor-directory">{t("find")}</Link>
             </Button>
           }

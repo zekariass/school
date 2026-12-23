@@ -175,7 +175,7 @@ export function ExamIntro({
               {error}
             </p>
           ) : null}
-          <Button type="submit" className="min-h-11 self-start" disabled={busy || cooling || (needsCode && code.trim() === "")} data-testid="exam-start">
+          <Button type="submit" className="self-start" disabled={busy || cooling || (needsCode && code.trim() === "")} data-testid="exam-start">
             {busy ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : <PlayIcon aria-hidden />}
             {t(actions.resume ? "continue" : "intro.start")}
           </Button>

@@ -106,7 +106,7 @@ function Enrol({ classId, sectionId, initial }: { classId: string; sectionId: st
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6" data-testid="group-enrol">
-      <Button asChild variant="ghost" className="min-h-11 self-start">
+      <Button asChild variant="ghost" className="self-start">
         <Link href={backHref}>
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
@@ -136,7 +136,7 @@ function Enrol({ classId, sectionId, initial }: { classId: string; sectionId: st
             {t("learner")}
           </h2>
           {data && split.eligible.length > 0 && data.ageGroups?.every((g) => g !== "ADULT") ? (
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => setAdding(true)} data-testid="enrol-add-child">
+            <Button type="button" variant="outline" onClick={() => setAdding(true)} data-testid="enrol-add-child">
               <PlusIcon aria-hidden />
               {t("addChild")}
             </Button>
@@ -251,7 +251,7 @@ function NoEligible({ adultsClass, onAddChild }: { adultsClass: boolean; onAddCh
       <p className="text-muted-foreground">{adultsClass ? t("noEligibleAdults") : t("noEligibleChildren")}</p>
       {adultsClass ? (
         <>
-          <Button type="button" className="min-h-11" disabled={self.isPending} onClick={() => self.mutate()} data-testid="enrol-add-self">
+          <Button type="button" disabled={self.isPending} onClick={() => self.mutate()} data-testid="enrol-add-self">
             <PlusIcon aria-hidden />
             {t("addSelf")}
           </Button>
@@ -262,7 +262,7 @@ function NoEligible({ adultsClass, onAddChild }: { adultsClass: boolean; onAddCh
           ) : null}
         </>
       ) : (
-        <Button type="button" className="min-h-11" onClick={onAddChild}>
+        <Button type="button" onClick={onAddChild}>
           <PlusIcon aria-hidden />
           {t("addChild")}
         </Button>

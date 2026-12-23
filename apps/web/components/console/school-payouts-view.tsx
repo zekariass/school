@@ -253,7 +253,6 @@ function PayoutRow({ payout }: { payout: Payout }) {
             <Button
               key={a}
               variant={a === "reject" || a === "failed" ? "outline" : "default"}
-              className="min-h-11"
               disabled={busy}
               onClick={() => {
                 if (a === "approve") approve.mutate(payout.id);
@@ -316,7 +315,7 @@ function PaidDialog({ payout, onClose }: { payout: Payout; onClose: () => void }
       }}
     >
       <FormField label={t("reference")} error={tried && problem ? t(`referenceProblems.${problem}`) : null}>
-        {(props) => <Input {...props} className="h-11 rounded-xl" autoComplete="off" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} />}
+        {(props) => <Input {...props} autoComplete="off" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} />}
       </FormField>
     </FormDialog>
   );
@@ -402,14 +401,13 @@ function AccountRow({ account }: { account: Account }) {
       <div className="flex flex-wrap gap-2">
         {canRevealNumber(status) ? (
           shown ? (
-            <Button variant="outline" className="min-h-11" onClick={() => setShown(null)}>
+            <Button variant="outline" onClick={() => setShown(null)}>
               <EyeOffIcon className="size-4" aria-hidden />
               {t("hide")}
             </Button>
           ) : (
             <Button
               variant="outline"
-              className="min-h-11"
               disabled={reveal.isPending}
               onClick={() =>
                 reveal.mutate(undefined, {
@@ -427,7 +425,6 @@ function AccountRow({ account }: { account: Account }) {
         ) : null}
         {status === "UNVERIFIED" ? (
           <Button
-            className="min-h-11"
             disabled={verify.isPending}
             onClick={() => verify.mutate(undefined, { onSuccess: () => setShown(null) })}
           >
@@ -435,7 +432,7 @@ function AccountRow({ account }: { account: Account }) {
           </Button>
         ) : null}
         {status !== "REJECTED" ? (
-          <Button variant="outline" className="min-h-11" onClick={() => setRejecting(true)}>
+          <Button variant="outline" onClick={() => setRejecting(true)}>
             {t("reject")}
           </Button>
         ) : null}

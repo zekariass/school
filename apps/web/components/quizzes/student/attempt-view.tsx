@@ -272,7 +272,7 @@ export function Paper({ schoolId, quizId, attemptId, attempt, receivedAt }: Atte
         </ol>
         <Button
           type="button"
-          className="min-h-11 self-end"
+          className="self-end"
           disabled={locked || submitting}
           onClick={() => {
             setSubmitError(null);

@@ -75,7 +75,7 @@ function Body({ view, messagesQuery, inquiryId }: { view: InquiryView; messagesQ
 
   return (
     <div className="flex flex-col gap-4" data-testid="inquiry-conversation" data-state={state}>
-      <Button asChild variant="ghost" className="min-h-11 self-start">
+      <Button asChild variant="ghost" className="self-start">
         <Link href="/tutor-inquiries">
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}

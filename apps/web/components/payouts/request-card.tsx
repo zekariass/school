@@ -131,7 +131,7 @@ export function RequestCard({ open }: { open: Payout | undefined }) {
                 {t("done")}
               </p>
             ) : null}
-            <Button type="submit" className="min-h-11 self-start" disabled={ask.isPending} data-testid="request-send">
+            <Button type="submit" className="self-start" disabled={ask.isPending} data-testid="request-send">
               <BanknoteArrowUpIcon aria-hidden />
               {ask.isPending ? t("sending") : t("submit")}
             </Button>

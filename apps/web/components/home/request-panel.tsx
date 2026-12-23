@@ -80,7 +80,7 @@ export function HomeRequestPanel({
           </p>
         ) : null}
         {withMessage ? <MessageTutorButton tutorId={tutorId} subjects={subjects} acceptingLearners={acceptingLearners} className="min-h-11 w-full" /> : null}
-        <Button asChild variant="ghost" className="min-h-11 w-full">
+        <Button asChild variant="ghost" className="w-full">
           <Link href={FAMILY_LIST_HREF}>{t("mine")}</Link>
         </Button>
       </div>

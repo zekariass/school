@@ -54,7 +54,7 @@ export function GroupFilters({
 
   return (
     <div className="flex flex-col gap-3" data-testid="group-filters">
-      <Button type="button" variant="outline" className="min-h-11 self-start lg:hidden" aria-expanded={!folded} aria-controls={panelId} onClick={() => setFolded((f) => !f)}>
+      <Button type="button" variant="outline" className="self-start lg:hidden" aria-expanded={!folded} aria-controls={panelId} onClick={() => setFolded((f) => !f)}>
         <FilterIcon className="size-4" aria-hidden />
         {tf("toggle")}
         {active > 0 ? <span className="ms-1 rounded-full bg-primary px-2 text-xs font-bold text-primary-foreground">{active}</span> : null}

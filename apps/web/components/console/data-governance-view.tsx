@@ -134,7 +134,7 @@ function RetentionTab() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-sm text-muted-foreground">{t("intro")}</p>
-        <Button className="min-h-11" onClick={() => setEditing({ policy: null })} disabled={!query.data} data-testid="new-policy">
+        <Button onClick={() => setEditing({ policy: null })} disabled={!query.data} data-testid="new-policy">
           <PlusIcon aria-hidden className="size-4" />
           {t("new")}
         </Button>
@@ -304,7 +304,7 @@ function HoldsTab() {
           ]}
           onChange={setFilter}
         />
-        <Button className="min-h-11" onClick={() => setPlacing(true)} data-testid="place-hold">
+        <Button onClick={() => setPlacing(true)} data-testid="place-hold">
           <GavelIcon aria-hidden className="size-4" />
           {t("place")}
         </Button>
@@ -505,19 +505,19 @@ function RequestDetail({ requestId }: { requestId: string }) {
       {actions.approve || actions.refuse || actions.resume ? (
         <div className="flex flex-wrap gap-2">
           {actions.approve ? (
-            <Button className="min-h-11" onClick={() => setDeciding("APPROVE")} data-testid="platform-approve">
+            <Button onClick={() => setDeciding("APPROVE")} data-testid="platform-approve">
               <CheckIcon aria-hidden className="size-4" />
               {t("approve")}
             </Button>
           ) : null}
           {actions.resume ? (
-            <Button className="min-h-11" onClick={() => setDeciding("RESUME")} data-testid="platform-resume">
+            <Button onClick={() => setDeciding("RESUME")} data-testid="platform-resume">
               <PlayIcon aria-hidden className="size-4" />
               {t("resume")}
             </Button>
           ) : null}
           {actions.refuse ? (
-            <Button variant="outline" className="min-h-11" onClick={() => setDeciding("REFUSE")} data-testid="platform-refuse">
+            <Button variant="outline" onClick={() => setDeciding("REFUSE")} data-testid="platform-refuse">
               <HandIcon aria-hidden className="size-4" />
               {t("refuse")}
             </Button>

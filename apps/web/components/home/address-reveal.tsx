@@ -68,7 +68,7 @@ export function AddressReveal({ requestId, role, shown: initial }: { requestId: 
             {shown.address}
           </p>
           <p className="text-sm text-muted-foreground">{t("shownNote")}</p>
-          <Button type="button" variant="outline" className="min-h-11 self-start" onClick={hide} data-testid="address-hide">
+          <Button type="button" variant="outline" className="self-start" onClick={hide} data-testid="address-hide">
             <EyeOffIcon aria-hidden />
             {t("hide")}
           </Button>
@@ -76,7 +76,7 @@ export function AddressReveal({ requestId, role, shown: initial }: { requestId: 
       ) : (
         <>
           <p className="text-sm text-muted-foreground">{role === "tutor" ? t("hiddenTutor") : t("hiddenFamily")}</p>
-          <Button type="button" className="min-h-11 self-start" disabled={read.isPending} onClick={show} data-testid="address-show">
+          <Button type="button" className="self-start" disabled={read.isPending} onClick={show} data-testid="address-show">
             <EyeIcon aria-hidden />
             {read.isPending ? t("showing") : t("show")}
           </Button>

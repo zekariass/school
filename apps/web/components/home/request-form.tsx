@@ -88,7 +88,7 @@ export function RequestFields({ draft, onChange, learners, learnersLoading, area
         {list.map((learner) => (
           <LearnerChoice key={learner.id} learner={learner} name="home-learner" checked={learner.id === draft.learnerId} onChoose={() => set({ learnerId: learner.id ?? "" })} />
         ))}
-        <Button type="button" variant="outline" className="min-h-11 self-start" onClick={onAddChild} data-testid="home-form-add-child">
+        <Button type="button" variant="outline" className="self-start" onClick={onAddChild} data-testid="home-form-add-child">
           <PlusIcon aria-hidden />
           {t("addChild")}
         </Button>

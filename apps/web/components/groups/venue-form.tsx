@@ -98,7 +98,7 @@ export function VenueCard({ sectionId, given, editable }: { sectionId: string; g
                 {t("saved")}
               </p>
             ) : null}
-            <Button type="submit" className="min-h-11 self-start" disabled={sending} data-testid="venue-send">
+            <Button type="submit" className="self-start" disabled={sending} data-testid="venue-send">
               {sending ? t("sending") : given ? t("change") : t("send")}
             </Button>
           </form>

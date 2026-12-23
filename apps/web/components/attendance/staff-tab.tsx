@@ -146,7 +146,7 @@ function StaffDay({ canManage }: { canManage: boolean }) {
               max={today}
               disabled={busy}
               onChange={(e) => e.target.value && pick(e.target.value)}
-              className="h-11 w-44"
+              className="w-44"
               data-testid="staff-date"
             />
           </label>
@@ -154,7 +154,7 @@ function StaffDay({ canManage }: { canManage: boolean }) {
             <ChevronRightIcon className="size-5 rtl:rotate-180" aria-hidden />
           </Button>
         </div>
-        <Button variant={date >= today ? "secondary" : "outline"} className="h-11" disabled={busy || date >= today} onClick={() => pick(null)}>
+        <Button variant={date >= today ? "secondary" : "outline"} disabled={busy || date >= today} onClick={() => pick(null)}>
           {t("date.today")}
         </Button>
         {canManage ? (
@@ -213,11 +213,11 @@ function StaffDay({ canManage }: { canManage: boolean }) {
           <p className="me-auto text-sm font-medium" role="status">
             {pending > 0 ? t("pending", { count: pending }) : counts.unmarked > 0 ? t("unmarked", { count: counts.unmarked }) : t("allRecorded")}
           </p>
-          <Button variant="outline" className="min-h-11" onClick={() => send(true)} disabled={busy || counts.unmarked === 0 || !allValid} title={t("markRestHelp")} data-testid="staff-mark-rest">
+          <Button variant="outline" onClick={() => send(true)} disabled={busy || counts.unmarked === 0 || !allValid} title={t("markRestHelp")} data-testid="staff-mark-rest">
             {save.isPending ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : <CheckCheckIcon className="size-4" aria-hidden />}
             {t("markRest")}
           </Button>
-          <Button className="min-h-11" onClick={() => send(false)} disabled={busy || pending === 0 || !allValid} data-testid="staff-save">
+          <Button onClick={() => send(false)} disabled={busy || pending === 0 || !allValid} data-testid="staff-save">
             {save.isPending ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : <SaveIcon className="size-4" aria-hidden />}
             {save.isPending ? t("saving") : t("save")}
           </Button>
@@ -370,7 +370,7 @@ function MinutesInput({ value, disabled, onChange }: { value: number | undefined
           setText(e.target.value);
           if (minutesTextValid(e.target.value)) onChange(parseMinutes(e.target.value));
         }}
-        className="h-11 max-w-32"
+        className="max-w-32"
         data-testid="staff-minutes"
       />
       {valid ? null : (

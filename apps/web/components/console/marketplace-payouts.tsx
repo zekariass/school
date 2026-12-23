@@ -259,7 +259,6 @@ export function PayoutRow({ payout }: { payout: Payout }) {
                 key={action}
                 type="button"
                 variant={action === "reject" || action === "failed" ? "outline" : "default"}
-                className="min-h-11"
                 onClick={() => setDialog(action)}
                 data-testid={`payout-${action}`}
               >
@@ -490,13 +489,13 @@ export function AccountRow({ account }: { account: PayoutAccount }) {
       {canRevealNumber(account.status, account.removed) && account.id ? <AccountNumberReveal accountId={account.id} /> : null}
       <div className="flex flex-wrap gap-2">
         {undecided ? (
-          <Button type="button" className="min-h-11" onClick={() => setDialog("verify")} data-testid="account-verify">
+          <Button type="button" onClick={() => setDialog("verify")} data-testid="account-verify">
             <CheckIcon aria-hidden />
             {t("verify.action")}
           </Button>
         ) : null}
         {account.status !== "REJECTED" && !account.removed ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("reject")} data-testid="account-reject">
+          <Button type="button" variant="outline" onClick={() => setDialog("reject")} data-testid="account-reject">
             <XIcon aria-hidden />
             {t("reject.action")}
           </Button>
@@ -532,7 +531,7 @@ export function AccountNumberReveal({ accountId }: { accountId: string }) {
           </p>
           {shown.holderName ? <p className="text-sm">{t("holderLine", { name: shown.holderName })}</p> : null}
           <div>
-            <Button type="button" variant="outline" className="min-h-11" onClick={hide} data-testid="account-hide">
+            <Button type="button" variant="outline" onClick={hide} data-testid="account-hide">
               <EyeOffIcon aria-hidden />
               {t("hide")}
             </Button>
@@ -543,7 +542,6 @@ export function AccountNumberReveal({ accountId }: { accountId: string }) {
           <Button
             type="button"
             variant="outline"
-            className="min-h-11"
             disabled={reveal.isPending}
             onClick={() =>
               reveal.mutate(undefined, {
@@ -633,7 +631,7 @@ export function PayoutMethods() {
     <>
       <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border bg-card p-3">
         <CountrySelect value={country} onChange={setCountry} label={t("filters.country")} anyLabel={t("filters.anyCountry")} />
-        <Button type="button" className="min-h-11" onClick={() => setEditing("new")} data-testid="method-add">
+        <Button type="button" onClick={() => setEditing("new")} data-testid="method-add">
           <PlusIcon aria-hidden />
           {t("methods.add")}
         </Button>
@@ -674,7 +672,7 @@ function MethodRow({ method, onEdit }: { method: PayoutMethod; onEdit: () => voi
       </div>
       <div className="flex items-center gap-2">
         <ToneBadge tone={method.enabled ? "good" : "neutral"}>{method.enabled ? t("on") : t("off")}</ToneBadge>
-        <Button type="button" variant="outline" className="min-h-11" onClick={onEdit} aria-label={t("editLabel", { name: method.name ?? method.code ?? "" })}>
+        <Button type="button" variant="outline" onClick={onEdit} aria-label={t("editLabel", { name: method.name ?? method.code ?? "" })}>
           <PencilIcon aria-hidden />
           {t("edit")}
         </Button>

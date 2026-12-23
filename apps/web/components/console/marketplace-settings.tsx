@@ -332,12 +332,12 @@ function MarketSettingCard({ scope, row, group, value, from }: { scope: ScopeRef
         </div>
         <div className="flex gap-2">
           {dirty ? (
-            <Button className="min-h-11" onClick={submit} disabled={save.isPending}>
+            <Button onClick={submit} disabled={save.isPending}>
               {save.isPending ? tc("saving") : tc("save")}
             </Button>
           ) : null}
           {overridden ? (
-            <Button variant="outline" className="min-h-11" onClick={() => reset.mutate(undefined)} disabled={reset.isPending}>
+            <Button variant="outline" onClick={() => reset.mutate(undefined)} disabled={reset.isPending}>
               {tb("reset")}
             </Button>
           ) : null}
@@ -437,7 +437,7 @@ export function PriceFloorSample({ scope, durations, maxLearners }: { scope: Sco
           </p>
         ) : null}
         <div>
-          <Button type="submit" variant="outline" className="min-h-11" disabled={sample.isPending}>
+          <Button type="submit" variant="outline" disabled={sample.isPending}>
             <CalculatorIcon aria-hidden />
             {t("calculate")}
           </Button>

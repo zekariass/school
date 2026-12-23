@@ -398,7 +398,6 @@ function Roll({ cls, abilities, initialDate, initialSlot }: { cls: ClassView; ab
           </p>
           <Button
             variant={edits > 0 ? "outline" : "default"}
-            className="min-h-11"
             onClick={() => saveEdits(true)}
             disabled={busy || unsaved === 0}
             title={t("roll.markAllHelp")}
@@ -407,7 +406,7 @@ function Roll({ cls, abilities, initialDate, initialSlot }: { cls: ClassView; ab
             {saving ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : <CheckCheckIcon className="size-4" aria-hidden />}
             {t("roll.markAllPresent")}
           </Button>
-          <Button className="min-h-11" onClick={() => saveEdits(false)} disabled={busy || edits === 0} data-testid="save-roll">
+          <Button onClick={() => saveEdits(false)} disabled={busy || edits === 0} data-testid="save-roll">
             {saving ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : <SaveIcon className="size-4" aria-hidden />}
             {saving ? t("roll.saving") : t("roll.saveChanges")}
           </Button>

@@ -87,11 +87,11 @@ export function PointsReport() {
         />
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           {t("from")}
-          <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="h-11" data-testid="report-from" />
+          <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} data-testid="report-from" />
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           {t("to")}
-          <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="h-11" data-testid="report-to" />
+          <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} data-testid="report-to" />
         </label>
       </div>
 

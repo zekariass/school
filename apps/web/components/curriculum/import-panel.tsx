@@ -106,11 +106,11 @@ export function ImportPanel({ version, rules, languages }: { version: PlatformVe
                 setChosen(problem ? null : { file, digest: null });
               }}
             />
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => input.current?.click()}>
+            <Button type="button" variant="outline" onClick={() => input.current?.click()}>
               <FileUpIcon aria-hidden />
               {chosen ? t("chooseAnother") : t("choose")}
             </Button>
-            <Button type="button" variant="ghost" className="min-h-11" onClick={download}>
+            <Button type="button" variant="ghost" onClick={download}>
               <DownloadIcon aria-hidden />
               {t("template")}
             </Button>
@@ -126,11 +126,11 @@ export function ImportPanel({ version, rules, languages }: { version: PlatformVe
             </p>
           ) : null}
           <div className="flex flex-wrap gap-2">
-            <Button type="button" className="min-h-11" disabled={!chosen || run.isPending} onClick={() => run.mutate({ dryRun: true })} data-testid="curriculum-import-check">
+            <Button type="button" disabled={!chosen || run.isPending} onClick={() => run.mutate({ dryRun: true })} data-testid="curriculum-import-check">
               <ListChecksIcon aria-hidden />
               {run.isPending && run.variables?.dryRun ? t("checking") : t("check")}
             </Button>
-            <Button type="button" className="min-h-11" variant="secondary" disabled={!canCommit} onClick={() => run.mutate({ dryRun: false })} data-testid="curriculum-import-commit">
+            <Button type="button" variant="secondary" disabled={!canCommit} onClick={() => run.mutate({ dryRun: false })} data-testid="curriculum-import-commit">
               <UploadIcon aria-hidden />
               {run.isPending && run.variables?.dryRun === false ? t("committing") : t("commit")}
             </Button>

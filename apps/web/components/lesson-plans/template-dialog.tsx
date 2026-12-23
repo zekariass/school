@@ -159,7 +159,7 @@ export function TemplateDialog({ mode, onClose }: { mode: TemplateDialogMode; on
           <Button
             type="button"
             variant="outline"
-            className="min-h-11 self-start"
+            className="self-start"
             disabled={draft.fields.length >= TEMPLATE_LIMITS.fieldsMax}
             onClick={() => set({ fields: [...draft.fields, newFieldDraft(draft.fields.map((f) => f.key))] })}
             data-testid="lesson-plan-template-add-section"

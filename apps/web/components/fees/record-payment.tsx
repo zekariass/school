@@ -240,7 +240,7 @@ function RecordFormFields({ statement, initialInvoiceId }: { statement: Statemen
         </FormField>
       ) : null}
       <CheckboxField label={t("allowCredit")} hint={t("allowCreditHint")} checked={form.allowCredit} onChange={(allowCredit) => set({ allowCredit })} />
-      <Button type="submit" className="min-h-11 self-start">
+      <Button type="submit" className="self-start">
         <BanknoteIcon className="size-4" aria-hidden />
         {t("review")}
       </Button>

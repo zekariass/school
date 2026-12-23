@@ -134,7 +134,7 @@ function CurrentPlan({ view }: { view: BillingView }) {
             </div>
             <div className="flex items-center gap-3">
               <Money minor={open.amountMinor ?? 0} currency={open.currencyCode} className="text-xl font-extrabold" />
-              <Button className="min-h-11" onClick={() => setPaying(open)} data-testid="school-billing-pay">
+              <Button onClick={() => setPaying(open)} data-testid="school-billing-pay">
                 {t("open.pay")}
               </Button>
             </div>
@@ -245,16 +245,16 @@ function QuoteCard({ quote, view }: { quote: PlanQuote; view: BillingView }) {
           ) : null}
           <div className="mt-auto flex flex-wrap gap-2 pt-2">
             {canChoose(quote, view) ? (
-              <Button className="min-h-11" disabled={issue.isPending} onClick={() => issue.mutate()} data-testid="school-billing-choose">
+              <Button disabled={issue.isPending} onClick={() => issue.mutate()} data-testid="school-billing-choose">
                 {quote.current ? t("plans.renew") : t("plans.choose")}
               </Button>
             ) : null}
             {canTry(quote, view) ? (
-              <Button variant="outline" className="min-h-11" onClick={() => setConfirmTrial(true)} data-testid="school-billing-try">
+              <Button variant="outline" onClick={() => setConfirmTrial(true)} data-testid="school-billing-try">
                 {t("plans.try", { days: view.trialDays ?? 0 })}
               </Button>
             ) : null}
-            <Button variant="ghost" className="min-h-11" aria-expanded={details} onClick={() => setDetails((d) => !d)}>
+            <Button variant="ghost" aria-expanded={details} onClick={() => setDetails((d) => !d)}>
               {details ? t("plans.hideDetails") : t("plans.showDetails")}
             </Button>
           </div>
@@ -401,7 +401,7 @@ function InvoiceDialog({ invoiceId, onClose }: { invoiceId: string; onClose: () 
           </dl>
         ) : null}
         <div className="flex justify-end">
-          <Button variant="outline" className="min-h-11" onClick={onClose}>
+          <Button variant="outline" onClick={onClose}>
             {t("receipt.close")}
           </Button>
         </div>

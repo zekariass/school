@@ -175,7 +175,7 @@ function Detail({ enrolment, canRefund }: { enrolment: PlatformEnrolment; canRef
 
       {canRefund && refundable.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <Button type="button" variant="outline" className="min-h-11 self-start" disabled={chosen.size === 0} onClick={() => setOpen(true)} data-testid="refund-sessions">
+          <Button type="button" variant="outline" className="self-start" disabled={chosen.size === 0} onClick={() => setOpen(true)} data-testid="refund-sessions">
             <RotateCcwIcon aria-hidden />
             {chosen.size > 0 ? t("buttonAmount", { amount: amount(total, enrolment.currencyCode) }) : t("button")}
           </Button>

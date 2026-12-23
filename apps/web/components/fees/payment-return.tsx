@@ -178,7 +178,7 @@ export function ReturnOutcome({
             </p>
           )}
           {outcome === "pending" || outcome === "failed" || outcome === "cancelled" ? (
-            <Button variant="outline" className="min-h-11" disabled={checking} onClick={onCheck}>
+            <Button variant="outline" disabled={checking} onClick={onCheck}>
               {checking ? <Loader2Icon className="size-4 motion-safe:animate-spin" aria-hidden /> : null}
               {t("checkAgain")}
             </Button>
@@ -196,7 +196,7 @@ function Links({ invoiceId, kind }: { invoiceId: string; kind: ReturnKind }) {
   if (kind === "school") {
     return (
       <div className="flex flex-wrap gap-2">
-        <Button asChild className="min-h-11">
+        <Button asChild>
           <Link href="/">{t("toWorkspace")}</Link>
         </Button>
       </div>
@@ -204,10 +204,10 @@ function Links({ invoiceId, kind }: { invoiceId: string; kind: ReturnKind }) {
   }
   return (
     <div className="flex flex-wrap gap-2">
-      <Button asChild className="min-h-11">
+      <Button asChild>
         <Link href={kind === "tutor" ? invoicePath(invoiceId) : kind === "lesson" ? lessonHref(invoiceId) : kind === "group" ? enrolmentHref(invoiceId) : `/family/fees/invoices/${invoiceId}`}>{t("toInvoice")}</Link>
       </Button>
-      <Button asChild variant="outline" className="min-h-11">
+      <Button asChild variant="outline">
         <Link href={kind === "tutor" ? "/tutor" : kind === "lesson" ? "/tutoring/lessons" : kind === "group" ? ENROLMENTS_HREF : "/family/fees/receipts"}>
           {kind === "tutor" ? t("toListing") : kind === "lesson" || kind === "group" ? t("toLessons") : t("toReceipts")}
         </Link>
@@ -230,7 +230,7 @@ function Unknown({ kind }: { kind: ReturnKind }) {
             <h2 className="text-xl font-bold">{t("unknown.title")}</h2>
             <p className="max-w-md text-muted-foreground">{t("unknown.body")}</p>
           </div>
-          <Button asChild className="min-h-11">
+          <Button asChild>
             <Link href="/">{t("toWorkspace")}</Link>
           </Button>
         </CardContent>
@@ -248,13 +248,13 @@ function Unknown({ kind }: { kind: ReturnKind }) {
           <p className="max-w-md text-muted-foreground">{t("unknown.body")}</p>
         </div>
         <div className="flex flex-wrap justify-center gap-2">
-          <Button asChild className="min-h-11">
+          <Button asChild>
             <Link href={kind === "tutor" ? "/tutor" : kind === "lesson" ? "/tutoring/lessons" : kind === "group" ? ENROLMENTS_HREF : "/family/fees"}>
               {kind === "tutor" ? t("toListing") : kind === "lesson" || kind === "group" ? t("toLessons") : t("toFees")}
             </Link>
           </Button>
           {kind === "lesson" || kind === "group" ? null : (
-            <Button asChild variant="outline" className="min-h-11">
+            <Button asChild variant="outline">
               <Link href={kind === "tutor" ? "/tutor/invoices" : "/family/fees/receipts"}>{kind === "tutor" ? t("toInvoices") : t("toReceipts")}</Link>
             </Button>
           )}

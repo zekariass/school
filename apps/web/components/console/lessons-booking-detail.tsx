@@ -178,30 +178,30 @@ function Detail({ booking, canManage }: { booking: PlatformBooking; canManage: b
       {canManage && (actions.cancel || actions.refund || actions.decide) ? (
         <div className="flex flex-wrap gap-2" data-testid="ops-actions">
           {canReschedule(booking, new Date()) ? (
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog({ kind: "move" })} data-testid="ops-move">
+            <Button type="button" variant="outline" onClick={() => setDialog({ kind: "move" })} data-testid="ops-move">
               <CalendarClockIcon aria-hidden />
               {t("moveButton")}
             </Button>
           ) : null}
           {actions.cancel ? (
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog({ kind: "cancel" })} data-testid="ops-cancel">
+            <Button type="button" variant="outline" onClick={() => setDialog({ kind: "cancel" })} data-testid="ops-cancel">
               <XIcon aria-hidden />
               {t("cancelButton")}
             </Button>
           ) : null}
           {actions.refund ? (
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog({ kind: "refund" })} data-testid="ops-refund">
+            <Button type="button" variant="outline" onClick={() => setDialog({ kind: "refund" })} data-testid="ops-refund">
               <RotateCcwIcon aria-hidden />
               {t("refundButton")}
             </Button>
           ) : null}
           {actions.decide ? (
             <>
-              <Button type="button" className="min-h-11" onClick={() => setDialog({ kind: "decide", outcome: "COMPLETED" })} data-testid="ops-decide-completed">
+              <Button type="button" onClick={() => setDialog({ kind: "decide", outcome: "COMPLETED" })} data-testid="ops-decide-completed">
                 <CheckIcon aria-hidden />
                 {t("decideCompleted")}
               </Button>
-              <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog({ kind: "decide", outcome: "REFUNDED" })} data-testid="ops-decide-refunded">
+              <Button type="button" variant="outline" onClick={() => setDialog({ kind: "decide", outcome: "REFUNDED" })} data-testid="ops-decide-refunded">
                 <RotateCcwIcon aria-hidden />
                 {t("decideRefunded")}
               </Button>

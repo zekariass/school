@@ -155,12 +155,12 @@ export function SectionRow({ section }: { section: GroupSection }) {
         {section.firstSessionOn ? <Fact label={t("firstSession")}>{formatDate(section.firstSessionOn)}</Fact> : null}
       </dl>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" className="min-h-11" aria-expanded={open} onClick={() => setOpen((v) => !v)} data-testid="section-details">
+        <Button type="button" variant="outline" aria-expanded={open} onClick={() => setOpen((v) => !v)} data-testid="section-details">
           {open ? <ChevronUpIcon aria-hidden /> : <ChevronDownIcon aria-hidden />}
           {open ? t("hideDetails") : t("showDetails")}
         </Button>
         {cancellable && section.id ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setCancelling(true)} data-testid="section-cancel">
+          <Button type="button" variant="outline" onClick={() => setCancelling(true)} data-testid="section-cancel">
             <XIcon aria-hidden />
             {t("cancelSection.action")}
           </Button>
@@ -233,7 +233,7 @@ function EnrolmentRow({ enrolment }: { enrolment: GroupEnrolment }) {
       ) : null}
       {cancellable && enrolment.id ? (
         <div>
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setCancelling(true)} data-testid="enrolment-cancel">
+          <Button type="button" variant="outline" onClick={() => setCancelling(true)} data-testid="enrolment-cancel">
             <XIcon aria-hidden />
             {t("cancelEnrolment.action")}
           </Button>

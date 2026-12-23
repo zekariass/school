@@ -66,7 +66,7 @@ function SchoolPlanSection({ plan, countries }: { plan: BillingPlan; countries: 
             <p className="font-mono text-xs text-muted-foreground">{plan.code}</p>
           </div>
         </div>
-        <Button className="min-h-11" onClick={() => setAdding(true)}>
+        <Button onClick={() => setAdding(true)}>
           <PlusIcon aria-hidden />
           {t("prices.add")}
         </Button>
@@ -249,7 +249,7 @@ function AddSchoolPriceDialog({ plan, countries, onClose }: { plan: BillingPlan;
               </div>
             );
           })}
-          <Button type="button" variant="outline" className="min-h-11 w-fit" onClick={() => setRows((all) => [...all, { ...EMPTY_ROW }])}>
+          <Button type="button" variant="outline" className="w-fit" onClick={() => setRows((all) => [...all, { ...EMPTY_ROW }])}>
             <PlusIcon aria-hidden />
             {t("prices.addRow")}
           </Button>

@@ -111,14 +111,13 @@ export function MarketplaceReportsView() {
           onChange={(value) => set({ deliveryMode: (value || undefined) as DeliveryMode | undefined })}
         />
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" className="min-h-11" data-testid="report-show">
+          <Button type="submit" data-testid="report-show">
             <BarChart3Icon aria-hidden />
             {t("show")}
           </Button>
           <Button
             type="button"
             variant="outline"
-            className="min-h-11"
             disabled={!!problem || csv.isPending}
             onClick={() => {
               setShown(true);

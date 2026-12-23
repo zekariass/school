@@ -67,11 +67,11 @@ export function YourDataCard({ account }: { account: Account }) {
           </p>
         ) : choices.length > 0 ? (
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" className="min-h-11" onClick={() => setDialog("EXPORT")} data-testid="request-export">
+            <Button variant="outline" onClick={() => setDialog("EXPORT")} data-testid="request-export">
               <FileDownIcon aria-hidden className="size-4" />
               {t("exportButton")}
             </Button>
-            <Button variant="outline" className="min-h-11" onClick={() => setDialog("ERASURE")} data-testid="request-erasure">
+            <Button variant="outline" onClick={() => setDialog("ERASURE")} data-testid="request-erasure">
               <UserRoundXIcon aria-hidden className="size-4" />
               {t("erasureButton")}
             </Button>
@@ -210,7 +210,7 @@ export function RequestDialog({
       {file.isError && isReauthRequired(file.error) ? (
         <div className="flex flex-col items-start gap-2 rounded-2xl bg-muted p-3">
           <p className="text-sm">{t("reauth.body")}</p>
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => void signInAgain(locale)} data-testid="sign-in-again">
+          <Button type="button" variant="outline" onClick={() => void signInAgain(locale)} data-testid="sign-in-again">
             {t("reauth.button")}
           </Button>
         </div>
@@ -357,13 +357,13 @@ export function RequestRow({
       {canDownload(request, now) || canCancel(request) ? (
         <div className="flex flex-wrap gap-2">
           {canDownload(request, now) ? (
-            <Button className="min-h-11" onClick={() => void download()} disabled={downloading} data-testid="download-export">
+            <Button onClick={() => void download()} disabled={downloading} data-testid="download-export">
               <DownloadIcon aria-hidden className="size-4" />
               {downloading ? t("requests.downloading") : t("requests.download")}
             </Button>
           ) : null}
           {canCancel(request) ? (
-            <Button variant="outline" className="min-h-11" onClick={() => setConfirmCancel(true)} data-testid="cancel-request">
+            <Button variant="outline" onClick={() => setConfirmCancel(true)} data-testid="cancel-request">
               {t("requests.cancel")}
             </Button>
           ) : null}

@@ -37,7 +37,7 @@ export function SmsDelivery({ canManage }: { overview: SmsOverview; canManage: b
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("delivery.window")}>
         {SUMMARY_HOURS.map((h) => (
-          <Button key={h} variant={h === hours ? "default" : "outline"} className="min-h-11" aria-pressed={h === hours} onClick={() => setHours(h)}>
+          <Button key={h} variant={h === hours ? "default" : "outline"} aria-pressed={h === hours} onClick={() => setHours(h)}>
             {t("delivery.hours", { hours: h })}
           </Button>
         ))}

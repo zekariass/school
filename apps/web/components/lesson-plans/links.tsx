@@ -67,7 +67,6 @@ export function ObjectivesSection({ plan, beforeChange }: { plan: Plan; beforeCh
           <Button
             type="button"
             variant="outline"
-            className="min-h-11"
             onClick={() =>
               beforeChange(() => {
                 setError(null);
@@ -138,7 +137,7 @@ export function ResourcesSection({ plan, beforeChange }: { plan: Plan; beforeCha
           {t("title")}
         </h2>
         {on && plan.actions.canEdit ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => beforeChange(() => setEditing(true))} data-testid="lesson-plan-resources-edit">
+          <Button type="button" variant="outline" onClick={() => beforeChange(() => setEditing(true))} data-testid="lesson-plan-resources-edit">
             <LibraryBigIcon aria-hidden />
             {t("edit")}
           </Button>

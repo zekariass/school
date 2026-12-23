@@ -94,7 +94,7 @@ function ReplyButton({ reviewId }: { reviewId: string }) {
   return (
     <>
       <div>
-        <Button type="button" variant="outline" className="min-h-11" onClick={() => setOpen(true)} data-testid="reply-review">
+        <Button type="button" variant="outline" onClick={() => setOpen(true)} data-testid="reply-review">
           <MessageSquareReplyIcon aria-hidden />
           {t("reply")}
         </Button>
