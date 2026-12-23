@@ -22,6 +22,8 @@ class EngagementSettings {
 
 	static final String PUBLIC_RANKINGS = "engagement.public_rankings.enabled";
 
+	static final String CERTIFICATES_FAMILIES = "engagement.certificates.families_enabled";
+
 	static final String UNDO_WINDOW_SECONDS = "engagement.points.undo_window_seconds";
 
 	static final int DEFAULT_UNDO_WINDOW_SECONDS = 120;
@@ -46,6 +48,11 @@ class EngagementSettings {
 
 	boolean publicRankings(UUID schoolId) {
 		return this.settings.getBoolean(PUBLIC_RANKINGS, SettingScope.school(schoolId));
+	}
+
+	/** May the student and their guardians open and print their own certificates (D75, C2; default off, the school opts in)? */
+	boolean certificatesForFamilies(UUID schoolId) {
+		return this.settings.getBoolean(CERTIFICATES_FAMILIES, SettingScope.school(schoolId));
 	}
 
 	int undoWindowSeconds(UUID schoolId) {

@@ -3923,7 +3923,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "A signed GET link (5 minutes) for a variant; images need THUMB, SMALL or MEDIUM",
+        "summary" : "A signed GET link (5 minutes) for a variant; images need THUMB, SMALL or MEDIUM (LARGE only for certificate art)",
         "tags" : [ "media" ]
       }
     },
@@ -20415,6 +20415,329 @@
         "tags" : [ "school-billing" ]
       }
     },
+    "/api/v1/schools/{schoolId}/certificates/art" : {
+      "get" : {
+        "operationId" : "listCertificateArt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CertificateArtView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's registered certificate art (backgrounds, emblems, signatures), inactive ones too, with whether a template uses each. school.points.manage and the feature certificates",
+        "tags" : [ "certificates" ]
+      },
+      "post" : {
+        "operationId" : "createCertificateArt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateCertificateArt"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CertificateArtView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Registers an uploaded image (media purpose CERTIFICATE_ART, context SCHOOL, made by the caller and READY) as a background, an emblem or a signature. At most 100 per school (409 certificate.limit_reached). school.points.manage and the feature certificates",
+        "tags" : [ "certificates" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/certificates/art/{artId}" : {
+      "delete" : {
+        "operationId" : "deleteCertificateArt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "artId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Deletes art that no template uses and discards its file. 409 certificate.art_in_use while a template or a signature uses it. The generic DELETE /media/{id} is refused for registered art. school.points.manage and the feature certificates",
+        "tags" : [ "certificates" ]
+      },
+      "patch" : {
+        "operationId" : "updateCertificateArt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "artId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateCertificateArt"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CertificateArtView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Renames or (de)activates art. Inactive art is left off printed certificates and can only be read by managers. 404 certificate.art_not_found. school.points.manage and the feature certificates",
+        "tags" : [ "certificates" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/certificates/templates" : {
+      "get" : {
+        "operationId" : "listCertificateTemplates",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CertificateTemplateView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's certificate templates, inactive ones too, each with its badges and signature blocks (at most 50 exist). school.points.manage and the feature certificates",
+        "tags" : [ "certificates" ]
+      },
+      "post" : {
+        "operationId" : "createCertificateTemplate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateCertificateTemplate"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CertificateTemplateView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Creates a template from the closed vocabulary (design, palette, page, texts per school language, options, art, up to two signature blocks, the badges that use it). 400 certificate.template_invalid for anything outside it, 409 certificate.limit_reached at 50 templates. isDefault makes it the school's only default. school.points.manage and the feature certificates",
+        "tags" : [ "certificates" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/certificates/templates/{templateId}" : {
+      "patch" : {
+        "operationId" : "updateCertificateTemplate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "templateId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateCertificateTemplate"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CertificateTemplateView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Changes a template (only the fields present). badgeIds, when present, replaces the template's badges and moves them from other templates; isDefault true clears the previous default in the same transaction; active false retires the template and clears isDefault. 404 certificate.template_not_found, 400 certificate.template_invalid. school.points.manage and the feature certificates",
+        "tags" : [ "certificates" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/classes" : {
       "get" : {
         "operationId" : "listClasses",
@@ -22247,6 +22570,67 @@
         },
         "summary" : "A teacher scans a student's card (the bare token of its QR) for a class roll: PRESENT or LATE only (status), for the school-local date (default today) and slot, through the roll's own rules. 200 ACCEPTED; 409 with the same body when refused: REJECTED_REVOKED (a card of this school that was revoked: logged with the scanner), REJECTED_NOT_ENROLLED, REJECTED_WINDOW (date not started or roll locked: a scan has no override), REJECTED_DUPLICATE, REJECTED_CONFLICT (a different mark is stored; current shows it, nothing was overwritten), REJECTED_INVALID (unknown, malformed, expired, another school's or a staff card: one answer for all, nothing about the card is said). The answer names the scanned student by first name and avatar only. clientOpId makes a retry answer the first outcome. Offline scans use the sync operation ATTENDANCE_CHECKIN. The people who may take the roll; 429 attendance.scan_rate_limited",
         "tags" : [ "attendance-checkin" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/badges/{badgeId}/certificates" : {
+      "get" : {
+        "operationId" : "getClassCertificates",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "badgeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClassCertificates"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The certificates of every active student of the class who holds the badge (at most 200, by name), for the class's teachers and the school's points managers and readers (never families). Audited as certificate.sheet (class, badge, count). 404 points.badge_not_found, 403 certificate.feature_disabled, 409 points.badges_disabled",
+        "tags" : [ "certificates" ]
       }
     },
     "/api/v1/schools/{schoolId}/classes/{classId}/consent-summary" : {
@@ -48799,6 +49183,67 @@
         "tags" : [ "badges" ]
       }
     },
+    "/api/v1/schools/{schoolId}/students/{studentId}/badges/{badgeId}/certificate" : {
+      "get" : {
+        "operationId" : "getBadgeCertificate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "studentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "badgeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CertificateView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Everything needed to draw and print one student's certificate for one earned badge: the student's display name, the badge in the chosen language, the award date, the school (logo, time zone, default calendar) and the template that applies (the badge's own, else the school's default, else the built-in one). Callers: the school's points readers, the student's teachers, and the student and their active guardians while engagement.certificates.families_enabled is on. 404 certificate.not_found for a badge the student has not earned or that was revoked, 403 certificate.feature_disabled, 409 points.badges_disabled, 400 certificate.language_unsupported. language defaults to the viewer's when the school offers it, else the school's default",
+        "tags" : [ "certificates" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/students/{studentId}/consents" : {
       "get" : {
         "operationId" : "listStudentConsents",
@@ -63198,6 +63643,310 @@
         },
         "required" : [ "code", "label", "types" ]
       },
+      "CertificateArtView" : {
+        "type" : "object",
+        "description" : "A registered image of the school's certificate art (media purpose CERTIFICATE_ART). Show it with the media variants; LARGE exists for this purpose only",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "inUse" : {
+            "type" : "boolean",
+            "description" : "True while a template (active or not) uses it as background, emblem or signature: it cannot be deleted then"
+          },
+          "kind" : {
+            "type" : "string",
+            "description" : "What the image is for: BACKGROUND (the whole page), EMBLEM (a seal or crest at the bottom middle) or SIGNATURE (a scanned signature)",
+            "enum" : [ "BACKGROUND", "EMBLEM", "SIGNATURE" ]
+          },
+          "mediaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "createdAt", "id", "inUse", "kind", "mediaId", "name" ]
+      },
+      "CertificateBadge" : {
+        "type" : "object",
+        "description" : "The badge on the certificate, in the language asked for (falling back like the badge list does)",
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "descriptions" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "icon" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "names" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "descriptions", "id", "name", "names" ]
+      },
+      "CertificateOptions" : {
+        "type" : "object",
+        "properties" : {
+          "showBadgeDescription" : {
+            "type" : "boolean"
+          },
+          "showBadgeIcon" : {
+            "type" : "boolean"
+          },
+          "showDate" : {
+            "type" : "boolean"
+          },
+          "showLogo" : {
+            "type" : "boolean"
+          },
+          "showSchoolName" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "showBadgeDescription", "showBadgeIcon", "showDate", "showLogo", "showSchoolName" ]
+      },
+      "CertificateSchool" : {
+        "type" : "object",
+        "description" : "The school on the certificate: the logo is absent when the school has none; the date is shown in timeZone and calendarCode (the school's own, never the browser's)",
+        "properties" : {
+          "calendarCode" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "logoMediaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "calendarCode", "id", "name", "timeZone" ]
+      },
+      "CertificateSignature" : {
+        "type" : "object",
+        "description" : "A signature block: the typed name, the title in the language asked for (absent when none) and the scanned signature's media id (art, purpose CERTIFICATE_ART; absent when none or no longer active)",
+        "properties" : {
+          "artMediaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "CertificateTemplateData" : {
+        "type" : "object",
+        "description" : "The template that applies to this badge: its own when active, else the school's default, else the built-in one (id null: CLASSIC, GRAPE, A4 landscape, no art, logo and date on)",
+        "properties" : {
+          "backgroundMediaId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Media id of the background art (absent when none or inactive); ask for the LARGE variant when printing"
+          },
+          "design" : {
+            "type" : "string"
+          },
+          "emblemMediaId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Media id of the emblem art (absent when none or inactive); ask for the LARGE variant when printing"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "options" : {
+            "$ref" : "#/components/schemas/CertificateOptions"
+          },
+          "orientation" : {
+            "type" : "string"
+          },
+          "pageSize" : {
+            "type" : "string"
+          },
+          "palette" : {
+            "type" : "string"
+          },
+          "signatures" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CertificateSignature"
+            }
+          },
+          "texts" : {
+            "$ref" : "#/components/schemas/CertificateTexts"
+          }
+        },
+        "required" : [ "design", "options", "orientation", "pageSize", "palette", "signatures", "texts" ]
+      },
+      "CertificateTemplateView" : {
+        "type" : "object",
+        "description" : "A certificate template as the managers see it",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "backgroundArtId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "badgeIds" : {
+            "type" : "array",
+            "description" : "The badges that print with this template",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "design" : {
+            "type" : "string"
+          },
+          "emblemArtId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "isDefault" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "options" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "boolean"
+            }
+          },
+          "orientation" : {
+            "type" : "string"
+          },
+          "pageSize" : {
+            "type" : "string"
+          },
+          "palette" : {
+            "type" : "string"
+          },
+          "signatures" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SignatureView"
+            }
+          },
+          "texts" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "string"
+              }
+            },
+            "description" : "language code to {headline, presented, closing}; an absent text is replaced by the catalog's sentence at print time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "active", "badgeIds", "createdAt", "design", "id", "isDefault", "name", "options", "orientation", "pageSize", "palette", "signatures", "texts", "updatedAt" ]
+      },
+      "CertificateTexts" : {
+        "type" : "object",
+        "description" : "The texts of the template in the language asked for: raw and absent (null) when the school wrote none; the client then uses its catalog's sentence",
+        "properties" : {
+          "closing" : {
+            "type" : "string"
+          },
+          "headline" : {
+            "type" : "string"
+          },
+          "presented" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CertificateView" : {
+        "type" : "object",
+        "description" : "Everything the web needs to draw one certificate of an earned badge (no other call is needed)",
+        "properties" : {
+          "awardedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "badge" : {
+            "$ref" : "#/components/schemas/CertificateBadge"
+          },
+          "language" : {
+            "type" : "string",
+            "description" : "The language of the texts: the one asked for, else the viewer's when the school offers it, else the school's default"
+          },
+          "languages" : {
+            "type" : "array",
+            "description" : "The school's content languages (the school's default first)",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "school" : {
+            "$ref" : "#/components/schemas/CertificateSchool"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "template" : {
+            "$ref" : "#/components/schemas/CertificateTemplateData"
+          }
+        },
+        "required" : [ "awardedAt", "badge", "language", "languages", "school", "studentId", "studentName", "template" ]
+      },
       "ChangePasswordRequest" : {
         "type" : "object",
         "properties" : {
@@ -63501,6 +64250,40 @@
         },
         "required" : [ "classes", "schoolId", "schoolName", "schoolSlug", "status" ]
       },
+      "ClassCertificates" : {
+        "type" : "object",
+        "description" : "The certificates of every active student of a class who holds one badge (at most 200, by name)",
+        "properties" : {
+          "badgeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "certificates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CertificateView"
+            }
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "languages" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "truncated" : {
+            "type" : "boolean",
+            "description" : "True when the class has more holders than the 200 shown"
+          }
+        },
+        "required" : [ "badgeId", "certificates", "classId", "language", "languages", "truncated" ]
+      },
       "ClassOverride" : {
         "type" : "object",
         "properties" : {
@@ -63531,6 +64314,10 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "canPrintCertificates" : {
+            "type" : "boolean",
+            "description" : "True when the school has the certificates feature and badges on: the class's teachers may print a badge's certificates for the class (GET .../classes/{classId}/badges/{badgeId}/certificates)"
+          },
           "classId" : {
             "type" : "string",
             "format" : "uuid"
@@ -63557,7 +64344,7 @@
             "format" : "int32"
           }
         },
-        "required" : [ "academicYearId", "classId", "settings", "students" ]
+        "required" : [ "academicYearId", "canPrintCertificates", "classId", "settings", "students" ]
       },
       "ClassSheet" : {
         "type" : "object",
@@ -64332,6 +65119,98 @@
             "type" : "string",
             "maxLength" : 64,
             "minLength" : 0
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "CreateCertificateArt" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "description" : "What the image is for: BACKGROUND (the whole page), EMBLEM (a seal or crest at the bottom middle) or SIGNATURE (a scanned signature)",
+            "enum" : [ "BACKGROUND", "EMBLEM", "SIGNATURE" ]
+          },
+          "mediaId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "A READY upload of purpose CERTIFICATE_ART for this school, made by the caller"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 1
+          }
+        },
+        "required" : [ "kind", "mediaId", "name" ]
+      },
+      "CreateCertificateTemplate" : {
+        "type" : "object",
+        "description" : "A new template. design: CLASSIC, RIBBON, STARS, MODERN or PLAIN (default CLASSIC); palette: GRAPE, SKY, MEADOW, SUNSHINE, CORAL or SLATE (default GRAPE); pageSize A4 or LETTER; orientation LANDSCAPE or PORTRAIT. Anything outside the vocabulary (an unknown key in texts, options or the signatures, a value outside a list), a language the school does not offer or art of another school, of the wrong kind or inactive is 400 certificate.template_invalid",
+        "properties" : {
+          "backgroundArtId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "badgeIds" : {
+            "type" : "array",
+            "description" : "The badges that print with this template; a badge has one template, so listing it here moves it",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 500,
+            "minItems" : 0
+          },
+          "design" : {
+            "type" : "string"
+          },
+          "emblemArtId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "isDefault" : {
+            "type" : "boolean",
+            "description" : "Make this the school's default template (the previous default stops being one)"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 1
+          },
+          "options" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "boolean"
+            },
+            "description" : "showLogo, showSchoolName, showBadgeIcon, showBadgeDescription, showDate (booleans; all true except showBadgeDescription)"
+          },
+          "orientation" : {
+            "type" : "string"
+          },
+          "pageSize" : {
+            "type" : "string"
+          },
+          "palette" : {
+            "type" : "string"
+          },
+          "signatures" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SignatureInput"
+            },
+            "maxItems" : 2,
+            "minItems" : 0
+          },
+          "texts" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "string"
+              }
+            },
+            "description" : "language code to {headline (80), presented (120), closing (240)}, all optional, plain text"
           }
         },
         "required" : [ "name" ]
@@ -76760,7 +77639,7 @@
           },
           "purpose" : {
             "type" : "string",
-            "enum" : [ "AVATAR", "POST", "STORY", "MESSAGE", "PORTFOLIO", "SUBMISSION", "ASSIGNMENT", "LIBRARY", "COURSE", "RECORDING", "TRANSCRIPT", "VERIFICATION_DOC", "IMPORT_FILE", "REPORT", "BRANDING", "SAFEGUARDING", "ID_PHOTO", "GROUP_CLASS", "REPORT_EXPORT" ]
+            "enum" : [ "AVATAR", "POST", "STORY", "MESSAGE", "PORTFOLIO", "SUBMISSION", "ASSIGNMENT", "LIBRARY", "COURSE", "RECORDING", "TRANSCRIPT", "VERIFICATION_DOC", "IMPORT_FILE", "REPORT", "BRANDING", "SAFEGUARDING", "ID_PHOTO", "GROUP_CLASS", "REPORT_EXPORT", "CERTIFICATE_ART" ]
           },
           "sizeBytes" : {
             "type" : "integer",
@@ -80867,7 +81746,7 @@
           },
           "purpose" : {
             "type" : "string",
-            "enum" : [ "AVATAR", "POST", "STORY", "MESSAGE", "PORTFOLIO", "SUBMISSION", "ASSIGNMENT", "LIBRARY", "COURSE", "RECORDING", "TRANSCRIPT", "VERIFICATION_DOC", "IMPORT_FILE", "REPORT", "BRANDING", "SAFEGUARDING", "ID_PHOTO", "GROUP_CLASS", "REPORT_EXPORT" ]
+            "enum" : [ "AVATAR", "POST", "STORY", "MESSAGE", "PORTFOLIO", "SUBMISSION", "ASSIGNMENT", "LIBRARY", "COURSE", "RECORDING", "TRANSCRIPT", "VERIFICATION_DOC", "IMPORT_FILE", "REPORT", "BRANDING", "SAFEGUARDING", "ID_PHOTO", "GROUP_CLASS", "REPORT_EXPORT", "CERTIFICATE_ART" ]
           }
         },
         "required" : [ "contextTypes", "maxBytesByMimeType", "purpose" ]
@@ -86023,6 +86902,52 @@
         },
         "required" : [ "digestMode", "timezone" ]
       },
+      "SignatureInput" : {
+        "type" : "object",
+        "description" : "One signature block of a template: a typed name (not linked to an account), a title per language and an optional scanned signature (art of kind SIGNATURE)",
+        "properties" : {
+          "artId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 1
+          },
+          "titles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "language code to title (at most 80 characters), languages of the school only"
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "SignatureView" : {
+        "type" : "object",
+        "properties" : {
+          "artId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "position" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "titles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "name", "position", "titles" ]
+      },
       "SkippedStudent" : {
         "type" : "object",
         "properties" : {
@@ -87391,6 +88316,10 @@
               "$ref" : "#/components/schemas/StudentBadgeView"
             }
           },
+          "certificatesAvailable" : {
+            "type" : "boolean",
+            "description" : "True when the school has the certificates feature and badges on and the caller may print this student's badge certificates (GET .../students/{studentId}/badges/{badgeId}/certificate)"
+          },
           "displayName" : {
             "type" : "string"
           },
@@ -87407,7 +88336,7 @@
             "format" : "uuid"
           }
         },
-        "required" : [ "accessLevel", "badges", "displayName", "school", "studentId" ]
+        "required" : [ "accessLevel", "badges", "certificatesAvailable", "displayName", "school", "studentId" ]
       },
       "StudentTotal" : {
         "type" : "object",
@@ -97447,6 +98376,94 @@
         },
         "required" : [ "name", "status" ]
       },
+      "UpdateCertificateArt" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 1
+          }
+        }
+      },
+      "UpdateCertificateTemplate" : {
+        "type" : "object",
+        "description" : "A partial change: only the fields present change. texts, options, signatures and badgeIds, when present, replace the whole value; backgroundArtId and emblemArtId cannot be cleared by omission, send 'clearBackground' / 'clearEmblem'",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "backgroundArtId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "badgeIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 500,
+            "minItems" : 0
+          },
+          "clearBackground" : {
+            "type" : "boolean"
+          },
+          "clearEmblem" : {
+            "type" : "boolean"
+          },
+          "design" : {
+            "type" : "string"
+          },
+          "emblemArtId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "isDefault" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 1
+          },
+          "options" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "boolean"
+            }
+          },
+          "orientation" : {
+            "type" : "string"
+          },
+          "pageSize" : {
+            "type" : "string"
+          },
+          "palette" : {
+            "type" : "string"
+          },
+          "signatures" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SignatureInput"
+            },
+            "maxItems" : 2,
+            "minItems" : 0
+          },
+          "texts" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "string"
+              }
+            }
+          }
+        }
+      },
       "UpdateClassRequest" : {
         "type" : "object",
         "properties" : {
@@ -98110,7 +99127,7 @@
           },
           "purpose" : {
             "type" : "string",
-            "enum" : [ "AVATAR", "POST", "STORY", "MESSAGE", "PORTFOLIO", "SUBMISSION", "ASSIGNMENT", "LIBRARY", "COURSE", "RECORDING", "TRANSCRIPT", "VERIFICATION_DOC", "IMPORT_FILE", "REPORT", "BRANDING", "SAFEGUARDING", "ID_PHOTO", "GROUP_CLASS", "REPORT_EXPORT" ]
+            "enum" : [ "AVATAR", "POST", "STORY", "MESSAGE", "PORTFOLIO", "SUBMISSION", "ASSIGNMENT", "LIBRARY", "COURSE", "RECORDING", "TRANSCRIPT", "VERIFICATION_DOC", "IMPORT_FILE", "REPORT", "BRANDING", "SAFEGUARDING", "ID_PHOTO", "GROUP_CLASS", "REPORT_EXPORT", "CERTIFICATE_ART" ]
           },
           "sha256" : {
             "type" : "string",

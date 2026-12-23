@@ -61,14 +61,17 @@ public class PointViews {
 
 	private final BadgeService badges;
 
+	private final CertificateAccess certificates;
+
 	private final JsonMapper json;
 
 	PointViews(JdbcClient jdbc, EngagementAccess access, EngagementSettings settings, BadgeService badges,
-			JsonMapper json) {
+			CertificateAccess certificates, JsonMapper json) {
 		this.jdbc = jdbc;
 		this.access = access;
 		this.settings = settings;
 		this.badges = badges;
+		this.certificates = certificates;
 		this.json = json;
 	}
 
@@ -93,7 +96,8 @@ public class PointViews {
 		rows.sort(Comparator.comparing((StudentTotal s) -> s.displayName().toLowerCase(Locale.ROOT)).thenComparing(StudentTotal::studentId));
 		return new ClassPoints(classId, ref.academicYearId(), rows, positive, needsWork, positive + needsWork,
 				new EngagementSettingsView(this.settings.needsWork(schoolId), this.settings.leaderboard(schoolId),
-						this.settings.badges(schoolId), this.settings.undoWindowSeconds(schoolId)));
+						this.settings.badges(schoolId), this.settings.undoWindowSeconds(schoolId)),
+				this.certificates.sheetAvailable(schoolId));
 	}
 
 	public Leaderboard leaderboard(CurrentUser user, UUID schoolId, UUID classId) {
@@ -160,7 +164,8 @@ public class PointViews {
 		PersonCard card = this.access.people().cards(List.of(studentId)).get(studentId);
 		List<StudentBadgeView> earned = this.badges.badgesOf(schoolId, studentId);
 		return new StudentPoints(studentId, (card != null) ? card.displayName() : "", (card != null) ? card.avatar() : null,
-				(card != null) ? card.avatarConfig() : null, DataAccessLevel.BASIC, year, school, home, earned);
+				(card != null) ? card.avatarConfig() : null, DataAccessLevel.BASIC, year, school, home, earned,
+				this.certificates.available(user, schoolId, studentId));
 	}
 
 	/** The timeline of one section, newest first. {@code section} HOME needs the student or an ACTIVE guardian. */
@@ -311,7 +316,8 @@ public class PointViews {
 	}
 
 	public record ClassPoints(@NotNull UUID classId, @NotNull UUID academicYearId, @NotNull List<StudentTotal> students,
-			int positiveTotal, int needsWorkTotal, int total, @NotNull EngagementSettingsView settings) {
+			int positiveTotal, int needsWorkTotal, int total, @NotNull EngagementSettingsView settings,
+			@NotNull @Schema(description = "True when the school has the certificates feature and badges on: the class's teachers may print a badge's certificates for the class (GET .../classes/{classId}/badges/{badgeId}/certificates)") boolean canPrintCertificates) {
 	}
 
 	public record LeaderboardRow(int rank, @NotNull UUID studentId, @NotNull String displayName, MediaSummary avatar,
@@ -334,7 +340,8 @@ public class PointViews {
 			@Schema(description = "The year the totals cover (the school's current year by default); absent when it has none") UUID academicYearId,
 			@Schema(description = "CLASS and SCHOOL points the caller may see") @NotNull Section school,
 			@Schema(description = "Home points: only for the student and their guardians; never part of class or school totals") Section home,
-			@NotNull List<StudentBadgeView> badges) {
+			@NotNull List<StudentBadgeView> badges,
+			@NotNull @Schema(description = "True when the school has the certificates feature and badges on and the caller may print this student's badge certificates (GET .../students/{studentId}/badges/{badgeId}/certificate)") boolean certificatesAvailable) {
 	}
 
 	public record TimelineItem(@NotNull UUID id, @NotNull Instant createdAt, @NotNull PointContext context, UUID classId,

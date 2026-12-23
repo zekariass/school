@@ -79,6 +79,8 @@ class PersonalDataHooksGuardTest {
 			Map.entry("payment_settlement_reports", "payments: an imported provider settlement report with the id of the platform finance person who imported it (financial record)"),
 			Map.entry("school_billing_discounts", "schoolbilling: a school's discount with the ids of the platform billing staff who created or revoked it (accounting record, like billing's invoices)"),
 			Map.entry("timetable_generation_jobs", "timetable: a generator run with the id of the manager who asked for it (school record; ids and counts only)"),
+			Map.entry("certificate_art", "engagement: the school's own certificate art with the id of the manager who registered it (school content, D75); the image is a school asset, not a person's data"),
+			Map.entry("certificate_templates", "engagement: the school's certificate template with the id of its author (school content, D75; no person is named in it)"),
 			Map.entry("tutor_time_blocks", "tutoring: a tutor's committed time range of a booking or group session (ids and a range, no text); released when the lesson is cancelled and kept with the booking record (LEGAL_RECORD)")));
 
 	/**

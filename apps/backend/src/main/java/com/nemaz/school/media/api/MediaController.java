@@ -104,7 +104,7 @@ public class MediaController {
 
 	@GetMapping("/{id}/url")
 	@Operation(operationId = "getMediaUrl",
-			summary = "A signed GET link (5 minutes) for a variant; images need THUMB, SMALL or MEDIUM")
+			summary = "A signed GET link (5 minutes) for a variant; images need THUMB, SMALL or MEDIUM (LARGE only for certificate art)")
 	public ResponseEntity<UrlResponse> url(@PathVariable UUID id, @RequestParam(required = false) RequestedVariant variant) {
 		SignedUrl signed = this.reads.url(CurrentUser.require(), id, variant);
 		// a purpose whose files are private to one person (a generated report) is never kept by the browser

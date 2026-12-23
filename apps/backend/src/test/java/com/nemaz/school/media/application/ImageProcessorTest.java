@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.nio.charset.StandardCharsets;
 
+import com.nemaz.school.media.MediaPurpose;
 import com.nemaz.school.media.MediaVariant;
 import com.nemaz.school.media.application.ImageProcessor.Rendition;
 import com.nemaz.school.media.application.ImageProcessor.Result;
@@ -34,6 +35,33 @@ class ImageProcessorTest {
 			assertThat(decoded.getHeight()).isEqualTo(r.height());
 			assertThat(r.bytes()[0] & 0xFF).isEqualTo(0xFF); // JPEG
 		}
+	}
+
+	@Test
+	void certificateArtAlsoGetsALargeRenditionOfTwoThousandFourHundredPixelsAndNoOtherPurposeDoes() throws Exception {
+		byte[] original = MediaFixtures.jpeg(3600, 2400);
+
+		Result art = ImageProcessor.process(original, MediaPurpose.CERTIFICATE_ART);
+
+		assertThat(art.renditions()).extracting(Rendition::variant)
+			.containsExactly(MediaVariant.THUMB, MediaVariant.SMALL, MediaVariant.MEDIUM, MediaVariant.LARGE);
+		assertThat(rendition(art, MediaVariant.MEDIUM).width()).isEqualTo(1280);
+		Rendition large = rendition(art, MediaVariant.LARGE);
+		assertThat(large.width()).isEqualTo(2400);
+		assertThat(large.height()).isEqualTo(1600);
+		assertThat(MediaFixtures.decode(large.bytes()).getWidth()).isEqualTo(2400);
+		assertThat(MediaFixtures.hasExif(large.bytes())).isFalse();
+		for (MediaPurpose other : MediaPurpose.values()) {
+			if (other != MediaPurpose.CERTIFICATE_ART) {
+				assertThat(ImageProcessor.variantsFor(other)).as(other.name())
+					.containsExactly(MediaVariant.THUMB, MediaVariant.SMALL, MediaVariant.MEDIUM);
+			}
+		}
+		assertThat(ImageProcessor.process(original).renditions()).hasSize(3);
+		assertThat(ImageProcessor.process(original, MediaPurpose.POST).renditions()).hasSize(3);
+		// never enlarged
+		assertThat(rendition(ImageProcessor.process(MediaFixtures.jpeg(800, 600), MediaPurpose.CERTIFICATE_ART), MediaVariant.LARGE).width())
+			.isEqualTo(800);
 	}
 
 	@Test
