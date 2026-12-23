@@ -16,8 +16,8 @@ const ICONS: Record<AnnouncementType, LucideIcon> = {
 const STYLES: Record<AnnouncementType, string> = {
   NORMAL: "bg-muted text-muted-foreground",
   IMPORTANT: "bg-warning/20 text-foreground",
-  URGENT: "bg-destructive text-white",
-  SAFETY: "bg-destructive text-white",
+  URGENT: "bg-destructive text-destructive-foreground",
+  SAFETY: "bg-destructive text-destructive-foreground",
 };
 
 const TILE_ICONS: Record<AnnouncementType, LucideIcon> = {

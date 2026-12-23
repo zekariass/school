@@ -113,7 +113,7 @@ function Row({ summary }: { summary: InquirySummary }) {
       </span>
       {summary.lastMessageAt ? <RelativeTime instant={summary.lastMessageAt} className="text-xs text-muted-foreground" /> : null}
       {badge ? (
-        <span className="grid min-w-6 place-items-center rounded-full bg-destructive px-1.5 text-xs leading-6 font-bold text-white" aria-label={t("unread", { count: summary.unread })} data-testid="inquiry-unread">
+        <span className="grid min-w-6 place-items-center rounded-full bg-destructive px-1.5 text-xs leading-6 font-bold text-destructive-foreground" aria-label={t("unread", { count: summary.unread })} data-testid="inquiry-unread">
           {badge}
         </span>
       ) : null}

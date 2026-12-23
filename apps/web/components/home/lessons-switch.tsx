@@ -56,8 +56,8 @@ export function LessonsSwitch({ current }: { current: "online" | "home" | "group
                 href={item.href}
                 aria-current={current === item.key ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center gap-2 rounded-full px-4 text-[0.95rem] font-semibold transition-colors",
-                  current === item.key ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  "flex min-h-11 items-center gap-2 rounded-md px-4 text-[0.95rem] transition-colors",
+                  current === item.key ? "bg-primary-soft font-semibold text-brand" : "font-medium text-muted-foreground hover:bg-raised hover:text-foreground",
                 )}
               >
                 <item.icon className={cn("size-5", current === item.key && "text-brand")} aria-hidden />

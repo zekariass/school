@@ -167,10 +167,11 @@ describe("the platform navigation", () => {
 });
 
 describe("the console look", () => {
-  it("styles the current page as the soft brand pill, like the school sidebar", () => {
+  it("styles the current page as the soft brand row, like the school sidebar", () => {
     const html = nav([P.auditRead]);
-    expect(html).toMatch(/<a[^>]*(aria-current="page"[^>]*class="[^"]*|class="[^"]*)bg-accent text-accent-foreground/);
-    expect(html).toContain("rounded-full");
+    expect(html).toMatch(/<a[^>]*(aria-current="page"[^>]*class="[^"]*|class="[^"]*)bg-primary-soft font-semibold text-brand/);
+    expect(html).toContain("rounded-md");
+    expect(html).not.toContain("rounded-full");
     expect(html).not.toContain("bg-primary text-primary-foreground");
   });
 

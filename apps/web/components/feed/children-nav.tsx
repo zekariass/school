@@ -91,7 +91,7 @@ export function ChildrenNav({
           <MegaphoneIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
           <span className="flex-1">{t("announcements")}</span>
           {unread > 0 ? (
-            <span className="grid min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-xs leading-5 font-bold text-white" aria-label={t("unread", { count: unread })}>
+            <span className="grid min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-xs leading-5 font-bold text-destructive-foreground" aria-label={t("unread", { count: unread })}>
               {badgeText(unread)}
             </span>
           ) : null}

@@ -41,8 +41,8 @@ export function TutoringTabs() {
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center gap-2 rounded-full px-4 text-[0.95rem] font-semibold transition-colors",
-                  active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  "flex min-h-11 items-center gap-2 rounded-md px-4 text-[0.95rem] transition-colors",
+                  active ? "bg-primary-soft font-semibold text-brand" : "font-medium text-muted-foreground hover:bg-raised hover:text-foreground",
                 )}
               >
                 <tab.icon className={cn("size-5", active && "text-brand")} aria-hidden />
