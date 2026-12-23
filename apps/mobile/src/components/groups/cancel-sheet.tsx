@@ -73,7 +73,7 @@ export function CancelEnrolmentSheet({ enrolmentId, onClose }: { enrolmentId: st
       />
       {cancel.isError ? <ProblemBanner error={cancel.error} fallbackTitle={t('mobile.groups.cancel.failed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
       <Button variant="destructive" label={t('mobile.groups.cancel.confirm')} disabled={!reason || !fresh} loading={cancel.isPending} onPress={() => cancel.mutate()} />
-      <Button variant="ghost" label={t('mobile.groups.cancel.keep')} onPress={onClose} />
+      <Button variant="secondary" label={t('mobile.groups.cancel.keep')} onPress={onClose} />
     </Sheet>
   );
 }

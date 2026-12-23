@@ -98,7 +98,7 @@ function Body({ place }: { place: GroupPlace }) {
 
       <HomeNote />
 
-      {place.classId ? <Button variant="ghost" label={t('mobile.groups.home.place.viewClass')} onPress={() => router.push({ pathname: '/tutor-directory/group-class/[classId]', params: { classId: place.classId! } })} /> : null}
+      {place.classId ? <Button variant="secondary" label={t('mobile.groups.home.place.viewClass')} onPress={() => router.push({ pathname: '/tutor-directory/group-class/[classId]', params: { classId: place.classId! } })} /> : null}
       {actions.cancel && placeId ? <Button variant="destructive" label={t(kind === 'withdraw' ? 'mobile.groups.home.place.withdraw' : 'mobile.groups.home.place.cancel')} onPress={() => setEnding(true)} /> : null}
       {ending && placeId ? (
         <PlaceReasonSheet

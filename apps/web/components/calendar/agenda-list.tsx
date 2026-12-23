@@ -46,7 +46,7 @@ export function AgendaList({
   const shown = showEmpty ? days : days.filter((iso) => entriesOn(buckets, iso).length > 0);
   if (shown.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground" data-testid="calendar-empty">
+      <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground" data-testid="calendar-empty">
         {t("emptyRange")}
       </p>
     );
@@ -59,7 +59,7 @@ export function AgendaList({
           <li key={iso} data-iso={iso} data-testid="agenda-day">
             <section aria-labelledby={`agenda-${iso}`} className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2">
-                <Heading id={`agenda-${iso}`} className={cn("text-base font-bold", iso === today && "text-primary")}>
+                <Heading id={`agenda-${iso}`} className={cn("text-base font-bold", iso === today && "text-brand")}>
                   {dayLabel(iso, system, locale)}
                   {iso === today ? <span className="ms-2 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">{t("today")}</span> : null}
                 </Heading>

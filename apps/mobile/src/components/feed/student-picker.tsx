@@ -86,7 +86,7 @@ export function StudentTagger({
                 <SymbolView
                   name={on ? { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' } : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }}
                   size={24}
-                  tintColor={on ? colors.primary : colors.mutedForeground}
+                  tintColor={on ? colors.brand : colors.mutedForeground}
                 />
                 <Text style={{ flex: 1 }}>{option.name}</Text>
               </Pressable>

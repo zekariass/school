@@ -24,7 +24,7 @@ export function PlanHistory({ plan }: { plan: Plan }) {
 
   return (
     <section aria-labelledby="lesson-plan-history-title" className="flex flex-col gap-3" data-testid="lesson-plan-history">
-      <h2 id="lesson-plan-history-title" className="text-lg font-bold">
+      <h2 id="lesson-plan-history-title" className="text-heading">
         {t("title")}
       </h2>
       {revisions.length === 0 ? (
@@ -34,13 +34,13 @@ export function PlanHistory({ plan }: { plan: Plan }) {
           {revisions.map((revision) => {
             const review = reviews.find((r) => r.revision === revision.revision);
             return (
-              <li key={revision.revision} className="flex flex-col gap-2 rounded-2xl border bg-card p-4">
+              <li key={revision.revision} className="flex flex-col gap-2 rounded-lg border bg-card p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm">
                     <span className="font-semibold">{t("revision", { number: revision.revision })}</span>{" "}
                     <span className="text-muted-foreground">{t("submittedAt", { time: formatInstant(revision.submittedAt) })}</span>
                   </p>
-                  <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => setOpen(revision.revision)} data-testid="lesson-plan-revision-open">
+                  <Button type="button" variant="outline" size="sm" onClick={() => setOpen(revision.revision)} data-testid="lesson-plan-revision-open">
                     {t("open", { number: revision.revision })}
                   </Button>
                 </div>

@@ -58,7 +58,7 @@ function Refunds() {
   return (
     <div className={pageContainerClass("wide")}>
       <PageHeader icon={SECTION_ICONS.tutoringRefunds} title={t("refunds.title")} description={t("refunds.subtitle")} />
-      <div className="rounded-2xl border bg-card p-3">
+      <div className="rounded-lg border bg-card p-3">
         <ChipGroup<RefundStatus>
           label={t("filters.status")}
           testId="refund-filter-status"
@@ -90,7 +90,7 @@ export function RefundRow({ refund }: { refund: PlatformRefund }) {
   const [dialog, setDialog] = useState<"approve" | "record" | null>(null);
   const status = refund.status ?? "REQUESTED";
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="ops-refund-row" data-status={status}>
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="ops-refund-row" data-status={status}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-lg font-bold tabular-nums">{amount(refund.amountMinor, refund.currencyCode)}</p>
@@ -105,7 +105,7 @@ export function RefundRow({ refund }: { refund: PlatformRefund }) {
             ) : (
               <>
                 {t("refundRow.lesson")}{" "}
-                <Link href={`/platform/tutoring/bookings/${refund.bookingId}`} className="font-mono text-xs font-semibold text-primary underline-offset-4 hover:underline">
+                <Link href={`/platform/tutoring/bookings/${refund.bookingId}`} className="font-mono text-xs font-semibold text-brand underline-offset-4 hover:underline">
                   {shortId(refund.bookingId)}
                 </Link>
               </>
@@ -126,7 +126,7 @@ export function RefundRow({ refund }: { refund: PlatformRefund }) {
       </div>
       {status === "REQUESTED" ? (
         <div>
-          <Button type="button" className="min-h-11" onClick={() => setDialog("approve")} data-testid="refund-approve">
+          <Button type="button" onClick={() => setDialog("approve")} data-testid="refund-approve">
             <CheckIcon aria-hidden />
             {t("refundRow.approve")}
           </Button>
@@ -134,7 +134,7 @@ export function RefundRow({ refund }: { refund: PlatformRefund }) {
       ) : null}
       {status === "APPROVED" ? (
         <div>
-          <Button type="button" className="min-h-11" onClick={() => setDialog("record")} data-testid="refund-record">
+          <Button type="button" onClick={() => setDialog("record")} data-testid="refund-record">
             <ReceiptIcon aria-hidden />
             {t("refundRow.record")}
           </Button>

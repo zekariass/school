@@ -25,32 +25,32 @@ export function FilterSection({
   children: ReactNode;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const [open, setOpen] = useState(startOpen);
   const shown = open || forceOpen;
   return (
-    <View style={{ borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
+    <View style={{ borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: shown ? spacing[3] : 0 }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={count > 0 ? t('mobile.tutoring.filters.sectionSet', { title, count }) : title}
         accessibilityState={{ expanded: shown }}
         onPress={() => setOpen(!shown)}
-        style={{ minHeight: minTouchTarget, flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingHorizontal: spacing[4], backgroundColor: colors.muted }}>
-        <Text variant="label" style={{ flex: 1 }}>
+        style={{ minHeight: minTouchTarget, flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
+        <Text variant="heading" style={{ flex: 1 }}>
           {title}
         </Text>
         {count > 0 ? (
-          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary }}>
-            <Text dense variant="caption" style={{ color: colors.primaryForeground }}>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ minWidth: 24, height: 24, borderRadius: radiusRoles.tag, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft }}>
+            <Text dense variant="caption" style={{ color: colors.brand }}>
               {count}
             </Text>
           </View>
         ) : null}
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name={{ ios: shown ? 'chevron.up' : 'chevron.down', android: shown ? 'expand_less' : 'expand_more', web: 'expand_more' } as SymbolViewProps['name']} size={14} tintColor={colors.primary} />
+          <SymbolView name={{ ios: shown ? 'chevron.up' : 'chevron.down', android: shown ? 'expand_less' : 'expand_more', web: 'expand_more' } as SymbolViewProps['name']} size={14} tintColor={colors.brand} />
         </View>
       </Pressable>
-      {shown ? <View style={{ padding: spacing[4], gap: spacing[4] }}>{children}</View> : null}
+      {shown ? <View style={{ paddingTop: spacing[2], gap: spacing[4] }}>{children}</View> : null}
     </View>
   );
 }

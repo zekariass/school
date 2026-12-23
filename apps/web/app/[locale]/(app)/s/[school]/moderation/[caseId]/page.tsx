@@ -15,7 +15,7 @@ export async function generateMetadata() {
 /** `caseId` is runtime data, read inside Suspense. */
 export default function SchoolCasePage({ params }: PageProps<"/[locale]/s/[school]/moderation/[caseId]">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-lg" />}>
       <Detail params={params} />
     </Suspense>
   );

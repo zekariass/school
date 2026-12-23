@@ -59,7 +59,7 @@ export function useConversationTitle() {
 export function PersonBadge({ name, className }: { name: PersonName; className?: string }) {
   const initials = initialsOf(name);
   return (
-    <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-bold text-primary", className)}>
+    <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-bold text-brand", className)}>
       {initials || <UserRoundIcon className="size-5" />}
     </span>
   );

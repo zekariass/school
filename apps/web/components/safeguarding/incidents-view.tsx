@@ -59,7 +59,7 @@ function IncidentList() {
         title={t("title")}
         description={scope.kind === "school" ? t("subtitleSchool", { school: scope.schoolName ?? "" }) : t("subtitlePlatform")}
       />
-      <div className="flex flex-col gap-2 rounded-2xl border bg-card p-3">
+      <div className="flex flex-col gap-2 rounded-lg border bg-card p-3">
         <ChipGroup
           label={t("filters.status")}
           testId="incident-filter-status"
@@ -100,7 +100,7 @@ export function IncidentRow({ item, basePath, userId }: { item: IncidentSummary;
   const urgent = item.severity === "HIGH" || item.severity === "CRITICAL";
   return (
     <li data-testid="incident-row" data-severity={item.severity}>
-      <Link href={`${basePath}/${item.id}`} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 hover:bg-accent/40">
+      <Link href={`${basePath}/${item.id}`} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 hover:bg-accent/40">
         <ShieldCheckIcon className={urgent ? "size-5 shrink-0 text-destructive" : "size-5 shrink-0 text-muted-foreground"} aria-hidden />
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{t(`category.${knownOr(item.category, INCIDENT_CATEGORIES, "OTHER")}`)}</p>

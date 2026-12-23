@@ -15,7 +15,7 @@ import { useSchool } from "@/components/school/school-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
 import { errorMessage } from "@/lib/console/errors";
@@ -72,36 +72,34 @@ export function RolesView() {
           {t("empty")}
         </EmptyNotice>
       ) : (
-        <div className="rounded-2xl border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("columns.person")}</TableHead>
-                <TableHead>{t("columns.role")}</TableHead>
-                <TableHead>{t("columns.since")}</TableHead>
-                {manage ? <TableHead className="text-end">{t("columns.actions")}</TableHead> : null}
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("columns.person")}</TableHead>
+              <TableHead>{t("columns.role")}</TableHead>
+              <TableHead>{t("columns.since")}</TableHead>
+              {manage ? <TableHead className="text-end">{t("columns.actions")}</TableHead> : null}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {roles.data.map((row) => (
+              <TableRow key={`${row.userId}-${row.role}`}>
+                <TableCell className="font-semibold whitespace-normal">{row.displayName}</TableCell>
+                <TableCell>
+                  <Badge variant="secondary">{t(`roleNames.${row.role}`)}</Badge>
+                </TableCell>
+                <TableCell>{formatInstant(row.grantedAt)}</TableCell>
+                {manage ? (
+                  <TableNumberCell>
+                    <Button size="sm" variant="outline" aria-label={t("removeNamed", { name: row.displayName, role: t(`roleNames.${row.role}`) })} onClick={() => setRemoving(row)}>
+                      {t("remove")}
+                    </Button>
+                  </TableNumberCell>
+                ) : null}
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {roles.data.map((row) => (
-                <TableRow key={`${row.userId}-${row.role}`}>
-                  <TableCell className="font-semibold whitespace-normal">{row.displayName}</TableCell>
-                  <TableCell>
-                    <Badge variant="secondary">{t(`roleNames.${row.role}`)}</Badge>
-                  </TableCell>
-                  <TableCell>{formatInstant(row.grantedAt)}</TableCell>
-                  {manage ? (
-                    <TableCell className="text-end">
-                      <Button size="sm" variant="outline" aria-label={t("removeNamed", { name: row.displayName, role: t(`roleNames.${row.role}`) })} onClick={() => setRemoving(row)}>
-                        {t("remove")}
-                      </Button>
-                    </TableCell>
-                  ) : null}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+        </Table>
       )}
       {adding ? <AddRoleDialog onClose={() => setAdding(false)} /> : null}
       {removing ? (

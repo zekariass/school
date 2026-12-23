@@ -7,11 +7,13 @@ import { useTranslations } from 'use-intl';
 
 import { Avatar } from '@/components/avatar';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, Screen, Text, TextField } from '@/components/ui';
+import { ScreenBand } from '@/components/band';
+import { Button, EmptyState, Screen, Text, TextField } from '@/components/ui';
 import { api } from '@/lib/api';
 import { ApiRequestError, request, unwrap } from '@/lib/api-error';
 import { invalidateRoster, useMyClass, useRoster, useStudentSearch } from '@/lib/people/queries';
 import { addCandidates, selectAll, toggleSelection, withoutMembers } from '@/lib/people/selection';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 const DEBOUNCE_MS = 300;
@@ -19,7 +21,7 @@ const DEBOUNCE_MS = 300;
 /** Pick students of the school who are not in this class yet and add them in one go. */
 export default function AddStudents() {
   const t = useTranslations();
-  const { spacing, colors, radii } = useAppTheme();
+  const { spacing, colors, radiusRoles } = useAppTheme();
   const { classId } = useLocalSearchParams<{ classId: string }>();
   const { cls } = useMyClass(classId);
   const roster = useRoster(cls?.schoolId, classId);
@@ -64,6 +66,7 @@ export default function AddStudents() {
 
   return (
     <Screen edges={['bottom']} contentStyle={{ gap: spacing[3] }}>
+      <ScreenBand title={t('mobile.classes.add.title')} />
       <TextField
         label={t('mobile.classes.add.searchLabel')}
         value={search}
@@ -106,9 +109,7 @@ export default function AddStudents() {
           ListHeaderComponent={
             candidates.length > 0 ? (
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text tone="muted" variant="caption">
-                  {t('mobile.classes.add.selected', { count: selected.size })}
-                </Text>
+                <Text variant="label">{t('mobile.classes.add.selected', { count: selected.size })}</Text>
                 <Button
                   variant="ghost"
                   fullWidth={false}
@@ -119,19 +120,17 @@ export default function AddStudents() {
             ) : undefined
           }
           ListEmptyComponent={
-            <View style={{ gap: spacing[3], paddingVertical: spacing[6] }}>
-              <Text variant="heading" style={{ textAlign: 'center' }}>
-                {t(q ? 'mobile.classes.add.noMatchTitle' : 'mobile.classes.add.emptyTitle')}
-              </Text>
-              <Text tone="muted" style={{ textAlign: 'center' }}>
-                {t(q ? 'mobile.classes.add.noMatchBody' : 'mobile.classes.add.emptyBody')}
-              </Text>
+            <EmptyState
+              icon={{ ios: 'person.fill.questionmark', android: 'person_search' }}
+              title={t(q ? 'mobile.classes.add.noMatchTitle' : 'mobile.classes.add.emptyTitle')}
+              body={t(q ? 'mobile.classes.add.noMatchBody' : 'mobile.classes.add.emptyBody')}>
               <Button
                 variant="secondary"
+                size="medium"
                 label={t('mobile.classes.newStudent.action')}
                 onPress={() => router.replace({ pathname: '/class/[classId]/new-student', params: { classId: classId! } })}
               />
-            </View>
+            </EmptyState>
           }
           ListFooterComponent={found.isFetchingNextPage ? <ActivityIndicator color={colors.primary} /> : undefined}
           renderItem={({ item }) => {
@@ -147,13 +146,12 @@ export default function AddStudents() {
                   alignItems: 'center',
                   gap: spacing[3],
                   padding: spacing[3],
-                  borderRadius: radii.xl,
-                  backgroundColor: checked ? colors.accent : colors.card,
-                  borderWidth: 1,
+                  borderRadius: radiusRoles.card,
+                  backgroundColor: checked ? colors.primarySoft : pressed ? colors.pressed : colors.card,
+                  borderWidth: checked ? 2 : 1,
                   borderColor: checked ? colors.primary : colors.border,
-                  opacity: pressed ? 0.85 : 1,
                 })}>
-                <Avatar mediaId={item.avatar?.id} name={item.displayName} seed={item.id} config={item.avatarConfig} size={48} maxInitials={1} />
+                <Avatar mediaId={item.avatar?.id} name={item.displayName} seed={item.id} config={item.avatarConfig} size={40} />
                 <Text variant="label" style={{ flex: 1 }} numberOfLines={2}>
                   {item.displayName}
                 </Text>
@@ -163,8 +161,8 @@ export default function AddStudents() {
                     android: checked ? 'check_circle' : 'circle',
                     web: checked ? 'check_circle' : 'circle',
                   }}
-                  size={26}
-                  tintColor={checked ? colors.primary : colors.mutedForeground}
+                  size={24}
+                  tintColor={checked ? colors.brand : colors.tertiaryForeground}
                 />
               </Pressable>
             );
@@ -172,12 +170,14 @@ export default function AddStudents() {
         />
       )}
 
+      <View style={{ marginHorizontal: -SCREEN_INSET, paddingHorizontal: SCREEN_INSET, paddingTop: spacing[3], borderTopWidth: 1, borderTopColor: colors.border }}>
       <Button
         label={ids.length === 0 ? t('mobile.classes.add.submitNone') : t('mobile.classes.add.submit', { count: ids.length })}
         onPress={() => add.mutate()}
         loading={add.isPending}
         disabled={ids.length === 0}
       />
+      </View>
     </Screen>
   );
 }

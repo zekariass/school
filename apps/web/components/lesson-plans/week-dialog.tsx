@@ -79,7 +79,7 @@ export function WeekDialog({ onClose }: { onClose: () => void }) {
             <ul className="flex max-h-72 flex-col gap-1.5 overflow-y-auto">
               {result.created.map((plan) => (
                 <li key={plan.id}>
-                  <Link href={lessonPlanPath(school.slug, plan.id)} className="flex min-h-11 flex-col justify-center rounded-xl border px-3 py-2 hover:bg-muted">
+                  <Link href={lessonPlanPath(school.slug, plan.id)} className="flex min-h-11 flex-col justify-center rounded-md border px-3 py-2 hover:bg-muted">
                     <span className="text-sm font-semibold">{plan.title}</span>
                     <span className="text-xs text-muted-foreground">{formatDate(plan.planDate)}</span>
                   </Link>

@@ -43,7 +43,7 @@ export function TutorReviewsTab() {
     <Card data-testid="tutor-reviews">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <StarIcon className="size-5 text-primary" aria-hidden />
+          <StarIcon className="size-5 text-brand" aria-hidden />
           {t("title")}
         </CardTitle>
         <CardDescription>{t("hint")}</CardDescription>
@@ -52,7 +52,7 @@ export function TutorReviewsTab() {
         {query.isPending ? <LoadingRows rows={3} /> : null}
         {query.isError ? <ErrorNotice message={problemText(query.error, t("loadFailed"))} onRetry={() => void query.refetch()} /> : null}
         {summary && summary.reviewsEnabled === false ? (
-          <p role="status" className="rounded-xl border p-3 text-sm" data-testid="reviews-off">
+          <p role="status" className="rounded-lg border p-3 text-sm" data-testid="reviews-off">
             {t("off")}
           </p>
         ) : null}
@@ -69,7 +69,7 @@ export function TutorReviewsTab() {
           </div>
         ) : null}
         {summary && summary.reviewsEnabled && !summary.shownPublicly ? (
-          <p role="status" className="rounded-xl border p-3 text-sm" data-testid="not-public-yet">
+          <p role="status" className="rounded-lg border p-3 text-sm" data-testid="not-public-yet">
             {t("notShown", { min: summary.publicMinimum ?? 0 })}
           </p>
         ) : null}
@@ -94,7 +94,7 @@ function ReplyButton({ reviewId }: { reviewId: string }) {
   return (
     <>
       <div>
-        <Button type="button" variant="outline" className="min-h-11" onClick={() => setOpen(true)} data-testid="reply-review">
+        <Button type="button" variant="outline" onClick={() => setOpen(true)} data-testid="reply-review">
           <MessageSquareReplyIcon aria-hidden />
           {t("reply")}
         </Button>

@@ -62,7 +62,7 @@ function GateCardView({ card }: { card: GateCard }) {
   const withValue = card.points.filter((p) => p?.value !== undefined).length;
 
   return (
-    <Card className="h-full shadow-sm">
+    <Card className="h-full">
       <CardContent className="flex h-full flex-col gap-3 px-4 py-4">
         <h3 className="text-sm font-semibold">{name}</h3>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -97,7 +97,7 @@ function Trend({ card, label }: { card: GateCard; label: string }) {
   if (geometry.dots.length === 0) return null;
   const last = geometry.dots[geometry.dots.length - 1]!;
   return (
-    <svg role="img" aria-label={label} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="mt-auto h-14 w-full text-primary">
+    <svg role="img" aria-label={label} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="mt-auto h-14 w-full text-brand">
       <line x1="0" x2={WIDTH} y1={HEIGHT - 6} y2={HEIGHT - 6} className="stroke-border" strokeWidth="1" />
       {geometry.targetY !== undefined ? (
         <line x1="0" x2={WIDTH} y1={geometry.targetY} y2={geometry.targetY} className="stroke-muted-foreground" strokeWidth="1.5" strokeDasharray="4 4" />

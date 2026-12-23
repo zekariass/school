@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ProblemBanner } from '@/components/problem-banner';
+import { ScreenBand } from '@/components/band';
 import { Button, Screen, Text, TextField } from '@/components/ui';
 import { api } from '@/lib/api';
 import { ApiRequestError, request, unwrap } from '@/lib/api-error';
@@ -69,7 +70,7 @@ export default function NewStudent() {
 
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[5] }}>
-      <Text tone="muted">{t('mobile.classes.newStudent.intro', { class: cls?.name ?? '' })}</Text>
+      <ScreenBand title={t('mobile.classes.newStudent.title')} subtitle={t('mobile.classes.newStudent.intro', { class: cls?.name ?? '' })} />
 
       <TextField
         label={t('mobile.classes.newStudent.givenName')}
@@ -118,7 +119,9 @@ export default function NewStudent() {
 
       <View style={{ gap: spacing[2] }}>
         <Button label={t('mobile.classes.newStudent.submit')} onPress={submit} loading={create.isPending} disabled={!cls} />
-        <Text variant="caption">{t('mobile.classes.newStudent.note')}</Text>
+        <Text variant="callout" tone="muted">
+          {t('mobile.classes.newStudent.note')}
+        </Text>
       </View>
     </Screen>
   );

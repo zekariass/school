@@ -10,7 +10,7 @@ export async function generateMetadata() {
 
 export default function StudentDetailPage({ params }: PageProps<"/[locale]/s/[school]/students/[studentId]">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-lg" />}>
       <Detail params={params} />
     </Suspense>
   );

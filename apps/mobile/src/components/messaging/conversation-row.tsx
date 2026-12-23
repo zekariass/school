@@ -10,9 +10,11 @@ import type { ConversationSummary } from '@/lib/messaging/types';
 import { useDisplayZone } from '@/lib/country/place';
 import { messageTimeText } from '@/lib/messaging/time';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
+import { iconToneColors } from '@/lib/theme/controls';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Text } from '../ui';
+import { RowMeta } from '../row-meta';
+import { Text, useLargeText } from '../ui';
 
 import { useParticipantText } from './use-participant-text';
 
@@ -21,12 +23,12 @@ export function goToConversation(id: string) {
 }
 
 /**
- * One row of the inbox. The preview is the API's first 120 characters of the last message (never a body for a deleted or hidden
+ * One row of the inbox: a plain row (the list draws a hairline between rows), a round coloured mark, the name and preview. The preview is the API's first 120 characters of the last message (never a body for a deleted or hidden
  * one). A conversation a guardian only observes says so and is strictly read-only inside.
  */
 function Row({ item, now }: { item: ConversationSummary; now: number }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const { locale } = usePreferences();
   const zone = useDisplayZone();
   const personText = useParticipantText();
@@ -56,6 +58,9 @@ function Row({ item, now }: { item: ConversationSummary; now: number }) {
   const unread = unreadText(item.unreadCount);
   const when = messageTimeText(item.lastMessage?.sentAt ?? item.activityAt, now, locale, zone);
   const pending = item.status === 'PENDING_APPROVAL';
+  const large = useLargeText();
+  // A round, softly coloured mark: direct conversations blue, groups green, observed ones violet.
+  const tile = iconToneColors(observing ? 'primary' : item.type === 'DIRECT' ? 'info' : 'success', colors);
 
   const a11y = [
     titleText,
@@ -75,19 +80,19 @@ function Row({ item, now }: { item: ConversationSummary; now: number }) {
       onPress={() => goToConversation(item.id)}
       style={({ pressed }) => ({
         flexDirection: 'row',
+        flexWrap: large ? 'wrap' : 'nowrap',
         alignItems: 'center',
         gap: spacing[3],
         minHeight: minTouchTarget + 16,
-        padding: spacing[3],
-        borderRadius: radii.xl,
-        backgroundColor: pressed ? colors.muted : colors.card,
-        borderWidth: 1,
-        borderColor: colors.border,
+        paddingVertical: spacing[3],
+        paddingHorizontal: spacing[2],
+        borderRadius: radiusRoles.control,
+        backgroundColor: pressed ? colors.pressed : 'transparent',
       })}>
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+        style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: tile.soft, alignItems: 'center', justifyContent: 'center' }}>
         <SymbolView
           name={{
             ios: observing ? 'eye' : item.type === 'DIRECT' ? 'person.fill' : 'person.3.fill',
@@ -95,11 +100,11 @@ function Row({ item, now }: { item: ConversationSummary; now: number }) {
             web: 'person',
           }}
           size={22}
-          tintColor={colors.accentForeground}
+          tintColor={tile.ink}
         />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="label" numberOfLines={1} style={{ fontWeight: unread ? '700' : '500' }}>
+        <Text variant="label" numberOfLines={large ? 2 : 1} style={{ fontWeight: unread ? '700' : '500' }}>
           {titleText}
         </Text>
         {observing ? (
@@ -111,25 +116,11 @@ function Row({ item, now }: { item: ConversationSummary; now: number }) {
             {t('mobile.messaging.conversation.pendingShort')}
           </Text>
         ) : null}
-        <Text variant="caption" numberOfLines={1} style={preview.kind === 'tombstone' ? { fontStyle: 'italic' } : undefined}>
+        <Text variant="caption" numberOfLines={large ? 2 : 1} style={preview.kind === 'tombstone' ? { fontStyle: 'italic' } : undefined}>
           {previewText}
         </Text>
       </View>
-      <View style={{ alignItems: 'flex-end', gap: 6 }}>
-        <Text variant="caption" numberOfLines={1}>
-          {when}
-        </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          {item.muted ? <SymbolView name={{ ios: 'bell.slash.fill', android: 'notifications_off', web: 'notifications_off' }} size={14} tintColor={colors.mutedForeground} /> : null}
-          {unread ? (
-            <View style={{ minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: item.muted ? colors.mutedForeground : colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-              <Text variant="caption" tone="onPrimary" style={{ fontWeight: '700' }}>
-                {unread}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-      </View>
+      <RowMeta when={when} unread={unread} muted={item.muted} large={large} />
     </Pressable>
   );
 }

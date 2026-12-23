@@ -14,7 +14,7 @@ import type { Assignment, Submission } from '@/lib/assignments/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { FeedImage } from '../feed/feed-image';
-import { Button, Card, Text, TextField } from '../ui';
+import { Button, ButtonRow, Card, SectionLabel, Text, TextField } from '../ui';
 
 import { OutboxCard } from './outbox-card';
 import { useHandInPhotos } from './use-handin-photos';
@@ -98,7 +98,7 @@ function HandInForm({
   onRefresh: (() => void) | undefined;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radii, spacing, radiusRoles } = useAppTheme();
   const [state, dispatch] = useReducer(handInReducer, undefined, () => (draft ? handInFromDraft(draft) : emptyHandIn()));
   const [opened, setOpened] = useState(state);
   const group = !!assignment.groupWork;
@@ -192,9 +192,7 @@ function HandInForm({
 
   return (
     <View style={{ gap: spacing[3] }}>
-      <Text variant="heading">
-        {group ? t('mobile.assignments.team.handInTitle') : draft ? t('mobile.assignments.handIn.finishTitle') : t('mobile.assignments.handIn.title')}
-      </Text>
+      <SectionLabel label={group ? t('mobile.assignments.team.handInTitle') : draft ? t('mobile.assignments.handIn.finishTitle') : t('mobile.assignments.handIn.title')} />
       <Text variant="caption">{t('mobile.assignments.handIn.offlineHint')}</Text>
       {changed ? (
         <Card accessibilityLiveRegion="polite">
@@ -222,7 +220,7 @@ function HandInForm({
           <Text variant="label">{t('mobile.assignments.handIn.photos')}</Text>
           <Text variant="caption">{t('mobile.assignments.handIn.photosHint', { max: MAX_FILES })}</Text>
           {state.kept.map((file) => (
-            <View key={file.mediaId} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+            <View key={file.mediaId} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
               <FeedImage mediaId={file.mediaId} available={file.variants} variant="THUMB" label={t('mobile.assignments.handIn.keptPhoto')} style={{ width: 72, height: 72, borderRadius: radii.lg }} />
               <View style={{ flex: 1 }}>
                 <Text variant="caption">{t('mobile.assignments.handIn.keptPhoto')}</Text>
@@ -231,7 +229,7 @@ function HandInForm({
             </View>
           ))}
           {state.photos.map((photo, index) => (
-            <View key={photo.key} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+            <View key={photo.key} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
               <Image
                 source={{ uri: photo.uri }}
                 cachePolicy="none"
@@ -246,14 +244,10 @@ function HandInForm({
             </View>
           ))}
           {count < MAX_FILES ? (
-            <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-              <View style={{ flex: 1 }}>
-                <Button variant="ghost" label={t('media.picker.takePhoto')} onPress={() => void photos.add('camera').then(setPickerMessage)} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Button variant="ghost" label={t('media.picker.chooseFromLibrary')} onPress={() => void photos.add('library').then(setPickerMessage)} />
-              </View>
-            </View>
+            <ButtonRow gap={spacing[2]}>
+              <Button variant="ghost" label={t('media.picker.takePhoto')} onPress={() => void photos.add('camera').then(setPickerMessage)} />
+              <Button variant="ghost" label={t('media.picker.chooseFromLibrary')} onPress={() => void photos.add('library').then(setPickerMessage)} />
+            </ButtonRow>
           ) : null}
           {pickerMessage ? (
             <Text variant="caption" tone="destructive" accessibilityLiveRegion="polite">

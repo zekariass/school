@@ -163,11 +163,11 @@ export function GridEditor({
       ) : null}
 
       {options[mode].length === 0 ? (
-        <p role="status" className="rounded-2xl border border-dashed p-6 text-center text-muted-foreground">
+        <p role="status" className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">
           {t(`none.${mode}`)}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border" data-testid="grid">
+        <div className="overflow-x-auto rounded-lg border" data-testid="grid">
           <table className="w-full min-w-[40rem] border-collapse text-sm">
             <caption className="sr-only">{t("caption", { name: options[mode].find((o) => o.value === currentId)?.label ?? "" })}</caption>
             <thead>
@@ -238,7 +238,7 @@ export function GridEditor({
                         {canEdit && cell.entries.length === 0 ? (
                           <Button
                             variant="ghost"
-                            className="h-full min-h-11 w-full border border-dashed text-muted-foreground"
+                            className="h-full w-full border border-dashed text-muted-foreground"
                             aria-label={t("add", { day: weekdayName(cell.weekday, locale), period: label })}
                             onClick={() => setDialog({ preset: { classId: currentId, weekday: cell.weekday, periodId: cell.periodId } })}
                           >
@@ -311,7 +311,7 @@ function LessonTile({
   const lockMark = entry.locked && !lockButton ? <LockIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-label={t("lockedMark")} role="img" /> : null;
   if (!canEdit) {
     return (
-      <div className="flex gap-1 rounded-xl bg-accent/50 p-2 text-start" data-testid="grid-lesson">
+      <div className="flex gap-1 rounded-lg bg-accent/50 p-2 text-start" data-testid="grid-lesson">
         <span className="min-w-0 flex-1">{content}</span>
         {lockMark}
       </div>
@@ -331,7 +331,7 @@ function LessonTile({
         onClick={onOpen}
         aria-label={t("open", { subject, detail })}
         className={cn(
-          "relative flex min-h-11 w-full items-start gap-1 rounded-xl bg-accent/50 p-2 text-start outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "relative flex min-h-11 w-full items-start gap-1 rounded-md bg-accent/50 p-2 text-start outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           lockable && "pe-11",
           entry.locked && "ring-2 ring-primary/40",
         )}

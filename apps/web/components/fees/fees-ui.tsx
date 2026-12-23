@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback } from "react";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "@/components/console/states";
 import { useSchool } from "@/components/school/school-context";
-import { TILE_TONES } from "@/components/school/stat-tile";
 import { Badge } from "@/components/ui/badge";
 import { errorMessage, hasProblemCode } from "@/lib/console/errors";
 import { canReadFees, canSeeFeeReports } from "@/lib/fees/access";
@@ -28,25 +27,21 @@ export function Money({ minor, currency, className }: { minor: number; currency:
   return <span className={cn("tabular-nums", className)}>{money(minor, currency)}</span>;
 }
 
-const TONE_CLASS: Record<Tone, string> = {
-  neutral: "border-border bg-background text-foreground",
-  good: `border-transparent ${TILE_TONES.meadow}`,
-  warn: `border-transparent ${TILE_TONES.sunshine}`,
-  bad: `border-transparent ${TILE_TONES.coral}`,
-};
+const TONE_VARIANT = { neutral: "secondary", good: "success", warn: "warning", bad: "destructive" } as const;
 
-/** A soft status pill; the colour never carries the meaning alone (the word is always there). */
-export function ToneBadge({ tone, children }: { tone: Tone; children: React.ReactNode }) {
-  return (
-    <Badge variant="outline" className={cn("px-2.5 py-0.5 text-[0.8rem] font-semibold", TONE_CLASS[tone])}>
-      {children}
-    </Badge>
-  );
+/** A soft status badge with a dot of its tone (the new look's status tags); the colour never carries the meaning alone (the word is always there). */
+export function ToneBadge({ tone, variant, children }: { tone: Tone; variant?: "info"; children: React.ReactNode }) {
+  return <Badge variant={variant ?? TONE_VARIANT[tone]}>{children}</Badge>;
 }
 
 export function InvoiceStatusBadge({ status }: { status: InvoiceStatus }) {
   const tStatus = useTranslations("school.fees.invoiceStatus");
-  return <ToneBadge tone={invoiceTone(status)}>{tStatus(status)}</ToneBadge>;
+  // An invoice that is issued or partly paid is "open" (blue); only the tone of an overdue one warns, and nothing unpaid is red.
+  return (
+    <ToneBadge tone={invoiceTone(status)} variant={status === "ISSUED" || status === "PARTIALLY_PAID" ? "info" : undefined}>
+      {tStatus(status)}
+    </ToneBadge>
+  );
 }
 
 /**

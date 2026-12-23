@@ -39,6 +39,7 @@ import { categoryOptions, KNOWN_LICENSES, KNOWN_TYPES, LINK_ONLY_TYPES } from "@
 import { cn } from "@/lib/utils";
 import { LibraryFileField } from "./file-field";
 import { useCategories, useGrades, useSubjects } from "./use-library";
+import { ChipCheck } from "@/components/ui/chip";
 
 export type ResourceFormMode = { kind: "create" } | { kind: "edit"; resource: LibraryResource };
 
@@ -168,11 +169,12 @@ export function ResourceFormDialog({
                   aria-checked={state.contentMode === mode}
                   onClick={() => set({ contentMode: mode })}
                   className={cn(
-                    "min-h-11 rounded-xl border px-4 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                    state.contentMode === mode ? "border-primary bg-primary/5" : "bg-background",
+                    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                    state.contentMode === mode ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft",
                   )}
                   data-testid={`library-content-${mode}`}
                 >
+                  <ChipCheck selected={state.contentMode === mode} />
                   {t(`content_${mode}`)}
                 </button>
               ))}
@@ -240,7 +242,7 @@ export function ResourceFormDialog({
           ) : null}
         </div>
 
-        <div className={cn("rounded-2xl border p-3", rightsAgain && "border-primary")} data-testid="library-rights">
+        <div className={cn("rounded-lg border p-3", rightsAgain && "border-primary")} data-testid="library-rights">
           <p className="text-sm font-semibold">{t("rightsTitle")}</p>
           <CheckboxField
             label={t("rights")}

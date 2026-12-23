@@ -14,8 +14,8 @@ export default function ProgressStack() {
   const header = useStackHeader();
   return (
     <Stack screenOptions={{ ...header, title: '', headerLeft: () => <HeaderBack /> }}>
-      <Stack.Screen name="index" options={{ title: t('mobile.curriculum.title') }} />
-      <Stack.Screen name="class/[classId]" options={{ title: t('mobile.curriculum.title') }} />
+      <Stack.Screen name="index" options={{ headerTitle: '', title: t('mobile.curriculum.title') }} />
+      <Stack.Screen name="class/[classId]" options={{ headerTitle: '', title: t('mobile.curriculum.title') }} />
     </Stack>
   );
 }

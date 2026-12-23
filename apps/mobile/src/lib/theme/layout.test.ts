@@ -19,8 +19,9 @@ function sources(dir: string): string[] {
 const INNER = new Set(['components/ui/sheet.tsx', 'components/toolkit/timer-panel.tsx']);
 
 describe('the side space of a screen', () => {
-  it('is 11 points: the old 20, less 40%, less another 10% (10.8, rounded to a whole point)', () => {
-    expect(SCREEN_INSET).toBe(Math.round(20 * 0.6 * 0.9));
+  it('is 12 points: content is 369 pt wide on a 393 pt phone (the new look)', () => {
+    expect(SCREEN_INSET).toBe(12);
+    expect(393 - 2 * SCREEN_INSET).toBe(369);
   });
 
   it('is never written as the old 20 points at a screen edge', () => {

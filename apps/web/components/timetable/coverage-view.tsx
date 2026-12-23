@@ -43,7 +43,7 @@ export function CoverageView({
         <StatTile icon={UserXIcon} tone="coral" value={summary.lessonsWithoutTeacher} label={t("tiles.noTeacher")} testId="coverage-no-teacher" />
       </div>
       {allComplete(rows) ? (
-        <p role="status" className="text-sm font-medium text-primary">
+        <p role="status" className="text-sm font-medium text-brand">
           {t("allComplete")}
         </p>
       ) : (
@@ -55,8 +55,8 @@ export function CoverageView({
             <Card className="shadow-none">
               <CardContent className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-lg font-bold">{row.className ?? t("unknownClass")}</h3>
-                  <Badge variant={row.complete ? "default" : "outline"}>{row.complete ? t("complete") : t("incomplete")}</Badge>
+                  <h3 className="text-heading">{row.className ?? t("unknownClass")}</h3>
+                  <Badge variant={row.complete ? "success" : "outline"}>{row.complete ? t("complete") : t("incomplete")}</Badge>
                   {row.lessonsWithoutTeacher > 0 ? <Badge variant="outline">{t("withoutTeacher", { count: row.lessonsWithoutTeacher })}</Badge> : null}
                 </div>
                 {row.subjects.length === 0 ? (
@@ -79,7 +79,7 @@ export function CoverageView({
                             <td className="py-1.5 pe-3 tabular-nums">{t("placedOf", { placed: s.placed, required: s.required })}</td>
                             <td className="py-1.5">
                               <span className="flex flex-wrap items-center gap-1.5">
-                                <Badge variant={s.status === "COMPLETE" ? "default" : "outline"}>{t(`rowStatus.${s.status}`)}</Badge>
+                                <Badge variant={s.status === "COMPLETE" ? "success" : "outline"}>{t(`rowStatus.${s.status}`)}</Badge>
                                 {rowIssues(s)
                                   .filter((issue) => issue === "OVER_MAX_PER_DAY" || issue === "DOUBLE_MISSING")
                                   .map((issue) => (

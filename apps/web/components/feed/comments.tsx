@@ -133,7 +133,7 @@ function CommentRow({
   });
 
   return (
-    <li className="flex flex-col gap-1 rounded-xl bg-muted/50 p-3" data-testid="comment">
+    <li className="flex flex-col gap-1 rounded-lg bg-muted/50 p-3" data-testid="comment">
       <div className="flex flex-wrap items-baseline gap-x-2 text-sm">
         <AuthorName author={comment.author} className="font-semibold" />
         <RelativeTime instant={comment.createdAt} className="text-xs text-muted-foreground" />
@@ -161,7 +161,7 @@ function CommentRow({
           </Button>
         ) : null}
         {canReport ? (
-          <Button type="button" variant="ghost" size="sm" onClick={() => setReporting(true)} data-testid="comment-report">
+          <Button type="button" variant="ghost" className="w-fit" size="sm" onClick={() => setReporting(true)} data-testid="comment-report">
             <FlagIcon aria-hidden />
             {t("report")}
           </Button>

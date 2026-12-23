@@ -22,6 +22,7 @@ import { isValidSlug, slugify, SLUG_MAX, SLUG_MIN } from "@/lib/console/slug";
 import { FormField } from "./form-field";
 import { useSubmit } from "./use-submit";
 import { PageHeader, pageContainerClass } from "@/components/school/page-header";
+import { Notice } from "@/components/ui/notice";
 
 const NONE = "NONE";
 
@@ -231,9 +232,9 @@ export function SchoolForm() {
             </div>
 
             {submit.isError && !slugTaken && Object.keys(serverErrors).length === 0 ? (
-              <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+              <Notice tone="danger" role="alert">
                 {errorMessage(submit.error, t("saveFailed"))}
-              </p>
+              </Notice>
             ) : null}
 
             <div className="flex flex-wrap justify-end gap-3">

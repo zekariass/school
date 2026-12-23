@@ -45,12 +45,12 @@ export function ResourceCard({ resource, href, names }: { resource: LibraryResou
     <li>
       <Link
         href={href}
-        className="flex h-full gap-3 rounded-2xl border bg-card p-3 transition-colors hover:bg-accent/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="flex h-full gap-3 rounded-lg border bg-card p-3 transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         data-testid="library-card"
         data-resource-id={resource.id}
         data-status={resource.status}
       >
-        <span className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-muted sm:size-28">
+        <span className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-md bg-muted sm:size-28">
           <ResourceCover resource={resource} size={112} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -60,7 +60,7 @@ export function ResourceCard({ resource, href, names }: { resource: LibraryResou
           <span className="flex flex-wrap items-center gap-1.5">
             {isOutOfCirculation(resource.status) ? <StatusBadge status={resource.status} /> : null}
             <LicenseBadge code={resource.licenseType} />
-            {resource.mine ? <span className="text-xs font-semibold text-primary">{t("mine")}</span> : null}
+            {resource.mine ? <span className="text-xs font-semibold text-brand">{t("mine")}</span> : null}
           </span>
         </span>
       </Link>

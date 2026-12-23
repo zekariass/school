@@ -70,7 +70,6 @@ export function LanguageTexts({
           <Button
             type="button"
             variant="outline"
-            className="min-h-11"
             disabled={!pick}
             onClick={() => {
               setAdded([...added, pick]);

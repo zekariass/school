@@ -17,6 +17,7 @@ import { raiseConcern } from "@/lib/moderation/queries";
 import { INCIDENT_CATEGORIES, INCIDENT_SEVERITIES, NARRATIVE_MIN, NOTE_MAX } from "@/lib/moderation/types";
 import { charCount } from "@/lib/moderation/report";
 import { cn } from "@/lib/utils";
+import { Notice } from "@/components/ui/notice";
 
 const EMPTY: ConcernDraft = { category: null, severity: null, narrative: "" };
 
@@ -55,8 +56,8 @@ export function ConcernView() {
     return (
       <div className="mx-auto flex max-w-2xl flex-col gap-4" data-testid="concern-sent">
         <PageHeader title={t("title")} />
-        <p className="flex items-start gap-3 rounded-2xl border bg-card p-4">
-          <CheckCircle2Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+        <p className="flex items-start gap-3 rounded-lg border bg-card p-4">
+          <CheckCircle2Icon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
           <span>{t("sent")}</span>
         </p>
         <div>
@@ -86,7 +87,7 @@ export function ConcernView() {
           <legend className="mb-1 text-sm font-medium">{t("category")}</legend>
           <div className="flex flex-wrap gap-2">
             {INCIDENT_CATEGORIES.map((value) => (
-              <label key={value} className={cn("flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm font-semibold", draft.category === value && "border-primary bg-primary/10")}>
+              <label key={value} className={cn("flex min-h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm font-semibold", draft.category === value && "border-primary bg-primary/10")}>
                 <input type="radio" name="category" className="size-4 accent-primary" checked={draft.category === value} onChange={() => setDraft({ ...draft, category: value })} data-testid={`concern-category-${value}`} />
                 {t(`categories.${value}`)}
               </label>
@@ -98,7 +99,7 @@ export function ConcernView() {
           <legend className="mb-1 text-sm font-medium">{t("severity")}</legend>
           <div className="flex flex-wrap gap-2">
             {INCIDENT_SEVERITIES.map((value) => (
-              <label key={value} className={cn("flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm font-semibold", draft.severity === value && "border-primary bg-primary/10")}>
+              <label key={value} className={cn("flex min-h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm font-semibold", draft.severity === value && "border-primary bg-primary/10")}>
                 <input type="radio" name="severity" className="size-4 accent-primary" checked={draft.severity === value} onChange={() => setDraft({ ...draft, severity: value })} data-testid={`concern-severity-${value}`} />
                 {t(`severities.${value}`)}
               </label>
@@ -123,9 +124,9 @@ export function ConcernView() {
           </p>
         </div>
         {send.isError ? (
-          <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="concern-error">
+          <Notice tone="danger" role="alert" data-testid="concern-error">
             {errorMessage(send.error, t("failed"))}
-          </p>
+          </Notice>
         ) : null}
         <div>
           <Button type="submit" disabled={send.isPending} data-testid="concern-submit">

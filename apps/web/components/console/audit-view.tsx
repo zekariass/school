@@ -10,7 +10,7 @@ import { useDisplayPlace } from "@/components/display-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import {
   ACTION_CHIPS,
@@ -98,7 +98,7 @@ export function AuditCounts({ filters }: { filters: AuditFilterValues }) {
   return (
     <section className="flex flex-col gap-3" aria-label={t("audit.counts.title")}>
       <div>
-        <h2 className="text-lg font-semibold">{t("audit.counts.title")}</h2>
+        <h2 className="text-heading">{t("audit.counts.title")}</h2>
         <p className="text-sm text-muted-foreground">{filters.from || filters.to ? t("audit.counts.hintRange") : t("audit.counts.hintDefault")}</p>
       </div>
       {counts.isPending ? (
@@ -108,30 +108,28 @@ export function AuditCounts({ filters }: { filters: AuditFilterValues }) {
       ) : counts.data.length === 0 ? (
         <EmptyNotice>{t("audit.counts.empty")}</EmptyNotice>
       ) : (
-        <div className="rounded-2xl border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("audit.action")}</TableHead>
-                <TableHead className="text-end">{t("audit.counts.success")}</TableHead>
-                <TableHead className="text-end">{t("audit.counts.denied")}</TableHead>
-                <TableHead className="text-end">{t("audit.counts.failure")}</TableHead>
-                <TableHead className="text-end">{t("audit.counts.total")}</TableHead>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("audit.action")}</TableHead>
+              <TableHead className="text-end">{t("audit.counts.success")}</TableHead>
+              <TableHead className="text-end">{t("audit.counts.denied")}</TableHead>
+              <TableHead className="text-end">{t("audit.counts.failure")}</TableHead>
+              <TableHead className="text-end">{t("audit.counts.total")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {counts.data.map((row) => (
+              <TableRow key={row.action}>
+                <TableCell className="font-mono text-sm">{row.action}</TableCell>
+                <TableNumberCell>{row.success}</TableNumberCell>
+                <TableNumberCell>{row.denied}</TableNumberCell>
+                <TableNumberCell>{row.failure}</TableNumberCell>
+                <TableNumberCell className="font-semibold">{row.total}</TableNumberCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {counts.data.map((row) => (
-                <TableRow key={row.action}>
-                  <TableCell className="font-mono text-sm">{row.action}</TableCell>
-                  <TableCell className="text-end tabular-nums">{row.success}</TableCell>
-                  <TableCell className="text-end tabular-nums">{row.denied}</TableCell>
-                  <TableCell className="text-end tabular-nums">{row.failure}</TableCell>
-                  <TableCell className="text-end font-semibold tabular-nums">{row.total}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+        </Table>
       )}
     </section>
   );
@@ -274,25 +272,23 @@ function AuditList({
 
   return (
     <>
-      <div className="rounded-2xl border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("audit.when")}</TableHead>
-              <TableHead>{t("audit.action")}</TableHead>
-              <TableHead>{t("audit.outcome")}</TableHead>
-              <TableHead>{t("audit.actor")}</TableHead>
-              <TableHead>{t("audit.school")}</TableHead>
-              <TableHead>{t("audit.target")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((entry) => (
-              <AuditRow key={entry.id} entry={entry} filters={filters} timeZone={timeZone} onApply={onApply} />
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t("audit.when")}</TableHead>
+            <TableHead>{t("audit.action")}</TableHead>
+            <TableHead>{t("audit.outcome")}</TableHead>
+            <TableHead>{t("audit.actor")}</TableHead>
+            <TableHead>{t("audit.school")}</TableHead>
+            <TableHead>{t("audit.target")}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((entry) => (
+            <AuditRow key={entry.id} entry={entry} filters={filters} timeZone={timeZone} onApply={onApply} />
+          ))}
+        </TableBody>
+      </Table>
       <LoadMore
         hasMore={!!audit.hasNextPage}
         loading={audit.isFetchingNextPage}
@@ -337,14 +333,14 @@ function AuditRow({
         {details ? (
           <details className="mt-1">
             <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">{t("audit.details")}</summary>
-            <pre className="mt-2 max-h-80 max-w-md overflow-auto rounded-xl bg-muted p-3 font-mono text-xs" dir="ltr">
+            <pre className="mt-2 max-h-80 max-w-md overflow-auto rounded-lg bg-muted p-3 font-mono text-xs" dir="ltr">
               {JSON.stringify(details, null, 2)}
             </pre>
           </details>
         ) : null}
       </TableCell>
       <TableCell className="align-top">
-        <Badge variant={entry.outcome === "SUCCESS" ? "default" : "destructive"}>{entry.outcome}</Badge>
+        <Badge variant={entry.outcome === "SUCCESS" ? "success" : "destructive"}>{entry.outcome}</Badge>
       </TableCell>
       <TableCell className="align-top">
         {actorUserId ? (

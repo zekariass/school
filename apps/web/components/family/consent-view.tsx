@@ -24,6 +24,7 @@ import { ApiRequestError, unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
 import { errorMessage } from "@/lib/console/errors";
 import { fetchMyConsents, familyKeys, type ChildConsents, type ConsentItem } from "@/lib/family/queries";
+import { Notice } from "@/components/ui/notice";
 
 interface Target {
   /** Absent for the adult's own agreements (terms, privacy). */
@@ -41,14 +42,14 @@ export function ConsentView() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <header>
-        <h1 className="text-3xl font-bold">{t("title")}</h1>
+        <h1 className="text-title1">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </header>
 
       {outdated ? (
-        <p role="alert" className="rounded-xl bg-warning/15 p-3 text-sm font-medium">
+        <Notice tone="warning" role="alert">
           {t("versionOutdated")}
-        </p>
+        </Notice>
       ) : null}
 
       {consents.isPending ? (
@@ -98,7 +99,7 @@ function ChildSection({
         <CardTitle className="text-xl">{child.childName}</CardTitle>
         <p className="text-sm text-muted-foreground">{child.schoolName}</p>
         <p className="flex items-start gap-2 text-sm font-medium">
-          <InfoIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+          <InfoIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
           {t("perChild", { child: child.childName })}
         </p>
       </CardHeader>
@@ -140,28 +141,28 @@ function ItemCard({
   const isMedia = item.consentType === "MEDIA_PUBLICATION" && !!child;
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border p-4" aria-label={t(`type.${item.consentType}`)} data-testid={`consent-${item.consentType}`}>
+    <section className="flex flex-col gap-3 rounded-lg border p-4" aria-label={t(`type.${item.consentType}`)} data-testid={`consent-${item.consentType}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="flex items-center gap-2 text-lg font-bold">
-          <ShieldCheckIcon className="size-5 shrink-0 text-primary" aria-hidden />
+        <h3 className="flex items-center gap-2 text-heading">
+          <ShieldCheckIcon className="size-5 shrink-0 text-brand" aria-hidden />
           {t(`type.${item.consentType}`)}
         </h3>
-        <Badge variant={state === "GRANTED" ? "default" : state === "NONE" ? "outline" : "destructive"}>
+        <Badge variant={state === "GRANTED" ? "success" : state === "NONE" ? "outline" : "destructive"}>
           <Icon aria-hidden />
           {t(`state.${state}`)}
         </Badge>
-        {item.needsDecision && item.currentVersion ? <Badge variant="secondary">{t("needsDecision")}</Badge> : null}
+        {item.needsDecision && item.currentVersion ? <Badge variant="warning">{t("needsDecision")}</Badge> : null}
       </div>
       <p className="text-sm text-muted-foreground">
         {child ? t(`typeHelp.${item.consentType}`, { child: child.name }) : t(`typeHelp.${item.consentType}`, { child: "" })}
       </p>
-      {item.outdated ? <p className="rounded-xl bg-warning/15 p-2 text-sm font-medium">{t("outdated")}</p> : null}
+      {item.outdated ? <Notice tone="warning" role="status">{t("outdated")}</Notice> : null}
       {item.myDecision ? (
         <p className="text-sm text-muted-foreground">{t("decidedOn", { date: formatInstant(item.myDecision.decidedAt) })}</p>
       ) : null}
 
       {isMedia && child ? (
-        <div className="flex flex-col gap-1 rounded-xl bg-muted/60 p-3 text-sm">
+        <div className="flex flex-col gap-1 rounded-lg bg-muted/60 p-3 text-sm">
           <p className="font-medium">
             {mediaOutcome(item.effectiveStatus?.status) === "allowed"
               ? t("mediaAllowed", { child: child.name })
@@ -181,7 +182,7 @@ function ItemCard({
               <p className="text-xs text-muted-foreground">
                 {t("version", { version: item.currentVersion.versionLabel })} · {item.currentVersion.languageCode}
               </p>
-              <pre tabIndex={0} className="max-h-72 overflow-auto rounded-xl bg-muted/60 p-3 text-sm whitespace-pre-wrap">
+              <pre tabIndex={0} className="max-h-72 overflow-auto rounded-lg bg-muted/60 p-3 text-sm whitespace-pre-wrap">
                 {item.currentVersion.content}
               </pre>
             </div>

@@ -84,7 +84,7 @@ describe("the frame and the landing page", () => {
 
   it("marks the current page in the row of pages, with soft pills", () => {
     const html = render(<MarketplaceOverview />).html;
-    expect(html).toMatch(/<a href="\/platform\/marketplace\/payouts" aria-current="page" class="[^"]*bg-accent text-accent-foreground/);
+    expect(html).toMatch(/<a href="\/platform\/marketplace\/payouts" aria-current="page" class="[^"]*bg-primary-soft font-semibold text-brand/);
     expect(html).toContain(m.tabs.reports);
   });
 

@@ -83,7 +83,6 @@ export function StepUpPrompt() {
         <AuthHero
           title={t('secondFactor.stepUp.title')}
           subtitle={request?.reason === 'verify' ? t('secondFactor.stepUp.sessionBody') : t('secondFactor.stepUp.body')}
-          icon={{ ios: 'lock.shield.fill', android: 'security', web: 'security' }}
         />
         <SecondFactorField
           value={code}

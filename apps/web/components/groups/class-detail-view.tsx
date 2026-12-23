@@ -23,6 +23,7 @@ import { GROUP_LIST_HREF, enrolHref, isFullTime, shownPrice, soonestFirst, split
 import type { GroupClass, WeeklyTime } from "@/lib/groups/types";
 import { AreaLine, HomeNote, HomePriceLine } from "./home-parts";
 import { useAgesText, usePriceLines, useRhythm, ZoneNote } from "./parts";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * One group class (`/tutoring/group-classes/{classId}`, the id is the only thing in the address). Left: title, the price of a
@@ -43,7 +44,7 @@ function Detail({ classId }: { classId: string }) {
   if (query.isError && hasProblemCode(query.error, "tutoring.group_classes_disabled")) return <NothingHere />;
   return (
     <div className="flex flex-col gap-6" data-testid="group-class-detail">
-      <Button asChild variant="ghost" className="min-h-11 self-start">
+      <Button asChild variant="ghost" className="self-start">
         <Link href={GROUP_LIST_HREF}>
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
@@ -71,19 +72,19 @@ export function ClassBody({ data }: { data: GroupClass }) {
     <div className={cn("grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]", showBar && ACTION_BAR_PAGE_PADDING)}>
       <div className="flex min-w-0 flex-col gap-6">
         <header className="flex flex-col gap-2">
-          <h1 className="text-3xl leading-tight font-bold break-words" data-testid="class-title">
+          <h1 className="text-title1 break-words" data-testid="class-title">
             {data.title}
           </h1>
           {data.subjectName ? <p className="text-muted-foreground">{data.subjectName}</p> : null}
           {home ? <AreaLine area={data.area} /> : null}
           {home ? <HomePriceLine pricePerSessionMinor={price} currencyCode={currency} className="text-base font-semibold" /> : null}
           {!home && price !== undefined ? (
-            <p className="text-xl font-bold" data-testid="class-price">
+            <p className="font-heading text-heading" data-testid="class-price">
               {t("pricePerSession", { amount: amount(price, currency) })}
             </p>
           ) : null}
         </header>
-        <div className="aspect-video max-w-xl overflow-hidden rounded-3xl bg-muted">
+        <div className="aspect-video max-w-xl overflow-hidden rounded-lg bg-muted">
           <MediaImage
             mediaId={data.imageMediaId}
             variant="SMALL"
@@ -106,7 +107,7 @@ export function ClassBody({ data }: { data: GroupClass }) {
         {data.tutor ? <TutorCard tutor={data.tutor} subject={data.subjectName} /> : null}
 
         <section aria-labelledby="class-about" className="flex flex-col gap-4 border-t pt-6" data-testid="class-about">
-          <h2 id="class-about" className="text-2xl font-bold">
+          <h2 id="class-about" className="text-title1">
             {t("about")}
           </h2>
           <ul className="grid gap-4 sm:grid-cols-3">
@@ -120,28 +121,28 @@ export function ClassBody({ data }: { data: GroupClass }) {
         </section>
 
         <section aria-labelledby="class-expect" className="flex flex-col gap-3 border-t pt-6">
-          <h2 id="class-expect" className="text-2xl font-bold">
+          <h2 id="class-expect" className="text-title1">
             {t("expect")}
           </h2>
           {home ? (
             <ul className="flex flex-col gap-3" data-testid="class-expect-home">
               <li className="flex items-start gap-3">
-                <EyeOffIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <EyeOffIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
                 <span>{t("venueAfterAccept")}</span>
               </li>
               <li className="flex items-start gap-3">
-                <UsersIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <UsersIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
                 <span>{t("requestFirst")}</span>
               </li>
             </ul>
           ) : (
             <ul className="flex flex-col gap-3">
               <li className="flex items-start gap-3">
-                <EyeOffIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <EyeOffIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
                 <span>{t("hostOnly")}</span>
               </li>
               <li className="flex items-start gap-3">
-                <VideoOffIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <VideoOffIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
                 <span>{t("notRecorded")}</span>
               </li>
             </ul>
@@ -159,7 +160,7 @@ export function ClassBody({ data }: { data: GroupClass }) {
 function Fact({ icon: Icon, title, hint }: { icon: typeof RepeatIcon; title: string; hint: string }) {
   return (
     <li className="flex flex-col gap-1">
-      <Icon className="size-7 text-primary" aria-hidden />
+      <Icon className="size-7 text-brand" aria-hidden />
       <p className="text-lg font-bold">{title}</p>
       <p className="text-sm text-muted-foreground">{hint}</p>
     </li>
@@ -169,14 +170,14 @@ function Fact({ icon: Icon, title, hint }: { icon: typeof RepeatIcon; title: str
 function TutorCard({ tutor, subject }: { tutor: NonNullable<GroupClass["tutor"]>; subject: string | undefined }) {
   const t = useTranslations("groupClasses.detail");
   return (
-    <section aria-label={t("tutor")} className="flex flex-wrap items-center gap-4 rounded-3xl border bg-card p-4" data-testid="class-tutor">
+    <section aria-label={t("tutor")} className="flex flex-wrap items-center gap-4 rounded-lg border bg-card p-4" data-testid="class-tutor">
       <TutorPhoto mediaId={tutor.photoMediaId} name={tutor.displayName ?? ""} size="card" />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <p className="text-lg font-bold break-words">{tutor.displayName}</p>
         {tutor.verified ? <VerifiedBadge /> : null}
         {tutor.headline ? <p className="text-sm break-words text-muted-foreground">{tutor.headline}</p> : null}
         {tutor.id ? (
-          <Link href={`/tutor-directory/${tutor.id}`} className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-primary underline-offset-4 hover:underline">
+          <Link href={`/tutor-directory/${tutor.id}`} className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-brand underline-offset-4 hover:underline">
             {t("viewTutor")}
           </Link>
         ) : null}
@@ -195,9 +196,9 @@ export function TimesPanel({ data, times, price, currency }: { data: GroupClass;
   const first = times[0];
   const home = data.deliveryMode === "HOME";
   return (
-    <div className="flex flex-col gap-4 rounded-3xl border bg-card p-5 shadow-sm" data-testid="times-panel">
+    <div className="flex flex-col gap-4 rounded-lg border bg-card p-5" data-testid="times-panel">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-xl font-bold">{t("timesTitle")}</h2>
+        <h2 className="text-title2">{t("timesTitle")}</h2>
         {!home && price !== undefined ? <p className="font-bold whitespace-nowrap">{t("pricePerSession", { amount: amount(price, currency) })}</p> : null}
       </div>
       {home ? <HomeNote /> : null}
@@ -212,9 +213,9 @@ export function TimesPanel({ data, times, price, currency }: { data: GroupClass;
         </span>
       </p>
       {times.length === 0 ? (
-        <p role="status" className="rounded-2xl bg-muted p-4 text-sm" data-testid="no-times">
+        <Notice tone="neutral" role="status" data-testid="no-times">
           {t("noTimes")}
-        </p>
+        </Notice>
       ) : (
         <ul className="flex flex-col divide-y">
           {shown.map((time) => (

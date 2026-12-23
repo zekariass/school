@@ -11,7 +11,7 @@ export async function generateMetadata() {
 export default function SchoolDetailPage({ params }: PageProps<"/[locale]/platform/schools/[schoolId]">) {
   // `schoolId` is runtime data, so it is read inside Suspense (cacheComponents).
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-md" />}>
       <Detail params={params} />
     </Suspense>
   );

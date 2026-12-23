@@ -731,6 +731,10 @@
         "failedTitle": "We couldn't give the points",
         "failedBody": "Check your connection and try again.",
         "noSkills": "There are no home skills to choose from yet."
+      },
+      "search": {
+        "label": "Search by name",
+        "noMatch": "No student with that name."
       }
     },
     "toolkit": {
@@ -10944,7 +10948,9 @@
           "title": "Undo window (seconds)",
           "description": "How long the person who gave points may undo them. 0 turns the quick undo off."
         }
-      }
+      },
+      "search": "Search by name",
+      "searchNoMatch": "No student with that name."
     },
     "toolkit": {
       "notForYou": "Only the teachers of this class can use the toolkit.",

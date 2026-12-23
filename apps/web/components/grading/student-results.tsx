@@ -10,6 +10,7 @@ import { childShortName } from "@/lib/family/names";
 import { familyKeys, fetchMyChildren, type MyChild } from "@/lib/family/queries";
 import { cn } from "@/lib/utils";
 import { ResultsList } from "./results-list";
+import { ChipCheck } from "@/components/ui/chip";
 
 export interface StudentSchool {
   schoolId: string;
@@ -25,7 +26,7 @@ export function StudentResults({ schools }: { schools: readonly StudentSchool[] 
   return (
     <div className="flex flex-col gap-6" data-testid="student-results">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">{t("title")}</h1>
+        <h1 className="text-title1">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </header>
       {schools.length > 1 ? (
@@ -63,7 +64,7 @@ export function FamilyResults({ initialStudentId, onlySchoolId }: { initialStude
   return (
     <section aria-labelledby="family-results-title" className="flex flex-col gap-4" data-testid="family-results">
       <header className="flex flex-col gap-1">
-        <h1 id="family-results-title" className="text-3xl font-bold">
+        <h1 id="family-results-title" className="text-title1">
           {t("title")}
         </h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
@@ -74,7 +75,7 @@ export function FamilyResults({ initialStudentId, onlySchoolId }: { initialStude
       ) : (
         schools.map((school) => (
           <div key={`${child.studentId}-${school.schoolId}`} className="flex flex-col gap-3">
-            {child.schools.length > 1 ? <h2 className="text-lg font-bold">{school.schoolName}</h2> : null}
+            {child.schools.length > 1 ? <h2 className="text-heading">{school.schoolName}</h2> : null}
             <ResultsList schoolId={school.schoolId} studentId={child.studentId} testId={`family-results-${school.schoolId}`} />
           </div>
         ))
@@ -93,8 +94,9 @@ function ChildChips({ kids, selected, onPick, label }: { kids: readonly MyChild[
           aria-pressed={selected === child.studentId}
           onClick={() => onPick(child.studentId)}
           data-testid={`results-child-${child.studentId}`}
-          className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", selected === child.studentId ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+          className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", selected === child.studentId ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
         >
+          <ChipCheck selected={selected === child.studentId} />
           {childShortName(child, kids)}
         </button>
       ))}

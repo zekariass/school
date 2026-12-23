@@ -73,7 +73,7 @@ export function ObjectivePicker({ schoolId, selected, onChange, mode = "multiple
   const choiceButton = (objective: Objective) => {
     const picked = chosenIds.has(objective.id);
     return (
-      <Button type="button" variant="outline" size="sm" className="min-h-11" disabled={mode === "multiple" && (picked || full)} onClick={() => choose(objective)} data-testid="curriculum-picker-choose">
+      <Button type="button" variant="outline" size="sm" disabled={mode === "multiple" && (picked || full)} onClick={() => choose(objective)} data-testid="curriculum-picker-choose">
         <PlusIcon aria-hidden />
         {mode === "single" ? (picked ? t("chosenOne") : t("use")) : picked ? t("added") : t("add")}
       </Button>
@@ -89,7 +89,7 @@ export function ObjectivePicker({ schoolId, selected, onChange, mode = "multiple
         ) : (
           <ul className="flex flex-col gap-1.5" data-testid="curriculum-picker-chosen">
             {selected.map((objective) => (
-              <li key={objective.id} className="flex items-start gap-2 rounded-xl border p-2.5">
+              <li key={objective.id} className="flex items-start gap-2 rounded-lg border p-2.5">
                 <ObjectiveText objective={objective} />
                 <Button type="button" variant="ghost" size="icon" className="size-11" aria-label={t("remove", { name: objective.code ?? pickText(objective.description, locale) })} onClick={() => remove(objective.id)}>
                   <XIcon aria-hidden />
@@ -142,7 +142,7 @@ export function ObjectivePicker({ schoolId, selected, onChange, mode = "multiple
               <>
                 <ul className="flex max-h-72 flex-col gap-1.5 overflow-y-auto" data-testid="curriculum-picker-results">
                   {search.items.map((objective) => (
-                    <li key={objective.id} className="flex flex-wrap items-start gap-2 rounded-xl border p-2.5">
+                    <li key={objective.id} className="flex flex-wrap items-start gap-2 rounded-lg border p-2.5">
                       <span className="flex min-w-0 flex-1 flex-col gap-1">
                         <ObjectiveText objective={objective} />
                         <span className="text-xs text-muted-foreground">{pickText(objective.topicTitle, locale)}</span>
@@ -166,7 +166,7 @@ export function ObjectivePicker({ schoolId, selected, onChange, mode = "multiple
               names={{ subject: (id) => pickText((subjects.data ?? []).find((s) => s.id === id)?.name, locale), level: (id) => pickText((levels.data ?? []).find((l) => l.id === id)?.name, locale) }}
               emptyText={t("browseEmpty")}
               renderObjective={(objective) => (
-                <div className="flex flex-wrap items-start gap-2 rounded-xl border p-2.5">
+                <div className="flex flex-wrap items-start gap-2 rounded-lg border p-2.5">
                   <ObjectiveText objective={objective} />
                   {choiceButton(objective)}
                 </div>

@@ -8,7 +8,7 @@ import { useFormatInstant } from "@/components/calendar-preference";
 import { SelectField } from "@/components/school/fields";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { isUuid } from "@/lib/feed/ids";
 import { fetchReceipts, fk, RECEIPT_STATUSES, type Receipt, type ReceiptStatus } from "@/lib/fees/queries";
@@ -51,44 +51,42 @@ export function ReceiptsView() {
       </div>
       <ListBody list={list} loadFailed={t("loadFailed")} empty={t("empty")} emptyIcon={ReceiptTextIcon}>
         {(rows: Receipt[]) => (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("columns.number")}</TableHead>
-                  <TableHead>{t("columns.issued")}</TableHead>
-                  <TableHead>{t("columns.student")}</TableHead>
-                  <TableHead>{t("columns.method")}</TableHead>
-                  <TableHead className="text-end">{t("columns.amount")}</TableHead>
-                  <TableHead>{t("columns.status")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("columns.number")}</TableHead>
+                <TableHead>{t("columns.issued")}</TableHead>
+                <TableHead>{t("columns.student")}</TableHead>
+                <TableHead>{t("columns.method")}</TableHead>
+                <TableHead className="text-end">{t("columns.amount")}</TableHead>
+                <TableHead>{t("columns.status")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((receipt) => (
+                <TableRow key={receipt.id}>
+                  <TableCell>
+                    <Link href={`${base}/receipts/${receipt.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
+                      {receipt.number}
+                    </Link>
+                  </TableCell>
+                  <TableCell>{formatInstant(receipt.issuedAt)}</TableCell>
+                  <TableCell className="whitespace-normal">
+                    <Link href={`${base}/students/${receipt.studentId}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
+                      {receipt.studentName}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="whitespace-normal">{tm(receipt.method)}</TableCell>
+                  <TableNumberCell className="font-semibold">
+                    <Money minor={receipt.amountMinor} currency={receipt.currencyCode} />
+                  </TableNumberCell>
+                  <TableCell>
+                    <ReceiptStatusBadge status={receipt.status} />
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((receipt) => (
-                  <TableRow key={receipt.id}>
-                    <TableCell>
-                      <Link href={`${base}/receipts/${receipt.id}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
-                        {receipt.number}
-                      </Link>
-                    </TableCell>
-                    <TableCell>{formatInstant(receipt.issuedAt)}</TableCell>
-                    <TableCell className="whitespace-normal">
-                      <Link href={`${base}/students/${receipt.studentId}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
-                        {receipt.studentName}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="whitespace-normal">{tm(receipt.method)}</TableCell>
-                    <TableCell className="text-end font-semibold">
-                      <Money minor={receipt.amountMinor} currency={receipt.currencyCode} />
-                    </TableCell>
-                    <TableCell>
-                      <ReceiptStatusBadge status={receipt.status} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
     </div>

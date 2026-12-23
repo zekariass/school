@@ -38,7 +38,7 @@ export default function MyCollections() {
       {collections.map((collection) => (
         <CollectionCard key={collection.id} collection={collection} />
       ))}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.portfolio.collections.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.portfolio.collections.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
     </Screen>
   );
 }

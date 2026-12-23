@@ -15,7 +15,7 @@ export default function FamilyTimetablePage({ searchParams }: PageProps<"/[local
   // `?date=` comes from a "lesson changed" notification; runtime data, read inside Suspense (cacheComponents).
   return (
     <FamilyShell>
-      <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+      <Suspense fallback={<Skeleton className="h-96 rounded-md" />}>
         <Timetable searchParams={searchParams} />
       </Suspense>
     </FamilyShell>

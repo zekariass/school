@@ -67,7 +67,7 @@ export function ImportSteps({ current }: { current: Step | null }) {
               className={cn(
                 "grid size-7 shrink-0 place-items-center rounded-full border text-sm font-semibold",
                 active && "border-primary bg-primary text-primary-foreground",
-                done && "border-primary bg-primary/10 text-primary",
+                done && "border-primary bg-primary/10 text-brand",
                 !active && !done && "text-muted-foreground",
               )}
             >
@@ -92,9 +92,9 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={value}
-      className="h-3 w-full overflow-hidden rounded-full bg-muted"
+      className="h-3 w-full overflow-hidden rounded-sm bg-muted"
     >
-      <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${value}%` }} />
+      <div className="h-full rounded-sm bg-primary transition-[width] duration-500" style={{ width: `${value}%` }} />
     </div>
   );
 }

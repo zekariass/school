@@ -26,12 +26,12 @@ export function ItemCard({ item, href, showStudent = false }: { item: PortfolioI
     <li>
       <Link
         href={href}
-        className="flex h-full gap-3 rounded-2xl border bg-card p-3 transition-colors hover:bg-accent/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="flex h-full gap-3 rounded-lg border bg-card p-3 transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         data-testid="portfolio-card"
         data-item-id={item.id}
         data-status={item.status}
       >
-        <span className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-muted text-muted-foreground sm:size-28">
+        <span className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-md bg-muted text-muted-foreground sm:size-28">
           {cover ? (
             <MediaImage mediaId={cover.mediaId} variant="THUMB" alt="" width={112} height={112} className="size-full object-cover" />
           ) : item.mediaWithheld ? (

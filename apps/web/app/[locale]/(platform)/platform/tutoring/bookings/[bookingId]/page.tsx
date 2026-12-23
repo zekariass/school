@@ -14,7 +14,7 @@ export async function generateMetadata() {
 /** `bookingId` is runtime data, read inside Suspense. It is the only thing in the address. */
 export default function OpsBookingPage({ params }: PageProps<"/[locale]/platform/tutoring/bookings/[bookingId]">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-md" />}>
       <Detail params={params} />
     </Suspense>
   );

@@ -14,7 +14,7 @@ export async function generateMetadata() {
 /** `sessionId` is runtime data, read inside Suspense. */
 export default function SupportSessionPage({ params }: PageProps<"/[locale]/platform/support/[sessionId]">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-md" />}>
       <Detail params={params} />
     </Suspense>
   );

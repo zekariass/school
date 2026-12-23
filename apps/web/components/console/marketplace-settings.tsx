@@ -96,7 +96,7 @@ export function MarketplaceSettingsView() {
       <ScopePicker allowed={allowed} onChange={setScope} />
       {scope ? <SettingGroups scope={scope} /> : <p className="text-muted-foreground">{t("settings.pickCountry")}</p>}
       {canAudit ? (
-        <Link href="/platform/audit-log?action=setting." className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+        <Link href="/platform/audit-log?action=setting." className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-brand underline-offset-4 hover:underline">
           <ScrollTextIcon className="size-4" aria-hidden />
           {t("settings.auditLink")}
         </Link>
@@ -147,17 +147,17 @@ export function SettingGroups({ scope }: { scope: ScopeRef }) {
       {groups.map((group) => (
         <section key={group.id} aria-labelledby={`market-group-${group.id}`} className="flex flex-col gap-3" data-testid={`market-group-${group.id}`}>
           <div>
-            <h2 id={`market-group-${group.id}`} className="text-xl font-bold">
+            <h2 id={`market-group-${group.id}`} className="text-title2">
               {t(`settings.groups.${group.id}.title`)}
             </h2>
             <p className="text-sm text-muted-foreground">{t(`settings.groups.${group.id}.body`)}</p>
           </div>
           {group.id === "listing" ? (
-            <div className="flex flex-col gap-2 rounded-2xl border bg-accent/40 p-4" data-testid="market-renewal-statement">
+            <div className="flex flex-col gap-2 rounded-lg border bg-accent/40 p-4" data-testid="market-renewal-statement">
               <p className="font-semibold">{t("settings.renewalStatement")}</p>
               <p className="text-sm text-muted-foreground">{t("settings.renewalBody")}</p>
               {canBilling ? (
-                <Link href="/platform/billing" className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+                <Link href="/platform/billing" className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-brand underline-offset-4 hover:underline">
                   <CircleDollarSignIcon className="size-4" aria-hidden />
                   {t("settings.pricesLink")}
                 </Link>
@@ -280,10 +280,10 @@ function MarketSettingCard({ scope, row, group, value, from }: { scope: ScopeRef
   const defaultText = valueToText(spec, definition.defaultValue);
 
   return (
-    <li className="flex flex-col gap-3 rounded-3xl border bg-card p-4" data-testid="market-setting" data-key={definition.key} data-group={group}>
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="market-setting" data-key={definition.key} data-group={group}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <label htmlFor={inputId} className="text-base font-extrabold">
+          <label htmlFor={inputId} className="font-heading text-heading">
             {title}
           </label>
           <p className="font-mono text-xs break-all text-muted-foreground">{definition.key}</p>
@@ -332,12 +332,12 @@ function MarketSettingCard({ scope, row, group, value, from }: { scope: ScopeRef
         </div>
         <div className="flex gap-2">
           {dirty ? (
-            <Button className="min-h-11" onClick={submit} disabled={save.isPending}>
+            <Button onClick={submit} disabled={save.isPending}>
               {save.isPending ? tc("saving") : tc("save")}
             </Button>
           ) : null}
           {overridden ? (
-            <Button variant="outline" className="min-h-11" onClick={() => reset.mutate(undefined)} disabled={reset.isPending}>
+            <Button variant="outline" onClick={() => reset.mutate(undefined)} disabled={reset.isPending}>
               {tb("reset")}
             </Button>
           ) : null}
@@ -388,9 +388,9 @@ export function PriceFloorSample({ scope, durations, maxLearners }: { scope: Sco
   const sample = useMutation({ gcTime: 0, mutationFn: (query: PriceFloorQuery) => fetchPriceFloor(query) });
 
   return (
-    <div className="flex flex-col gap-4 rounded-3xl border border-dashed bg-card p-4" data-testid="price-floor">
+    <div className="flex flex-col gap-4 rounded-lg border border-dashed bg-card p-4" data-testid="price-floor">
       <div>
-        <h3 className="text-lg font-bold">{t("title")}</h3>
+        <h3 className="text-heading">{t("title")}</h3>
         <p className="text-sm text-muted-foreground">{t("intro")}</p>
       </div>
       <form
@@ -437,7 +437,7 @@ export function PriceFloorSample({ scope, durations, maxLearners }: { scope: Sco
           </p>
         ) : null}
         <div>
-          <Button type="submit" variant="outline" className="min-h-11" disabled={sample.isPending}>
+          <Button type="submit" variant="outline" disabled={sample.isPending}>
             <CalculatorIcon aria-hidden />
             {t("calculate")}
           </Button>

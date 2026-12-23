@@ -45,6 +45,7 @@ import { useCan } from "./console-context";
 import { ErrorNotice, EmptyNotice, LoadMore, LoadingRows } from "./states";
 import { SECTION_ICONS } from "./section-icons";
 import { useSubmit } from "./use-submit";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * `/platform/data-governance` (`platform.data_governance.manage`): retention policies at every scope, legal holds on any
@@ -134,7 +135,7 @@ function RetentionTab() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-sm text-muted-foreground">{t("intro")}</p>
-        <Button className="min-h-11" onClick={() => setEditing({ policy: null })} disabled={!query.data} data-testid="new-policy">
+        <Button onClick={() => setEditing({ policy: null })} disabled={!query.data} data-testid="new-policy">
           <PlusIcon aria-hidden className="size-4" />
           {t("new")}
         </Button>
@@ -142,9 +143,9 @@ function RetentionTab() {
       {query.isPending ? <LoadingRows rows={4} /> : null}
       {query.isError ? <ErrorNotice message={errorMessage(query.error, t("loadFailed"))} onRetry={() => void query.refetch()} /> : null}
       {query.data && !query.data.platformEnabled ? (
-        <p role="status" className="rounded-xl bg-muted p-3 text-sm" data-testid="retention-off">
+        <Notice tone="neutral" role="status" data-testid="retention-off">
           {t("off")}
-        </p>
+        </Notice>
       ) : null}
       <ul className="flex flex-col gap-3" data-testid="policy-groups">
         {groups.map((group) => (
@@ -218,7 +219,7 @@ export function PolicyGroupCard({
     ...group.schools.map((policy) => ({ key: policy.id, scope: t("scopeSchool", { school: schoolName(policy.schoolId) }), policy })),
   ];
   return (
-    <li className="rounded-2xl border bg-card p-3" data-category={group.category}>
+    <li className="rounded-lg border bg-card p-3" data-category={group.category}>
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-base font-bold">{category(group.category)}</h3>
         {group.module ? <span className="text-sm text-muted-foreground">{moduleName(group.module)}</span> : null}
@@ -234,12 +235,12 @@ export function PolicyGroupCard({
                 {t("period", { days: policy.retentionDays })} {policy.legallyReviewed ? `· ${t("reviewed")}` : `· ${t("notReviewed")}`}
               </p>
             </div>
-            <Button variant="outline" size="sm" className="min-h-11" onClick={() => onEdit(policy)}>
+            <Button variant="outline" size="sm" onClick={() => onEdit(policy)}>
               <PencilIcon aria-hidden className="size-4" />
               {t("change")}
             </Button>
             {canRemovePolicy(policy) ? (
-              <Button variant="outline" size="sm" className="min-h-11" onClick={() => onRemove(policy)}>
+              <Button variant="outline" size="sm" onClick={() => onRemove(policy)}>
                 <Trash2Icon aria-hidden className="size-4" />
                 {t("remove")}
               </Button>
@@ -293,7 +294,7 @@ function HoldsTab() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3">
         <ChipGroup
           label={t("filter")}
           testId="platform-hold-filter"
@@ -304,7 +305,7 @@ function HoldsTab() {
           ]}
           onChange={setFilter}
         />
-        <Button className="min-h-11" onClick={() => setPlacing(true)} data-testid="place-hold">
+        <Button onClick={() => setPlacing(true)} data-testid="place-hold">
           <GavelIcon aria-hidden className="size-4" />
           {t("place")}
         </Button>
@@ -358,7 +359,7 @@ function RequestsTab() {
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-2xl border bg-card p-3">
+      <div className="rounded-lg border bg-card p-3">
         <ChipGroup
           label={t("filter")}
           testId="platform-request-filter"
@@ -391,7 +392,7 @@ export function PlatformRequestRow({ request }: { request: PlatformDataRequest }
   const [open, setOpen] = useState(false);
   const panelId = `request-${request.id}`;
   return (
-    <li className="rounded-2xl border bg-card p-3" data-testid="platform-request" data-status={request.status}>
+    <li className="rounded-lg border bg-card p-3" data-testid="platform-request" data-status={request.status}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-semibold">{t(`type.${request.type}`)}</span>
         <code className="text-sm text-muted-foreground">{shortId(request.id)}</code>
@@ -400,7 +401,7 @@ export function PlatformRequestRow({ request }: { request: PlatformDataRequest }
         <Button
           variant="ghost"
           size="sm"
-          className="ms-auto min-h-11"
+          className="ms-auto"
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((v) => !v)}
@@ -472,7 +473,7 @@ function RequestDetail({ requestId }: { requestId: string }) {
             {request.approvals.map((approval, i) => (
               <li key={approval.schoolId ?? `platform-${i}`} className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{approval.schoolId ? schoolName(approval.schoolId) : t("platform")}</span>
-                <Badge variant={approval.decision === "REFUSED" ? "destructive" : approval.decision === "APPROVED" ? "default" : "secondary"}>
+                <Badge variant={approval.decision === "REFUSED" ? "destructive" : approval.decision === "APPROVED" ? "success" : "secondary"}>
                   {t(`decision.${approval.decision}`)}
                 </Badge>
                 {approval.reasonCode ? <span className="text-muted-foreground">{tr(approval.reasonCode)}</span> : null}
@@ -505,19 +506,19 @@ function RequestDetail({ requestId }: { requestId: string }) {
       {actions.approve || actions.refuse || actions.resume ? (
         <div className="flex flex-wrap gap-2">
           {actions.approve ? (
-            <Button className="min-h-11" onClick={() => setDeciding("APPROVE")} data-testid="platform-approve">
+            <Button onClick={() => setDeciding("APPROVE")} data-testid="platform-approve">
               <CheckIcon aria-hidden className="size-4" />
               {t("approve")}
             </Button>
           ) : null}
           {actions.resume ? (
-            <Button className="min-h-11" onClick={() => setDeciding("RESUME")} data-testid="platform-resume">
+            <Button onClick={() => setDeciding("RESUME")} data-testid="platform-resume">
               <PlayIcon aria-hidden className="size-4" />
               {t("resume")}
             </Button>
           ) : null}
           {actions.refuse ? (
-            <Button variant="outline" className="min-h-11" onClick={() => setDeciding("REFUSE")} data-testid="platform-refuse">
+            <Button variant="outline" onClick={() => setDeciding("REFUSE")} data-testid="platform-refuse">
               <HandIcon aria-hidden className="size-4" />
               {t("refuse")}
             </Button>

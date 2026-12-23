@@ -30,27 +30,27 @@ export function AttendanceView() {
     <div className={pageContainerClass("wide")}>
       <PageHeader icon={ClipboardCheckIcon} title={t("page.title")} description={t("page.subtitle")} />
       <Tabs defaultValue={access.canSeeStudents ? "today" : access.canSeeStaff ? "staff" : "cards"}>
-        <TabsList className="w-full justify-start overflow-x-auto group-data-[orientation=horizontal]/tabs:h-11">
+        <TabsList className="w-full justify-start overflow-x-auto group-data-[orientation=horizontal]/tabs:h-12">
           {access.canSeeStudents ? (
             <>
-              <TabsTrigger value="today" className="min-h-10 flex-none px-4" data-testid="tab-today">
+              <TabsTrigger value="today" className="min-h-10 min-w-fit px-4" data-testid="tab-today">
                 {t("page.tabs.today")}
               </TabsTrigger>
-              <TabsTrigger value="reports" className="min-h-10 flex-none px-4" data-testid="tab-reports">
+              <TabsTrigger value="reports" className="min-h-10 min-w-fit px-4" data-testid="tab-reports">
                 {t("page.tabs.reports")}
               </TabsTrigger>
-              <TabsTrigger value="periods" className="min-h-10 flex-none px-4" data-testid="tab-periods">
+              <TabsTrigger value="periods" className="min-h-10 min-w-fit px-4" data-testid="tab-periods">
                 {t("page.tabs.periods")}
               </TabsTrigger>
             </>
           ) : null}
           {access.canSeeStaff ? (
-            <TabsTrigger value="staff" className="min-h-10 flex-none px-4" data-testid="tab-staff">
+            <TabsTrigger value="staff" className="min-h-10 min-w-fit px-4" data-testid="tab-staff">
               {t("page.tabs.staff")}
             </TabsTrigger>
           ) : null}
           {access.canManageCredentials ? (
-            <TabsTrigger value="cards" className="min-h-10 flex-none px-4" data-testid="tab-cards">
+            <TabsTrigger value="cards" className="min-h-10 min-w-fit px-4" data-testid="tab-cards">
               {t("page.tabs.cards")}
               {suspected > 0 ? (
                 <span role="img" aria-label={tQr("cardsTab.tabBadge")} className="ms-2 size-2.5 rounded-full bg-warning" data-testid="cards-alert-dot" />

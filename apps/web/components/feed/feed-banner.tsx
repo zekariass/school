@@ -24,18 +24,18 @@ export function FeedBanner({
   return (
     <section
       aria-labelledby={titleId}
-      className={cn("relative isolate overflow-hidden rounded-2xl bg-primary px-5 py-6 text-primary-foreground shadow-sm sm:px-7 sm:py-8", className)}
+      className={cn("relative isolate overflow-hidden rounded-lg bg-primary px-5 py-6 text-primary-foreground sm:px-7 sm:py-8", className)}
       data-testid="feed-banner"
     >
       <span aria-hidden className="pointer-events-none absolute -end-10 -top-16 -z-10 size-52 rounded-full bg-primary-foreground/10" />
       <span aria-hidden className="pointer-events-none absolute -bottom-20 end-24 -z-10 size-40 rounded-full bg-primary-foreground/10" />
       <span aria-hidden className="pointer-events-none absolute start-1/2 top-4 -z-10 size-6 rounded-full bg-primary-foreground/15" />
       <div className="flex items-center gap-4">
-        <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary-foreground/15 text-3xl sm:size-16">
+        <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-md bg-primary-foreground/15 text-3xl sm:size-16">
           {icon ? <span>{icon}</span> : <SchoolIcon className="size-7" />}
         </span>
         <div className="min-w-0">
-          <Heading id={titleId} className="text-2xl leading-tight font-bold break-words sm:text-3xl" data-testid="feed-banner-title">
+          <Heading id={titleId} className="font-heading text-title1 leading-tight break-words" data-testid="feed-banner-title">
             {title}
           </Heading>
           {subtitle ? <p className="text-base break-words text-primary-foreground/85">{subtitle}</p> : null}

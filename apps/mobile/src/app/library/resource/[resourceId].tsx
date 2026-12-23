@@ -38,7 +38,7 @@ export default function ResourceScreen() {
           </View>
           <ResourceViewer key={shown.media?.id ?? shown.id} resource={shown} />
           {shown.description ? <Text>{shown.description}</Text> : null}
-          {shown.capabilities.canReport ? <Button variant="ghost" label={t('mobile.moderation.action')} onPress={() => setReporting(true)} /> : null}
+          {shown.capabilities.canReport ? <Button fullWidth={false} variant="ghost" label={t('mobile.moderation.action')} onPress={() => setReporting(true)} /> : null}
           <ReportSheet target={reporting ? { type: 'LIBRARY_RESOURCE', id: shown.id, schoolId } : null} onClose={() => setReporting(false)} />
         </>
       )}

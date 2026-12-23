@@ -222,7 +222,7 @@ export function EntryDialog({
           </div>
         ))}
         {form.teachers.length < MAX_TEACHERS ? (
-          <Button type="button" variant="outline" size="sm" className="min-h-11 self-start" onClick={() => set({ teachers: [...form.teachers, { teacherId: "", role: "CO" }] })}>
+          <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => set({ teachers: [...form.teachers, { teacherId: "", role: "CO" }] })}>
             <PlusIcon className="size-4" aria-hidden />
             {t("addTeacher")}
           </Button>
@@ -239,7 +239,7 @@ export function EntryDialog({
       ) : checkClashes.length > 0 ? (
         <ClashNotice clashes={checkClashes} entries={entries} periods={periods} names={names} title={t("clashTitle")} />
       ) : check.data?.ok && unavailable.length === 0 ? (
-        <p role="status" className="text-sm font-medium text-primary">
+        <p role="status" className="text-sm font-medium text-brand">
           {t("noClash")}
         </p>
       ) : null}

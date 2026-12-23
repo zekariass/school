@@ -30,6 +30,7 @@ import {
   subjectOf,
   type FilingChoice,
 } from "@/lib/governance/view";
+import { Notice } from "@/components/ui/notice";
 
 interface Account {
   id: string;
@@ -55,23 +56,23 @@ export function YourDataCard({ account }: { account: Account }) {
     <Card data-testid="your-data-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <ShieldCheckIcon aria-hidden className="size-5 text-primary" />
+          <ShieldCheckIcon aria-hidden className="size-5 text-brand" />
           {t("title")}
         </CardTitle>
         <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         {unavailable ? (
-          <p role="status" className="rounded-xl bg-muted p-3 text-sm" data-testid="data-unavailable">
+          <Notice tone="neutral" role="status" data-testid="data-unavailable">
             {t("unavailable")}
-          </p>
+          </Notice>
         ) : choices.length > 0 ? (
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" className="min-h-11" onClick={() => setDialog("EXPORT")} data-testid="request-export">
+            <Button variant="outline" onClick={() => setDialog("EXPORT")} data-testid="request-export">
               <FileDownIcon aria-hidden className="size-4" />
               {t("exportButton")}
             </Button>
-            <Button variant="outline" className="min-h-11" onClick={() => setDialog("ERASURE")} data-testid="request-erasure">
+            <Button variant="outline" onClick={() => setDialog("ERASURE")} data-testid="request-erasure">
               <UserRoundXIcon aria-hidden className="size-4" />
               {t("erasureButton")}
             </Button>
@@ -102,7 +103,7 @@ export function YourDataCard({ account }: { account: Account }) {
 export function KeptOnErasure() {
   const t = useTranslations("account.data.kept");
   return (
-    <details className="rounded-2xl border p-3" data-testid="kept-on-erasure">
+    <details className="rounded-lg border p-3" data-testid="kept-on-erasure">
       <summary className="min-h-6 cursor-pointer font-semibold">{t("title")}</summary>
       <p className="mt-2 text-sm text-muted-foreground">{t("intro")}</p>
       <ul className="mt-2 flex list-disc flex-col gap-1.5 ps-5 text-sm">
@@ -208,9 +209,9 @@ export function RequestDialog({
         </>
       ) : null}
       {file.isError && isReauthRequired(file.error) ? (
-        <div className="flex flex-col items-start gap-2 rounded-2xl bg-muted p-3">
+        <div className="flex flex-col items-start gap-2 rounded-lg bg-muted p-3">
           <p className="text-sm">{t("reauth.body")}</p>
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => void signInAgain(locale)} data-testid="sign-in-again">
+          <Button type="button" variant="outline" onClick={() => void signInAgain(locale)} data-testid="sign-in-again">
             {t("reauth.button")}
           </Button>
         </div>
@@ -267,7 +268,7 @@ export function NotYetIncluded({ modules }: { modules: readonly string[] }) {
   const t = useTranslations("account.data.notYet");
   const moduleLabel = useModuleLabel();
   return (
-    <div className="rounded-2xl bg-muted/60 p-3 text-sm" data-testid="not-yet-included">
+    <div className="rounded-lg bg-muted/60 p-3 text-sm" data-testid="not-yet-included">
       <p className="font-semibold">{t("title")}</p>
       <p className="mt-1 text-muted-foreground">{t("body")}</p>
       <ul className="mt-2 flex flex-wrap gap-2">
@@ -327,7 +328,7 @@ export function RequestRow({
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border bg-card p-3" data-testid="my-request" data-status={request.status} data-type={request.type}>
+    <li className="flex flex-col gap-2 rounded-lg border bg-card p-3" data-testid="my-request" data-status={request.status} data-type={request.type}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-semibold">{t(`requests.type.${request.type}`)}</span>
         <StatusBadge kind="public" status={request.status} testId="my-request-status" />
@@ -350,20 +351,20 @@ export function RequestRow({
         <p className="text-sm">{t("requests.refusedBecause", { reason: tr(request.refusalCode) })}</p>
       ) : null}
       {downloadError ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {problemText(downloadError, t("downloadFailed"))}
-        </p>
+        </Notice>
       ) : null}
       {canDownload(request, now) || canCancel(request) ? (
         <div className="flex flex-wrap gap-2">
           {canDownload(request, now) ? (
-            <Button className="min-h-11" onClick={() => void download()} disabled={downloading} data-testid="download-export">
+            <Button onClick={() => void download()} disabled={downloading} data-testid="download-export">
               <DownloadIcon aria-hidden className="size-4" />
               {downloading ? t("requests.downloading") : t("requests.download")}
             </Button>
           ) : null}
           {canCancel(request) ? (
-            <Button variant="outline" className="min-h-11" onClick={() => setConfirmCancel(true)} data-testid="cancel-request">
+            <Button variant="outline" onClick={() => setConfirmCancel(true)} data-testid="cancel-request">
               {t("requests.cancel")}
             </Button>
           ) : null}

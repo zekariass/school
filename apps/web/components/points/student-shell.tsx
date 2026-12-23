@@ -26,9 +26,9 @@ async function Page() {
   return (
     <>
       <AppHeader me={me} />
-      <main id="main" className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-6">
+      <main id="main" className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-3 md:px-8 py-6">
         <header className="flex flex-col gap-1">
-          <h1 className="text-3xl font-bold">{t("studentTitle")}</h1>
+          <h1 className="text-title1">{t("studentTitle")}</h1>
           <p className="text-muted-foreground">{t("studentSubtitle", { name: me.givenName || me.displayName })}</p>
         </header>
         <StudentPointsTabs schools={schools} />
@@ -40,8 +40,8 @@ async function Page() {
 function StudentSkeleton() {
   return (
     <div className="flex min-h-dvh flex-col gap-4 p-4" aria-hidden>
-      <Skeleton className="h-16 rounded-2xl" />
-      <Skeleton className="h-64 rounded-2xl" />
+      <Skeleton className="h-16 rounded-lg" />
+      <Skeleton className="h-64 rounded-lg" />
     </div>
   );
 }

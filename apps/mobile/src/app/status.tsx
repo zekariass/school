@@ -4,7 +4,7 @@ import { RefreshControl, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, Card, Screen, Text } from '@/components/ui';
+import { Button, DividedFrame, Screen, Text } from '@/components/ui';
 import { useFormatInstant } from '@/lib/calendar/use-format-instant';
 import { metaQuery } from '@/lib/meta';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -13,7 +13,7 @@ export default function StatusScreen() {
   const t = useTranslations();
   const locale = useLocale();
   const formatInstant = useFormatInstant();
-  const { colors, spacing } = useAppTheme();
+  const { colors } = useAppTheme();
   const query = useQuery(metaQuery);
   const [pulling, setPulling] = useState(false);
 
@@ -46,7 +46,8 @@ export default function StatusScreen() {
           onRetry={() => query.refetch()}
         />
       ) : (
-        <View style={{ gap: spacing[3] }} accessibilityLiveRegion="polite">
+        <View accessibilityLiveRegion="polite">
+          <DividedFrame>
           <Detail label={t('status.service')} value={query.data.meta.service} />
           <Detail label={t('status.apiVersion')} value={query.data.meta.apiVersion} />
           <Detail label={t('status.buildVersion')} value={query.data.meta.buildVersion} />
@@ -55,11 +56,12 @@ export default function StatusScreen() {
             label={t('status.clockSkew')}
             value={t('status.clockSkewValue', { seconds: seconds(query.data.skewMs) })}
           />
+          </DividedFrame>
         </View>
       )}
 
       <Button
-        variant="ghost"
+        variant="secondary"
         label={t('common.retry')}
         loading={query.isFetching && !pulling}
         onPress={() => query.refetch()}
@@ -70,11 +72,13 @@ export default function StatusScreen() {
 
 function Detail({ label, value }: { label: string; value: string }) {
   return (
-    <Card style={{ gap: 4, padding: 16, borderRadius: 20 }} accessible accessibilityLabel={`${label}: ${value}`}>
-      <Text variant="caption">{label}</Text>
-      <Text variant="heading" selectable>
+    <View accessible accessibilityLabel={`${label}: ${value}`} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 56, paddingHorizontal: 16, paddingVertical: 12 }}>
+      <Text tone="muted" style={{ flexShrink: 1 }}>
+        {label}
+      </Text>
+      <Text variant="label" selectable style={{ flexShrink: 1, textAlign: 'right' }}>
         {value}
       </Text>
-    </Card>
+    </View>
   );
 }

@@ -1,3 +1,4 @@
+import { SymbolView } from 'expo-symbols';
 import { Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -11,7 +12,7 @@ import { useFormatInstant } from '@/lib/calendar/use-format-instant';
 import { usePlaceOfSchool } from '@/lib/country/place';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Text } from '../ui';
+import { Tag, Text } from '../ui';
 
 import { StateBadge } from './state-badge';
 
@@ -38,7 +39,7 @@ export function WorkCard({
   onPress: () => void;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, borderWidths, spacing } = useAppTheme();
   const zone = usePlaceOfSchool(assignment.schoolId)?.timeZone;
   const formatInstant = useFormatInstant(zone);
   const pending = useHandInEntry(assignment.id, forStudentId);
@@ -54,41 +55,44 @@ export function WorkCard({
       accessibilityLabel={label}
       onPress={onPress}
       style={({ pressed }) => ({
-        gap: spacing[2],
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing[3],
         padding: spacing[4],
-        borderRadius: radii.xl,
-        borderWidth: 1,
+        borderRadius: radiusRoles.card,
+        borderWidth: borderWidths.hairline,
         borderColor: colors.border,
-        backgroundColor: pressed ? colors.muted : colors.card,
+        backgroundColor: pressed ? colors.pressed : colors.card,
       })}>
-      <Text variant="heading" numberOfLines={2}>
-        {assignment.title}
-      </Text>
-      <Text variant="caption" numberOfLines={1}>
-        {[assignment.className, t(TYPE_LABEL[assignment.assignmentType]), assignment.subjectName].filter(Boolean).join(' · ')}
-      </Text>
-      {dueText ? (
-        <Text variant="caption" tone={due === 'overdue' && state === 'NOT_STARTED' ? 'destructive' : 'muted'}>
-          {dueText}
+      <View style={{ flex: 1, gap: spacing[2] }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
+          <Text variant="caption" numberOfLines={1} style={{ flex: 1 }}>
+            {[assignment.className, t(TYPE_LABEL[assignment.assignmentType]), assignment.subjectName].filter(Boolean).join(' · ')}
+          </Text>
+          {classMode ? <Tag label={t(STATUS_LABEL[assignment.status])} tone={assignment.status === 'PUBLISHED' ? 'success' : assignment.status === 'DRAFT' || assignment.status === 'SCHEDULED' ? 'info' : 'neutral'} /> : <StateBadge state={state} />}
+        </View>
+        <Text variant="heading" numberOfLines={2}>
+          {assignment.title}
         </Text>
-      ) : null}
-      {deadline?.extended ? (
-        <Text variant="caption" tone="primary">
-          {t('mobile.assignments.moreTime')}
-        </Text>
-      ) : null}
-      {assignment.groupWork ? <Text variant="caption">{t('mobile.assignments.team.work')}</Text> : null}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2], alignItems: 'center' }}>
-        {classMode ? (
-          <Text variant="label">{t(STATUS_LABEL[assignment.status])}</Text>
-        ) : (
-          <StateBadge state={state} />
-        )}
+        {dueText ? (
+          <Text variant="caption" tone={due === 'overdue' && state === 'NOT_STARTED' ? 'destructive' : 'muted'}>
+            {dueText}
+          </Text>
+        ) : null}
+        {deadline?.extended ? (
+          <Text variant="caption" tone="primary">
+            {t('mobile.assignments.moreTime')}
+          </Text>
+        ) : null}
+        {assignment.groupWork ? <Text variant="caption">{t('mobile.assignments.team.work')}</Text> : null}
         {pending && pending.status !== 'sent' ? (
           <Text variant="caption" tone="primary">
             {pending.status === 'failed' ? t('mobile.assignments.outbox.cardFailed') : t('mobile.assignments.outbox.cardWaiting')}
           </Text>
         ) : null}
+      </View>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={14} tintColor={colors.tertiaryForeground} />
       </View>
     </Pressable>
   );

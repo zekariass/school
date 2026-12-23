@@ -36,7 +36,7 @@ export function NoticeCard({
   const headingId = useId();
   const draft = isDraftNotice({ versionLabel });
   return (
-    <section lang={lang} aria-labelledby={headingId} className={cn("flex flex-col gap-2 rounded-2xl border border-warning/50 bg-warning/10 p-4", className)} data-testid={testId}>
+    <section lang={lang} aria-labelledby={headingId} className={cn("flex flex-col gap-2 rounded-lg border border-warning/50 bg-warning/10 p-4", className)} data-testid={testId}>
       <div className="flex flex-wrap items-center gap-2">
         <ShieldAlertIcon className="size-5 shrink-0 text-warning" aria-hidden />
         <h2 id={headingId} className="min-w-0 flex-1 text-base font-bold break-words">
@@ -51,7 +51,7 @@ export function NoticeCard({
       <div
         // A box that scrolls must be reachable by keyboard.
         {...(scroll ? { tabIndex: 0, role: "region", "aria-labelledby": headingId } : {})}
-        className={cn("text-sm whitespace-pre-wrap [overflow-wrap:anywhere]", scroll && "max-h-52 overflow-y-auto rounded-xl bg-background/60 p-3 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none")}
+        className={cn("text-sm whitespace-pre-wrap [overflow-wrap:anywhere]", scroll && "max-h-52 overflow-y-auto rounded-lg bg-background/60 p-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none")}
         dir="auto"
         data-testid={`${testId}-text`}
       >

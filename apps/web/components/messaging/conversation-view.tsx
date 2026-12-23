@@ -93,7 +93,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
       <div className="flex flex-col gap-4">
         <BackLink base={base} />
         {missing ? (
-          <p role="alert" className="rounded-xl border border-dashed p-8 text-center text-muted-foreground" data-testid="conversation-missing">
+          <p role="alert" className="rounded-lg border border-dashed p-8 text-center text-muted-foreground" data-testid="conversation-missing">
             {errorMessage(conversation.error, t("conversation.notFound"))}
           </p>
         ) : (
@@ -116,7 +116,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
         <BackLink base={base} compact />
         <PersonBadge name={summary.counterpart ? personName(summary.counterpart) : { kind: "name", name }} />
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-bold" data-testid="conversation-title">
+          <h1 className="text-title2 truncate" data-testid="conversation-title">
             {name}
           </h1>
           {aboutChild ? <p className="truncate text-sm text-muted-foreground">{aboutChild}</p> : null}
@@ -153,7 +153,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
       {reason === null ? (
         <Composer conversation={summary} capabilities={capabilities.data} replyTo={replyTo} onClearReply={() => setReplyTo(null)} />
       ) : (
-        <p className="rounded-2xl border bg-muted p-3 text-center text-sm text-muted-foreground" data-testid="read-only" data-reason={reason}>
+        <p className="rounded-lg border bg-muted p-3 text-center text-sm text-muted-foreground" data-testid="read-only" data-reason={reason}>
           {t(`readOnly.${reason}`)}
         </p>
       )}
@@ -173,7 +173,7 @@ function BackLink({ base, compact }: { base: string; compact?: boolean }) {
     );
   }
   return (
-    <Link href={base} className="inline-flex items-center gap-2 font-semibold text-primary" data-testid="back-to-inbox">
+    <Link href={base} className="inline-flex items-center gap-2 font-semibold text-brand" data-testid="back-to-inbox">
       <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
       {t("back")}
     </Link>
@@ -189,9 +189,9 @@ function BannerView({ banner }: { banner: Banner }) {
     <div
       role="note"
       data-testid={`banner-${banner.kind}`}
-      className={safeguarding ? "flex items-start gap-3 rounded-2xl border border-primary/40 bg-primary/5 p-3 text-sm" : "flex items-start gap-3 rounded-2xl border bg-muted p-3 text-sm"}
+      className={safeguarding ? "flex items-start gap-3 rounded-lg border border-primary/40 bg-primary/5 p-3 text-sm" : "flex items-start gap-3 rounded-lg border bg-muted p-3 text-sm"}
     >
-      <Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+      <Icon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
       <p>{banner.kind === "closed" ? t(`closed.${banner.status === "ARCHIVED" ? "ARCHIVED" : "LOCKED"}`) : t(banner.kind)}</p>
     </div>
   );

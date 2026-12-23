@@ -13,7 +13,7 @@ export async function generateMetadata() {
 /** One portfolio item inside the school workspace (teachers and administrators). `itemId` is runtime data, read inside Suspense. */
 export default function WorkspaceItemPage({ params }: PageProps<"/[locale]/s/[school]/portfolio/items/[itemId]">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-lg" />}>
       <Item params={params} />
     </Suspense>
   );

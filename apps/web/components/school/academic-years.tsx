@@ -95,7 +95,7 @@ export function YearsTab() {
                         aria-expanded={expanded}
                         aria-controls={`periods-${year.id}`}
                         onClick={() => setOpen(expanded ? null : year.id)}
-                        className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md text-start outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                       >
                         {expanded ? (
                           <ChevronDownIcon className="size-5 shrink-0 rtl:rotate-90" aria-hidden />
@@ -110,7 +110,7 @@ export function YearsTab() {
                         </span>
                       </button>
                       <div className="flex flex-wrap items-center gap-2">
-                        {year.current ? <Badge>{t("current")}</Badge> : null}
+                        {year.current ? <Badge variant="success">{t("current")}</Badge> : null}
                         <Badge variant="outline">{t(`status.${year.status}`)}</Badge>
                         {!year.current && year.status !== "CLOSED" ? (
                           <Button
@@ -279,7 +279,7 @@ function PeriodsOfYear({ year }: { year: AcademicYear }) {
   });
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-muted/40 p-3">
+    <div className="flex flex-col gap-3 rounded-lg bg-muted/40 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">{t("title")}</h3>
         <Button size="sm" variant="outline" onClick={() => setEditing("new")}>
@@ -299,7 +299,7 @@ function PeriodsOfYear({ year }: { year: AcademicYear }) {
             .sort((a, b) => a.sequence - b.sequence)
             .map((period) => (
               <li key={period.id} className="flex flex-wrap items-center gap-3 rounded-lg bg-card px-3 py-2">
-                <span className="grid size-8 place-items-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                <span className="grid size-8 place-items-center rounded-full bg-primary/10 text-sm font-bold text-brand">
                   {period.sequence}
                 </span>
                 <span className="min-w-0 flex-1">

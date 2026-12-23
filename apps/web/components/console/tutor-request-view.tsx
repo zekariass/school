@@ -306,7 +306,7 @@ function ItemRow({
   const tone = status === decidedStatus ? "good" : status === rejectedStatus ? "bad" : "neutral";
 
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border p-4" data-testid="tutor-review-item" data-status={status}>
+    <li className="flex flex-col gap-2 rounded-lg border p-4" data-testid="tutor-review-item" data-status={status}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold">{title}</p>

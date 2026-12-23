@@ -7,7 +7,7 @@ export function NeedsConnection({ onRetry }: { onRetry?: () => void }) {
   const t = useTranslations();
   return (
     <EmptyState icon={{ ios: 'wifi.slash', android: 'wifi_off' }} title={t('mobile.reportcards.offline.title')} body={t('mobile.reportcards.offline.body')}>
-      {onRetry ? <Button variant="ghost" label={t('common.retry')} onPress={onRetry} /> : null}
+      {onRetry ? <Button variant="secondary" label={t('common.retry')} onPress={onRetry} /> : null}
     </EmptyState>
   );
 }

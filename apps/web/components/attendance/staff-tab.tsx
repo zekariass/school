@@ -45,6 +45,7 @@ import { StaffCorrectionDialog } from "./staff-correction-dialog";
 import { StaffReports } from "./staff-reports";
 import { STAFF_STATUS_UI, StaffStatusPill, useStaffTypeLabel } from "./staff-status";
 import { useFormatInstantIn } from "./status";
+import { Notice } from "@/components/ui/notice";
 
 /** Staff data is private: kept in memory for a short time only (never persisted, never in a URL). */
 export const STAFF_GC_MS = 5 * 60_000;
@@ -146,7 +147,7 @@ function StaffDay({ canManage }: { canManage: boolean }) {
               max={today}
               disabled={busy}
               onChange={(e) => e.target.value && pick(e.target.value)}
-              className="h-11 w-44"
+              className="w-44"
               data-testid="staff-date"
             />
           </label>
@@ -154,7 +155,7 @@ function StaffDay({ canManage }: { canManage: boolean }) {
             <ChevronRightIcon className="size-5 rtl:rotate-180" aria-hidden />
           </Button>
         </div>
-        <Button variant={date >= today ? "secondary" : "outline"} className="h-11" disabled={busy || date >= today} onClick={() => pick(null)}>
+        <Button variant={date >= today ? "secondary" : "outline"} disabled={busy || date >= today} onClick={() => pick(null)}>
           {t("date.today")}
         </Button>
         {canManage ? (
@@ -203,21 +204,21 @@ function StaffDay({ canManage }: { canManage: boolean }) {
       <LoadMore hasMore={!!day.hasNextPage} loading={day.isFetchingNextPage} onClick={() => void day.fetchNextPage()} />
 
       {saveError ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="staff-save-error">
+        <Notice tone="danger" role="alert" data-testid="staff-save-error">
           {saveError}
-        </p>
+        </Notice>
       ) : null}
 
       {canManage ? (
-        <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-2 rounded-2xl border bg-card/95 p-3 shadow-lg backdrop-blur" data-testid="staff-actions">
+        <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-2 rounded-lg border bg-card/95 p-3 backdrop-blur" data-testid="staff-actions">
           <p className="me-auto text-sm font-medium" role="status">
             {pending > 0 ? t("pending", { count: pending }) : counts.unmarked > 0 ? t("unmarked", { count: counts.unmarked }) : t("allRecorded")}
           </p>
-          <Button variant="outline" className="min-h-11" onClick={() => send(true)} disabled={busy || counts.unmarked === 0 || !allValid} title={t("markRestHelp")} data-testid="staff-mark-rest">
+          <Button variant="outline" onClick={() => send(true)} disabled={busy || counts.unmarked === 0 || !allValid} title={t("markRestHelp")} data-testid="staff-mark-rest">
             {save.isPending ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : <CheckCheckIcon className="size-4" aria-hidden />}
             {t("markRest")}
           </Button>
-          <Button className="min-h-11" onClick={() => send(false)} disabled={busy || pending === 0 || !allValid} data-testid="staff-save">
+          <Button onClick={() => send(false)} disabled={busy || pending === 0 || !allValid} data-testid="staff-save">
             {save.isPending ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : <SaveIcon className="size-4" aria-hidden />}
             {save.isPending ? t("saving") : t("save")}
           </Button>
@@ -231,7 +232,7 @@ function StaffDay({ canManage }: { canManage: boolean }) {
 
 function Chip({ label, value }: { label: string; value: number }) {
   return (
-    <li className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold">
+    <li className="inline-flex items-center gap-1.5 rounded-sm border px-3 py-1 text-sm font-semibold">
       {label}
       <span className="tabular-nums">{value}</span>
     </li>
@@ -243,8 +244,8 @@ function StaffNotice({ failure, message, onRetry }: { failure: StaffFailure; mes
   const t = useTranslations("school.attendance.staff");
   if (failure === "other") return <ErrorNotice message={message} onRetry={onRetry} />;
   return (
-    <section role="status" className="flex flex-col gap-2 rounded-2xl border border-dashed p-8 text-center" data-testid={`staff-${failure}`}>
-      <h2 className="text-lg font-bold">{t(`${failure}.title`)}</h2>
+    <section role="status" className="flex flex-col gap-2 rounded-lg border border-dashed p-8 text-center" data-testid={`staff-${failure}`}>
+      <h2 className="text-heading">{t(`${failure}.title`)}</h2>
       <p className="text-muted-foreground">{t(`${failure}.body`)}</p>
     </section>
   );
@@ -283,7 +284,7 @@ function StaffRow({
   const record = entry.record;
   const marking = canManage && canMark(entry);
   return (
-    <li className={cn("rounded-2xl border bg-card p-3", draft && "border-primary/60")} data-testid={`staff-row-${entry.staffId}`}>
+    <li className={cn("rounded-lg border bg-card p-3", draft && "border-primary/60")} data-testid={`staff-row-${entry.staffId}`}>
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 me-auto">
           <p className="truncate font-semibold">{entry.displayName}</p>
@@ -297,12 +298,12 @@ function StaffRow({
                 {tQr(`source.${record.method}`)}
               </span>
             ) : null}
-            <Button variant="ghost" size="sm" className="min-h-11" onClick={onHistory} aria-expanded={historyOpen} data-testid={`staff-history-${entry.staffId}`}>
+            <Button variant="ghost" size="sm" onClick={onHistory} aria-expanded={historyOpen} data-testid={`staff-history-${entry.staffId}`}>
               <HistoryIcon className="size-4" aria-hidden />
               {t("history.button")}
             </Button>
             {canManage ? (
-              <Button variant="outline" size="sm" className="min-h-11" onClick={onCorrect} disabled={disabled} data-testid={`staff-correct-${entry.staffId}`}>
+              <Button variant="outline" size="sm" onClick={onCorrect} disabled={disabled} data-testid={`staff-correct-${entry.staffId}`}>
                 <PencilIcon className="size-4" aria-hidden />
                 {t("correct.button")}
               </Button>
@@ -331,7 +332,7 @@ function StaffRow({
                   disabled={disabled}
                   onClick={() => (selected ? onClear() : onStatus(status))}
                   className={cn(
-                    "inline-flex min-h-11 items-center gap-1.5 rounded-xl border-2 px-3 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 disabled:opacity-60",
+                    "inline-flex min-h-11 items-center gap-1.5 rounded-md border-2 px-3 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60",
                     selected ? ui.tile : "border-transparent bg-muted/60 hover:bg-accent",
                   )}
                   data-testid={`staff-${status}-${entry.staffId}`}
@@ -370,7 +371,7 @@ function MinutesInput({ value, disabled, onChange }: { value: number | undefined
           setText(e.target.value);
           if (minutesTextValid(e.target.value)) onChange(parseMinutes(e.target.value));
         }}
-        className="h-11 max-w-32"
+        className="max-w-32"
         data-testid="staff-minutes"
       />
       {valid ? null : (
@@ -428,7 +429,7 @@ function StaffHistory({ record, timeZone }: { record: StaffRecord; timeZone: str
       ) : (
         <ol className="flex flex-col gap-2">
           {detail.data.corrections.map((c) => (
-            <li key={c.id} className="rounded-xl bg-muted/50 p-3">
+            <li key={c.id} className="rounded-lg bg-muted/50 p-3">
               <p className="font-medium">
                 {t("change", { from: tStatus(c.oldStatus), to: tStatus(c.newStatus) })}
                 {c.newMinutesLate != null ? ` · ${t("minutes", { minutes: c.newMinutesLate })}` : ""}

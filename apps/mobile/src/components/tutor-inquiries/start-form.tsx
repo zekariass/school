@@ -31,7 +31,7 @@ import { startInquiry } from '@/lib/tutor-inquiries/requests';
 import type { AgeBand, InquiryCapabilities, InquiryNotice, InquirerRole } from '@/lib/tutor-inquiries/types';
 
 import { ChoiceField } from '../tutor-directory/choice-field';
-import { Button, Card, Text, TextField } from '../ui';
+import { Button, Card, RadioRow, Text, TextField } from '../ui';
 
 /**
  * The first message to a tutor. What the tutor learns is only what this form asks: who it is for (a child or oneself), the age
@@ -54,7 +54,7 @@ export function StartForm({
   notice: InquiryNotice;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const client = useQueryClient();
   const [draft, setDraft] = useState<StartDraft>(EMPTY_DRAFT);
   const [shown, setShown] = useState<StartInvalid | null>(null);
@@ -209,7 +209,7 @@ export function StartForm({
           autoCapitalize="sentences"
           dataDetectorTypes="none"
           textAlignVertical="top"
-          style={{ minHeight: 140, borderRadius: radii.lg }}
+          style={{ minHeight: 140, borderRadius: radiusRoles.control }}
           error={shown === 'bodyRequired' || shown === 'bodyTooLong' ? (problemText ?? undefined) : undefined}
         />
         <Text variant="caption" tone={length > max ? 'destructive' : 'muted'} style={{ textAlign: 'right' }}>
@@ -234,25 +234,5 @@ export function StartForm({
 }
 
 function Radio({ label, selected, disabled, onPress }: { label: string; selected: boolean; disabled: boolean; onPress: () => void }) {
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ selected, disabled }}
-      accessibilityLabel={label}
-      disabled={disabled}
-      onPress={onPress}
-      style={{
-        minHeight: minTouchTarget,
-        justifyContent: 'center',
-        paddingHorizontal: spacing[4],
-        paddingVertical: spacing[2],
-        borderRadius: radii.lg,
-        borderWidth: selected ? 2 : 1,
-        borderColor: selected ? colors.primary : colors.border,
-        backgroundColor: selected ? colors.accent : colors.card,
-      }}>
-      <Text variant="label">{label}</Text>
-    </Pressable>
-  );
+  return <RadioRow label={label} selected={selected} disabled={disabled} onPress={onPress} />;
 }

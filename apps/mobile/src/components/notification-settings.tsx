@@ -12,7 +12,8 @@ import { preferencesQuery, settingsQuery } from '@/lib/notifications/queries';
 import { usePushPermission } from '@/lib/notifications/use-push';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Button, Card, Text, TextField } from './ui';
+import { SettingsSection } from './account/settings-section';
+import { Button, Card, DividedFrame, Notice, Text, TextField } from './ui';
 
 /** Settings > Notifications: phone permission, which kinds reach the phone, quiet hours. */
 export function NotificationSettings() {
@@ -29,9 +30,8 @@ function PermissionCard() {
   const t = useTranslations();
   const { permission, ask } = usePushPermission();
   return (
-    <Card>
-      <Text variant="heading">{t('mobile.notifications.settings.title')}</Text>
-      {permission === 'granted' ? <Text>{t('mobile.notifications.settings.pushOn')}</Text> : null}
+    <SettingsSection title={t('mobile.notifications.settings.title')}>
+      {permission === 'granted' ? <Notice tone="success">{t('mobile.notifications.settings.pushOn')}</Notice> : null}
       {permission === 'undetermined' ? (
         <>
           <Text>{t('mobile.notifications.settings.pushUndetermined')}</Text>
@@ -40,11 +40,11 @@ function PermissionCard() {
       ) : null}
       {permission === 'denied' ? (
         <>
-          <Text>{t('mobile.notifications.settings.pushDenied')}</Text>
+          <Notice tone="warning">{t('mobile.notifications.settings.pushDenied')}</Notice>
           <Button variant="secondary" label={t('mobile.notifications.settings.openSettings')} onPress={() => void Linking.openSettings()} />
         </>
       ) : null}
-    </Card>
+    </SettingsSection>
   );
 }
 
@@ -67,20 +67,19 @@ function PreferencesCard() {
   });
 
   return (
-    <Card>
-      <Text variant="heading">{t('mobile.notifications.settings.preferencesTitle')}</Text>
-      <Text variant="caption">{t('mobile.notifications.settings.preferencesHint')}</Text>
-      {prefs.isError ? <Text tone="destructive">{t('mobile.notifications.settings.loadError')}</Text> : null}
+    <SettingsSection title={t('mobile.notifications.settings.preferencesTitle')} hint={t('mobile.notifications.settings.preferencesHint')}>
+      {prefs.isError ? <Notice tone="danger">{t('mobile.notifications.settings.loadError')}</Notice> : null}
       {prefs.data?.categories.map((category) => (
         <View key={category.code} style={{ gap: spacing[2] }}>
           <Text variant="label" tone="primary">
             {category.label}
           </Text>
+          <DividedFrame>
           {category.types.map((type) => {
             const push = type.channels.find((c) => c.channel === 'PUSH');
             if (!push) return null;
             return (
-              <View key={type.code} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: 44 }}>
+              <View key={type.code} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: 56, paddingHorizontal: spacing[4], paddingVertical: spacing[2] }}>
                 <View style={{ flex: 1 }}>
                   <Text>{type.label}</Text>
                   {push.locked ? <Text variant="caption">{t('mobile.notifications.settings.locked')}</Text> : null}
@@ -103,9 +102,10 @@ function PreferencesCard() {
               </View>
             );
           })}
+          </DividedFrame>
         </View>
       ))}
-    </Card>
+    </SettingsSection>
   );
 }
 
@@ -161,9 +161,9 @@ function QuietHoursForm({ initialStart, initialEnd, timezone }: { initialStart: 
     save.mutate({ quietHoursStart: payload.quietHoursStart, quietHoursEnd: payload.quietHoursEnd });
   }
   return (
-    <Card>
-      <Text variant="heading">{t('mobile.notifications.settings.quietTitle')}</Text>
-      <Text variant="caption">{t('mobile.notifications.settings.quietHint', { timezone })}</Text>
+    <SettingsSection title={t('mobile.notifications.settings.quietTitle')}>
+      <Card>
+      <Text variant="callout" tone="muted">{t('mobile.notifications.settings.quietHint', { timezone })}</Text>
       <View style={{ flexDirection: 'row', gap: spacing[3] }}>
         <View style={{ flex: 1 }}>
           <TextField
@@ -187,12 +187,13 @@ function QuietHoursForm({ initialStart, initialEnd, timezone }: { initialStart: 
         </View>
       </View>
       {message ? (
-        <Text variant="caption" tone={message.error ? 'destructive' : 'muted'} accessibilityLiveRegion="polite">
+        <Notice tone={message.error ? 'danger' : 'success'} accessibilityLiveRegion="polite">
           {message.text}
-        </Text>
+        </Notice>
       ) : null}
       <Button label={t('mobile.notifications.settings.save')} loading={save.isPending} onPress={() => submit(false)} />
-      <Button variant="ghost" label={t('mobile.notifications.settings.clear')} disabled={save.isPending} onPress={() => submit(true)} />
-    </Card>
+      <Button variant="secondary" label={t('mobile.notifications.settings.clear')} disabled={save.isPending} onPress={() => submit(true)} />
+      </Card>
+    </SettingsSection>
   );
 }

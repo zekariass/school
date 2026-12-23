@@ -55,11 +55,15 @@
         "expo-font",
         {
           "fonts": [
-            "../../node_modules/@expo-google-fonts/nunito/400Regular/Nunito_400Regular.ttf",
+            "../../node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf",
+            "../../node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf",
+            "../../node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf",
+            "../../node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf",
             "../../node_modules/@expo-google-fonts/nunito/600SemiBold/Nunito_600SemiBold.ttf",
             "../../node_modules/@expo-google-fonts/nunito/700Bold/Nunito_700Bold.ttf",
             "../../node_modules/@expo-google-fonts/nunito/800ExtraBold/Nunito_800ExtraBold.ttf",
             "../../node_modules/@expo-google-fonts/noto-sans-ethiopic/400Regular/NotoSansEthiopic_400Regular.ttf",
+            "../../node_modules/@expo-google-fonts/noto-sans-ethiopic/500Medium/NotoSansEthiopic_500Medium.ttf",
             "../../node_modules/@expo-google-fonts/noto-sans-ethiopic/600SemiBold/NotoSansEthiopic_600SemiBold.ttf",
             "../../node_modules/@expo-google-fonts/noto-sans-ethiopic/700Bold/NotoSansEthiopic_700Bold.ttf",
             "../../node_modules/@expo-google-fonts/noto-sans-ethiopic/800ExtraBold/NotoSansEthiopic_800ExtraBold.ttf"
@@ -77,7 +81,7 @@
         "expo-notifications",
         {
           "icon": "./assets/images/notification-icon.png",
-          "color": "#059673",
+          "color": "#5B3BF0",
           "defaultChannel": "default",
           "enableBackgroundRemoteNotifications": false
         }

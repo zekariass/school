@@ -11,7 +11,7 @@ import { CheckRow } from '@/components/announcements/check-row';
 import { ConfirmSheet } from '@/components/announcements/confirm-sheet';
 import { SchedulePicker } from '@/components/feed/schedule-picker';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, EmptyState, SegmentedControl, Text, TextField } from '@/components/ui';
+import { Button, DividedFrame, EmptyState, Notice, SectionLabel, SegmentedControl, Text, TextField } from '@/components/ui';
 import { allowedTypes, mayRequireAcknowledgement, optionalChannels, smsOffered } from '@/lib/announcements/audience';
 import {
   MAX_BODY_CHARS,
@@ -92,7 +92,7 @@ export default function ComposeScreen() {
           <ProblemBanner error={caps.error} fallbackTitle={t('mobile.announcements.loadFailedTitle')} fallbackBody={t('mobile.announcements.loadFailedBody')} onRetry={() => void caps.refetch()} />
         ) : (
           <EmptyState icon={{ ios: 'lock', android: 'lock' }} title={t('mobile.announcements.compose.notAllowedTitle')} body={t('mobile.announcements.compose.notAllowedBody')}>
-            <Button label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+            <Button variant="secondary" label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
           </EmptyState>
         )}
       </View>
@@ -172,7 +172,7 @@ function Composer({ schoolId, classId, caps, existing }: { schoolId: string; cla
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' }}>
         <EmptyState icon={{ ios: 'desktopcomputer', android: 'computer' }} title={t('mobile.announcements.compose.webOnlyTitle')} body={t('mobile.announcements.compose.webOnlyBody')}>
-          <Button label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+          <Button variant="secondary" label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         </EmptyState>
       </SafeAreaView>
     );
@@ -272,7 +272,7 @@ function Composer({ schoolId, classId, caps, existing }: { schoolId: string; cla
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[5] }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           <View style={{ gap: spacing[2] }}>
-            <Text variant="heading">{t('mobile.announcements.compose.typeLabel')}</Text>
+            <SectionLabel label={t('mobile.announcements.compose.typeLabel')} />
             {types.map((type) => (
               <CheckRow
                 key={type}
@@ -320,7 +320,8 @@ function Composer({ schoolId, classId, caps, existing }: { schoolId: string; cla
           <AudiencePicker caps={caps} schoolId={schoolId} value={state.audience} onChange={(value) => dispatch({ type: 'audience', value })} />
 
           <View style={{ gap: spacing[3] }}>
-            <Text variant="heading">{t('mobile.announcements.compose.optionsTitle')}</Text>
+            <SectionLabel label={t('mobile.announcements.compose.optionsTitle')} />
+            <DividedFrame>
             <SwitchRow
               label={t('mobile.announcements.compose.ackLabel')}
               hint={mayRequireAcknowledgement(state.type) ? t('mobile.announcements.compose.ackHint') : t('mobile.announcements.compose.ackNeedsType')}
@@ -328,7 +329,6 @@ function Composer({ schoolId, classId, caps, existing }: { schoolId: string; cla
               disabled={!mayRequireAcknowledgement(state.type)}
               onChange={(value) => dispatch({ type: 'acknowledgement', value })}
             />
-            <Text variant="caption">{t('mobile.announcements.compose.inAppAlways')}</Text>
             {optional.includes('PUSH') ? (
               <SwitchRow label={t('mobile.announcements.compose.pushLabel')} hint={t('mobile.announcements.compose.pushHint')} value={state.channels.includes('PUSH')} onChange={(on) => dispatch({ type: 'channel', channel: 'PUSH', on })} />
             ) : null}
@@ -338,11 +338,13 @@ function Composer({ schoolId, classId, caps, existing }: { schoolId: string; cla
             {smsOffered(caps, state.type) ? (
               <SwitchRow label={t('mobile.announcements.compose.smsLabel')} hint={t('mobile.announcements.compose.smsHint')} value={state.channels.includes('SMS')} onChange={(on) => dispatch({ type: 'channel', channel: 'SMS', on })} />
             ) : null}
+            </DividedFrame>
+            <Text variant="caption">{t('mobile.announcements.compose.inAppAlways')}</Text>
             {urgent ? <Text variant="caption">{t('mobile.announcements.compose.urgentChannels')}</Text> : null}
           </View>
 
           <View style={{ gap: spacing[3] }}>
-            <Text variant="heading">{t('mobile.announcements.compose.whenLabel')}</Text>
+            <SectionLabel label={t('mobile.announcements.compose.whenLabel')} />
             <SegmentedControl
               accessibilityLabel={t('mobile.announcements.compose.whenLabel')}
               value={state.mode}
@@ -358,17 +360,16 @@ function Composer({ schoolId, classId, caps, existing }: { schoolId: string; cla
           </View>
 
           {offline ? (
-            <View accessibilityRole="alert" style={{ padding: spacing[4], borderRadius: 16, borderWidth: 1, borderColor: colors.warning, gap: spacing[1] }}>
-              <Text variant="label">{t('mobile.announcements.compose.offlineTitle')}</Text>
-              <Text>{t('mobile.announcements.compose.offlineBody')}</Text>
-            </View>
+            <Notice tone="warning" accessibilityRole="alert" title={t('mobile.announcements.compose.offlineTitle')}>
+              {t('mobile.announcements.compose.offlineBody')}
+            </Notice>
           ) : problem && !confirmation ? (
             <ProblemBanner error={problem} fallbackTitle={t('mobile.announcements.compose.failedTitle')} fallbackBody={t('mobile.announcements.compose.failedBody')} />
           ) : null}
           {nobody || kind === 'no_recipients' ? (
-            <Text tone="destructive" accessibilityLiveRegion="polite">
+            <Notice tone="danger" accessibilityLiveRegion="polite">
               {t('mobile.announcements.compose.nobody')}
-            </Text>
+            </Notice>
           ) : null}
           {reason ? (
             <Text variant="caption" accessibilityLiveRegion="polite">
@@ -392,7 +393,7 @@ function Composer({ schoolId, classId, caps, existing }: { schoolId: string; cla
 function SwitchRow({ label, hint, value, onChange, disabled = false }: { label: string; hint?: string; value: boolean; onChange: (value: boolean) => void; disabled?: boolean }) {
   const { colors, spacing } = useAppTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: 44, opacity: disabled ? 0.5 : 1 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: 56, paddingHorizontal: spacing[4], paddingVertical: spacing[2], opacity: disabled ? 0.5 : 1 }}>
       <View style={{ flex: 1 }}>
         <Text variant="label">{label}</Text>
         {hint ? <Text variant="caption">{hint}</Text> : null}
@@ -469,7 +470,7 @@ function PublishedEditor({ view }: { view: AnnouncementView }) {
             style={{ minHeight: 160, textAlignVertical: 'top' }}
           />
           <View style={{ gap: spacing[2] }} accessibilityRole="radiogroup">
-            <Text variant="heading">{t('mobile.announcements.edit.materialTitle')}</Text>
+            <SectionLabel label={t('mobile.announcements.edit.materialTitle')} />
             <CheckRow radio label={t('mobile.announcements.edit.materialYes')} hint={t(view.requiresAcknowledgement ? 'mobile.announcements.edit.materialYesAckHint' : 'mobile.announcements.edit.materialYesHint')} checked={edit.material === true} onToggle={() => setEdit({ ...edit, material: true })} />
             <CheckRow radio label={t('mobile.announcements.edit.materialNo')} hint={t('mobile.announcements.edit.materialNoHint')} checked={edit.material === false} onToggle={() => setEdit({ ...edit, material: false })} />
           </View>

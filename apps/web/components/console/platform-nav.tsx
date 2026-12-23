@@ -24,11 +24,11 @@ export function PlatformNav({ orientation }: { orientation: "vertical" | "horizo
           href={href}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "flex min-h-11 items-center gap-3 rounded-full px-4 text-base font-semibold transition-colors",
-            active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            "flex min-h-11 items-center gap-3 rounded-md px-4 text-base transition-colors",
+            active ? "bg-primary-soft font-semibold text-brand" : "font-medium text-muted-foreground hover:bg-raised hover:text-foreground",
           )}
         >
-          <Icon className={cn("size-5", active && "text-primary")} aria-hidden />
+          <Icon className={cn("size-5", active && "text-brand")} aria-hidden />
           {t(id)}
         </Link>
       </li>
@@ -45,7 +45,7 @@ export function PlatformNav({ orientation }: { orientation: "vertical" | "horizo
             <section key={group.id} aria-labelledby={`nav-group-${group.id}`} className="flex flex-col gap-1">
               <h2
                 id={`nav-group-${group.id}`}
-                className="px-4 text-xs font-bold uppercase tracking-wide text-muted-foreground"
+                className="px-4 pb-1 text-overline uppercase text-muted-foreground"
               >
                 {t(`groups.${group.id}`)}
               </h2>

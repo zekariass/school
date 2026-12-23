@@ -46,7 +46,7 @@ export default function ReceiptScreen() {
       contentStyle={{ gap: spacing[4] }}>
       {nothing ? (
         <EmptyState icon={{ ios: 'questionmark.circle', android: 'help' }} title={t('mobile.fees.nothingHere.title')} body={t('mobile.fees.nothingHere.body')}>
-          <Button label={t('family.fees.receiptList.backToReceipts')} onPress={() => router.replace('/fees/receipts')} />
+          <Button variant="secondary" label={t('family.fees.receiptList.backToReceipts')} onPress={() => router.replace('/fees/receipts')} />
         </EmptyState>
       ) : receipt.isPending ? (
         receipt.fetchStatus === 'paused' ? <FeesNeedConnection onRetry={() => void receipt.refetch()} /> : <ActivityIndicator />
@@ -58,10 +58,10 @@ export default function ReceiptScreen() {
         )
       ) : receipt.data ? (
         <>
-          <ScreenBand title={t('school.fees.receipt.title', { number: receipt.data.number })} subtitle={receipt.data.schoolName} icon={{ ios: 'doc.text', android: 'receipt_long' }} />
+          <ScreenBand title={t('school.fees.receipt.title', { number: receipt.data.number })} subtitle={receipt.data.schoolName} />
           <ReceiptBody receipt={receipt.data} />
           <ReceiptPdfButton receiptId={receipt.data.id} number={receipt.data.number} />
-          <Button variant="ghost" label={t('family.fees.receiptList.backToReceipts')} onPress={() => router.replace('/fees/receipts')} />
+          <Button variant="secondary" label={t('family.fees.receiptList.backToReceipts')} onPress={() => router.replace('/fees/receipts')} />
         </>
       ) : null}
     </Screen>

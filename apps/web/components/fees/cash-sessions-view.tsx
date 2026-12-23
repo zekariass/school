@@ -12,7 +12,7 @@ import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
@@ -58,43 +58,41 @@ export function CashSessionsView() {
       />
       <ListBody list={list} loadFailed={t("loadFailed")} empty={status === "CLOSED" ? t("emptyWaiting") : t("empty")} emptyIcon={BanknoteIcon}>
         {(rows: CashSession[]) => (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("columns.opened")}</TableHead>
-                  <TableHead>{t("columns.cashier")}</TableHead>
-                  <TableHead className="text-end">{t("columns.expected")}</TableHead>
-                  <TableHead>{t("columns.status")}</TableHead>
-                  <TableHead className="text-end">{t("columns.actions")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("columns.opened")}</TableHead>
+                <TableHead>{t("columns.cashier")}</TableHead>
+                <TableHead className="text-end">{t("columns.expected")}</TableHead>
+                <TableHead>{t("columns.status")}</TableHead>
+                <TableHead className="text-end">{t("columns.actions")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((session) => (
+                <TableRow key={session.id}>
+                  <TableCell>{formatInstant(session.openedAt)}</TableCell>
+                  <TableCell className="font-semibold whitespace-normal">
+                    {session.cashierName}
+                    {session.campusName ? <span className="block text-sm font-normal text-muted-foreground">{session.campusName}</span> : null}
+                  </TableCell>
+                  <TableNumberCell className="font-semibold">
+                    <Money minor={session.expectedMinor} currency={session.currencyCode} />
+                  </TableNumberCell>
+                  <TableCell>
+                    <CashStatusBadge status={session.status} />
+                  </TableCell>
+                  <TableNumberCell>
+                    <Button asChild size="sm" variant="outline">
+                      <Link href={`${base}/cash/${session.id}`} aria-label={t("openNamed", { name: session.cashierName })}>
+                        {t("open")}
+                      </Link>
+                    </Button>
+                  </TableNumberCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((session) => (
-                  <TableRow key={session.id}>
-                    <TableCell>{formatInstant(session.openedAt)}</TableCell>
-                    <TableCell className="font-semibold whitespace-normal">
-                      {session.cashierName}
-                      {session.campusName ? <span className="block text-sm font-normal text-muted-foreground">{session.campusName}</span> : null}
-                    </TableCell>
-                    <TableCell className="text-end font-semibold">
-                      <Money minor={session.expectedMinor} currency={session.currencyCode} />
-                    </TableCell>
-                    <TableCell>
-                      <CashStatusBadge status={session.status} />
-                    </TableCell>
-                    <TableCell className="text-end">
-                      <Button asChild size="sm" variant="outline">
-                        <Link href={`${base}/cash/${session.id}`} aria-label={t("openNamed", { name: session.cashierName })}>
-                          {t("open")}
-                        </Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
     </div>
@@ -148,9 +146,9 @@ function MySession() {
         </CardContent>
       </Card>
       {sentBack.rows.map((session: CashSession) => (
-        <p key={session.id} className="rounded-2xl border border-dashed p-4 text-sm">
+        <p key={session.id} className="rounded-lg border border-dashed p-4 text-sm">
           {t("sentBack")}{" "}
-          <Link href={`${base}/cash/${session.id}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+          <Link href={`${base}/cash/${session.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
             {t("countAgain")}
           </Link>
         </p>

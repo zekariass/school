@@ -37,12 +37,12 @@ export function StoryStrip({
   if (!create && (stories.isPending || stories.isError || list.length === 0)) return null;
 
   return (
-    <section aria-label={t("title")} data-testid="story-strip" className="rounded-2xl border bg-card p-3 shadow-sm">
+    <section aria-label={t("title")} data-testid="story-strip" className="rounded-lg border bg-card p-3">
       <ul className="flex gap-3 overflow-x-auto pb-1">
         {create ? (
           <li className="shrink-0">
             <button type="button" onClick={() => setComposing(true)} className="flex w-20 flex-col items-center gap-1 text-center" data-testid="story-add">
-              <span className="grid size-16 place-items-center rounded-full border-2 border-dashed border-primary text-primary">
+              <span className="grid size-16 place-items-center rounded-xl border-2 border-dashed border-primary text-brand">
                 <PlusIcon aria-hidden />
               </span>
               <span className="w-full truncate text-xs font-medium">{t("add")}</span>
@@ -63,11 +63,11 @@ export function StoryStrip({
                 data-viewed={story.viewedByMe ? "true" : "false"}
                 data-index={index}
               >
-                <span className={cn("grid size-16 place-items-center overflow-hidden rounded-full p-0.5 ring-2 ring-offset-2 ring-offset-card", story.viewedByMe ? "ring-border" : "ring-primary")}>
+                <span className={cn("grid size-16 place-items-center overflow-hidden rounded-xl p-0.5 ring-2 ring-offset-2 ring-offset-card", story.viewedByMe ? "ring-border" : "ring-primary")}>
                   {story.media && !story.mediaWithheld ? (
-                    <MediaImage mediaId={story.media.mediaId} variant="THUMB" alt="" width={64} height={64} className="size-full rounded-full object-cover" />
+                    <MediaImage mediaId={story.media.mediaId} variant="THUMB" alt="" width={64} height={64} className="size-full rounded-lg object-cover" />
                   ) : (
-                    <span className="grid size-full place-items-center rounded-full bg-primary/10 text-primary">
+                    <span className="grid size-full place-items-center rounded-lg bg-primary-soft text-brand">
                       <TypeIcon aria-hidden />
                     </span>
                   )}

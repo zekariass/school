@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ProblemBanner } from '@/components/problem-banner';
-import { Sheet, Text } from '@/components/ui';
+import { ChoiceChip, Sheet, Text } from '@/components/ui';
 import { newOpId } from '@/lib/points/op-id';
 import { POINT_CHOICES, formatSigned, signedPoints, sortedCategories } from '@/lib/points/categories';
 import { playFeedback } from '@/lib/points/feedback';
@@ -33,7 +33,7 @@ export function HomeAwardSheet({
   onGiven: (message: string) => void;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radii, spacing } = useAppTheme();
   const reduceMotion = useReduceMotion();
   const categories = useHomeCategories(schoolId, studentId, visible);
   const award = useAwardHomePoints();
@@ -86,25 +86,13 @@ export function HomeAwardSheet({
           {POINT_CHOICES.map((choice) => {
             const selected = choice === override;
             return (
-              <Pressable
+              <ChoiceChip
                 key={choice ?? 'default'}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
+                selected={selected}
+                label={choice === null ? t('mobile.points.sheet.pointsDefault') : String(choice)}
                 accessibilityLabel={choice === null ? t('mobile.points.sheet.pointsDefault') : t('mobile.points.sheet.pointsChoice', { count: choice })}
                 onPress={() => setOverride(choice)}
-                style={{
-                  minWidth: minTouchTarget + 8,
-                  minHeight: minTouchTarget,
-                  paddingHorizontal: spacing[4],
-                  borderRadius: radii.full,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: selected ? colors.primary : colors.muted,
-                }}>
-                <Text variant="label" style={{ color: selected ? colors.primaryForeground : colors.foreground }}>
-                  {choice === null ? t('mobile.points.sheet.pointsDefault') : String(choice)}
-                </Text>
-              </Pressable>
+              />
             );
           })}
         </View>

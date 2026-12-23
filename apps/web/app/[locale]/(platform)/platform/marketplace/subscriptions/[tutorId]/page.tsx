@@ -14,7 +14,7 @@ export async function generateMetadata() {
 /** `tutorId` is runtime data, read inside Suspense. It is the only thing in the address. */
 export default function MarketplaceTutorHistoryPage({ params }: PageProps<"/[locale]/platform/marketplace/subscriptions/[tutorId]">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-md" />}>
       <History params={params} />
     </Suspense>
   );

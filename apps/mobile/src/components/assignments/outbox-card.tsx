@@ -6,7 +6,7 @@ import { handInOutbox } from '@/lib/assignments/runtime';
 import type { HandInEntry } from '@/lib/assignments/outbox';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Button, Card, Text } from '../ui';
+import { Button, ButtonRow, Card, Text } from '../ui';
 
 /**
  * A hand-in that is on its way or did not arrive. It lives in the app's memory only (never on the phone's disk): it is sent when
@@ -39,7 +39,7 @@ export function OutboxCard({ entry, onEdit }: { entry: HandInEntry; onEdit: (ent
   const failure = entry.status === 'failed' && !entry.gaveUp ? failureText(entry.problem) : null;
 
   return (
-    <Card accessibilityLiveRegion="polite" style={failure ? { borderWidth: 2, borderColor: colors.destructive } : undefined}>
+    <Card accessibilityLiveRegion="polite" style={{ borderWidth: 1.5, borderColor: failure ? colors.destructive : working ? colors.border : colors.warning }}>
       {working ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
           <ActivityIndicator color={colors.primary} />
@@ -63,14 +63,14 @@ export function OutboxCard({ entry, onEdit }: { entry: HandInEntry; onEdit: (ent
       )}
       <Text variant="caption">{t('mobile.assignments.outbox.memoryNote')}</Text>
       {!working ? (
-        <View style={{ gap: spacing[2] }}>
+        <ButtonRow gap={spacing[2]}>
           {failure ? (
-            <Button label={t('mobile.assignments.outbox.change')} onPress={() => onEdit(entry)} />
+            <Button size="medium" label={t('mobile.assignments.outbox.change')} onPress={() => onEdit(entry)} />
           ) : (
-            <Button label={t('mobile.assignments.outbox.sendNow')} onPress={() => handInOutbox.retryNow(entry.clientOpId)} />
+            <Button size="medium" label={t('mobile.assignments.outbox.sendNow')} onPress={() => handInOutbox.retryNow(entry.clientOpId)} />
           )}
-          <Button variant="ghost" label={t('mobile.assignments.outbox.giveUp')} onPress={giveUp} />
-        </View>
+          <Button size="medium" variant="secondary" label={t('mobile.assignments.outbox.giveUp')} onPress={giveUp} />
+        </ButtonRow>
       ) : null}
     </Card>
   );

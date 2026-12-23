@@ -45,7 +45,7 @@ export function WorkAssignment({
 
   return (
     <div className="flex flex-col gap-6" data-testid="work-assignment">
-      <Link href={backHref} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-medium text-primary hover:underline">
+      <Link href={backHref} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-medium text-brand hover:underline">
         <ArrowLeftIcon className="size-4" aria-hidden />
         {backLabel}
       </Link>
@@ -81,9 +81,9 @@ export function WorkAssignment({
 function MyGroup({ group, forChild }: { group: AssignmentGroup | undefined; forChild: boolean }) {
   const t = useTranslations("school.assignments.myGroup");
   return (
-    <section aria-labelledby="work-group-title" className="flex flex-col gap-1 rounded-2xl border bg-card p-5" data-testid="work-my-group">
-      <h2 id="work-group-title" className="flex items-center gap-2 text-lg font-bold">
-        <UsersIcon className="size-5 text-primary" aria-hidden />
+    <section aria-labelledby="work-group-title" className="flex flex-col gap-1 rounded-lg border bg-card p-5" data-testid="work-my-group">
+      <h2 id="work-group-title" className="flex items-center gap-2 text-heading">
+        <UsersIcon className="size-5 text-brand" aria-hidden />
         {group ? t("title", { name: group.name }) : t("none")}
       </h2>
       {group && !forChild ? <p className="text-sm">{group.members.map((m) => m.displayName ?? t("someone")).join(", ")}</p> : null}
@@ -98,13 +98,13 @@ function Details({ assignment, latest, studentId }: { assignment: Assignment; la
   // The child's own deadline (with an extension applied), never the assignment's.
   const deadline = familyDeadline(assignment, studentId);
   return (
-    <header className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
+    <header className="flex flex-col gap-3 rounded-lg border bg-card p-5">
       <div className="flex flex-wrap items-center gap-2">
         <AttemptBadge latest={latest} />
         <DueBadge dueAt={deadline?.dueAt} />
         {!assignment.acceptingSubmissions && assignment.status === "CLOSED" ? <span className="text-sm font-medium text-muted-foreground">{t("detail.closedNote")}</span> : null}
       </div>
-      <h1 className="text-2xl font-bold" data-testid="work-title">
+      <h1 className="text-title1" data-testid="work-title">
         {assignment.title}
       </h1>
       <p className="text-sm text-muted-foreground">{[t(`types.${assignment.assignmentType}`), assignment.subjectName, assignment.className].filter(Boolean).join(" · ")}</p>
@@ -114,7 +114,7 @@ function Details({ assignment, latest, studentId }: { assignment: Assignment; la
             <CalendarClockIcon className="size-4" aria-hidden />
             {deadline.dueAt ? t("card.due", { when: format(deadline.dueAt) }) : t("card.noDue")}
           </p>
-          {deadline.extended ? <p className="text-sm font-medium text-primary">{t("work.moreTime")}</p> : null}
+          {deadline.extended ? <p className="text-sm font-medium text-brand">{t("work.moreTime")}</p> : null}
           <p className="text-sm text-muted-foreground">
             {`${t("detail.late")}: `}
             {assignment.allowLate ? (deadline.lateUntil ? t("detail.lateUntil", { when: format(deadline.lateUntil) }) : t("detail.lateAllowed")) : t("detail.lateNot")}
@@ -155,9 +155,9 @@ function Work({
   return (
     <div className="flex flex-col gap-6">
       {feedback ? (
-        <section aria-labelledby="work-feedback-title" className="flex flex-col gap-2 rounded-2xl border border-primary/30 bg-accent/40 p-5" data-testid="work-feedback">
-          <h2 id="work-feedback-title" className="flex items-center gap-2 text-lg font-bold">
-            <MessageSquareTextIcon className="size-5 text-primary" aria-hidden />
+        <section aria-labelledby="work-feedback-title" className="flex flex-col gap-2 rounded-lg border border-primary/30 bg-accent/40 p-5" data-testid="work-feedback">
+          <h2 id="work-feedback-title" className="flex items-center gap-2 text-heading">
+            <MessageSquareTextIcon className="size-5 text-brand" aria-hidden />
             {t("work.feedback")}
           </h2>
           <p className="whitespace-pre-wrap">{feedback.feedback}</p>
@@ -173,7 +173,7 @@ function Work({
 
       {handed.length > 0 ? (
         <section aria-labelledby="work-attempts-title" className="flex flex-col gap-3">
-          <h2 id="work-attempts-title" className="text-lg font-bold">
+          <h2 id="work-attempts-title" className="text-heading">
             {t("work.attempts")}
           </h2>
           <ul className="flex flex-col gap-3">
@@ -191,14 +191,14 @@ function AttemptCard({ attempt }: { attempt: Submission }) {
   const t = useTranslations("school.assignments");
   const format = useFormatInstant();
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border bg-card p-4" data-testid="work-attempt" data-status={attempt.status}>
+    <li className="flex flex-col gap-2 rounded-lg border bg-card p-4" data-testid="work-attempt" data-status={attempt.status}>
       <div className="flex flex-wrap items-center gap-2">
         <AttemptBadge latest={attempt} />
         <span className="text-sm text-muted-foreground">{t("work.attempt", { number: attempt.attemptNumber ?? 1 })}</span>
         {attempt.submittedAt ? <span className="text-sm text-muted-foreground">{t("work.handedInAt", { when: format(attempt.submittedAt) })}</span> : null}
         {attempt.submittedByRole === "GUARDIAN" ? <span className="text-sm text-muted-foreground">{t("work.byGuardian")}</span> : null}
       </div>
-      {attempt.textContent ? <p className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xl bg-muted/40 p-3 text-sm">{attempt.textContent}</p> : null}
+      {attempt.textContent ? <p className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-lg bg-muted/40 p-3 text-sm">{attempt.textContent}</p> : null}
       <FilesView files={attempt.files} label={t("work.files")} />
       <Contributions items={attempt.contributions} format={format} />
     </li>

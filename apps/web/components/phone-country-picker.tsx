@@ -23,7 +23,7 @@ export function PhoneCountryPicker({
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{t("phoneCountry")}</Label>
       <Select value={value ?? ""} onValueChange={onChange} disabled={disabled}>
-        <SelectTrigger id={id} className="w-full data-[size=default]:h-11">
+        <SelectTrigger id={id} className="w-full">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

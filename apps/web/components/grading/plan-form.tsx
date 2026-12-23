@@ -100,7 +100,7 @@ export function PlanFormDialog({ schoolId, classId, mode, onClose }: { schoolId:
           <legend className="text-sm font-medium">{t("components")}</legend>
           <ul className="flex flex-col gap-3">
             {state.components.map((component, index) => (
-              <li key={component.id ?? `new-${index}`} className="grid grid-cols-2 items-end gap-2 rounded-2xl border p-3 sm:grid-cols-[2fr_1.5fr_1fr_1fr_1fr_auto]" data-testid="plan-component-row">
+              <li key={component.id ?? `new-${index}`} className="grid grid-cols-2 items-end gap-2 rounded-lg border p-3 sm:grid-cols-[2fr_1.5fr_1fr_1fr_1fr_auto]" data-testid="plan-component-row">
                 <FormField label={t("name")} className="col-span-2 sm:col-span-1">
                   {(props) => <Input {...props} value={component.name} maxLength={MAX_COMPONENT_NAME} onChange={(e) => setComponent(index, { name: e.target.value })} />}
                 </FormField>

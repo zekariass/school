@@ -12,8 +12,9 @@ import { FEES_GC_MS, fetchFamilyReceipt, fetchFamilyReceipts, fk, type GuardianR
 import { ListBody, Money, ReceiptStatusBadge, useFeeList } from "./fees-ui";
 import { ReceiptBody } from "./receipt-body";
 import { ReceiptPdfButton } from "./receipt-pdf-button";
+import { Notice } from "@/components/ui/notice";
 
-const BACK = "inline-flex min-h-11 items-center gap-2 self-start font-semibold text-primary underline-offset-4 hover:underline";
+const BACK = "inline-flex min-h-11 items-center gap-2 self-start font-semibold text-brand underline-offset-4 hover:underline";
 
 /** The receipts of the guardian's children, newest first: only what `GET /me/fees/receipts` returns. */
 export function FamilyReceipts() {
@@ -29,7 +30,7 @@ export function FamilyReceipts() {
         {t("back")}
       </Link>
       <header className="flex flex-col gap-1">
-        <h1 id="family-receipts-title" className="text-3xl font-bold">
+        <h1 id="family-receipts-title" className="text-title1">
           {t("title")}
         </h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
@@ -39,7 +40,7 @@ export function FamilyReceipts() {
           <ul className="flex flex-col gap-2">
             {rows.map((receipt) => (
               <li key={receipt.id}>
-                <Link href={`/family/fees/receipts/${receipt.id}`} className="block rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                <Link href={`/family/fees/receipts/${receipt.id}`} className="block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
                   <Card className="shadow-none transition-colors hover:bg-muted/50">
                     <CardContent className="flex flex-wrap items-center justify-between gap-3">
                       <div className="min-w-0">
@@ -86,7 +87,7 @@ export function FamilyReceipt({ receiptId }: { receiptId: string }) {
       </Link>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 id="family-receipt-title" className="text-2xl font-bold">
+          <h1 id="family-receipt-title" className="text-title1">
             {tr("title", { number: data.number })}
           </h1>
           <p className="text-muted-foreground">
@@ -99,9 +100,9 @@ export function FamilyReceipt({ receiptId }: { receiptId: string }) {
         <ReceiptStatusBadge status={data.status} />
       </header>
       {data.status === "VOIDED" ? (
-        <p className="rounded-2xl bg-destructive/10 p-4 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {data.voidedAt ? tr("voided", { date: formatInstant(data.voidedAt) }) : tr("voidedNoDate")} {t("voidedHelp")}
-        </p>
+        </Notice>
       ) : null}
       <ReceiptBody
         currency={data.currencyCode}

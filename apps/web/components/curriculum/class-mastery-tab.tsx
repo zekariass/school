@@ -11,6 +11,7 @@ import { CURRICULUM_GC_MS } from "@/lib/curriculum/queries";
 import { canOfferMastery } from "@/lib/curriculum/mastery";
 import { fetchRoster, sk, type ClassView } from "@/lib/school/queries";
 import { cn } from "@/lib/utils";
+import { ChipCheck } from "@/components/ui/chip";
 import { StudentProgress } from "./student-progress";
 import { useCurriculumCapabilities } from "./use-curriculum";
 
@@ -46,12 +47,13 @@ export function ClassMasteryTab({ cls }: { cls: ClassView }) {
               onClick={() => setStudentId(student.studentId)}
               data-testid="mastery-student"
               className={cn(
-                "flex min-h-11 items-center gap-2 rounded-full border py-1 ps-1 pe-3 text-sm font-semibold",
-                studentId === student.studentId ? "border-primary bg-accent text-accent-foreground" : "hover:bg-accent/50",
+                "flex min-h-11 items-center gap-2 rounded-md border-[1.5px] py-1 ps-1 pe-3 text-sm font-semibold",
+                studentId === student.studentId ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
               )}
             >
               <StudentAvatar id={student.studentId} name={student.displayName} mediaId={student.avatar?.id} config={student.avatarConfig} size={32} />
               {student.displayName}
+              <ChipCheck selected={studentId === student.studentId} />
             </button>
           </li>
         ))}

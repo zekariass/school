@@ -14,6 +14,7 @@ import { addRule, draftsFromRules, MAX_RULES, offeredRuleTypes, removeRule, role
 import { fetchClassChoices, LIBRARY_GC_MS, lk, replaceAccess } from "@/lib/library/queries";
 import { AUDIENCE_ROLES, type LibraryCapabilities, type RuleType } from "@/lib/library/types";
 import { useAccessRules, useGrades } from "./use-library";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * Who may read a published resource: a list of rules (the whole school, a grade, a class, one person, the public), each with
@@ -140,13 +141,13 @@ function AccessEditor({
     >
       <div className="flex flex-col gap-4" data-testid="library-access">
         {rules.length === 0 ? (
-          <p role="status" className="rounded-xl bg-muted/50 p-3 text-sm" data-testid="library-access-none">
+          <Notice tone="neutral" role="status" data-testid="library-access-none">
             {t("none")}
-          </p>
+          </Notice>
         ) : (
           <ul className="flex flex-col gap-2">
             {rules.map((rule) => (
-              <li key={rule.key} className="flex flex-col gap-2 rounded-xl border p-3" data-testid="library-access-rule" data-type={rule.type}>
+              <li key={rule.key} className="flex flex-col gap-2 rounded-lg border p-3" data-testid="library-access-rule" data-type={rule.type}>
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-semibold">
                     {tTypes(rule.type)}
@@ -176,7 +177,7 @@ function AccessEditor({
         ) : null}
         {rules.some((r) => r.type === "PUBLIC") ? <p className="text-sm text-muted-foreground">{t("publicNote")}</p> : null}
 
-        <div className="flex flex-col gap-3 rounded-2xl border border-dashed p-3">
+        <div className="flex flex-col gap-3 rounded-lg border border-dashed p-3">
           <p className="text-sm font-semibold">{t("addTitle")}</p>
           <SelectField
             label={t("addType")}

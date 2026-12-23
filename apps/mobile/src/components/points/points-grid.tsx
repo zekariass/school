@@ -4,7 +4,6 @@ import { Animated, Easing, Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Avatar } from '@/components/avatar';
-import { Tint } from '@/components/feed/tint';
 import { Text } from '@/components/ui';
 import type { Totals } from '@school/classroom-toolkit';
 import { formatSigned } from '@/lib/points/categories';
@@ -31,15 +30,13 @@ const GAP = 12;
 
 /** The signature wall: big avatars with a point bubble each, 3 to 4 per row. */
 export function PointsGrid({ students, totals, totalsKnown, selecting, selectedIds, bursts, animate, onPress, onLongPress }: PointsGridProps) {
-  const { spacing, radii, colors } = useAppTheme();
+  const { spacing } = useAppTheme();
   const [width, setWidth] = useState(0);
   const layout = gridLayout(width, { gap: GAP });
   const rows = width > 0 ? chunk(students, layout.columns) : [];
 
   return (
-    // The wall sits on a soft wash of the brand colour (like the class page on the web), so the avatars read as one board.
-    <View style={{ borderRadius: radii['2xl'], overflow: 'hidden', padding: spacing[3] }}>
-      <Tint color={colors.primary} opacity={0.08} />
+    <View>
       <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)} style={{ gap: spacing[4] }}>
       {rows.map((row) => (
         <View key={row[0]!.id} style={{ flexDirection: 'row', gap: GAP }}>
@@ -94,7 +91,7 @@ const StudentCell = memo(function StudentCell({
   onLongPress,
 }: CellProps) {
   const t = useTranslations();
-  const { colors, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const [pop] = useState(() => new Animated.Value(1));
   const [rise] = useState(() => new Animated.Value(0));
   const lastKey = useRef<number | null>(null);
@@ -141,8 +138,8 @@ const StudentCell = memo(function StudentCell({
       <Animated.View style={{ transform: [{ scale: pop }] }}>
         <View
           style={{
-            borderRadius: avatarSize / 2 + 4,
-            borderWidth: 4,
+            borderRadius: radiusRoles.card + 4,
+            borderWidth: 3,
             borderColor: selected ? colors.primary : 'transparent',
             padding: 0,
           }}>
@@ -151,8 +148,7 @@ const StudentCell = memo(function StudentCell({
             name={student.name}
             seed={student.id}
             config={student.avatarConfig}
-            size={avatarSize - 8}
-            maxInitials={1}
+            size={avatarSize - 6}
             accessibilityLabel={student.name}
           />
         </View>
@@ -162,19 +158,19 @@ const StudentCell = memo(function StudentCell({
             importantForAccessibility="no-hide-descendants"
             style={{
               position: 'absolute',
-              top: -4,
-              right: -6,
-              minWidth: 30,
-              height: 30,
+              top: -6,
+              right: -8,
+              minWidth: 28,
+              height: 24,
               paddingHorizontal: 6,
-              borderRadius: 15,
+              borderRadius: radiusRoles.control,
               backgroundColor: bubbleColor,
               borderWidth: 2,
               borderColor: colors.background,
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <Text variant="label" allowFontScaling={false} style={{ color: readableOn(bubbleColor), fontSize: 14, lineHeight: 18 }}>
+            <Text variant="label" allowFontScaling={false} style={{ color: readableOn(bubbleColor), fontSize: 13, lineHeight: 16 }}>
               {value < 0 ? formatSigned(value) : String(value)}
             </Text>
           </View>
@@ -189,7 +185,7 @@ const StudentCell = memo(function StudentCell({
               left: -2,
               width: 26,
               height: 26,
-              borderRadius: 13,
+              borderRadius: radiusRoles.tag + 2,
               backgroundColor: selected ? colors.primary : colors.card,
               borderWidth: 2,
               borderColor: selected ? colors.primary : colors.border,

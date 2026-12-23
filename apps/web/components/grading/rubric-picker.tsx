@@ -7,6 +7,7 @@ import { formatScore } from "@/lib/grading/entry";
 import { rubricPreview, type RubricChoice } from "@/lib/grading/rubric-scoring";
 import type { Rubric } from "@/lib/grading/types";
 import { cn } from "@/lib/utils";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * One group of levels per criterion; the points shown are the level's own (the API computes the mark when it saves).
@@ -28,7 +29,7 @@ export function RubricPicker({
   return (
     <div className="flex flex-col gap-4" data-testid="rubric-picker">
       {rubric.criteria.map((criterion) => (
-        <fieldset key={criterion.id} className="flex flex-col gap-2 rounded-2xl border p-3">
+        <fieldset key={criterion.id} className="flex flex-col gap-2 rounded-lg border p-3">
           <legend className="px-1 text-sm font-semibold">{criterion.title}</legend>
           {criterion.description ? <p className="text-sm text-muted-foreground">{criterion.description}</p> : null}
           <div role="radiogroup" aria-label={criterion.title} className="flex flex-wrap gap-2">
@@ -42,8 +43,9 @@ export function RubricPicker({
                   aria-checked={selected}
                   onClick={() => onChange({ ...choices, [criterion.id]: { levelId: level.id, comment: choices[criterion.id]?.comment ?? "" } })}
                   data-testid="rubric-level"
-                  className={cn("min-h-11 rounded-xl border px-3 text-start text-sm", selected ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+                  className={cn("inline-flex min-h-11 items-center justify-start gap-2 rounded-full border-2 px-3 text-start text-sm", selected ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
                 >
+                  <ChipCheck selected={selected} />
                   <span className="font-semibold">{level.label}</span>
                   <span className="ms-2 tabular-nums">{t("points", { points: level.points })}</span>
                 </button>

@@ -26,7 +26,7 @@ export function PasswordChangeRequired() {
     <>
       <SiteHeader fluid />
       <AuthStage>
-        <Card className="w-full max-w-md shadow-md">
+        <Card className="w-full max-w-md">
           <AuthCardTitle icon={KeyRoundIcon} title={t("requiredTitle")} description={t("requiredBody")} />
           <CardContent>
             <ChangePasswordForm

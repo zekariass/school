@@ -67,7 +67,7 @@ function BackLink() {
   const t = useTranslations("school.lessonPlans.setup");
   const { school } = useSchool();
   return (
-    <Button asChild variant="outline" className="min-h-11">
+    <Button asChild variant="outline">
       <Link href={lessonPlansPath(school.slug)}>
         <ArrowLeftIcon aria-hidden />
         {t("back")}
@@ -89,7 +89,7 @@ export function FormatsPanel() {
     <>
       <p className="text-sm text-muted-foreground">{t("help")}</p>
       <div>
-        <Button type="button" className="min-h-11" onClick={() => setDialog({ kind: "new" })} data-testid="lesson-plan-template-new">
+        <Button type="button" onClick={() => setDialog({ kind: "new" })} data-testid="lesson-plan-template-new">
           <PlusIcon aria-hidden />
           {t("new")}
         </Button>
@@ -101,7 +101,7 @@ export function FormatsPanel() {
       ) : (
         <>
           <section aria-labelledby="own-formats" className="flex flex-col gap-2">
-            <h2 id="own-formats" className="text-lg font-semibold">
+            <h2 id="own-formats" className="text-heading">
               {t("ownTitle")}
             </h2>
             {own.length === 0 ? (
@@ -115,7 +115,7 @@ export function FormatsPanel() {
             )}
           </section>
           <section aria-labelledby="shared-formats" className="flex flex-col gap-2">
-            <h2 id="shared-formats" className="text-lg font-semibold">
+            <h2 id="shared-formats" className="text-heading">
               {t("sharedTitle")}
             </h2>
             <p className="text-sm text-muted-foreground">{t("sharedHelp")}</p>
@@ -159,7 +159,7 @@ function TemplateRow({ template, own, onDialog }: { template: Template; own: boo
   });
 
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="lesson-plan-template-row">
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="lesson-plan-template-row">
       <div className="flex flex-wrap items-center gap-2">
         <span className="min-w-0 flex-1 font-semibold break-words">{name}</span>
         <Badge variant="secondary">{tl(template.planLevel)}</Badge>
@@ -171,7 +171,7 @@ function TemplateRow({ template, own, onDialog }: { template: Template; own: boo
       </p>
       <ol className="flex flex-wrap gap-1.5" aria-label={t("sectionsLabel")}>
         {template.fields.map((field) => (
-          <li key={field.key} className="rounded-full bg-muted px-2.5 py-1 text-xs">
+          <li key={field.key} className="rounded-sm bg-muted px-2.5 py-1 text-xs">
             {pickText(field.label, locale)}
             {field.required ? <span aria-hidden> *</span> : null}
           </li>
@@ -180,20 +180,20 @@ function TemplateRow({ template, own, onDialog }: { template: Template; own: boo
       <div className="flex flex-wrap gap-2">
         {own ? (
           <>
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => onDialog({ kind: "version", from: template })} data-testid="lesson-plan-template-version">
+            <Button type="button" variant="outline" onClick={() => onDialog({ kind: "version", from: template })} data-testid="lesson-plan-template-version">
               <PlusIcon aria-hidden />
               {t("newVersion")}
             </Button>
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => onDialog({ kind: "copy", from: template })}>
+            <Button type="button" variant="outline" onClick={() => onDialog({ kind: "copy", from: template })}>
               <CopyIcon aria-hidden />
               {t("copy")}
             </Button>
-            <Button type="button" variant="ghost" className="min-h-11" onClick={() => { retire.reset(); setRetiring(true); }}>
+            <Button type="button" variant="ghost" onClick={() => { retire.reset(); setRetiring(true); }}>
               {t("retire")}
             </Button>
           </>
         ) : (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => onDialog({ kind: "copy", from: template })} data-testid="lesson-plan-template-copy">
+          <Button type="button" variant="outline" onClick={() => onDialog({ kind: "copy", from: template })} data-testid="lesson-plan-template-copy">
             <CopyIcon aria-hidden />
             {t("copy")}
           </Button>
@@ -227,7 +227,7 @@ export function ReviewersPanel() {
     <>
       <p className="text-sm text-muted-foreground">{t("help")}</p>
       <div>
-        <Button type="button" className="min-h-11" onClick={() => setAdding(true)} data-testid="lesson-plan-reviewer-add">
+        <Button type="button" onClick={() => setAdding(true)} data-testid="lesson-plan-reviewer-add">
           <UserPlusIcon aria-hidden />
           {t("add")}
         </Button>
@@ -241,15 +241,15 @@ export function ReviewersPanel() {
       ) : (
         groups.map((group) => (
           <section key={group.subjectId ?? "all"} className="flex flex-col gap-2" aria-label={group.subjectName ?? t("allSubjects")}>
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <NotebookPenIcon aria-hidden className="size-5 text-primary" />
+            <h2 className="flex items-center gap-2 text-heading">
+              <NotebookPenIcon aria-hidden className="size-5 text-brand" />
               {group.subjectName ?? t("allSubjects")}
             </h2>
             <ul className="flex flex-col gap-2">
               {group.reviewers.map((reviewer) => (
-                <li key={reviewer.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3" data-testid="lesson-plan-reviewer-row">
+                <li key={reviewer.id} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3" data-testid="lesson-plan-reviewer-row">
                   <span className="min-w-0 flex-1 font-semibold break-words">{reviewer.displayName ?? ""}</span>
-                  <Button type="button" variant="outline" className="min-h-11" onClick={() => setRemoving(reviewer)}>
+                  <Button type="button" variant="outline" onClick={() => setRemoving(reviewer)}>
                     <UserMinusIcon aria-hidden />
                     {t("remove")}
                     <span className="sr-only"> {reviewer.displayName ?? ""}</span>

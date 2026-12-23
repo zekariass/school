@@ -106,7 +106,7 @@ function ClassCard({ group, onEdit }: { group: ClassMine; onEdit: () => void }) 
 
       {submit.isError ? <ProblemBanner error={submit.error} fallbackTitle={t('mobile.groups.tutor.submitFailed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
       {archive.isError ? <ProblemBanner error={archive.error} fallbackTitle={t('mobile.groups.tutor.archiveDialog.failed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
-      {actions.edit ? <Button variant="ghost" label={t('mobile.groups.tutor.edit')} onPress={onEdit} /> : null}
+      {actions.edit ? <Button variant="secondary" label={t('mobile.groups.tutor.edit')} onPress={onEdit} /> : null}
       {actions.submit ? <Button label={t('mobile.groups.tutor.submit')} loading={submit.isPending} onPress={() => submit.mutate()} /> : null}
       {actions.addSection ? <Button variant="secondary" label={t('mobile.groups.tutor.addTime')} onPress={() => setAdding(true)} /> : null}
       {actions.archive ? <Button variant="destructive" label={t('mobile.groups.tutor.archive')} loading={archive.isPending} onPress={confirmArchive} /> : null}
@@ -118,7 +118,7 @@ function ClassCard({ group, onEdit }: { group: ClassMine; onEdit: () => void }) 
 /** One weekly time of a class: the date of its first class and its clock (the time's own zone, which is the tutor's), state, classes and places; it opens the time's page. */
 function SectionLine({ section, home }: { section: SectionSummary; home: boolean }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const formatDate = useFormatCivilDate();
   const status = knownSectionStatus(section.status);
   const open = () => section.id && router.push({ pathname: '/tutor-services/group-sections/[sectionId]', params: { sectionId: section.id } });
@@ -128,7 +128,7 @@ function SectionLine({ section, home }: { section: SectionSummary; home: boolean
       accessibilityRole="button"
       accessibilityLabel={[rhythm, t(`mobile.groups.status.section.${status}`)].filter(Boolean).join(', ')}
       onPress={open}
-      style={{ minHeight: minTouchTarget, gap: spacing[1], padding: spacing[3], borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+      style={{ minHeight: minTouchTarget, gap: spacing[1], padding: spacing[3], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
       <Pill label={t(`mobile.groups.status.section.${status}`)} tone={sectionTone(status)} />
       {rhythm ? <Text variant="label">{rhythm}</Text> : null}
       <Text variant="caption">{home ? t('mobile.groups.home.tutor.sessionsAndSeats', { sessions: section.sessionCount ?? 0, taken: section.seatsTaken ?? 0 }) : t('mobile.groups.tutor.sessionsAndPlaces', { sessions: section.sessionCount ?? 0, taken: section.seatsTaken ?? 0, paid: section.confirmed ?? 0 })}</Text>

@@ -142,7 +142,7 @@ export function PayoutRequests() {
   }
   return (
     <>
-      <div className="flex flex-col gap-4 rounded-2xl border bg-card p-3">
+      <div className="flex flex-col gap-4 rounded-lg border bg-card p-3">
         <ChipGroup<PayoutStatus>
           label={t("filters.status")}
           testId="payout-filter-status"
@@ -205,7 +205,7 @@ export function PayoutRow({ payout }: { payout: Payout }) {
   const reject = knownOr<PayoutRejectReason | "">(payout.rejectReasonCode, PAYOUT_REJECT_REASONS, "");
   const fail = knownOr<PayoutFailReason | "">(payout.failReasonCode, PAYOUT_FAIL_REASONS, "");
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="payout-row" data-status={payout.status}>
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="payout-row" data-status={payout.status}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-lg font-bold tabular-nums" data-testid="payout-amount">
@@ -259,7 +259,6 @@ export function PayoutRow({ payout }: { payout: Payout }) {
                 key={action}
                 type="button"
                 variant={action === "reject" || action === "failed" ? "outline" : "default"}
-                className="min-h-11"
                 onClick={() => setDialog(action)}
                 data-testid={`payout-${action}`}
               >
@@ -426,7 +425,7 @@ export function PayoutAccounts() {
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <>
-      <div className="flex flex-col gap-4 rounded-2xl border bg-card p-3">
+      <div className="flex flex-col gap-4 rounded-lg border bg-card p-3">
         <ChipGroup<AccountStatus>
           label={t("filters.status")}
           testId="account-filter-status"
@@ -462,7 +461,7 @@ export function AccountRow({ account }: { account: PayoutAccount }) {
   const reason = knownOr<AccountRejectReason | "">(account.rejectReasonCode, ACCOUNT_REJECT_REASONS, "");
   const undecided = account.status === "UNVERIFIED" && !account.removed;
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="payout-account" data-status={account.status}>
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="payout-account" data-status={account.status}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-semibold">
@@ -490,13 +489,13 @@ export function AccountRow({ account }: { account: PayoutAccount }) {
       {canRevealNumber(account.status, account.removed) && account.id ? <AccountNumberReveal accountId={account.id} /> : null}
       <div className="flex flex-wrap gap-2">
         {undecided ? (
-          <Button type="button" className="min-h-11" onClick={() => setDialog("verify")} data-testid="account-verify">
+          <Button type="button" onClick={() => setDialog("verify")} data-testid="account-verify">
             <CheckIcon aria-hidden />
             {t("verify.action")}
           </Button>
         ) : null}
         {account.status !== "REJECTED" && !account.removed ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("reject")} data-testid="account-reject">
+          <Button type="button" variant="outline" onClick={() => setDialog("reject")} data-testid="account-reject">
             <XIcon aria-hidden />
             {t("reject.action")}
           </Button>
@@ -523,7 +522,7 @@ export function AccountNumberReveal({ accountId }: { accountId: string }) {
     reveal.reset();
   }
   return (
-    <div className="flex flex-col gap-2 rounded-2xl bg-muted/50 p-3" data-testid="account-reveal">
+    <div className="flex flex-col gap-2 rounded-lg bg-muted/50 p-3" data-testid="account-reveal">
       {shown ? (
         <>
           <p className="text-sm text-muted-foreground">{t("fullNumber")}</p>
@@ -532,7 +531,7 @@ export function AccountNumberReveal({ accountId }: { accountId: string }) {
           </p>
           {shown.holderName ? <p className="text-sm">{t("holderLine", { name: shown.holderName })}</p> : null}
           <div>
-            <Button type="button" variant="outline" className="min-h-11" onClick={hide} data-testid="account-hide">
+            <Button type="button" variant="outline" onClick={hide} data-testid="account-hide">
               <EyeOffIcon aria-hidden />
               {t("hide")}
             </Button>
@@ -543,7 +542,6 @@ export function AccountNumberReveal({ accountId }: { accountId: string }) {
           <Button
             type="button"
             variant="outline"
-            className="min-h-11"
             disabled={reveal.isPending}
             onClick={() =>
               reveal.mutate(undefined, {
@@ -631,9 +629,9 @@ export function PayoutMethods() {
   const items = query.data ?? [];
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border bg-card p-3">
+      <div className="flex flex-wrap items-end justify-between gap-4 rounded-lg border bg-card p-3">
         <CountrySelect value={country} onChange={setCountry} label={t("filters.country")} anyLabel={t("filters.anyCountry")} />
-        <Button type="button" className="min-h-11" onClick={() => setEditing("new")} data-testid="method-add">
+        <Button type="button" onClick={() => setEditing("new")} data-testid="method-add">
           <PlusIcon aria-hidden />
           {t("methods.add")}
         </Button>
@@ -657,7 +655,7 @@ function MethodRow({ method, onEdit }: { method: PayoutMethod; onEdit: () => voi
   const tk = useTranslations("console.marketplace.kind");
   const kind = knownOr<PayoutKind | "">(method.kind, PAYOUT_KINDS, "");
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-3" data-testid="payout-method">
+    <li className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3" data-testid="payout-method">
       <div className="min-w-0">
         <p className="font-semibold">
           {method.name} <span className="font-mono text-xs text-muted-foreground">{method.code}</span>
@@ -674,7 +672,7 @@ function MethodRow({ method, onEdit }: { method: PayoutMethod; onEdit: () => voi
       </div>
       <div className="flex items-center gap-2">
         <ToneBadge tone={method.enabled ? "good" : "neutral"}>{method.enabled ? t("on") : t("off")}</ToneBadge>
-        <Button type="button" variant="outline" className="min-h-11" onClick={onEdit} aria-label={t("editLabel", { name: method.name ?? method.code ?? "" })}>
+        <Button type="button" variant="outline" onClick={onEdit} aria-label={t("editLabel", { name: method.name ?? method.code ?? "" })}>
           <PencilIcon aria-hidden />
           {t("edit")}
         </Button>

@@ -1,5 +1,6 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useIsFocused } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
 import { AppState, Linking, Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -30,7 +31,7 @@ export interface ScannerCameraProps {
  */
 export function ScannerCamera({ onRead, label, explanation, frameColor, paused = false, hint }: ScannerCameraProps) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const focused = useIsFocused();
   const [permission, requestPermission] = useCameraPermissions();
   const [appActive, setAppActive] = useState(AppState.currentState === 'active');
@@ -47,6 +48,13 @@ export function ScannerCamera({ onRead, label, explanation, frameColor, paused =
   if (!showCamera) {
     return (
       <Card accessibilityLabel={label}>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <SymbolView
+            name={cameraError || (permission && !permission.granted && !permission.canAskAgain) ? { ios: 'video.slash.fill', android: 'videocam_off', web: 'videocam_off' } : { ios: 'camera.fill', android: 'photo_camera', web: 'photo_camera' }}
+            size={22}
+            tintColor={colors.mutedForeground}
+          />
+        </View>
         {cameraError ? (
           <Text tone="muted">{t('mobile.attendanceQr.camera.unavailable')}</Text>
         ) : !permission ? (
@@ -56,7 +64,9 @@ export function ScannerCamera({ onRead, label, explanation, frameColor, paused =
         ) : permission.canAskAgain ? (
           <>
             <Text variant="heading">{t('mobile.attendanceQr.camera.permissionTitle')}</Text>
-            <Text tone="muted">{explanation}</Text>
+            <Text variant="callout" tone="muted">
+              {explanation}
+            </Text>
             <Button label={t('mobile.attendanceQr.camera.allow')} onPress={() => void requestPermission()} />
           </>
         ) : (
@@ -71,7 +81,7 @@ export function ScannerCamera({ onRead, label, explanation, frameColor, paused =
 
   return (
     <View style={{ gap: spacing[2] }}>
-      <View style={{ aspectRatio: 1, borderRadius: radii['2xl'], overflow: 'hidden', backgroundColor: colors.muted }} accessibilityLabel={label}>
+      <View style={{ aspectRatio: 1, borderRadius: radiusRoles.card, overflow: 'hidden', backgroundColor: colors.muted }} accessibilityLabel={label}>
         <CameraView
           style={{ flex: 1 }}
           facing="back"
@@ -80,13 +90,13 @@ export function ScannerCamera({ onRead, label, explanation, frameColor, paused =
           {...(paused ? {} : { onBarcodeScanned: ({ data }: { data: string }) => onRead(data) })}
           onMountError={() => setCameraError(true)}
         />
-        <View pointerEvents="none" style={{ position: 'absolute', top: '12%', left: '12%', right: '12%', bottom: '12%', borderRadius: radii['2xl'], borderWidth: 5, borderColor: frameColor ?? '#FFFFFF' }} />
+        <View pointerEvents="none" style={{ position: 'absolute', top: '12%', left: '12%', right: '12%', bottom: '12%', borderRadius: radiusRoles.card, borderWidth: 4, borderColor: frameColor ?? '#FFFFFF' }} />
         <Pressable
           accessibilityRole="switch"
           accessibilityLabel={t('mobile.attendanceQr.camera.torch')}
           accessibilityState={{ checked: torch }}
           onPress={() => setTorch((on) => !on)}
-          style={{ position: 'absolute', right: spacing[3], bottom: spacing[3], minHeight: minTouchTarget, justifyContent: 'center', paddingHorizontal: spacing[4], borderRadius: radii.full, backgroundColor: colors.card }}>
+          style={{ position: 'absolute', right: spacing[3], bottom: spacing[3], minHeight: minTouchTarget, justifyContent: 'center', paddingHorizontal: spacing[4], borderRadius: radiusRoles.control, backgroundColor: colors.card }}>
           <Text variant="label">{t(torch ? 'mobile.attendanceQr.camera.torchOn' : 'mobile.attendanceQr.camera.torchOff')}</Text>
         </Pressable>
       </View>

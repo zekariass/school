@@ -13,6 +13,7 @@ import { putQuestions } from "@/lib/quizzes/staff/queries";
 import { draftFromQuestion, emptyQuestion, MAX_QUESTIONS, questionProblems, questionRequest, type QuestionDraft } from "@/lib/quizzes/staff/question-form";
 import type { QuizDetail } from "@/lib/quizzes/staff/types";
 import { QuestionEditor } from "./question-editor";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The questions of a draft quiz, edited as a whole list and saved in one call. The drafts (with their keys) live in this
@@ -88,14 +89,14 @@ export function QuestionsEditor({
         ))}
       </ol>
       {showProblems && invalid ? (
-        <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {t("needsAttention")}
-        </p>
+        </Notice>
       ) : null}
       {error ? (
-        <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {error}
-        </p>
+        </Notice>
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="outline" disabled={drafts.length >= MAX_QUESTIONS} onClick={() => setDrafts((prev) => [...prev, emptyQuestion()])} data-testid="question-add">

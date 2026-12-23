@@ -56,7 +56,7 @@ export function ContentEditor({ version, rules }: { version: PlatformVersion; ru
     <div className="flex flex-col gap-8">
       <section aria-labelledby="cur-levels" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="cur-levels" className="text-lg font-bold">
+          <h2 id="cur-levels" className="text-heading">
             {t("levels")}
           </h2>
           {editable ? (
@@ -71,7 +71,7 @@ export function ContentEditor({ version, rules }: { version: PlatformVersion; ru
         ) : (
           <ul className="flex flex-col gap-1.5" data-testid="curriculum-levels">
             {levelRows.map((level) => (
-              <li key={level.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3">
+              <li key={level.id} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3">
                 <span className="min-w-0 flex-1">
                   <span className="me-2 font-mono text-xs font-semibold">{level.code}</span>
                   <span className="font-semibold">{pickText(level.name, locale)}</span>
@@ -88,7 +88,7 @@ export function ContentEditor({ version, rules }: { version: PlatformVersion; ru
 
       <section aria-labelledby="cur-subjects" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="cur-subjects" className="text-lg font-bold">
+          <h2 id="cur-subjects" className="text-heading">
             {t("subjects")}
           </h2>
           {editable ? (
@@ -103,7 +103,7 @@ export function ContentEditor({ version, rules }: { version: PlatformVersion; ru
         ) : (
           <ul className="flex flex-col gap-1.5" data-testid="curriculum-subjects">
             {subjectRows.map((subject) => (
-              <li key={subject.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3">
+              <li key={subject.id} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3">
                 <span className="min-w-0 flex-1">
                   <span className="me-2 font-mono text-xs font-semibold">{subject.code}</span>
                   <span className="font-semibold">{pickText(subject.name, locale)}</span>
@@ -116,7 +116,7 @@ export function ContentEditor({ version, rules }: { version: PlatformVersion; ru
       </section>
 
       <section aria-labelledby="cur-topics" className="flex flex-col gap-3">
-        <h2 id="cur-topics" className="text-lg font-bold">
+        <h2 id="cur-topics" className="text-heading">
           {t("topics")}
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -170,7 +170,7 @@ export function ContentEditor({ version, rules }: { version: PlatformVersion; ru
               : undefined
           }
           renderObjective={(objective) => (
-            <div className="flex flex-wrap items-start gap-2 rounded-xl border p-2.5">
+            <div className="flex flex-wrap items-start gap-2 rounded-lg border p-2.5">
               <ObjectiveText objective={objective} />
               <ObjectiveTypeBadge type={objective.objectiveType} />
               {editable ? (

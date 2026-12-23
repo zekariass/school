@@ -76,22 +76,22 @@ export function PickerPanel({ students }: { students: readonly RosterEntry[] }) 
 
   return (
     <View style={{ gap: spacing[4] }}>
-      <Card style={{ alignItems: 'center', minHeight: 280, justifyContent: 'center', gap: spacing[4] }}>
+      <Card style={{ alignItems: 'center', minHeight: 200, justifyContent: 'center', gap: spacing[4] }}>
         {shown ? (
           <>
-            <Avatar mediaId={shown.avatarMediaId} name={shown.name} seed={shown.id} config={shown.avatarConfig} size={160} maxInitials={1} />
+            <Avatar mediaId={shown.avatarMediaId} name={shown.name} seed={shown.id} config={shown.avatarConfig} size={96} />
             <Text variant="title" style={{ textAlign: 'center' }} accessibilityLiveRegion="polite">
               {shown.firstName}
             </Text>
           </>
         ) : (
-          <Text tone="muted" style={{ textAlign: 'center' }}>
+          <Text variant="callout" tone="muted" style={{ textAlign: 'center' }}>
             {total === 0 ? t('mobile.toolkit.picker.noStudents') : t('mobile.toolkit.picker.prompt')}
           </Text>
         )}
       </Card>
       {total > 0 ? (
-        <Text tone="muted" style={{ textAlign: 'center' }}>
+        <Text variant="caption" style={{ textAlign: 'center' }}>
           {t('mobile.toolkit.picker.progress', { picked, total })}
         </Text>
       ) : null}
@@ -100,7 +100,7 @@ export function PickerPanel({ students }: { students: readonly RosterEntry[] }) 
         disabled={total === 0 || shuffling}
         onPress={pick}
       />
-      <Button variant="ghost" label={t('mobile.toolkit.picker.startOver')} disabled={state.picked.length === 0 && !shown} onPress={startOver} />
+      <Button variant="secondary" label={t('mobile.toolkit.picker.startOver')} disabled={state.picked.length === 0 && !shown} onPress={startOver} />
     </View>
   );
 }

@@ -59,7 +59,7 @@ export function TimesList({ times, testId, label }: { times: readonly HomeTime[]
       <ul className="flex flex-col gap-1" data-testid={testId}>
         {times.map((time) => (
           <li key={`${time.startsAt}-${time.durationMinutes}`} className="flex items-start gap-2 text-sm">
-            <ClockIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+            <ClockIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
             <span>
               {when.range(time.startsAt, time.endsAt)} <span className="text-muted-foreground">· {t("minutes", { minutes: time.durationMinutes ?? 0 })}</span>
             </span>

@@ -7,6 +7,7 @@ import { defaultTemplate } from "@/lib/lesson-plans/plan";
 import type { Level } from "@/lib/lesson-plans/types";
 import { SampleNotice } from "./badges";
 import { useTemplates } from "./use-lesson-plans";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * Which format a new plan is written against: the templates the API offers the school for the level, its default first
@@ -21,9 +22,9 @@ export function TemplateChoice({ level, value, onChange }: { level: Level; value
 
   if (templates.data && templates.data.length === 0) {
     return (
-      <p role="status" className="rounded-2xl border bg-muted p-3 text-sm">
+      <Notice tone="neutral" role="status">
         {t("noTemplate")}
-      </p>
+      </Notice>
     );
   }
   return (

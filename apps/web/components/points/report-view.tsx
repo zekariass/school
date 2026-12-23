@@ -12,12 +12,13 @@ import { useSchool } from "@/components/school/school-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { errorMessage } from "@/lib/console/errors";
 import { pointsPageAccess } from "@/lib/points/access";
 import { downloadReportCsv, fetchCategories, fetchReport, pk, saveBlob } from "@/lib/points/queries";
 import { csvFileName, isValidRange, sumPoints, summarizeReport, type ReportFilters } from "@/lib/points/report";
 import { fetchClasses, sk } from "@/lib/school/queries";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * Points per student and category over a date range, for teachers (their classes) and `school.points.read` holders.
@@ -87,11 +88,11 @@ export function PointsReport() {
         />
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           {t("from")}
-          <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="h-11" data-testid="report-from" />
+          <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} data-testid="report-from" />
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           {t("to")}
-          <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="h-11" data-testid="report-to" />
+          <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} data-testid="report-to" />
         </label>
       </div>
 
@@ -103,15 +104,15 @@ export function PointsReport() {
         </Button>
       </div>
       {exportCsv.isError ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="export-error">
+        <Notice tone="danger" role="alert" data-testid="export-error">
           {errorMessage(exportCsv.error, t("exportFailed"))}
-        </p>
+        </Notice>
       ) : null}
 
       {!rangeOk ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {t("badRange")}
-        </p>
+        </Notice>
       ) : needsClass ? (
         <EmptyNotice>{t("needClass")}</EmptyNotice>
       ) : report.isPending ? (
@@ -123,40 +124,38 @@ export function PointsReport() {
       ) : (
         <>
           <ReportSummary rows={rows} />
-          <div className="overflow-x-auto rounded-2xl border bg-card">
-            <Table data-testid="report-table">
-              <caption className="sr-only">{t("caption")}</caption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("student")}</TableHead>
-                  <TableHead scope="col">{t("categoryColumn")}</TableHead>
-                  <TableHead scope="col" className="text-end">
-                    {t("points")}
-                  </TableHead>
-                  <TableHead scope="col" className="text-end">
-                    {t("awards")}
-                  </TableHead>
-                  <TableHead scope="col" className="text-end">
-                    {t("reversals")}
-                  </TableHead>
+          <Table data-testid="report-table">
+            <caption className="sr-only">{t("caption")}</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("student")}</TableHead>
+                <TableHead scope="col">{t("categoryColumn")}</TableHead>
+                <TableHead scope="col" className="text-end">
+                  {t("points")}
+                </TableHead>
+                <TableHead scope="col" className="text-end">
+                  {t("awards")}
+                </TableHead>
+                <TableHead scope="col" className="text-end">
+                  {t("reversals")}
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={`${row.studentId}:${row.categoryId}`}>
+                  <TableCell className="font-medium">{row.studentName}</TableCell>
+                  <TableCell>
+                    {row.categoryName}{" "}
+                    {row.polarity === "NEEDS_WORK" ? <Badge variant="warning">{t("needsWork")}</Badge> : null}
+                  </TableCell>
+                  <TableNumberCell className="font-bold">{row.points ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.awards ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.reversals ?? 0}</TableNumberCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={`${row.studentId}:${row.categoryId}`}>
-                    <TableCell className="font-medium">{row.studentName}</TableCell>
-                    <TableCell>
-                      {row.categoryName}{" "}
-                      {row.polarity === "NEEDS_WORK" ? <Badge variant="outline">{t("needsWork")}</Badge> : null}
-                    </TableCell>
-                    <TableCell className="text-end font-bold tabular-nums">{row.points ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.awards ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.reversals ?? 0}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
           <p className="text-sm text-muted-foreground" data-testid="report-sum">
             {t("sum", { rows: rows.length, points: sumPoints(rows) })}
           </p>

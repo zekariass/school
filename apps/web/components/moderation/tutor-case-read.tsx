@@ -14,6 +14,7 @@ import type { CaseRead, CaseReadMessage } from "@/lib/tutor-inquiries/types";
 import { CASE_REASON_MAX, CASE_REASON_MIN, charCount, checkCaseReason, messageText } from "@/lib/tutor-inquiries/view";
 import { knownOr } from "@/lib/moderation/view";
 import { cn } from "@/lib/utils";
+import { Notice } from "@/components/ui/notice";
 
 const NOTICE_KINDS = ["PHONE", "EMAIL", "LINK", "CONTACT", "PAYMENT"] as const;
 const INQUIRY_STATUSES = ["OPEN", "REPLIED", "CLOSED", "BLOCKED", "OTHER"] as const;
@@ -75,10 +76,10 @@ export function TutorCaseRead({ caseId, conversationId, targetId }: { caseId: st
       ) : null}
 
       {error ? (
-        <div role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="tutor-case-read-error">
+        <Notice tone="danger" role="alert" data-testid="tutor-case-read-error">
           <p>{missing ? t("gone") : errorMessage(error, t("failed"))}</p>
           {error instanceof ApiRequestError && error.status === 429 && error.retryAfter ? <p>{t("retryAfter", { seconds: error.retryAfter })}</p> : null}
-        </div>
+        </Notice>
       ) : null}
 
       {pages[0] ? <Header page={pages[0]} /> : null}
@@ -130,14 +131,14 @@ export function CaseReadMessages({ pages, inquirerRole, targetId }: { pages: rea
         return (
           <li
             key={message.id}
-            className={cn("flex flex-col gap-1 rounded-xl border p-3", message.id === targetId ? "border-primary bg-primary/5" : "bg-background")}
+            className={cn("flex flex-col gap-1 rounded-lg border p-3", message.id === targetId ? "border-primary bg-primary/5" : "bg-background")}
             data-testid="tutor-case-message"
             data-status={message.status}
             data-reported={message.id === targetId ? "true" : "false"}
           >
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
               <span className="font-semibold">{message.senderRole === "TUTOR" ? ta("role.TUTOR") : ta(`role.${inquirerRole}`)}</span>
-              {message.id === targetId ? <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary" data-testid="tutor-case-reported">{t("reportedMessage")}</span> : null}
+              {message.id === targetId ? <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-brand" data-testid="tutor-case-reported">{t("reportedMessage")}</span> : null}
               {message.status !== "SENT" ? <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold">{t(`messageStatus.${knownOr(message.status, MESSAGE_STATUSES, "OTHER")}`)}</span> : null}
               {kinds.map((kind) => (
                 <span key={kind} className="rounded-full border border-warning/60 bg-warning/10 px-2 py-0.5 text-xs font-semibold">

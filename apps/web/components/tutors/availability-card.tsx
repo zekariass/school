@@ -54,7 +54,7 @@ export function AvailabilityCard({ profile }: { profile: TutorProfile }) {
         ) : (
           <ul className="flex flex-col gap-3" data-testid="tutor-slots">
             {list.map((slot, index) => (
-              <li key={slot.key} className="flex flex-col gap-2 rounded-2xl border p-3">
+              <li key={slot.key} className="flex flex-col gap-2 rounded-lg border p-3">
                 <div className="flex flex-wrap items-start gap-3">
                   <FormField label={t("day")} className="min-w-40 flex-1">
                     {(props) => (

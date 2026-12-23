@@ -33,11 +33,11 @@ export function Stepper({
   disabled?: boolean;
   error?: string | undefined;
 }) {
-  const { colors, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   return (
     <View style={{ gap: spacing[1] }}>
       <Text variant="label">{label}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1], backgroundColor: colors.raised, borderRadius: radiusRoles.control, borderWidth: error ? 2 : 1.5, borderColor: error ? colors.destructive : colors.borderStrong }}>
         {labels.largeBack ? <Step label={labels.largeBack} ios="chevron.left.2" android="keyboard_double_arrow_left" disabled={disabled} onPress={() => onStep(-1, 2)} /> : null}
         <Step label={labels.smallBack} ios="chevron.left" android="chevron_left" disabled={disabled} onPress={() => onStep(-1, 1)} />
         <Text style={{ flex: 1, textAlign: 'center' }} accessibilityLiveRegion="polite" accessibilityLabel={`${label}: ${value}`}>
@@ -56,7 +56,7 @@ export function Stepper({
 }
 
 function Step({ label, ios, android, disabled, onPress }: { label: string; ios: string; android: string; disabled: boolean; onPress: () => void }) {
-  const { colors, minTouchTarget, radii } = useAppTheme();
+  const { colors, minTouchTarget, radiusRoles } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -64,8 +64,8 @@ function Step({ label, ios, android, disabled, onPress }: { label: string; ios: 
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={{ width: minTouchTarget, height: minTouchTarget, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.muted, opacity: disabled ? 0.4 : 1 }}>
-      <SymbolView name={{ ios, android, web: android } as SymbolViewProps['name']} size={18} tintColor={colors.primary} />
+      style={{ width: minTouchTarget, height: minTouchTarget, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1 }}>
+      <SymbolView name={{ ios, android, web: android } as SymbolViewProps['name']} size={18} tintColor={colors.brand} />
     </Pressable>
   );
 }

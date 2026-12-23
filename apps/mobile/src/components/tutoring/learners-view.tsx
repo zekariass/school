@@ -14,7 +14,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { ProblemBanner } from '../problem-banner';
 import { Failure, NeedsConnection } from '../tutor-directory/states';
-import { Button, Card, EmptyState, Text } from '../ui';
+import { Button, Card, EmptyState, SectionLabel, Text } from '../ui';
 
 import { LearnerSheet } from './learner-sheet';
 
@@ -56,8 +56,8 @@ function Section({ title, hint, learners, onEdit }: { title: string; hint?: stri
   if (learners.length === 0) return null;
   return (
     <View style={{ gap: spacing[2] }}>
-      <Text variant="heading">{title}</Text>
-      {hint ? <Text variant="caption">{hint}</Text> : null}
+      <SectionLabel label={title} />
+      {hint ? <Text variant="callout" tone="muted">{hint}</Text> : null}
       {learners.map((learner) => (
         <LearnerCard key={learner.id} learner={learner} onEdit={() => onEdit(learner)} />
       ))}
@@ -89,7 +89,7 @@ function LearnerCard({ learner, onEdit }: { learner: Learner; onEdit: () => void
       <Text variant="heading">{name}</Text>
       <Text variant="caption">{[learner.ageYears !== undefined ? t('mobile.tutoring.children.age', { age: learner.ageYears }) : null, grade ? t('mobile.tutoring.children.grade', { grade }) : null].filter(Boolean).join(' · ')}</Text>
       {remove.isError ? <ProblemBanner error={remove.error} fallbackTitle={t('mobile.tutoring.children.removeFailed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
-      {mayChangeLearner(learner) ? <Button variant="ghost" label={t('common.edit')} accessibilityLabel={t('mobile.tutoring.children.editNamed', { name })} onPress={onEdit} /> : null}
+      {mayChangeLearner(learner) ? <Button variant="secondary" label={t('common.edit')} accessibilityLabel={t('mobile.tutoring.children.editNamed', { name })} onPress={onEdit} /> : null}
       {mayDeleteLearner(learner) ? <Button variant="destructive" label={t('mobile.tutoring.children.remove')} accessibilityLabel={t('mobile.tutoring.children.removeNamed', { name })} loading={remove.isPending} onPress={confirmRemove} /> : null}
     </Card>
   );

@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { errorMessage } from "@/lib/console/errors";
 import { buildOccurrenceBody, occurrenceForm, occurrenceProblems, DESCRIPTION_MAX, LOCATION_MAX, TITLE_MAX, type OccurrenceFormState, type OccurrenceValues } from "@/lib/calendar/form";
 import { ck, updateOccurrence } from "@/lib/calendar/queries";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * "Only this event" of a repeating series: the title, place, text and time of one occurrence (moved by at most 7 days, in
@@ -93,11 +94,11 @@ export function OccurrenceFormDialog({ eventId, occurrenceId, values, onClose }:
           <FormField label={t("fields.description")} error={problem("description") ? tp(problem("description")!) : null}>
             {(props) => <Textarea {...props} value={state.description} maxLength={DESCRIPTION_MAX + 200} rows={3} onChange={(e) => set({ description: e.target.value })} />}
           </FormField>
-          <p className="rounded-xl bg-muted/60 p-3 text-sm">{t("occurrence.notice")}</p>
+          <Notice tone="neutral" role="status">{t("occurrence.notice")}</Notice>
           {save.isError ? (
-            <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="occ-error">
+            <Notice tone="danger" role="alert" data-testid="occ-error">
               {errorMessage(save.error, t("saveFailed"))}
-            </p>
+            </Notice>
           ) : null}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={save.isPending}>

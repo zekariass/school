@@ -19,7 +19,7 @@ type Params = PageProps<"/[locale]/documents/[schoolId]">["params"];
 /** The documents of one school (the school comes from the notification). Only the school's id is in the path. */
 export default function SchoolDocumentsPage({ params }: { params: Params }) {
   return (
-    <Suspense fallback={<Skeleton className="m-4 h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="m-4 h-96 rounded-md" />}>
       <Page params={params} />
     </Suspense>
   );
@@ -38,7 +38,7 @@ async function Page({ params }: { params: Params }) {
   return (
     <>
       <AppHeader me={me} />
-      <main id="main" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6">
+      <main id="main" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-3 md:px-8 py-6">
         <StudentDocuments schools={mine.map((m) => ({ schoolId: m.schoolId, schoolName: m.schoolName }))} />
       </main>
     </>

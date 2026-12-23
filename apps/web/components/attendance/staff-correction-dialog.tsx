@@ -92,7 +92,7 @@ export function StaffCorrectionDialog({ record, onClose }: { record: StaffRecord
             value={form.minutes}
             onChange={(e) => setForm({ ...form, minutes: e.target.value })}
             aria-invalid={errors.minutes ? true : undefined}
-            className="h-11 max-w-32"
+            className="max-w-32"
             data-testid="correct-minutes"
           />
           {errors.minutes ? (

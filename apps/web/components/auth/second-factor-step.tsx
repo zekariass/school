@@ -87,7 +87,7 @@ export function SecondFactorStep({
   }
 
   return (
-    <Card className="w-full max-w-md shadow-md">
+    <Card className="w-full max-w-md">
       <AuthCardTitle icon={ShieldCheckIcon} title={t("title")} description={recovery ? t("recoverySubtitle") : t("subtitle")} />
       <CardContent>
         <form

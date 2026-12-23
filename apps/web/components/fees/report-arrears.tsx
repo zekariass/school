@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useFormatDate } from "@/components/calendar-preference";
 import { useSchool } from "@/components/school/school-context";
 import { StatTile } from "@/components/school/stat-tile";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { fk } from "@/lib/fees/queries";
 import { AGE_BUCKETS, BUCKET_FIELD, downloadArrearsCsv, fetchArrears, type ArrearsReport } from "@/lib/fees/reports";
@@ -38,45 +38,43 @@ export function ArrearsReportView() {
       <ExportButton fetchFile={() => downloadArrearsCsv(school.id)} fileName="fee-arrears.csv" downloadsHref={`/s/${school.slug}/downloads`} />
       <ListBody list={list} loadFailed={t("loadFailed")} empty={t("empty")} emptyIcon={ClockIcon}>
         {(rows: ArrearsReport["items"]) => (
-          <div className="overflow-x-auto rounded-2xl border">
-            <Table>
-              <caption className="sr-only">{t("caption")}</caption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("columns.student")}</TableHead>
-                  <TableHead scope="col">{t("columns.invoice")}</TableHead>
-                  <TableHead scope="col">{t("columns.due")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("columns.total")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("columns.paid")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("columns.open")}</TableHead>
-                  <TableHead scope="col">{t("columns.age")}</TableHead>
+          <Table>
+            <caption className="sr-only">{t("caption")}</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("columns.student")}</TableHead>
+                <TableHead scope="col">{t("columns.invoice")}</TableHead>
+                <TableHead scope="col">{t("columns.due")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("columns.total")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("columns.paid")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("columns.open")}</TableHead>
+                <TableHead scope="col">{t("columns.age")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={row.invoiceId}>
+                  <TableCell className="whitespace-normal">
+                    <Link href={`${base}/reports/students/${row.studentId}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
+                      {row.studentName}
+                    </Link>
+                  </TableCell>
+                  <TableCell>{row.invoiceNumber}</TableCell>
+                  <TableCell>{format(row.dueDate)}</TableCell>
+                  <TableNumberCell>
+                    <Money minor={row.totalMinor} currency={row.currencyCode} />
+                  </TableNumberCell>
+                  <TableNumberCell>
+                    <Money minor={row.paidMinor} currency={row.currencyCode} />
+                  </TableNumberCell>
+                  <TableNumberCell className="font-semibold">
+                    <Money minor={row.openMinor} currency={row.currencyCode} />
+                  </TableNumberCell>
+                  <TableCell className="whitespace-normal">{tAge(row.bucket)}</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={row.invoiceId}>
-                    <TableCell className="whitespace-normal">
-                      <Link href={`${base}/reports/students/${row.studentId}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
-                        {row.studentName}
-                      </Link>
-                    </TableCell>
-                    <TableCell>{row.invoiceNumber}</TableCell>
-                    <TableCell>{format(row.dueDate)}</TableCell>
-                    <TableCell className="text-end">
-                      <Money minor={row.totalMinor} currency={row.currencyCode} />
-                    </TableCell>
-                    <TableCell className="text-end">
-                      <Money minor={row.paidMinor} currency={row.currencyCode} />
-                    </TableCell>
-                    <TableCell className="text-end font-semibold">
-                      <Money minor={row.openMinor} currency={row.currencyCode} />
-                    </TableCell>
-                    <TableCell className="whitespace-normal">{tAge(row.bucket)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
     </div>

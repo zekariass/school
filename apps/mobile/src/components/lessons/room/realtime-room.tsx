@@ -2,6 +2,7 @@ import { MediaStream, RTCView } from '@cloudflare/react-native-webrtc';
 import { RealtimeKitProvider, useRealtimeKitClient, useRealtimeKitMeeting, useRealtimeKitSelector } from '@cloudflare/realtimekit-react-native';
 import type RealtimeKitClient from '@cloudflare/realtimekit';
 import { useFocusEffect, useNavigation } from 'expo-router';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, View } from 'react-native';
@@ -10,6 +11,7 @@ import { useTranslations } from 'use-intl';
 import { hostOnlyParticipants, silenceOthers, type JoinedLike } from '@/lib/groups/room';
 import { BACKGROUND_GRACE_MS, CLIENT_PARAMS, createBackgroundGuard } from '@/lib/lessons/classroom';
 import { createRoomSession } from '@/lib/lessons/room-session';
+import { initialsOf } from '@/lib/people/avatar';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Button, Text } from '../../ui';
@@ -104,7 +106,7 @@ export default function RealtimeRoom({ token, controls, hostOnly = false, hostRe
 
 function RoomBody({ controls, hostOnly, hostRef, onLeave }: { controls: RealtimeRoomProps['controls']; hostOnly: boolean; hostRef: string | undefined; onLeave: () => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const self = useRealtimeKitSelector((m) => m.self);
   const joined = useRealtimeKitSelector((m) => m.participants.joined);
   const { meeting } = useRealtimeKitMeeting();
@@ -142,9 +144,12 @@ function RoomBody({ controls, hostOnly, hostRef, onLeave }: { controls: Realtime
 
   return (
     <View style={{ flex: 1, gap: spacing[3] }}>
-      <View accessibilityLabel={t('mobile.lessons.classroom.people')} style={{ flex: 1, gap: spacing[2] }}>
+      <Text variant="heading" accessibilityRole="header">
+        {t('mobile.lessons.classroom.people')}
+      </Text>
+      <View accessibilityLabel={t('mobile.lessons.classroom.people')} style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'flex-start', gap: spacing[3] }}>
         {others.length === 0 ? (
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: radii['2xl'], backgroundColor: colors.muted }}>
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: radiusRoles.card, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}>
             <Text tone="muted" accessibilityRole="summary" style={{ textAlign: 'center' }}>
               {t(hostOnly ? 'mobile.groups.room.waiting' : 'mobile.lessons.classroom.waiting')}
             </Text>
@@ -163,8 +168,8 @@ function RoomBody({ controls, hostOnly, hostRef, onLeave }: { controls: Realtime
         </Text>
       ) : null}
       <View style={{ gap: spacing[2] }}>
-        {controls.microphone ? <Button variant="ghost" label={t(self.audioEnabled ? 'mobile.lessons.classroom.micOff' : 'mobile.lessons.classroom.micOn')} onPress={() => void toggleMicrophone()} /> : null}
-        {controls.camera ? <Button variant="ghost" label={t(self.videoEnabled ? 'mobile.lessons.classroom.cameraOff' : 'mobile.lessons.classroom.cameraOn')} onPress={() => void toggleCamera()} /> : null}
+        {controls.microphone ? <Button variant="secondary" label={t(self.audioEnabled ? 'mobile.lessons.classroom.micOff' : 'mobile.lessons.classroom.micOn')} onPress={() => void toggleMicrophone()} /> : null}
+        {controls.camera ? <Button variant="secondary" label={t(self.videoEnabled ? 'mobile.lessons.classroom.cameraOff' : 'mobile.lessons.classroom.cameraOn')} onPress={() => void toggleCamera()} /> : null}
         <Button variant="destructive" label={t('mobile.lessons.classroom.leave')} onPress={onLeave} />
       </View>
     </View>
@@ -181,26 +186,41 @@ function Video({ track }: { track: unknown }) {
 
 function Tile({ name, track, audioOn }: { name: string; track: unknown; audioOn: boolean }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   return (
     <View
       accessible
       accessibilityLabel={`${name}. ${t(audioOn ? 'mobile.lessons.classroom.speaking' : 'mobile.lessons.classroom.muted')}`}
-      style={{ flex: 1, minHeight: 120, overflow: 'hidden', borderRadius: radii['2xl'], backgroundColor: colors.muted, alignItems: 'center', justifyContent: 'center' }}>
-      {track ? <Video track={track} /> : <Text variant="heading">{name}</Text>}
-      <View style={{ position: 'absolute', left: spacing[2], bottom: spacing[2], paddingHorizontal: spacing[2], borderRadius: radii.full, backgroundColor: colors.card }}>
-        <Text variant="caption" dense>
-          {name}
-        </Text>
+      style={{ flexGrow: 1, flexBasis: '45%', minHeight: 160, overflow: 'hidden', borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' }}>
+      {track ? (
+        <Video track={track} />
+      ) : (
+        <View style={{ alignItems: 'center', gap: spacing[2] }}>
+          <View style={{ width: 44, height: 44, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft }}>
+            <Text variant="heading" style={{ color: colors.brand }}>
+              {initialsOf(name)}
+            </Text>
+          </View>
+        </View>
+      )}
+      <View style={{ position: 'absolute', left: spacing[2], bottom: spacing[2], right: spacing[2], flexDirection: 'row', alignItems: 'center', gap: spacing[1], justifyContent: track ? 'flex-start' : 'center' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1], paddingHorizontal: spacing[2], borderRadius: radiusRoles.tag, backgroundColor: colors.card }}>
+          <Text variant="caption" dense numberOfLines={1} style={{ flexShrink: 1 }}>
+            {name}
+          </Text>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <SymbolView name={{ ios: audioOn ? 'mic.fill' : 'mic.slash', android: audioOn ? 'mic' : 'mic_off', web: audioOn ? 'mic' : 'mic_off' } as SymbolViewProps['name']} size={14} tintColor={audioOn ? colors.success : colors.mutedForeground} />
+          </View>
+        </View>
       </View>
     </View>
   );
 }
 
 function SelfTile({ name, track }: { name: string; track: unknown }) {
-  const { colors, radii } = useAppTheme();
+  const { colors, radiusRoles } = useAppTheme();
   return (
-    <View accessible accessibilityLabel={name} style={{ height: 110, overflow: 'hidden', borderRadius: radii['2xl'], backgroundColor: colors.muted, alignItems: 'center', justifyContent: 'center' }}>
+    <View accessible accessibilityLabel={name} style={{ height: 110, overflow: 'hidden', borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' }}>
       {track ? <Video track={track} /> : <Text variant="label">{name}</Text>}
     </View>
   );

@@ -21,11 +21,11 @@ export function ActiveFilterChips({ chips, testId }: { chips: readonly FilterChi
   return (
     <ul className="flex flex-wrap gap-2" aria-label={t("active")} data-testid={testId}>
       {chips.map((chip) => (
-        <li key={chip.key} className="inline-flex min-h-11 items-center gap-1 rounded-full border bg-card ps-4 pe-1 text-sm">
+        <li key={chip.key} className="inline-flex min-h-11 items-center gap-1 rounded-md border bg-card ps-4 pe-1 text-sm">
           {chip.label}
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-full hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="grid size-11 place-items-center rounded-md hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
             aria-label={t("remove", { name: chip.label })}
             onClick={chip.onRemove}
           >

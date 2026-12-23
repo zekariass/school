@@ -35,7 +35,7 @@ export function StudentQuizzes({ schools }: { schools: readonly QuizSchool[] }) 
   return (
     <div className="flex flex-col gap-6" data-testid="student-quizzes">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">{t("title")}</h1>
+        <h1 className="text-title1">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </header>
       {schools.length > 1 ? (
@@ -134,12 +134,12 @@ export function QuizCardList({ schoolId }: { schoolId: string }) {
 function Card({ schoolId, card, onStart }: { schoolId: string; card: QuizCard; onStart: () => void }) {
   const t = useTranslations("family.quizzes");
   const formatInstant = useFormatInstant();
-  const linkClass = "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold hover:bg-accent";
+  const linkClass = "inline-flex min-h-11 items-center rounded-md border px-4 text-sm font-semibold hover:bg-accent";
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm" data-testid="quiz-card">
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="quiz-card">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-lg font-bold break-words">{card.title}</h2>
+          <h2 className="text-heading break-words">{card.title}</h2>
           {card.subjectName ? <p className="text-sm text-muted-foreground">{card.subjectName}</p> : null}
         </div>
         <Badge variant={card.state === "OPEN" ? "default" : "outline"} data-testid="quiz-card-state">
@@ -159,7 +159,7 @@ function Card({ schoolId, card, onStart }: { schoolId: string; card: QuizCard; o
           </Link>
         ) : null}
         {card.canStart ? (
-          <Button type="button" className="min-h-11" onClick={onStart} data-testid="quiz-start">
+          <Button type="button" onClick={onStart} data-testid="quiz-start">
             {t("start")}
           </Button>
         ) : null}

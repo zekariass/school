@@ -12,7 +12,7 @@ import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { ProblemBanner } from '../problem-banner';
-import { Button, Card, EmptyState, SegmentedControl, Tag, TagRow, Text } from '../ui';
+import { Button, Card, EmptyState, Notice, SegmentedControl, Tag, TagRow, Text } from '../ui';
 
 import { LevelMeter } from './level-meter';
 import { NeedsConnection } from './needs-connection';
@@ -21,6 +21,15 @@ import { RecordSheet } from './record-sheet';
 const ICON = { ios: 'chart.bar.fill', android: 'bar_chart' } as const;
 
 type Tab = 'levels' | 'evidence';
+
+/** The tone of a level's count tag (the words carry the meaning). */
+const LEVEL_TONE: Record<(typeof MASTERY_LEVELS)[number], 'neutral' | 'primary' | 'success'> = {
+  NOT_STARTED: 'neutral',
+  EMERGING: 'primary',
+  DEVELOPING: 'primary',
+  PROFICIENT: 'success',
+  MASTERED: 'success',
+};
 
 /**
  * One student's levels and evidence, exactly as the API answers them for this reader: the student, their teachers and their
@@ -56,7 +65,7 @@ export function StudentProgress({
 
   return (
     <View style={{ gap: spacing[4] }}>
-      <Text>{t('mobile.curriculum.help')}</Text>
+      <Notice tone="info">{t('mobile.curriculum.help')}</Notice>
       {canRecord ? (
         <Button
           label={t('mobile.curriculum.record.open')}
@@ -67,11 +76,9 @@ export function StudentProgress({
         />
       ) : null}
       {saved ? (
-        <Card accessibilityRole="alert" accessibilityLiveRegion="polite">
-          <Text variant="label" tone="primary">
-            {t('mobile.curriculum.record.saved')}
-          </Text>
-        </Card>
+        <Notice tone="success" accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {t('mobile.curriculum.record.saved')}
+        </Notice>
       ) : null}
       <SegmentedControl<Tab>
         accessibilityLabel={t('mobile.curriculum.tabs.label')}
@@ -125,21 +132,21 @@ function LevelsList({ schoolId, studentId }: { schoolId: string; studentId: stri
     <View style={{ gap: spacing[3] }}>
       <TagRow>
         {MASTERY_LEVELS.map((level) => (
-          <Tag key={level} label={`${t(LEVEL_LABEL[level])} ${counts[level]}`} />
+          <Tag key={level} label={`${t(LEVEL_LABEL[level])} ${counts[level]}`} tone={LEVEL_TONE[level]} />
         ))}
       </TagRow>
       <Text variant="caption">{t('mobile.curriculum.summaryNote')}</Text>
       {items.map((item) => (
         <LevelCard key={item.id} item={item} timeZone={timeZone} />
       ))}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.curriculum.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.curriculum.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
     </View>
   );
 }
 
 function LevelCard({ item, timeZone }: { item: Mastery; timeZone: string | undefined }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, spacing, radiusRoles } = useAppTheme();
   const { locale } = usePreferences();
   const format = useFormatInstant(timeZone);
   const { code, text } = objectiveLine(item.objective, locale);
@@ -152,7 +159,7 @@ function LevelCard({ item, timeZone }: { item: Mastery; timeZone: string | undef
       <LevelMeter level={item.level} />
       <Text variant="caption">{t('mobile.curriculum.decidedOn', { when: format(item.decidedAt) })}</Text>
       {hasBasisNote(item) ? (
-        <View style={{ gap: spacing[1], padding: spacing[3], borderRadius: radii.xl, backgroundColor: colors.muted }}>
+        <View style={{ gap: spacing[1], padding: spacing[3], borderRadius: radiusRoles.card, backgroundColor: colors.muted }}>
           <Text variant="label">{t('mobile.curriculum.teacherNote')}</Text>
           <Text>{item.basisNote}</Text>
         </View>
@@ -179,7 +186,7 @@ function EvidenceList({ schoolId, studentId, enabled }: { schoolId: string; stud
       {items.map((item) => (
         <EvidenceCard key={item.id} item={item} timeZone={timeZone} />
       ))}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.curriculum.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.curriculum.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
     </View>
   );
 }
@@ -193,10 +200,9 @@ function EvidenceCard({ item, timeZone }: { item: Evidence; timeZone: string | u
   const percent = scorePercent(item.scoreNormalized);
   return (
     <Card>
-      <Text variant="label" tone="primary">
-        {isEvidenceSource(item.source) ? t(EVIDENCE_SOURCE_LABEL[item.source]) : item.source}
+      <Text variant="caption">
+        {[isEvidenceSource(item.source) ? t(EVIDENCE_SOURCE_LABEL[item.source]) : item.source, code].filter(Boolean).join(' · ')}
       </Text>
-      {code ? <Text variant="caption">{code}</Text> : null}
       <Text variant="heading">{text}</Text>
       {topic ? <Text variant="caption">{topic}</Text> : null}
       <Text variant="caption">{[format(item.observedAt), percent !== null ? t('mobile.curriculum.score', { percent }) : null].filter(Boolean).join(' · ')}</Text>

@@ -25,7 +25,7 @@ export function PrintPlanButton({ planId }: { planId: string }) {
 
   return (
     <div className="flex flex-col items-start gap-1">
-      <Button type="button" variant="outline" className="min-h-11" disabled={print.isPending} onClick={() => print.mutate()} data-testid="lesson-plan-print">
+      <Button type="button" variant="outline" disabled={print.isPending} onClick={() => print.mutate()} data-testid="lesson-plan-print">
         <PrinterIcon aria-hidden />
         {print.isPending ? t("preparingPdf") : t("print")}
       </Button>

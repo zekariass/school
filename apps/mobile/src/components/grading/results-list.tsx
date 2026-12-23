@@ -11,7 +11,7 @@ import type { FamilyPeriodGrade, FamilyPeriodResult, FamilyResult } from '@/lib/
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { ProblemBanner } from '../problem-banner';
-import { Button, Card, EmptyState, Text } from '../ui';
+import { Button, Card, EmptyState, SectionLabel, Text } from '../ui';
 
 import { NeedsConnection } from './needs-connection';
 
@@ -60,7 +60,7 @@ export function ResultsList({ schoolId, studentId }: { schoolId: string; student
       ))}
       {subjectSections(results, lines).map((section) => (
         <View key={section.key || 'none'} style={{ gap: spacing[3] }}>
-          <Text variant="heading">{section.name ?? t('family.grading.noSubject')}</Text>
+          <SectionLabel label={section.name ?? t('family.grading.noSubject')} />
           {section.lines.map((line) => (
             <PeriodGradeCard key={`${line.classId}-${line.academicPeriodId}`} line={line} />
           ))}
@@ -69,7 +69,7 @@ export function ResultsList({ schoolId, studentId }: { schoolId: string; student
           ))}
         </View>
       ))}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.grading.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.grading.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
     </View>
   );
 }
@@ -78,9 +78,10 @@ export function ResultsList({ schoolId, studentId }: { schoolId: string; student
 function PeriodResultCard({ result, timeZone }: { result: FamilyPeriodResult; timeZone: string | undefined }) {
   const t = useTranslations();
   const format = useFormatInstant(timeZone);
+  const { colors } = useAppTheme();
   return (
-    <Card>
-      <Text variant="label" tone="primary">
+    <Card style={{ borderWidth: 1.5, borderColor: colors.primary }}>
+      <Text variant="caption">
         {[t('family.grading.overall.badge'), result.periodName, result.className].filter(Boolean).join(' · ')}
       </Text>
       {sent(result.averageScore) ? <Text variant="title">{t('family.grading.overall.average', { score: String(result.averageScore) })}</Text> : null}
@@ -104,7 +105,7 @@ function PeriodGradeCard({ line }: { line: FamilyPeriodGrade }) {
   const t = useTranslations();
   return (
     <Card>
-      <Text variant="label" tone="primary">
+      <Text variant="caption">
         {[t('family.grading.period.badge'), line.periodName ?? t('family.grading.period.unnamed'), line.className].filter(Boolean).join(' · ')}
       </Text>
       <Text variant="title">{sent(line.score) ? t('family.grading.period.score', { score: String(line.score) }) : t('family.grading.result.noMark')}</Text>
@@ -116,7 +117,7 @@ function PeriodGradeCard({ line }: { line: FamilyPeriodGrade }) {
 
 function ResultCard({ result, timeZone }: { result: FamilyResult; timeZone: string | undefined }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, spacing, radiusRoles } = useAppTheme();
   const format = useFormatInstant(timeZone);
   const formatDate = useFormatCivilDate();
   const kind = resultKind(result);
@@ -150,7 +151,7 @@ function ResultCard({ result, timeZone }: { result: FamilyResult; timeZone: stri
         </View>
       ) : null}
       {result.feedback ? (
-        <View style={{ gap: spacing[1], padding: spacing[3], borderRadius: radii.xl, backgroundColor: colors.muted }}>
+        <View style={{ gap: spacing[1], padding: spacing[3], borderRadius: radiusRoles.card, backgroundColor: colors.muted }}>
           <Text variant="label">{t('family.grading.result.feedback')}</Text>
           <Text>{result.feedback}</Text>
         </View>

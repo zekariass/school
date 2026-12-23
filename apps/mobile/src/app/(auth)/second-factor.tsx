@@ -77,7 +77,6 @@ export default function SecondFactorScreen() {
       <AuthHero
         title={t('secondFactor.signIn.title')}
         subtitle={recovery ? t('secondFactor.signIn.recoverySubtitle') : t('secondFactor.signIn.subtitle')}
-        icon={{ ios: 'lock.shield.fill', android: 'security', web: 'security' }}
       />
       {over ? (
         <>

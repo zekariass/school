@@ -10,7 +10,6 @@ import { useSubmit } from "@/components/console/use-submit";
 import { FormField } from "@/components/console/form-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { unwrap } from "@/lib/api-error";
@@ -59,15 +58,13 @@ export function ClassConsentTab({ cls }: { cls: ClassView }) {
   });
 
   return (
-    <Card className="shadow-none">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <ShieldCheckIcon className="size-5" aria-hidden />
-          {t("title")}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <p className="text-sm text-muted-foreground">{t("intro")}</p>
+    <section className="flex flex-col gap-4">
+      <h2 className="flex items-center gap-2 font-heading text-heading font-bold">
+        <ShieldCheckIcon className="size-5 text-brand" aria-hidden />
+        {t("title")}
+      </h2>
+      <p className="text-callout text-muted-foreground">{t("intro")}</p>
+      <div className="flex flex-col gap-4">
         {rows.isPending ? (
           <LoadingRows rows={4} />
         ) : rows.isError ? (
@@ -98,8 +95,8 @@ export function ClassConsentTab({ cls }: { cls: ClassView }) {
             </TableBody>
           </Table>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 
@@ -126,14 +123,12 @@ export function StudentConsentCard({ student }: { student: StudentView }) {
   if (!abilities.canManageConsent) return null;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <ShieldCheckIcon className="size-5" aria-hidden />
-          {t("detailTitle", { name: student.displayName })}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+    <section className="flex flex-col gap-4">
+      <h2 className="flex items-center gap-2 font-heading text-heading">
+        <ShieldCheckIcon className="size-5 text-brand" aria-hidden />
+        {t("detailTitle", { name: student.displayName })}
+      </h2>
+      <div className="flex flex-col gap-4">
         {consents.isPending ? (
           <LoadingRows rows={2} />
         ) : consents.isError ? (
@@ -144,7 +139,7 @@ export function StudentConsentCard({ student }: { student: StudentView }) {
               {CONSENT_TYPES.map((type) => {
                 const status = type === "MEDIA_PUBLICATION" ? consents.data.mediaPublication : consents.data.accountParticipation;
                 return (
-                  <div key={type} className="flex flex-col gap-1 rounded-xl border p-3">
+                  <div key={type} className="flex flex-col gap-1 rounded-lg border p-3">
                     <dt className="text-sm text-muted-foreground">{tType(type)}</dt>
                     <dd className="flex flex-col gap-1">
                       <ConsentBadge status={status.status} />
@@ -155,7 +150,7 @@ export function StudentConsentCard({ student }: { student: StudentView }) {
               })}
             </dl>
 
-            <h3 className="text-sm font-semibold">{t("records")}</h3>
+            <h3 className="text-label font-bold">{t("records")}</h3>
             {consents.data.records.length === 0 ? (
               <EmptyNotice>{t("noRecords")}</EmptyNotice>
             ) : (
@@ -189,9 +184,9 @@ export function StudentConsentCard({ student }: { student: StudentView }) {
             </div>
           </>
         )}
-      </CardContent>
+      </div>
       {recording ? <RecordConsentDialog student={student} onClose={() => setRecording(false)} /> : null}
-    </Card>
+    </section>
   );
 }
 

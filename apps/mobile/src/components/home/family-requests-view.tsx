@@ -53,7 +53,7 @@ function Requests({ status }: { status: HomeStatus | undefined }) {
   if (rows.length === 0) {
     return (
       <EmptyState icon={{ ios: 'house', android: 'home' }} title={t('mobile.home.list.title')} body={t(status ? 'mobile.home.list.emptyFiltered' : 'mobile.home.list.empty')}>
-        {status ? null : <Button variant="ghost" label={t('mobile.home.list.find')} onPress={() => router.replace('/tutor-directory')} />}
+        {status ? null : <Button variant="secondary" label={t('mobile.home.list.find')} onPress={() => router.replace('/tutor-directory')} />}
       </EmptyState>
     );
   }
@@ -63,14 +63,14 @@ function Requests({ status }: { status: HomeStatus | undefined }) {
         <Row key={request.id} request={request} />
       ))}
       {requests.isError ? <Failure error={requests.error} fallback={t('mobile.home.list.loadFailed')} onRetry={() => void requests.fetchNextPage()} /> : null}
-      {requests.hasNextPage && !requests.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={requests.isFetchingNextPage} onPress={() => void requests.fetchNextPage()} /> : null}
+      {requests.hasNextPage && !requests.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={requests.isFetchingNextPage} onPress={() => void requests.fetchNextPage()} /> : null}
     </View>
   );
 }
 
 function Row({ request }: { request: FamilyRequest }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const lessonTime = useLessonTime();
   const first = currentTimes(request);
   const time = lessonTime(first.times[0]?.startsAt);
@@ -86,7 +86,7 @@ function Row({ request }: { request: FamilyRequest }) {
       accessibilityRole="button"
       accessibilityLabel={[t('mobile.home.list.with', { tutor }), learner ? t('mobile.home.list.for', { name: learner }) : '', firstLine, time.zone, t(`mobile.home.status.${status}`)].filter(Boolean).join(', ')}
       onPress={open}
-      style={{ gap: spacing[1], padding: spacing[4], borderRadius: radii['2xl'], borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+      style={{ gap: spacing[1], padding: spacing[4], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
       <HomeStatusChip status={status} />
       <Text variant="heading">{t('mobile.home.list.with', { tutor })}</Text>
       {learner ? <Text variant="label">{t('mobile.home.list.for', { name: learner })}</Text> : null}

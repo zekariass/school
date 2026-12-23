@@ -5,7 +5,7 @@ import { avatarLook } from "@/lib/school/avatar";
 import { cn } from "@/lib/utils";
 
 /**
- * A student's picture: their photo when they have a media avatar, otherwise a friendly
+ * A student's picture (a circle): their photo when they have a media avatar, otherwise a friendly
  * generated avatar (emoji and color from `avatarConfig`, else initials on a stable color).
  */
 export function StudentAvatar({
@@ -26,11 +26,13 @@ export function StudentAvatar({
 }) {
   const look = avatarLook(id, name, config);
   const box = { width: size, height: size };
+  // A circle like every avatar of the soft look (a caller's own `rounded-*` class wins).
+  const corners = "rounded-full";
   const fallback = (
     <span
       aria-hidden
       style={{ ...box, background: look.background, color: look.color, fontSize: size * (look.emoji ? 0.5 : 0.38) }}
-      className={cn("grid shrink-0 place-items-center rounded-full font-bold select-none", className)}
+      className={cn("grid shrink-0 place-items-center font-bold select-none", corners, className)}
     >
       {look.emoji ?? look.initials}
     </span>
@@ -43,7 +45,7 @@ export function StudentAvatar({
       alt=""
       width={size}
       height={size}
-      className={cn("shrink-0 rounded-full object-cover", className)}
+      className={cn("shrink-0 object-cover", corners, className)}
       fallback={fallback}
     />
   );

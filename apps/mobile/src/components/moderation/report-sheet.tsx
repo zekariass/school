@@ -1,6 +1,6 @@
 import { randomUUID } from 'expo-crypto';
 import { useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ApiRequestError } from '@/lib/api-error';
@@ -12,7 +12,7 @@ import { submitReport } from '@/lib/moderation/requests';
 import type { ReportTarget } from '@/lib/moderation/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Button, Card, Sheet, Text, TextField } from '../ui';
+import { Button, Notice, RadioRow, Sheet, Text, TextField } from '../ui';
 
 /**
  * The report sheet, one for everything that can be reported (a post, a comment, a story, a message, a person). The parent owns
@@ -30,7 +30,7 @@ export function ReportSheet({ target, onClose }: { target: ReportTarget | null; 
 
 function ReportSheetBody({ target, onClose }: { target: ReportTarget; onClose: () => void }) {
   const t = useTranslations();
-  const { colors, radii, minTouchTarget, spacing } = useAppTheme();
+  const { spacing } = useAppTheme();
   const online = useIsOnline();
   const [reason, setReason] = useState<OfferedReason | null>(null);
   const [details, setDetails] = useState('');
@@ -104,36 +104,24 @@ function ReportSheetBody({ target, onClose }: { target: ReportTarget; onClose: (
           <Text tone="muted">{t(INTRO_LABEL[target.type])}</Text>
 
           {!online ? (
-            <Card accessibilityRole="alert" accessibilityLiveRegion="polite">
-              <Text variant="label">{t('mobile.moderation.offlineTitle')}</Text>
-              <Text tone="muted">{t('mobile.moderation.offlineBody')}</Text>
-            </Card>
+            <Notice tone="warning" accessibilityRole="alert" accessibilityLiveRegion="polite" title={t('mobile.moderation.offlineTitle')}>
+              {t('mobile.moderation.offlineBody')}
+            </Notice>
           ) : null}
 
           <Text variant="label">{t('mobile.moderation.reasonLabel')}</Text>
           <View accessibilityRole="radiogroup" style={{ gap: spacing[2] }}>
             {reasonsFor(target.type).map((value) => (
-              <Pressable
+              <RadioRow
                 key={value}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: reason === value, disabled: sending }}
-                accessibilityLabel={t(REASON_LABEL[value])}
+                label={t(REASON_LABEL[value])}
+                selected={reason === value}
                 disabled={sending}
                 onPress={() => {
                   setReason(value);
                   setInvalid(null);
                 }}
-                style={{
-                  minHeight: minTouchTarget,
-                  justifyContent: 'center',
-                  paddingHorizontal: 12,
-                  borderRadius: radii.lg,
-                  borderWidth: 1,
-                  borderColor: reason === value ? colors.primary : colors.border,
-                  backgroundColor: reason === value ? colors.accent : colors.card,
-                }}>
-                <Text variant="label">{t(REASON_LABEL[value])}</Text>
-              </Pressable>
+              />
             ))}
           </View>
           {invalid === 'reasonRequired' ? (
@@ -164,13 +152,13 @@ function ReportSheetBody({ target, onClose }: { target: ReportTarget; onClose: (
           </Text>
 
           {failureText ? (
-            <Text tone="destructive" accessibilityLiveRegion="polite">
+            <Notice tone="danger" accessibilityLiveRegion="polite">
               {failureText}
-            </Text>
+            </Notice>
           ) : null}
 
           <Button label={t('mobile.moderation.send')} loading={sending} disabled={!online || !reason || failure?.kind === 'notFound'} onPress={() => void send()} />
-          <Button variant="ghost" label={t('common.cancel')} onPress={close} />
+          <Button variant="secondary" label={t('common.cancel')} onPress={close} />
         </View>
       )}
     </Sheet>
@@ -181,9 +169,8 @@ function ReportSheetBody({ target, onClose }: { target: ReportTarget; onClose: (
 function SafetyNote({ text }: { text: string }) {
   const t = useTranslations();
   return (
-    <Card accessibilityRole="summary">
-      <Text variant="label">{t('mobile.moderation.safetyTitle')}</Text>
+    <Notice tone="info" accessibilityRole="summary" title={t('mobile.moderation.safetyTitle')}>
       <Text selectable>{text}</Text>
-    </Card>
+    </Notice>
   );
 }

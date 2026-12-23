@@ -26,13 +26,13 @@ async function NoAccess() {
   return (
     <>
       <SiteHeader user={{ name: me.displayName }} />
-      <main id="main" className="mx-auto flex w-full max-w-lg flex-1 items-center px-4 py-10">
+      <main id="main" className="mx-auto flex w-full max-w-lg flex-1 items-center px-3 md:px-8 py-10">
         <Card className="w-full">
           <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
-            <span className="grid size-14 place-items-center rounded-2xl bg-muted text-muted-foreground">
+            <span className="grid size-14 place-items-center rounded-md bg-muted text-muted-foreground">
               <LockKeyholeIcon className="size-7" aria-hidden />
             </span>
-            <h1 className="text-2xl font-bold">{t("noAccessTitle")}</h1>
+            <h1 className="text-title1">{t("noAccessTitle")}</h1>
             <p className="max-w-sm text-muted-foreground">{t("noAccessBody")}</p>
             <SignOutButton />
           </CardContent>

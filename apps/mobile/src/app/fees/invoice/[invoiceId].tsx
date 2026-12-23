@@ -50,7 +50,7 @@ export default function InvoiceScreen() {
       contentStyle={{ gap: spacing[4] }}>
       {nothing ? (
         <EmptyState icon={{ ios: 'questionmark.circle', android: 'help' }} title={t('mobile.fees.nothingHere.title')} body={t('mobile.fees.nothingHere.body')}>
-          <Button label={t('family.fees.back')} onPress={() => router.replace('/fees')} />
+          <Button variant="secondary" label={t('family.fees.back')} onPress={() => router.replace('/fees')} />
         </EmptyState>
       ) : invoice.isPending ? (
         invoice.fetchStatus === 'paused' ? <FeesNeedConnection onRetry={() => void invoice.refetch()} /> : <ActivityIndicator />
@@ -65,9 +65,8 @@ export default function InvoiceScreen() {
           <ScreenBand
             title={t('family.fees.invoiceTitle', { number: data.number })}
             subtitle={`${data.studentName} · ${data.schoolName}`}
-            icon={{ ios: 'doc.text', android: 'receipt_long' }}
           />
-          <View style={{ gap: spacing[2] }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing[3] }}>
             <InvoiceStatusPill status={data.status} />
             <Text variant="caption">
               {t('family.fees.issued', { date: formatDate(data.issueDate) })} · {t('family.fees.due', { date: formatDate(data.dueDate) })}
@@ -75,7 +74,7 @@ export default function InvoiceScreen() {
           </View>
           <PayCard invoice={data} />
           <InvoiceBody invoice={data} />
-          <Button variant="ghost" label={t('family.fees.receipts')} onPress={() => router.push('/fees/receipts')} />
+          <Button variant="secondary" label={t('family.fees.receipts')} onPress={() => router.push('/fees/receipts')} />
         </>
       ) : null}
     </Screen>

@@ -72,7 +72,7 @@ function SearchArea({ capabilities }: { capabilities: DirectoryCapabilities }) {
           <OrderingNote ordering={pages[0]?.ordering ?? capabilities.ordering} />
           <section aria-label={t("results")} className="flex flex-col gap-3">
             <SearchChips params={params} areaName={areaName} onRemove={removeChip} />
-            <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
+            <h2 ref={headingRef} tabIndex={-1} className="text-heading outline-none">
               {t("resultsHeading")}
             </h2>
             <p role="status" className="sr-only" data-testid="directory-results-status">

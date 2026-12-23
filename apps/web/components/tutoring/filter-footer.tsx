@@ -13,12 +13,12 @@ import { Button } from "@/components/ui/button";
 export function FilterFooter({ active, onReset }: { active: number; onReset: () => void }) {
   const tf = useTranslations("tutorDirectory.filters");
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 -mb-4 flex gap-2 rounded-b-2xl border-t bg-card px-4 py-3" data-testid="filter-footer">
-      <Button type="submit" className="min-h-11 flex-1">
+    <div className="sticky bottom-0 z-10 -mx-4 -mb-4 flex gap-2 rounded-b-md border-t bg-card px-4 py-3" data-testid="filter-footer">
+      <Button type="submit" className="flex-1">
         <SearchIcon className="size-4" aria-hidden />
         {active > 0 ? tf("searchCount", { count: active }) : tf("search")}
       </Button>
-      <Button type="button" variant="outline" className="min-h-11" onClick={onReset}>
+      <Button type="button" variant="outline" onClick={onReset}>
         {tf("reset")}
       </Button>
     </div>

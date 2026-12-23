@@ -32,7 +32,7 @@ const SUBJECT_TAGS = 2;
 export function TutorCard({ card }: { card: DirectoryCard }) {
   const t = useTranslations();
   const { locale } = usePreferences();
-  const { colors, radii, spacing, cardShadow, scheme } = useAppTheme();
+  const { colors, radiusRoles, borderWidths, spacing } = useAppTheme();
   const price = useStartingPriceText()(card);
   const subjects = cardSubjects(card, locale);
   const kinds = cardKinds(card.services);
@@ -56,18 +56,17 @@ export function TutorCard({ card }: { card: DirectoryCard }) {
       style={({ pressed }) => ({
         gap: spacing[2],
         padding: spacing[4],
-        borderRadius: radii['2xl'],
-        backgroundColor: pressed ? colors.muted : colors.card,
-        borderWidth: scheme === 'dark' ? 1 : 0,
+        borderRadius: radiusRoles.card,
+        backgroundColor: pressed ? colors.pressed : colors.card,
+        borderWidth: borderWidths.hairline,
         borderColor: colors.border,
-        boxShadow: scheme === 'dark' ? undefined : cardShadow,
       })}>
       <View style={{ flexDirection: 'row', gap: spacing[3] }}>
         <TutorPhoto compact mediaId={card.photoMediaId} name={name} />
         <View style={{ flex: 1, gap: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
             <Pressable accessibilityRole="link" accessibilityLabel={t('mobile.tutoring.openNamed', { name })} disabled={!tutorId} onPress={open} style={{ flexShrink: 1 }}>
-              <Text variant="label" numberOfLines={1} style={{ fontSize: 17, lineHeight: 22 }}>
+              <Text variant="heading" numberOfLines={1}>
                 {name}
               </Text>
             </Pressable>

@@ -28,7 +28,7 @@ export function FormField({
   const errorId = `${base}-error`;
   const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(" ");
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
+    <div className={cn("flex flex-col gap-2", className)}>
       <Label htmlFor={id}>{label}</Label>
       {children({
         id,
@@ -36,12 +36,12 @@ export function FormField({
         ...(describedBy ? { "aria-describedby": describedBy } : {}),
       })}
       {hint ? (
-        <p id={hintId} className="text-sm text-muted-foreground">
+        <p id={hintId} className="text-callout text-muted-foreground">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} role="alert" className="text-sm font-medium text-destructive">
+        <p id={errorId} role="alert" className="text-callout font-medium text-destructive">
           {error}
         </p>
       ) : null}

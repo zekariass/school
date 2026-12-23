@@ -1,7 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 import { router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
@@ -10,7 +10,8 @@ import { Banner } from '@/components/messaging/banner';
 import { useParticipantText } from '@/components/messaging/use-participant-text';
 import { Chips } from '@/components/feed/chips';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, EmptyState, Text } from '@/components/ui';
+import { Button, EmptyState, ListGroup, Notice, ListRow, SectionLabel, Text } from '@/components/ui';
+import { initialsOf } from '@/lib/people/avatar';
 import { ApiRequestError, problemOf } from '@/lib/api-error';
 import { useMyChildren } from '@/lib/family/queries';
 import { useContacts, useMessagingCapabilities } from '@/lib/messaging/queries';
@@ -40,7 +41,7 @@ export default function NewConversation() {
       ) : (
         <View style={{ flex: 1, padding: spacing[5], paddingHorizontal: SCREEN_INSET, justifyContent: 'center' }}>
           <EmptyState icon={{ ios: 'bubble.left.and.bubble.right', android: 'forum' }} title={t('mobile.messaging.start.studentTitle')} body={t('mobile.messaging.start.studentBody')}>
-            <Button label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+            <Button variant="secondary" label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
           </EmptyState>
         </View>
       )}
@@ -80,21 +81,16 @@ function useStarter(schoolId: string | undefined) {
 }
 
 function PickRow({ title, subtitle, onPress, busy, disabled }: { title: string; subtitle?: string | undefined; onPress: () => void; busy?: boolean; disabled?: boolean }) {
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors } = useAppTheme();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
-      accessibilityState={{ disabled: !!disabled, busy: !!busy }}
-      disabled={disabled}
+    <ListRow
+      title={title}
+      hint={subtitle}
+      initials={initialsOf(title)}
       onPress={onPress}
-      style={({ pressed }) => ({ minHeight: minTouchTarget + 12, flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radii.xl, backgroundColor: pressed ? colors.muted : colors.card, borderWidth: 1, borderColor: colors.border, opacity: disabled ? 0.5 : 1 })}>
-      <View style={{ flex: 1 }}>
-        <Text variant="label">{title}</Text>
-        {subtitle ? <Text variant="caption">{subtitle}</Text> : null}
-      </View>
-      {busy ? <ActivityIndicator color={colors.primary} /> : null}
-    </Pressable>
+      disabled={!!disabled}
+      trailing={busy ? <ActivityIndicator color={colors.primary} /> : undefined}
+    />
   );
 }
 
@@ -122,16 +118,14 @@ function GuardianStart() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }}>
-      <ScreenBand title={t('mobile.messaging.start.title')} subtitle={t('mobile.messaging.start.guardianIntro')} icon={{ ios: 'bubble.left.and.bubble.right.fill', android: 'forum' }} />
+      <ScreenBand title={t('mobile.messaging.start.title')} subtitle={t('mobile.messaging.start.guardianIntro')} />
       {kids.length > 1 ? (
         <Chips accessibilityLabel={t('mobile.messaging.start.pickChild')} value={child.studentId} onChange={(value) => { setChildId(value); setSchoolPick(null); }} chips={kids.map((kid) => ({ value: kid.studentId, label: kid.givenName }))} />
       ) : null}
       {schools.length > 1 ? (
         <Chips accessibilityLabel={t('mobile.messaging.start.pickSchool')} value={school.schoolId} onChange={setSchoolPick} chips={schools.map((item) => ({ value: item.schoolId, label: item.schoolName }))} />
       ) : null}
-      <Text variant="heading" accessibilityRole="header">
-        {t('mobile.messaging.start.teachersOf', { child: child.givenName })}
-      </Text>
+      <SectionLabel label={t('mobile.messaging.start.teachersOf', { child: child.givenName })} />
       <ContactList query={caps} contacts={contacts} allowed={caps.data?.canStartParentTeacher === true} viewer="GUARDIAN" starter={starter} studentId={child.studentId} />
     </ScrollView>
   );
@@ -167,10 +161,11 @@ function ContactList({
   if (contacts.isPending) return <Loading />;
   if (contacts.isError) return <ProblemBanner error={contacts.error} fallbackTitle={t('mobile.messaging.start.loadFailedTitle')} fallbackBody={t('mobile.messaging.start.loadFailedBody')} onRetry={() => void contacts.refetch()} />;
   const list: Contact[] = contacts.data ?? [];
-  if (list.length === 0) return <Text tone="muted">{viewer === 'GUARDIAN' ? t('mobile.messaging.start.noTeachers') : t('mobile.messaging.start.noGuardians')}</Text>;
+  if (list.length === 0) return <Text variant="callout" tone="muted">{viewer === 'GUARDIAN' ? t('mobile.messaging.start.noTeachers') : t('mobile.messaging.start.noGuardians')}</Text>;
   return (
     <View style={{ gap: spacing[2] }}>
-      {starter.problem ? <Text tone="destructive" accessibilityLiveRegion="polite">{starter.problem}</Text> : null}
+      {starter.problem ? <Notice tone="danger" accessibilityLiveRegion="polite">{starter.problem}</Notice> : null}
+      <ListGroup>
       {list.map((contact) => {
         const label = contact.label;
         const title = label ? personText(label.actingAs === 'GUARDIAN' ? { self: false, actingAs: 'GUARDIAN', displayName: label.displayName, guardian: label.guardian } : { self: false, actingAs: label.actingAs, displayName: label.displayName }, viewer) : t('mobile.messaging.label.member');
@@ -186,6 +181,7 @@ function ContactList({
           />
         );
       })}
+      </ListGroup>
     </View>
   );
 }
@@ -212,27 +208,29 @@ function TeacherStart() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }}>
-      <ScreenBand title={t('mobile.messaging.start.title')} subtitle={t('mobile.messaging.start.teacherIntro')} icon={{ ios: 'bubble.left.and.bubble.right.fill', android: 'forum' }} />
+      <ScreenBand title={t('mobile.messaging.start.title')} subtitle={t('mobile.messaging.start.teacherIntro')} />
       {mine.length > 1 ? <Chips accessibilityLabel={t('mobile.messaging.start.pickClass')} value={cls.id} onChange={(value) => { setClassId(value); setStudentId(null); }} chips={mine.map((item) => ({ value: item.id, label: item.name }))} /> : null}
-      <Text variant="heading" accessibilityRole="header">{student ? t('mobile.messaging.start.whoAbout', { child: student.firstName }) : t('mobile.messaging.start.pickStudent')}</Text>
+      <Text variant="title2" accessibilityRole="header">{student ? t('mobile.messaging.start.whoAbout', { child: student.firstName }) : t('mobile.messaging.start.pickStudent')}</Text>
       {roster.isPending ? <Loading /> : null}
       {roster.isError ? <ProblemBanner error={roster.error} fallbackTitle={t('mobile.messaging.start.loadFailedTitle')} fallbackBody={t('mobile.messaging.start.loadFailedBody')} onRetry={() => void roster.refetch()} /> : null}
       {!student ? (
-        <View style={{ gap: spacing[2] }}>
+        <ListGroup>
           {(roster.data ?? []).map((entry) => (
             <PickRow key={entry.id} title={entry.name} onPress={() => setStudentId(entry.id)} />
           ))}
-        </View>
+        </ListGroup>
       ) : (
         <>
-          <Button variant="ghost" fullWidth={false} label={t('mobile.messaging.start.changeStudent')} onPress={() => setStudentId(null)} />
-          <Text variant="label">{t('mobile.messaging.start.guardiansOf', { child: student.firstName })}</Text>
+          <Button variant="secondary" size="medium" label={t('mobile.messaging.start.changeStudent')} onPress={() => setStudentId(null)} />
+          <SectionLabel label={t('mobile.messaging.start.guardiansOf', { child: student.firstName })} />
           <ContactList query={caps} contacts={contacts} allowed={caps.data?.canStartParentTeacher === true} viewer="TEACHER" starter={starter} studentId={student.id} />
           {caps.data?.canStartTeacherStudent ? (
             <View style={{ gap: spacing[2] }}>
-              <Text variant="label">{t('mobile.messaging.start.studentThread')}</Text>
+              <SectionLabel label={t('mobile.messaging.start.studentThread')} />
               <Banner tone="safety" icon={{ ios: 'shield.fill', android: 'shield' }} title={t('mobile.messaging.conversation.teacherStudentTitle')} body={t('mobile.messaging.conversation.teacherStudentBody')} />
-              <PickRow title={t('mobile.messaging.start.messageStudent', { child: student.firstName })} busy={starter.busy === student.id} disabled={starter.busy !== null} onPress={() => void starter.start(student.id, null)} />
+              <ListGroup>
+                <PickRow title={t('mobile.messaging.start.messageStudent', { child: student.firstName })} busy={starter.busy === student.id} disabled={starter.busy !== null} onPress={() => void starter.start(student.id, null)} />
+              </ListGroup>
             </View>
           ) : null}
         </>

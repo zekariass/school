@@ -78,7 +78,7 @@ function ObjectiveSearch({
         ) : (
           <ul className="flex max-h-56 flex-col gap-1.5 overflow-y-auto" data-testid="library-objective-results">
             {search.data.items.map((objective) => (
-              <li key={objective.id} className="flex items-start gap-2 rounded-xl border p-2.5">
+              <li key={objective.id} className="flex items-start gap-2 rounded-lg border p-2.5">
                 <ObjectiveLine objective={objective} locale={locale} />
                 <Button type="button" variant="outline" size="sm" disabled={disabled || chosenIds.has(objective.id)} onClick={() => onPick(objective)}>
                   <PlusIcon aria-hidden />
@@ -107,7 +107,7 @@ export function ObjectiveList({ schoolId, resourceId, canEdit }: { schoolId: str
   return (
     <section aria-labelledby="library-objectives-title" className="flex flex-col gap-2" data-testid="library-objectives">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="library-objectives-title" className="text-lg font-bold">
+        <h2 id="library-objectives-title" className="text-heading">
           {t("title")}
         </h2>
         {canEdit ? (
@@ -122,7 +122,7 @@ export function ObjectiveList({ schoolId, resourceId, canEdit }: { schoolId: str
       ) : (
         <ul className="flex flex-col gap-1.5">
           {tags.data.map((tag) => (
-            <li key={tag.objective.id} className="flex items-start gap-2 rounded-xl border p-2.5">
+            <li key={tag.objective.id} className="flex items-start gap-2 rounded-lg border p-2.5">
               <ObjectiveLine objective={tag.objective} locale={locale} />
             </li>
           ))}
@@ -174,7 +174,7 @@ function ObjectivesDialog({ schoolId, resourceId, current, onClose }: { schoolId
           ) : (
             <ul className="flex flex-col gap-1.5">
               {chosen.map((objective) => (
-                <li key={objective.id} className="flex items-start gap-2 rounded-xl border p-2.5">
+                <li key={objective.id} className="flex items-start gap-2 rounded-lg border p-2.5">
                   <ObjectiveLine objective={objective} locale={locale} />
                   <Button type="button" variant="ghost" size="icon-sm" aria-label={t("remove")} onClick={() => setChosen(chosen.filter((o) => o.id !== objective.id))}>
                     <XIcon aria-hidden />
@@ -219,14 +219,14 @@ export function ObjectiveFilter({
       <span className="text-sm leading-none font-medium">{t("filter")}</span>
       <div className="flex min-h-11 items-center gap-2">
         {objectiveId ? (
-          <span className="inline-flex min-h-11 items-center gap-1 rounded-xl border ps-3 pe-1 text-sm" data-testid="library-objective-chip">
+          <span className="inline-flex min-h-11 items-center gap-1 rounded-md border ps-3 pe-1 text-sm" data-testid="library-objective-chip">
             <span className="max-w-48 truncate">{label || t("chosenOne")}</span>
             <Button type="button" variant="ghost" size="icon-sm" aria-label={t("clearFilter")} onClick={() => onChange(null)}>
               <XIcon aria-hidden />
             </Button>
           </span>
         ) : (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setOpen(true)} data-testid="library-objective-filter">
+          <Button type="button" variant="outline" onClick={() => setOpen(true)} data-testid="library-objective-filter">
             <TargetIcon aria-hidden />
             {t("pick")}
           </Button>

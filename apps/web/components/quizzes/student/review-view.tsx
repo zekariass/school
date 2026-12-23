@@ -20,7 +20,7 @@ export function ReviewScreen({ schoolId, quizId }: { schoolId: string; quizId: s
   const query = useReview(schoolId, quizId);
   return (
     <div className="flex flex-col gap-4">
-      <Link href={STUDENT_QUIZZES} className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-primary hover:underline">
+      <Link href={STUDENT_QUIZZES} className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-brand hover:underline">
         {t("back")}
       </Link>
       {query.data ? (
@@ -43,7 +43,7 @@ export function ReviewContent({ review, viewer = "student" }: { review: Review; 
   return (
     <div className="flex flex-col gap-4" data-testid="quiz-review">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold break-words">{review.title}</h1>
+        <h1 className="text-title1 break-words">{review.title}</h1>
         <p className="text-sm text-muted-foreground">
           {t("attempt", { number: review.attemptNumber })}
           {review.submittedAt ? ` · ${formatInstant(review.submittedAt)}` : ""}
@@ -65,7 +65,7 @@ function ReviewItem({ question, number, viewer }: { question: ReviewQuestion; nu
   const mine = describeAnswer(question.type, question.options, question.targets, question.yourAnswer);
   const released = question.correctAnswer;
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4">
       <div>
         <h2 className="text-sm font-bold text-muted-foreground">{t("question", { number })}</h2>
         <p className="font-semibold break-words whitespace-pre-wrap">{question.prompt}</p>
