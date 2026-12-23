@@ -110,7 +110,7 @@ Met 18, Partly 19, Not met 1, Not applicable 0, To verify 1.
 
 ## V2 Authentication
 
-Met 17, Partly 7, Not met 9, Not applicable 18, To verify 1.
+Met 24, Partly 9, Not met 6, Not applicable 12, To verify 1.
 
 | # | Requirement | Mark | Evidence, reason or gap |
 |---|---|---|---|
@@ -169,7 +169,7 @@ Met 17, Partly 7, Not met 9, Not applicable 18, To verify 1.
 
 ## V3 Session management
 
-Met 13, Partly 3, Not met 1, Not applicable 1, To verify 0.
+Met 14, Partly 2, Not met 1, Not applicable 1, To verify 0.
 
 | # | Requirement | Mark | Evidence, reason or gap |
 |---|---|---|---|
@@ -194,7 +194,7 @@ Met 13, Partly 3, Not met 1, Not applicable 1, To verify 0.
 
 ## V4 Access control
 
-Met 5, Partly 3, Not met 1, Not applicable 0, To verify 0.
+Met 6, Partly 3, Not met 0, Not applicable 0, To verify 0.
 
 | # | Requirement | Mark | Evidence, reason or gap |
 |---|---|---|---|
@@ -286,7 +286,7 @@ Met 7, Partly 4, Not met 0, Not applicable 0, To verify 1.
 
 ## V8 Data protection
 
-Met 2, Partly 12, Not met 2, Not applicable 0, To verify 1.
+Met 3, Partly 13, Not met 0, Not applicable 0, To verify 1.
 
 | # | Requirement | Mark | Evidence, reason or gap |
 |---|---|---|---|
