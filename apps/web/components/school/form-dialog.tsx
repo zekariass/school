@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircleIcon, Loader2Icon, type LucideIcon } from "lucide-react";
+import { Loader2Icon, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,6 +12,7 @@ import {
   DialogIcon,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Notice } from "@/components/ui/notice";
 import { cn } from "@/lib/utils";
 
 /**
@@ -70,10 +71,9 @@ export function FormDialog({
           </div>
           {children}
           {error ? (
-            <p role="alert" className="flex items-start gap-2 rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
-              <AlertCircleIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <Notice tone="danger" role="alert">
               {error}
-            </p>
+            </Notice>
           ) : null}
           <DialogFooter>
             {hideCancel ? null : (

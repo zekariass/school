@@ -3,7 +3,7 @@ import { InboxIcon } from "lucide-react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Badge } from "./badge";
-import { Button, buttonVariants } from "./button";
+import { buttonVariants } from "./button";
 import { Card } from "./card";
 import { Input } from "./input";
 import { Notice } from "./notice";

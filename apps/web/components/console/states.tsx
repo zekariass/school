@@ -3,6 +3,7 @@
 import { InboxIcon, Loader2Icon, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function LoadingRows({ rows = 4 }: { rows?: number }) {
@@ -15,7 +16,7 @@ export function LoadingRows({ rows = 4 }: { rows?: number }) {
       </span>
       <div className="flex flex-col gap-2" aria-hidden>
         {Array.from({ length: rows }, (_, i) => (
-          <Skeleton key={i} className="h-12 rounded-xl" />
+          <Skeleton key={i} className="h-14 rounded-lg" />
         ))}
       </div>
     </div>
@@ -25,22 +26,27 @@ export function LoadingRows({ rows = 4 }: { rows?: number }) {
 export function ErrorNotice({ message, onRetry }: { message: string; onRetry?: () => void }) {
   const t = useTranslations("common");
   return (
-    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
-      <p className="font-medium">{message}</p>
-      {onRetry ? (
-        <Button size="sm" variant="outline" onClick={onRetry}>
-          {t("retry")}
-        </Button>
-      ) : null}
-    </div>
+    <Notice
+      tone="danger"
+      role="alert"
+      action={
+        onRetry ? (
+          <Button size="sm" variant="outline" onClick={onRetry}>
+            {t("retry")}
+          </Button>
+        ) : undefined
+      }
+    >
+      {message}
+    </Notice>
   );
 }
 
-/** An empty list or a state with nothing to show: a soft icon tile, the sentence and, optionally, the one thing to do next. */
+/** An empty list or a state with nothing to show, on a surface card: a soft icon tile, the sentence and, optionally, the one thing to do next. */
 export function EmptyNotice({ children, icon: Icon = InboxIcon, action }: { children: React.ReactNode; icon?: LucideIcon; action?: React.ReactNode }) {
   return (
-    <div role="status" className="flex flex-col items-center gap-3 rounded-3xl border border-dashed bg-card/50 px-6 py-10 text-center">
-      <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-accent">
+    <div role="status" className="flex flex-col items-center gap-3 rounded-lg border bg-card px-6 py-10 text-center">
+      <span aria-hidden className="grid size-14 place-items-center rounded-md bg-primary-soft">
         <Icon className="size-7 text-brand" />
       </span>
       <p className="max-w-md text-muted-foreground">{children}</p>
