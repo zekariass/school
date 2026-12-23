@@ -11,7 +11,7 @@ export interface ChipOption<T extends string> {
 }
 
 /**
- * Wrapped chips. `multiple` chips switch on and off (a checkmark as well as a fill, so the state never rests on colour alone);
+ * Wrapped chips, 40 pt tall, radius 6. A selected chip has the soft brand fill, a 2 px primary border and a checkmark (so the state never rests on colour alone); `multiple` chips switch on and off,
  * single ones behave as a radio group where choosing the chosen one again clears it when `clearable`.
  */
 export function ChipSelect<T extends string>({
@@ -29,12 +29,12 @@ export function ChipSelect<T extends string>({
   multiple?: boolean;
   clearable?: boolean;
 }) {
-  const { colors, radii, minTouchTarget, spacing } = useAppTheme();
+  const { colors, radiusRoles, controlHeights, minTouchTarget, spacing } = useAppTheme();
   return (
     <View accessibilityRole={multiple ? undefined : 'radiogroup'} accessibilityLabel={accessibilityLabel} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
       {options.map((option) => {
         const on = selected.includes(option.value);
-        const ink = on ? colors.primaryForeground : colors.foreground;
+        const ink = on ? colors.brand : colors.foreground;
         return (
           <Pressable
             key={option.value}
@@ -45,18 +45,20 @@ export function ChipSelect<T extends string>({
               if (multiple) onChange(on ? selected.filter((value) => value !== option.value) : [...selected, option.value]);
               else onChange(on ? (clearable ? [] : [option.value]) : [option.value]);
             }}
+            hitSlop={Math.max(0, Math.ceil((minTouchTarget - controlHeights.dense) / 2))}
             style={{
-              minHeight: minTouchTarget,
+              minHeight: controlHeights.dense,
               paddingHorizontal: spacing[3],
               flexDirection: 'row',
               alignItems: 'center',
               gap: 6,
-              borderRadius: radii.full,
-              borderWidth: 1,
-              borderColor: on ? colors.primary : colors.border,
-              backgroundColor: on ? colors.primary : colors.card,
+              borderRadius: radiusRoles.control,
+              // Selected: the soft brand fill, a 2 px primary border and a check.
+              borderWidth: on ? 2 : 1.5,
+              borderColor: on ? colors.primary : colors.input,
+              backgroundColor: on ? colors.primarySoft : colors.raised,
             }}>
-            {on && multiple ? (
+            {on ? (
               <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' } as SymbolViewProps['name']} size={14} tintColor={ink} />
               </View>

@@ -1,6 +1,7 @@
 export { Button, type ButtonProps } from './button';
 export { Card } from './card';
 export { EmptyState, type EmptyStateProps } from './empty-state';
+export { Notice, type NoticeProps, type NoticeTone } from './notice';
 export { Screen, type ScreenProps } from './screen';
 export { SegmentedControl, type SegmentedOption } from './segmented-control';
 export { Text, type TextProps } from './text';

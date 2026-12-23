@@ -5,6 +5,7 @@ import { effectiveVariant } from '@/lib/data-saver/rules';
 import { useDataSaver } from '@/lib/data-saver/use-data-saver';
 import { useMediaUrl } from '@/lib/media/use-media';
 import { avatarColor, initialsOf } from '@/lib/people/avatar';
+import { avatarRadius } from '@/lib/theme/controls';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
 
@@ -26,7 +27,7 @@ export interface AvatarProps {
 }
 
 /**
- * A round picture: the signed-link photo when there is one, otherwise a colourful placeholder
+ * A rounded-square picture (radius 8, 12 from 56 pt): the signed-link photo when there is one, otherwise a colourful placeholder
  * with initials (same colour every time for the same person, so a class wall looks friendly and
  * stable). The label is the person's name for screen readers.
  */
@@ -36,7 +37,7 @@ export function Avatar({ mediaId, name, size = 96, accessibilityLabel, seed, con
   // A big avatar (a profile page) is a viewer: SMALL with the data saver. Every smaller one is a list cell: THUMB.
   const dataSaver = useDataSaver();
   const url = useMediaUrl(mediaId, effectiveVariant(size > 160 ? 'MEDIUM' : 'SMALL', { dataSaver }));
-  const frame = { width: size, height: size, borderRadius: size / 2 };
+  const frame = { width: size, height: size, borderRadius: avatarRadius(size) };
 
   if (mediaId && url.data) {
     return (

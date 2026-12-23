@@ -16,7 +16,7 @@ import { Text } from '../ui';
  */
 export function AnnouncementsButton({ onBand = false }: { onBand?: boolean } = {}) {
   const t = useTranslations();
-  const { colors, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, controlHeights } = useAppTheme();
   const { data } = useAnnouncementSummary();
   const count = badgeCount(data);
   const label = badgeLabel(count);
@@ -30,8 +30,15 @@ export function AnnouncementsButton({ onBand = false }: { onBand?: boolean } = {
       accessibilityLabel={accessibilityLabel}
       onPress={() => router.push('/announcements' as Href)}
       hitSlop={4}
-      style={{ width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center' }}>
-      <SymbolView name={{ ios: 'megaphone.fill', android: 'campaign', web: 'campaign' }} size={26} tintColor={onBand ? colors.primaryForeground : colors.primary} />
+      style={({ pressed }) => ({
+        width: controlHeights.default,
+        height: controlHeights.default,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: radiusRoles.control,
+        backgroundColor: onBand ? 'transparent' : pressed ? colors.pressed : colors.raised,
+      })}>
+      <SymbolView name={{ ios: 'megaphone.fill', android: 'campaign', web: 'campaign' }} size={24} tintColor={onBand ? colors.primaryForeground : colors.brand} />
       {label ? (
         <View
           style={{

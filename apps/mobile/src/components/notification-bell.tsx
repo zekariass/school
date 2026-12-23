@@ -9,10 +9,10 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Text } from './ui';
 
-/** Bell with the unread count; opens the notification inbox. `onBand` draws it for a band in the primary colour (the feed's header). */
+/** Bell with the unread count; opens the notification inbox. A 48 pt button on the raised fill; `onBand` draws it bare and white for a header filled with the primary colour (the feed's header). */
 export function NotificationBell({ onBand = false }: { onBand?: boolean } = {}) {
   const t = useTranslations();
-  const { colors, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, controlHeights } = useAppTheme();
   const { data } = useUnreadCount();
   const label = badgeLabel(data);
 
@@ -22,8 +22,15 @@ export function NotificationBell({ onBand = false }: { onBand?: boolean } = {}) 
       accessibilityLabel={label ? t('mobile.notifications.bellLabelUnread', { count: data ?? 0 }) : t('mobile.notifications.bellLabel')}
       onPress={() => router.push('/notifications' as Href)}
       hitSlop={4}
-      style={{ width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center' }}>
-      <SymbolView name={{ ios: 'bell.fill', android: 'notifications', web: 'notifications' }} size={26} tintColor={onBand ? colors.primaryForeground : colors.primary} />
+      style={({ pressed }) => ({
+        width: controlHeights.default,
+        height: controlHeights.default,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: radiusRoles.control,
+        backgroundColor: onBand ? 'transparent' : pressed ? colors.pressed : colors.raised,
+      })}>
+      <SymbolView name={{ ios: 'bell.fill', android: 'notifications', web: 'notifications' }} size={24} tintColor={onBand ? colors.primaryForeground : colors.brand} />
       {label ? (
         <View
           style={{

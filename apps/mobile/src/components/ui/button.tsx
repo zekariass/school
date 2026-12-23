@@ -1,35 +1,38 @@
 import { ActivityIndicator, Pressable, StyleSheet, type PressableProps } from 'react-native';
 
+import { buttonLook, hitSlopFor, type ButtonSize, type ButtonVariant } from '@/lib/theme/controls';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Text } from './text';
 
 export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   label: string;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'destructive';
+  variant?: ButtonVariant;
+  /** Large (56, the main action; the default), Medium (48) or Dense (40, with the touch area kept at 44). */
+  size?: ButtonSize;
   loading?: boolean;
   /** Stretch to the container width (default) or hug the label. */
   fullWidth?: boolean;
 }
 
+/**
+ * Radius 6, a bold label that wraps (the button grows with it, never clips it). Primary is the solid brand colour, Secondary the
+ * raised surface with a strong border, Ghost (tertiary) only text in the brand text colour, Destructive soft red with a red border.
+ */
 export function Button({
   label,
   variant = 'primary',
+  size = 'large',
   loading = false,
   fullWidth = true,
   disabled,
   accessibilityLabel,
   ...props
 }: ButtonProps) {
-  const { colors, radii, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, controlHeights, borderWidths, minTouchTarget } = useAppTheme();
   const inactive = disabled || loading;
-
-  const palette = {
-    primary: { bg: colors.primary, pressed: colors.ring, fg: colors.primaryForeground, border: 'transparent' },
-    secondary: { bg: colors.secondary, pressed: colors.warning, fg: colors.secondaryForeground, border: 'transparent' },
-    ghost: { bg: 'transparent', pressed: colors.muted, fg: colors.primary, border: colors.border },
-    destructive: { bg: 'transparent', pressed: colors.muted, fg: colors.destructive, border: colors.destructive },
-  }[variant];
+  const look = buttonLook(variant, colors, borderWidths.control);
+  const height = size === 'large' ? controlHeights.primary : size === 'medium' ? controlHeights.default : controlHeights.dense;
 
   return (
     <Pressable
@@ -37,22 +40,22 @@ export function Button({
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: !!inactive, busy: loading }}
       disabled={inactive}
-      hitSlop={4}
+      hitSlop={hitSlopFor(height, minTouchTarget)}
       {...props}
       style={({ pressed }) => [
         styles.base,
         {
-          minHeight: minTouchTarget + 8,
-          borderRadius: radii.full,
-          backgroundColor: pressed ? palette.pressed : palette.bg,
-          borderColor: palette.border,
+          minHeight: height,
+          borderRadius: radiusRoles.control,
+          backgroundColor: pressed ? look.pressed : look.background,
+          borderColor: look.border,
+          borderWidth: look.borderWidth,
           opacity: inactive ? 0.55 : 1,
           alignSelf: fullWidth ? 'stretch' : 'flex-start',
-          transform: [{ scale: pressed ? 0.98 : 1 }],
         },
       ]}>
-      {loading ? <ActivityIndicator color={palette.fg} /> : null}
-      <Text variant="label" style={{ color: palette.fg, fontSize: 16, lineHeight: 24 }}>
+      {loading ? <ActivityIndicator color={look.foreground} /> : null}
+      <Text variant="button" style={{ color: look.foreground, textAlign: 'center', flexShrink: 1 }}>
         {label}
       </Text>
     </Pressable>
@@ -65,8 +68,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingVertical: 10,
-    borderWidth: 1,
   },
 });
