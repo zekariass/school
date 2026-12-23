@@ -10,6 +10,8 @@ export interface SessionProfile {
   accessKind: AccessKind;
   /** From `GET /me`: an administrator chose the password (U-13); the app asks for the person's own before anything else. */
   mustChangePassword?: boolean;
+  /** From `GET /me.secondFactor` (U-51): the role needs a second factor that is not set up; it is set up on the web first. */
+  secondFactorSetupNeeded?: boolean;
 }
 
 export interface SessionState {

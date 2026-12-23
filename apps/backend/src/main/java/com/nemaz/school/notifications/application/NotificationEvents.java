@@ -4,6 +4,7 @@ import java.time.Clock;
 
 import com.nemaz.school.authorization.RoleAssignmentGranted;
 import com.nemaz.school.common.security.ScopeLevel;
+import com.nemaz.school.identity.NewDeviceSignIn;
 import com.nemaz.school.identity.SessionsRevoked;
 import com.nemaz.school.identity.SignInMethodChanged;
 import com.nemaz.school.notifications.LocalizedText;
@@ -26,6 +27,8 @@ class NotificationEvents {
 	static final String ROLE_ASSIGNMENT = "ROLE_ASSIGNMENT";
 
 	static final String SIGN_IN_CHANGE = "SIGN_IN_CHANGE";
+
+	static final String NEW_DEVICE_SIGN_IN = "NEW_DEVICE_SIGN_IN";
 
 	private static final Logger log = LoggerFactory.getLogger(NotificationEvents.class);
 
@@ -70,17 +73,36 @@ class NotificationEvents {
 	}
 
 	/**
-	 * Tells the owner of an account that a way to sign in changed (a password set, changed or reset), so a change they did
-	 * not make is noticed. One generic text for every kind of change: never the password, the kind or who changed it. The
-	 * type cannot be switched off.
+	 * Tells the owner of an account that a way to sign in changed (a password set, changed or reset; U-51: the second factor
+	 * switched on or off, reset, given new recovery codes or passed with a recovery code), so a change they did not make is
+	 * noticed. Generic texts: never the password, a code, the kind of password change or who changed it; second-factor changes
+	 * have their own sentence ({@code notification.sign_in_changed_factor}). The type cannot be switched off.
 	 */
 	@ApplicationModuleListener
 	void on(SignInMethodChanged event) {
 		if (this.notifications.alreadyNotified(event.userId(), "SIGN_IN_CHANGED", SIGN_IN_CHANGE, event.changeId())) {
 			return;
 		}
-		this.notifications.notify(NotificationRequest.to("SIGN_IN_CHANGED", event.userId())
+		NotificationRequest.Builder request = NotificationRequest.to("SIGN_IN_CHANGED", event.userId())
 			.source(SIGN_IN_CHANGE, event.changeId())
+			.path("/");
+		if (event.change() != null && event.change().secondFactor()) {
+			request.messageKey("notification.sign_in_changed_factor");
+		}
+		this.notifications.notify(request.build());
+	}
+
+	/**
+	 * U-51: tells the owner of an account that it was signed in to on a device it had not used before. One generic text: never the
+	 * device, the address, the place or the time. The type cannot be switched off.
+	 */
+	@ApplicationModuleListener
+	void on(NewDeviceSignIn event) {
+		if (this.notifications.alreadyNotified(event.userId(), "SIGN_IN_NEW_DEVICE", NEW_DEVICE_SIGN_IN, event.eventId())) {
+			return;
+		}
+		this.notifications.notify(NotificationRequest.to("SIGN_IN_NEW_DEVICE", event.userId())
+			.source(NEW_DEVICE_SIGN_IN, event.eventId())
 			.path("/")
 			.build());
 	}

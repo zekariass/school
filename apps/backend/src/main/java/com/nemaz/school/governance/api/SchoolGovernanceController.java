@@ -2,6 +2,7 @@ package com.nemaz.school.governance.api;
 
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
@@ -116,6 +117,7 @@ public class SchoolGovernanceController {
 	}
 
 	@PostMapping("/requests/{requestId}/decision")
+	@RequiresStepUp
 	@Operation(operationId = "decideSchoolDataRequest", summary = """
 			APPROVE or REFUSE (with reasonCode) the erasure for this school's records. One refusal refuses the request; when every \
 			school approved, the erasure runs. 404 governance.request_not_found (not this school's to decide), 409 \

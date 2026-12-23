@@ -5,6 +5,7 @@ import { getBrowserApi } from "@/lib/api-client";
 import { reportQuery, type ReportFilters } from "./report";
 import type { AwardBody } from "./award-op";
 import type { ReverseTarget } from "./undo";
+import { stepUpFetch } from "@/lib/step-up";
 
 type S = components["schemas"];
 
@@ -170,7 +171,7 @@ export async function awardBadge(schoolId: string, studentId: string, badgeId: s
 export async function downloadReportCsv(schoolId: string, filters: ReportFilters): Promise<Blob> {
   const params = new URLSearchParams(reportQuery(filters) as Record<string, string>);
   const query = params.size > 0 ? `?${params.toString()}` : "";
-  const response = await fetch(
+  const response = await stepUpFetch(
     `${window.location.origin}/api/bff/api/v1/schools/${encodeURIComponent(schoolId)}/points/report.csv${query}`,
     {
       cache: "no-store",

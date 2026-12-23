@@ -41,6 +41,8 @@ const TOKEN_ISSUING = [
   ["auth", "otp", "verify"],
   ["auth", "password"],
   ["auth", "login-code"],
+  // U-51: the second step of a sign-in (its own Route Handler, /api/auth/mfa/verify)
+  ["auth", "mfa", "verify"],
   ["auth", "refresh"],
   ["invitations", "accept"],
 ] as const;

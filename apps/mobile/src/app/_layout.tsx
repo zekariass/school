@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { PasswordRequired } from '@/components/account/password-required';
+import { SecondFactorOnWeb } from '@/components/account/second-factor-on-web';
+import { StepUpPrompt } from '@/components/auth/step-up-prompt';
 import { HeaderBack } from '@/components/header-back';
 import { NotificationsRuntime } from '@/components/notifications-runtime';
 import { RestoreOfflineScreen } from '@/components/restore-offline-screen';
@@ -192,6 +194,10 @@ function RootNavigator() {
       </Stack>
       {/* An administrator chose this person's password (U-13): their own comes first, over every screen. */}
       <PasswordRequired visible={signedIn && profile?.mustChangePassword === true} />
+      {/* U-51: a role that needs a second factor without one sets it up on the web first; the API refuses everything else. */}
+      <SecondFactorOnWeb visible={signedIn && profile?.secondFactorSetupNeeded === true && profile.mustChangePassword !== true} />
+      {/* U-51: a sensitive action that needs a fresh second factor asks for a code here and is sent again. */}
+      <StepUpPrompt />
     </ThemeProvider>
   );
 }
