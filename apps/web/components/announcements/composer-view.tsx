@@ -53,6 +53,7 @@ import { PublishDialog, type PublishMode } from "./publish-dialog";
 import { useAnnouncementCapabilities, useRefreshAnnouncements } from "./use-announcements";
 import { pageContainerClass } from "@/components/school/page-header";
 import { FormCard } from "@/components/school/form-card";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * `/s/{slug}/announcements/new` and `.../{id}/edit`: loads what the caller may write (`capabilities`) and, when editing,
@@ -235,10 +236,9 @@ function ComposerForm({
             ))}
           </div>
           {isUrgentType(state.type) ? (
-            <p role="note" className="flex items-start gap-2 rounded-xl border-2 border-destructive bg-destructive/10 p-3 text-sm font-semibold" data-testid="urgent-warning">
-              <SirenIcon className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />
+            <Notice tone="danger" role="note" icon={SirenIcon} data-testid="urgent-warning">
               {t("typeWarning")}
-            </p>
+            </Notice>
           ) : null}
         </fieldset>
       ) : null}
@@ -296,7 +296,7 @@ function ComposerForm({
 
       {mode === "editPublished" ? (
         <>
-          <p className="rounded-xl bg-muted p-3 text-sm">{tt("edit.locked")}</p>
+          <Notice tone="neutral">{tt("edit.locked")}</Notice>
           <MaterialChoice material={material} onChange={setMaterial} changeNote={changeNote} onNote={setChangeNote} showError={showProblems && materialMissing} />
         </>
       ) : (
@@ -344,7 +344,7 @@ function ComposerForm({
             ) : null}
             {caps.emailAvailable || caps.smsAvailable ? <p className="text-xs text-muted-foreground">{t("channels.optOut")}</p> : null}
 
-            <div className="flex items-center justify-between gap-3 rounded-xl border p-3">
+            <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
               <label htmlFor="ann-ack" className="min-w-0 text-sm font-medium">
                 {t("acknowledge.label")}
                 <span className="block text-xs font-normal text-muted-foreground">{mayRequireAcknowledgement(state.type) ? t("acknowledge.help") : t("acknowledge.notNormal")}</span>
@@ -367,7 +367,7 @@ function ComposerForm({
                 {(["now", "schedule", "draft"] as Timing[]).map((timing) => (
                   <label
                     key={timing}
-                    className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold", state.timing === timing ? "border-primary bg-primary/10" : "hover:bg-accent")}
+                    className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-semibold", state.timing === timing ? "border-primary bg-primary/10" : "hover:bg-accent")}
                   >
                     <input type="radio" name="ann-timing" className="accent-primary" checked={state.timing === timing} onChange={() => set({ timing })} data-testid={`timing-${timing}`} />
                     {t(`when.${timing}`)}
@@ -375,7 +375,7 @@ function ComposerForm({
                 ))}
               </div>
               {state.timing === "schedule" ? (
-                <div className="flex flex-col gap-2 rounded-xl bg-muted/50 p-3">
+                <div className="flex flex-col gap-2 rounded-lg bg-muted/50 p-3">
                   <label htmlFor="ann-schedule" className="text-sm font-medium">
                     {t("when.scheduleAt", { zone })}
                   </label>
@@ -400,16 +400,18 @@ function ComposerForm({
       )}
 
       {showProblems && blocking.length > 0 ? (
-        <ul role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="composer-problems">
-          {blocking.map((problem) => (
-            <li key={problem}>{tp(problem)}</li>
-          ))}
-        </ul>
+        <Notice tone="danger" role="alert" data-testid="composer-problems">
+          <ul>
+            {blocking.map((problem) => (
+              <li key={problem}>{tp(problem)}</li>
+            ))}
+          </ul>
+        </Notice>
       ) : null}
       {error ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="composer-error">
+        <Notice tone="danger" role="alert" data-testid="composer-error">
           {error}
-        </p>
+        </Notice>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-3">
@@ -447,7 +449,7 @@ function TypeChoice({ type, selected, onSelect }: { type: AnnouncementType; sele
       onClick={onSelect}
       data-testid={`type-choice-${type}`}
       className={cn(
-        "flex min-h-14 min-w-36 flex-col items-start rounded-xl border px-4 py-2 text-start",
+        "flex min-h-14 min-w-36 flex-col items-start rounded-lg border px-4 py-2 text-start",
         selected ? (isUrgentType(type) ? "border-destructive bg-destructive/10" : "border-primary bg-primary/10") : "hover:bg-accent",
       )}
     >
@@ -472,7 +474,7 @@ function Translations({ state, setState, languages, disabled }: { state: Compose
       {entries.map(([code, value]) => {
         const name = languageLabel(code, locale);
         return (
-          <div key={code} className="flex flex-col gap-2 rounded-xl border p-3" data-testid={`translation-${code}`}>
+          <div key={code} className="flex flex-col gap-2 rounded-lg border p-3" data-testid={`translation-${code}`}>
             <Input
               aria-label={t("translationTitle", { language: name })}
               placeholder={t("translationTitle", { language: name })}
@@ -549,12 +551,12 @@ function MaterialChoice({
 }) {
   const t = useTranslations("school.announcements.edit");
   return (
-    <fieldset className="flex flex-col gap-3 rounded-2xl border p-4" data-testid="material-choice">
+    <fieldset className="flex flex-col gap-3 rounded-lg border p-4" data-testid="material-choice">
       <legend className="px-1 text-base font-bold">{t("materialTitle")}</legend>
       {([true, false] as const).map((value) => (
         <label
           key={String(value)}
-          className={cn("flex min-h-14 cursor-pointer items-start gap-3 rounded-xl border p-3", material === value ? "border-primary bg-primary/10" : "hover:bg-accent")}
+          className={cn("flex min-h-14 cursor-pointer items-start gap-3 rounded-lg border p-3", material === value ? "border-primary bg-primary/10" : "hover:bg-accent")}
         >
           <input type="radio" name="material" className="mt-1 size-5 accent-primary" checked={material === value} onChange={() => onChange(value)} data-testid={value ? "material-yes" : "material-no"} />
           <span className="text-sm">

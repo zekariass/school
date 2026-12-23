@@ -4,7 +4,7 @@ export function FormCard({ step, title, hint, children }: { step: number; title:
     <section aria-label={title} className="flex flex-col gap-4 rounded-lg border bg-card p-5 sm:p-6">
       <div className="flex flex-col gap-1">
         <h2 className="flex items-center gap-3 font-heading text-heading">
-          <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-md bg-primary text-callout font-bold text-primary-foreground">
+          <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-callout font-bold text-primary-foreground">
             {step}
           </span>
           {title}

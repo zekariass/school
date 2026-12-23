@@ -2,6 +2,7 @@
 
 import { InfoIcon, MegaphoneIcon, ShieldAlertIcon, SirenIcon, StarIcon, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Badge } from "@/components/ui/badge";
 import { TILE_TONES } from "@/components/school/stat-tile";
 import type { AnnouncementType } from "@/lib/announcements/view";
 import { cn } from "@/lib/utils";
@@ -13,11 +14,11 @@ const ICONS: Record<AnnouncementType, LucideIcon> = {
   SAFETY: ShieldAlertIcon,
 };
 
-const STYLES: Record<AnnouncementType, string> = {
-  NORMAL: "bg-muted text-muted-foreground",
-  IMPORTANT: "bg-warning/20 text-foreground",
-  URGENT: "bg-destructive text-destructive-foreground",
-  SAFETY: "bg-destructive text-destructive-foreground",
+const VARIANTS: Record<AnnouncementType, "secondary" | "warning" | "destructive"> = {
+  NORMAL: "secondary",
+  IMPORTANT: "warning",
+  URGENT: "destructive",
+  SAFETY: "destructive",
 };
 
 const TILE_ICONS: Record<AnnouncementType, LucideIcon> = {
@@ -38,7 +39,7 @@ const TILE_COLORS: Record<AnnouncementType, string> = {
 export function TypeTile({ type, size = "md", className }: { type: AnnouncementType; size?: "md" | "lg"; className?: string }) {
   const Icon = TILE_ICONS[type];
   return (
-    <span aria-hidden className={cn("grid shrink-0 place-items-center", size === "lg" ? "size-14 rounded-2xl" : "size-11 rounded-xl", TILE_COLORS[type], className)}>
+    <span aria-hidden className={cn("grid shrink-0 place-items-center", size === "lg" ? "size-14 rounded-lg" : "size-11 rounded-md", TILE_COLORS[type], className)}>
       <Icon className={size === "lg" ? "size-7" : "size-5"} />
     </span>
   );
@@ -53,9 +54,9 @@ export function TypeBadge({ type, showNormal = false, className }: { type: Annou
   if (type === "NORMAL" && !showNormal) return null;
   const Icon = ICONS[type];
   return (
-    <span className={cn("inline-flex min-h-6 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold", STYLES[type], className)} data-testid={`type-${type}`}>
+    <Badge variant={VARIANTS[type]} className={cn("gap-1 before:hidden", className)} data-testid={`type-${type}`}>
       <Icon className="size-3.5" aria-hidden />
       {t(type)}
-    </span>
+    </Badge>
   );
 }
