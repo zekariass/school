@@ -1,6 +1,6 @@
 "use client";
 
-import { PrinterIcon, QrCodeIcon, TriangleAlertIcon } from "lucide-react";
+import { PrinterIcon, QrCodeIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FormField } from "@/components/console/form-field";
@@ -77,14 +77,11 @@ export function ClassCodesTab({ cls }: { cls: ClassView }) {
               <QrCodeIcon className="size-6" aria-hidden />
             </span>
             <div>
-              <h2 className="text-lg font-bold">{t("title")}</h2>
+              <h2 className="text-heading">{t("title")}</h2>
               <p className="text-muted-foreground">{t("intro")}</p>
             </div>
           </div>
-          <p className="flex items-start gap-2 rounded-lg bg-warning/15 p-3 text-sm font-medium" role="note">
-            <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {t("replaceWarning")}
-          </p>
+          <Notice tone="warning" role="note">{t("replaceWarning")}</Notice>
           <div className="grid gap-4 sm:grid-cols-2">
             <SelectField
               label={t("kindLabel")}

@@ -84,7 +84,7 @@ export function ClassCards({ cls }: { cls: ClassView }) {
             <CreditCardIcon className="size-6" aria-hidden />
           </span>
           <div>
-            <h2 className="text-lg font-bold">{t("title")}</h2>
+            <h2 className="text-heading">{t("title")}</h2>
             <p className="text-muted-foreground">{t("intro")}</p>
           </div>
         </div>

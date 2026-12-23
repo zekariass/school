@@ -60,7 +60,7 @@ export function LiveList({
   return (
     <section aria-labelledby="live-title" className="flex min-h-0 flex-col gap-3" data-testid="live-list">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="live-title" className="text-lg font-bold">
+        <h2 id="live-title" className="text-heading">
           {t("title")}
         </h2>
         <p className="text-sm font-semibold" data-testid="live-count">

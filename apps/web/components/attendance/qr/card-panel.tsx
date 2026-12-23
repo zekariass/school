@@ -287,10 +287,7 @@ function IssuedCardDialog({ issued, name, studentId, backPath, onClose }: { issu
           <DialogTitle>{t("title", { name })}</DialogTitle>
           <DialogDescription>{t("validUntil", { date: formatInstant(issued.credential.expiresAt) })}</DialogDescription>
         </DialogHeader>
-        <p className="flex items-start gap-2 rounded-lg bg-warning/15 p-3 text-sm font-medium" role="note">
-          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {t("warning")}
-        </p>
+        <Notice tone="warning" role="note">{t("warning")}</Notice>
         <div className="flex justify-center rounded-lg border p-4" data-testid="issued-card-qr">
           <QrCode value={issued.qrPayload} size={200} label={t("qrLabel", { name })} />
         </div>

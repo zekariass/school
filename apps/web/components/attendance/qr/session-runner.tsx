@@ -303,7 +303,7 @@ function CodePanel({ kind, codes, wake }: { kind: "class" | "staff"; codes: Retu
   return (
     <div role="alert" className="flex max-w-md flex-col items-center gap-3 rounded-lg border border-warning bg-warning/10 p-6 text-center" data-testid="codes-empty">
       <WifiOffIcon className="size-8" aria-hidden />
-      <h2 className="text-lg font-bold">{t("emptyTitle")}</h2>
+      <h2 className="text-heading">{t("emptyTitle")}</h2>
       <p>{t("emptyBody")}</p>
       <Button onClick={codes.reload}>{t("retry")}</Button>
     </div>

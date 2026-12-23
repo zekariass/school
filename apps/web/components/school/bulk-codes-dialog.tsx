@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { QrCodeIcon, TriangleAlertIcon } from "lucide-react";
+import { QrCodeIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FormField } from "@/components/console/form-field";
@@ -18,6 +18,7 @@ import { FormDialog } from "./form-dialog";
 import { useIssuedCodes } from "./issued-codes-context";
 import { useSchool } from "./school-context";
 import { useSchoolSetting } from "./use-setting";
+import { Notice } from "@/components/ui/notice";
 
 const KINDS: readonly CodeKind[] = ["BOTH", "QR", "TEXT"];
 
@@ -106,10 +107,7 @@ export function BulkCodesDialog({ yearId, onClose }: { yearId: string; onClose: 
       onSubmit={submit}
       onClose={onClose}
     >
-      <p className="flex items-start gap-2 rounded-lg bg-warning/15 p-3 text-sm font-medium" role="note">
-        <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-        {t("warning")}
-      </p>
+      <Notice tone="warning" role="note">{t("warning")}</Notice>
       {classes.isPending ? (
         <LoadingRows rows={2} />
       ) : classes.isError ? (

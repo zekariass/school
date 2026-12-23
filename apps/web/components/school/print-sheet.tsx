@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, PrinterIcon, RefreshCwIcon, TriangleAlertIcon } from "lucide-react";
+import { ArrowLeftIcon, PrinterIcon, RefreshCwIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { SUPPORTED_LOCALES, type Locale } from "@school/i18n/locales";
@@ -90,10 +90,7 @@ export function PrintSheetView({ classId }: { classId: string }) {
             </Button>
           </div>
         </div>
-        <p role="note" className="flex items-start gap-2 rounded-lg bg-warning/15 p-3 text-sm font-medium">
-          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {t("warning")}
-        </p>
+        <Notice tone="warning" role="note">{t("warning")}</Notice>
         {missing.length > 0 ? (
           <Notice tone="neutral" role="status">
             {t("missing", { names: missing.map((m) => m.displayName).join(", ") })}
@@ -258,10 +255,7 @@ export function BulkPrintView() {
             </Button>
           </div>
         </div>
-        <p role="note" className="flex items-start gap-2 rounded-lg bg-warning/15 p-3 text-sm font-medium">
-          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {t("warning")}
-        </p>
+        <Notice tone="warning" role="note">{t("warning")}</Notice>
         {missing.length > 0 ? (
           <Notice tone="neutral" role="status">
             {t("missing", { names: missing.map((m) => m.displayName).join(", ") })}

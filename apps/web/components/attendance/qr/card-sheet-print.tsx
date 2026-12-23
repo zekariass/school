@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, PrinterIcon, RefreshCwIcon, TriangleAlertIcon } from "lucide-react";
+import { ArrowLeftIcon, PrinterIcon, RefreshCwIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatDate } from "@/components/calendar-preference";
 import { QrCode } from "@/components/school/qr-code";
@@ -11,6 +11,7 @@ import { Link } from "@/i18n/navigation";
 import { localDateIn } from "@/lib/attendance/dates";
 import { blankCells, earliestExpiry, paginateCards, printableSheet, type CardEntry } from "@/lib/attendance/cards";
 import { useIssuedCards } from "./issued-cards-context";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The printable sheet of attendance cards: ten ID-card sized cards per A4 page, each a student's name next to the QR of
@@ -75,10 +76,7 @@ export function CardSheetPrint() {
             </Button>
           </div>
         </div>
-        <p role="note" className="flex items-start gap-2 rounded-lg bg-warning/15 p-3 text-sm font-medium">
-          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {t("warning")}
-        </p>
+        <Notice tone="warning" role="note">{t("warning")}</Notice>
       </div>
 
       <div data-testid="card-pages" className="flex flex-col gap-6 print:gap-0">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Loader2Icon, SirenIcon, UsersIcon } from "lucide-react";
+import { Loader2Icon, UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { toast } from "sonner";
@@ -92,10 +92,7 @@ export function PublishDialog({
               </span>
             </p>
             {isUrgentType(type) ? (
-              <p className="flex items-start gap-2 rounded-lg bg-destructive/10 p-3 text-sm font-medium text-destructive">
-                <SirenIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-                {t("publish.urgent")}
-              </p>
+              <Notice tone="danger" role="alert">{t("publish.urgent")}</Notice>
             ) : null}
             {recipients !== undefined && recipients >= LARGE_AUDIENCE ? <Notice tone="warning">{t("publish.large")}</Notice> : null}
             {careful ? (

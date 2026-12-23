@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon, CopyIcon, PrinterIcon, TriangleAlertIcon } from "lucide-react";
+import { CheckIcon, CopyIcon, PrinterIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useFormatInstant } from "@/components/calendar-preference";
@@ -11,6 +11,7 @@ import { formatTextCode, qrPayload, type CodeSheet } from "@/lib/school/codes";
 import { useIssuedCodes } from "./issued-codes-context";
 import { QrCode } from "./qr-code";
 import { useSchool } from "./school-context";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * Shows a freshly issued code exactly once (it cannot be read again): the text code to
@@ -52,10 +53,7 @@ export function IssuedCodeDialog({ sheet, onClose }: { sheet: CodeSheet; onClose
           <DialogTitle>{t("title", { name: entry.displayName })}</DialogTitle>
           <DialogDescription>{t("expires", { date: formatInstant(entry.expiresAt) })}</DialogDescription>
         </DialogHeader>
-        <p className="flex items-start gap-2 rounded-lg bg-warning/15 p-3 text-sm font-medium" role="note">
-          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {t("warning")}
-        </p>
+        <Notice tone="warning" role="note">{t("warning")}</Notice>
         <div className="flex flex-col items-center gap-4 rounded-lg border p-4">
           {text ? (
             <p

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, PrinterIcon, RefreshCwIcon, TriangleAlertIcon } from "lucide-react";
+import { ArrowLeftIcon, PrinterIcon, RefreshCwIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { SUPPORTED_LOCALES, type Locale } from "@school/i18n/locales";
@@ -14,6 +14,7 @@ import { parentSheetForClass, sortedForPrint, type ParentCodeEntry } from "@/lib
 import { SelectField } from "./fields";
 import { useIssuedCodes } from "./issued-codes-context";
 import { useSchool } from "./school-context";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The printable parent-code sheet: one cut-out card per child, eight per A4 page. It renders from
@@ -86,10 +87,7 @@ export function ParentCodePrintView({ classId }: { classId: string }) {
             </Button>
           </div>
         </div>
-        <p role="note" className="flex items-start gap-2 rounded-lg bg-warning/15 p-3 text-sm font-medium">
-          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {tc("warning")}
-        </p>
+        <Notice tone="warning" role="note">{tc("warning")}</Notice>
       </div>
 
       <div data-testid="print-pages" className="flex flex-col gap-6 print:gap-0">

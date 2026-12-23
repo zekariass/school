@@ -44,7 +44,7 @@ function CardsTabBody() {
   return (
     <div className="flex flex-col gap-6" data-testid="cards-tab">
       <div>
-        <h2 className="text-lg font-bold">{t("title")}</h2>
+        <h2 className="text-heading">{t("title")}</h2>
         <p className="text-muted-foreground">{t("intro")}</p>
       </div>
       <LimitsNotice context="cards" methods={methods.data?.methods} />
@@ -81,7 +81,7 @@ function SuspectedCopies() {
   const filters: CardFilters = { kind: "ALL", state: "LIVE", suspectedCopy: true };
   return (
     <section aria-labelledby="alerts-title" className="flex flex-col gap-3 rounded-lg border border-warning/60 bg-warning/5 p-4" data-testid="suspected-alerts">
-      <h3 id="alerts-title" className="flex items-center gap-2 text-lg font-bold">
+      <h3 id="alerts-title" className="flex items-center gap-2 text-heading">
         <TriangleAlertIcon className="size-5" aria-hidden />
         {t("alerts.title")}
       </h3>
