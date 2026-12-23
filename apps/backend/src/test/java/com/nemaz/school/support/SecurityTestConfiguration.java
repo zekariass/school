@@ -7,11 +7,18 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.boot.flyway.autoconfigure.FlywayConnectionDetails;
 
 /** Test doubles shared by every integration test (imported by {@code @IntegrationTest}). */
 @TestConfiguration(proxyBeanMethods = false)
 @Import({ Personas.class, ClassroomTestConfiguration.class })
 public class SecurityTestConfiguration {
+
+	/** The migration role's connection, for clean-ups and DDL the runtime login may not run (U-52). */
+	@Bean
+	DatabaseAdmin databaseAdmin(FlywayConnectionDetails owner) {
+		return new DatabaseAdmin(owner);
+	}
 
 	@Bean
 	@Primary

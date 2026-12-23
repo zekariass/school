@@ -4,7 +4,6 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,7 +22,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Keeps monthly {@code audit_logs} partitions ahead of time: the current month (UTC) and the
  * next {@value #MONTHS_AHEAD}. Runs daily (ShedLock) and once at startup; creation is
  * idempotent ({@code create table if not exists}) and serialized by an advisory lock, so
- * several instances may run it at once.
+ * several instances may run it at once. The runtime role owns nothing and may not create a
+ * partition itself (U-52): it calls {@code audit_logs_ensure_partition(month)}, a SECURITY DEFINER
+ * function of the migration role that creates exactly that month and leaves the runtime role
+ * insert and select on it.
  */
 @Component
 public class AuditPartitionMaintenance {
@@ -31,8 +33,6 @@ public class AuditPartitionMaintenance {
 	static final int MONTHS_AHEAD = 3;
 
 	private static final Logger log = LoggerFactory.getLogger(AuditPartitionMaintenance.class);
-
-	private static final DateTimeFormatter NAME = DateTimeFormatter.ofPattern("'audit_logs_y'yyyy'm'MM");
 
 	private final JdbcTemplate jdbc;
 
@@ -75,13 +75,8 @@ public class AuditPartitionMaintenance {
 		this.jdbc.queryForList("select pg_advisory_xact_lock(hashtext('audit.partitions'))");
 		List<String> names = new ArrayList<>();
 		for (int i = 0; i <= MONTHS_AHEAD; i++) {
-			YearMonth month = from.plusMonths(i);
-			LocalDate start = month.atDay(1);
-			String name = NAME.format(start);
-			// Identifiers and bounds come from dates formatted here, never from input.
-			this.jdbc.execute("create table if not exists " + name + " partition of audit_logs for values from ('"
-					+ start + " 00:00:00+00') to ('" + start.plusMonths(1) + " 00:00:00+00')");
-			names.add(name);
+			LocalDate start = from.plusMonths(i).atDay(1);
+			names.add(this.jdbc.queryForObject("select audit_logs_ensure_partition(?)", String.class, start));
 		}
 		return names;
 	}

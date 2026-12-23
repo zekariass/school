@@ -89,20 +89,19 @@ abstract class SchoolBillingTestSupport extends SchoolApiTestSupport {
 	}
 
 	protected void wipe() {
-		this.tx.executeWithoutResult((status) -> {
-			this.jdbc.execute("set local session_replication_role = replica");
+		this.databaseAdmin.withoutTriggers((admin) -> {
 			String schoolInvoices = "select id from platform_invoices where subscriber_type = 'SCHOOL'";
-			this.jdbc.update("delete from platform_invoice_payments where invoice_id in (" + schoolInvoices + ")");
+			admin.update("delete from platform_invoice_payments where invoice_id in (" + schoolInvoices + ")");
 			String payments = "select id from payments where platform_invoice_id in (" + schoolInvoices + ")";
-			this.jdbc.update("delete from payment_transactions where payment_id in (" + payments + ")");
-			this.jdbc.update("delete from payment_webhook_events where payment_id in (" + payments + ")");
-			this.jdbc.update("delete from payments where platform_invoice_id in (" + schoolInvoices + ")");
-			this.jdbc.update("delete from platform_invoices where subscriber_type = 'SCHOOL'");
-			this.jdbc.update("delete from school_billing_discounts");
-			this.jdbc.update("delete from subscriptions where subscriber_type = 'SCHOOL' and billing_managed");
+			admin.update("delete from payment_transactions where payment_id in (" + payments + ")");
+			admin.update("delete from payment_webhook_events where payment_id in (" + payments + ")");
+			admin.update("delete from payments where platform_invoice_id in (" + schoolInvoices + ")");
+			admin.update("delete from platform_invoices where subscriber_type = 'SCHOOL'");
+			admin.update("delete from school_billing_discounts");
+			admin.update("delete from subscriptions where subscriber_type = 'SCHOOL' and billing_managed");
 			String testPrices = "select x.id from plan_prices x join subscription_plans p on p.id = x.plan_id where p.audience = 'SCHOOL' and x.created_by is not null";
-			this.jdbc.update("delete from plan_price_tiers where price_id in (" + testPrices + ")");
-			this.jdbc.update("delete from plan_prices where id in (" + testPrices + ")");
+			admin.update("delete from plan_price_tiers where price_id in (" + testPrices + ")");
+			admin.update("delete from plan_prices where id in (" + testPrices + ")");
 		});
 		for (String key : SETTING_KEYS) {
 			for (SettingScope scope : List.of(SettingScope.platform(), SettingScope.country(COUNTRY))) {

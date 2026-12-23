@@ -146,9 +146,8 @@ class GroupApiGapsTest extends GroupTestSupport {
 		assertThat(watch.getStatus()).isEqualTo(200);
 		assertThat(this.json.readTree(watch.getContentAsString()).get("role").asString()).isEqualTo("OBSERVER");
 		// the learner's row is no longer the adult's to use: exactly what the join refuses
-		this.tx.executeWithoutResult((s) -> {
-			this.jdbc.execute("set local session_replication_role = replica");
-			this.jdbc.update("update tutoring_learners set owner_user_id = ? where id = ?", tutor.id(), learner);
+		this.databaseAdmin.withoutTriggers((admin) -> {
+			admin.update("update tutoring_learners set owner_user_id = ? where id = ?", tutor.id(), learner);
 		});
 		assertThat(sessionOf(family, enrolment, 0).get("canObserve").asBoolean()).isFalse();
 		assertThat(joinSession(family, sessions.get(0), true).getStatus()).isEqualTo(409);

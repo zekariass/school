@@ -201,8 +201,7 @@ public class GradingRetention implements RetentionPurge {
 						if (held.schoolHeld(school) || held.userHeld(student)) {
 							return false;
 						}
-						// t1 marklists (M40): the ledger of amendments is append-only; this transaction, and only this one, may delete from it
-						this.jdbc.sql("select set_config('school.retention_purge', 'on', true)").query(String.class).single();
+						// t1 marklists (M40): the ledger of amendments is append-only; only the database's purge function deletes from it (U-52)
 						this.records.erase(student, school, Set.of());
 						this.records.purgeAmendments(student, school);
 						return true;

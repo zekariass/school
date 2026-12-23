@@ -52,10 +52,9 @@ abstract class AnalyticsTestBase extends AuthTestSupport {
 	void cleanUp() {
 		List<UUID> mine = List.copyOf(this.schools);
 		this.schools.clear();
-		this.tx.executeWithoutResult((status) -> {
-			this.jdbc.execute("set local session_replication_role = replica");
+		this.databaseAdmin.withoutTriggers((admin) -> {
 			for (UUID s : mine) {
-				purge(s);
+				PLANTED_BY_SCHOOL.forEach((sql) -> admin.update(sql, s));
 			}
 		});
 	}
