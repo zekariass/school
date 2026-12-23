@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useFormatDate } from "@/components/calendar-preference";
 import { useSchool } from "@/components/school/school-context";
 import { StatTile } from "@/components/school/stat-tile";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { fk } from "@/lib/fees/queries";
 import { AGE_BUCKETS, BUCKET_FIELD, downloadArrearsCsv, fetchArrears, type ArrearsReport } from "@/lib/fees/reports";
@@ -61,15 +61,15 @@ export function ArrearsReportView() {
                   </TableCell>
                   <TableCell>{row.invoiceNumber}</TableCell>
                   <TableCell>{format(row.dueDate)}</TableCell>
-                  <TableCell className="text-end">
+                  <TableNumberCell>
                     <Money minor={row.totalMinor} currency={row.currencyCode} />
-                  </TableCell>
-                  <TableCell className="text-end">
+                  </TableNumberCell>
+                  <TableNumberCell>
                     <Money minor={row.paidMinor} currency={row.currencyCode} />
-                  </TableCell>
-                  <TableCell className="text-end font-semibold">
+                  </TableNumberCell>
+                  <TableNumberCell className="font-semibold">
                     <Money minor={row.openMinor} currency={row.currencyCode} />
-                  </TableCell>
+                  </TableNumberCell>
                   <TableCell className="whitespace-normal">{tAge(row.bucket)}</TableCell>
                 </TableRow>
               ))}

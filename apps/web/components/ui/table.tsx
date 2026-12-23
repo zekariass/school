@@ -90,6 +90,20 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
   )
 }
 
+/**
+ * A cell that holds a number (an amount, a count, a percentage): right-aligned (end of the line, so left in right-to-left
+ * scripts), tabular figures so digits line up, in the heading face.
+ */
+function TableNumberCell({ className, ...props }: React.ComponentProps<"td">) {
+  return (
+    <TableCell
+      data-slot="table-number-cell"
+      className={cn("text-end font-heading tabular-nums", className)}
+      {...props}
+    />
+  )
+}
+
 function TableCaption({
   className,
   ...props
@@ -111,5 +125,6 @@ export {
   TableHead,
   TableRow,
   TableCell,
+  TableNumberCell,
   TableCaption,
 }

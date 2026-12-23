@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useFormatDate, useFormatInstant } from "@/components/calendar-preference";
 import { useSchool } from "@/components/school/school-context";
 import { StatTile } from "@/components/school/stat-tile";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { canReadFees } from "@/lib/fees/access";
 import { fk } from "@/lib/fees/queries";
@@ -68,15 +68,15 @@ export function CashBookView() {
                     {day.recorderName}
                     {day.singlePersonCount > 0 ? <span className="block text-sm text-muted-foreground">{t("singlePerson")}</span> : null}
                   </TableCell>
-                  <TableCell className="text-end font-semibold">
+                  <TableNumberCell className="font-semibold">
                     <Money minor={day.receivedMinor} currency={day.currencyCode} />
-                  </TableCell>
-                  <TableCell className="text-end">
+                  </TableNumberCell>
+                  <TableNumberCell>
                     <Money minor={day.voidedMinor} currency={day.currencyCode} />
-                  </TableCell>
-                  <TableCell className="text-end">
+                  </TableNumberCell>
+                  <TableNumberCell>
                     <Money minor={day.returnedMinor} currency={day.currencyCode} />
-                  </TableCell>
+                  </TableNumberCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -108,9 +108,9 @@ export function CashBookView() {
                   <TableCell className="whitespace-normal">{t(`entryKinds.${entry.kind}`)}</TableCell>
                   <TableCell className="whitespace-normal">{entry.studentName}</TableCell>
                   <TableCell>{entry.receiptNumber ?? ""}</TableCell>
-                  <TableCell className="text-end font-semibold">
+                  <TableNumberCell className="font-semibold">
                     <Money minor={entry.amountMinor} currency={entry.currencyCode} />
-                  </TableCell>
+                  </TableNumberCell>
                   <TableCell className="whitespace-normal">
                     {t(`entryStatus.${entry.status}`)}
                     {entry.singlePerson ? <span className="block text-sm text-muted-foreground">{t("singlePerson")}</span> : null}

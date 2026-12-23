@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useFormatInstant } from "@/components/calendar-preference";
 import { SelectField } from "@/components/school/fields";
 import { useSchool } from "@/components/school/school-context";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { fk } from "@/lib/fees/queries";
 import { downloadRegisterCsv, fetchReceiptRegister, type ReceiptRegister } from "@/lib/fees/reports";
@@ -75,9 +75,9 @@ export function RegisterReportView({ campusOnly }: { campusOnly: boolean }) {
                     </Link>
                   </TableCell>
                   <TableCell className="whitespace-normal">{tMethod(row.method)}</TableCell>
-                  <TableCell className="text-end font-semibold">
+                  <TableNumberCell className="font-semibold">
                     <Money minor={row.amountMinor} currency={row.currencyCode} />
-                  </TableCell>
+                  </TableNumberCell>
                   <TableCell className="whitespace-normal">
                     <ReceiptStatusBadge status={row.status} />
                     {row.voidReasonCode ? <span className="block text-sm text-muted-foreground">{tVoid(row.voidReasonCode)}</span> : null}

@@ -9,7 +9,7 @@ import { Input } from "./input";
 import { Notice } from "./notice";
 import { Skeleton } from "./skeleton";
 import { Tabs, TabsList, TabsTrigger } from "./tabs";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableNumberCell, TableRow } from "./table";
 import { Textarea } from "./textarea";
 
 const html = (node: React.ReactNode) => renderToStaticMarkup(node);
@@ -146,6 +146,26 @@ describe("the new look of the shared primitives", () => {
     expect(markup).toContain("uppercase");
     expect(markup).toContain("h-14");
     expect(markup).toContain("hover:bg-pressed");
+  });
+
+  it("sets a number cell at the end of the line with tabular figures in the heading face", () => {
+    const markup = html(
+      <table>
+        <tbody>
+          <tr>
+            <TableNumberCell className="font-bold">1,250</TableNumberCell>
+            <TableCell>Aster</TableCell>
+          </tr>
+        </tbody>
+      </table>,
+    );
+    const cell = markup.match(/<td[^>]*data-slot="table-number-cell"[^>]*>/)?.[0] ?? "";
+    expect(cell).toContain("text-end");
+    expect(cell).toContain("font-heading");
+    expect(cell).toContain("tabular-nums");
+    expect(cell).toContain("font-bold");
+    expect(cell).toContain("h-14");
+    expect(markup.match(/<td[^>]*data-slot="table-cell"[^>]*>/)?.[0] ?? "").not.toContain("tabular-nums");
   });
 
   it("keeps the skeleton quiet: the pressed tone, not the brand tint", () => {

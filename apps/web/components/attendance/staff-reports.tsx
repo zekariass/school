@@ -9,7 +9,7 @@ import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "@/components/co
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { defaultRange, localDateIn } from "@/lib/attendance/dates";
 import { ak, downloadStaffCsv, fetchStaffDaily, fetchStaffMonthly } from "@/lib/attendance/queries";
 import { isValidRange } from "@/lib/attendance/report";
@@ -208,9 +208,9 @@ function Counters({ head, row }: { head?: boolean; row?: { marked?: number; pres
             {t(key)}
           </TableHead>
         ) : (
-          <TableCell key={key} className="text-end tabular-nums">
+          <TableNumberCell key={key}>
             {row?.[key] ?? 0}
-          </TableCell>
+          </TableNumberCell>
         ),
       )}
     </>

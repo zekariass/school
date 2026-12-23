@@ -8,7 +8,7 @@ import { useFormatDate } from "@/components/calendar-preference";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
 import { useSchool } from "@/components/school/school-context";
 import { StatTile } from "@/components/school/stat-tile";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { errorMessage } from "@/lib/console/errors";
 import { FEES_GC_MS, fk } from "@/lib/fees/queries";
 import { downloadCollectionsCsv, fetchCollections, isValidPeriod, type CollectionRow, type Period } from "@/lib/fees/reports";
@@ -77,12 +77,12 @@ export function CollectionsReportView() {
                     <TableCell>{format(row.date)}</TableCell>
                     <TableCell className="whitespace-normal">{tMethod(row.method)}</TableCell>
                     <TableCell className="whitespace-normal">{paidFor(row)}</TableCell>
-                    <TableCell className="text-end font-semibold">
+                    <TableNumberCell className="font-semibold">
                       <Money minor={row.collectedMinor} currency={row.currencyCode} />
-                    </TableCell>
-                    <TableCell className="text-end">
+                    </TableNumberCell>
+                    <TableNumberCell>
                       <Money minor={row.voidedMinor} currency={row.currencyCode} />
-                    </TableCell>
+                    </TableNumberCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -106,12 +106,12 @@ export function CollectionsReportView() {
                     <TableRow key={`${row.date}:${row.method}:${row.currencyCode}`}>
                       <TableCell>{format(row.date)}</TableCell>
                       <TableCell className="whitespace-normal">{tReturn(row.method)}</TableCell>
-                      <TableCell className="text-end font-semibold">
+                      <TableNumberCell className="font-semibold">
                         <Money minor={row.returnedMinor} currency={row.currencyCode} />
-                      </TableCell>
-                      <TableCell className="text-end">
+                      </TableNumberCell>
+                      <TableNumberCell>
                         <Money minor={row.voidedMinor} currency={row.currencyCode} />
-                      </TableCell>
+                      </TableNumberCell>
                     </TableRow>
                   ))}
                 </TableBody>

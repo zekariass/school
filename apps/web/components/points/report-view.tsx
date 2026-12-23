@@ -12,7 +12,7 @@ import { useSchool } from "@/components/school/school-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { errorMessage } from "@/lib/console/errors";
 import { pointsPageAccess } from "@/lib/points/access";
 import { downloadReportCsv, fetchCategories, fetchReport, pk, saveBlob } from "@/lib/points/queries";
@@ -148,9 +148,9 @@ export function PointsReport() {
                     {row.categoryName}{" "}
                     {row.polarity === "NEEDS_WORK" ? <Badge variant="outline">{t("needsWork")}</Badge> : null}
                   </TableCell>
-                  <TableCell className="text-end font-bold tabular-nums">{row.points ?? 0}</TableCell>
-                  <TableCell className="text-end tabular-nums">{row.awards ?? 0}</TableCell>
-                  <TableCell className="text-end tabular-nums">{row.reversals ?? 0}</TableCell>
+                  <TableNumberCell className="font-bold">{row.points ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.awards ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.reversals ?? 0}</TableNumberCell>
                 </TableRow>
               ))}
             </TableBody>

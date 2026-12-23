@@ -10,7 +10,7 @@ import { SelectField } from "@/components/school/fields";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { attendancePageAccess } from "@/lib/attendance/access";
 import { periodCsvFileName, type PeriodFilters } from "@/lib/attendance/period-report";
 import { activeSubjects, subjectLabel } from "@/lib/attendance/periods";
@@ -152,14 +152,14 @@ export function PeriodReport() {
                   <TableCell className="font-medium">{row.className}</TableCell>
                   <TableCell>{slotLabel(row.slot)}</TableCell>
                   <TableCell>{subjectLabel(row) ?? t("noSubject")}</TableCell>
-                  <TableCell className="text-end tabular-nums">{row.rolls ?? 0}</TableCell>
-                  <TableCell className="text-end tabular-nums">{row.marked ?? 0}</TableCell>
-                  <TableCell className="text-end tabular-nums">{row.present ?? 0}</TableCell>
-                  <TableCell className="text-end font-bold tabular-nums">{row.absent ?? 0}</TableCell>
-                  <TableCell className="text-end tabular-nums">{row.late ?? 0}</TableCell>
-                  <TableCell className="text-end tabular-nums">{row.excused ?? 0}</TableCell>
-                  <TableCell className="text-end tabular-nums">{row.leftEarly ?? 0}</TableCell>
-                  <TableCell className="text-end tabular-nums">{row.minutesLate ?? 0}</TableCell>
+                  <TableNumberCell>{row.rolls ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.marked ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.present ?? 0}</TableNumberCell>
+                  <TableNumberCell className="font-bold">{row.absent ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.late ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.excused ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.leftEarly ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.minutesLate ?? 0}</TableNumberCell>
                 </TableRow>
               ))}
             </TableBody>

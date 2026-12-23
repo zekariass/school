@@ -7,7 +7,7 @@ import { useFormatDate } from "@/components/calendar-preference";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
 import { useSchool } from "@/components/school/school-context";
 import { StatTile } from "@/components/school/stat-tile";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
 import { FEES_GC_MS, fk } from "@/lib/fees/queries";
@@ -77,15 +77,15 @@ export function StatementReportView({ studentId }: { studentId: string }) {
                 <TableRow key={invoice.invoiceId}>
                   <TableCell>{invoice.number}</TableCell>
                   <TableCell>{format(invoice.issueDate)}</TableCell>
-                  <TableCell className="text-end">
+                  <TableNumberCell>
                     <Money minor={invoice.totalMinor} currency={invoice.currencyCode} />
-                  </TableCell>
-                  <TableCell className="text-end">
+                  </TableNumberCell>
+                  <TableNumberCell>
                     <Money minor={invoice.paidMinor} currency={invoice.currencyCode} />
-                  </TableCell>
-                  <TableCell className="text-end font-semibold">
+                  </TableNumberCell>
+                  <TableNumberCell className="font-semibold">
                     <Money minor={invoice.openMinor} currency={invoice.currencyCode} />
-                  </TableCell>
+                  </TableNumberCell>
                   <TableCell>
                     <InvoiceStatusBadge status={invoice.status} />
                   </TableCell>
@@ -121,9 +121,9 @@ export function StatementReportView({ studentId }: { studentId: string }) {
                   <TableCell className="whitespace-normal">
                     {movement.method ? tMethod(movement.method) : movement.returnMethod ? tReturn(movement.returnMethod) : ""}
                   </TableCell>
-                  <TableCell className="text-end font-semibold">
+                  <TableNumberCell className="font-semibold">
                     <Money minor={movement.amountMinor} currency={movement.currencyCode} />
-                  </TableCell>
+                  </TableNumberCell>
                   <TableCell>{movement.voided ? t("voided") : ""}</TableCell>
                 </TableRow>
               ))}
