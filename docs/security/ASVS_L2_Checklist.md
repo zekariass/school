@@ -29,16 +29,16 @@ Pointer abbreviations: `BE/` = `apps/backend/src/main/java/com/nemaz/school/`, `
 | V5 Validation, sanitisation and encoding | 18 | 1 | 0 | 6 | 5 | 30 |
 | V6 Stored cryptography | 6 | 4 | 2 | 1 | 0 | 13 |
 | V7 Error handling and logging | 7 | 4 | 0 | 0 | 1 | 12 |
-| V8 Data protection | 3 | 12 | 1 | 0 | 1 | 17 |
+| V8 Data protection | 3 | 13 | 0 | 0 | 1 | 17 |
 | V9 Communications | 1 | 2 | 0 | 0 | 5 | 8 |
 | V10 Malicious code | 2 | 0 | 0 | 1 | 2 | 5 |
 | V11 Business logic | 4 | 3 | 1 | 0 | 0 | 8 |
 | V12 Files and resources | 9 | 4 | 0 | 1 | 1 | 15 |
 | V13 API and web service | 3 | 3 | 0 | 4 | 3 | 13 |
 | V14 Configuration | 11 | 6 | 3 | 2 | 2 | 24 |
-| **All** | **126** | **72** | **15** | **28** | **22** | **263** |
+| **All** | **126** | **73** | **14** | **28** | **22** | **263** |
 
-Of 229 applicable requirements, 116 are met (51 percent). The **Not met** rows are the ones to read first:
+Of 235 applicable requirements, 126 are met (54 percent). The **Not met** rows are the ones to read first:
 
 | Requirement | Not met | Item |
 |---|---|---|
