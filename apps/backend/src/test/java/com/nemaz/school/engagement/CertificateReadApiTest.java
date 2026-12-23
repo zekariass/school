@@ -321,6 +321,26 @@ class CertificateReadApiTest extends CertificateTestSupport {
 		assertThat(rows.getFirst().get("metadata").toString()).doesNotContain("Abel", "Bethlehem", "Star of the term");
 	}
 
+	@Test
+	void c35TheClassSheetStopsAtTwoHundredAndSaysWhenThereAreMore() throws Exception {
+		World w = world("Cert read sheet cap");
+		Feed f = w.f();
+		// s1 and s2 hold the badge already; 198 more make exactly 200 holders, one more makes 201
+		for (int i = 0; i < 199; i++) {
+			if (i == 198) {
+				JsonNode full = call(HttpMethod.GET, sheetUrl(f, f.classId(), w.badge()), f.lead(), null, 200);
+				assertThat(full.get("certificates")).hasSize(200);
+				assertThat(full.get("truncated").asBoolean()).isFalse();
+			}
+			UUID student = this.personas.newStudent(f.schoolId(), "Cap holder " + i);
+			this.personas.addStudentToClass(f.schoolId(), f.classId(), student);
+			this.jdbc.update("insert into student_badges (badge_id, student_id, school_id) values (?, ?, ?)", w.badge(), student, f.schoolId());
+		}
+		JsonNode sheet = call(HttpMethod.GET, sheetUrl(f, f.classId(), w.badge()), f.lead(), null, 200);
+		assertThat(sheet.get("certificates")).hasSize(200);
+		assertThat(sheet.get("truncated").asBoolean()).isTrue();
+	}
+
 	// --- the flags the clients use ------------------------------------------------------------
 
 	@Test
