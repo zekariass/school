@@ -20,7 +20,7 @@ async function Frame({ children }: { children: React.ReactNode }) {
   return (
     <>
       <SiteHeader user={{ name: me.displayName }} />
-      <main id="main" className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8 print:max-w-none print:p-0">
+      <main id="main" className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-3 md:px-8 py-8 print:max-w-none print:p-0">
         <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>{children}</Suspense>
       </main>
     </>

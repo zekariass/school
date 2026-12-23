@@ -24,7 +24,7 @@ async function Account() {
   return (
     <>
       <SiteHeader user={{ name: me.displayName }} />
-      <main id="main" className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-10">
+      <main id="main" className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-3 md:px-8 py-10">
         <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
           <AccountView initial={me} />
         </Suspense>

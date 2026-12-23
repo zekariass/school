@@ -47,7 +47,7 @@ export function PlatformShell({
               <PlatformNav orientation="horizontal" />
             </div>
           </header>
-          <main id="main" className="flex-1 p-4 md:p-8">
+          <main id="main" className="flex-1 p-3 md:p-8">
             {children}
           </main>
         </div>

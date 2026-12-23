@@ -50,7 +50,7 @@ export function SchoolShell({
             <SidebarNav school={slug} items={items} orientation="horizontal" />
           </div>
         </header>
-        <main id="main" className="flex-1 p-4 md:p-8 print:p-0">
+        <main id="main" className="flex-1 p-3 md:p-8 print:p-0">
           {children}
         </main>
       </div>

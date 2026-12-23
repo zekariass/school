@@ -26,7 +26,7 @@ async function NoAccess() {
   return (
     <>
       <SiteHeader user={{ name: me.displayName }} />
-      <main id="main" className="mx-auto flex w-full max-w-lg flex-1 items-center px-4 py-10">
+      <main id="main" className="mx-auto flex w-full max-w-lg flex-1 items-center px-3 md:px-8 py-10">
         <Card className="w-full">
           <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
             <span className="grid size-14 place-items-center rounded-2xl bg-muted text-muted-foreground">

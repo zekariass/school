@@ -29,7 +29,7 @@ async function Shell() {
   return (
     <>
       <AppHeader me={me} />
-      <main id="main" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6">
+      <main id="main" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-3 md:px-8 py-6">
         <Heading />
         <PaymentReturn />
       </main>

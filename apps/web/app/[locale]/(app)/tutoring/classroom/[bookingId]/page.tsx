@@ -36,7 +36,7 @@ async function Classroom({ params, searchParams }: { params: ClassroomPageProps[
   return (
     <>
       <SiteHeader user={{ name: me.displayName }} />
-      <main id="main" className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8">
+      <main id="main" className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-3 md:px-8 py-8">
         <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
           <ClassroomView bookingId={bookingId} watch={query.watch === "1"} host={query.host === "1"} group={query.group === "1"} />
         </Suspense>
