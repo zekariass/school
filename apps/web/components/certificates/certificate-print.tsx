@@ -17,6 +17,7 @@ import { CertificateLanguageField } from "./language-field";
 import { FIT_PRINT_CSS, ScaledSheet } from "./scaled-sheet";
 import { useCertificateTexts } from "./texts-provider";
 import { usePrintGate } from "./use-print-gate";
+import { mayRetry } from "@/lib/certificates/retry";
 
 /**
  * One earned badge's certificate, ready to print (docs/Certificate_Rules.md C6). For staff, students and guardians alike: the
@@ -49,7 +50,7 @@ export function CertificatePrint({ schoolId, studentId, badgeId }: { schoolId: s
     return (
       <div className="flex flex-col gap-4">
         <BackButton onClick={() => router.back()} />
-        <ErrorNotice message={notFound ? t("notFound") : errorMessage(certificate.error, t("loadFailed"))} onRetry={notFound ? undefined : () => void certificate.refetch()} />
+        <ErrorNotice message={notFound ? t("notFound") : errorMessage(certificate.error, t("loadFailed"))} onRetry={mayRetry(certificate.error) ? () => void certificate.refetch() : undefined} />
       </div>
     );
   }
@@ -80,7 +81,7 @@ export function CertificatePrint({ schoolId, studentId, badgeId }: { schoolId: s
             </Button>
           </div>
         </div>
-        {certificate.isError ? <ErrorNotice message={errorMessage(certificate.error, t("loadFailed"))} onRetry={() => void certificate.refetch()} /> : null}
+        {certificate.isError ? <ErrorNotice message={errorMessage(certificate.error, t("loadFailed"))} onRetry={mayRetry(certificate.error) ? () => void certificate.refetch() : undefined} /> : null}
         <p className="text-sm text-muted-foreground">{t("tip", { size: t(`size.${model.page.pageSize}`), orientation: t(`orientation.${model.page.orientation}`) })}</p>
       </div>
       <ScaledSheet page={model.page}>

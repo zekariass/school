@@ -22,6 +22,7 @@ import { CertificateLanguageField } from "./language-field";
 import { FIT_PRINT_CSS, ScaledSheet } from "./scaled-sheet";
 import { useCertificateTexts } from "./texts-provider";
 import { usePrintGate } from "./use-print-gate";
+import { mayRetry } from "@/lib/certificates/retry";
 
 /**
  * The certificates of one badge for a class, one to a page (C3.5: the class's teachers and points managers; never families).
@@ -47,7 +48,7 @@ export function ClassCertificatesView({ classId, badgeId }: { classId: string; b
         {badges.isPending ? (
           <LoadingRows rows={1} />
         ) : badges.isError ? (
-          <ErrorNotice message={errorMessage(badges.error, t("badgesFailed"))} onRetry={() => void badges.refetch()} />
+          <ErrorNotice message={errorMessage(badges.error, t("badgesFailed"))} onRetry={mayRetry(badges.error) ? () => void badges.refetch() : undefined} />
         ) : badges.data.length === 0 ? (
           <EmptyNotice icon={AwardIcon}>{t("noBadges")}</EmptyNotice>
         ) : (
@@ -97,7 +98,7 @@ function Sheet({ schoolId, classId, badgeId }: { schoolId: string; classId: stri
   const first = chosen[0]?.model ?? models[0]?.model ?? null;
 
   if (sheet.isPending) return <LoadingRows rows={4} />;
-  if (sheet.isError && !data) return <ErrorNotice message={errorMessage(sheet.error, t("loadFailed"))} onRetry={() => void sheet.refetch()} />;
+  if (sheet.isError && !data) return <ErrorNotice message={errorMessage(sheet.error, t("loadFailed"))} onRetry={mayRetry(sheet.error) ? () => void sheet.refetch() : undefined} />;
   if (!data) return null;
   if (models.length === 0) return <EmptyNotice icon={AwardIcon}>{t("nobody")}</EmptyNotice>;
 
@@ -155,7 +156,7 @@ function Sheet({ schoolId, classId, badgeId }: { schoolId: string; classId: stri
               {chosen.length === 0 ? t("print") : canPrint ? t("printCount", { count: chosen.length }) : t("preparing")}
             </Button>
           </div>
-          {sheet.isError ? <ErrorNotice message={errorMessage(sheet.error, t("loadFailed"))} onRetry={() => void sheet.refetch()} /> : null}
+          {sheet.isError ? <ErrorNotice message={errorMessage(sheet.error, t("loadFailed"))} onRetry={mayRetry(sheet.error) ? () => void sheet.refetch() : undefined} /> : null}
           {chosen.length === 0 ? <p role="status" className="rounded-xl bg-muted p-3 text-sm font-medium">{t("chooseSome")}</p> : null}
           {first ? (
             <ScaledSheet page={first.page}>

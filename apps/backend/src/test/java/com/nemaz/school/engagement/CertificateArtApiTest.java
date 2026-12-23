@@ -227,8 +227,9 @@ class CertificateArtApiTest extends CertificateTestSupport {
 		assertThat(this.jdbc.queryForObject("select width from media_variants where media_id = ? and variant = 'LARGE'", Integer.class, big)).isEqualTo(2400);
 		// a post photo keeps its three renditions; LARGE is not found for it
 		UUID photo = photo(f.lead(), f.classId());
-		assertThat(this.jdbc.queryForList("select variant from media_variants where media_id = ? order by width", String.class, photo))
-			.containsExactly("THUMB", "SMALL", "MEDIUM");
+		// (the fixture photo is small, so its renditions share one width: their order is not defined)
+		assertThat(this.jdbc.queryForList("select variant from media_variants where media_id = ?", String.class, photo))
+			.containsExactlyInAnyOrder("THUMB", "SMALL", "MEDIUM");
 		assertThat(urlStatus(f.lead(), photo, "LARGE")).isEqualTo(404);
 		assertThat(urlStatus(f.lead(), photo, "MEDIUM")).isEqualTo(200);
 	}
