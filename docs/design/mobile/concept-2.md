@@ -31,12 +31,35 @@ Icon, Status bar, Home indicator, Button (4 variants × 2 sizes × 4 states), Te
 
 ## Status
 
-| Set | Screens | Frames | Status |
-|---|---|---|---|
-| Foundations and components | n/a | 25 components, foundations board, cover with side-by-side comparison | drawn, waiting for review |
-| Sign-in and onboarding | AUTH-01 to AUTH-09 | 41 (every state of Concept 1, without the check frames) | drawn, waiting for review |
-| Homes and profile | HOME-T1, HOME-G1, HOME-S1, HOME-X1 | 16 | drawn, waiting for review |
-| All other modules | CLASS … SET, sheets and states | – | after the user's go |
+Complete on 2026-12-23: **114 components and 461 frames**, every screen of the inventory (139) and every shared sheet and state (21), dark theme. An audit of every Concept 2 frame found no Concept 1 text style, variable or component.
+
+| Page | Screens | Frames |
+|---|---|---|
+| C2 03 Sign-in and onboarding | AUTH-01 to 09 | 39 |
+| C2 04 Homes and navigation | HOME-T1, G1, S1, X1 | 16 |
+| C2 05 Classroom | CLASS-01 to 13 | 48 |
+| C2 06 Attendance | ATT-01 to 04 | 17 |
+| C2 07 Learning | ASG, GRD, PRG, QUIZ, EXAM, TT, PLAN, LIB | 65 |
+| C2 08 Feed and portfolio | FEED-01 to 08, PTS-01, PORT-01 to 10 | 52 |
+| C2 09 Communication | MSG-01 to 08, ANN-01 to 05, NOTIF-01, CAL-01 to 03 | 55 |
+| C2 10 Family and fees | FAM-01 to 03, FEE-01 to 07, DOC-01 | 37 |
+| C2 11 Tutors: families | TD-01 to 19, INQ-01 to 04 | 64 |
+| C2 12 Tutors: tutor side and classroom | TS-01 to 10, ROOM-01, 02 | 27 |
+| C2 13 Profile and settings | SET-01 to 03 | 6 |
+| C2 14 Sheets, dialogs and states | SH-01 to 13, ST-01 to 08 (mostly clones of the Concept 2 screens) | 35 |
+
+How it was made: the design system and the first set by hand, the other modules by one agent per module following `concept-2-brief.md`, one at a time, each section screenshotted and reviewed. Each agent mirrored Concept 1's states; where Concept 1 and the app differ, the app won, and Concept 1 sentences that are not in the catalog were replaced by catalog sentences (notification texts come from the backend bundle).
+
+### Differences from Concept 1 worth knowing
+
+- States added because the app or the README's "Must show" has them: PORT-02 history, ANN-02 "confirm again", CAL-03 "before you save", TD-03 past lessons, TD-06 More options, TD-16 cancel/report/review, TD-17 not confirmed, INQ-02 options, ST-01 skeletons and ST-06 notification permission (the app has no skeleton screens today: a proposal).
+- Followed the app over Concept 1: quiz top bar stacked; exam sitting as `exam-runner.tsx`; feed tabs, header and share buttons as the feed code; observers without composer; ATT-02 amber for "not a check-in code"; several titles are the stack header "Tutors".
+- Not drawn yet: Light, Amharic and 200 % text checks, and the linked journeys (page 15 of Concept 1).
+
+### Findings for the app (seen while drawing)
+
+- At large text the tutor profile's booking bar squeezes "Book a lesson" (see Concept 1 notes); the staff attendance names truncate hard.
+- The app has no skeleton loading states; ST-01 proposes them.
 
 ## Notes for the review
 
