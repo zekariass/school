@@ -43,6 +43,7 @@ import { FeatureOffNotice } from "./states";
 import { PublishDialog, TakedownDialog } from "./status-dialogs";
 import { useLibraryCapabilities, useResource } from "./use-library";
 import { useNameLookup } from "./use-names";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * One resource: how to read it (the viewer), who made it and under which licence, and the buttons the API's `capabilities`
@@ -118,7 +119,7 @@ function ResourceBody({ resource, capabilities }: { resource: LibraryResource; c
 
   return (
     <div className={pageContainerClass("narrow")} data-testid="library-resource" data-status={resource.status}>
-      <Link href={libraryPath(school.slug)} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-primary underline-offset-2 hover:underline">
+      <Link href={libraryPath(school.slug)} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-brand underline-offset-2 hover:underline">
         <ArrowLeftIcon className="size-4" aria-hidden />
         {t("back")}
       </Link>
@@ -129,15 +130,15 @@ function ResourceBody({ resource, capabilities }: { resource: LibraryResource; c
       </div>
 
       {resource.heldByModeration ? (
-        <p role="status" className="rounded-2xl border border-warning/60 bg-warning/15 p-3 text-sm" data-testid="library-held">
+        <Notice tone="warning" role="status" data-testid="library-held">
           {t("held")}
-        </p>
+        </Notice>
       ) : null}
       {resource.status === "TAKEN_DOWN" ? (
-        <div role="status" className="rounded-2xl border border-destructive/50 bg-destructive/10 p-3 text-sm" data-testid="library-takendown">
+        <Notice tone="danger" role="status" data-testid="library-takendown">
           <p className="font-semibold">{t("takenDown")}</p>
           {resource.takedownReason ? <p className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{resource.takedownReason}</p> : null}
-        </div>
+        </Notice>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2" data-testid="library-actions">
@@ -196,16 +197,16 @@ function ResourceBody({ resource, capabilities }: { resource: LibraryResource; c
           </Button>
         ) : null}
         {actions.report ? (
-          <Button type="button" variant="ghost" onClick={() => setDialog("report")} data-testid="library-report">
+          <Button type="button" variant="ghost" className="w-fit" onClick={() => setDialog("report")} data-testid="library-report">
             <FlagIcon aria-hidden />
             {t("report")}
           </Button>
         ) : null}
       </div>
       {error ? (
-        <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {error}
-        </p>
+        </Notice>
       ) : null}
 
       <ResourceViewer resource={resource} canManage={capabilities.canManage} />
@@ -217,7 +218,7 @@ function ResourceBody({ resource, capabilities }: { resource: LibraryResource; c
       ) : null}
 
       <section aria-labelledby="library-about-title" className="flex flex-col gap-2">
-        <h2 id="library-about-title" className="text-lg font-bold">
+        <h2 id="library-about-title" className="text-heading">
           {t("about")}
         </h2>
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2" data-testid="library-facts">

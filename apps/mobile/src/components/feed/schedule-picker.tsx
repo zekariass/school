@@ -16,14 +16,14 @@ import { Text } from '../ui';
  */
 export function SchedulePicker({ value, timeZone, onChange }: { value: SchedulePick; timeZone: string; onChange: (value: SchedulePick) => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, spacing, radiusRoles } = useAppTheme();
   const { locale, calendar } = usePreferences();
   const now = useClock(15_000);
   const problem = scheduleProblem(value, timeZone, now);
   const zone = usableZone(timeZone);
 
   return (
-    <View style={{ gap: spacing[2], padding: spacing[4], borderRadius: radii.xl, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}>
+    <View style={{ gap: spacing[2], padding: spacing[4], borderRadius: radiusRoles.card, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}>
       <Text variant="label">{t('mobile.feed.schedule.title')}</Text>
       <Stepper
         label={t('mobile.feed.schedule.date')}
@@ -90,7 +90,7 @@ export function Stepper({
 }
 
 function StepButton({ label, ios, android, disabled, onPress }: { label: string; ios: string; android: string; disabled: boolean; onPress: () => void }) {
-  const { colors, minTouchTarget, radii } = useAppTheme();
+  const { colors, minTouchTarget, radiusRoles } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -98,8 +98,8 @@ function StepButton({ label, ios, android, disabled, onPress }: { label: string;
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={{ width: minTouchTarget, height: minTouchTarget, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.muted, opacity: disabled ? 0.4 : 1 }}>
-      <SymbolView name={{ ios, android, web: android } as never} size={20} tintColor={colors.primary} />
+      style={{ width: minTouchTarget, height: minTouchTarget, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.raised, opacity: disabled ? 0.4 : 1 }}>
+      <SymbolView name={{ ios, android, web: android } as never} size={20} tintColor={colors.brand} />
     </Pressable>
   );
 }

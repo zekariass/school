@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from 'use-intl';
 import { Chips } from '@/components/feed/chips';
 import { ResourceCard } from '@/components/library/resource-card';
 import { LibraryState } from '@/components/library/state';
-import { Button, EmptyState, Screen, Text, TextField } from '@/components/ui';
+import { Button, EmptyState, Screen, SegmentedControl, Text, TextField } from '@/components/ui';
 import { useListWindow } from '@/lib/data-saver/use-data-saver';
 import { typeLabel } from '@/lib/library/labels';
 import { categoryName, searchTerm } from '@/lib/library/model';
@@ -56,11 +56,11 @@ function School({ schoolId, schools, onSchool, capabilities }: SchoolProps) {
   const header = (
     <View style={{ gap: spacing[3] }}>
       {schools.length > 1 ? <Chips accessibilityLabel={t('mobile.library.school')} value={schoolId} onChange={onSchool} chips={schools.map((school) => ({ value: school.id, label: school.name }))} /> : null}
-      <Chips
+      <SegmentedControl<'resources' | 'collections'>
         accessibilityLabel={t('mobile.library.sections')}
         value={tab}
         onChange={setTab}
-        chips={[
+        options={[
           { value: 'resources', label: t('mobile.library.resources') },
           { value: 'collections', label: t('mobile.library.collections') },
         ]}
@@ -131,7 +131,7 @@ function Resources({ schoolId, capabilities, header }: { schoolId: string; capab
 
 function Collections({ schoolId, header }: { schoolId: string; header: React.ReactNode }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, spacing, radiusRoles } = useAppTheme();
   const { query, collections } = useLibraryCollections(schoolId);
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[3] }} refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} tintColor={colors.primary} />}>
@@ -144,12 +144,12 @@ function Collections({ schoolId, header }: { schoolId: string; header: React.Rea
           accessibilityRole="button"
           accessibilityLabel={collection.title}
           onPress={() => router.push({ pathname: '/library/collection/[collectionId]', params: { collectionId: collection.id, schoolId } })}
-          style={({ pressed }) => ({ gap: spacing[1], padding: spacing[4], borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border, backgroundColor: pressed ? colors.muted : colors.card })}>
+          style={({ pressed }) => ({ gap: spacing[1], padding: spacing[4], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: pressed ? colors.muted : colors.card })}>
           <Text variant="heading">{collection.title}</Text>
           <Text variant="caption">{t('mobile.library.count', { count: collection.resourceCount })}</Text>
         </Pressable>
       ))}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.library.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.library.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
     </Screen>
   );
 }

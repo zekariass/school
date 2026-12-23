@@ -58,7 +58,7 @@ export function PublishDialog({ schoolId, resource, onClose }: { schoolId: strin
     >
       <div className="flex flex-col gap-3" data-testid="library-publish">
         {needsRights ? (
-          <div className="rounded-2xl border p-3">
+          <div className="rounded-lg border p-3">
             <p className="text-sm font-semibold">{tf("rightsTitle")}</p>
             <CheckboxField label={tf("rights")} hint={tf("rightsHint")} checked={rights} onChange={setRights} />
             {showProblem && !rights ? (

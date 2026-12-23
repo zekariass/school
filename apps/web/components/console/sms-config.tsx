@@ -35,8 +35,9 @@ import { EmptyNotice } from "./states";
 import { FormField } from "./form-field";
 import { ProblemNotice } from "./problem-notice";
 import { useSubmit } from "./use-submit";
+import { Notice } from "@/components/ui/notice";
 
-const selectClass = "h-11 w-full rounded-xl border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50";
+const selectClass = "h-11 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-2 focus-visible:border-ring disabled:opacity-50";
 
 function useLimitLabel() {
   const t = useTranslations("console.sms");
@@ -125,7 +126,7 @@ function CountryCard({ country, providers, canManage }: { country: SmsCountry; p
               <CardDescription>{country.countryEnabled ? t("countries.enabledCountry") : t("countries.notEnabledCountry")}</CardDescription>
             </div>
             <div className="flex items-center gap-3">
-              <Badge variant={country.ready ? "default" : country.signinEnabled ? "destructive" : "outline"}>
+              <Badge variant={country.ready ? "success" : country.signinEnabled ? "destructive" : "outline"}>
                 {country.ready ? t("countries.ready") : country.signinEnabled ? t("countries.notReady") : t("countries.off")}
               </Badge>
               <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
@@ -152,10 +153,10 @@ function CountryCard({ country, providers, canManage }: { country: SmsCountry; p
               {ids.map((id, index) => {
                 const provider = providers.find((p) => p.id === id);
                 return (
-                  <li key={id} className="flex flex-wrap items-center gap-2 rounded-xl border p-2">
+                  <li key={id} className="flex flex-wrap items-center gap-2 rounded-lg border p-2">
                     <span className="w-6 text-center text-sm tabular-nums text-muted-foreground">{index + 1}</span>
                     <span className="min-w-0 flex-1 truncate font-medium">{provider?.displayName ?? id}</span>
-                    {provider ? <Badge variant={provider.ready ? "default" : "destructive"}>{provider.ready ? t("providers.ready") : t("providers.notReady")}</Badge> : <Badge variant="destructive">{t("providers.missing")}</Badge>}
+                    {provider ? <Badge variant={provider.ready ? "success" : "destructive"}>{provider.ready ? t("providers.ready") : t("providers.notReady")}</Badge> : <Badge variant="destructive">{t("providers.missing")}</Badge>}
                     {canManage ? (
                       <span className="flex gap-1">
                         <Button size="icon" variant="outline" className="size-11" onClick={() => move(index, -1)} disabled={index === 0} aria-label={t("countries.earlier", { provider: provider?.displayName ?? id })}>
@@ -314,21 +315,21 @@ function ProviderCard({ provider, canManage }: { provider: SmsProvider; canManag
                 <span className="font-mono">{provider.id}</span> · {t(`providers.kind.${provider.kind}`)}
               </CardDescription>
             </div>
-            <Badge variant={provider.ready ? "default" : provider.enabled ? "destructive" : "outline"}>
+            <Badge variant={provider.ready ? "success" : provider.enabled ? "destructive" : "outline"}>
               {provider.ready ? t("providers.ready") : provider.enabled ? t("providers.notReady") : t("providers.off")}
             </Badge>
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           {provider.missingSecrets.length > 0 ? (
-            <div role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
+            <Notice tone="danger" role="alert">
               <p className="font-medium">{t("providers.missingSecrets")}</p>
               <ul className="list-disc ps-5 font-mono">
                 {provider.missingSecrets.map((n) => (
                   <li key={n}>{n}</li>
                 ))}
               </ul>
-            </div>
+            </Notice>
           ) : null}
           {provider.problems.length > 0 ? (
             <ul className="list-disc ps-5 text-sm text-destructive" role="alert">
@@ -337,7 +338,7 @@ function ProviderCard({ provider, canManage }: { provider: SmsProvider; canManag
               ))}
             </ul>
           ) : null}
-          <details className="rounded-xl border p-3">
+          <details className="rounded-lg border p-3">
             <summary className="min-h-11 cursor-pointer text-sm font-semibold leading-[2.75rem]">{t("providers.edit")}</summary>
             <div className="mt-3 flex flex-col gap-3">
               <FormField label={t("providers.name")}>{(p) => <Input {...p} value={name} onChange={(e) => setName(e.target.value)} disabled={!canManage} maxLength={80} />}</FormField>
@@ -346,7 +347,7 @@ function ProviderCard({ provider, canManage }: { provider: SmsProvider; canManag
                 {t("providers.enabledShort")}
               </label>
               <FormField label={t("providers.config")} hint={t("providers.configHint")}>
-                {(p) => <Textarea {...p} className="min-h-48 rounded-xl font-mono text-xs" value={config} onChange={(e) => setConfig(e.target.value)} disabled={!canManage} spellCheck={false} />}
+                {(p) => <Textarea {...p} className="min-h-48 rounded-md font-mono text-xs" value={config} onChange={(e) => setConfig(e.target.value)} disabled={!canManage} spellCheck={false} />}
               </FormField>
               <FormField label={t("providers.webhookMode")} hint={t("providers.webhookHint")}>
                 {(p) => (
@@ -553,7 +554,7 @@ function DenyList({ overview, canManage }: { overview: SmsOverview; canManage: b
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <FormField label={t("deny.label")} hint={t("deny.hint", { baseline: overview.baselineDenyPrefixes.join(" ") })} error={problem}>
-          {(p) => <Textarea {...p} className="min-h-32 rounded-xl font-mono text-sm" value={text} onChange={(e) => setText(e.target.value)} disabled={!canManage} spellCheck={false} />}
+          {(p) => <Textarea {...p} className="min-h-32 rounded-md font-mono text-sm" value={text} onChange={(e) => setText(e.target.value)} disabled={!canManage} spellCheck={false} />}
         </FormField>
         {save.isError ? <ProblemNotice error={save.error} fallback={t("saveFailed")} /> : null}
         {canManage && text !== stored ? (

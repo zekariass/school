@@ -166,6 +166,11 @@ tab (never in URLs, storage or query caches), so reloading the print page asks y
 
 - Deployed environments supply `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`.
   There are no built-in defaults, so a misconfigured deploy fails fast.
+  `DB_USERNAME` is the API's **runtime login** (a member of `school_runtime`:
+  rows only, no DDL); the migrate job connects as the owner of the schema and
+  creates that login (U-52, `docs/ops/Runbook.md` section 6.1). Locally Flyway
+  runs as `school` and the API connects as `school_app`, which Flyway creates on
+  the first start.
 - Local development uses the `local` Spring profile
   (`apps/backend/src/main/resources/application-local.yaml`), which points
   at the Compose Postgres. `npm run dev` enables it automatically.

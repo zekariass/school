@@ -20,14 +20,14 @@ const TABS = [
 
 /**
  * The segments of the Tutors area: Find a tutor, Group classes, My lessons, Saved, My children. One row of pills that scrolls on a small
- * phone; every pill is a screen of its own (a switch replaces the screen, so Back leaves the area). The active pill is the soft
- * brand colour with a primary-coloured icon, as in the signed-in shell; the row scrolls the active pill into view, so it is never
+ * phone; every pill is a screen of its own (a switch replaces the screen, so Back leaves the area). The active pill is the solid
+ * primary colour with white text (the segmented control's look); the row scrolls the active pill into view, so it is never
  * cut off at the edge. Drawn only inside `DirectoryGate`, i.e. when the API
  * says this person may use the directory.
  */
 export function TutoringTabs({ active }: { active: TutoringTab }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, controlHeights, borderWidths, spacing, minTouchTarget } = useAppTheme();
   const row = useRef<ComponentRef<typeof ScrollView>>(null);
   return (
     <ScrollView
@@ -50,17 +50,20 @@ export function TutoringTabs({ active }: { active: TutoringTab }) {
             onPress={() => {
               if (!on) router.replace(tab.href);
             }}
+            hitSlop={Math.max(0, Math.ceil((minTouchTarget - controlHeights.dense) / 2))}
             style={{
-              minHeight: minTouchTarget,
+              minHeight: controlHeights.dense,
               paddingHorizontal: spacing[4],
               flexDirection: 'row',
               alignItems: 'center',
               gap: spacing[2],
-              borderRadius: radii.full,
-              backgroundColor: on ? colors.accent : colors.muted,
+              borderRadius: radiusRoles.control,
+              borderWidth: borderWidths.hairline,
+              borderColor: on ? colors.primary : colors.border,
+              backgroundColor: on ? colors.primary : colors.raised,
             }}>
-            <SymbolView name={{ ios: tab.ios, android: tab.android, web: tab.android } as SymbolViewProps['name']} size={18} tintColor={on ? colors.primary : colors.mutedForeground} />
-            <Text dense variant="label" style={{ color: on ? colors.accentForeground : colors.foreground }}>
+            <SymbolView name={{ ios: tab.ios, android: tab.android, web: tab.android } as SymbolViewProps['name']} size={18} tintColor={on ? colors.primaryForeground : colors.mutedForeground} />
+            <Text dense variant="button" style={{ color: on ? colors.primaryForeground : colors.foreground }}>
               {t(tab.label)}
             </Text>
           </Pressable>

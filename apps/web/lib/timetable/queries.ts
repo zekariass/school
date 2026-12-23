@@ -24,6 +24,7 @@ export type EntryCheck = S["TimetableEntryCheck"];
 export type EntryTeacher = S["TimetableEntryTeacher"];
 export type EntryTeacherRequest = S["TimetableEntryTeacherRequest"];
 export type Clash = S["TimetableClash"];
+export type UnavailableTeacher = S["TimetableUnavailableTeacher"];
 export type ClassCoverage = S["TimetableClassCoverage"];
 export type CoverageRow = S["TimetableCoverageRow"];
 export type Lesson = S["TimetableLesson"];

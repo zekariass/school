@@ -125,11 +125,11 @@ function QuizRow({ quiz, subjectName, timeZone, onOpen }: { quiz: QuizSummary; s
         type="button"
         onClick={onOpen}
         data-testid="quiz-row"
-        className="flex min-h-11 w-full flex-col gap-2 rounded-2xl border bg-card p-4 text-start shadow-sm transition-colors hover:bg-accent/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="flex min-h-11 w-full flex-col gap-2 rounded-md border bg-card p-4 text-start transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
       >
         <span className="flex flex-wrap items-center gap-2">
-          <Badge variant={quiz.status === "PUBLISHED" ? "default" : "outline"}>{t(`status.${quiz.status}`)}</Badge>
-          {quiz.closed ? <Badge variant="secondary">{t("status.closed")}</Badge> : null}
+          <Badge variant={quiz.status === "PUBLISHED" ? "success" : "outline"}>{t(`status.${quiz.status}`)}</Badge>
+          {quiz.closed ? <Badge variant="info">{t("status.closed")}</Badge> : null}
         </span>
         <span className="text-lg font-bold break-words">{quiz.title}</span>
         {subjectName ? <span className="text-sm text-muted-foreground">{subjectName}</span> : null}

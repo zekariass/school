@@ -135,7 +135,7 @@ function PolicyCard({
               </div>
               <pre
                 tabIndex={0}
-                className="max-h-64 overflow-auto rounded-xl bg-muted/60 p-3 text-sm whitespace-pre-wrap"
+                className="max-h-64 overflow-auto rounded-lg bg-muted/60 p-3 text-sm whitespace-pre-wrap"
                 data-testid={`policy-text-${type}`}
               >
                 {effective.data.content}
@@ -153,7 +153,7 @@ function PolicyCard({
           ) : (
             <ul className="flex flex-col gap-2">
               {own.versions.map((v) => (
-                <li key={v.id} className="flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-sm">
+                <li key={v.id} className="flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-sm">
                   <span className="font-semibold">{v.versionLabel}</span>
                   <Badge variant="secondary">{v.languageCode}</Badge>
                   {v.publishedAt ? (

@@ -15,7 +15,7 @@ export async function generateMetadata() {
 export default function ChildExamsPage({ params }: PageProps<"/[locale]/family/exams/[studentId]">) {
   return (
     <FamilyShell>
-      <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
+      <Suspense fallback={<Skeleton className="h-64 rounded-md" />}>
         <Child params={params} />
       </Suspense>
     </FamilyShell>

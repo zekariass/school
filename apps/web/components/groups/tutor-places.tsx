@@ -13,6 +13,7 @@ import { acceptPlace, declinePlace, gk, removePlace } from "@/lib/groups/queries
 import { knownAgeBand } from "@/lib/groups/rules";
 import type { PlaceReason, RosterPlace } from "@/lib/groups/types";
 import { PlaceChip } from "./home-parts";
+import { Notice } from "@/components/ui/notice";
 
 type Ending = { kind: "decline" | "remove"; entry: RosterPlace } | null;
 
@@ -42,23 +43,23 @@ export function TutorPlaces({ places, maxLearners }: { places: readonly RosterPl
   );
   return (
     <section aria-labelledby="tutor-places" className="flex flex-col gap-3" data-testid="tutor-places">
-      <h2 id="tutor-places" className="flex items-center gap-2 text-lg font-semibold">
-        <UsersIcon className="size-5 text-primary" aria-hidden />
+      <h2 id="tutor-places" className="flex items-center gap-2 text-heading">
+        <UsersIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
       </h2>
       <p className="text-sm text-muted-foreground" data-testid="places-counts">
         {t("counts", { waiting: counts.waiting, accepted: counts.accepted, max: maxLearners ?? 0 })}
       </p>
       {places.length === 0 ? (
-        <p role="status" className="rounded-2xl bg-muted p-4 text-sm" data-testid="places-empty">
+        <Notice tone="neutral" role="status" data-testid="places-empty">
           {t("empty")}
-        </p>
+        </Notice>
       ) : (
         <ul className="flex flex-col gap-2">
           {places.map((entry) => {
             const actions = rosterActions(entry);
             return (
-              <li key={entry.placeId} className="flex flex-col gap-2 rounded-2xl border bg-card p-4" data-testid="place-row" data-status={entry.status}>
+              <li key={entry.placeId} className="flex flex-col gap-2 rounded-lg border bg-card p-4" data-testid="place-row" data-status={entry.status}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-semibold break-words">{entry.firstName}</p>
@@ -73,19 +74,19 @@ export function TutorPlaces({ places, maxLearners }: { places: readonly RosterPl
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {actions.accept ? (
-                    <Button type="button" className="min-h-11" disabled={accept.isPending} onClick={() => accept.mutate(entry.placeId ?? "")} data-testid="place-accept">
+                    <Button type="button" disabled={accept.isPending} onClick={() => accept.mutate(entry.placeId ?? "")} data-testid="place-accept">
                       <CheckIcon aria-hidden />
                       {t("accept")}
                     </Button>
                   ) : null}
                   {actions.decline ? (
-                    <Button type="button" variant="outline" className="min-h-11" onClick={() => setEnding({ kind: "decline", entry })} data-testid="place-decline">
+                    <Button type="button" variant="outline" onClick={() => setEnding({ kind: "decline", entry })} data-testid="place-decline">
                       <XIcon aria-hidden />
                       {t("decline")}
                     </Button>
                   ) : null}
                   {actions.remove ? (
-                    <Button type="button" variant="outline" className="min-h-11" onClick={() => setEnding({ kind: "remove", entry })} data-testid="place-remove">
+                    <Button type="button" variant="outline" onClick={() => setEnding({ kind: "remove", entry })} data-testid="place-remove">
                       <UserMinusIcon aria-hidden />
                       {t("remove")}
                     </Button>

@@ -19,6 +19,7 @@ import { StatusBadge } from "./badges";
 import { AssessmentObjectives } from "./objectives";
 import { UnpublishDialog } from "./unpublish-dialog";
 import { useAssessmentResults } from "./use-grading";
+import { Notice } from "@/components/ui/notice";
 
 type Action = "edit" | "publish" | "unpublish" | "delete" | null;
 
@@ -125,22 +126,22 @@ export function AssessmentDialog({
                 <Fact label={t("facts.absent")} value={String(assessment.counts.absent)} />
                 <Fact label={t("facts.excused")} value={String(assessment.counts.excused)} />
               </dl>
-              {published ? <p className="rounded-xl bg-muted p-3 text-sm">{t("publishedHelp")}</p> : null}
+              {published ? <Notice tone="neutral" role="status">{t("publishedHelp")}</Notice> : null}
               {inPlan ? (
-                <p className="rounded-xl bg-muted p-3 text-sm" data-testid="assessment-in-plan">
+                <Notice tone="neutral" data-testid="assessment-in-plan" role="status">
                   {t("inPlan")}
-                </p>
+                </Notice>
               ) : null}
               {ofQuiz ? (
-                <p className="rounded-xl bg-muted p-3 text-sm" data-testid="assessment-of-quiz">
+                <Notice tone="neutral" data-testid="assessment-of-quiz" role="status">
                   {tq("column")}
-                </p>
+                </Notice>
               ) : null}
               <AssessmentObjectives schoolId={schoolId} classId={classId} assessmentId={assessmentId} canEdit={canWrite && !published} />
               {error && !action ? (
-                <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+                <Notice tone="danger" role="alert">
                   {error}
-                </p>
+                </Notice>
               ) : null}
             </div>
           ) : null}

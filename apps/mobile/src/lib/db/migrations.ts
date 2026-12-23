@@ -1,4 +1,4 @@
-import { OFFLINE_CACHE_STATEMENTS } from '@/lib/offline/cache-sql';
+import { OFFLINE_CACHE_SEAL_STATEMENTS, OFFLINE_CACHE_STATEMENTS } from '@/lib/offline/cache-sql';
 import { OUTBOX_SEALED_TOKEN_STATEMENTS, OUTBOX_STATEMENTS } from '@/lib/sync/outbox-sql';
 
 /** Migration 2 as shipped with M6c (frozen: a later migration copies its rows and drops the table). */
@@ -81,7 +81,17 @@ export const MIGRATIONS: readonly Migration[] = [
     name: 'add_outbox_sealed_token',
     statements: OUTBOX_SEALED_TOKEN_STATEMENTS,
   },
+  {
+    // Data at rest (U-55): the cache is sealed from now on, so its clear rows go (fetched again); the outbox's clear rows are
+    // sealed in place by `sqlOutboxStorage.load` (SQL cannot seal). `database.ts` vacuums once after this migration.
+    version: 6,
+    name: 'seal_offline_data',
+    statements: OFFLINE_CACHE_SEAL_STATEMENTS,
+  },
 ];
+
+/** The migration after which the file is vacuumed once, so the clear text of earlier builds leaves the free pages. */
+export const SEALED_SINCE_VERSION = 6;
 
 /** Throws unless versions are 1, 2, 3, … with a name and at least one statement each. */
 export function validateMigrations(migrations: readonly Migration[]): void {
@@ -136,4 +146,24 @@ export async function runMigrations(
     });
   }
   return migrations.length;
+}
+
+/**
+ * Opens the app database the way every connection must (U-55): write-ahead log, and `secure_delete` so a deleted or replaced
+ * row is overwritten with zeros instead of lingering in a free page (it is a per-connection setting). Then migrates, and when
+ * this start crossed migration {@link SEALED_SINCE_VERSION} (an earlier build had written clear rows) vacuums once and
+ * truncates the log, so nothing of the clear text stays in the file.
+ */
+export async function prepareDatabase(db: MigrationDatabase, migrations: readonly Migration[] = MIGRATIONS): Promise<{ version: number; vacuumed: boolean }> {
+  await db.execAsync('PRAGMA journal_mode = WAL');
+  await db.execAsync('PRAGMA secure_delete = ON');
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  const before = row?.user_version ?? 0;
+  const version = await runMigrations(db, migrations);
+  const vacuumed = before > 0 && before < SEALED_SINCE_VERSION && version >= SEALED_SINCE_VERSION;
+  if (vacuumed) {
+    await db.execAsync('VACUUM');
+    await db.execAsync('PRAGMA wal_checkpoint(TRUNCATE)');
+  }
+  return { version, vacuumed };
 }

@@ -9,7 +9,7 @@ import type { Assignment, AssignmentStatus } from '@/lib/assignments/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { ProblemBanner } from '../problem-banner';
-import { Button, EmptyState, Text } from '../ui';
+import { Button, EmptyState, SectionLabel, Text } from '../ui';
 
 import { NeedsConnection } from './needs-connection';
 import { WorkCard } from './work-card';
@@ -46,7 +46,7 @@ export function StudentWorkList({ schoolId, studentId, forGuardian }: { schoolId
         const rows = inGroup(entries, group);
         return (
           <View key={group} style={{ gap: spacing[3] }}>
-            <Text variant="heading">{t(GROUP_LABEL[group])}</Text>
+            <SectionLabel label={t(GROUP_LABEL[group])} />
             {rows.length === 0 ? <Text variant="caption">{t(GROUP_EMPTY[group])}</Text> : null}
             {rows.map((entry) => (
               <WorkCard
@@ -61,7 +61,7 @@ export function StudentWorkList({ schoolId, studentId, forGuardian }: { schoolId
           </View>
         );
       })}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.assignments.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.assignments.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
       {query.isError && !query.isFetchingNextPage ? <Button variant="ghost" label={t('common.retry')} onPress={() => void query.fetchNextPage()} /> : null}
     </View>
   );
@@ -90,7 +90,7 @@ export function ClassAssignmentsList({ schoolId, classId, status }: { schoolId: 
       {assignments.map((assignment) => (
         <WorkCard key={assignment.id} assignment={assignment} classMode onPress={() => openAssignment(assignment)} />
       ))}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.assignments.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.assignments.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
     </View>
   );
 }

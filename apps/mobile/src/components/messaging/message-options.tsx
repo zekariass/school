@@ -112,7 +112,7 @@ export function MessageOptions({
               }
             />
           ) : null}
-          {has('report') ? <Button variant="ghost" label={t('mobile.moderation.action')} onPress={() => { onClose(); handlers.report(); }} /> : null}
+          {has('report') ? <Button fullWidth={false} variant="ghost" label={t('mobile.moderation.action')} onPress={() => { onClose(); handlers.report(); }} /> : null}
           {has('block') ? (
             <Button
               variant="destructive"

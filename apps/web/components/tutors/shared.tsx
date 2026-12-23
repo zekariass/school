@@ -10,6 +10,7 @@ import { errorMessage } from "@/lib/console/errors";
 import { tk } from "@/lib/tutors/queries";
 import { REASON_CODES, type TutorProfile } from "@/lib/tutors/types";
 import { knownOr, type Tone } from "@/lib/tutors/view";
+import { Notice } from "@/components/ui/notice";
 
 /** A small status label: the colour follows the tone, the meaning is always in the words too. */
 export function ToneBadge({ tone, children, testId }: { tone: Tone; children: React.ReactNode; testId?: string }) {
@@ -97,8 +98,8 @@ export function SavedNote({ show }: { show: boolean }) {
 export function InlineProblem({ error, fallback }: { error: unknown; fallback: string }) {
   const text = useProblemText();
   return (
-    <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+    <Notice tone="danger" role="alert">
       {text(error, fallback)}
-    </p>
+    </Notice>
   );
 }

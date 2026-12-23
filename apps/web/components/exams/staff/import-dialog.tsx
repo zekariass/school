@@ -15,6 +15,7 @@ import { importQuestions } from "@/lib/exams/staff/bank-queries";
 import { exk } from "@/lib/exams/staff/keys";
 import type { ImportResult } from "@/lib/exams/staff/types";
 import { useKeyTracker } from "./use-banks";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * Questions from a CSV file or pasted text. The file is read in the browser and sent as text; the API takes all of it or none
@@ -69,7 +70,7 @@ export function ImportDialog({ schoolId, bankId, onClose }: { schoolId: string; 
         else send.mutate();
       }}
     >
-      <details className="rounded-xl bg-muted p-3 text-sm">
+      <details className="rounded-lg bg-muted p-3 text-sm">
         <summary className="min-h-6 cursor-pointer font-semibold">{t("formatTitle")}</summary>
         <p className="mt-2">{t("format")}</p>
         <pre className="mt-2 overflow-x-auto rounded-lg bg-card p-2 text-xs" dir="ltr">
@@ -95,7 +96,7 @@ export function ImportDialog({ schoolId, bankId, onClose }: { schoolId: string; 
         )}
       </FormField>
       {result ? (
-        <div role="alert" className="flex flex-col gap-1 rounded-2xl bg-destructive/10 p-3 text-sm text-destructive" data-testid="import-problems">
+        <Notice tone="danger" role="alert" data-testid="import-problems">
           <p className="font-semibold">{t("nothingImported")}</p>
           <ul className="max-h-48 overflow-y-auto">
             {result.problems.map((problem, index) => (
@@ -105,7 +106,7 @@ export function ImportDialog({ schoolId, bankId, onClose }: { schoolId: string; 
               </li>
             ))}
           </ul>
-        </div>
+        </Notice>
       ) : null}
     </FormDialog>
   );

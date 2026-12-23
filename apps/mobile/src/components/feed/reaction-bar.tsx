@@ -8,7 +8,6 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Text } from '../ui';
 
-import { Tint } from './tint';
 
 const GLYPH: Record<ReactionType, string> = { HEART: '❤️', LIKE: '👍', CLAP: '👏', STAR: '⭐' };
 
@@ -31,7 +30,7 @@ export function ReactionBar({
   children?: ReactNode;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
 
   return (
     <View style={{ flexDirection: 'row', gap: spacing[1], flexWrap: 'wrap', alignItems: 'center' }}>
@@ -56,14 +55,13 @@ export function ReactionBar({
               alignItems: 'center',
               justifyContent: 'center',
               gap: 4,
-              borderRadius: radii.full,
+              borderRadius: radiusRoles.control,
               overflow: 'hidden',
               borderWidth: selected ? 2 : 1,
               borderColor: selected ? colors.primary : colors.border,
-              backgroundColor: pressed ? colors.muted : colors.card,
+              backgroundColor: selected ? colors.primarySoft : pressed ? colors.pressed : colors.raised,
               opacity: disabled ? 0.5 : 1,
             })}>
-            {selected ? <Tint color={colors.primary} opacity={0.14} /> : null}
             <Text accessibilityElementsHidden importantForAccessibility="no" style={{ fontSize: 16, lineHeight: 22 }}>
               {GLYPH[reaction]}
             </Text>

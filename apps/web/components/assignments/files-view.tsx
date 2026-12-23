@@ -34,7 +34,7 @@ export function FilesView({ files, label }: { files: readonly AssignmentFile[]; 
                 type="button"
                 onClick={() => setOpen(index)}
                 aria-label={t("open", { number: index + 1, total: images.length })}
-                className="block aspect-square w-full overflow-hidden rounded-xl bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="block aspect-square w-full overflow-hidden rounded-lg bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                 data-testid="assignment-picture"
               >
                 <MediaImage mediaId={file.mediaId} variant="SMALL" alt={t("alt", { number: index + 1, total: images.length })} width={file.width ?? 400} height={file.height ?? 400} className="size-full object-cover" />
@@ -90,7 +90,7 @@ function DocumentRow({ file, number, total }: { file: AssignmentFile; number: nu
 
   return (
     <li className="flex flex-col gap-1" data-testid="assignment-document">
-      <div className="flex items-center gap-3 rounded-xl border p-3">
+      <div className="flex items-center gap-3 rounded-lg border p-3">
         <FileTextIcon className="size-8 shrink-0 text-muted-foreground" aria-hidden />
         <span className="min-w-0 flex-1 text-sm font-medium">{t("document", { number, total })}</span>
         <Button type="button" variant="outline" size="sm" onClick={() => void openDocument()} disabled={busy} data-testid="assignment-document-open">

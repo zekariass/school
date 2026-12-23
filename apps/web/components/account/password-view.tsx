@@ -23,9 +23,9 @@ export function PasswordView({ hasPassword }: { hasPassword: boolean }) {
             {t("back")}
           </Link>
         </Button>
-        <h1 className="mt-2 flex items-center gap-3 text-2xl font-bold">
-          <span aria-hidden className="grid size-10 place-items-center rounded-xl bg-accent">
-            <KeyRoundIcon className="size-5 text-primary" />
+        <h1 className="mt-2 flex items-center gap-3 text-title1">
+          <span aria-hidden className="grid size-10 place-items-center rounded-md bg-accent">
+            <KeyRoundIcon className="size-5 text-brand" />
           </span>
           {hasPassword ? t("changeTitle") : t("setTitle")}
         </h1>

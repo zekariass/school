@@ -32,7 +32,7 @@ import org.springframework.stereotype.Component;
  * manager's reason text); as a teacher, the rolls they took (class, date, slot, time). Never another child's mark, the roll of
  * the class, or a classmate's check-in.</li>
  * <li><b>Erasure of a student:</b> the marks, the absence reports, the card credentials, the check-ins and their removals are
- * deleted (the check-in ledger through the transaction-local hatch of {@link AttendanceLedgerErasure}); rows of a school under a
+ * deleted (the check-in ledger through the database purge function that {@link AttendanceLedgerErasure} calls); rows of a school under a
  * legal hold stay ({@code LEGAL_HOLD}). The roll itself (who took it, when) is the class's record and stays.</li>
  * <li><b>Erasure of a reporter:</b> the notes of the absence reports they filed are cleared; the report (dates, code, status)
  * stays as the child's record.</li>

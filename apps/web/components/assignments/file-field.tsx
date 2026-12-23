@@ -45,7 +45,7 @@ export function FileField({
         <ul className="flex flex-wrap gap-3">
           {files.map((file, index) => (
             <li key={file.mediaId} className="flex w-28 flex-col gap-1" data-testid="assignment-field-file">
-              <span className="grid size-28 place-items-center overflow-hidden rounded-xl bg-muted">
+              <span className="grid size-28 place-items-center overflow-hidden rounded-md bg-muted">
                 {file.kind === "IMAGE" ? (
                   <MediaImage mediaId={file.mediaId} variant="THUMB" alt={t("fileAlt", { number: index + 1 })} width={112} height={112} className="size-full object-cover" />
                 ) : (

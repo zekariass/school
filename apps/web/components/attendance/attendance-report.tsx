@@ -10,7 +10,7 @@ import { SelectField } from "@/components/school/fields";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { attendancePageAccess } from "@/lib/attendance/access";
 import { ak, downloadAttendanceCsv, fetchAttendanceReport } from "@/lib/attendance/queries";
 import { csvFileName, isValidRange, sumReport, type ReportFilters } from "@/lib/attendance/report";
@@ -19,6 +19,7 @@ import { saveBlob } from "@/lib/points/queries";
 import { fetchClasses, fetchRoster, fetchStudents, sk } from "@/lib/school/queries";
 import { useDebounced } from "@/lib/school/use-debounced";
 import { ExportError } from "./export-error";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * Attendance marks per student and class over school-local dates, for teachers (a class they teach) and for
@@ -78,11 +79,11 @@ export function AttendanceReport() {
         <StudentFilter classId={classId} canSearchSchool={access.canSeeSchoolWide} value={student} onChange={setStudent} />
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           {t("from")}
-          <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="h-11" data-testid="report-from" />
+          <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} data-testid="report-from" />
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           {t("to")}
-          <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="h-11" data-testid="report-to" />
+          <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} data-testid="report-to" />
         </label>
       </div>
 
@@ -96,9 +97,9 @@ export function AttendanceReport() {
       {exportCsv.isError ? <ExportError error={exportCsv.error} fallback={t("exportFailed")} /> : null}
 
       {!rangeOk ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {t("badRange")}
-        </p>
+        </Notice>
       ) : needsClass ? (
         <EmptyNotice>{t("needClass")}</EmptyNotice>
       ) : report.isPending ? (
@@ -109,39 +110,37 @@ export function AttendanceReport() {
         <EmptyNotice>{t("empty")}</EmptyNotice>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border">
-            <Table data-testid="attendance-report-table">
-              <caption className="sr-only">{t("caption")}</caption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("studentColumn")}</TableHead>
-                  <TableHead scope="col">{t("classColumn")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("marked")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("present")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("absent")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("late")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("excused")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("leftEarly")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("minutesLate")}</TableHead>
+          <Table data-testid="attendance-report-table">
+            <caption className="sr-only">{t("caption")}</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("studentColumn")}</TableHead>
+                <TableHead scope="col">{t("classColumn")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("marked")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("present")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("absent")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("late")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("excused")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("leftEarly")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("minutesLate")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={`${row.studentId}:${row.classId}`}>
+                  <TableCell className="font-medium">{row.studentName}</TableCell>
+                  <TableCell>{row.className}</TableCell>
+                  <TableNumberCell>{row.marked ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.present ?? 0}</TableNumberCell>
+                  <TableNumberCell className="font-bold">{row.absent ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.late ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.excused ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.leftEarly ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.minutesLate ?? 0}</TableNumberCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={`${row.studentId}:${row.classId}`}>
-                    <TableCell className="font-medium">{row.studentName}</TableCell>
-                    <TableCell>{row.className}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.marked ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.present ?? 0}</TableCell>
-                    <TableCell className="text-end font-bold tabular-nums">{row.absent ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.late ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.excused ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.leftEarly ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.minutesLate ?? 0}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
           <p className="text-sm text-muted-foreground" data-testid="report-sum">
             {t("sum", { rows: rows.length })} · {t("marked")} {totals.marked} · {t("absent")} {totals.absent} · {t("late")} {totals.late}
           </p>
@@ -209,7 +208,7 @@ function StudentFilter({
         {t("student")}
         <span className="flex min-h-11 items-center justify-between gap-2 rounded-lg border px-3">
           <span className="truncate">{value.name}</span>
-          <button type="button" aria-label={t("studentClear")} onClick={() => onChange(null)} className="grid size-9 place-items-center rounded-full hover:bg-accent">
+          <button type="button" aria-label={t("studentClear")} onClick={() => onChange(null)} className="grid size-9 place-items-center rounded-md hover:bg-accent">
             <XIcon className="size-4" aria-hidden />
           </button>
         </span>
@@ -225,7 +224,7 @@ function StudentFilter({
         <Input
           id="attendance-student-search"
           type="search"
-          className="h-11 ps-9"
+          className="ps-9"
           placeholder={t("studentSearch")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -233,7 +232,7 @@ function StudentFilter({
         />
       </div>
       {q.length >= 2 && !found.isPending && !found.isError ? (
-        <ul className="absolute top-full z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border bg-popover shadow-md" data-testid="report-student-results">
+        <ul className="absolute top-full z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border bg-popover" data-testid="report-student-results">
           {results.length === 0 ? (
             <li className="p-3 text-sm font-normal text-muted-foreground">{t("studentNone")}</li>
           ) : (

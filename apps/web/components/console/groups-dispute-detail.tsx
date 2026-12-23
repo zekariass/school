@@ -85,7 +85,7 @@ function Detail({ dispute }: { dispute: PlatformGroupDispute }) {
 
   return (
     <>
-      <dl className="grid gap-x-6 gap-y-3 rounded-3xl border bg-card p-5 text-sm sm:grid-cols-[12rem_1fr]" data-testid="group-dispute-detail">
+      <dl className="grid gap-x-6 gap-y-3 rounded-lg border bg-card p-5 text-sm sm:grid-cols-[12rem_1fr]" data-testid="group-dispute-detail">
         {reference ? (
           <>
             <dt className="text-muted-foreground">{t("reference")}</dt>
@@ -113,15 +113,15 @@ function Detail({ dispute }: { dispute: PlatformGroupDispute }) {
         <dd data-testid="group-dispute-released">{dispute.released ? t("released") : t("pending")}</dd>
       </dl>
 
-      <section className="flex flex-col gap-2 rounded-3xl border bg-card p-5 text-sm" aria-label={t("dispute")} data-testid="group-dispute">
-        <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <FlagIcon className="size-5 text-primary" aria-hidden />
+      <section className="flex flex-col gap-2 rounded-lg border bg-card p-5 text-sm" aria-label={t("dispute")} data-testid="group-dispute">
+        <h2 className="flex items-center gap-2 text-heading">
+          <FlagIcon className="size-5 text-brand" aria-hidden />
           {t("dispute")}
         </h2>
         <p>{open ? t("open") : dispute.outcome === "REFUNDED" ? t("decidedRefunded") : t("decidedCompleted")}</p>
         {dispute.reasonCode ? <p className="text-muted-foreground">{td(dispute.reasonCode)}</p> : null}
         {dispute.note ? (
-          <p className="rounded-2xl bg-muted/60 p-3 whitespace-pre-wrap break-words" data-testid="group-dispute-note">
+          <p className="rounded-lg bg-muted/60 p-3 whitespace-pre-wrap break-words" data-testid="group-dispute-note">
             {dispute.note}
           </p>
         ) : null}
@@ -130,11 +130,11 @@ function Detail({ dispute }: { dispute: PlatformGroupDispute }) {
 
       {open ? (
         <div className="flex flex-wrap gap-2" data-testid="group-dispute-actions">
-          <Button type="button" className="min-h-11" onClick={() => setOutcome("COMPLETED")} data-testid="group-decide-completed">
+          <Button type="button" onClick={() => setOutcome("COMPLETED")} data-testid="group-decide-completed">
             <CheckIcon aria-hidden />
             {t("decideCompleted")}
           </Button>
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setOutcome("REFUNDED")} data-testid="group-decide-refunded">
+          <Button type="button" variant="outline" onClick={() => setOutcome("REFUNDED")} data-testid="group-decide-refunded">
             <RotateCcwIcon aria-hidden />
             {t("decideRefunded")}
           </Button>

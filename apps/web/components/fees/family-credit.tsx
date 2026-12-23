@@ -11,7 +11,7 @@ import { errorMessage } from "@/lib/console/errors";
 import { FEES_GC_MS, fetchFamilyCredits, fk, type GuardianCredit } from "@/lib/fees/queries";
 import { Money, useMoney } from "./fees-ui";
 
-const LINK = "inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline";
+const LINK = "inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline";
 
 export function useFamilyCredits(studentId?: string) {
   return useQuery({ queryKey: fk.familyCredits(studentId), queryFn: () => fetchFamilyCredits(studentId), gcTime: FEES_GC_MS, retry: false });
@@ -33,7 +33,7 @@ export function FamilyCredits({ studentId }: { studentId?: string }) {
         {tf("back")}
       </Link>
       <header className="flex flex-col gap-1">
-        <h1 id="family-credit-title" className="text-3xl font-bold">
+        <h1 id="family-credit-title" className="text-title1">
           {t("title")}
         </h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
@@ -67,10 +67,10 @@ function Account({ account }: { account: GuardianCredit }) {
     <Card className="shadow-none">
       <CardContent className="flex flex-col gap-3">
         <div>
-          <h2 className="text-lg font-bold">{account.studentName}</h2>
+          <h2 className="text-heading">{account.studentName}</h2>
           <p className="text-sm text-muted-foreground">{account.schoolName}</p>
         </div>
-        <p className="text-2xl font-extrabold tabular-nums">{t("balance", { amount: money(account.balanceMinor, account.currencyCode) })}</p>
+        <p className="font-heading text-title2 tabular-nums">{t("balance", { amount: money(account.balanceMinor, account.currencyCode) })}</p>
         <h3 className="text-sm font-semibold">{t("history")}</h3>
         <ul className="flex flex-col divide-y">
           {account.entries.map((entry) => {

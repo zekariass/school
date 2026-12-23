@@ -7,6 +7,7 @@ import { periodLabel } from "@/lib/timetable/lessons";
 import type { NameIndex } from "@/lib/timetable/lookups";
 import type { BellPeriod, Clash, Entry } from "@/lib/timetable/queries";
 import { weekdayName } from "@/lib/timetable/week";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * What a lesson would collide with, as the API reported it (`entries/check`, or the 409 `clashes` of a write): a class, a
@@ -30,7 +31,7 @@ export function ClashNotice({
   if (clashes.length === 0) return null;
   const views = describeClashes(clashes, entries);
   return (
-    <div role="alert" className="flex flex-col gap-2 rounded-2xl bg-destructive/10 p-3 text-sm text-destructive" data-testid="clash-notice">
+    <Notice tone="danger" role="alert" data-testid="clash-notice">
       <p className="flex items-center gap-2 font-semibold">
         <TriangleAlertIcon className="size-4 shrink-0" aria-hidden />
         {title ?? t("title")}
@@ -51,6 +52,6 @@ export function ClashNotice({
           return <li key={`${view.entryId}-${view.kind}-${view.teacherId ?? index}`}>{t(`detail.${view.kind}`, params)}</li>;
         })}
       </ul>
-    </div>
+    </Notice>
   );
 }

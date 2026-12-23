@@ -17,6 +17,7 @@ import type { LibraryCollection } from "@/lib/library/types";
 import { COLLECTION_MAX } from "@/lib/library/view";
 import { CollectionFormDialog } from "./collection-form";
 import { useCollections } from "./use-library";
+import { Notice } from "@/components/ui/notice";
 
 /** The visibility of a collection in words and an icon. */
 export function VisibilityNote({ visibility }: { visibility: LibraryCollection["visibility"] }) {
@@ -61,18 +62,18 @@ export function CollectionsView({ canCreate }: { canCreate: boolean }) {
             <li key={collection.id}>
               <Link
                 href={collectionPath(school.slug, collection.id)}
-                className="flex h-full flex-col gap-1.5 rounded-2xl border bg-card p-4 transition-colors hover:bg-accent/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="flex h-full flex-col gap-1.5 rounded-lg border bg-card p-4 transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                 data-testid="library-collection-card"
               >
                 <span className="flex items-center gap-2">
-                  <FolderIcon className="size-5 shrink-0 text-primary" aria-hidden />
+                  <FolderIcon className="size-5 shrink-0 text-brand" aria-hidden />
                   <span className="line-clamp-2 text-base font-bold break-words">{collection.title}</span>
                 </span>
                 {collection.description ? <span className="line-clamp-2 text-sm text-muted-foreground">{collection.description}</span> : null}
                 <span className="mt-auto flex flex-wrap items-center gap-x-3 pt-1 text-xs text-muted-foreground">
                   <span>{t("count", { count: collection.resourceCount })}</span>
                   <VisibilityNote visibility={collection.visibility} />
-                  {collection.mine ? <span className="font-semibold text-primary">{t("mine")}</span> : null}
+                  {collection.mine ? <span className="font-semibold text-brand">{t("mine")}</span> : null}
                 </span>
               </Link>
             </li>
@@ -146,9 +147,9 @@ export function AddToCollectionDialog({ schoolId, resourceId, onClose }: { schoo
           </ul>
         )}
         {error ? (
-          <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+          <Notice tone="danger" role="alert">
             {error}
-          </p>
+          </Notice>
         ) : null}
         <div className="flex flex-wrap justify-between gap-2">
           <Button type="button" variant="ghost" onClick={() => setCreating(true)} disabled={add.isPending}>

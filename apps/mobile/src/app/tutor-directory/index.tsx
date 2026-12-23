@@ -61,7 +61,7 @@ function Search({ capabilities }: { capabilities: DirectoryCapabilities }) {
           <EmptyState icon={ICON} title={t('mobile.tutoring.find.emptyTitle')} body={t(filtered ? 'mobile.tutoring.find.emptyFiltered' : 'mobile.tutoring.find.empty')}>
             {filtered ? (
               <Button
-                variant="ghost"
+                variant="secondary"
                 label={t('mobile.tutoring.filters.reset')}
                 onPress={() => {
                   setFiltersKey((key) => key + 1);
@@ -71,7 +71,7 @@ function Search({ capabilities }: { capabilities: DirectoryCapabilities }) {
             ) : null}
           </EmptyState>
         ) : null}
-        {results.hasNextPage && !results.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={results.isFetchingNextPage} onPress={() => void results.fetchNextPage()} /> : null}
+        {results.hasNextPage && !results.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={results.isFetchingNextPage} onPress={() => void results.fetchNextPage()} /> : null}
       </View>
     </View>
   );
@@ -95,13 +95,13 @@ function Ordering({ ordering }: { ordering: SearchOrdering | undefined }) {
         onPress={() => setOpen((value) => !value)}
         style={{ minHeight: minTouchTarget, flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name={{ ios: 'info.circle', android: 'info', web: 'info' } as SymbolViewProps['name']} size={18} tintColor={colors.primary} />
+          <SymbolView name={{ ios: 'info.circle', android: 'info', web: 'info' } as SymbolViewProps['name']} size={18} tintColor={colors.brand} />
         </View>
         <Text variant="label" tone="primary" style={{ flex: 1 }}>
           {t('tutorDirectory.ordering.title')}
         </Text>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name={{ ios: open ? 'chevron.up' : 'chevron.down', android: open ? 'expand_less' : 'expand_more', web: 'expand_more' } as SymbolViewProps['name']} size={14} tintColor={colors.primary} />
+          <SymbolView name={{ ios: open ? 'chevron.up' : 'chevron.down', android: open ? 'expand_less' : 'expand_more', web: 'expand_more' } as SymbolViewProps['name']} size={14} tintColor={colors.brand} />
         </View>
       </Pressable>
       {open ? (

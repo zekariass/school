@@ -98,7 +98,6 @@ function NewReport({ scope, types, loading, error }: { scope: ReportScope; types
                         {...props}
                         type={param.kind === "DATE" ? "date" : "number"}
                         inputMode={param.kind === "YEAR" ? "numeric" : undefined}
-                        className="h-11"
                         value={values[param.name] ?? ""}
                         onChange={(event) => setValues({ ...values, [param.name]: event.target.value })}
                       />
@@ -114,7 +113,7 @@ function NewReport({ scope, types, loading, error }: { scope: ReportScope; types
               </p>
             ) : null}
             <div>
-              <Button type="submit" className="min-h-11" disabled={!chosen || !!problem || start.isPending}>
+              <Button type="submit" disabled={!chosen || !!problem || start.isPending}>
                 {start.isPending ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : <PlayIcon className="size-4" aria-hidden />}
                 {start.isPending ? t("starting") : t("start")}
               </Button>
@@ -150,10 +149,10 @@ function Jobs({ scope }: { scope: ReportScope }) {
   );
 }
 
-const STATUS_TONE: Record<JobStatus, "default" | "secondary" | "destructive" | "outline"> = {
-  QUEUED: "secondary",
-  RUNNING: "secondary",
-  COMPLETED: "default",
+const STATUS_TONE: Record<JobStatus, "success" | "info" | "destructive" | "outline"> = {
+  QUEUED: "info",
+  RUNNING: "info",
+  COMPLETED: "success",
   FAILED: "destructive",
   CANCELLED: "outline",
   EXPIRED: "outline",
@@ -187,7 +186,7 @@ function JobRow({ scope, job, now }: { scope: ReportScope; job: ReportJob; now: 
   const failure = [open, cancel, remove].find((m) => m.isError);
 
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border bg-card p-4" data-testid="download-row">
+    <div className="flex flex-col gap-2 rounded-lg border bg-card p-4" data-testid="download-row">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="font-semibold">{label(job.type)}</h3>
@@ -200,8 +199,8 @@ function JobRow({ scope, job, now }: { scope: ReportScope; job: ReportJob; now: 
       {isActive(job) ? (
         <div className="flex flex-col gap-1" role="status">
           {progress !== null ? (
-            <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
-              <div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
+            <div className="h-2 overflow-hidden rounded-sm bg-muted" aria-hidden>
+              <div className="h-full rounded-sm bg-primary" style={{ width: `${progress}%` }} />
             </div>
           ) : null}
           <p className="text-sm text-muted-foreground">
@@ -222,19 +221,19 @@ function JobRow({ scope, job, now }: { scope: ReportScope; job: ReportJob; now: 
 
       <div className="flex flex-wrap gap-2">
         {canDownload(job, now) ? (
-          <Button className="min-h-11" disabled={open.isPending} onClick={() => open.mutate()}>
+          <Button disabled={open.isPending} onClick={() => open.mutate()}>
             {open.isPending ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : <DownloadIcon className="size-4" aria-hidden />}
             {t("download")}
           </Button>
         ) : null}
         {isActive(job) && !job.cancelRequested ? (
-          <Button variant="outline" className="min-h-11" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
+          <Button variant="outline" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
             <XIcon className="size-4" aria-hidden />
             {t("cancel")}
           </Button>
         ) : null}
         {!isActive(job) ? (
-          <Button variant="ghost" className="min-h-11" disabled={remove.isPending} onClick={() => remove.mutate()}>
+          <Button variant="ghost" disabled={remove.isPending} onClick={() => remove.mutate()}>
             <Trash2Icon className="size-4" aria-hidden />
             {job.status === "COMPLETED" ? t("deleteFile") : t("remove")}
           </Button>

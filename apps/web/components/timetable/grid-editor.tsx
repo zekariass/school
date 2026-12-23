@@ -9,15 +9,24 @@ import { CheckboxField, SelectField } from "@/components/school/fields";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/console/errors";
-import { clashesOfError } from "@/lib/timetable/clash";
+import { clashesOfError, unavailableOfError } from "@/lib/timetable/clash";
 import { buildGrid, filterEntries, gridWeekdays, isSameSlot, movedRequest, type GridMode } from "@/lib/timetable/grid";
 import { hhmm, periodLabel } from "@/lib/timetable/lessons";
 import type { Lookups, NameIndex } from "@/lib/timetable/lookups";
-import { checkEntry, refreshAfterLessonChange, replaceEntry, setEntryLocked, type BellPeriod, type Clash, type Entry, type Version } from "@/lib/timetable/queries";
+import { checkEntry, refreshAfterLessonChange, replaceEntry, setEntryLocked, type BellPeriod, type Clash, type Entry, type UnavailableTeacher, type Version } from "@/lib/timetable/queries";
 import { weekdayName } from "@/lib/timetable/week";
 import { cn } from "@/lib/utils";
 import { ClashNotice } from "./clash-notice";
 import { EntryDialog, type EntryPreset } from "./entry-dialog";
+import { UnavailableNotice } from "./unavailable-notice";
+
+/** A lesson dropped on a cell; `acknowledge` is set when the person chose to move it although a teacher is marked unavailable there. */
+interface MoveTarget {
+  entry: Entry;
+  weekday: number;
+  periodId: string;
+  acknowledge?: boolean;
+}
 
 /**
  * The grid of one class (or, read-only, one teacher or one room): periods down, weekdays across. In a DRAFT a class's lessons
@@ -52,6 +61,7 @@ export function GridEditor({
   const [dialog, setDialog] = useState<{ entry?: Entry; preset?: EntryPreset } | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
   const [moveClashes, setMoveClashes] = useState<Clash[]>([]);
+  const [moveUnavailable, setMoveUnavailable] = useState<{ target: MoveTarget; unavailable: UnavailableTeacher[] } | null>(null);
 
   const options: Record<GridMode, { value: string; label: string }[]> = {
     class: lookups.classes.map((c) => ({ value: c.id, label: c.name })),
@@ -65,22 +75,27 @@ export function GridEditor({
   const canEdit = editable && mode === "class";
 
   const move = useMutation({
-    mutationFn: async (target: { entry: Entry; weekday: number; periodId: string }) => {
+    mutationFn: async (target: MoveTarget): Promise<{ clashes: Clash[]; unavailable: UnavailableTeacher[] }> => {
       const body = movedRequest(target.entry, target.weekday, target.periodId);
       const check = await checkEntry(school.id, version.id, { ...body, entryId: target.entry.id });
-      if (!check.ok) return check.clashes;
-      await replaceEntry(school.id, version.id, target.entry.id, body);
-      return [] as Clash[];
+      if (!check.ok) return { clashes: check.clashes, unavailable: [] };
+      // A teacher the school marked unavailable is a warning: ask before moving, then send the acknowledgement.
+      if (!target.acknowledge && check.unavailable.length > 0) return { clashes: [], unavailable: check.unavailable };
+      await replaceEntry(school.id, version.id, target.entry.id, target.acknowledge ? { ...body, acknowledgeUnavailable: true } : body);
+      return { clashes: [], unavailable: [] };
     },
-    onSuccess: async (clashes) => {
+    onSuccess: async ({ clashes, unavailable }, target) => {
       setMoveClashes(clashes);
-      if (clashes.length === 0) toast.success(t("moved"));
+      setMoveUnavailable(unavailable.length > 0 ? { target, unavailable } : null);
+      if (clashes.length === 0 && unavailable.length === 0) toast.success(t("moved"));
       await refreshAfterLessonChange(queryClient, school.id, version.id);
     },
-    onError: (error) => {
+    onError: (error, target) => {
       // A race the index caught, or any other refusal: the API's own words.
       setMoveClashes(clashesOfError(error));
-      toast.error(errorMessage(error, t("moveFailed")));
+      const unavailable = unavailableOfError(error);
+      setMoveUnavailable(unavailable.length > 0 ? { target, unavailable } : null);
+      if (unavailable.length === 0) toast.error(errorMessage(error, t("moveFailed")));
     },
   });
 
@@ -97,6 +112,7 @@ export function GridEditor({
     const entry = entries.find((e) => e.id === dragging);
     setDragging(null);
     if (!entry || isSameSlot(entry, weekday, periodId)) return;
+    setMoveUnavailable(null);
     move.mutate({ entry, weekday, periodId });
   }
 
@@ -111,6 +127,7 @@ export function GridEditor({
           onChange={(v) => {
             setMode(v as GridMode);
             setMoveClashes([]);
+            setMoveUnavailable(null);
           }}
           options={[
             { value: "class", label: t("modes.class") },
@@ -132,13 +149,25 @@ export function GridEditor({
       {canEdit ? <p className="text-sm text-muted-foreground">{t("dragHint")}</p> : null}
 
       {moveClashes.length > 0 ? <ClashNotice clashes={moveClashes} entries={entries} periods={periods} names={names} title={t("moveClash")} /> : null}
+      {moveUnavailable ? (
+        <UnavailableNotice unavailable={moveUnavailable.unavailable} periods={periods} names={names} title={t("moveUnavailable")}>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" size="sm" className="min-h-11" disabled={move.isPending} onClick={() => move.mutate({ ...moveUnavailable.target, acknowledge: true })}>
+              {t("moveAnyway")}
+            </Button>
+            <Button type="button" size="sm" variant="outline" className="min-h-11" onClick={() => setMoveUnavailable(null)}>
+              {t("moveCancel")}
+            </Button>
+          </div>
+        </UnavailableNotice>
+      ) : null}
 
       {options[mode].length === 0 ? (
-        <p role="status" className="rounded-2xl border border-dashed p-6 text-center text-muted-foreground">
+        <p role="status" className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">
           {t(`none.${mode}`)}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border" data-testid="grid">
+        <div className="overflow-x-auto rounded-lg border" data-testid="grid">
           <table className="w-full min-w-[40rem] border-collapse text-sm">
             <caption className="sr-only">{t("caption", { name: options[mode].find((o) => o.value === currentId)?.label ?? "" })}</caption>
             <thead>
@@ -209,7 +238,7 @@ export function GridEditor({
                         {canEdit && cell.entries.length === 0 ? (
                           <Button
                             variant="ghost"
-                            className="h-full min-h-11 w-full border border-dashed text-muted-foreground"
+                            className="h-full w-full border border-dashed text-muted-foreground"
                             aria-label={t("add", { day: weekdayName(cell.weekday, locale), period: label })}
                             onClick={() => setDialog({ preset: { classId: currentId, weekday: cell.weekday, periodId: cell.periodId } })}
                           >
@@ -282,7 +311,7 @@ function LessonTile({
   const lockMark = entry.locked && !lockButton ? <LockIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-label={t("lockedMark")} role="img" /> : null;
   if (!canEdit) {
     return (
-      <div className="flex gap-1 rounded-xl bg-accent/50 p-2 text-start" data-testid="grid-lesson">
+      <div className="flex gap-1 rounded-lg bg-accent/50 p-2 text-start" data-testid="grid-lesson">
         <span className="min-w-0 flex-1">{content}</span>
         {lockMark}
       </div>
@@ -302,7 +331,7 @@ function LessonTile({
         onClick={onOpen}
         aria-label={t("open", { subject, detail })}
         className={cn(
-          "relative flex min-h-11 w-full items-start gap-1 rounded-xl bg-accent/50 p-2 text-start outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "relative flex min-h-11 w-full items-start gap-1 rounded-md bg-accent/50 p-2 text-start outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           lockable && "pe-11",
           entry.locked && "ring-2 ring-primary/40",
         )}

@@ -45,7 +45,7 @@ function Actions() {
   return (
     <>
       {caps.canManage ? (
-        <Button asChild variant="outline" className="min-h-11">
+        <Button asChild variant="outline">
           <Link href={lessonPlanSetupPath(school.slug)} data-testid="lesson-plans-setup-link">
             <SettingsIcon aria-hidden />
             {t("setup")}
@@ -53,13 +53,13 @@ function Actions() {
         </Button>
       ) : null}
       {caps.canCreate && caps.timetableAvailable ? (
-        <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("week")} data-testid="lesson-plans-week">
+        <Button type="button" variant="outline" onClick={() => setDialog("week")} data-testid="lesson-plans-week">
           <CalendarPlusIcon aria-hidden />
           {t("planWeek")}
         </Button>
       ) : null}
       {caps.canCreate ? (
-        <Button type="button" className="min-h-11" onClick={() => setDialog("new")} data-testid="lesson-plans-new">
+        <Button type="button" onClick={() => setDialog("new")} data-testid="lesson-plans-new">
           <PlusIcon aria-hidden />
           {t("newPlan")}
         </Button>
@@ -163,7 +163,7 @@ function PlanRow({ plan, showOwner }: { plan: PlanSummary; showOwner: boolean })
     <li>
       <Link
         href={lessonPlanPath(school.slug, plan.id)}
-        className="flex min-h-11 items-center gap-3 rounded-2xl border bg-card p-4 outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="flex min-h-11 items-center gap-3 rounded-lg border bg-card p-4 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         data-testid="lesson-plan-row"
       >
         <span className="flex min-w-0 flex-1 flex-col gap-1">

@@ -21,7 +21,7 @@ import { Tint } from './tint';
  */
 export function FeedAnnouncementCard({ schoolId }: { schoolId: string | null }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const format = useFormatInstant();
   const featured = useFeaturedAnnouncement(schoolId);
   const card = featured.data;
@@ -45,7 +45,7 @@ export function FeedAnnouncementCard({ schoolId }: { schoolId: string | null }) 
         minHeight: minTouchTarget + 12,
         paddingVertical: spacing[2],
         paddingHorizontal: spacing[3],
-        borderRadius: radii.xl,
+        borderRadius: radiusRoles.card,
         overflow: 'hidden',
         backgroundColor: colors.card,
         borderWidth: 1,
@@ -56,7 +56,7 @@ export function FeedAnnouncementCard({ schoolId }: { schoolId: string | null }) 
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={{ width: 32, height: 32, borderRadius: radii.full, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+        style={{ width: 32, height: 32, borderRadius: radiusRoles.control, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
         <SymbolView name={{ ios: 'megaphone.fill', android: 'campaign', web: 'campaign' }} size={16} tintColor={colors.primaryForeground} />
       </View>
       <View style={{ flex: 1 }}>
@@ -69,7 +69,7 @@ export function FeedAnnouncementCard({ schoolId }: { schoolId: string | null }) 
       </View>
       {unread ? <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.destructive }} /> : null}
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={14} tintColor={colors.primary} />
+        <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={14} tintColor={colors.brand} />
       </View>
     </Pressable>
   );

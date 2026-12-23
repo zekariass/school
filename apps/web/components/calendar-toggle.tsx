@@ -23,17 +23,17 @@ export function CalendarToggle() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t("label")} className="size-11 rounded-xl">
+        <Button variant="ghost" size="icon" aria-label={t("label")} className="size-11 rounded-md">
           <CalendarDaysIcon className="size-5" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-44 rounded-xl p-1.5">
+      <DropdownMenuContent align="end" className="min-w-44 rounded-lg p-1.5">
         <DropdownMenuRadioGroup
           value={calendar}
           onValueChange={(value) => isCalendarPreference(value) && setCalendar(value)}
         >
           {calendars.map((value) => (
-            <DropdownMenuRadioItem key={value} value={value} className="min-h-10 rounded-lg">
+            <DropdownMenuRadioItem key={value} value={value} className="min-h-10 rounded-md">
               {t(value)}
             </DropdownMenuRadioItem>
           ))}

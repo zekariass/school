@@ -69,7 +69,7 @@ export function TutorReviewsView() {
         </ReviewCard>
       ))}
       {reviews.isError ? <Failure error={reviews.error} fallback={t('mobile.reviews.tutor.loadFailed')} onRetry={() => void reviews.fetchNextPage()} /> : null}
-      {reviews.hasNextPage && !reviews.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={reviews.isFetchingNextPage} onPress={() => void reviews.fetchNextPage()} /> : null}
+      {reviews.hasNextPage && !reviews.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={reviews.isFetchingNextPage} onPress={() => void reviews.fetchNextPage()} /> : null}
     </View>
   );
 }
@@ -79,7 +79,7 @@ function ReplyButton({ reviewId }: { reviewId: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="ghost" label={t('mobile.reviews.tutor.reply')} onPress={() => setOpen(true)} />
+      <Button variant="secondary" label={t('mobile.reviews.tutor.reply')} onPress={() => setOpen(true)} />
       {open ? <ReplySheet reviewId={reviewId} onClose={() => setOpen(false)} /> : null}
     </>
   );
@@ -138,7 +138,7 @@ function ReplySheet({ reviewId, onClose }: { reviewId: string; onClose: () => vo
       />
       {failure ? <ProblemBanner error={failure.error} fallbackTitle={t('mobile.reviews.tutor.replyFailed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
       <Button label={t('mobile.reviews.tutor.replySubmit')} loading={mutation.isPending} onPress={() => void submit()} />
-      <Button variant="ghost" label={t('common.cancel')} onPress={onClose} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={onClose} />
     </Sheet>
   );
 }

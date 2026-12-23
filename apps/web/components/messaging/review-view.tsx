@@ -22,6 +22,8 @@ import { cn } from "@/lib/utils";
 import { RelativeTime } from "@/components/feed/relative-time";
 import { usePersonText } from "./person-name";
 import { useMessageTime } from "./use-message-time";
+import { Notice } from "@/components/ui/notice";
+import { ChipCheck } from "@/components/ui/chip";
 
 type Tab = "conversations" | "reports" | "blocks";
 const TABS: readonly Tab[] = ["conversations", "reports", "blocks"];
@@ -47,15 +49,15 @@ function ReviewContent() {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-5" data-testid="review-mode">
-      <div role="note" className="flex items-start gap-3 rounded-2xl border-2 border-primary bg-primary/10 p-4" data-testid="review-banner">
-        <ShieldCheckIcon className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden />
+      <div role="note" className="flex items-start gap-3 rounded-lg border-2 border-primary bg-primary/10 p-4" data-testid="review-banner">
+        <ShieldCheckIcon className="mt-0.5 size-6 shrink-0 text-brand" aria-hidden />
         <div>
           <p className="text-lg font-bold">{t("banner.title")}</p>
           <p className="text-sm">{t("banner.body")}</p>
         </div>
       </div>
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">{t("title")}</h1>
+        <h1 className="text-title1">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle", { school: school.name })}</p>
       </header>
       <div role="tablist" aria-label={t("tabs.label")} className="flex flex-wrap gap-2">
@@ -69,8 +71,9 @@ function ReviewContent() {
             aria-controls={`review-panel-${value}`}
             onClick={() => setTab(value)}
             data-testid={`review-tab-${value}`}
-            className={cn("min-h-10 rounded-full border px-4 text-sm font-semibold", tab === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-semibold", tab === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
           >
+            <ChipCheck selected={tab === value} />
             {t(`tabs.${value}`)}
           </button>
         ))}
@@ -106,7 +109,7 @@ function ConversationsTab({ schoolId, onRead }: { schoolId: string; onRead: (id:
       {query.isSuccess && items.length === 0 ? <EmptyNotice>{t("empty")}</EmptyNotice> : null}
       <ul className="flex flex-col gap-2">
         {items.map((c) => (
-          <li key={c.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3" data-testid="review-conversation">
+          <li key={c.id} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3" data-testid="review-conversation">
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{c.type === "DIRECT" ? tKind(c.directKind ?? "direct") : tKind(c.groupKind ?? "GROUP")}</p>
               <p className="truncate text-sm text-muted-foreground">{c.participants.map((p) => participant(p)).join(" · ")}</p>
@@ -138,7 +141,8 @@ function ReportsTab({ schoolId, onRead }: { schoolId: string; onRead: (id: strin
     <>
       <div className="flex gap-2" role="group" aria-label={t("filter")}>
         {(["OPEN", "RESOLVED"] as const).map((s) => (
-          <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)} className={cn("min-h-10 rounded-full border px-4 text-sm font-semibold", status === s ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}>
+          <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)} className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-semibold", status === s ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}>
+            <ChipCheck selected={status === s} />
             {t(`status.${s}`)}
           </button>
         ))}
@@ -148,7 +152,7 @@ function ReportsTab({ schoolId, onRead }: { schoolId: string; onRead: (id: strin
       {query.isSuccess && query.data.length === 0 ? <EmptyNotice>{t("empty")}</EmptyNotice> : null}
       <ul className="flex flex-col gap-2">
         {(query.data ?? []).map((r) => (
-          <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3" data-testid="review-report">
+          <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3" data-testid="review-report">
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{tReason(reasonKey(r.reason))}</p>
               <p className="text-sm text-muted-foreground">{time.full(r.createdAt)}</p>
@@ -180,7 +184,7 @@ function BlocksTab({ schoolId, onRead }: { schoolId: string; onRead: (id: string
       {query.isSuccess && query.data.length === 0 ? <EmptyNotice>{t("empty")}</EmptyNotice> : null}
       <ul className="flex flex-col gap-2">
         {(query.data ?? []).map((b) => (
-          <li key={b.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3" data-testid="review-block">
+          <li key={b.id} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3" data-testid="review-block">
             <p className="min-w-0 flex-1 font-medium">{t("row", { when: time.full(b.createdAt) })}</p>
             {b.conversationId ? (
               <Button type="button" size="sm" variant="outline" onClick={() => onRead(b.conversationId!)}>
@@ -246,9 +250,9 @@ function ReasonThenReader({ schoolId, conversationId, onClose }: { schoolId: str
             <DialogTitle>{t("title")}</DialogTitle>
             <DialogDescription>{t("description")}</DialogDescription>
           </DialogHeader>
-          <p className="rounded-xl bg-primary/10 p-3 text-sm font-medium" data-testid="review-audit-notice">
+          <Notice tone="info" data-testid="review-audit-notice" role="status">
             {t("audited")}
-          </p>
+          </Notice>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="review-reason" className="text-sm font-medium">
               {t("label", { min: REASON_MIN, max: REASON_MAX })}
@@ -259,9 +263,9 @@ function ReasonThenReader({ schoolId, conversationId, onClose }: { schoolId: str
             </p>
           </div>
           {read.error ? (
-            <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="review-error">
+            <Notice tone="danger" role="alert" data-testid="review-error">
               {errorMessage(read.error, t("failed"))}
-            </p>
+            </Notice>
           ) : null}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={read.isPending}>
@@ -325,7 +329,7 @@ function ReviewedMessageRow({ message: m, time }: { message: ReviewedMessage; ti
   const { participant } = usePersonText();
   const segments = m.body ? messageSegments(m.body) : [];
   return (
-    <li className="rounded-2xl border p-3" data-testid="review-message" data-status={m.status}>
+    <li className="rounded-lg border p-3" data-testid="review-message" data-status={m.status}>
       <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
         <span className="font-semibold">{participant(m.sender)}</span>
         {m.sentAt ? <time dateTime={m.sentAt} className="text-muted-foreground">{time.full(m.sentAt)}</time> : null}
@@ -341,7 +345,7 @@ function ReviewedMessageRow({ message: m, time }: { message: ReviewedMessage; ti
         <ul className="mt-2 flex flex-wrap gap-2">
           {m.attachmentMediaIds.map((id) => (
             <li key={id}>
-              <MediaImage mediaId={id} variant="SMALL" alt={t("photoAlt")} width={200} height={200} className="max-h-48 w-48 rounded-xl object-cover" />
+              <MediaImage mediaId={id} variant="SMALL" alt={t("photoAlt")} width={200} height={200} className="max-h-48 w-48 rounded-lg object-cover" />
             </li>
           ))}
         </ul>

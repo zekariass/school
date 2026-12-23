@@ -17,7 +17,7 @@ type Params = PageProps<"/[locale]/family/quizzes/[studentId]/[schoolId]/[quizId
 export default function ChildQuizReviewPage({ params }: { params: Params }) {
   return (
     <FamilyShell>
-      <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
+      <Suspense fallback={<Skeleton className="h-64 rounded-md" />}>
         <Review params={params} />
       </Suspense>
     </FamilyShell>

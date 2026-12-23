@@ -1,12 +1,8 @@
-import { router } from 'expo-router';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useCapabilitiesOf, useTimetableSchools } from '@/lib/timetable/queries';
-import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Text } from '../ui';
+import { EntryCard } from '../grading/entry-card';
 
 /**
  * "My lessons" for a teacher (Classes tab) or a student (home): a card that shows only when one of the person's schools has the
@@ -14,27 +10,15 @@ import { Text } from '../ui';
  */
 export function MyLessonsEntry() {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
   const { schools } = useTimetableSchools();
   if (schools.length === 0) return null;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('mobile.timetable.entry.title')}
-      accessibilityHint={t('mobile.timetable.entry.body')}
-      onPress={() => router.push('/timetable')}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: minTouchTarget + 16, padding: spacing[4], borderRadius: radii['2xl'], backgroundColor: colors.accent }}>
-      <SymbolView name={{ ios: 'calendar.badge.clock', android: 'calendar_clock', web: 'calendar_clock' } as SymbolViewProps['name']} size={32} tintColor={colors.accentForeground} />
-      <View style={{ flex: 1 }}>
-        <Text variant="heading" style={{ color: colors.accentForeground }}>
-          {t('mobile.timetable.entry.title')}
-        </Text>
-        <Text variant="caption" style={{ color: colors.accentForeground }}>
-          {t('mobile.timetable.entry.body')}
-        </Text>
-      </View>
-      <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' } as SymbolViewProps['name']} size={18} tintColor={colors.accentForeground} />
-    </Pressable>
+    <EntryCard
+      title={t('mobile.timetable.entry.title')}
+      body={t('mobile.timetable.entry.body')}
+      icon={{ ios: 'calendar.badge.clock', android: 'calendar_clock' }}
+      href="/timetable"
+    />
   );
 }
 

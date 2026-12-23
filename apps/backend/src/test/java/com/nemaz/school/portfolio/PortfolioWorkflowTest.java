@@ -195,10 +195,10 @@ class PortfolioWorkflowTest extends PortfolioTestSupport {
 	void historyIsAppendOnlyInTheDatabase() throws Exception {
 		Pf p = pf("wf10");
 		UUID id = submitted(p, p.student1(), "history");
-		assertThatThrownBy(() -> this.jdbc.update("update portfolio_approvals set note = 'x' where item_id = ?", id))
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update portfolio_approvals set note = 'x' where item_id = ?", id))
 			.isInstanceOf(DataAccessException.class)
 			.hasMessageContaining("append-only");
-		assertThatThrownBy(() -> this.jdbc.update("delete from portfolio_approvals where item_id = ?", id))
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("delete from portfolio_approvals where item_id = ?", id))
 			.isInstanceOf(DataAccessException.class)
 			.hasMessageContaining("append-only");
 		assertThat(this.jdbc.queryForObject("select count(*) from portfolio_approvals where item_id = ?", Integer.class, id)).isEqualTo(1);

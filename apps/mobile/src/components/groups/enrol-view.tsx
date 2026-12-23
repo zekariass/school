@@ -54,7 +54,7 @@ import { TutorLine, useAgesText, useGroupTimes } from './parts';
 export function EnrolView({ classId, sectionId }: { classId: string; sectionId: string }) {
   const t = useTranslations();
   const { locale } = usePreferences();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
   const client = useQueryClient();
   const money = useMoney();
   const times = useGroupTimes();
@@ -191,7 +191,7 @@ export function EnrolView({ classId, sectionId }: { classId: string; sectionId: 
         {eligible.length === 0 ? <Text tone="muted">{t(kind === 'adults' ? 'mobile.groups.enrol.noEligibleAdults' : 'mobile.groups.enrol.noEligibleChildren')}</Text> : null}
         <View accessibilityRole="radiogroup" accessibilityLabel={t('mobile.groups.enrol.learner')} style={{ gap: spacing[2] }}>
           {eligible.map((learner) => (
-            <LearnerChoice key={learner.id} learner={learner} selected={learner.id === learnerId} locale={locale} onPress={() => setChosen(learner.id ?? null)} minTouch={minTouchTarget} radius={radii.xl} />
+            <LearnerChoice key={learner.id} learner={learner} selected={learner.id === learnerId} locale={locale} onPress={() => setChosen(learner.id ?? null)}  />
           ))}
         </View>
         {ineligible.map(({ learner, reason }) => (

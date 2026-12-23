@@ -14,6 +14,7 @@ import { useFormatDate } from "@/components/calendar-preference";
 import { errorMessage, fieldErrors } from "@/lib/console/errors";
 import { earliestEffective, NAME_MAX, validateEffectiveFrom, validateName } from "@/lib/timetable/forms";
 import type { AcademicYear } from "@/lib/school/queries";
+import { Notice } from "@/components/ui/notice";
 import {
   copyVersion,
   createVersion,
@@ -235,9 +236,9 @@ export function PublishDialog({
       </FormField>
       {year ? <p className="text-sm text-muted-foreground">{t("year", { name: year.name, from: format(year.startsOn), to: format(year.endsOn) })}</p> : null}
       {incomplete !== null && incomplete > 0 ? (
-        <p role="status" className="rounded-2xl bg-muted p-3 text-sm">
+        <Notice tone="neutral" role="status">
           {t("incomplete", { count: incomplete })}
-        </p>
+        </Notice>
       ) : null}
       <p className="text-sm text-muted-foreground">{t("immutable")}</p>
     </FormDialog>

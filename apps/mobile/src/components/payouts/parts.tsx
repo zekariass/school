@@ -7,7 +7,7 @@ import { payoutProblemKind } from '@/lib/payouts/problem';
 import type { Tone } from '@/lib/payouts/rules';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Text } from '../ui';
+import { SectionLabel, Tag, Text } from '../ui';
 
 /** The words of a refusal: the API's own sentence, "no connection", or the screen's fixed one; a 429 adds the wait it asked for. */
 export function usePayoutProblemText(): (error: unknown, fallback: string) => string {
@@ -32,13 +32,9 @@ export function PayoutProblem({ error, fallback }: { error: unknown; fallback: s
 
 /** A small pill: the word carries the meaning, the colour (by tone) only helps. */
 export function Chip({ label, tone }: { label: string; tone: Tone }) {
-  const { colors, radii } = useAppTheme();
-  const color = tone === 'good' ? colors.success : tone === 'bad' ? colors.destructive : colors.mutedForeground;
   return (
-    <View style={{ alignSelf: 'flex-start', borderRadius: radii.full, borderWidth: 1, borderColor: color, paddingHorizontal: 10, paddingVertical: 2 }}>
-      <Text variant="caption" dense style={{ color }}>
-        {label}
-      </Text>
+    <View style={{ alignSelf: 'flex-start' }}>
+      <Tag tone={tone === 'good' ? 'success' : tone === 'bad' ? 'danger' : 'neutral'} label={label} />
     </View>
   );
 }
@@ -49,8 +45,8 @@ export function Section({ title, hint, children }: { title: string; hint?: strin
   return (
     <View style={{ gap: spacing[3] }}>
       <View style={{ gap: spacing[1] }}>
-        <Text variant="heading">{title}</Text>
-        {hint ? <Text variant="caption">{hint}</Text> : null}
+        <SectionLabel label={title} />
+        {hint ? <Text variant="callout" tone="muted">{hint}</Text> : null}
       </View>
       {children}
     </View>

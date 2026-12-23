@@ -1,0 +1,147 @@
+{
+ "fileKey": "EsQasbTw6sp22toDsPTgC2",
+ "colorModes": {
+  "Dark": "73:0",
+  "Light": "302:0"
+ },
+ "pages": {
+  "divider": "304:1310",
+  "C2 W01 Web foundations and components": "304:1311",
+  "C2 W02 Public and sign-in": "304:1312",
+  "C2 W03 School workspace": "304:1313",
+  "C2 W04 Calendar, messages, feed, portfolio": "304:1314",
+  "C2 W05 Family and student": "304:1315",
+  "C2 W06 Tutoring": "304:1316",
+  "C2 W07 Platform console": "304:1317",
+  "C2 W08 States and dialogs": "304:1318"
+ },
+ "boards": {
+  "foundations": "310:413",
+  "components Light": "310:565",
+  "components Dark": "310:1264",
+  "website cover": "406:1702"
+ },
+ "components": {
+  "C2 Web Brand": "305:9",
+  "C2 Web Icon button": "305:31",
+  "C2 Web Profile chip": "305:42",
+  "C2 Web Sidebar item": "305:56",
+  "C2 Web Sidebar group": "305:58",
+  "C2 Web Nav pill": "305:73",
+  "C2 Web Context tile": "305:85",
+  "C2 Web Select": "307:24",
+  "C2 Web Search field": "307:29",
+  "C2 Web Filter bar": "307:68",
+  "C2 Web Page header": "307:106",
+  "C2 Web Stat tile": "307:108",
+  "C2 Web Table header cell": "307:117",
+  "C2 Web Table cell": "307:137",
+  "C2 Web Table row": "307:207",
+  "C2 Web Table": "307:209",
+  "C2 Web Line tab": "307:306",
+  "C2 Web Line tabs": "307:382",
+  "C2 Web Form card": "308:247",
+  "C2 Web Dialog form": "308:267",
+  "C2 Web Dialog confirm": "308:309",
+  "C2 Web Segmented tabs": "308:385",
+  "C2 Web Pagination": "308:398",
+  "C2 Web Toolbar": "308:454",
+  "C2 Web Top bar": "309:358",
+  "C2 Web Site header": "309:393",
+  "C2 Web Marketing header": "309:442",
+  "C2 Web Marketing footer": "309:488",
+  "C2 Web Auth card": "309:490",
+  "C2 Web Code slots": "317:1742",
+  "C2 Web Emergency line": "317:1744",
+  "C2 Web Auth title": "317:1751",
+  "C2 Web Role tile": "317:1759",
+  "C2 Web Mock story": "317:1766",
+  "C2 Web Mock event": "317:1806",
+  "C2 Web Mock messages": "317:1839",
+  "C2 Web Person row": "327:1675",
+  "C2 Web Class card": "327:1738",
+  "C2 Web Student tile": "327:1762",
+  "C2 Web Empty notice": "327:1764"
+ },
+ "shells": {
+  "W02 section": "311:558",
+  "Marketing": {
+   "Desktop Light": "311:225",
+   "Desktop Dark": "311:273",
+   "Phone Light": "311:321"
+  },
+  "Auth stage": {
+   "Desktop Light": "311:365",
+   "Desktop Dark": "311:445",
+   "Phone Light": "311:516"
+  },
+  "W03 section": "312:349",
+  "Workspace": {
+   "Desktop Light": "312:9",
+   "Desktop Dark": "312:177",
+   "Phone Light": "312:207"
+  },
+  "W05 section": "313:862",
+  "Family": {
+   "Desktop Light": "313:405",
+   "Desktop Dark": "313:504",
+   "Phone Light": "313:525"
+  },
+  "Student": {
+   "Desktop Light": "313:632",
+   "Desktop Dark": "313:737",
+   "Phone Light": "313:759"
+  },
+  "W07 section": "313:320",
+  "Console": {
+   "Desktop Light": "313:9",
+   "Desktop Dark": "313:163",
+   "Phone Light": "313:190"
+  }
+ },
+ "notes": [
+  "Workspace sidebar is a flat list as in the app (invented group headings removed); console sidebar keeps NAV_GROUPS.",
+  "Tutors pill label is tutoring.nav 'Tutors'.",
+  "Marketing footer links in the shell (Features / Who it is for / Safety) differ from the code's feature tags; fix in the states pass. 'Class Story' (marketing feature tag) is existing catalog copy that matches a ClassDojo feature name: flag to the user.",
+  "Gotcha: after setProperties on a C2 Web Page header instance, its nested buttons cannot be edited in the same call; edit them in the next call.",
+  "W11 'Leave warning' frame draws an app dialog, but the web uses the browser's native beforeunload prompt: redraw as a browser-native mock in the states pass.",
+  "W04 pages rebuilt the page header from tokens instead of the C2 Web Page header instance (nested-button edit limitation); promote local dialog/checkbox/select frames to components in the states pass if useful.",
+  "W24 'Must change password' reuses the auth shell brand panel whose copy names a language (marketing.valueProposition) — existing catalog copy."
+ ],
+ "sections": {
+  "W01 Landing": "318:272",
+  "W02 Sign in": "320:2329",
+  "W03 Student sign-in": "321:3070",
+  "W04 Invitation": "322:3552",
+  "W05 Dashboard": "328:291",
+  "W06 Students": "330:1253",
+  "W07 Classes": "334:2581",
+  "W08 Class page": "336:4322",
+  "W09 Attendance": "340:6128",
+  "W10 Points": "345:7153",
+  "W11 Announcement composer": "347:7889",
+  "W12 School settings": "348:10723",
+  "W13 Fees": "350:10492",
+  "W14 Calendar": "359:9",
+  "W15 Messages": "364:1916",
+  "W16 School feed": "367:3502",
+  "W17 Portfolio item": "372:5494",
+  "W18 Family home": "378:440",
+  "W19 Child page": "381:1573",
+  "W20 Family fees": "383:2231",
+  "W21 Student home": "383:4212",
+  "W22 Student points": "383:6206",
+  "W23 Quiz runner": "384:6375",
+  "W24 Account": "386:6074",
+  "W25 Tutor directory": "390:9",
+  "W26 Tutor profile": "394:775",
+  "W27 Console overview": "398:415",
+  "W28 Users": "399:548",
+  "W29 Support view": "400:1416",
+  "W30 Audit and health": "401:1933",
+  "W31 Shared states": "408:9",
+  "W32 Dialog set": "408:230",
+  "W33 Navigation shells 390": "408:376"
+ },
+ "status": "Complete 2026-12-24: 300 frames on W02-W08 (audit clean), cover on W01. Fixes applied: footer links, W11 browser leave prompt, profile roles, points bubbles green."
+}

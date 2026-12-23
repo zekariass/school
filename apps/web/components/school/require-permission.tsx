@@ -23,10 +23,10 @@ export function RequirePermission({
   return (
     <Card>
       <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-        <span className="grid size-14 place-items-center rounded-2xl bg-muted text-muted-foreground">
+        <span className="grid size-14 place-items-center rounded-md bg-raised text-muted-foreground">
           <LockKeyholeIcon className="size-7" aria-hidden />
         </span>
-        <h1 className="text-xl font-bold">{t("noAccessTitle")}</h1>
+        <h1 className="font-heading text-title2">{t("noAccessTitle")}</h1>
         <p className="max-w-sm text-muted-foreground">{t("noAccessBody")}</p>
       </CardContent>
     </Card>

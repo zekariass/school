@@ -151,6 +151,43 @@ describe("the release-gate tables", () => {
   });
 });
 
+describe("the gate cards", () => {
+  it("shows each rate's newest value with a verdict in words and the proposed target", () => {
+    const html = wrap(<ReleaseGateTables report={report} showSchools />);
+    expect(html).toContain("Gates at a glance");
+    // 95% sync success meets "at least 95%" (inclusive); 2m 30s is above the 2 minute upper bound.
+    expect(html).toContain("Meets target");
+    expect(html).toContain("Below target");
+    expect(html).toContain("proposed target: at least 95%");
+    expect(html).toContain("proposed target: at most 2m");
+    expect(html).toContain("1 of 2 measured rates meet their proposed target");
+    expect(html).toContain("sets no numbers");
+  });
+
+  it("draws the trend as a labelled image with a dashed target line and no animation", () => {
+    const html = wrap(<ReleaseGateTables report={report} showSchools />);
+    expect(html).toContain('role="img"');
+    expect(html).toContain("Weekly trend line (weeks with a value: 1)");
+    expect(html).toContain("stroke-dasharray");
+    expect(html).not.toContain("animate");
+  });
+
+  it("keeps the tables as the accessible form of the same figures", () => {
+    const html = wrap(<ReleaseGateTables report={report} showSchools />);
+    expect(html.indexOf("Gates at a glance")).toBeLessThan(html.indexOf("Rates"));
+    expect(html).toContain("19 of 20");
+  });
+
+  it("says nothing to measure when no rate has a value, and shows no cards without rates", () => {
+    const none: ReleaseGateReport = { ...report, weeks: [{ ...report.weeks[1]!, rates: [{ rate: "sync.success_rate", type: "RATIO", numerator: 0, denominator: 0 }] }] };
+    const html = wrap(<ReleaseGateTables report={none} showSchools />);
+    expect(html).toContain("Nothing to measure");
+    expect(html).toContain("No rate has a value to judge yet.");
+    const bare: ReleaseGateReport = { ...report, weeks: [{ ...report.weeks[1]!, rates: [] }] };
+    expect(wrap(<ReleaseGateTables report={bare} showSchools />)).not.toContain("Gates at a glance");
+  });
+});
+
 describe("the console screen", () => {
   const filters = {};
 
@@ -216,6 +253,20 @@ describe("the school's own page", () => {
     expect(html).toContain("Your numbers");
     expect(html).toContain("Offline sync success");
     expect(html).not.toContain("Schools with figures");
+  });
+
+  it("opens with the newest week's counts as stat tiles and the tally of rates meeting their target", () => {
+    const html = page(report);
+    expect(html).toContain("This week at a glance");
+    expect(html).toContain("Week 2026-W49");
+    expect(html).toContain("Rates meeting their proposed target");
+    expect(html).toContain("1 of 2");
+  });
+
+  it("shows the empty notice and no tiles when there are no figures", () => {
+    const html = page({ ...report, weeks: [] });
+    expect(html).toContain("There are no figures for these weeks yet");
+    expect(html).not.toContain("This week at a glance");
   });
 
   it("shows the API's sentence when the school may not read them", () => {

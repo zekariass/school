@@ -13,6 +13,7 @@ import { FEES_GC_MS, fetchReceipt, fk } from "@/lib/fees/queries";
 import { ReceiptStatusBadge } from "./fees-ui";
 import { ReceiptBody } from "./receipt-body";
 import { ReceiptPdfButton } from "./receipt-pdf-button";
+import { Notice } from "@/components/ui/notice";
 
 /** One receipt of the school: what it paid, and when it was voided and why (finance staff only see the reason). */
 export function ReceiptDetail({ receiptId }: { receiptId: string }) {
@@ -30,13 +31,13 @@ export function ReceiptDetail({ receiptId }: { receiptId: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={`${base}/receipts`} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-primary underline-offset-4 hover:underline">
+      <Link href={`${base}/receipts`} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-brand underline-offset-4 hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-2xl font-bold">{t("title", { number: data.number })}</h2>
+          <h2 className="text-title1">{t("title", { number: data.number })}</h2>
           <p className="text-muted-foreground">
             <Link href={`${base}/students/${data.studentId}`} className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">
               {data.studentName}
@@ -49,10 +50,10 @@ export function ReceiptDetail({ receiptId }: { receiptId: string }) {
         <ReceiptStatusBadge status={data.status} />
       </div>
       {data.status === "VOIDED" ? (
-        <p className="rounded-2xl bg-destructive/10 p-4 text-sm font-medium text-destructive">
+        <Notice tone="danger">
           {data.voidedAt ? t("voided", { date: formatInstant(data.voidedAt) }) : t("voidedNoDate")}
           {data.voidReasonCode ? ` ${t("voidReason", { reason: tv(data.voidReasonCode) })}` : ""}
-        </p>
+        </Notice>
       ) : null}
       <ReceiptBody
         currency={data.currencyCode}

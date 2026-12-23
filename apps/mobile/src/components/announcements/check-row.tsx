@@ -21,12 +21,7 @@ export function CheckRow({
   radio?: boolean;
   disabled?: boolean;
 }) {
-  const { colors, minTouchTarget, radii, spacing } = useAppTheme();
-  const on = radio
-    ? { ios: 'largecircle.fill.circle', android: 'radio_button_checked' }
-    : { ios: 'checkmark.square.fill', android: 'check_box' };
-  const off = radio ? { ios: 'circle', android: 'radio_button_unchecked' } : { ios: 'square', android: 'check_box_outline_blank' };
-  const icon = checked ? on : off;
+  const { colors, minTouchTarget, radiusRoles, spacing } = useAppTheme();
   return (
     <Pressable
       accessibilityRole={radio ? 'radio' : 'checkbox'}
@@ -35,19 +30,40 @@ export function CheckRow({
       disabled={disabled}
       onPress={onToggle}
       style={({ pressed }) => ({
-        minHeight: minTouchTarget,
+        minHeight: minTouchTarget + 4,
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing[3],
-        paddingHorizontal: spacing[2],
-        paddingVertical: spacing[2],
-        borderRadius: radii.lg,
-        backgroundColor: pressed ? colors.muted : 'transparent',
+        padding: spacing[3],
+        borderRadius: radiusRoles.card,
+        borderWidth: checked ? 2 : 1,
+        borderColor: checked ? colors.primary : colors.border,
+        backgroundColor: checked ? colors.primarySoft : pressed ? colors.pressed : colors.card,
         opacity: disabled ? 0.5 : 1,
       })}>
-      <SymbolView name={{ ios: icon.ios, android: icon.android, web: icon.android } as never} size={24} tintColor={checked ? colors.primary : colors.mutedForeground} />
-      <View style={{ flex: 1 }}>
-        <Text>{label}</Text>
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={{
+          width: 22,
+          height: 22,
+          borderRadius: radio ? 11 : 6,
+          borderWidth: 2,
+          borderColor: checked ? colors.primary : colors.borderStrong,
+          backgroundColor: checked && !radio ? colors.primary : 'transparent',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+        {checked ? (
+          radio ? (
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary }} />
+          ) : (
+            <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} size={12} tintColor={colors.primaryForeground} />
+          )
+        ) : null}
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text variant="label">{label}</Text>
         {hint ? <Text variant="caption">{hint}</Text> : null}
       </View>
     </Pressable>

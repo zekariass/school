@@ -1,13 +1,13 @@
-import { Pressable, ScrollView } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Text } from '../ui';
+import { ChoiceChip, SectionLabel } from '../ui';
 
 /**
  * "All children" and one chip per child whose fees this adult may see: a choice of which child to look at (nothing is computed
- * from it; the API filters the invoices and receipts by the child's id). One row that scrolls on a narrow phone.
+ * from it; the API filters the invoices and receipts by the child's id). Under a section label; the chips wrap on a narrow phone.
  */
 export function ChildChips({
   kids,
@@ -19,33 +19,17 @@ export function ChildChips({
   onSelect: (studentId: string | null) => void;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { spacing } = useAppTheme();
   if (kids.length < 2) return null;
-  const chip = (key: string, label: string, active: boolean, onPress: () => void) => (
-    <Pressable
-      key={key}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ selected: active }}
-      onPress={onPress}
-      style={{
-        minHeight: minTouchTarget,
-        justifyContent: 'center',
-        paddingHorizontal: spacing[4],
-        borderRadius: radii.full,
-        borderWidth: 1,
-        borderColor: active ? colors.primary : colors.border,
-        backgroundColor: active ? colors.primary : colors.card,
-      }}>
-      <Text variant="label" style={{ color: active ? colors.primaryForeground : colors.foreground }}>
-        {label}
-      </Text>
-    </Pressable>
-  );
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={t('family.fees.filter')} contentContainerStyle={{ gap: spacing[2] }}>
-      {chip('all', t('family.fees.allChildren'), selected === null, () => onSelect(null))}
-      {kids.map((child) => chip(child.studentId, child.name, selected === child.studentId, () => onSelect(child.studentId)))}
-    </ScrollView>
+    <View style={{ gap: spacing[3] }}>
+      <SectionLabel label={t('family.fees.filter')} />
+      <View accessibilityRole="radiogroup" accessibilityLabel={t('family.fees.filter')} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
+        <ChoiceChip label={t('family.fees.allChildren')} selected={selected === null} onPress={() => onSelect(null)} />
+        {kids.map((child) => (
+          <ChoiceChip key={child.studentId} label={child.name} selected={selected === child.studentId} onPress={() => onSelect(child.studentId)} />
+        ))}
+      </View>
+    </View>
   );
 }

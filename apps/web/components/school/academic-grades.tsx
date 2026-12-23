@@ -62,8 +62,8 @@ export function GradesTab() {
       ) : (
         <ol className="flex flex-col gap-2">
           {rows.map((grade) => (
-            <li key={grade.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card px-4 py-2">
-              <span className="grid size-9 place-items-center rounded-full bg-primary/10 font-bold text-primary">
+            <li key={grade.id} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card px-4 py-2">
+              <span className="grid size-9 place-items-center rounded-full bg-primary/10 font-bold text-brand">
                 {grade.sequence}
               </span>
               <span className="min-w-0 flex-1">
@@ -230,7 +230,7 @@ export function SubjectsTab() {
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2">
           {subjects.data.map((subject) => (
-            <li key={subject.id} className="flex items-center gap-3 rounded-2xl border bg-card px-4 py-2">
+            <li key={subject.id} className="flex items-center gap-3 rounded-lg border bg-card px-4 py-2">
               <span
                 aria-hidden
                 style={{ backgroundColor: isHexColor(subject.color) ? subject.color : "var(--muted)" }}

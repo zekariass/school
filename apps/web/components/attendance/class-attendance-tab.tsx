@@ -43,6 +43,7 @@ import { DateSlotBar } from "./date-slot-bar";
 import { PeriodPickers, usePeriodChoices } from "./period-pickers";
 import { RollRow } from "./roll-row";
 import { STATUS_UI, useFormatInstantIn } from "./status";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The quick roll of a class: everyone starts as present, a tap cycles a student's mark, "Mark all present" saves
@@ -272,17 +273,17 @@ function Roll({ cls, abilities, initialDate, initialSlot }: { cls: ClassView; ab
       {roll.isError ? <ErrorNotice message={errorMessage(roll.error, t("roll.loadFailed"))} onRetry={() => void roll.refetch()} /> : null}
 
       {cls.status === "ARCHIVED" ? (
-        <p role="status" className="rounded-xl bg-muted p-3 text-sm font-medium">
+        <Notice tone="neutral" role="status">
           {t("roll.archived")}
-        </p>
+        </Notice>
       ) : !abilities.canTake ? (
-        <p role="status" className="rounded-xl bg-muted p-3 text-sm font-medium">
+        <Notice tone="neutral" role="status">
           {t("roll.readOnly")}
-        </p>
+        </Notice>
       ) : null}
 
       {base.locked ? (
-        <section className="flex flex-col gap-3 rounded-2xl border border-warning bg-warning/10 p-4" data-testid="locked-roll" aria-labelledby="locked-title">
+        <section className="flex flex-col gap-3 rounded-lg border border-warning bg-warning/10 p-4" data-testid="locked-roll" aria-labelledby="locked-title">
           <div className="flex items-start gap-3">
             <LockIcon className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
             <div className="min-w-0">
@@ -334,7 +335,7 @@ function Roll({ cls, abilities, initialDate, initialSlot }: { cls: ClassView; ab
           const Icon = ui.icon;
           const count = counts[status === "LEFT_EARLY" ? "leftEarly" : (status.toLowerCase() as "present" | "absent" | "late" | "excused")];
           return (
-            <span key={status} className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold", ui.tile)} data-testid={`count-${status}`}>
+            <span key={status} className={cn("inline-flex items-center gap-1.5 rounded-sm border px-3 py-1 text-sm font-semibold", ui.tile)} data-testid={`count-${status}`}>
               <Icon className={cn("size-4", ui.icon_)} aria-hidden />
               {t(`status.${status}`)}
               <span className="tabular-nums">{count}</span>
@@ -386,19 +387,18 @@ function Roll({ cls, abilities, initialDate, initialSlot }: { cls: ClassView; ab
       </p>
 
       {saveError ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="save-error">
+        <Notice tone="danger" role="alert" data-testid="save-error">
           {saveError}
-        </p>
+        </Notice>
       ) : null}
 
       {!readOnly ? (
-        <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-2 rounded-2xl border bg-card/95 p-3 shadow-lg backdrop-blur" data-testid="roll-actions">
+        <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-2 rounded-lg border bg-card/95 p-3 backdrop-blur" data-testid="roll-actions">
           <p className="me-auto text-sm font-medium" role="status">
             {edits > 0 ? t("roll.pending", { count: edits }) : unsaved > 0 ? t("roll.unsaved", { count: unsaved }) : t("roll.allSaved")}
           </p>
           <Button
             variant={edits > 0 ? "outline" : "default"}
-            className="min-h-11"
             onClick={() => saveEdits(true)}
             disabled={busy || unsaved === 0}
             title={t("roll.markAllHelp")}
@@ -407,7 +407,7 @@ function Roll({ cls, abilities, initialDate, initialSlot }: { cls: ClassView; ab
             {saving ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : <CheckCheckIcon className="size-4" aria-hidden />}
             {t("roll.markAllPresent")}
           </Button>
-          <Button className="min-h-11" onClick={() => saveEdits(false)} disabled={busy || edits === 0} data-testid="save-roll">
+          <Button onClick={() => saveEdits(false)} disabled={busy || edits === 0} data-testid="save-roll">
             {saving ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : <SaveIcon className="size-4" aria-hidden />}
             {saving ? t("roll.saving") : t("roll.saveChanges")}
           </Button>

@@ -162,7 +162,7 @@ function UndoToast({ entry, seconds, onDone }: { entry: UndoEntry; seconds: numb
 
   return (
     <div
-      className="flex items-center gap-3 rounded-2xl border bg-card p-3 shadow-lg"
+      className="flex items-center gap-3 rounded-lg border bg-card p-3"
       data-testid="undo-toast"
     >
       <div className="min-w-0 flex-1">

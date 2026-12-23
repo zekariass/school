@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon, CopyIcon, PrinterIcon, TriangleAlertIcon } from "lucide-react";
+import { CheckIcon, CopyIcon, PrinterIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useFormatInstant } from "@/components/calendar-preference";
@@ -10,6 +10,7 @@ import { useRouter } from "@/i18n/navigation";
 import type { ParentCodeSheet } from "@/lib/school/parent-codes";
 import { useIssuedCodes } from "./issued-codes-context";
 import { useSchool } from "./school-context";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * Shows a freshly issued parent code exactly once: it cannot be read again. Closing the dialog
@@ -49,11 +50,8 @@ export function ParentCodeDialog({ sheet, onClose }: { sheet: ParentCodeSheet; o
           <DialogTitle>{t("title", { name: entry.childFirstName })}</DialogTitle>
           <DialogDescription>{t("howTo")}</DialogDescription>
         </DialogHeader>
-        <p className="flex items-start gap-2 rounded-xl bg-warning/15 p-3 text-sm font-medium" role="note">
-          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {t("warning")}
-        </p>
-        <div className="flex flex-col items-center gap-2 rounded-2xl border p-4 text-center">
+        <Notice tone="warning" role="note">{t("warning")}</Notice>
+        <div className="flex flex-col items-center gap-2 rounded-lg border p-4 text-center">
           <p
             className="font-mono text-3xl font-bold tracking-widest select-all"
             aria-label={t("label")}

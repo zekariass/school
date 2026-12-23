@@ -80,7 +80,7 @@ export function MemberPicker({
       <ul className="flex max-h-56 flex-col gap-1 overflow-y-auto">
         {visible.map((p) => (
           <li key={p.id}>
-            <label className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3", selected.has(p.id) && "border-primary bg-primary/5")}>
+            <label className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3", selected.has(p.id) && "border-primary bg-primary/5")}>
               <input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p)} className="size-4 accent-primary" />
               <span className="truncate">{p.name}</span>
             </label>

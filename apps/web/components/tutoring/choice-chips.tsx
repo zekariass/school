@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * A few choices as pills ("Online", "At home"): one may be chosen, choosing it again clears it ("any"). A group of buttons with
@@ -29,10 +30,11 @@ export function ChoiceChips({
             aria-pressed={on}
             onClick={() => onChange(on ? "" : option.value)}
             className={cn(
-              "min-h-11 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
-              on ? "border-primary bg-accent text-accent-foreground" : "bg-background text-foreground hover:bg-muted",
+              "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
+              on ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised text-foreground hover:bg-pressed",
             )}
           >
+            <ChipCheck selected={on} />
             {option.label}
           </button>
         );

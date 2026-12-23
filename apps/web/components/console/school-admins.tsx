@@ -56,7 +56,7 @@ export function SchoolAdmins({ school }: { school: School }) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">{t("admins.title")}</h2>
+          <h2 className="text-heading">{t("admins.title")}</h2>
           <p className="text-sm text-muted-foreground">{t("admins.hint")}</p>
         </div>
         <Button onClick={() => setAdding(true)}>
@@ -72,43 +72,41 @@ export function SchoolAdmins({ school }: { school: School }) {
       ) : rows.length === 0 ? (
         <EmptyNotice>{t("admins.empty")}</EmptyNotice>
       ) : (
-        <div className="rounded-2xl border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("admins.person")}</TableHead>
-                <TableHead>{t("admins.role")}</TableHead>
-                <TableHead>{t("admins.since")}</TableHead>
-                <TableHead className="w-12" />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((a, i) => {
-                const user = users[i]?.data;
-                return (
-                  <TableRow key={a.id}>
-                    <TableCell>
-                      <div className="font-semibold">{user?.displayName ?? "…"}</div>
-                      <div className="text-sm text-muted-foreground">{user?.maskedDestination ?? ""}</div>
-                    </TableCell>
-                    <TableCell>{t.has(`admins.roleNames.${a.roleCode}` as never) ? t(`admins.roleNames.${a.roleCode}` as never) : a.roleCode}</TableCell>
-                    <TableCell>{formatInstant(a.grantedAt)}</TableCell>
-                    <TableCell>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        aria-label={t("admins.revoke")}
-                        onClick={() => setRevoking(a)}
-                      >
-                        <Trash2Icon className="size-4" aria-hidden />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("admins.person")}</TableHead>
+              <TableHead>{t("admins.role")}</TableHead>
+              <TableHead>{t("admins.since")}</TableHead>
+              <TableHead className="w-12" />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((a, i) => {
+              const user = users[i]?.data;
+              return (
+                <TableRow key={a.id}>
+                  <TableCell>
+                    <div className="font-semibold">{user?.displayName ?? "…"}</div>
+                    <div className="text-sm text-muted-foreground">{user?.maskedDestination ?? ""}</div>
+                  </TableCell>
+                  <TableCell>{t.has(`admins.roleNames.${a.roleCode}` as never) ? t(`admins.roleNames.${a.roleCode}` as never) : a.roleCode}</TableCell>
+                  <TableCell>{formatInstant(a.grantedAt)}</TableCell>
+                  <TableCell>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label={t("admins.revoke")}
+                      onClick={() => setRevoking(a)}
+                    >
+                      <Trash2Icon className="size-4" aria-hidden />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
       )}
 
       {adding ? <AddAdminDialog school={school} onClose={() => setAdding(false)} /> : null}
@@ -294,7 +292,7 @@ function AddAdminDialog({ school, onClose }: { school: School; onClose: () => vo
         </form>
 
         {person ? (
-          <div className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-4">
+          <div className="flex flex-col gap-3 rounded-lg border bg-muted/40 p-4">
             <div>
               <p className="font-semibold">{person.displayName}</p>
               <p className="text-sm text-muted-foreground">{person.maskedDestination}</p>
@@ -313,7 +311,7 @@ function AddAdminDialog({ school, onClose }: { school: School; onClose: () => vo
         {notFound ? (
           <form
             noValidate
-            className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-4"
+            className="flex flex-col gap-3 rounded-lg border bg-muted/40 p-4"
             onSubmit={(event) => {
               event.preventDefault();
               if (!givenName.trim()) {

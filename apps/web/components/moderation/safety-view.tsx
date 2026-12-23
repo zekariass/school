@@ -28,11 +28,11 @@ export function SafetyView() {
   const outcome = query.isError ? outcomeOf(query.error) : null;
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4" data-testid="safety-view">
-      <h1 className="text-2xl font-bold">{t("title")}</h1>
+      <h1 className="text-title1">{t("title")}</h1>
       <p className="text-muted-foreground">{t("intro")}</p>
       {query.isPending && country ? <LoadingRows rows={2} /> : null}
       {query.data?.text ? <EmergencyText info={query.data} /> : null}
-      {outcome?.kind === "nothing" || (query.isSuccess && !query.data.text) ? <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">{t("none")}</p> : null}
+      {outcome?.kind === "nothing" || (query.isSuccess && !query.data.text) ? <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">{t("none")}</p> : null}
       {outcome && outcome.kind !== "nothing" ? <ErrorNotice message={errorMessage(query.error, t("loadFailed"))} onRetry={() => void query.refetch()} /> : null}
     </div>
   );

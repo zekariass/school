@@ -70,7 +70,7 @@ export function BookingBar({ profile }: { profile: DirectoryProfile }) {
       {layout === 'home' ? homeNote : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
         {layout === 'online' || layout === 'home' ? <MessageTutorButton tutorId={profile.tutorId} accepting={accepting} fullWidth={false} /> : null}
-        {layout === 'both' ? <Button variant="ghost" fullWidth={false} label={t('mobile.tutoring.more.open')} accessibilityState={{ expanded: more }} onPress={() => setMore(true)} /> : null}
+        {layout === 'both' ? <Button variant="secondary" fullWidth={false} label={t('mobile.tutoring.more.open')} accessibilityState={{ expanded: more }} onPress={() => setMore(true)} /> : null}
         {layout === 'message' ? <View style={{ flex: 1 }}><MessageTutorButton tutorId={profile.tutorId} accepting={accepting} variant="secondary" /></View> : null}
         {layout === 'online' || layout === 'both' ? (
           <View style={{ flex: 1 }}>

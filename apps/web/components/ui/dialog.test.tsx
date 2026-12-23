@@ -9,7 +9,7 @@ describe("the dialog look", () => {
   it("shows the icon tile as decoration, in the brand or the danger tone", () => {
     const brand = renderToStaticMarkup(<DialogIcon icon={Trash2Icon} />);
     expect(brand).toContain('aria-hidden="true"');
-    expect(brand).toContain("bg-accent");
+    expect(brand).toContain("bg-primary-soft");
     expect(renderToStaticMarkup(<DialogIcon icon={Trash2Icon} tone="danger" />)).toContain("text-destructive");
   });
 

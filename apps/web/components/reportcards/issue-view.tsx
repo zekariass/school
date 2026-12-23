@@ -114,7 +114,7 @@ export function IssueView({ caps }: { caps: DocumentCapabilities }) {
           <CheckboxField label={t("issue.replace")} hint={t("issue.replaceHelp")} checked={replace} onChange={setReplace} />
           <CheckboxField label={t("issue.some")} checked={some} onChange={setSome} disabled={!cls} />
           {some && cls ? (
-            <fieldset className="flex max-h-72 flex-col overflow-y-auto rounded-xl border p-3">
+            <fieldset className="flex max-h-72 flex-col overflow-y-auto rounded-lg border p-3">
               <legend className="sr-only">{t("issue.students")}</legend>
               {roster.isPending ? <LoadingRows rows={3} /> : null}
               {(roster.data ?? []).map((s) => (
@@ -166,17 +166,17 @@ export function IssueResult({ result, names }: { result: ClassIssueResult; names
   const t = useTranslations("school.reportcards");
   return (
     <section aria-labelledby="issue-result-title" className="flex flex-col gap-3" data-testid="issue-result">
-      <h2 id="issue-result-title" className="text-lg font-bold">
+      <h2 id="issue-result-title" className="text-heading">
         {t("issue.result")}
       </h2>
       <ul role="status" className="flex flex-wrap gap-2">
         {outcomeCounts(result.items).map(({ outcome, count }) => (
-          <li key={outcome} className="rounded-full bg-accent px-3 py-1 text-sm font-semibold text-accent-foreground">
+          <li key={outcome} className="rounded-sm bg-primary-soft px-3 py-1 text-sm font-semibold text-brand">
             {t("issue.count", { outcome: t(`issue.outcomes.${outcome}`), count })}
           </li>
         ))}
       </ul>
-      <ul className="flex flex-col divide-y rounded-2xl border">
+      <ul className="flex flex-col divide-y rounded-lg border">
         {result.items.map((item) => (
           <li key={item.studentId} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm">
             <span className="min-w-0 font-semibold break-words">{names.get(item.studentId) ?? t("registry.unknownStudent")}</span>

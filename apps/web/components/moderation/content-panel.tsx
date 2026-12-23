@@ -16,6 +16,7 @@ import { itemTypeKey, knownOr, roleKey } from "@/lib/moderation/view";
 import { cn } from "@/lib/utils";
 import { useModerationScope } from "./scope";
 import { TutorCaseRead } from "./tutor-case-read";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The reported content, read through its owner's audited path (`GET /moderation/cases/{id}/content`). It is read only
@@ -38,8 +39,8 @@ export function ContentPanel({ caseId, targetId, skip }: { caseId: string; /** T
   const outcome = query.isError ? outcomeOf(query.error) : null;
 
   return (
-    <section aria-label={t("title")} className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="content-panel">
-      <h2 className="text-lg font-bold">{t("title")}</h2>
+    <section aria-label={t("title")} className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="content-panel">
+      <h2 className="text-heading">{t("title")}</h2>
       {!asked ? (
         <>
           <p className="text-sm text-muted-foreground">{t("audited")}</p>
@@ -58,7 +59,7 @@ export function ContentPanel({ caseId, targetId, skip }: { caseId: string; /** T
         </p>
       ) : null}
       {outcome ? (
-        <div role="alert" className="flex flex-col gap-2 rounded-xl bg-destructive/10 p-3 text-sm text-destructive" data-testid="content-error">
+        <Notice tone="danger" role="alert" data-testid="content-error">
           <p className="font-medium">
             {outcome.kind === "nothing"
               ? t("gone")
@@ -72,7 +73,7 @@ export function ContentPanel({ caseId, targetId, skip }: { caseId: string; /** T
               {t("retry")}
             </Button>
           </div>
-        </div>
+        </Notice>
       ) : null}
       {query.data ? <ContentBody content={query.data} caseId={caseId} targetId={targetId} /> : null}
     </section>
@@ -135,12 +136,12 @@ function ItemCard({ item }: { item: ReviewItem }) {
   const t = useTranslations("moderation.content");
   const tRole = useTranslations("moderation.roles");
   return (
-    <li className={cn("flex flex-col gap-2 rounded-xl border p-3", item.highlighted ? "border-primary bg-primary/5" : "bg-background")} data-testid="content-item" data-highlighted={item.highlighted ? "true" : "false"}>
+    <li className={cn("flex flex-col gap-2 rounded-lg border p-3", item.highlighted ? "border-primary bg-primary/5" : "bg-background")} data-testid="content-item" data-highlighted={item.highlighted ? "true" : "false"}>
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
         <span className="font-semibold">{t(`type.${itemTypeKey(item.type)}`)}</span>
         <span className="text-muted-foreground">{tRole(roleKey(item.authorRole))}</span>
         {item.status ? <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold">{t(`status.${knownOr(item.status, ITEM_STATUSES, "VISIBLE")}`)}</span> : null}
-        {item.highlighted ? <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{t("reported")}</span> : null}
+        {item.highlighted ? <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-brand">{t("reported")}</span> : null}
         {item.createdAt ? <RelativeTime instant={item.createdAt} className="text-xs text-muted-foreground" /> : null}
       </p>
       {item.text ? (

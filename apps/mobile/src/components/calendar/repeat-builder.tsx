@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Chips } from '@/components/feed/chips';
-import { Button, Sheet, Text } from '@/components/ui';
+import { Button, SectionLabel, Sheet, Text } from '@/components/ui';
 import { addDays, type IsoDate } from '@/lib/calendar/civil';
 import { dateText, type LabelContext } from '@/lib/calendar/labels';
 import { weekdayName, weekdayShort } from '@/lib/calendar/names';
@@ -33,7 +33,7 @@ import { ToggleChips } from './toggle-chips';
 export function RepeatBuilder({ value, onChange, startDate, context, disabledReason }: { value: RepeatState; onChange: (next: RepeatState) => void; startDate: IsoDate; context: LabelContext; disabledReason?: string | undefined }) {
   const t = useTranslations();
   const tx = useLooseT();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, spacing, minTouchTarget, radiusRoles } = useAppTheme();
   const [days, setDays] = useState(false);
   const problems = repeatProblems(value, startDate);
   const summary = describeRepeat(value, {
@@ -46,7 +46,7 @@ export function RepeatBuilder({ value, onChange, startDate, context, disabledRea
 
   return (
     <View style={{ gap: spacing[3] }}>
-      <Text variant="label">{t('mobile.calendar.repeat.title')}</Text>
+      <SectionLabel label={t('mobile.calendar.repeat.title')} />
       {disabledReason ? <Text variant="caption">{disabledReason}</Text> : null}
       <Chips<RepeatFreq>
         accessibilityLabel={t('mobile.calendar.repeat.title')}
@@ -80,7 +80,7 @@ export function RepeatBuilder({ value, onChange, startDate, context, disabledRea
           {value.freq === 'MONTHLY' ? (
             <View style={{ gap: spacing[2] }}>
               <Text>{t('mobile.calendar.repeat.monthDays', { days: [...value.monthDays].sort((a, b) => a - b).join(', ') })}</Text>
-              <Button variant="ghost" fullWidth={false} label={t('mobile.calendar.repeat.chooseDays')} onPress={() => setDays(true)} />
+              <Button variant="secondary" size="medium" fullWidth={false} label={t('mobile.calendar.repeat.chooseDays')} onPress={() => setDays(true)} />
               {skipsShortMonths(value) ? <Text variant="caption">{t('mobile.calendar.repeat.shortMonths')}</Text> : null}
             </View>
           ) : null}
@@ -112,7 +112,7 @@ export function RepeatBuilder({ value, onChange, startDate, context, disabledRea
             />
           ) : null}
 
-          <View accessible accessibilityLabel={`${t('mobile.calendar.repeat.summaryLabel')}: ${summary}`} style={{ padding: spacing[3], borderRadius: radii.lg, backgroundColor: colors.muted, gap: 2 }}>
+          <View accessible accessibilityLabel={`${t('mobile.calendar.repeat.summaryLabel')}: ${summary}`} style={{ padding: spacing[3], borderRadius: radiusRoles.control, backgroundColor: colors.raised, gap: 2 }}>
             <Text variant="caption">{t('mobile.calendar.repeat.summaryLabel')}</Text>
             <Text>{summary}</Text>
           </View>
@@ -142,12 +142,12 @@ export function RepeatBuilder({ value, onChange, startDate, context, disabledRea
                 style={{
                   width: minTouchTarget,
                   height: minTouchTarget,
-                  borderRadius: radii.full,
+                  borderRadius: radiusRoles.control,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  borderWidth: 1,
-                  borderColor: on ? colors.primary : colors.border,
-                  backgroundColor: on ? colors.primary : colors.card,
+                  borderWidth: on ? 2 : 1.5,
+                  borderColor: on ? colors.primary : colors.input,
+                  backgroundColor: on ? colors.primary : colors.raised,
                 }}>
                 <Text variant="label" style={{ color: on ? colors.primaryForeground : colors.foreground }}>
                   {day}

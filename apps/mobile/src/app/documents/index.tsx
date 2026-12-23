@@ -7,7 +7,7 @@ import { ScreenBand } from '@/components/band';
 import { Chips } from '@/components/feed/chips';
 import { ProblemBanner } from '@/components/problem-banner';
 import { DocumentsView } from '@/components/reportcards/documents-view';
-import { EmptyState, Screen, Text } from '@/components/ui';
+import { EmptyState, Screen, SectionLabel, Text } from '@/components/ui';
 import { studentRefs } from '@/lib/assignments/model';
 import { useMe } from '@/lib/auth/use-me';
 import { useMyChildren } from '@/lib/family/queries';
@@ -54,7 +54,7 @@ export default function Documents() {
       edges={['bottom']}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
       contentStyle={{ gap: spacing[4] }}>
-      <ScreenBand title={t('mobile.reportcards.title')} subtitle={t('mobile.reportcards.subtitle')} icon={{ ios: 'doc.text', android: 'description' }} />
+      <ScreenBand title={t('mobile.reportcards.title')} subtitle={t('mobile.reportcards.subtitle')} />
       {me.isPending ? (
         <ActivityIndicator color={colors.primary} />
       ) : own && school ? (
@@ -75,12 +75,12 @@ export default function Documents() {
           {kids.length > 1 ? (
             <Chips accessibilityLabel={t('mobile.reportcards.child.pick')} value={child.studentId} onChange={setPickedChild} chips={kids.map((kid) => ({ value: kid.studentId, label: kid.givenName || kid.displayName }))} />
           ) : (
-            <Text variant="heading">{child.displayName}</Text>
+            <Text variant="title2">{child.displayName}</Text>
           )}
           {child.schools.length === 0 ? <Text>{t('mobile.reportcards.child.noSchools')}</Text> : null}
           {child.schools.map((entry) => (
             <View key={`${child.studentId}-${entry.schoolId}`} style={{ gap: spacing[3] }}>
-              {child.schools.length > 1 ? <Text variant="heading">{entry.schoolName}</Text> : null}
+              {child.schools.length > 1 ? <SectionLabel label={entry.schoolName} /> : null}
               <DocumentsView schoolId={entry.schoolId} studentId={child.studentId} />
             </View>
           ))}

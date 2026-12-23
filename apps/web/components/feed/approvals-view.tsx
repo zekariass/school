@@ -43,7 +43,7 @@ export function ApprovalsView() {
     <div className={pageContainerClass("narrow")}>
         <Link
           href={`/s/${encodeURIComponent(school.slug)}/feed`}
-          className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline"
+          className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline"
         >
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
@@ -83,7 +83,7 @@ function PendingCard({ post }: { post: Post }) {
   const [dialog, setDialog] = useState<"approve" | "reject" | null>(null);
   const noTags = post.media.length > 0 && post.tags.length === 0;
   return (
-    <Card data-testid="pending-card" className="gap-0 overflow-hidden border-s-4 border-s-warning py-5 shadow-sm">
+    <Card data-testid="pending-card" className="gap-0 overflow-hidden border-s-4 border-s-warning py-5">
       <CardContent className="flex flex-col gap-4 px-5">
         <header className="flex items-center gap-3">
           <AuthorAvatar author={post.author} />
@@ -91,7 +91,7 @@ function PendingCard({ post }: { post: Post }) {
             <AuthorName author={post.author} className="block truncate font-semibold" />
             <RelativeTime instant={post.createdAt} className="text-sm text-muted-foreground" />
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-warning/20 px-2.5 py-1 text-xs font-bold">
+          <span className="inline-flex items-center gap-1 rounded-md bg-warning/20 px-2.5 py-1 text-xs font-bold">
             <ClockIcon aria-hidden className="size-3.5" />
             {t("waiting")}
           </span>
@@ -102,7 +102,7 @@ function PendingCard({ post }: { post: Post }) {
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="font-medium text-muted-foreground">{t("tagged")}</span>
             {post.tags.map((tag) => (
-              <span key={tag.studentId} className="max-w-40 truncate rounded-full bg-primary/10 px-3 py-0.5 font-semibold text-primary">
+              <span key={tag.studentId} className="max-w-40 truncate rounded-full bg-primary/10 px-3 py-0.5 font-semibold text-brand">
                 {tag.displayName}
               </span>
             ))}
@@ -110,11 +110,11 @@ function PendingCard({ post }: { post: Post }) {
         ) : null}
         <ConsentStatus post={post} noTags={noTags} />
         <div className="flex flex-wrap gap-2 border-t pt-4">
-          <Button type="button" className="min-h-11" onClick={() => setDialog("approve")} data-testid="approve">
+          <Button type="button" onClick={() => setDialog("approve")} data-testid="approve">
             <CheckIcon aria-hidden />
             {t("approve")}
           </Button>
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("reject")} data-testid="reject">
+          <Button type="button" variant="outline" onClick={() => setDialog("reject")} data-testid="reject">
             <XIcon aria-hidden />
             {t("reject")}
           </Button>
@@ -128,7 +128,7 @@ function PendingCard({ post }: { post: Post }) {
 
 function ConsentStatus({ post, noTags }: { post: Post; noTags: boolean }) {
   const t = useTranslations("school.feed.approvals");
-  const note = "flex items-start gap-2 rounded-2xl p-3 text-sm";
+  const note = "flex items-start gap-2 rounded-lg p-3 text-sm";
   if (post.media.length === 0) {
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -234,7 +234,7 @@ function ApproveDialog({ post, onClose }: { post: Post; onClose: () => void }) {
         />
       ) : null}
       {needsConfirm ? (
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border bg-muted/40 p-3 text-sm" htmlFor="approve-confirm">
+        <label className="flex cursor-pointer items-start gap-3 rounded-lg border bg-muted/40 p-3 text-sm" htmlFor="approve-confirm">
           <input
             id="approve-confirm"
             type="checkbox"

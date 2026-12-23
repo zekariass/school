@@ -14,7 +14,7 @@ import { PageHeader, pageContainerClass } from "@/components/school/page-header"
 import { StatTile } from "@/components/school/stat-tile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { errorMessage } from "@/lib/console/errors";
 import { P } from "@/lib/console/permissions";
@@ -107,7 +107,7 @@ function OverviewTiles() {
   return (
     <div className="flex flex-col gap-3">
       {!data.enabled ? (
-        <p role="status" className="max-w-3xl rounded-2xl border p-3 text-sm text-muted-foreground">
+        <p role="status" className="max-w-3xl rounded-lg border p-3 text-sm text-muted-foreground">
           {t("offNote")}
         </p>
       ) : null}
@@ -202,7 +202,7 @@ function DiscrepancyRow({ discrepancy: d, onOpen }: { discrepancy: Discrepancy; 
   const t = useTranslations("console.reconciliation");
   const format = useFormatInstant();
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border p-4">
+    <li className="flex flex-col gap-3 rounded-lg border p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col">
           <span className="font-semibold">{t(`kind.${d.kind}`)}</span>
@@ -214,7 +214,7 @@ function DiscrepancyRow({ discrepancy: d, onOpen }: { discrepancy: Discrepancy; 
       </div>
       <Observed d={d} />
       <div>
-        <Button variant="outline" className="min-h-11" onClick={onOpen}>
+        <Button variant="outline" onClick={onOpen}>
           {t("discrepancies.open")}
         </Button>
       </div>
@@ -260,14 +260,14 @@ function DiscrepancyDialog({ discrepancyId, onClose }: { discrepancyId: string; 
             </p>
           ) : (
             <div className="flex flex-wrap gap-2">
-              <Button className="min-h-11" onClick={() => setDialog("resolve")}>
+              <Button onClick={() => setDialog("resolve")}>
                 {t("discrepancies.resolve")}
               </Button>
-              <Button variant="outline" className="min-h-11" onClick={() => setDialog("ignore")}>
+              <Button variant="outline" onClick={() => setDialog("ignore")}>
                 {t("discrepancies.ignore")}
               </Button>
               {mayOfferReversal(payment) ? (
-                <Button variant="outline" className="min-h-11" onClick={() => setDialog("reverse")}>
+                <Button variant="outline" onClick={() => setDialog("reverse")}>
                   <Undo2Icon className="size-4" aria-hidden />
                   {t("discrepancies.reverse")}
                 </Button>
@@ -350,7 +350,7 @@ function ResolveDialog({ d, verification, onClose }: { d: Discrepancy; verificat
       />
       <FormField label={t("referenceLabel")} error={tried && problem ? t(`referenceProblems.${problem}`) : null}>
         {(props) => (
-          <Input {...props} className="h-11 rounded-xl" autoComplete="off" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} />
+          <Input {...props} autoComplete="off" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} />
         )}
       </FormField>
     </FormDialog>
@@ -403,7 +403,7 @@ function PaymentCard({ payment }: { payment: Payment }) {
     rows.push([t("payment.reversed"), `${format(payment.reversal.reversedAt)} · ${payment.reversal.providerReference ?? ""}`]);
   }
   return (
-    <section aria-label={t("payment.title")} className="rounded-2xl border p-4">
+    <section aria-label={t("payment.title")} className="rounded-lg border p-4">
       <dl className="grid gap-2 text-sm sm:grid-cols-2">
         {rows.map(([label, value]) => (
           <div key={label} className="flex flex-col">
@@ -457,7 +457,7 @@ function ReversalDialog({ payment, discrepancyId, onClose }: { payment: Payment;
         </p>
       ) : null}
       {preview.data && !preview.data.allowed ? (
-        <div role="alert" className="rounded-2xl border border-destructive/40 p-3 text-sm">
+        <div role="alert" className="rounded-lg border border-destructive/40 p-3 text-sm">
           <p className="font-semibold">{t("reversal.refusedTitle")}</p>
           {/* the API's own sentence for the owner's reason, in the viewer's language */}
           <p>{preview.data.refusalMessage ?? preview.data.refusalCode}</p>
@@ -469,7 +469,7 @@ function ReversalDialog({ payment, discrepancyId, onClose }: { payment: Payment;
             <h3 className="text-sm font-semibold">{t("reversal.effectsTitle")}</h3>
             {preview.data && preview.data.effects.length > 0 ? (
               effectsByOwner(preview.data.effects).map((group) => (
-                <div key={group.owner} className="rounded-xl border p-3">
+                <div key={group.owner} className="rounded-lg border p-3">
                   <p className="text-sm font-semibold">{t(`owner.${group.owner}`)}</p>
                   <ul className="list-disc ps-5 text-sm">
                     {group.effects.map((e) => (
@@ -490,7 +490,7 @@ function ReversalDialog({ payment, discrepancyId, onClose }: { payment: Payment;
           />
           <FormField label={t("reversal.reference")} error={tried && problem ? t(`referenceProblems.${problem}`) : null}>
             {(props) => (
-              <Input {...props} className="h-11 rounded-xl" autoComplete="off" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} />
+              <Input {...props} autoComplete="off" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} />
             )}
           </FormField>
           <CheckboxField label={t("reversal.final")} checked={final} onChange={setFinal} />
@@ -519,46 +519,44 @@ function Runs() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <Button className="min-h-11" disabled={blocked || run.isPending} onClick={() => run.mutate()}>
+        <Button disabled={blocked || run.isPending} onClick={() => run.mutate()}>
           <PlayIcon className="size-4" aria-hidden />
           {t("runNow")}
         </Button>
       </div>
       <ListBody list={list} loadFailed={t("loadFailed")} empty={t("empty")} emptyIcon={ClockIcon}>
         {(rows: Run[]) => (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("requested")}</TableHead>
-                  <TableHead>{t("failure")}</TableHead>
-                  <TableHead className="text-end">{t("checked")}</TableHead>
-                  <TableHead className="text-end">{t("applied")}</TableHead>
-                  <TableHead className="text-end">{t("found")}</TableHead>
-                  <TableHead className="text-end">{t("errors")}</TableHead>
-                  <TableHead className="text-end">{t("deferred")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("requested")}</TableHead>
+                <TableHead>{t("failure")}</TableHead>
+                <TableHead className="text-end">{t("checked")}</TableHead>
+                <TableHead className="text-end">{t("applied")}</TableHead>
+                <TableHead className="text-end">{t("found")}</TableHead>
+                <TableHead className="text-end">{t("errors")}</TableHead>
+                <TableHead className="text-end">{t("deferred")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((r) => (
+                <TableRow key={r.id}>
+                  <TableCell className="whitespace-normal">
+                    <span className="block font-semibold">{format(r.requestedAt)}</span>
+                    <span className="text-sm text-muted-foreground">
+                      {t(`trigger.${r.trigger}`)} · {t(`status.${r.status}`)}
+                    </span>
+                  </TableCell>
+                  <TableCell className="font-mono text-sm">{r.failureCode ?? "—"}</TableCell>
+                  <TableNumberCell>{r.checked}</TableNumberCell>
+                  <TableNumberCell>{r.applied}</TableNumberCell>
+                  <TableNumberCell>{r.discrepancies}</TableNumberCell>
+                  <TableNumberCell>{r.providerErrors}</TableNumberCell>
+                  <TableNumberCell>{r.deferred}</TableNumberCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((r) => (
-                  <TableRow key={r.id}>
-                    <TableCell className="whitespace-normal">
-                      <span className="block font-semibold">{format(r.requestedAt)}</span>
-                      <span className="text-sm text-muted-foreground">
-                        {t(`trigger.${r.trigger}`)} · {t(`status.${r.status}`)}
-                      </span>
-                    </TableCell>
-                    <TableCell className="font-mono text-sm">{r.failureCode ?? "—"}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.checked}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.applied}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.discrepancies}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.providerErrors}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.deferred}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
     </div>
@@ -593,10 +591,10 @@ function Lookup() {
       >
         <FormField label={t("lookup.label")} hint={t("lookup.hint")} className="w-full sm:w-96">
           {(props) => (
-            <Input {...props} className="h-11 rounded-xl" autoComplete="off" maxLength={200} value={reference} onChange={(e) => setReference(e.target.value)} />
+            <Input {...props} autoComplete="off" maxLength={200} value={reference} onChange={(e) => setReference(e.target.value)} />
           )}
         </FormField>
-        <Button type="submit" className="min-h-11" disabled={lookup.isPending}>
+        <Button type="submit" disabled={lookup.isPending}>
           <SearchIcon className="size-4" aria-hidden />
           {t("lookup.submit")}
         </Button>
@@ -611,7 +609,7 @@ function Lookup() {
           <PaymentCard payment={found} />
           {mayOfferReversal(found) ? (
             <div>
-              <Button variant="outline" className="min-h-11" onClick={() => setReversing(true)}>
+              <Button variant="outline" onClick={() => setReversing(true)}>
                 <Undo2Icon className="size-4" aria-hidden />
                 {t("discrepancies.reverse")}
               </Button>

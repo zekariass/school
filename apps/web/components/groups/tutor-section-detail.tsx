@@ -21,6 +21,7 @@ import { SectionChip, SessionChip, useRhythm, ZoneNote } from "./parts";
 import { TutorPlaces } from "./tutor-places";
 import { VenueCard } from "./venue-form";
 import { CancelSectionDialog, MoveDeadlineDialog, SectionFormDialog } from "./section-dialogs";
+import { Notice } from "@/components/ui/notice";
 
 type Dialog = "edit" | "deadline" | "cancel" | null;
 
@@ -41,7 +42,7 @@ export function TutorSectionDetail({ sectionId, now: nowOverride }: { sectionId:
   if (section.error instanceof ApiRequestError && section.error.status === 404) return <NothingHere />;
   return (
     <div className="flex flex-col gap-6" data-testid="tutor-section">
-      <Button asChild variant="ghost" className="min-h-11 self-start">
+      <Button asChild variant="ghost" className="self-start">
         <Link href={TUTOR_GROUPS_HREF}>
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
@@ -71,11 +72,11 @@ export function SectionBody({ section, title, minutes, now }: { section: Section
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-2xl font-bold break-words">{title ?? t("title")}</h1>
+        <h1 className="text-title1 break-words">{title ?? t("title")}</h1>
         <SectionChip status={section.status} />
       </div>
 
-      <dl className="grid gap-x-6 gap-y-3 rounded-3xl border bg-card p-5 text-sm sm:grid-cols-[11rem_1fr]" data-testid="section-summary">
+      <dl className="grid gap-x-6 gap-y-3 rounded-lg border bg-card p-5 text-sm sm:grid-cols-[11rem_1fr]" data-testid="section-summary">
         {first ? (
           <>
             <dt className="text-muted-foreground">{t("weekly")}</dt>
@@ -123,9 +124,9 @@ export function SectionBody({ section, title, minutes, now }: { section: Section
       </dl>
 
       {section.status === "OPEN" || section.status === "MIN_REACHED" ? (
-        <p role="status" className="rounded-2xl bg-muted p-4 text-sm" data-testid="section-below-min-note">
+        <Notice tone="neutral" role="status" data-testid="section-below-min-note">
           {t("minNote", { min: section.minLearners ?? 0 })}
-        </p>
+        </Notice>
       ) : null}
 
       {home ? <HomeNote /> : null}
@@ -133,19 +134,19 @@ export function SectionBody({ section, title, minutes, now }: { section: Section
       <div className="flex flex-wrap gap-2" data-testid="section-actions">
         {actions.publish ? <PublishButton sectionId={section.id ?? ""} needsVenue={home && !section.venueGiven} /> : null}
         {actions.edit ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("edit")} data-testid="edit-section">
+          <Button type="button" variant="outline" onClick={() => setDialog("edit")} data-testid="edit-section">
             <PencilIcon aria-hidden />
             {t("edit")}
           </Button>
         ) : null}
         {actions.moveDeadline ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("deadline")} data-testid="move-deadline">
+          <Button type="button" variant="outline" onClick={() => setDialog("deadline")} data-testid="move-deadline">
             <CalendarClockIcon aria-hidden />
             {t("moveDeadline")}
           </Button>
         ) : null}
         {actions.cancel ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("cancel")} data-testid="cancel-section">
+          <Button type="button" variant="outline" onClick={() => setDialog("cancel")} data-testid="cancel-section">
             <XCircleIcon aria-hidden />
             {t("cancel")}
           </Button>
@@ -176,7 +177,7 @@ function PublishButton({ sectionId, needsVenue }: { sectionId: string; needsVenu
   });
   return (
     <div className="flex flex-col gap-1">
-      <Button type="button" className="min-h-11" disabled={publish.isPending || needsVenue} onClick={() => publish.mutate()} data-testid="publish-section">
+      <Button type="button" disabled={publish.isPending || needsVenue} onClick={() => publish.mutate()} data-testid="publish-section">
         <SendIcon aria-hidden />
         {t("publish")}
       </Button>
@@ -201,8 +202,8 @@ function CancelledNote({ section }: { section: SectionMine }) {
   const c = section.cancellation;
   const known = (["FAMILY", "TUTOR", "PLATFORM"] as const).find((role) => role === c?.byRole);
   return (
-    <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" data-testid="section-cancelled">
-      <h2 className="text-lg font-semibold">{t("cancelledTitle")}</h2>
+    <section className="flex flex-col gap-1 rounded-lg border bg-card p-5 text-sm" data-testid="section-cancelled">
+      <h2 className="text-heading">{t("cancelledTitle")}</h2>
       <p>{known ? tb(known) : t("cancelledGeneric")}</p>
       {c?.reasonCode ? <p className="text-muted-foreground">{c.reasonCode === "MIN_NOT_REACHED" ? t("minNotReached") : tr(knownCancel(c.reasonCode))}</p> : null}
       <p className="text-muted-foreground">{section.deliveryMode === "HOME" ? t("cancelledHomeNote") : t("refundedNote")}</p>
@@ -220,14 +221,14 @@ function SessionsList({ sessions, now, home }: { sessions: SessionMine[]; now: n
   if (sessions.length === 0) return null;
   return (
     <section aria-labelledby="tutor-sessions" className="flex flex-col gap-3">
-      <h2 id="tutor-sessions" className="text-lg font-semibold">
+      <h2 id="tutor-sessions" className="text-heading">
         {t("sessions")}
       </h2>
       <ol className="flex flex-col gap-2" data-testid="tutor-sessions">
         {sessions.map((session) => {
           const state = sessionJoinState({ status: session.status, paid: true, canJoin: session.canJoin, joinOpensAt: session.joinOpensAt, endsAt: session.endsAt }, now);
           return (
-            <li key={session.id} className="flex flex-col gap-2 rounded-2xl border bg-card p-4" data-testid="tutor-session" data-status={session.status}>
+            <li key={session.id} className="flex flex-col gap-2 rounded-lg border bg-card p-4" data-testid="tutor-session" data-status={session.status}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-semibold">{t("sessionNumber", { number: session.seq ?? 0 })}</p>
@@ -287,16 +288,16 @@ function Roster({ roster, sessions }: { roster: readonly RosterEntry[]; sessions
   const tb = useTranslations("lessons.ageBand");
   return (
     <section aria-labelledby="tutor-roster" className="flex flex-col gap-3">
-      <h2 id="tutor-roster" className="flex items-center gap-2 text-lg font-semibold">
-        <UsersIcon className="size-5 text-primary" aria-hidden />
+      <h2 id="tutor-roster" className="flex items-center gap-2 text-heading">
+        <UsersIcon className="size-5 text-brand" aria-hidden />
         {t("roster")}
       </h2>
       {roster.length === 0 ? (
-        <p role="status" className="rounded-2xl bg-muted p-4 text-sm" data-testid="roster-empty">
+        <Notice tone="neutral" role="status" data-testid="roster-empty">
           {t("rosterEmpty")}
-        </p>
+        </Notice>
       ) : (
-        <div className="relative overflow-x-auto rounded-2xl border bg-card">
+        <div className="relative overflow-x-auto rounded-lg border bg-card">
           <table className="w-full text-start text-sm" data-testid="roster">
             <caption className="sr-only">{t("roster")}</caption>
             <thead>

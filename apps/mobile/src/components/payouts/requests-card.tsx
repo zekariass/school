@@ -17,7 +17,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { useMoney } from '../fees/fee-ui';
 import { Failure } from '../tutor-directory/states';
-import { Button, Card, Sheet, Text } from '../ui';
+import { Button, SectionLabel, Sheet, Text } from '../ui';
 
 import { Chip, PayoutProblem } from './parts';
 
@@ -34,9 +34,9 @@ export function RequestsCard({ query }: { query: ReturnType<typeof usePayoutRequ
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
   const retry = () => void query.refetch();
   return (
-    <Card>
-      <Text variant="heading">{t('mobile.payouts.requests.title')}</Text>
-      <Text variant="caption">{t('mobile.payouts.requests.hint')}</Text>
+    <View style={{ gap: spacing[3] }}>
+      <SectionLabel label={t('mobile.payouts.requests.title')} />
+      <Text variant="callout" tone="muted">{t('mobile.payouts.requests.hint')}</Text>
       {query.isPending ? <ActivityIndicator color={colors.primary} accessibilityLabel={t('common.loading')} /> : null}
       {query.isError && !query.data ? <Failure error={query.error} fallback={t('mobile.payouts.requests.loadFailed')} onRetry={retry} /> : null}
       {query.isSuccess && items.length === 0 ? <Text tone="muted">{t('mobile.payouts.requests.empty')}</Text> : null}
@@ -46,14 +46,14 @@ export function RequestsCard({ query }: { query: ReturnType<typeof usePayoutRequ
         ))}
       </View>
       {query.isError && query.data ? <Failure error={query.error} fallback={t('mobile.payouts.requests.loadFailed')} onRetry={() => void query.fetchNextPage()} /> : null}
-      {query.hasNextPage && !query.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
-    </Card>
+      {query.hasNextPage && !query.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+    </View>
   );
 }
 
 function PayoutRow({ payout }: { payout: Payout }) {
   const t = useTranslations();
-  const { colors, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const money = useMoney();
   const formatInstant = useFormatInstant();
   const status = knownPayoutStatus(payout.status);
@@ -65,7 +65,7 @@ function PayoutRow({ payout }: { payout: Payout }) {
   const asked = payout.requestedAt ? t('mobile.payouts.requests.asked', { when: formatInstant(payout.requestedAt) }) : '';
   const to = t('mobile.payouts.requests.to', { method: payout.methodName ?? '', last: payout.accountMasked ?? '' });
   return (
-    <View accessible={false} style={{ gap: spacing[2], paddingBottom: spacing[3], borderBottomWidth: 1, borderBottomColor: colors.border }}>
+    <View accessible={false} style={{ gap: spacing[2], padding: spacing[4], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: spacing[3] }}>
         <View style={{ flex: 1 }}>
           <Text variant="heading">{amount}</Text>
@@ -99,7 +99,7 @@ function Timeline({ steps }: { steps: Step[] }) {
       {steps.map((step) => {
         const label = t(`mobile.payouts.timeline.${step.key}`);
         const when = step.at ? formatInstant(step.at) : '';
-        const color = step.state === 'stopped' ? colors.destructive : step.state === 'done' ? colors.primary : colors.mutedForeground;
+        const color = step.state === 'stopped' ? colors.destructive : step.state === 'done' ? colors.brand : colors.mutedForeground;
         return (
           <View key={step.key} accessible accessibilityLabel={[label, t(`mobile.payouts.timeline.state.${step.state}`), when].filter(Boolean).join(', ')} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], minHeight: 28 }}>
             <SymbolView name={STEP_ICON[step.state] as SymbolViewProps['name']} size={18} tintColor={color} accessible={false} />
@@ -130,13 +130,13 @@ function Withdraw({ payout, amount, onSettled }: { payout: Payout; amount: strin
   );
   return (
     <>
-      <Button variant="ghost" fullWidth={false} label={t('mobile.payouts.withdraw.button')} onPress={() => setOpen(true)} />
+      <Button variant="secondary" fullWidth={false} label={t('mobile.payouts.withdraw.button')} onPress={() => setOpen(true)} />
       {open ? (
         <Sheet visible title={t('mobile.payouts.withdraw.title')} onClose={() => void closeWithdraw({ failed: withdraw.isError, reset: withdraw.reset, close: () => setOpen(false), refresh })}>
           <Text>{t('mobile.payouts.withdraw.body', { amount })}</Text>
           {withdraw.isError ? <PayoutProblem error={withdraw.error} fallback={t('mobile.payouts.withdraw.failed')} /> : null}
           <Button label={t('mobile.payouts.withdraw.confirm')} loading={withdraw.isPending} disabled={withdraw.isPending} onPress={() => withdraw.mutate()} />
-          <Button variant="ghost" label={t('common.close')} onPress={() => void closeWithdraw({ failed: withdraw.isError, reset: withdraw.reset, close: () => setOpen(false), refresh })} />
+          <Button variant="secondary" label={t('common.close')} onPress={() => void closeWithdraw({ failed: withdraw.isError, reset: withdraw.reset, close: () => setOpen(false), refresh })} />
         </Sheet>
       ) : null}
     </>

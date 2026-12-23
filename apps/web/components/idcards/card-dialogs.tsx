@@ -16,6 +16,7 @@ import { errorMessage } from "@/lib/console/errors";
 import { idCardsPrintPath, REISSUE_REASONS, REVOKE_REASONS, sheetFromIssued, type CardReason, type IdCard, type IssuedIdCard } from "@/lib/idcards/cards";
 import { reissueCard, revokeCard, type CardSubject } from "@/lib/idcards/queries";
 import { useIssuedIdCards } from "./issued-id-cards-context";
+import { Notice } from "@/components/ui/notice";
 
 /** What an issue or a replacement hands back: the card and its QR token, shown once. A secret: this component's memory only. */
 export type Issued = Pick<IssuedIdCard, "card" | "qrPayload">;
@@ -99,18 +100,16 @@ export function IssuedIdCardDialog({ issued, name, backPath, onClose }: { issued
         </DialogHeader>
         {card.hasQr && issued.qrPayload ? (
           <>
-            <p className="flex items-start gap-2 rounded-xl bg-warning/15 p-3 text-sm font-medium" role="note">
-              <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-              {t("warning")}
-            </p>
-            <div className="flex justify-center rounded-2xl border p-4" data-testid="issued-idcard-qr">
+            <Notice tone="warning" icon={TriangleAlertIcon} role="note">{t("warning")}
+            </Notice>
+            <div className="flex justify-center rounded-lg border p-4" data-testid="issued-idcard-qr">
               <QrCode value={issued.qrPayload} size={200} label={t("qrLabel", { name })} />
             </div>
           </>
         ) : (
-          <p className="rounded-xl bg-muted p-3 text-sm" role="note">
+          <Notice tone="neutral" role="note">
             {t("noQr")}
-          </p>
+          </Notice>
         )}
         <DialogFooter>
           <Button variant="outline" onClick={print} data-testid="idcard-print-one">

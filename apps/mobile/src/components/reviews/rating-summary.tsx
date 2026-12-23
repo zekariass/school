@@ -37,7 +37,7 @@ export function RatingSummary({ rating, recentlyBooked }: { rating: DirectoryRat
       {line.recentlyBooked !== null ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <SymbolView name={{ ios: 'chart.line.uptrend.xyaxis', android: 'trending_up', web: 'trending_up' } as SymbolViewProps['name']} size={16} tintColor={colors.primary} />
+            <SymbolView name={{ ios: 'chart.line.uptrend.xyaxis', android: 'trending_up', web: 'trending_up' } as SymbolViewProps['name']} size={16} tintColor={colors.brand} />
           </View>
           <Text variant="caption">{t('mobile.reviews.summary.recentlyBooked', { count: line.recentlyBooked })}</Text>
         </View>

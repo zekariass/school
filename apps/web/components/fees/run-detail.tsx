@@ -23,6 +23,7 @@ import { runCanBillForReal, runCanDecide, runIsActive, summarizeRun } from "@/li
 import { ListBody, useFeeList, useProblemMessage } from "./fees-ui";
 import { useStructureOptions } from "./lookups";
 import { RunDialog, RunStageBadge } from "./runs-view";
+import { Notice } from "@/components/ui/notice";
 
 /** One invoice run: its counts, who approved it, the students it could not bill, and what may be done next. */
 export function RunDetail({ runId }: { runId: string }) {
@@ -50,13 +51,13 @@ export function RunDetail({ runId }: { runId: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={`${base}/runs`} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-primary underline-offset-4 hover:underline">
+      <Link href={`${base}/runs`} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-brand underline-offset-4 hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-2xl font-bold">{data.dryRun ? t("detail.previewTitle") : t("detail.title")}</h2>
+          <h2 className="text-title1">{data.dryRun ? t("detail.previewTitle") : t("detail.title")}</h2>
           <p className="text-muted-foreground">
             {structure}
             {structure ? " · " : ""}
@@ -100,7 +101,7 @@ export function RunDetail({ runId }: { runId: string }) {
         ) : null}
       </dl>
 
-      {data.awaitingApproval ? <p className="rounded-2xl bg-accent p-4 text-accent-foreground">{t("detail.awaiting")}</p> : null}
+      {data.awaitingApproval ? <Notice tone="info">{t("detail.awaiting")}</Notice> : null}
       {data.dryRun && data.status === "DONE" ? <p className="text-muted-foreground">{t("detail.previewNote")}</p> : null}
 
       {manage ? (
@@ -127,7 +128,7 @@ export function RunDetail({ runId }: { runId: string }) {
       ) : null}
       {!data.dryRun && data.status === "DONE" ? (
         <p>
-          <Link href={`${base}?runId=${data.id}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+          <Link href={`${base}?runId=${data.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
             {t("detail.seeInvoices")}
           </Link>
         </p>
@@ -179,34 +180,32 @@ function Exceptions({ runId }: { runId: string }) {
   const list = useFeeList(fk.runExceptions(school.id, runId), (cursor) => fetchRunExceptions(school.id, runId, cursor));
   return (
     <section aria-labelledby="run-exceptions" className="flex flex-col gap-2">
-      <h2 id="run-exceptions" className="text-lg font-bold">
+      <h2 id="run-exceptions" className="text-heading">
         {te("title")}
       </h2>
       <p className="text-sm text-muted-foreground">{te("intro")}</p>
       <ListBody list={list} loadFailed={te("loadFailed")} empty={te("empty")} emptyIcon={AlertTriangleIcon}>
         {(rows: RunException[]) => (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{te("student")}</TableHead>
-                  <TableHead>{te("reason")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{te("student")}</TableHead>
+                <TableHead>{te("reason")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={row.studentId}>
+                  <TableCell className="font-semibold whitespace-normal">
+                    <Link href={`/s/${school.slug}/fees/students/${row.studentId}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
+                      {row.studentName}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="whitespace-normal">{row.reasonCode === "NO_ASSIGNMENT" ? te("reasons.NO_ASSIGNMENT") : te("reasons.OTHER")}</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={row.studentId}>
-                    <TableCell className="font-semibold whitespace-normal">
-                      <Link href={`/s/${school.slug}/fees/students/${row.studentId}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
-                        {row.studentName}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="whitespace-normal">{row.reasonCode === "NO_ASSIGNMENT" ? te("reasons.NO_ASSIGNMENT") : te("reasons.OTHER")}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
     </section>

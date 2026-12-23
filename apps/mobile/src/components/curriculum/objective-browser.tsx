@@ -162,7 +162,7 @@ function TopicsStep({ schoolId, state, onOpen, onPick }: { schoolId: string; sta
               </Text>
             );
           })}
-          {topics.query.hasNextPage ? <Button variant="ghost" label={t('mobile.curriculum.more')} loading={topics.query.isFetchingNextPage} onPress={() => void topics.query.fetchNextPage()} /> : null}
+          {topics.query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.curriculum.more')} loading={topics.query.isFetchingNextPage} onPress={() => void topics.query.fetchNextPage()} /> : null}
         </Choices>
       ) : null}
 
@@ -183,7 +183,7 @@ function TopicsStep({ schoolId, state, onOpen, onPick }: { schoolId: string; sta
               );
             })}
             {objectives.query.hasNextPage ? (
-              <Button variant="ghost" label={t('mobile.curriculum.more')} loading={objectives.query.isFetchingNextPage} onPress={() => void objectives.query.fetchNextPage()} />
+              <Button fullWidth={false} variant="ghost" label={t('mobile.curriculum.more')} loading={objectives.query.isFetchingNextPage} onPress={() => void objectives.query.fetchNextPage()} />
             ) : null}
           </Choices>
         ) : null
@@ -208,7 +208,7 @@ function Choices({ title, children }: { title: string; children: React.ReactNode
 
 /** A row to open or choose: at least the minimum touch height, said as a button with what it opens. */
 function Row({ label, hint, onPress, children }: { label: string; hint?: string | undefined; onPress: () => void; children?: React.ReactNode }) {
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, spacing, minTouchTarget, radiusRoles } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -221,7 +221,7 @@ function Row({ label, hint, onPress, children }: { label: string; hint?: string 
         gap: 2,
         paddingHorizontal: spacing[4],
         paddingVertical: spacing[2],
-        borderRadius: radii.xl,
+        borderRadius: radiusRoles.card,
         borderWidth: 1,
         borderColor: colors.border,
         backgroundColor: colors.card,

@@ -21,6 +21,8 @@ import { MarklistView } from "./marklist-view";
 import { PeriodGradesView } from "./period-grades";
 import { PlanView } from "./plan-view";
 import { useAssessments, useGradingCapabilities, useMarklists } from "./use-grading";
+import { ChipCheck } from "@/components/ui/chip";
+import { Notice } from "@/components/ui/notice";
 
 type View = "grid" | "assessments" | "period" | "plan" | "marklist" | "results" | "quizzes";
 const VIEWS: readonly View[] = ["grid", "assessments", "period", "plan", "marklist", "results", "quizzes"];
@@ -88,7 +90,7 @@ export function ClassGradesTab({ cls }: { cls: ClassView }) {
     <section aria-labelledby="class-grades-title" className="flex flex-col gap-4" data-testid="class-grades">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="class-grades-title" className="text-xl font-bold">
+          <h2 id="class-grades-title" className="text-title2">
             {t("tab.title")}
           </h2>
           <p className="text-sm text-muted-foreground">{t("tab.help")}</p>
@@ -137,8 +139,9 @@ export function ClassGradesTab({ cls }: { cls: ClassView }) {
                 aria-pressed={view === value}
                 onClick={() => setView(value)}
                 data-testid={`grades-view-${value}`}
-                className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", view === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+                className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", view === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
               >
+                <ChipCheck selected={view === value} />
                 {value === "quizzes" ? tq("tab") : t(`views.${value}`)}
               </button>
             ))}
@@ -147,9 +150,9 @@ export function ClassGradesTab({ cls }: { cls: ClassView }) {
           {/* The grid stays mounted while another view is open, so marks typed and not yet saved are not lost. */}
           <div hidden={view !== "grid"}>
             {marksLocked ? (
-              <p role="status" className="mb-3 rounded-xl bg-muted p-3 text-sm font-medium" data-testid="grid-marklist-locked">
+              <Notice tone="neutral" role="status" data-testid="grid-marklist-locked" className="mb-3">
                 {t("grid.marklistLocked")}
-              </p>
+              </Notice>
             ) : null}
             <GradebookGrid
               key={`${subjectId}:${periodId}`}

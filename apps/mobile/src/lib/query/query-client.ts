@@ -4,6 +4,8 @@ import * as Network from 'expo-network';
 import { AppState } from 'react-native';
 
 import { shouldRetry } from '@/lib/api-error';
+import { dataSealer } from '@/lib/seal/device';
+import { sealedKeyValue } from '@/lib/seal/sealed-kv';
 import { kv } from '@/lib/storage';
 
 export const QUERY_CACHE_KEY = 'school.queryCache';
@@ -23,8 +25,13 @@ export const queryClient = new QueryClient({
   },
 });
 
+/**
+ * The persisted query cache holds only what `isPersistableQuery` lets through (no child's data), and is sealed on the disk
+ * like the offline data (U-55), so the shred at sign-out makes a copy left behind unreadable. A clear copy written by an
+ * earlier build is dropped (it is fetched again).
+ */
 export const queryPersister = createAsyncStoragePersister({
-  storage: kv,
+  storage: sealedKeyValue(kv, dataSealer, { clearValues: 'drop' }),
   key: QUERY_CACHE_KEY,
   throttleTime: 1000,
 });

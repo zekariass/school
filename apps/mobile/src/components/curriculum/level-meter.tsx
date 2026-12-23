@@ -19,7 +19,7 @@ export function LevelMeter({ level }: { level: string }) {
     <View accessible accessibilityLabel={label} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', gap: 3 }}>
         {Array.from({ length: STEP_COUNT }, (_, index) => (
-          <View key={index} style={{ width: 16, height: 8, borderRadius: radii.full, backgroundColor: index < filled ? colors.primary : colors.muted }} />
+          <View key={index} style={{ width: 24, height: 6, borderRadius: radii.full, backgroundColor: index < filled ? colors.primary : colors.muted }} />
         ))}
       </View>
       <Text variant="label" dense>

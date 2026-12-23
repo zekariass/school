@@ -20,7 +20,8 @@ import { resolveConflict } from '@/lib/attendance/conflicts';
 import { localDateIn } from '@/lib/attendance/dates';
 import { runMigrations, type MigrationDatabase } from '@/lib/db/migrations';
 import { SyncEngine } from '@/lib/sync/engine';
-import { sqlOutboxStorage, type OutboxDatabase, type TokenSealer } from '@/lib/sync/outbox-sql';
+import { testCipher } from '@/lib/seal/test-cipher';
+import { sqlOutboxStorage, type OutboxDatabase } from '@/lib/sync/outbox-sql';
 import { classifyRequestFailure, readBatchResponse, toRequestOperation } from '@/lib/sync/protocol';
 import type { BatchOutcome, QueuedOperation, SyncEvent } from '@/lib/sync/types';
 
@@ -87,15 +88,8 @@ function memoryDatabase() {
   return { raw, db };
 }
 
-/** Not AES: a reversible stand-in, so the table can be inspected for the plaintext token. The device uses `expo-crypto`. */
-const sealer: TokenSealer = {
-  async seal(token, opId) {
-    return `ct:${opId}:${Buffer.from(token).reverse().toString('base64')}`;
-  },
-  async open(sealed, opId) {
-    return sealed.startsWith(`ct:${opId}:`) ? Buffer.from(sealed.slice(`ct:${opId}:`.length), 'base64').reverse().toString() : null;
-  },
-};
+/** Real AES-GCM (Node) in the layout of `expo-crypto`, so the table can be inspected for the plaintext token. */
+const { sealer } = testCipher();
 
 /** One teacher's phone: its own SQLite outbox and airplane-mode switch; restarting keeps the database. */
 function phone(token: string, ownerId: string) {

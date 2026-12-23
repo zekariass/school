@@ -46,7 +46,7 @@ export function FamilyNoticeSheet({ onAccepted, onClose, group = false }: { onAc
       ) : null}
       {accept.isError ? <ProblemBanner error={accept.error} fallbackTitle={t('mobile.lessons.notice.acceptFailed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
       <Button label={t('mobile.lessons.notice.accept')} disabled={!versionId} loading={accept.isPending} onPress={() => versionId && accept.mutate(versionId)} />
-      <Button variant="ghost" label={t('common.cancel')} onPress={onClose} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={onClose} />
     </Sheet>
   );
 }

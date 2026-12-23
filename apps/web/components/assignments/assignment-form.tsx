@@ -30,6 +30,7 @@ import { ASSIGNMENT_TYPES, ATTACHMENT_MIME_TYPES, MAX_ATTEMPTS, MAX_FILES, MAX_I
 import { fetchRoster, fetchSubjects, sk } from "@/lib/school/queries";
 import { cn } from "@/lib/utils";
 import { FileField } from "./file-field";
+import { ChipCheck } from "@/components/ui/chip";
 
 export type AssignmentFormMode = { kind: "create"; classId: string } | { kind: "edit"; assignment: Assignment };
 
@@ -218,10 +219,11 @@ export function AssignmentFormDialog({
                 onClick={() => set({ audience: value })}
                 data-testid={`assignment-audience-${value}`}
                 className={cn(
-                  "min-h-11 rounded-full border px-4 text-sm font-medium",
-                  state.audience === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
+                  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium",
+                  state.audience === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft",
                 )}
               >
+                <ChipCheck selected={state.audience === value} />
                 {t(`audienceChoice.${value}`)}
               </button>
             ))}
@@ -237,7 +239,7 @@ export function AssignmentFormDialog({
                   {errorMessage(roster.error, t("rosterFailed"))}
                 </p>
               ) : (
-                <ul className="max-h-48 overflow-y-auto rounded-xl border" data-testid="assignment-students">
+                <ul className="max-h-48 overflow-y-auto rounded-lg border" data-testid="assignment-students">
                   {roster.data.map((student) => (
                     <li key={student.studentId}>
                       <label className="flex min-h-12 cursor-pointer items-center gap-3 px-3 py-1.5 hover:bg-accent">
@@ -296,10 +298,11 @@ export function AssignmentFormDialog({
                   onClick={() => set({ publish: value })}
                   data-testid={`assignment-publish-${value}`}
                   className={cn(
-                    "min-h-11 rounded-full border px-4 text-sm font-medium",
-                    state.publish === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
+                    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium",
+                    state.publish === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft",
                   )}
                 >
+                  <ChipCheck selected={state.publish === value} />
                   {t(`publishChoice.${value}`)}
                 </button>
               ))}

@@ -8,7 +8,7 @@ import { useFormatInstant } from "@/components/calendar-preference";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   SMS_GC_MS,
   SUMMARY_HOURS,
@@ -37,7 +37,7 @@ export function SmsDelivery({ canManage }: { overview: SmsOverview; canManage: b
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("delivery.window")}>
         {SUMMARY_HOURS.map((h) => (
-          <Button key={h} variant={h === hours ? "default" : "outline"} className="min-h-11" aria-pressed={h === hours} onClick={() => setHours(h)}>
+          <Button key={h} variant={h === hours ? "default" : "outline"} aria-pressed={h === hours} onClick={() => setHours(h)}>
             {t("delivery.hours", { hours: h })}
           </Button>
         ))}
@@ -78,7 +78,7 @@ export function Totals({
           <Card key={name} data-testid={`sms-total-${name}`}>
             <CardHeader>
               <CardDescription>{t(`delivery.status.${name}`)}</CardDescription>
-              <CardTitle className="text-3xl tabular-nums">{value}</CardTitle>
+              <CardTitle className="text-numeral tabular-nums">{value}</CardTitle>
             </CardHeader>
           </Card>
         ))}
@@ -90,63 +90,59 @@ export function Totals({
         <EmptyNotice>{t("delivery.empty")}</EmptyNotice>
       ) : (
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">{t("delivery.perProvider")}</h2>
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("delivery.provider")}</TableHead>
-                  <TableHead>{t("delivery.country")}</TableHead>
-                  {(["accepted", "delivered", "undelivered", "rejected", "failed", "refused"] as const).map((s) => (
-                    <TableHead key={s} className="text-end">
-                      {t(`delivery.status.${s}`)}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {totals.rows.map((r) => (
-                  <TableRow key={`${r.providerId}|${r.countryCode}`}>
-                    <TableCell className="font-mono text-sm">{r.providerId || "—"}</TableCell>
-                    <TableCell className="font-mono text-sm">{r.countryCode || "—"}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.accepted}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.delivered}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.undelivered}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.rejected}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.failed}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.refused}</TableCell>
-                  </TableRow>
+          <h2 className="text-heading">{t("delivery.perProvider")}</h2>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("delivery.provider")}</TableHead>
+                <TableHead>{t("delivery.country")}</TableHead>
+                {(["accepted", "delivered", "undelivered", "rejected", "failed", "refused"] as const).map((s) => (
+                  <TableHead key={s} className="text-end">
+                    {t(`delivery.status.${s}`)}
+                  </TableHead>
                 ))}
-              </TableBody>
-            </Table>
-          </div>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {totals.rows.map((r) => (
+                <TableRow key={`${r.providerId}|${r.countryCode}`}>
+                  <TableCell className="font-mono text-sm">{r.providerId || "—"}</TableCell>
+                  <TableCell className="font-mono text-sm">{r.countryCode || "—"}</TableCell>
+                  <TableNumberCell>{r.accepted}</TableNumberCell>
+                  <TableNumberCell>{r.delivered}</TableNumberCell>
+                  <TableNumberCell>{r.undelivered}</TableNumberCell>
+                  <TableNumberCell>{r.rejected}</TableNumberCell>
+                  <TableNumberCell>{r.failed}</TableNumberCell>
+                  <TableNumberCell>{r.refused}</TableNumberCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </section>
       )}
       {errors.length > 0 ? (
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">{t("delivery.reasons")}</h2>
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("delivery.provider")}</TableHead>
-                  <TableHead>{t("delivery.country")}</TableHead>
-                  <TableHead>{t("delivery.reason")}</TableHead>
-                  <TableHead className="text-end">{t("delivery.count")}</TableHead>
+          <h2 className="text-heading">{t("delivery.reasons")}</h2>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("delivery.provider")}</TableHead>
+                <TableHead>{t("delivery.country")}</TableHead>
+                <TableHead>{t("delivery.reason")}</TableHead>
+                <TableHead className="text-end">{t("delivery.count")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {errors.map((e) => (
+                <TableRow key={`${e.providerId}|${e.countryCode}|${e.errorCode}`}>
+                  <TableCell className="font-mono text-sm">{e.providerId || "—"}</TableCell>
+                  <TableCell className="font-mono text-sm">{e.countryCode || "—"}</TableCell>
+                  <TableCell className="font-mono text-sm">{e.errorCode}</TableCell>
+                  <TableNumberCell>{e.count}</TableNumberCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {errors.map((e) => (
-                  <TableRow key={`${e.providerId}|${e.countryCode}|${e.errorCode}`}>
-                    <TableCell className="font-mono text-sm">{e.providerId || "—"}</TableCell>
-                    <TableCell className="font-mono text-sm">{e.countryCode || "—"}</TableCell>
-                    <TableCell className="font-mono text-sm">{e.errorCode}</TableCell>
-                    <TableCell className="text-end tabular-nums">{e.count}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         </section>
       ) : null}
     </div>
@@ -172,13 +168,13 @@ function Alerts({ alerts, canManage }: { alerts: SmsAlert[]; canManage: boolean 
   }
   return (
     <section className="flex flex-col gap-3" aria-label={t("alerts.title")}>
-      <h2 className="flex items-center gap-2 text-lg font-semibold">
+      <h2 className="flex items-center gap-2 text-heading">
         <BellRingIcon className="size-5 text-destructive" aria-hidden />
         {t("alerts.title")}
       </h2>
       <ul className="flex flex-col gap-2" data-testid="sms-alerts">
         {alerts.map((a) => (
-          <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-destructive/5 p-3">
+          <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3">
             <div className="min-w-0">
               <p className="font-medium">
                 {t(`alerts.kind.${alertKind(a.kind)}`)}

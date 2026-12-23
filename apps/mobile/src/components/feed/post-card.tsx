@@ -29,14 +29,13 @@ import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Avatar } from '../avatar';
-import { Card, Text } from '../ui';
+import { Card, Notice, Tag, Text } from '../ui';
 import { LinkedText } from '../announcements/linked-text';
 
 import { MediaGrid } from './media-grid';
 import { ReactionBar } from './reaction-bar';
 import { StudentRow } from './student-row';
 import { Tint } from './tint';
-import { SCREEN_INSET } from '@/lib/theme/layout';
 
 export interface PostCardProps {
   post: PostView;
@@ -57,7 +56,7 @@ export interface PostCardProps {
  */
 export function PostCard({ post, mode = 'list', translationEnabled = false, timeZone, onOpen, onMenu }: PostCardProps) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radii, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const { locale } = usePreferences();
   const format = useFormatInstant();
   const me = useMe();
@@ -90,29 +89,15 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
   if (variant.activityChip) marks.push({ key: 'activity', text: t('mobile.feed.type.ACTIVITY'), icon: ACTIVITY_ICON });
 
   return (
-    <Card
-      style={{
-        // Full width, edge to edge, with a divider under the post (the list and the detail screen both pad their content by spacing[5]).
-        marginHorizontal: -SCREEN_INSET,
-        paddingHorizontal: SCREEN_INSET,
-        paddingVertical: spacing[4],
-        gap: spacing[3],
-        borderRadius: 0,
-        borderWidth: 0,
-        borderBottomWidth: 1,
-        borderBottomColor: colors.border,
-        shadowOpacity: 0,
-        elevation: 0,
-      }}
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width - spacing[5] * 2)}>
+    <Card style={{ gap: spacing[3] }} onLayout={(event) => setWidth(event.nativeEvent.layout.width - spacing[4] * 2 - 2)}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
         {variant.achievement ? (
           <View
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
-            style={{ width: 44, height: 44, borderRadius: radii.full, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+            style={{ width: 44, height: 44, borderRadius: radii.lg, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
             <Tint color={colors.primary} opacity={0.16} />
-            <SymbolView name={{ ios: 'trophy.fill', android: 'emoji_events', web: 'emoji_events' }} size={24} tintColor={colors.primary} />
+            <SymbolView name={{ ios: 'trophy.fill', android: 'emoji_events', web: 'emoji_events' }} size={24} tintColor={colors.brand} />
           </View>
         ) : (
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -128,7 +113,7 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
         )}
         <View style={{ flex: 1, gap: 2 }}>
           {variant.achievement ? (
-            <Text variant="heading" numberOfLines={1} style={{ color: colors.primary }}>
+            <Text variant="heading" numberOfLines={1} style={{ color: colors.brand }}>
               {t('mobile.feed.type.ACHIEVEMENT')}
             </Text>
           ) : (
@@ -140,11 +125,11 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
               {chip ? <RoleChip text={t(`mobile.feed.author.${chip}`)} /> : null}
             </View>
           )}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], flexWrap: 'wrap' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
             {marks.map((mark) => (
               <View key={mark.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
                 <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                  <SymbolView name={{ ios: mark.icon.ios, android: mark.icon.android, web: mark.icon.android } as never} size={12} tintColor={colors.primary} />
+                  <SymbolView name={{ ios: mark.icon.ios, android: mark.icon.android, web: mark.icon.android } as never} size={12} tintColor={colors.brand} />
                 </View>
                 <Text variant="caption" tone="primary" numberOfLines={1}>
                   {mark.text}
@@ -176,7 +161,7 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
         {photosHidden(post) ? (
           <View
             accessibilityRole="text"
-            style={{ padding: spacing[4], borderRadius: radii.xl, backgroundColor: colors.muted, gap: spacing[1], flexDirection: 'row', alignItems: 'center' }}>
+            style={{ padding: spacing[4], borderRadius: radiusRoles.card, backgroundColor: colors.raised, gap: spacing[3], flexDirection: 'row', alignItems: 'center' }}>
             <SymbolView name={{ ios: 'eye.slash', android: 'visibility_off', web: 'visibility_off' }} size={22} tintColor={colors.mutedForeground} />
             <View style={{ flex: 1 }}>
               <Text variant="label">{t('mobile.feed.withheld.title')}</Text>
@@ -220,10 +205,10 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: 4,
-                  borderRadius: radii.full,
+                  borderRadius: radiusRoles.control,
                   borderWidth: 1,
                   borderColor: colors.border,
-                  backgroundColor: colors.card,
+                  backgroundColor: colors.raised,
                 }}>
                 <SymbolView name={{ ios: 'bubble.left', android: 'chat_bubble', web: 'chat_bubble' }} size={16} tintColor={colors.mutedForeground} />
                 {commentCount > 0 ? (
@@ -239,9 +224,9 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
             )}
           </ReactionBar>
           {reactionError ? (
-            <Text variant="caption" tone="destructive" accessibilityLiveRegion="polite">
+            <Notice tone="danger" accessibilityLiveRegion="polite">
               {reactionError}
-            </Text>
+            </Notice>
           ) : null}
           {typeof post.seenCount === 'number' ? <Text variant="caption">{t('mobile.feed.seenCount', { count: post.seenCount })}</Text> : null}
         </View>
@@ -250,17 +235,9 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
   );
 }
 
-/** "Teacher", "Student": a small tinted pill beside the author's name. */
+/** "Teacher", "Student": a small neutral tag beside the author's name. */
 function RoleChip({ text }: { text: string }) {
-  const { colors, radii, spacing } = useAppTheme();
-  return (
-    <View style={{ paddingHorizontal: spacing[2], paddingVertical: 1, borderRadius: radii.full, overflow: 'hidden' }}>
-      <Tint color={colors.primary} opacity={0.16} />
-      <Text variant="caption" numberOfLines={1} style={{ color: colors.foreground, fontSize: 12, lineHeight: 18 }}>
-        {text}
-      </Text>
-    </View>
-  );
+  return <Tag label={text} />;
 }
 
 /** The post's words, with "See translation" when the school allows it. A translation is always labelled as a machine's. */
@@ -292,7 +269,8 @@ function Translatable({ post, mode, enabled, locale }: { post: PostView; mode: '
   const text = (shown ? state.text : post.body) ?? '';
   // Presentation only: a short first line is set in the bold face. The text itself is shown exactly as it is.
   const split = splitHeadline(text);
-  const bold = { fontFamily: theme.text('heading').fontFamily };
+  // The body family's bold weight (Inter Bold, Noto Sans Ethiopic Bold in Amharic): the `button` style is that face; `heading` would be Schibsted Grotesk.
+  const bold = { fontFamily: theme.text('button').fontFamily };
   return (
     <View style={{ gap: 6 }}>
       <Text numberOfLines={mode === 'list' ? 8 : undefined} selectable={mode === 'detail'}>
@@ -334,36 +312,19 @@ const ACTIVITY_ICON = { ios: 'calendar', android: 'event' } as const;
 /** The rarer marks of a post on their own row: a family's contribution and a status other than published. */
 function Badges({ post }: { post: PostView }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
-  const items: { key: string; text: string; icon?: { ios: string; android: string }; warn?: boolean }[] = [];
-  if (post.contribution) items.push({ key: 'family', text: t('mobile.feed.familyContribution') });
-  if (post.status !== 'PUBLISHED') items.push({ key: 'status', text: t(`mobile.feed.status.${post.status}`), warn: post.status === 'REJECTED' || post.status === 'HIDDEN' });
+  const { spacing } = useAppTheme();
+  const items: { key: string; text: string; tone: 'primary' | 'warning' | 'danger' | 'neutral' }[] = [];
+  if (post.contribution) items.push({ key: 'family', text: t('mobile.feed.familyContribution'), tone: 'primary' });
+  if (post.status !== 'PUBLISHED') {
+    const rejected = post.status === 'REJECTED' || post.status === 'HIDDEN';
+    items.push({ key: 'status', text: t(`mobile.feed.status.${post.status}`), tone: rejected ? 'danger' : post.status === 'PENDING_APPROVAL' ? 'warning' : 'neutral' });
+  }
   if (items.length === 0) return null;
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
-      {items.map((item) => {
-        const color = item.warn ? colors.destructiveForeground : colors.foreground;
-        return (
-          <View
-            key={item.key}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 4,
-              paddingHorizontal: spacing[3],
-              paddingVertical: 3,
-              borderRadius: radii.full,
-              overflow: 'hidden',
-              backgroundColor: item.warn ? colors.destructive : colors.card,
-            }}>
-            {item.warn ? null : <Tint color={colors.primary} opacity={0.16} />}
-            {item.icon ? <SymbolView name={{ ios: item.icon.ios, android: item.icon.android, web: item.icon.android } as never} size={13} tintColor={colors.primary} /> : null}
-            <Text variant="caption" style={{ color }}>
-              {item.text}
-            </Text>
-          </View>
-        );
-      })}
+      {items.map((item) => (
+        <Tag key={item.key} label={item.text} tone={item.tone} />
+      ))}
     </View>
   );
 }
@@ -371,11 +332,11 @@ function Badges({ post }: { post: PostView }) {
 /** Why something is not live (the author sees this), and the warning that photos are hidden from everybody else. */
 function Notices({ post, timeZone }: { post: PostView; timeZone: string | undefined }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { spacing } = useAppTheme();
   const { locale, calendar } = usePreferences();
-  const notices: string[] = [];
-  if (post.status === 'REJECTED' && post.rejectionReason) notices.push(t('mobile.feed.notice.rejected', { reason: post.rejectionReason }));
-  if (post.status === 'HIDDEN' && post.rejectionReason) notices.push(t('mobile.feed.notice.hidden', { reason: post.rejectionReason }));
+  const notices: { text: string; tone: 'neutral' | 'warning' | 'danger' }[] = [];
+  if (post.status === 'REJECTED' && post.rejectionReason) notices.push({ text: t('mobile.feed.notice.rejected', { reason: post.rejectionReason }), tone: 'danger' });
+  if (post.status === 'HIDDEN' && post.rejectionReason) notices.push({ text: t('mobile.feed.notice.hidden', { reason: post.rejectionReason }), tone: 'danger' });
   if (post.publishErrorCode) {
     const reason =
       post.publishErrorCode === 'feed.media_consent_missing'
@@ -383,22 +344,20 @@ function Notices({ post, timeZone }: { post: PostView; timeZone: string | undefi
         : post.publishErrorCode === 'feed.media_confirmation_required'
           ? t('mobile.feed.publishError.confirmation')
           : t('mobile.feed.publishError.other');
-    notices.push(t('mobile.feed.notice.notPublished', { reason }));
+    notices.push({ text: t('mobile.feed.notice.notPublished', { reason }), tone: 'warning' });
   }
-  if (post.status === 'PENDING_APPROVAL') notices.push(t('mobile.feed.notice.pending'));
-  if (photosWarning(post)) notices.push(t('mobile.feed.notice.withheldForOthers'));
+  if (post.status === 'PENDING_APPROVAL') notices.push({ text: t('mobile.feed.notice.pending'), tone: 'neutral' });
+  if (photosWarning(post)) notices.push({ text: t('mobile.feed.notice.withheldForOthers'), tone: 'warning' });
   if (post.status === 'SCHEDULED' && post.scheduledFor) {
-    notices.push(t('mobile.feed.notice.scheduled', { when: formatInstant(post.scheduledFor, { locale, calendar, ...(timeZone ? { timeZone } : {}) }) }));
+    notices.push({ text: t('mobile.feed.notice.scheduled', { when: formatInstant(post.scheduledFor, { locale, calendar, ...(timeZone ? { timeZone } : {}) }) }), tone: 'neutral' });
   }
   if (notices.length === 0) return null;
   return (
     <View style={{ gap: spacing[2] }} accessibilityRole="summary">
-      {notices.map((text) => (
-        <View key={text} style={{ padding: spacing[3], borderRadius: radii.lg, backgroundColor: colors.muted }}>
-          <Text variant="caption" style={{ color: colors.foreground }}>
-            {text}
-          </Text>
-        </View>
+      {notices.map((notice) => (
+        <Notice key={notice.text} tone={notice.tone}>
+          {notice.text}
+        </Notice>
       ))}
     </View>
   );

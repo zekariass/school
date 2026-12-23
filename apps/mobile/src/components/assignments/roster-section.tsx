@@ -15,7 +15,7 @@ import { usePlaceOfSchool } from '@/lib/country/place';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { ProblemBanner } from '../problem-banner';
-import { Button, Card, Text } from '../ui';
+import { Button, ButtonRow, Card, SectionLabel, Text } from '../ui';
 
 import { AttemptsSection } from './attempts-section';
 import { ExtensionSheet } from './extension-sheet';
@@ -77,7 +77,7 @@ export function RosterSection({ assignment }: { assignment: Assignment }) {
 
   return (
     <View style={{ gap: spacing[3] }}>
-      <Text variant="heading">{t('mobile.assignments.roster.title')}</Text>
+      <SectionLabel label={t('mobile.assignments.roster.title')} />
       {query.isPending ? (
         <ActivityIndicator />
       ) : query.isError && entries.length === 0 ? (
@@ -115,14 +115,10 @@ export function RosterSection({ assignment }: { assignment: Assignment }) {
                     <Button variant="ghost" label={extension ? t('mobile.assignments.extension.change') : t('mobile.assignments.extension.give')} onPress={() => setExtending(row)} />
                   ) : null}
                   {actions.mark ? (
-                    <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-                      <View style={{ flex: 1 }}>
-                        <Button variant="ghost" label={t('mobile.assignments.roster.markExcused')} loading={busy === entry.studentId} onPress={() => mark(entry, 'EXCUSED')} />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Button variant="destructive" label={t('mobile.assignments.roster.markMissing')} loading={busy === entry.studentId} onPress={() => mark(entry, 'MISSING')} />
-                      </View>
-                    </View>
+                    <ButtonRow gap={spacing[2]}>
+                      <Button variant="ghost" label={t('mobile.assignments.roster.markExcused')} loading={busy === entry.studentId} onPress={() => mark(entry, 'EXCUSED')} />
+                      <Button variant="destructive" label={t('mobile.assignments.roster.markMissing')} loading={busy === entry.studentId} onPress={() => mark(entry, 'MISSING')} />
+                    </ButtonRow>
                   ) : null}
                   {actions.unmark ? <Button variant="ghost" label={t('mobile.assignments.roster.takeBack')} loading={busy === entry.studentId} onPress={() => unmark(entry)} /> : null}
                 </View>
@@ -130,7 +126,7 @@ export function RosterSection({ assignment }: { assignment: Assignment }) {
               </Card>
             );
           })}
-          {query.hasNextPage ? <Button variant="ghost" label={t('mobile.assignments.roster.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+          {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.assignments.roster.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
           {problem ? (
             needsConnection(problem) ? (
               <Text tone="destructive" accessibilityLiveRegion="polite">

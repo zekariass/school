@@ -50,18 +50,18 @@ export function InvoicePage({ invoice }: { invoice: PlatformInvoice }) {
       <InvoiceFacts invoice={invoice} />
       <div className="flex flex-wrap items-center gap-3 print:hidden">
         {kind === "open" ? (
-          <Button type="button" className="min-h-11" onClick={() => setPaying((n) => n + 1)} data-testid="tutor-invoice-pay">
+          <Button type="button" onClick={() => setPaying((n) => n + 1)} data-testid="tutor-invoice-pay">
             <WalletIcon className="size-4" aria-hidden />
             {t("action.pay")}
           </Button>
         ) : null}
         {kind === "paid" ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => window.print()} data-testid="tutor-invoice-print">
+          <Button type="button" variant="outline" onClick={() => window.print()} data-testid="tutor-invoice-print">
             <PrinterIcon className="size-4" aria-hidden />
             {t("invoice.print")}
           </Button>
         ) : null}
-        <Button asChild variant="outline" className="min-h-11">
+        <Button asChild variant="outline">
           <Link href="/tutor/invoices">{t("invoice.back")}</Link>
         </Button>
       </div>
@@ -86,7 +86,7 @@ export function InvoiceFacts({ invoice }: { invoice: PlatformInvoice }) {
     { key: "service", label: t("fields.service"), value: t("service") },
     { key: "period", label: t("fields.period"), value: t("periodValue", { from: formatDate(invoice.periodStart), to: formatDate(invoice.periodEnd) }) },
     ...(typeof invoice.amountMinor === "number"
-      ? [{ key: "amount", label: kind === "paid" ? t("fields.amountPaid") : t("fields.amount"), value: <span className="text-xl font-bold tabular-nums">{money(invoice.amountMinor, invoice.currencyCode)}</span> }]
+      ? [{ key: "amount", label: kind === "paid" ? t("fields.amountPaid") : t("fields.amount"), value: <span className="font-heading text-heading tabular-nums">{money(invoice.amountMinor, invoice.currencyCode)}</span> }]
       : []),
     ...(promotion ? [{ key: "promotion", label: t("fields.promotion"), value: t("promotionValue", { standard: money(promotion.standardMinor, invoice.currencyCode) }) }] : []),
     { key: "issued", label: t("fields.issued"), value: formatInstant(invoice.issuedAt) },

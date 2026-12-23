@@ -52,9 +52,9 @@ export function AddressReveal({ requestId, role, shown: initial }: { requestId: 
   };
 
   return (
-    <section aria-label={t("title")} className="flex flex-col gap-3 rounded-3xl border bg-card p-5" data-testid="address-reveal" data-shown={shown ? "yes" : "no"}>
-      <h2 className="flex items-center gap-2 text-lg font-semibold">
-        <MapPinIcon className="size-5 text-primary" aria-hidden />
+    <section aria-label={t("title")} className="flex flex-col gap-3 rounded-lg border bg-card p-5" data-testid="address-reveal" data-shown={shown ? "yes" : "no"}>
+      <h2 className="flex items-center gap-2 text-heading">
+        <MapPinIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
       </h2>
       {shown ? (
@@ -64,11 +64,11 @@ export function AddressReveal({ requestId, role, shown: initial }: { requestId: 
               {t("requestedBy", { name: shown.requesterName })}
             </p>
           ) : null}
-          <p className="rounded-2xl bg-muted p-4 text-base font-medium break-words whitespace-pre-wrap" data-testid="address-text">
+          <p className="rounded-lg bg-muted p-4 text-base font-medium break-words whitespace-pre-wrap" data-testid="address-text">
             {shown.address}
           </p>
           <p className="text-sm text-muted-foreground">{t("shownNote")}</p>
-          <Button type="button" variant="outline" className="min-h-11 self-start" onClick={hide} data-testid="address-hide">
+          <Button type="button" variant="outline" className="self-start" onClick={hide} data-testid="address-hide">
             <EyeOffIcon aria-hidden />
             {t("hide")}
           </Button>
@@ -76,7 +76,7 @@ export function AddressReveal({ requestId, role, shown: initial }: { requestId: 
       ) : (
         <>
           <p className="text-sm text-muted-foreground">{role === "tutor" ? t("hiddenTutor") : t("hiddenFamily")}</p>
-          <Button type="button" className="min-h-11 self-start" disabled={read.isPending} onClick={show} data-testid="address-show">
+          <Button type="button" className="self-start" disabled={read.isPending} onClick={show} data-testid="address-show">
             <EyeIcon aria-hidden />
             {read.isPending ? t("showing") : t("show")}
           </Button>

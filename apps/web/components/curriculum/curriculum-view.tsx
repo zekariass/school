@@ -59,7 +59,7 @@ export function CurriculumView() {
       />
 
       <section aria-labelledby="cur-systems" className="flex flex-col gap-3">
-        <h2 id="cur-systems" className="text-lg font-bold">
+        <h2 id="cur-systems" className="text-heading">
           {t("systems")}
         </h2>
         {systems.query.isPending ? <LoadingRows rows={2} /> : null}
@@ -79,7 +79,7 @@ export function CurriculumView() {
         ) : null}
         <ul className="grid gap-2 sm:grid-cols-2" data-testid="curriculum-systems">
           {systems.items.map((system) => (
-            <li key={system.id} className="flex items-start gap-3 rounded-2xl border bg-card p-3" data-testid="curriculum-system">
+            <li key={system.id} className="flex items-start gap-3 rounded-lg border bg-card p-3" data-testid="curriculum-system">
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{system.name}</span>
                 <span className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -99,10 +99,10 @@ export function CurriculumView() {
       </section>
 
       <section aria-labelledby="cur-versions" className="flex flex-col gap-3">
-        <h2 id="cur-versions" className="text-lg font-bold">
+        <h2 id="cur-versions" className="text-heading">
           {t("versions")}
         </h2>
-        <div className="grid gap-3 rounded-2xl border bg-card p-3 sm:grid-cols-2">
+        <div className="grid gap-3 rounded-lg border bg-card p-3 sm:grid-cols-2">
           <SelectField
             label={t("filters.system")}
             value={systemFilter}
@@ -147,7 +147,7 @@ function VersionRow({ version }: { version: PlatformVersion }) {
   const formatDate = useFormatDate();
   return (
     <li data-testid="curriculum-version-row" data-status={version.status}>
-      <Link href={`/platform/curriculum/versions/${version.id}`} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 hover:bg-accent/40">
+      <Link href={`/platform/curriculum/versions/${version.id}`} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 hover:bg-accent/40">
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{version.name}</p>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">

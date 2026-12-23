@@ -5,6 +5,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { lazy, Suspense, useState } from "react";
 import { ErrorNotice, LoadingRows } from "@/components/console/states";
+import { Notice } from "@/components/ui/notice";
 import { Tabs, TabsContent, TabsList } from "@/components/ui/tabs";
 import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
@@ -29,6 +30,7 @@ import { ClassGroupsTab } from "./class-groups";
 import { ClassRosterTab } from "./class-roster";
 import { ClassSettingsTab } from "./class-settings";
 import { ClassTabTrigger } from "./class-tabs";
+import { pageContainerClass } from "./page-header";
 import { ClassTeachersTab } from "./class-teachers";
 import { useSchool } from "./school-context";
 
@@ -55,7 +57,7 @@ export function ClassDetail({ classId, initialTab, initialDate, initialSlot }: {
   if (cls.isPending) return <LoadingRows rows={4} />;
   if (cls.isError) {
     return (
-      <div className="mx-auto flex max-w-4xl flex-col gap-4">
+      <div className={pageContainerClass("narrow")}>
         <BackLink />
         <ErrorNotice message={errorMessage(cls.error, t("loadFailed"))} onRetry={() => void cls.refetch()} />
       </div>
@@ -82,7 +84,7 @@ export function ClassDetail({ classId, initialTab, initialDate, initialSlot }: {
   const active = tab && available.has(tab) ? tab : points.canUse ? "points" : "roster";
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className={pageContainerClass("wide")}>
       <ClassBanner
         card={card}
         backHref={`/s/${encodeURIComponent(school.slug)}/classes`}
@@ -92,9 +94,9 @@ export function ClassDetail({ classId, initialTab, initialDate, initialSlot }: {
       />
 
       {card.archived ? (
-        <p role="status" className="rounded-xl bg-muted p-3 text-sm font-medium">
+        <Notice tone="neutral" role="status">
           {t("archivedNote")}
-        </p>
+        </Notice>
       ) : null}
 
       <Tabs
@@ -208,7 +210,7 @@ function BackLink() {
   return (
     <Link
       href={`/s/${encodeURIComponent(school.slug)}/classes`}
-      className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline"
+      className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline"
     >
       <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
       {t("back")}

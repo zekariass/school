@@ -17,7 +17,7 @@ export function InquiriesEntryCard() {
     <Card data-testid="inquiries-entry">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <MessagesSquareIcon className="size-5 text-primary" aria-hidden />
+          <MessagesSquareIcon className="size-5 text-brand" aria-hidden />
           {t("title")}
         </CardTitle>
         <CardDescription>{t("hint")}</CardDescription>

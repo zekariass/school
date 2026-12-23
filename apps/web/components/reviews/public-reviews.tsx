@@ -42,7 +42,7 @@ export function RatingSummary({
           {onOpenReviews ? (
             <button
               type="button"
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
               onClick={onOpenReviews}
               data-testid="rating-open-reviews"
             >
@@ -62,7 +62,7 @@ export function RatingSummary({
       ) : null}
       {recentlyBooked !== undefined ? (
         <p className="flex items-center gap-1.5 text-sm text-muted-foreground" data-testid="recently-booked">
-          <TrendingUpIcon className="size-4 text-primary" aria-hidden />
+          <TrendingUpIcon className="size-4 text-brand" aria-hidden />
           {t("recentlyBooked", { count: recentlyBooked })}
         </p>
       ) : null}
@@ -126,7 +126,7 @@ export function ReviewItem({ review, reportable = false }: { review: Pick<Public
   const grade = gradeOf(review, locale);
   const who = [review.authorRole === "LEARNER" ? t("learner") : t("parent"), grade || (review.ageBand ? tAge(review.ageBand as Parameters<typeof tAge>[0]) : ""), review.subject ?? ""].filter(Boolean);
   return (
-    <article className="flex flex-col gap-2 rounded-2xl border p-4" data-testid="review-item" aria-label={t("label", { rating: review.rating ?? 0 })}>
+    <article className="flex flex-col gap-2 rounded-lg border p-4" data-testid="review-item" aria-label={t("label", { rating: review.rating ?? 0 })}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <StarRow value={review.rating} />
         {review.createdAt ? <time dateTime={review.createdAt} className="text-sm text-muted-foreground">{formatDate(review.createdAt.slice(0, 10))}</time> : null}
@@ -137,14 +137,14 @@ export function ReviewItem({ review, reportable = false }: { review: Pick<Public
       {review.body ? <p className="break-words whitespace-pre-wrap" data-testid="review-body">{review.body}</p> : null}
       {review.edited ? <p className="text-xs text-muted-foreground">{t("edited")}</p> : null}
       {review.reply?.body ? (
-        <blockquote className="flex flex-col gap-1 rounded-xl bg-muted/50 p-3 text-sm" data-testid="review-reply">
+        <blockquote className="flex flex-col gap-1 rounded-lg bg-muted/50 p-3 text-sm" data-testid="review-reply">
           <span className="font-semibold">{t("reply")}</span>
           <span className="break-words whitespace-pre-wrap">{review.reply.body}</span>
         </blockquote>
       ) : null}
       {reportable && review.id ? (
         <div>
-          <Button type="button" variant="ghost" size="sm" className="min-h-11" onClick={() => setReporting(true)} data-testid="report-review">
+          <Button type="button" variant="ghost" size="sm" className="w-fit" onClick={() => setReporting(true)} data-testid="report-review">
             <FlagIcon aria-hidden />
             {t("report")}
           </Button>

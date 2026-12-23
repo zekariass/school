@@ -24,7 +24,7 @@ export function SchoolPortfolioView() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">{t("title")}</h1>
+        <h1 className="text-title1">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </header>
       {caps.data?.fullEnabled ? (
@@ -32,7 +32,7 @@ export function SchoolPortfolioView() {
           <Suspense fallback={<LoadingRows rows={2} />}>
             <Showcase schoolId={school.id} itemHref={href} />
           </Suspense>
-          <h2 className="pt-4 text-xl font-bold">{t("galleryTitle")}</h2>
+          <h2 className="pt-4 text-title2">{t("galleryTitle")}</h2>
         </>
       ) : null}
       <ItemList

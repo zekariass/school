@@ -49,7 +49,7 @@ export function SittingSection({ schoolId, classId, quizId, timeZone, sitting, c
   if (!sitting) {
     if (!canSchedule) return null;
     return (
-      <section aria-labelledby="exam-offer" className="flex flex-col gap-2 rounded-2xl border border-dashed p-4" data-testid="sitting-offer">
+      <section aria-labelledby="exam-offer" className="flex flex-col gap-2 rounded-lg border border-dashed p-4" data-testid="sitting-offer">
         <h4 id="exam-offer" className="text-lg font-bold">
           {t("offer.title")}
         </h4>
@@ -99,12 +99,12 @@ export function SittingPanel({ schoolId, classId, quizId, sitting, canGrade }: {
   });
 
   return (
-    <section aria-labelledby="exam-sitting" className="flex flex-col gap-4 rounded-2xl border bg-card/50 p-4" data-testid="sitting-panel">
+    <section aria-labelledby="exam-sitting" className="flex flex-col gap-4 rounded-lg border bg-card/50 p-4" data-testid="sitting-panel">
       <div className="flex flex-wrap items-center gap-2">
         <h4 id="exam-sitting" className="me-auto text-lg font-bold">
           {t("title")}
         </h4>
-        <Badge variant={sitting.state === "OPEN" ? "default" : "outline"} data-testid="sitting-state">
+        <Badge variant={sitting.state === "OPEN" ? "success" : "outline"} data-testid="sitting-state">
           {t(`state.${sitting.state}`)}
         </Badge>
       </div>
@@ -166,7 +166,7 @@ export function SittingPanel({ schoolId, classId, quizId, sitting, canGrade }: {
           </h5>
           <ul className="flex flex-col gap-2">
             {rows.map((row) => (
-              <li key={row.attemptId} className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-3 py-2">
+              <li key={row.attemptId} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card px-3 py-2">
                 <span className="min-w-0 flex-1 font-semibold break-words">{row.studentName ?? t("live.unnamed")}</span>
                 {row.waiting ? <span className="text-sm font-semibold">{t("queue.waiting", { count: row.waiting })}</span> : null}
                 {row.toCheck ? <span className="text-sm text-muted-foreground">{t("queue.toCheck", { count: row.toCheck })}</span> : null}

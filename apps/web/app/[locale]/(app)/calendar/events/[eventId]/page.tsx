@@ -19,7 +19,7 @@ export default function CalendarEventPage({ params }: PageProps<"/[locale]/calen
   return (
     <CalendarShell>
       {(me) => (
-        <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
+        <Suspense fallback={<Skeleton className="h-64 rounded-md" />}>
           <Opened params={params} timezone={me.timezone ?? me.country.defaultTimezone} />
         </Suspense>
       )}

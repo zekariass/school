@@ -146,7 +146,7 @@ public class TimetableVersionController {
 	@ResponseStatus(HttpStatus.CREATED)
 	@Idempotent
 	@Operation(operationId = "createTimetableEntry",
-			summary = "Place a lesson in a DRAFT version. 409 timetable.clash_class / clash_teacher / clash_room (the clashes are in the problem's 'clashes' member), timetable.version_not_draft; 400 timetable.class_invalid / subject_invalid / period_invalid / room_invalid / teacher_invalid / teachers_invalid")
+			summary = "Place a lesson in a DRAFT version. 409 timetable.clash_class / clash_teacher / clash_room (the clashes are in the problem's 'clashes' member), timetable.teacher_unavailable (a teacher is marked unavailable in that period, listed in the problem's 'unavailable' member; send acknowledgeUnavailable=true to place it anyway), timetable.version_not_draft; 400 timetable.class_invalid / subject_invalid / period_invalid / room_invalid / teacher_invalid / teachers_invalid")
 	public EntryView create(@PathVariable UUID schoolId, @PathVariable UUID versionId, @Valid @RequestBody EntryRequest r) {
 		this.access.requireManage(CurrentUser.require(), schoolId);
 		return this.entries.create(schoolId, versionId, r);
@@ -154,7 +154,7 @@ public class TimetableVersionController {
 
 	@PostMapping("/{versionId}/entries/check")
 	@Operation(operationId = "checkTimetableEntry",
-			summary = "Ask what a lesson would collide with (the class, a teacher or the room in the same weekday and period) without writing anything; entryId names the lesson being moved. Same validation errors as placing a lesson, but a clash is the answer (ok=false), not an error")
+			summary = "Ask what a lesson would collide with (the class, a teacher or the room in the same weekday and period) without writing anything; entryId names the lesson being moved. Same validation errors as placing a lesson, but a clash is the answer (ok=false), not an error; a teacher marked unavailable in that period is listed in 'unavailable' (ok stays true)")
 	public EntryCheckView check(@PathVariable UUID schoolId, @PathVariable UUID versionId, @Valid @RequestBody EntryCheckRequest r) {
 		this.access.requireManage(CurrentUser.require(), schoolId);
 		return this.entries.check(schoolId, versionId, r);
@@ -169,7 +169,7 @@ public class TimetableVersionController {
 
 	@PutMapping("/{versionId}/entries/{entryId}")
 	@Operation(operationId = "replaceTimetableEntry",
-			summary = "Replace a lesson of a DRAFT version: move it to another weekday or period, change its subject, room or teachers (same rules and clashes as placing one)")
+			summary = "Replace a lesson of a DRAFT version: move it to another weekday or period, change its subject, room or teachers (same rules, clashes and 409 timetable.teacher_unavailable as placing one)")
 	public EntryView replace(@PathVariable UUID schoolId, @PathVariable UUID versionId, @PathVariable UUID entryId,
 			@Valid @RequestBody EntryRequest r) {
 		this.access.requireManage(CurrentUser.require(), schoolId);

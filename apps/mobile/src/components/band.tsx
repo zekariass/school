@@ -23,58 +23,79 @@ export function BandShapes({ color }: { color: string }) {
 export interface ScreenBandProps {
   title: string;
   subtitle?: string | null | undefined;
-  /** The section's icon, in a soft tile beside the title (decoration). */
+  /** A short uppercase label above the title (the section or the school). */
+  overline?: string | null | undefined;
+  /** The section's icon, in a soft primary tile before the title (decoration). Tab roots show none. */
   icon?: SymbolViewProps['name'] | undefined;
   /** Instead of the icon tile: a picture (a child's avatar, the person's own). */
   leading?: ReactNode;
-  /** Controls at the end of the band (draw them `onBand`). */
+  /** Controls at the end of the header (the notification and announcement buttons). */
   trailing?: ReactNode;
-  /** The band's own colour and its readable text colour; the primary colour when omitted. */
+  /** A coloured band instead of the plain header, with its readable text colour (a school's or a class's own colour). Rarely used. */
   background?: string | undefined;
   foreground?: string | undefined;
 }
 
 /**
- * The header of a screen: the title (and one line of help) on the primary colour with soft round shapes, and the account
- * buttons at its end. Colours come from the theme, so it follows light and dark and a change of the brand colour.
+ * The header of a screen: the title (Title 1, bold, left-aligned) with an optional overline above and one line of help below,
+ * and the account buttons at its end (with a `leading` picture as well, the picture and the buttons share the top line and the
+ * title takes the full width below). It has no band: the page colour shows through. Only a caller that passes its own `background`
+ * gets a filled header (text in `foreground`).
  */
-export function ScreenBand({ title, subtitle, icon, leading, trailing, background, foreground }: ScreenBandProps) {
-  const { colors, radii, spacing } = useAppTheme();
-  const bg = background ?? colors.primary;
-  const ink = foreground ?? colors.primaryForeground;
+export function ScreenBand({ title, subtitle, overline, icon, leading, trailing, background, foreground }: ScreenBandProps) {
+  const { colors, radiusRoles, spacing } = useAppTheme();
+  const filled = background !== undefined;
+  const ink = filled ? (foreground ?? colors.primaryForeground) : colors.foreground;
+  const quiet = filled ? ink : colors.mutedForeground;
+  const words = (
+    <View style={{ flex: 1, gap: 2 }}>
+      {overline ? (
+        <Text variant="overline" numberOfLines={1} style={{ color: quiet }}>
+          {overline}
+        </Text>
+      ) : null}
+      <Text variant="title" numberOfLines={2} style={{ color: ink }}>
+        {title}
+      </Text>
+      {subtitle ? (
+        <Text variant="callout" numberOfLines={3} style={{ color: quiet }}>
+          {subtitle}
+        </Text>
+      ) : null}
+    </View>
+  );
+  const end = trailing ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>{trailing}</View> : null;
+  const frame = filled
+    ? { backgroundColor: background, borderRadius: radiusRoles.card, overflow: 'hidden' as const, paddingVertical: spacing[4], paddingStart: spacing[4], paddingEnd: spacing[3] }
+    : { paddingVertical: spacing[2] };
+  if (leading && trailing) {
+    // A picture and the buttons share the top line and the name gets the whole width below, so a name never wraps beside them.
+    return (
+      <View style={{ gap: spacing[3], ...frame }}>
+        {filled ? <BandShapes color={ink} /> : null}
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing[3] }}>
+          <View>{leading}</View>
+          {end}
+        </View>
+        <View style={{ flexDirection: 'row' }}>{words}</View>
+      </View>
+    );
+  }
   return (
-    <View
-      style={{
-        backgroundColor: bg,
-        overflow: 'hidden',
-        borderRadius: radii['2xl'],
-        paddingVertical: spacing[4],
-        paddingStart: spacing[5],
-        paddingEnd: spacing[2],
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing[3],
-      }}>
-      <BandShapes color={ink} />
-      {leading ? <View>{leading}</View> : icon ? (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], ...frame }}>
+      {filled ? <BandShapes color={ink} /> : null}
+      {leading ? (
+        <View>{leading}</View>
+      ) : icon ? (
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={{ width: 44, height: 44, borderRadius: radii.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.22)' }}>
-          <SymbolView name={icon} size={24} tintColor={ink} />
+          style={{ width: 44, height: 44, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: filled ? 'rgba(255,255,255,0.22)' : colors.primarySoft }}>
+          <SymbolView name={icon} size={24} tintColor={filled ? ink : colors.brand} />
         </View>
       ) : null}
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="title" numberOfLines={2} style={{ color: ink }}>
-          {title}
-        </Text>
-        {subtitle ? (
-          <Text variant="caption" numberOfLines={3} style={{ color: ink, opacity: 0.92 }}>
-            {subtitle}
-          </Text>
-        ) : null}
-      </View>
-      {trailing ? <View style={{ flexDirection: 'row', alignItems: 'center' }}>{trailing}</View> : null}
+      {words}
+      {end}
     </View>
   );
 }

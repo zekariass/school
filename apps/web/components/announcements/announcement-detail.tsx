@@ -19,6 +19,8 @@ import { AuthorPanel } from "./author-panel";
 import { RevisionsPanel } from "./revisions-panel";
 import { TypeBadge, TypeTile } from "./type-badge";
 import { useRefreshAnnouncements } from "./use-announcements";
+import { ChipCheck } from "@/components/ui/chip";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * One announcement for its reader and, through the API's `can` flags, for its author and managers. Opening it marks it
@@ -54,7 +56,7 @@ export function AnnouncementDetail({
 
   return (
     <div className="flex flex-col gap-5">
-      <Link href={backHref} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline">
+      <Link href={backHref} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {backLabel}
       </Link>
@@ -129,7 +131,7 @@ function DetailBody({
   }, [a.id, a.mine.read, a.status, reviewing, queryClient, refresh, schoolId]);
 
   return (
-    <article className={cn("flex flex-col gap-5 rounded-3xl border bg-card p-5 shadow-xs sm:p-6", urgent && "border-destructive border-s-4")} data-testid="announcement-detail" data-status={a.status}>
+    <article className={cn("flex flex-col gap-5 rounded-lg border bg-card p-5 sm:p-6", urgent && "border-destructive border-s-4")} data-testid="announcement-detail" data-status={a.status}>
       <header className="flex items-start gap-4">
         <TypeTile type={a.type} size="lg" className={cn(tombstone && "opacity-50 grayscale")} />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -138,7 +140,7 @@ function DetailBody({
           {wasNew && !tombstone ? <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">{t("detail.new")}</span> : null}
           {(a.can.edit || a.can.viewReport || isAuthor) ? <span className="rounded-full border px-2.5 py-0.5 text-xs font-semibold">{t(`status.${a.status}`)}</span> : null}
         </div>
-        <h1 className="text-2xl leading-tight font-bold [overflow-wrap:anywhere]" dir="auto" data-testid="announcement-title">
+        <h1 className="text-title1 [overflow-wrap:anywhere]" dir="auto" data-testid="announcement-title">
           {shown.title}
         </h1>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
@@ -152,7 +154,7 @@ function DetailBody({
       </header>
 
       {tombstone ? (
-        <div role="status" className="flex flex-col gap-1 rounded-xl border border-dashed bg-muted/50 p-4" data-testid="tombstone">
+        <div role="status" className="flex flex-col gap-1 rounded-lg border border-dashed bg-muted/50 p-4" data-testid="tombstone">
           <p className="font-bold">{t("detail.withdrawnTitle")}</p>
           {a.withdrawnAt ? <p className="text-sm">{t("detail.withdrawnAt", { when: format(a.withdrawnAt) })}</p> : null}
           <p className="text-sm [overflow-wrap:anywhere]">{a.withdrawalReason ? t("detail.withdrawnReason", { reason: a.withdrawalReason }) : t("detail.withdrawnNoReason")}</p>
@@ -170,8 +172,9 @@ function DetailBody({
                   aria-pressed={shown.language === code}
                   onClick={() => setLanguage(code)}
                   data-testid={`language-${code}`}
-                  className={cn("min-h-9 rounded-full border px-3 text-sm font-medium", shown.language === code ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+                  className={cn("inline-flex min-h-9 items-center justify-center gap-2 rounded-full border-2 px-3 text-sm font-medium", shown.language === code ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
                 >
+                  <ChipCheck selected={shown.language === code} />
                   {code === "und" ? "—" : languageLabel(code, locale)}
                   {code === (a.bodyLanguageCode ?? "und") ? " ·" : ""}
                 </button>
@@ -186,7 +189,7 @@ function DetailBody({
 
       {a.can.canReport ? (
         <div>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setReporting(true)} data-testid="announcement-report">
+          <Button type="button" variant="ghost" className="w-fit" size="sm" onClick={() => setReporting(true)} data-testid="announcement-report">
             <FlagIcon aria-hidden />
             {t("detail.report")}
           </Button>
@@ -219,14 +222,12 @@ function AckPanel({ announcement: a, schoolId, viewerId, onChanged }: { announce
   if (state === "none") return null;
   if (state === "done") {
     return (
-      <p className="flex items-center gap-2 rounded-xl bg-success/15 p-3 text-sm font-semibold" data-testid="ack-done">
-        <CheckCircle2Icon className="size-5 shrink-0" aria-hidden />
-        {a.mine.acknowledgedAt ? t("done", { when: format(a.mine.acknowledgedAt) }) : t("button")}
-      </p>
+      <Notice tone="success" icon={CheckCircle2Icon} data-testid="ack-done">{a.mine.acknowledgedAt ? t("done", { when: format(a.mine.acknowledgedAt) }) : t("button")}
+      </Notice>
     );
   }
   return (
-    <div className="flex flex-col gap-3 rounded-xl border-2 border-warning bg-warning/10 p-4" data-testid="ack-needed" data-ack-state={state}>
+    <Notice tone="warning" data-testid="ack-needed" data-ack-state={state}>
       <p className="font-semibold">{state === "again" ? t("again") : t("needs")}</p>
       {canAcknowledge(a, viewerId) ? (
         <div>
@@ -239,6 +240,6 @@ function AckPanel({ announcement: a, schoolId, viewerId, onChanged }: { announce
       {ack.isError ? (
         <ErrorNotice message={errorMessage(ack.error, t("failed"))} />
       ) : null}
-    </div>
+    </Notice>
   );
 }

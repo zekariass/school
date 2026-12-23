@@ -26,7 +26,7 @@ export function InboxView() {
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-3xl font-bold">{t("inbox.title")}</h1>
+          <h1 className="text-title1">{t("inbox.title")}</h1>
           <p className="text-muted-foreground">{school ? t("inbox.subtitleSchool", { school: school.name }) : t("inbox.subtitle")}</p>
         </div>
         {canStart ? (
@@ -48,7 +48,7 @@ export function InboxView() {
           <div className="flex flex-col gap-6">
             {groupByChild(items).map((group) => (
               <section key={group.studentId ?? "none"} aria-labelledby={`child-${group.studentId ?? "none"}`} className="flex flex-col gap-2">
-                <h2 id={`child-${group.studentId ?? "none"}`} className="text-lg font-bold">
+                <h2 id={`child-${group.studentId ?? "none"}`} className="text-heading">
                   {group.childName ? t("inbox.aboutChild", { child: group.childName }) : t("inbox.otherConversations")}
                 </h2>
                 <ul className="flex flex-col gap-2">

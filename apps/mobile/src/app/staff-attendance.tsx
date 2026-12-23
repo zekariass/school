@@ -8,7 +8,7 @@ import { DateSwitcher } from '@/components/attendance/date-switcher';
 import { StaffSheet } from '@/components/attendance/staff-sheet';
 import { staffStatusStyle } from '@/components/attendance/staff-status';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, EmptyState, Screen, SegmentedControl, Text } from '@/components/ui';
+import { Button, EmptyState, ListGroup, Notice, Screen, SegmentedControl, Text } from '@/components/ui';
 import { ScreenBand } from '@/components/band';
 import { localDateIn } from '@/lib/attendance/dates';
 import { staffAttendanceSchools, staffRefusal, type StaffRefusal } from '@/lib/attendance/staff/access';
@@ -75,7 +75,7 @@ export default function StaffAttendanceScreen() {
 
 function StaffRoll({ schoolId, schoolName, membershipZone, canManage }: { schoolId: string; schoolName: string; membershipZone: string | undefined; canManage: boolean }) {
   const t = useTranslations();
-  const { spacing, colors, radii } = useAppTheme();
+  const { spacing, colors } = useAppTheme();
   const info = useStaffSchool(schoolId, membershipZone);
   const [now, setNow] = useState(() => Date.now());
   const [picked, setPicked] = useState<string | null>(null);
@@ -137,16 +137,16 @@ function StaffRoll({ schoolId, schoolName, membershipZone, canManage }: { school
       edges={['bottom']}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
       contentStyle={{ gap: spacing[3] }}>
-      <ScreenBand title={t('mobile.attendance.staff.title')} subtitle={schoolName || null} icon={{ ios: 'person.2.fill', android: 'badge' }} />
+      <ScreenBand title={t('mobile.attendance.staff.title')} subtitle={schoolName || null} />
       {today && date ? (
         <DateSwitcher date={date} today={today} onDate={(next) => setPicked(next === today ? null : next)} window={{ canGoEarlier: canGoEarlierStaff, canGoLater: canGoLaterStaff }} />
       ) : null}
 
-      {!canManage ? <Text tone="muted">{t('mobile.attendance.staff.readOnly')}</Text> : null}
+      {!canManage ? <Notice tone="neutral">{t('mobile.attendance.staff.readOnly')}</Notice> : null}
       {message ? (
-        <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ padding: spacing[3], borderRadius: radii.lg, borderWidth: 1, borderColor: colors.success, backgroundColor: colors.muted }}>
-          <Text>{message}</Text>
-        </View>
+        <Notice tone="success" accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {message}
+        </Notice>
       ) : null}
 
       {(info.isPending || (!!date && day.isPending)) && !refusal ? <ActivityIndicator color={colors.primary} /> : null}
@@ -199,12 +199,12 @@ function StaffRoll({ schoolId, schoolName, membershipZone, canManage }: { school
           {canManage && (counts.unmarked > 0 || day.hasNextPage) ? (
             <Button variant="secondary" label={t('mobile.attendance.staff.markRest.button')} loading={markRest.isPending} onPress={confirmMarkRest} />
           ) : null}
-          <View style={{ gap: spacing[2] }}>
+          <ListGroup>
             {entries.map((entry) => (
               <StaffRow key={entry.staffId} entry={entry} onPress={() => setOpenId(entry.staffId)} />
             ))}
-          </View>
-          {day.hasNextPage ? <Button variant="ghost" label={t('mobile.attendance.staff.loadMore')} loading={day.isFetchingNextPage} onPress={() => void day.fetchNextPage()} /> : null}
+          </ListGroup>
+          {day.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.attendance.staff.loadMore')} loading={day.isFetchingNextPage} onPress={() => void day.fetchNextPage()} /> : null}
         </>
       ) : null}
 
@@ -225,44 +225,48 @@ function StaffRoll({ schoolId, schoolName, membershipZone, canManage }: { school
 
 function StaffRow({ entry, onPress }: { entry: StaffEntry; onPress: () => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, borderWidths, spacing, minTouchTarget } = useAppTheme();
   const status = entry.record?.status ?? null;
   const look = staffStatusStyle(status);
+  const accent = look.accent(colors);
   const detail = status === 'LATE' && entry.record?.minutesLate ? t('mobile.attendance.staff.minutesLate', { minutes: entry.record.minutesLate }) : null;
   const label = [entry.displayName, t(look.labelKey), detail].filter(Boolean).join(', ');
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={{
-        minHeight: minTouchTarget + 8,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing[3],
-        paddingHorizontal: spacing[4],
-        paddingVertical: spacing[2],
-        borderRadius: radii.xl,
-        borderWidth: 1,
-        borderColor: colors.border,
-        backgroundColor: colors.card,
-      }}>
-      <SymbolView name={{ ...look.symbol, web: look.symbol.android } as SymbolViewProps['name']} size={26} tintColor={look.accent(colors)} />
-      <View style={{ flex: 1 }}>
-        <Text variant="label" numberOfLines={1}>
-          {entry.displayName}
-        </Text>
-        {entry.jobTitle ? (
-          <Text variant="caption" numberOfLines={1}>
-            {entry.jobTitle}
+    <View>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ height: borderWidths.hairline, marginStart: spacing[3] + 24 + spacing[3], backgroundColor: colors.border }} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={onPress}
+        style={({ pressed }) => ({
+          minHeight: minTouchTarget + 12,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: spacing[3],
+          paddingHorizontal: spacing[3],
+          paddingVertical: spacing[2],
+          backgroundColor: pressed ? colors.pressed : 'transparent',
+        })}>
+        <SymbolView name={{ ...look.symbol, web: look.symbol.android } as SymbolViewProps['name']} size={24} tintColor={accent} />
+        <View style={{ flex: 1 }}>
+          <Text variant="label" numberOfLines={1}>
+            {entry.displayName}
           </Text>
-        ) : null}
-      </View>
-      <View style={{ alignItems: 'flex-end' }}>
-        <Text variant="label">{t(look.labelKey)}</Text>
-        {detail ? <Text variant="caption">{detail}</Text> : null}
-      </View>
-    </Pressable>
+          {entry.jobTitle ? (
+            <Text variant="caption" numberOfLines={1}>
+              {entry.jobTitle}
+            </Text>
+          ) : null}
+        </View>
+        <View style={{ alignItems: 'flex-end' }}>
+          <Text variant="label" style={{ color: accent }}>
+            {t(look.labelKey)}
+          </Text>
+          {detail ? <Text variant="caption">{detail}</Text> : null}
+        </View>
+        <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' } as SymbolViewProps['name']} size={14} tintColor={colors.tertiaryForeground} />
+      </Pressable>
+    </View>
   );
 }

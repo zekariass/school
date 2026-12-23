@@ -25,6 +25,8 @@ import {
 } from "@/lib/calendar/recurrence";
 import { cn } from "@/lib/utils";
 import { useRuleText } from "./rule-text";
+import { Notice } from "@/components/ui/notice";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * The repeat builder: how often (daily, weekly on chosen weekdays, monthly on the start's day), every how many, and how it
@@ -57,7 +59,7 @@ export function RecurrenceFields({
 
   if (lockedRule) {
     return (
-      <div className="flex flex-col gap-1 rounded-xl bg-muted/60 p-3 text-sm" data-testid="recurrence-locked">
+      <div className="flex flex-col gap-1 rounded-lg bg-muted/60 p-3 text-sm" data-testid="recurrence-locked">
         <p className="font-semibold">{t("locked")}</p>
         <p className="font-mono text-xs break-all">{lockedRule}</p>
       </div>
@@ -119,11 +121,12 @@ export function RecurrenceFields({
                       onClick={() => set({ byDay: on ? draft.byDay.filter((c) => c !== code) : [...draft.byDay, code] })}
                       data-testid={`recurrence-day-${code}`}
                       className={cn(
-                        "grid h-11 min-w-11 place-items-center rounded-full border px-2 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60",
-                        on ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
+                        "inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-md border-[1.5px] px-2 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                        on ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
                         locked && "opacity-90",
                       )}
                     >
+                      <ChipCheck selected={on} />
                       {weekdayName(weekday, locale, "short")}
                     </button>
                   );
@@ -184,10 +187,10 @@ export function RecurrenceFields({
             ))}
           </div>
 
-          <p className="rounded-xl bg-muted/60 p-3 text-sm" data-testid="recurrence-preview">
+          <Notice tone="neutral" data-testid="recurrence-preview" role="status">
             <span className="font-semibold">{t("preview")}: </span>
             {summary ? ruleText(summary, system) : t("previewIncomplete")}
-          </p>
+          </Notice>
           <p className="text-xs text-muted-foreground">{t("limits", { interval: MAX_INTERVAL, count: MAX_COUNT, years: MAX_YEARS })}</p>
         </>
       ) : null}

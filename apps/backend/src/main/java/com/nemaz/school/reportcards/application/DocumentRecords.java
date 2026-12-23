@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * The one place that removes documents for good (erasure and retention, never a request path). A file under a legal hold keeps
- * its documents. The caller's transaction must already have set the retention hatch.
+ * its documents. The append-only {@code school_documents} are deleted by the database function {@code purge_school_documents} (U-52).
  */
 @Component
 class DocumentRecords {
@@ -47,11 +47,13 @@ class DocumentRecords {
 			.param("student", studentId)
 			.param("school", schoolId)
 			.update();
-		// one statement: documents that replace each other go together
-		int removed = this.jdbc.sql("delete from school_documents where student_id = :student and school_id = :school")
+		// one statement: documents that replace each other go together. school_documents refuses every delete of the runtime role:
+		// the SECURITY DEFINER function purge_school_documents deletes them (U-52)
+		int removed = this.jdbc.sql("select purge_school_documents(:student, :school)")
 			.param("student", studentId)
 			.param("school", schoolId)
-			.update();
+			.query(Integer.class)
+			.single();
 		files.forEach(this.media::discard);
 		return removed;
 	}

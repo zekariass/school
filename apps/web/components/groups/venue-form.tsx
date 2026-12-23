@@ -53,9 +53,9 @@ export function VenueCard({ sectionId, given, editable }: { sectionId: string; g
     <div className="flex flex-col gap-4" data-testid="tutor-venue">
       {given ? <VenueReveal target={{ kind: "tutor", sectionId }} /> : null}
       {editable ? (
-        <section aria-labelledby="venue-form" className="flex flex-col gap-3 rounded-3xl border bg-card p-5" data-testid="venue-form">
-          <h2 id="venue-form" className="flex items-center gap-2 text-lg font-semibold">
-            <MapPinIcon className="size-5 text-primary" aria-hidden />
+        <section aria-labelledby="venue-form" className="flex flex-col gap-3 rounded-lg border bg-card p-5" data-testid="venue-form">
+          <h2 id="venue-form" className="flex items-center gap-2 text-heading">
+            <MapPinIcon className="size-5 text-brand" aria-hidden />
             {given ? t("formTitleChange") : t("formTitle")}
           </h2>
           <p className="text-sm text-muted-foreground">{given ? t("formBodyChange") : t("formBody")}</p>
@@ -94,11 +94,11 @@ export function VenueCard({ sectionId, given, editable }: { sectionId: string; g
             ) : null}
             {saved ? (
               <p role="status" className="flex items-center gap-2 text-sm font-medium" data-testid="venue-saved">
-                <CheckCircle2Icon className="size-4 text-primary" aria-hidden />
+                <CheckCircle2Icon className="size-4 text-brand" aria-hidden />
                 {t("saved")}
               </p>
             ) : null}
-            <Button type="submit" className="min-h-11 self-start" disabled={sending} data-testid="venue-send">
+            <Button type="submit" className="self-start" disabled={sending} data-testid="venue-send">
               {sending ? t("sending") : given ? t("change") : t("send")}
             </Button>
           </form>

@@ -4,14 +4,15 @@ import { InfoIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import type { Decision, Level, Status } from "@/lib/lesson-plans/types";
+import { Notice } from "@/components/ui/notice";
 
 const STATUS_VARIANT = {
   DRAFT: "outline",
-  SUBMITTED: "secondary",
-  CHANGES_REQUESTED: "destructive",
-  APPROVED: "default",
+  SUBMITTED: "info",
+  CHANGES_REQUESTED: "warning",
+  APPROVED: "success",
   ARCHIVED: "outline",
-} as const satisfies Record<Status, "default" | "secondary" | "destructive" | "outline">;
+} as const satisfies Record<Status, "success" | "info" | "warning" | "destructive" | "outline">;
 
 export function StatusBadge({ status }: { status: Status }) {
   const t = useTranslations("school.lessonPlans.statuses");
@@ -29,16 +30,14 @@ export function LevelBadge({ level }: { level: Level }) {
 
 export function DecisionBadge({ decision }: { decision: Decision }) {
   const t = useTranslations("school.lessonPlans.statuses");
-  return <Badge variant={decision === "APPROVED" ? "default" : "destructive"}>{t(decision)}</Badge>;
+  return <Badge variant={decision === "APPROVED" ? "success" : "destructive"}>{t(decision)}</Badge>;
 }
 
 /** A template the API marks as a sample is not an official format, and every screen that shows one says so. */
 export function SampleNotice() {
   const t = useTranslations("school.lessonPlans.sample");
   return (
-    <p className="flex items-start gap-2 rounded-2xl border bg-muted p-3 text-sm" data-testid="lesson-plan-sample">
-      <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
-      {t("notice")}
-    </p>
+    <Notice tone="neutral" icon={InfoIcon} data-testid="lesson-plan-sample">{t("notice")}
+    </Notice>
   );
 }

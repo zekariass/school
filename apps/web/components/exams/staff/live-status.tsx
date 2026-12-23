@@ -70,7 +70,7 @@ export function LiveStatusPanel({
             {status.students.map((student) => {
               const s = student.signals;
               return (
-                <li key={student.studentId} className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-3 py-2" data-testid="live-row">
+                <li key={student.studentId} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card px-3 py-2" data-testid="live-row">
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold break-words">{student.studentName ?? t("unnamed")}</span>
                     {student.state === "NOT_STARTED" ? null : (
@@ -94,7 +94,7 @@ export function LiveStatusPanel({
                       </span>
                     ) : null}
                   </span>
-                  <Badge variant={student.state === "IN_PROGRESS" ? "default" : student.state === "NOT_STARTED" ? "outline" : "secondary"}>{t(`state.${student.state}`)}</Badge>
+                  <Badge variant={student.state === "IN_PROGRESS" ? "info" : student.state === "NOT_STARTED" ? "outline" : "secondary"}>{t(`state.${student.state}`)}</Badge>
                   {student.attemptId ? (
                     <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(student)} data-testid="timeline-open">
                       <ActivityIcon aria-hidden />

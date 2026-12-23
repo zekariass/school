@@ -10,6 +10,7 @@ import { familyKeys, fetchMyChildren } from "@/lib/family/queries";
 import { cn } from "@/lib/utils";
 import { StudentProgress } from "./student-progress";
 import { childShortName } from "@/lib/family/names";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * A guardian's view of what their children have reached: for each child they may see the academics of, the level the
@@ -30,7 +31,7 @@ export function FamilyProgress({ initialStudentId }: { initialStudentId?: string
   return (
     <section aria-labelledby="family-progress-title" className="flex flex-col gap-5" data-testid="family-progress">
       <header className="flex flex-col gap-1">
-        <h1 id="family-progress-title" className="text-3xl font-bold">
+        <h1 id="family-progress-title" className="text-title1">
           {t("title")}
         </h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
@@ -44,8 +45,9 @@ export function FamilyProgress({ initialStudentId }: { initialStudentId?: string
               aria-pressed={selected?.studentId === child.studentId}
               onClick={() => setPicked(child.studentId)}
               data-testid={`progress-child-${child.studentId}`}
-              className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", selected?.studentId === child.studentId ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+              className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", selected?.studentId === child.studentId ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
             >
+              <ChipCheck selected={selected?.studentId === child.studentId} />
               {childShortName(child, kids)}
             </button>
           ))}

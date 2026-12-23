@@ -65,7 +65,7 @@ function QueueList() {
 
   return (
     <>
-      <div className="flex flex-col gap-2 rounded-2xl border bg-card p-3">
+      <div className="flex flex-col gap-2 rounded-lg border bg-card p-3">
         <ChipGroup
           label={t("filters.status")}
           testId="filter-status"
@@ -113,7 +113,7 @@ export function CaseRow({ item, basePath, showQueue }: { item: CaseSummary; base
   const reasons = reasonCounts(item.reasons);
   return (
     <li data-testid="case-row" data-priority={item.priority} data-status={item.status}>
-      <Link href={`${basePath}/${item.id}`} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 hover:bg-accent/40">
+      <Link href={`${basePath}/${item.id}`} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 hover:bg-accent/40">
         <ShieldAlertIcon className={urgent ? "size-5 shrink-0 text-destructive" : "size-5 shrink-0 text-muted-foreground"} aria-hidden />
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{t(`target.${knownOr(item.targetType, QUEUE_TARGETS, "POST")}`)}</p>

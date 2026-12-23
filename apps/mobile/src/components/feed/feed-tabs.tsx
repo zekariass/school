@@ -9,13 +9,13 @@ import { Text } from '../ui';
 import { SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
- * The strip under the header: Feed, Photos, Activities, Achievements. A rounded bar that floats over the curve of the band; the
- * chosen tab is a filled pill. A tab list for screen readers (each tab says whether it is selected). The tabs are server-side
+ * The strip under the header: Feed, Photos, Activities, Achievements, one row of equal tabs in a raised bar (the segmented control's
+ * look, with an icon above each label); the chosen tab is filled. A tab list for screen readers (each tab says whether it is selected). The tabs are server-side
  * filters: choosing one loads that list from the API, it never filters what is already on the screen.
  */
 export function FeedTabs({ value, onChange }: { value: FeedTab; onChange: (tab: FeedTab) => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget, cardShadow, scheme } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
 
   return (
     <View
@@ -25,13 +25,11 @@ export function FeedTabs({ value, onChange }: { value: FeedTab; onChange: (tab: 
         flexDirection: 'row',
         gap: spacing[1],
         marginHorizontal: SCREEN_INSET,
-        marginTop: -spacing[6],
-        padding: spacing[1],
-        borderRadius: radii.xl,
-        backgroundColor: colors.card,
-        borderWidth: scheme === 'dark' ? 1 : 0,
-        borderColor: colors.border,
-        boxShadow: scheme === 'dark' ? undefined : cardShadow,
+        padding: 3,
+        borderRadius: radiusRoles.control,
+        backgroundColor: colors.raised,
+        borderWidth: 1.5,
+        borderColor: colors.borderStrong,
       }}>
       {FEED_TABS.map((tab) => {
         const selected = tab === value;
@@ -51,7 +49,7 @@ export function FeedTabs({ value, onChange }: { value: FeedTab; onChange: (tab: 
               justifyContent: 'center',
               gap: 1,
               paddingHorizontal: 2,
-              borderRadius: radii.lg,
+              borderRadius: radiusRoles.tag,
               backgroundColor: selected ? colors.primary : 'transparent',
             }}>
             <SymbolView name={{ ios: TAB_ICON[tab].ios, android: TAB_ICON[tab].android, web: TAB_ICON[tab].android } as never} size={17} tintColor={tint} />

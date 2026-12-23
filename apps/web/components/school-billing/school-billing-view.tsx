@@ -95,13 +95,13 @@ function CurrentPlan({ view }: { view: BillingView }) {
   const open = view.openInvoice && invoiceKind(view.openInvoice) === "open" ? view.openInvoice : null;
   return (
     <section aria-labelledby="school-billing-current" className="mt-6 flex flex-col gap-4">
-      <h2 id="school-billing-current" className="text-lg font-extrabold">
+      <h2 id="school-billing-current" className="text-heading">
         {t("current.title")}
       </h2>
-      <Card className="shadow-sm">
+      <Card>
         <CardContent className="flex flex-col gap-3 px-4 py-4" data-testid="school-billing-current">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xl font-extrabold">{view.planName ?? t("current.freePlan")}</span>
+            <span className="font-heading text-heading">{view.planName ?? t("current.freePlan")}</span>
             <ToneBadge tone={STATE_TONE[state]} testId="school-billing-state">
               {t(`state.${state}`)}
             </ToneBadge>
@@ -126,15 +126,15 @@ function CurrentPlan({ view }: { view: BillingView }) {
       </div>
       <p className="text-sm text-muted-foreground">{t("current.countRule", { graceDays: view.graceDays ?? 0 })}</p>
       {open ? (
-        <Card className="border-primary/40 shadow-sm" data-testid="school-billing-open-invoice">
+        <Card className="border-primary/40" data-testid="school-billing-open-invoice">
           <CardContent className="flex flex-wrap items-center justify-between gap-3 px-4 py-4">
             <div className="flex flex-col">
               <span className="font-semibold">{t("open.title", { number: open.invoiceNo })}</span>
               <span className="text-sm text-muted-foreground">{t("open.due", { date: formatDate(open.dueDate) })}</span>
             </div>
             <div className="flex items-center gap-3">
-              <Money minor={open.amountMinor ?? 0} currency={open.currencyCode} className="text-xl font-extrabold" />
-              <Button className="min-h-11" onClick={() => setPaying(open)} data-testid="school-billing-pay">
+              <Money minor={open.amountMinor ?? 0} currency={open.currencyCode} className="font-heading text-heading" />
+              <Button onClick={() => setPaying(open)} data-testid="school-billing-pay">
                 {t("open.pay")}
               </Button>
             </div>
@@ -152,7 +152,7 @@ function PlanChoices({ view }: { view: BillingView }) {
   const quotes = useQuery({ queryKey: sbk.quotes(school.id), queryFn: () => fetchQuotes(school.id), gcTime: SCHOOL_BILLING_GC_MS, retry: false });
   return (
     <section aria-labelledby="school-billing-plans" className="mt-8 flex flex-col gap-4">
-      <h2 id="school-billing-plans" className="text-lg font-extrabold">
+      <h2 id="school-billing-plans" className="text-heading">
         {t("plans.title")}
       </h2>
       <p className="text-sm text-muted-foreground">{t("plans.intro")}</p>
@@ -192,14 +192,14 @@ function QuoteCard({ quote, view }: { quote: PlanQuote; view: BillingView }) {
   const currency = quote.currencyCode;
   return (
     <li>
-      <Card className="h-full shadow-sm" data-testid="school-billing-quote">
+      <Card className="h-full" data-testid="school-billing-quote">
         <CardContent className="flex h-full flex-col gap-3 px-4 py-4">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-lg font-extrabold">{quote.planName}</h3>
+            <h3 className="text-heading">{quote.planName}</h3>
             {quote.current ? <ToneBadge tone="good">{t("plans.current")}</ToneBadge> : null}
             {mode ? <ToneBadge tone="neutral">{t(`mode.${mode}`)}</ToneBadge> : null}
           </div>
-          <p className="text-3xl font-extrabold tabular-nums" data-testid="school-billing-amount">
+          <p className="font-heading text-numeral tabular-nums" data-testid="school-billing-amount">
             {money(quote.amountMinor ?? 0, currency)}
             <span className="ml-1 text-base font-semibold text-muted-foreground">{t("plans.perYear")}</span>
           </p>
@@ -245,16 +245,16 @@ function QuoteCard({ quote, view }: { quote: PlanQuote; view: BillingView }) {
           ) : null}
           <div className="mt-auto flex flex-wrap gap-2 pt-2">
             {canChoose(quote, view) ? (
-              <Button className="min-h-11" disabled={issue.isPending} onClick={() => issue.mutate()} data-testid="school-billing-choose">
+              <Button disabled={issue.isPending} onClick={() => issue.mutate()} data-testid="school-billing-choose">
                 {quote.current ? t("plans.renew") : t("plans.choose")}
               </Button>
             ) : null}
             {canTry(quote, view) ? (
-              <Button variant="outline" className="min-h-11" onClick={() => setConfirmTrial(true)} data-testid="school-billing-try">
+              <Button variant="outline" onClick={() => setConfirmTrial(true)} data-testid="school-billing-try">
                 {t("plans.try", { days: view.trialDays ?? 0 })}
               </Button>
             ) : null}
-            <Button variant="ghost" className="min-h-11" aria-expanded={details} onClick={() => setDetails((d) => !d)}>
+            <Button variant="ghost" aria-expanded={details} onClick={() => setDetails((d) => !d)}>
               {details ? t("plans.hideDetails") : t("plans.showDetails")}
             </Button>
           </div>
@@ -294,7 +294,7 @@ function InvoiceList() {
   const invoices = list.data?.pages.flatMap((p) => p.items) ?? [];
   return (
     <section aria-labelledby="school-billing-invoices" className="mt-8 flex flex-col gap-4">
-      <h2 id="school-billing-invoices" className="text-lg font-extrabold">
+      <h2 id="school-billing-invoices" className="text-heading">
         {t("invoices.title")}
       </h2>
       {list.isPending ? <LoadingRows rows={2} /> : null}
@@ -308,7 +308,7 @@ function InvoiceList() {
               <li key={invoice.id}>
                 <button
                   type="button"
-                  className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 rounded-2xl border bg-card px-4 py-3 text-left hover:bg-accent"
+                  className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 rounded-lg border bg-card px-4 py-3 text-left hover:bg-accent"
                   onClick={() => setOpenId(invoice.id)}
                 >
                   <span className="flex flex-col">
@@ -401,7 +401,7 @@ function InvoiceDialog({ invoiceId, onClose }: { invoiceId: string; onClose: () 
           </dl>
         ) : null}
         <div className="flex justify-end">
-          <Button variant="outline" className="min-h-11" onClick={onClose}>
+          <Button variant="outline" onClick={onClose}>
             {t("receipt.close")}
           </Button>
         </div>

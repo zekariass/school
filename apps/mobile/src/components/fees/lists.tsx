@@ -32,7 +32,7 @@ export function InvoiceList({ studentId }: { studentId: string | null }) {
       {invoices.map((invoice) => (
         <InvoiceCard key={invoice.id} invoice={invoice} onPress={() => router.push({ pathname: '/fees/invoice/[invoiceId]', params: { invoiceId: invoice.id } })} />
       ))}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.fees.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.fees.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
       {query.isError && !query.isFetchingNextPage ? <Button variant="ghost" label={t('common.retry')} onPress={() => void query.fetchNextPage()} /> : null}
     </View>
   );
@@ -57,7 +57,7 @@ export function ReceiptList({ studentId }: { studentId: string | null }) {
       {receipts.map((receipt) => (
         <ReceiptCard key={receipt.id} receipt={receipt} onPress={() => router.push({ pathname: '/fees/receipt/[receiptId]', params: { receiptId: receipt.id } })} />
       ))}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.fees.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.fees.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
       {query.isError && !query.isFetchingNextPage ? <Button variant="ghost" label={t('common.retry')} onPress={() => void query.fetchNextPage()} /> : null}
     </View>
   );

@@ -32,7 +32,7 @@ export function LibraryFileField({
       <legend className="text-sm font-medium">{t("legend")}</legend>
       {file ? (
         <div className="flex items-center gap-3" data-testid="library-field-file">
-          <span className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-muted text-muted-foreground">
+          <span className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-md bg-muted text-muted-foreground">
             {file.kind === "IMAGE" ? (
               <MediaImage mediaId={file.mediaId} variant="THUMB" alt={t("pictureAlt")} width={80} height={80} className="size-full object-cover" />
             ) : file.kind === "AUDIO" ? (

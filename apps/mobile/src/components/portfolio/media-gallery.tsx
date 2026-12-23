@@ -17,7 +17,7 @@ import { Text } from '../ui';
  */
 export function MediaGallery({ media, title }: { media: readonly PortfolioMedia[]; title: string }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, spacing, radiusRoles } = useAppTheme();
   const quality = useFullQuality();
   const files = [...media].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
   if (files.length === 0) return null;
@@ -35,14 +35,14 @@ export function MediaGallery({ media, title }: { media: readonly PortfolioMedia[
             fullQuality={quality.fullQuality}
             contentFit="contain"
             label={files.length > 1 ? `${title}, ${t('mobile.portfolio.file.label', { n: index + 1, total: files.length })}` : title}
-            style={{ width: '100%', aspectRatio: clampAspect(aspectOf(file)), borderRadius: radii.xl }}
+            style={{ width: '100%', aspectRatio: clampAspect(aspectOf(file)), borderRadius: radiusRoles.card }}
           />
         ) : (
           <View
             key={file.mediaId}
             accessible
             accessibilityLabel={t('mobile.portfolio.file.document')}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[4], borderRadius: radii.xl, backgroundColor: colors.muted }}>
+            style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[4], borderRadius: radiusRoles.card, backgroundColor: colors.muted }}>
             <SymbolView name={{ ios: 'doc.richtext', android: 'description', web: 'description' }} size={32} tintColor={colors.mutedForeground} />
             <View style={{ flex: 1 }}>
               <Text variant="label">{t('mobile.portfolio.file.document')}</Text>

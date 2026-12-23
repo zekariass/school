@@ -21,7 +21,7 @@ export interface ResultBannerProps {
 
 /** A result: symbol, sentence and, when the API named one, the person's first name and picture. Read aloud as one message. */
 export function ResultBanner({ tone, message, detail, person, size = 'large' }: ResultBannerProps) {
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const style = TONE_STYLE[tone];
   const accent = style.accent(colors);
   const large = size === 'large';
@@ -31,21 +31,15 @@ export function ResultBanner({ tone, message, detail, person, size = 'large' }: 
       // Only the newest result is announced; the rows of the list are read when the person moves over them.
       {...(large ? { accessibilityRole: 'alert' as const, accessibilityLiveRegion: 'assertive' as const } : {})}
       accessibilityLabel={detail ? `${message}. ${detail}` : message}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing[3],
-        padding: large ? spacing[4] : spacing[3],
-        borderRadius: radii.xl,
-        borderWidth: 2,
-        borderColor: accent,
-        backgroundColor: colors.card,
-      }}>
-      {person ? <Avatar mediaId={person.avatarMediaId} name={person.firstName} seed={person.personId ?? person.firstName} config={person.avatarConfig} size={large ? 64 : 44} maxInitials={1} memoryOnly /> : null}
-      <SymbolView name={style.symbol as SymbolViewProps['name']} size={large ? 40 : 28} tintColor={accent} />
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text variant={large ? 'heading' : 'label'}>{message}</Text>
-        {detail ? <Text variant="caption">{detail}</Text> : null}
+      style={{ flexDirection: 'row', overflow: 'hidden', borderRadius: radiusRoles.tag, backgroundColor: style.soft(colors) }}>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 4, backgroundColor: style.bar(colors) }} />
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: large ? spacing[4] : spacing[3] }}>
+        {person ? <Avatar mediaId={person.avatarMediaId} name={person.firstName} seed={person.personId ?? person.firstName} config={person.avatarConfig} size={large ? 40 : 32} memoryOnly /> : null}
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant={large ? 'heading' : 'label'}>{message}</Text>
+          {detail ? <Text variant="caption">{detail}</Text> : null}
+        </View>
+        <SymbolView name={style.symbol as SymbolViewProps['name']} size={large ? 26 : 22} tintColor={accent} />
       </View>
     </View>
   );

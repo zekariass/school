@@ -31,6 +31,7 @@ import { GroupsSection } from "./groups-section";
 import { ObjectiveList } from "./objectives";
 import { ReviewDialog } from "./review-dialog";
 import { useAssignment, useRoster } from "./use-assignments";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * A teacher's page for one assignment (inside the workspace): what was set, the buttons the API allows (`capabilities`), and,
@@ -103,7 +104,7 @@ function Page({ assignment }: { assignment: Assignment }) {
 
   return (
     <div className={pageContainerClass("wide")} data-testid="teacher-assignment">
-      <Link href={`/s/${encodeURIComponent(school.slug)}/classes/${assignment.classId}?tab=assignments`} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-medium text-primary hover:underline">
+      <Link href={`/s/${encodeURIComponent(school.slug)}/classes/${assignment.classId}?tab=assignments`} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-medium text-brand hover:underline">
         <ArrowLeftIcon className="size-4" aria-hidden />
         {t("backToClass", { name: assignment.className ?? "" })}
       </Link>
@@ -153,12 +154,12 @@ function Page({ assignment }: { assignment: Assignment }) {
         }
       />
       {error && !confirm ? (
-        <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {error}
-        </p>
+        </Notice>
       ) : null}
 
-      <section aria-label={t("detail.about")} className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
+      <section aria-label={t("detail.about")} className="flex flex-col gap-4 rounded-lg border bg-card p-5">
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={assignment.status} />
           {assignment.groupWork ? <Badge variant="secondary">{t("detail.groupWork")}</Badge> : null}
@@ -173,7 +174,7 @@ function Page({ assignment }: { assignment: Assignment }) {
         </dl>
         {assignment.instructions ? (
           <div className="flex flex-col gap-1">
-            <h2 className="text-lg font-bold">{t("detail.instructions")}</h2>
+            <h2 className="text-heading">{t("detail.instructions")}</h2>
             <p className="whitespace-pre-wrap" data-testid="assignment-instructions-text">
               {assignment.instructions}
             </p>
@@ -237,7 +238,7 @@ function RosterSection({ assignment, onExtend }: { assignment: Assignment; onExt
 
   return (
     <section aria-labelledby="assignment-roster-title" className="flex flex-col gap-4" data-testid="assignment-roster">
-      <h2 id="assignment-roster-title" className="text-xl font-bold">
+      <h2 id="assignment-roster-title" className="text-title2">
         {t("title")}
       </h2>
       {query.isPending ? (
@@ -304,7 +305,7 @@ function RosterRow({
   const state = rosterState(entry);
 
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border bg-card p-3" data-testid="assignment-roster-row" data-state={state}>
+    <li className="flex flex-col gap-2 rounded-lg border bg-card p-3" data-testid="assignment-roster-row" data-state={state}>
       <div className="flex flex-wrap items-center gap-3">
         <span className="min-w-0 flex-1 font-medium">{entry.displayName ?? t("student")}</span>
         <AttemptBadge latest={state === "NOT_STARTED" ? undefined : (entry.latest ?? { status: state })} />

@@ -1,18 +1,20 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LayersIcon, PlusIcon, TagsIcon, Trash2Icon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { useFormatInstant } from "@/components/calendar-preference";
+import { useDisplayPlace } from "@/components/display-context";
 import { FormDialog } from "@/components/school/form-dialog";
 import { ToneBadge } from "@/components/tutors/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BILLING_GC_MS, bk, createPlanPrice, currencyDigitsOf, digitsFor, fetchBillingPlans, fetchPlanPrices, type BillingPlan, type PlanPrice } from "@/lib/console/billing";
+import { BILLING_GC_MS, bk, canRetire, createPlanPrice, currencyDigitsOf, digitsFor, fetchBillingPlans, fetchPlanPrices, retireInstant, retirePlanPrice, type BillingPlan, type PlanPrice } from "@/lib/console/billing";
 import { errorMessage } from "@/lib/console/errors";
 import { fetchCountries, queryKeys, type Country } from "@/lib/console/queries";
-import { buildTiers, percentText, SCHOOL_PRICING_MODES, schoolPlans, tierRange, tierStarts, type SchoolPricingMode, type TierRow } from "@/lib/console/school-billing";
+import { buildTiers, percentText, scheduleStart, SCHOOL_PRICING_MODES, schoolPlans, tierRange, tierStarts, type SchoolPricingMode, type StartProblem, type TierRow } from "@/lib/console/school-billing";
 import { formatMoney, parseMoney } from "@/lib/fees/money";
 import { FormField } from "./form-field";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "./states";
@@ -20,10 +22,13 @@ import { useSubmit } from "./use-submit";
 
 const STATE_TONE: Record<string, "good" | "neutral"> = { CURRENT: "good", SCHEDULED: "neutral" };
 
+/** Where the time of a price is read and shown when the place is unknown (never the browser's zone). */
+const FALLBACK_ZONE = "UTC";
+
 /**
  * The prices of the school plans by size (M31): per plan, the versions per country with their pricing mode and tiers (size bands with
- * a yearly price and a discount, or per-student tiers with a volume discount). A version is added, never edited (retiring one is on
- * the tutor plans' tab, the same API); a school is charged what is in force when its invoice is issued.
+ * a yearly price and a discount, or per-student tiers with a volume discount). A version is added (from now or from a later date,
+ * picked in the display zone) or retired, never edited; a school is charged what is in force when its invoice is issued.
  */
 export function SchoolPricesTab() {
   const t = useTranslations("console.schoolBilling");
@@ -49,24 +54,25 @@ function SchoolPlanSection({ plan, countries }: { plan: BillingPlan; countries: 
   const t = useTranslations("console.schoolBilling");
   const locale = useLocale();
   const [adding, setAdding] = useState(false);
+  const [retiring, setRetiring] = useState<PlanPrice | null>(null);
   const prices = useQuery({ queryKey: bk.prices(plan.code), queryFn: () => fetchPlanPrices(plan.code), gcTime: BILLING_GC_MS, retry: false });
   const digits = currencyDigitsOf(countries);
   const visible = (prices.data?.prices ?? []).filter((p) => p.state === "CURRENT" || p.state === "SCHEDULED");
   return (
-    <section aria-labelledby={`school-plan-${plan.code}`} className="flex flex-col gap-3 rounded-3xl border bg-card p-4" data-testid="school-plan">
+    <section aria-labelledby={`school-plan-${plan.code}`} className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="school-plan">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span aria-hidden className="grid size-11 place-items-center rounded-2xl bg-accent">
-            <LayersIcon className="size-6 text-primary" />
+          <span aria-hidden className="grid size-11 place-items-center rounded-md bg-accent">
+            <LayersIcon className="size-6 text-brand" />
           </span>
           <div>
-            <h3 id={`school-plan-${plan.code}`} className="text-xl font-extrabold">
+            <h3 id={`school-plan-${plan.code}`} className="font-heading text-title2">
               {plan.name}
             </h3>
             <p className="font-mono text-xs text-muted-foreground">{plan.code}</p>
           </div>
         </div>
-        <Button className="min-h-11" onClick={() => setAdding(true)}>
+        <Button onClick={() => setAdding(true)}>
           <PlusIcon aria-hidden />
           {t("prices.add")}
         </Button>
@@ -76,10 +82,17 @@ function SchoolPlanSection({ plan, countries }: { plan: BillingPlan; countries: 
       {prices.isSuccess && visible.length === 0 ? <p className="text-sm text-muted-foreground">{t("prices.none")}</p> : null}
       <ul className="flex flex-col gap-3">
         {visible.map((price) => (
-          <PriceVersion key={price.id} price={price} countryName={countryName(countries, price.countryCode, locale)} digits={digitsFor(digits, price.currencyCode)} />
+          <PriceVersion
+            key={price.id}
+            price={price}
+            countryName={countryName(countries, price.countryCode, locale)}
+            digits={digitsFor(digits, price.currencyCode)}
+            onRetire={() => setRetiring(price)}
+          />
         ))}
       </ul>
       {adding ? <AddSchoolPriceDialog plan={plan} countries={countries} onClose={() => setAdding(false)} /> : null}
+      {retiring ? <RetireSchoolPriceDialog planCode={plan.code} price={retiring} countryName={countryName(countries, retiring.countryCode, locale)} onClose={() => setRetiring(null)} /> : null}
     </section>
   );
 }
@@ -89,19 +102,32 @@ function countryName(countries: Country[], code: string, locale: string): string
   return c?.nameI18n[locale] ?? c?.nameI18n.en ?? code;
 }
 
-function PriceVersion({ price, countryName, digits }: { price: PlanPrice; countryName: string; digits: number }) {
+function PriceVersion({ price, countryName, digits, onRetire }: { price: PlanPrice; countryName: string; digits: number; onRetire: () => void }) {
   const t = useTranslations("console.schoolBilling");
   const locale = useLocale();
+  const formatInstant = useFormatInstant();
   const money = (minor: number) => formatMoney(minor, price.currencyCode, locale, digits);
   const mode = (SCHOOL_PRICING_MODES as readonly string[]).includes(price.pricingMode) ? (price.pricingMode as SchoolPricingMode) : "FLAT";
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border p-3" data-testid="school-price">
+    <li className="flex flex-col gap-2 rounded-lg border p-3" data-testid="school-price">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-semibold">{countryName}</span>
         <ToneBadge tone={STATE_TONE[price.state] ?? "neutral"}>{t(`state.${price.state}`)}</ToneBadge>
         <ToneBadge tone="neutral">{t(`mode.${mode}`)}</ToneBadge>
         {mode !== "BAND" ? <span className="tabular-nums">{t(mode === "PER_STUDENT" ? "prices.perStudent" : "prices.flat", { amount: money(price.amountMinor ?? 0) })}</span> : null}
+        {canRetire(price) ? (
+          <Button variant="outline" className="ms-auto min-h-11" onClick={onRetire}>
+            {t("prices.retire")}
+          </Button>
+        ) : null}
       </div>
+      {price.state === "SCHEDULED" || price.retiredAt ? (
+        <p className="text-sm text-muted-foreground" data-testid="school-price-times">
+          {price.state === "SCHEDULED" ? t("prices.startsAt", { when: formatInstant(price.effectiveFrom) }) : ""}
+          {price.state === "SCHEDULED" && price.retiredAt ? " · " : ""}
+          {price.retiredAt ? t("prices.retiresAt", { when: formatInstant(price.retiredAt) }) : ""}
+        </p>
+      ) : null}
       {price.tiers.length > 0 ? (
         <table className="w-full text-sm">
           <caption className="sr-only">{t("prices.tiersCaption")}</caption>
@@ -139,6 +165,9 @@ function AddSchoolPriceDialog({ plan, countries, onClose }: { plan: BillingPlan;
   const [mode, setMode] = useState<SchoolPricingMode>("BAND");
   const [amount, setAmount] = useState("");
   const [rows, setRows] = useState<TierRow[]>([{ ...EMPTY_ROW }, { ...EMPTY_ROW }]);
+  const [from, setFrom] = useState("");
+  const [fromProblem, setFromProblem] = useState<StartProblem | null>(null);
+  const zone = useDisplayPlace()?.timeZone ?? FALLBACK_ZONE;
   const [problem, setProblem] = useState<string | null>(null);
   const selected = countries.find((c) => c.code === country);
   const currency = selected?.currency.code ?? "";
@@ -156,6 +185,9 @@ function AddSchoolPriceDialog({ plan, countries, onClose }: { plan: BillingPlan;
 
   function submit() {
     setProblem(null);
+    const start = scheduleStart(from, zone, new Date());
+    setFromProblem(start.ok ? null : start.problem);
+    if (!start.ok) return;
     const built = buildTiers(mode, rows, currency, digits);
     if ("problem" in built) {
       setProblem(t(`tierProblem.${built.problem}`, { row: built.row + 1 }));
@@ -170,7 +202,15 @@ function AddSchoolPriceDialog({ plan, countries, onClose }: { plan: BillingPlan;
       }
       amountMinor = parsed;
     }
-    save.mutate({ countryCode: country, currencyCode: currency, kind: "STANDARD", pricingMode: mode, ...(amountMinor !== undefined ? { amountMinor } : {}), tiers: built.tiers });
+    save.mutate({
+      countryCode: country,
+      currencyCode: currency,
+      kind: "STANDARD",
+      pricingMode: mode,
+      ...(amountMinor !== undefined ? { amountMinor } : {}),
+      ...(start.effectiveFrom ? { effectiveFrom: start.effectiveFrom } : {}),
+      tiers: built.tiers,
+    });
   }
 
   const error = problem ?? (save.isError ? errorMessage(save.error, t("prices.saveFailed")) : null);
@@ -209,6 +249,9 @@ function AddSchoolPriceDialog({ plan, countries, onClose }: { plan: BillingPlan;
             </SelectContent>
           </Select>
         )}
+      </FormField>
+      <FormField label={t("prices.effectiveFrom")} hint={t("prices.effectiveFromHint", { zone })} error={fromProblem ? t(`prices.startProblem.${fromProblem}`) : null}>
+        {(props) => <Input {...props} type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} />}
       </FormField>
       {mode !== "BAND" ? (
         <FormField label={mode === "PER_STUDENT" ? t("prices.unitAmount", { currency }) : t("prices.flatAmount", { currency })} hint={preview ? t("prices.savedAs", { amount: preview }) : undefined}>
@@ -249,12 +292,55 @@ function AddSchoolPriceDialog({ plan, countries, onClose }: { plan: BillingPlan;
               </div>
             );
           })}
-          <Button type="button" variant="outline" className="min-h-11 w-fit" onClick={() => setRows((all) => [...all, { ...EMPTY_ROW }])}>
+          <Button type="button" variant="outline" className="w-fit" onClick={() => setRows((all) => [...all, { ...EMPTY_ROW }])}>
             <PlusIcon aria-hidden />
             {t("prices.addRow")}
           </Button>
         </fieldset>
       ) : null}
+    </FormDialog>
+  );
+}
+
+/**
+ * Stops offering a version of a school plan from a time (blank: now; a version that has not started is withdrawn at its start, the
+ * API takes no retirement before it). A school's invoice that was already issued keeps its price; the next one is made from the
+ * version in force then, and a country left without a standard price cannot sell the plan.
+ */
+export function RetireSchoolPriceDialog({ planCode, price, countryName, onClose }: { planCode: string; price: PlanPrice; countryName: string; onClose: () => void }) {
+  const t = useTranslations("console.schoolBilling.prices.retireDialog");
+  const zone = useDisplayPlace()?.timeZone ?? FALLBACK_ZONE;
+  const queryClient = useQueryClient();
+  const [at, setAt] = useState("");
+  const [problem, setProblem] = useState<StartProblem | null>(null);
+  const scheduled = price.state === "SCHEDULED";
+  const retire = useMutation({
+    gcTime: 0,
+    mutationFn: async (effectiveAt: string | undefined) => retirePlanPrice(planCode, price.id, effectiveAt),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: bk.prices(planCode) });
+      onClose();
+    },
+  });
+  function submit() {
+    const result = retireInstant(at, zone, new Date());
+    setProblem(result.ok ? null : result.problem);
+    if (result.ok) retire.mutate(result.at ?? (scheduled ? price.effectiveFrom : undefined));
+  }
+  return (
+    <FormDialog
+      icon={Trash2Icon}
+      title={t("title", { country: countryName })}
+      description={t(scheduled ? "descriptionScheduled" : "description")}
+      submitLabel={t("submit")}
+      pending={retire.isPending}
+      error={retire.isError ? errorMessage(retire.error, t("failed")) : null}
+      onSubmit={submit}
+      onClose={onClose}
+    >
+      <FormField label={t(scheduled ? "atScheduled" : "at")} hint={t("zoneNote", { zone })} error={problem ? t(`problem.${problem}`) : null}>
+        {(props) => <Input {...props} type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} />}
+      </FormField>
     </FormDialog>
   );
 }

@@ -25,7 +25,7 @@ export function LinkedText({ text, ...props }: { text: string } & Omit<TextProps
             key={index}
             accessibilityRole="link"
             accessibilityLabel={t('mobile.announcements.openLink', { link: segment.text })}
-            style={{ color: colors.primary, textDecorationLine: 'underline' }}
+            style={{ color: colors.brand, textDecorationLine: 'underline' }}
             onPress={() => {
               const url = safeWebUrl(segment.url);
               if (url) void WebBrowser.openBrowserAsync(url).catch(() => undefined);

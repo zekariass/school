@@ -5,7 +5,8 @@ import { useTranslations } from 'use-intl';
 
 import { styleOf } from '@/components/attendance/status-style';
 import { useSlotLabel } from '@/components/attendance/date-switcher';
-import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
+import { ScreenBand } from '@/components/band';
+import { Button, ButtonRow, Card, EmptyState, Notice, Screen, Text } from '@/components/ui';
 import { resolveConflict } from '@/lib/attendance/conflicts';
 import { checkinAsAttendance } from '@/lib/attendance-qr/conflict';
 import type { ScanKey } from '@/lib/attendance-qr/labels';
@@ -40,9 +41,10 @@ export default function AttendanceIssues() {
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[4] }}>
       <Stack.Screen options={{ title: t('mobile.attendance.issues.title') }} />
+      <ScreenBand title={t('mobile.attendance.issues.title')} />
       {operations.length === 0 ? (
         <EmptyState icon={{ ios: 'checkmark.circle', android: 'check_circle' }} title={t('mobile.attendance.issues.emptyTitle')} body={t('mobile.attendance.issues.emptyBody')}>
-          <Button label={t('common.back')} onPress={() => router.back()} />
+          <Button variant="secondary" label={t('common.back')} onPress={() => router.back()} />
         </EmptyState>
       ) : (
         operations.map((op) => <OperationCard key={op.opId} op={op} studentNames={studentNames} teacherNames={teacherNames} className={cls?.name ?? ''} />)
@@ -65,14 +67,14 @@ function OperationCard({ op, studentNames, teacherNames, className }: { op: Queu
 
 function ScanIssueCard({ op, className }: { op: QueuedCheckin; className: string }) {
   const t = useTranslations();
-  const { spacing } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
   const format = useFormatCivilDate();
   const slotLabel = useSlotLabel();
   const code = op.problem?.code;
   const result = resultOfProblem(code);
   const view: { key: ScanKey } | null = op.status === 'EXPIRED' ? { key: 'scan.expired' } : code === 'sync.scan_lost' ? { key: 'scan.lost' } : result ? describeCardScan({ result, status: null, minutesLate: null, person: null, code: null, detail: null }) : null;
   return (
-    <Card accessibilityRole="alert">
+    <Card accessibilityRole="alert" style={edge(colors.dangerFill)}>
       <Text variant="heading" tone="destructive">
         {t('mobile.attendanceQr.issues.title')}
       </Text>
@@ -80,15 +82,20 @@ function ScanIssueCard({ op, className }: { op: QueuedCheckin; className: string
       <Text>{view ? qrText(t, view.key, { name: '' }) : op.problem?.detail || t('mobile.attendance.issues.rejectedBody')}</Text>
       <Text variant="caption">{t('mobile.attendanceQr.issues.markByHand')}</Text>
       <View style={{ gap: spacing[2] }}>
-        <Button variant="ghost" label={t('mobile.attendance.issues.dismiss')} onPress={() => void syncEngine.dismiss(op.opId)} />
+        <Button variant="secondary" size="medium" label={t('mobile.attendance.issues.dismiss')} onPress={() => void syncEngine.dismiss(op.opId)} />
       </View>
     </Card>
   );
 }
 
+/** A card with a 1.5 px border and a thicker start edge in a status colour (amber: a choice to make, red: refused). */
+function edge(color: string) {
+  return { borderColor: color, borderWidth: 1.5, borderStartWidth: 4 } as const;
+}
+
 function IssueCard({ op, studentNames, teacherNames, className }: { op: QueuedAttendance; studentNames: Map<string, string>; teacherNames: Map<string, string>; className: string }) {
   const t = useTranslations();
-  const { spacing } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
   const format = useFormatCivilDate();
   const slotLabel = useSlotLabel();
   const [notice, setNotice] = useState<string | null>(null);
@@ -113,7 +120,7 @@ function IssueCard({ op, studentNames, teacherNames, className }: { op: QueuedAt
     const entries = op.conflict.entries;
     const allIds = entries.map((entry) => entry.studentId);
     return (
-      <Card>
+      <Card style={edge(colors.warningFill)}>
         <Text variant="heading">{t('mobile.attendance.issues.conflictTitle')}</Text>
         <Text variant="caption">{`${className} · ${when}`}</Text>
         <Text>{t('mobile.attendance.issues.conflictBody')}</Text>
@@ -121,12 +128,12 @@ function IssueCard({ op, studentNames, teacherNames, className }: { op: QueuedAt
           <ConflictEntryView key={entry.studentId} entry={entry} student={who(entry.studentId)} teacher={(entry.stored.recordedBy && teacherNames.get(entry.stored.recordedBy)) || t('mobile.attendance.issues.unknownTeacher')} onSettle={(choice) => void settle([entry.studentId], choice)} />
         ))}
         {entries.length > 1 ? (
-          <View style={{ gap: spacing[2] }}>
-            <Button variant="ghost" label={t('mobile.attendance.issues.keepAllTheirs')} onPress={() => void settle(allIds, 'keep-theirs')} />
-            <Button variant="ghost" label={t('mobile.attendance.issues.useAllMine')} onPress={() => void settle(allIds, 'use-mine')} />
-          </View>
+          <ButtonRow gap={spacing[2]}>
+            <Button variant="secondary" size="medium" label={t('mobile.attendance.issues.keepAllTheirs')} onPress={() => void settle(allIds, 'keep-theirs')} />
+            <Button variant="secondary" size="medium" label={t('mobile.attendance.issues.useAllMine')} onPress={() => void settle(allIds, 'use-mine')} />
+          </ButtonRow>
         ) : null}
-        {notice ? <Text tone="destructive">{notice}</Text> : null}
+        {notice ? <Notice tone="danger">{notice}</Notice> : null}
       </Card>
     );
   }
@@ -134,21 +141,26 @@ function IssueCard({ op, studentNames, teacherNames, className }: { op: QueuedAt
   const names = op.payload.records.slice(0, 3).map((record) => who(record.studentId)).join(', ') + (op.payload.records.length > 3 ? ` +${op.payload.records.length - 3}` : '');
   const expired = op.status === 'EXPIRED';
   return (
-    <Card accessibilityRole="alert">
+    <Card accessibilityRole="alert" style={edge(colors.dangerFill)}>
       <Text variant="heading" tone="destructive">
         {expired ? t('mobile.attendance.issues.expiredTitle', { class: className, date: format(op.payload.date) }) : t('mobile.attendance.issues.rejectedTitle', { class: className, date: format(op.payload.date) })}
       </Text>
       <Text variant="caption">{`${when} · ${names}`}</Text>
       <Text>{expired ? t('mobile.attendance.issues.expiredBody') : op.problem?.detail || t('mobile.attendance.issues.rejectedBody')}</Text>
-      <View style={{ gap: spacing[2] }}>
+      <View style={{ flexDirection: 'row', gap: spacing[2] }}>
+        <View style={{ flex: 1 }}>
         <Button
+          size="medium"
           label={t('mobile.attendance.issues.openRoll')}
           onPress={() => {
             void syncEngine.dismiss(op.opId);
             router.replace({ pathname: '/class/[classId]/attendance', params: { classId: op.classId, date: op.payload.date, slot: op.payload.slot, ...(op.payload.groupId ? { group: op.payload.groupId } : {}) } });
           }}
         />
-        <Button variant="ghost" label={t('mobile.attendance.issues.dismiss')} onPress={() => void syncEngine.dismiss(op.opId)} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Button variant="secondary" size="medium" label={t('mobile.attendance.issues.dismiss')} onPress={() => void syncEngine.dismiss(op.opId)} />
+        </View>
       </View>
     </Card>
   );
@@ -156,7 +168,7 @@ function IssueCard({ op, studentNames, teacherNames, className }: { op: QueuedAt
 
 function ConflictEntryView({ entry, student, teacher, onSettle }: { entry: ConflictEntry; student: string; teacher: string; onSettle: (choice: 'keep-theirs' | 'use-mine') => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const theirs = styleOf(entry.stored.status);
   const mine = styleOf(entry.submitted.status);
   const minutes = (value: number | null) => (value ? ` (${t('mobile.attendance.hint.minutesLate', { minutes: value })})` : '');
@@ -165,17 +177,13 @@ function ConflictEntryView({ entry, student, teacher, onSettle }: { entry: Confl
   return (
     <View
       accessible
-      style={{ gap: spacing[2], padding: spacing[3], borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.muted }}>
+      style={{ gap: spacing[2], padding: spacing[3], borderRadius: radiusRoles.tag, backgroundColor: colors.raised }}>
       <Text variant="label">{t('mobile.attendance.issues.theirs', { teacher, student, status: theirsText })}</Text>
       <Text>{t('mobile.attendance.issues.mine', { status: mineText })}</Text>
-      <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-        <View style={{ flex: 1 }}>
-          <Button variant="ghost" label={t('mobile.attendance.issues.keepTheirs')} accessibilityLabel={t('mobile.attendance.issues.keepTheirsFor', { student })} onPress={() => onSettle('keep-theirs')} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Button label={t('mobile.attendance.issues.useMine')} accessibilityLabel={t('mobile.attendance.issues.useMineFor', { student })} onPress={() => onSettle('use-mine')} />
-        </View>
-      </View>
+      <ButtonRow gap={spacing[2]}>
+        <Button variant="secondary" size="medium" label={t('mobile.attendance.issues.keepTheirs')} accessibilityLabel={t('mobile.attendance.issues.keepTheirsFor', { student })} onPress={() => onSettle('keep-theirs')} />
+        <Button size="medium" label={t('mobile.attendance.issues.useMine')} accessibilityLabel={t('mobile.attendance.issues.useMineFor', { student })} onPress={() => onSettle('use-mine')} />
+      </ButtonRow>
     </View>
   );
 }

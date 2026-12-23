@@ -21,6 +21,7 @@ import { Link } from "@/i18n/navigation";
 import { getBrowserApi } from "@/lib/api-client";
 import { resolvePostSignInPath } from "@/lib/post-sign-in";
 import { formatCountdown, readProblem, retryAfterSeconds, secondsUntil } from "@/lib/problem";
+import { Notice } from "@/components/ui/notice";
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
 
@@ -185,7 +186,7 @@ function PhoneStep({
   const hintId = `${id}-phone-hint`;
 
   return (
-    <Card className="w-full max-w-md shadow-md">
+    <Card className="w-full max-w-md">
       <AuthCardTitle icon={SmartphoneIcon} title={t("auth.signInTitle")} description={t("auth.signInSubtitle")} />
       <CardContent>
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
@@ -232,18 +233,18 @@ function PhoneStep({
 
           <div aria-live="polite" className="empty:hidden">
             {failure ? (
-              <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+              <Notice tone="danger" role="alert">
                 {failure}
-              </p>
+              </Notice>
             ) : null}
           </div>
 
-          <div className="flex items-center gap-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase" aria-hidden>
+          <div className="flex items-center gap-3 text-overline text-muted-foreground" aria-hidden>
             <span className="h-px flex-1 bg-border" />
             {t("auth.otherWays")}
             <span className="h-px flex-1 bg-border" />
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3">
             {/* A parent with a printed code has no account yet: the code is accepted before signing in. */}
             <Button asChild variant="outline" className="h-auto min-h-11 py-2.5">
               <Link href="/connect">
@@ -260,7 +261,7 @@ function PhoneStep({
               </DocumentLink>
             </Button>
             {/* Older students whose school set a username and password, and anyone who set a password of their own. */}
-            <Button type="button" variant="outline" className="h-auto min-h-11 py-2.5 sm:col-span-2" onClick={onUsePassword}>
+            <Button type="button" variant="outline" className="h-auto min-h-11 py-2.5" onClick={onUsePassword}>
               <LockKeyholeIcon aria-hidden />
               {t("auth.passwordSignIn.link")}
             </Button>
@@ -341,7 +342,7 @@ function PasswordStep({ onUseCode, onSecondFactor }: { onUseCode: () => void; on
   const passwordError = `${id}-password-error`;
 
   return (
-    <Card className="w-full max-w-md shadow-md">
+    <Card className="w-full max-w-md">
       <AuthCardTitle icon={LockKeyholeIcon} title={t("auth.passwordSignIn.title")} description={t("auth.passwordSignIn.subtitle")} />
       <CardContent>
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
@@ -399,9 +400,9 @@ function PasswordStep({ onUseCode, onSecondFactor }: { onUseCode: () => void; on
 
           <div aria-live="polite" className="empty:hidden">
             {failure ? (
-              <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+              <Notice tone="danger" role="alert">
                 {failure}
-              </p>
+              </Notice>
             ) : null}
           </div>
 
@@ -516,7 +517,7 @@ function CodeStep({
   const expired = expiresIn === 0;
 
   return (
-    <Card className="w-full max-w-md shadow-md">
+    <Card className="w-full max-w-md">
       <AuthCardTitle icon={MessageSquareTextIcon} title={t("auth.codeTitle")} description={t("auth.enterCode", { length: OTP_LENGTH, destination: step.phone })} />
       <CardContent>
         <form
@@ -570,25 +571,25 @@ function CodeStep({
 
           <div aria-live="polite" className="flex flex-col gap-2 empty:hidden">
             {failure ? (
-              <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+              <Notice tone="danger" role="alert">
                 {failure}
-              </p>
+              </Notice>
             ) : null}
             {notice ? (
-              <p className="rounded-xl bg-success/10 p-3 text-sm font-medium text-success">{notice}</p>
+              <Notice tone="success" role="status">{notice}</Notice>
             ) : null}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Button
               type="button"
-              variant="ghost"
+              variant="ghost" className="w-fit"
               disabled={resendIn > 0 || resending || pending}
               onClick={() => void resend()}
             >
               {resendIn > 0 ? t("auth.resendIn", { seconds: resendIn }) : t("auth.resendCode")}
             </Button>
-            <Button type="button" variant="ghost" disabled={pending} onClick={onChangeNumber}>
+            <Button type="button" variant="ghost" className="w-fit" disabled={pending} onClick={onChangeNumber}>
               {t("auth.changeNumber")}
             </Button>
           </div>

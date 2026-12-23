@@ -6,7 +6,7 @@ import { LazyQRCode } from '@/components/qr-code';
 import { useTranslations } from 'use-intl';
 
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, Card, Screen, Text } from '@/components/ui';
+import { Button, Card, Notice, Screen, Text } from '@/components/ui';
 import { api } from '@/lib/api';
 import { ApiRequestError, request, unwrap } from '@/lib/api-error';
 import { useFormatInstant } from '@/lib/calendar/use-format-instant';
@@ -30,7 +30,7 @@ type Phase =
  */
 export default function StudentLoginCode() {
   const t = useTranslations();
-  const { spacing, colors, radii } = useAppTheme();
+  const { spacing, colors, radiusRoles } = useAppTheme();
   const { width } = useWindowDimensions();
   const formatInstant = useFormatInstant();
   const { classId, studentId } = useLocalSearchParams<{ classId: string; studentId: string }>();
@@ -101,14 +101,16 @@ export default function StudentLoginCode() {
       {phase.name === 'confirm' || phase.name === 'loading' ? (
         <Card>
           <Text variant="heading">{t('mobile.classes.code.confirmTitle', { name })}</Text>
-          <Text>{t('mobile.classes.code.confirmBody', { name })}</Text>
+          <Text variant="callout" tone="muted">
+            {t('mobile.classes.code.confirmBody', { name })}
+          </Text>
           <Button
             label={t('mobile.classes.code.confirmAction')}
             onPress={issue}
             loading={phase.name === 'loading'}
             disabled={!cls || !entry}
           />
-          <Button variant="ghost" label={t('common.cancel')} onPress={() => router.back()} disabled={phase.name === 'loading'} />
+          <Button variant="secondary" label={t('common.cancel')} onPress={() => router.back()} disabled={phase.name === 'loading'} />
         </Card>
       ) : null}
 
@@ -120,7 +122,7 @@ export default function StudentLoginCode() {
             fallbackBody={t(forbidden ? 'mobile.classes.forbiddenBody' : 'mobile.classes.code.failed')}
           />
           <Button label={t('mobile.classes.code.confirmAction')} onPress={issue} />
-          <Button variant="ghost" label={t('common.back')} onPress={() => router.back()} />
+          <Button variant="secondary" label={t('common.back')} onPress={() => router.back()} />
         </View>
       ) : null}
 
@@ -129,7 +131,7 @@ export default function StudentLoginCode() {
       {phase.name === 'shown' ? (
         <View style={{ alignItems: 'center', gap: spacing[5] }}>
           <View style={{ alignItems: 'center', gap: spacing[1] }}>
-            <Text variant="title" style={{ textAlign: 'center' }}>
+            <Text variant="title2" style={{ textAlign: 'center' }}>
               {t('mobile.classes.code.forStudent', { name: phase.card.displayName })}
             </Text>
             <Text tone="muted" style={{ textAlign: 'center' }}>
@@ -141,7 +143,7 @@ export default function StudentLoginCode() {
             <View
               accessible
               accessibilityLabel={t('mobile.classes.code.qrLabel', { name: phase.card.displayName })}
-              style={{ backgroundColor: '#FFFFFF', padding: 20, borderRadius: radii['2xl'] }}>
+              style={{ backgroundColor: '#FFFFFF', padding: 20, borderRadius: radiusRoles.card }}>
               {/* Always black on white, whatever the theme: scanners need the contrast. */}
               <LazyQRCode value={phase.card.qrToken} size={qrSize} color="#000000" backgroundColor="#FFFFFF" ecl="M" quietZone={0} />
             </View>
@@ -151,10 +153,10 @@ export default function StudentLoginCode() {
             <View style={{ alignItems: 'center', gap: spacing[2] }}>
               <Text tone="muted">{t('mobile.classes.code.orType')}</Text>
               <Text
-                variant="title"
+                variant="title2"
                 accessibilityLabel={phase.card.textCode.replace('-', ' ').split('').join(' ')}
                 allowFontScaling={false}
-                style={{ fontSize: 40, lineHeight: 52, letterSpacing: 4, textAlign: 'center' }}>
+                style={{ fontSize: 32, lineHeight: 40, letterSpacing: 3, textAlign: 'center' }}>
                 {phase.card.textCode}
               </Text>
             </View>
@@ -165,9 +167,9 @@ export default function StudentLoginCode() {
               {t('mobile.classes.code.validUntil', { date: formatInstant(phase.card.expiresAt) })}
             </Text>
           ) : null}
-          <Text variant="caption" style={{ textAlign: 'center' }}>
+          <Notice tone="warning" style={{ alignSelf: 'stretch' }}>
             {t('mobile.classes.code.shownOnce')}
-          </Text>
+          </Notice>
           <Button label={t('common.done')} onPress={() => router.back()} />
         </View>
       ) : null}

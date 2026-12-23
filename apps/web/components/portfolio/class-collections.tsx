@@ -18,7 +18,7 @@ export function ClassCollections({ classId, reviewer }: { classId: string; revie
     <>
       {reviewer ? (
         <section aria-labelledby="portfolio-collection-queue-title" className="flex flex-col gap-3">
-          <h2 id="portfolio-collection-queue-title" className="text-xl font-bold">
+          <h2 id="portfolio-collection-queue-title" className="text-title2">
             {t("collectionQueue")}
           </h2>
           <p className="text-sm text-muted-foreground">{t("collectionQueueHelp")}</p>

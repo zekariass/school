@@ -57,7 +57,7 @@ export function TakeBackCard({
     <form
       role="alert"
       autoComplete="off"
-      className="flex flex-col gap-3 rounded-2xl border border-destructive/40 bg-card p-4"
+      className="flex flex-col gap-3 rounded-lg border border-destructive/40 bg-card p-4"
       data-testid="exam-held"
       onSubmit={(event) => {
         event.preventDefault();
@@ -89,7 +89,7 @@ export function TakeBackCard({
         </FormField>
       ) : null}
       {error ? <p className="text-sm font-medium text-destructive">{error}</p> : null}
-      <Button type="submit" className="min-h-11 self-start" disabled={busy || cooling || (accessCodeRequired && code.trim() === "")}>
+      <Button type="submit" className="self-start" disabled={busy || cooling || (accessCodeRequired && code.trim() === "")}>
         {busy ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : null}
         {t("run.takeBack")}
       </Button>

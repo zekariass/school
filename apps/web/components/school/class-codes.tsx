@@ -1,6 +1,6 @@
 "use client";
 
-import { PrinterIcon, QrCodeIcon, TriangleAlertIcon } from "lucide-react";
+import { PrinterIcon, QrCodeIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FormField } from "@/components/console/form-field";
@@ -19,6 +19,7 @@ import { useIssuedCodes } from "./issued-codes-context";
 import { useSchool } from "./school-context";
 import { useIssueCodes } from "./use-issue-codes";
 import { useSchoolSetting } from "./use-setting";
+import { Notice } from "@/components/ui/notice";
 
 const KINDS: readonly CodeKind[] = ["BOTH", "QR", "TEXT"];
 
@@ -72,18 +73,15 @@ export function ClassCodesTab({ cls }: { cls: ClassView }) {
       <Card className="shadow-none">
         <CardContent className="flex flex-col gap-4">
           <div className="flex items-start gap-3">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+            <span className="grid size-12 shrink-0 place-items-center rounded-md bg-primary/10 text-brand">
               <QrCodeIcon className="size-6" aria-hidden />
             </span>
             <div>
-              <h2 className="text-lg font-bold">{t("title")}</h2>
+              <h2 className="text-heading">{t("title")}</h2>
               <p className="text-muted-foreground">{t("intro")}</p>
             </div>
           </div>
-          <p className="flex items-start gap-2 rounded-xl bg-warning/15 p-3 text-sm font-medium" role="note">
-            <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {t("replaceWarning")}
-          </p>
+          <Notice tone="warning" role="note">{t("replaceWarning")}</Notice>
           <div className="grid gap-4 sm:grid-cols-2">
             <SelectField
               label={t("kindLabel")}
@@ -108,9 +106,9 @@ export function ClassCodesTab({ cls }: { cls: ClassView }) {
             </FormField>
           </div>
           {issue.isError ? (
-            <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+            <Notice tone="danger" role="alert">
               {errorMessage(issue.error, t("failed"))}
-            </p>
+            </Notice>
           ) : null}
           <div className="flex flex-wrap items-center gap-3">
             <Button size="lg" disabled={!cls.studentCount || cls.status !== "ACTIVE"} onClick={start}>

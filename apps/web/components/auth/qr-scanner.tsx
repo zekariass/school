@@ -117,12 +117,12 @@ export function QrScanner({ onCode, paused }: { onCode: (code: string) => void; 
   if (phase === "scanning") {
     return (
       <div className="flex flex-col gap-3" data-testid="qr-scanner">
-        <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-muted">
+        <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted">
           <video ref={video} muted playsInline className="size-full object-cover" aria-label={t("videoLabel")} />
           <div
             aria-hidden
             className={cn(
-              "pointer-events-none absolute inset-[14%] rounded-2xl border-4",
+              "pointer-events-none absolute inset-[14%] rounded-lg border-4",
               seen === "found" ? "border-success" : seen === "notACode" ? "border-destructive" : "border-white",
             )}
           />

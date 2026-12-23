@@ -60,7 +60,7 @@ checkable through the public verification when a school stops using the feature;
 10. **Children's data** never goes to logs, audit metadata, events or notifications (`ReportCardNoTextLeakTest`); records that hold
     it redact `toString`. Audit actions `reportcards.*` carry ids, kinds, counts and reason codes. File names never name a person.
 11. **Governance:** `ReportCardsDataSubject` exports the person's own documents and requests and erases them (not under a legal
-    hold); `ReportCardsRetention` is the only class that opens the retention hatch for this table.
+    hold); `ReportCardsRetention` (through `DocumentRecords` and the database function `purge_school_documents`, U-52) is the only path that deletes from this table.
 
 12. **Flags for clients.** A registry document's `can` block uses `DocumentRules`, the state rules the actions use; change a rule there.
     `GET /me/documents/capabilities` follows `DocumentAccess.isFamilyOf` and the flag. The issue notice carries `data.studentId` and

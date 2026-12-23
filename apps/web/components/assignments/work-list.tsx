@@ -13,6 +13,7 @@ import { WORK_GROUPS, inGroup, isFeatureOff, type WorkGroup } from "@/lib/assign
 import { cn } from "@/lib/utils";
 import { AttemptBadge, DueBadge } from "./badges";
 import { useStudentAssignments } from "./use-assignments";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * One student's work in one school as the API lists it (only published or closed assignments addressed to the child, with the
@@ -43,8 +44,9 @@ export function WorkList({ schoolId, studentId, hrefFor, testId }: { schoolId: s
             aria-pressed={group === value}
             onClick={() => setGroup(value)}
             data-testid={`work-group-${value}`}
-            className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", group === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", group === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
           >
+            <ChipCheck selected={group === value} />
             {t(`work.group.${value}`, { count: inGroup(entries, value).length })}
           </button>
         ))}
@@ -72,7 +74,7 @@ function WorkCard({ entry, studentId, href }: { entry: StudentAssignmentEntry; s
     <li>
       <Link
         href={href}
-        className="flex min-h-11 flex-col gap-2 rounded-2xl border bg-card p-4 transition-colors hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="flex min-h-11 flex-col gap-2 rounded-lg border bg-card p-4 transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         data-testid="work-card"
       >
         <span className="flex flex-wrap items-center gap-2">
@@ -85,7 +87,7 @@ function WorkCard({ entry, studentId, href }: { entry: StudentAssignmentEntry; s
           <span className="inline-flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
             <CalendarClockIcon className="size-4" aria-hidden />
             {deadline.dueAt ? t("card.due", { when: format(deadline.dueAt) }) : t("card.noDue")}
-            {deadline.extended ? <span className="font-medium text-primary">{t("work.moreTime")}</span> : null}
+            {deadline.extended ? <span className="font-medium text-brand">{t("work.moreTime")}</span> : null}
           </span>
         ) : null}
         {assignment.groupWork ? <span className="text-sm text-muted-foreground">{t("detail.groupWork")}</span> : null}

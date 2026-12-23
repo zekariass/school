@@ -4,6 +4,7 @@ import { ShieldAlertIcon } from "lucide-react";
 import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import type { PortfolioGateError } from "@/lib/portfolio/consent-error";
 
 /**
@@ -32,9 +33,8 @@ export function GateNotice({
   const named = error.kind === "consent_missing" ? error.students.filter((s) => s.displayName) : [];
   const unnamed = error.kind === "consent_missing" ? error.students.length - named.length : 0;
   return (
-    <section role="alert" data-testid="portfolio-gate" data-kind={error.kind} className="flex flex-col gap-3 rounded-xl border border-warning/50 bg-warning/10 p-4 text-sm">
-      <h3 className="flex items-center gap-2 font-bold">
-        <ShieldAlertIcon className="size-5 shrink-0" aria-hidden />
+    <Notice tone="warning" role="alert" icon={ShieldAlertIcon} data-testid="portfolio-gate" data-kind={error.kind}>
+      <h3 className="font-bold">
         {error.kind === "consent_missing" ? t("missingTitle") : t("confirmTitle")}
       </h3>
       {error.detail ? <p>{error.detail}</p> : null}
@@ -43,11 +43,11 @@ export function GateNotice({
           {named.length > 0 || unnamed > 0 ? (
             <ul className="flex flex-wrap gap-1.5" aria-label={t("students")}>
               {named.map((s) => (
-                <li key={s.studentId} className="rounded-full bg-background px-3 py-1 font-medium">
+                <li key={s.studentId} className="rounded-md bg-background px-3 py-1 font-medium">
                   {s.displayName}
                 </li>
               ))}
-              {unnamed > 0 ? <li className="rounded-full bg-background px-3 py-1 font-medium">{t("unnamed", { count: unnamed })}</li> : null}
+              {unnamed > 0 ? <li className="rounded-md bg-background px-3 py-1 font-medium">{t("unnamed", { count: unnamed })}</li> : null}
             </ul>
           ) : null}
           <p className="text-muted-foreground">
@@ -83,6 +83,6 @@ export function GateNotice({
       ) : (
         <p className="text-muted-foreground">{t("confirmAdviceReviewer")}</p>
       )}
-    </section>
+    </Notice>
   );
 }

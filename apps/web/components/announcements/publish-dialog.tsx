@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Loader2Icon, SirenIcon, UsersIcon } from "lucide-react";
+import { Loader2Icon, UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { toast } from "sonner";
@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { ank, fetchPreview, publishAnnouncement, scheduleAnnouncement, type Announcement } from "@/lib/announcements/queries";
 import { LARGE_AUDIENCE, isUrgentType, needsPublishConfirmation, type AnnouncementType } from "@/lib/announcements/view";
 import { errorMessage } from "@/lib/console/errors";
+import { Notice } from "@/components/ui/notice";
 
 export type PublishMode = { kind: "publish" } | { kind: "schedule"; instant: string; whenLabel: string };
 
@@ -70,16 +71,16 @@ export function PublishDialog({
             {t("publish.counting")}
           </p>
         ) : preview.isError ? (
-          <p role="status" className="rounded-xl bg-muted p-3 text-sm">
+          <Notice tone="neutral" role="status">
             {errorMessage(preview.error, t("publish.previewFailed"))}
-          </p>
+          </Notice>
         ) : nobody ? (
-          <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="publish-nobody">
+          <Notice tone="danger" role="alert" data-testid="publish-nobody">
             {t("publish.nobody")}
-          </p>
+          </Notice>
         ) : (
           <div className="flex flex-col gap-3">
-            <p className="flex items-start gap-2 rounded-xl bg-primary/10 p-3 font-medium" data-testid="publish-summary">
+            <p className="flex items-start gap-2 rounded-lg bg-primary/10 p-3 font-medium" data-testid="publish-summary">
               <UsersIcon className="mt-0.5 size-5 shrink-0" aria-hidden />
               <span>
                 {t("publish.summary", {
@@ -91,12 +92,9 @@ export function PublishDialog({
               </span>
             </p>
             {isUrgentType(type) ? (
-              <p className="flex items-start gap-2 rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
-                <SirenIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-                {t("publish.urgent")}
-              </p>
+              <Notice tone="danger" role="alert">{t("publish.urgent")}</Notice>
             ) : null}
-            {recipients !== undefined && recipients >= LARGE_AUDIENCE ? <p className="rounded-xl bg-warning/20 p-3 text-sm font-medium">{t("publish.large")}</p> : null}
+            {recipients !== undefined && recipients >= LARGE_AUDIENCE ? <Notice tone="warning">{t("publish.large")}</Notice> : null}
             {careful ? (
               <label htmlFor={checkId} className="flex min-h-11 cursor-pointer items-start gap-3 text-sm font-medium">
                 <input id={checkId} type="checkbox" className="mt-0.5 size-5 shrink-0 accent-primary" checked={checked} onChange={(e) => setChecked(e.target.checked)} data-testid="publish-check" />
@@ -107,9 +105,9 @@ export function PublishDialog({
         )}
 
         {send.isError ? (
-          <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="publish-error">
+          <Notice tone="danger" role="alert" data-testid="publish-error">
             {errorMessage(send.error, t("actions.failed"))}
-          </p>
+          </Notice>
         ) : null}
 
         <DialogFooter>

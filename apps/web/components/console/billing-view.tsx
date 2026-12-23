@@ -52,7 +52,7 @@ export function BillingView() {
         <TabsContent value="prices" className="mt-4 flex flex-col gap-4">
           <PricesTab />
           {canAudit ? (
-            <Link href="/platform/audit-log?action=billing." className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+            <Link href="/platform/audit-log?action=billing." className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-brand underline-offset-4 hover:underline">
               {t("prices.auditLink")}
             </Link>
           ) : null}

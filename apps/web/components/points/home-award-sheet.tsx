@@ -17,6 +17,7 @@ import { compareCategories, pointsFor } from "@/lib/points/categories";
 import { fetchHomeCategories, pk, postHomeAward, reverseAward, type PointCategory } from "@/lib/points/queries";
 import { reverseTarget, secondsLeft } from "@/lib/points/undo";
 import { SkillTile } from "./award-sheet";
+import { Notice } from "@/components/ui/notice";
 
 /** The button on a child's Home points section: opens the sheet where a guardian with `can_award_points` awards. */
 export function HomeAwardButton({ schoolId, studentId, childName }: { schoolId: string; studentId: string; childName: string }) {
@@ -100,7 +101,7 @@ function HomeAwardSheet({ schoolId, studentId, childName, onClose }: { schoolId:
         ) : categories.isError ? (
           <ErrorNotice message={errorMessage(categories.error, t("loadFailed"))} onRetry={() => void categories.refetch()} />
         ) : tiles.length === 0 ? (
-          <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">{t("noSkills")}</p>
+          <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">{t("noSkills")}</p>
         ) : (
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label={t("skills")} data-testid="home-skills">
             {tiles.map((category) => (
@@ -121,9 +122,9 @@ function HomeAwardSheet({ schoolId, studentId, childName, onClose }: { schoolId:
           </p>
         ) : null}
         {failure ? (
-          <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="home-award-error">
+          <Notice tone="danger" role="alert" data-testid="home-award-error">
             {failure}
-          </p>
+          </Notice>
         ) : null}
       </DialogContent>
     </Dialog>

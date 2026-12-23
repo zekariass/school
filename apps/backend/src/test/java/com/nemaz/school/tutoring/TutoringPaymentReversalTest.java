@@ -32,10 +32,9 @@ class TutoringPaymentReversalTest extends BookingTestSupport {
 			// nothing to clear
 		}
 		// the lessons' wipe deletes the payment rows, so their reversal rows go first (in the test's own transaction, as the README allows)
-		this.tx.executeWithoutResult((s) -> {
-			this.jdbc.execute("set local session_replication_role = replica");
-			this.jdbc.update("delete from payment_discrepancies where payment_id in (select id from payments where payable_type = 'TUTORING_BOOKING')");
-			this.jdbc.update("delete from payment_reversals where payable_type = 'TUTORING_BOOKING'");
+		this.databaseAdmin.withoutTriggers((admin) -> {
+			admin.update("delete from payment_discrepancies where payment_id in (select id from payments where payable_type = 'TUTORING_BOOKING')");
+			admin.update("delete from payment_reversals where payable_type = 'TUTORING_BOOKING'");
 		});
 	}
 

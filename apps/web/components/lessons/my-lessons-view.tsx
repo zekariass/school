@@ -55,7 +55,7 @@ function Lessons({ now: nowOverride }: { now?: number }) {
     <div className="flex flex-col gap-6" data-testid="my-lessons">
       <PageHeader icon={CalendarCheckIcon} title={t("title")} description={t("subtitle")} />
       <OnlineLessonsSwitch />
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-3">
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-3">
         <ChipGroup<LessonScope>
           label={t("scope")}
           testId="lessons-scope"
@@ -84,10 +84,10 @@ function Lessons({ now: nowOverride }: { now?: number }) {
           action={
             scope === "UPCOMING" ? (
               <div className="flex flex-wrap justify-center gap-2">
-                <Button asChild className="min-h-11">
+                <Button asChild>
                   <Link href="/tutor-directory">{t("find")}</Link>
                 </Button>
-                <Button asChild variant="outline" className="min-h-11">
+                <Button asChild variant="outline">
                   <Link href={GROUP_LIST_HREF}>{t("findGroup")}</Link>
                 </Button>
               </div>
@@ -114,7 +114,7 @@ export function LessonRow({ booking, now }: { booking: Booking; now: number }) {
   const id = booking.id ?? "";
   const reference = referenceOf(booking.reference);
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="lesson-row" data-status={booking.status}>
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="lesson-row" data-status={booking.status}>
       <Link href={lessonHref(id)} className="group flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{when.range(booking.startsAt, booking.endsAt)}</p>

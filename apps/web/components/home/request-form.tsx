@@ -78,9 +78,9 @@ export function RequestFields({ draft, onChange, learners, learnersLoading, area
         <legend className="mb-1 text-sm font-medium">{t("child")}</legend>
         {learnersLoading ? <LoadingRows rows={2} /> : null}
         {!learnersLoading && list.length === 0 ? (
-          <div role="status" className="flex flex-col items-start gap-3 rounded-2xl border border-dashed p-4" data-testid="home-form-no-learners">
-            <span aria-hidden className="grid size-10 place-items-center rounded-xl bg-accent">
-              <BabyIcon className="size-5 text-primary" />
+          <div role="status" className="flex flex-col items-start gap-3 rounded-lg border border-dashed p-4" data-testid="home-form-no-learners">
+            <span aria-hidden className="grid size-10 place-items-center rounded-md bg-accent">
+              <BabyIcon className="size-5 text-brand" />
             </span>
             <p className="text-sm text-muted-foreground">{t("noLearners")}</p>
           </div>
@@ -88,7 +88,7 @@ export function RequestFields({ draft, onChange, learners, learnersLoading, area
         {list.map((learner) => (
           <LearnerChoice key={learner.id} learner={learner} name="home-learner" checked={learner.id === draft.learnerId} onChoose={() => set({ learnerId: learner.id ?? "" })} />
         ))}
-        <Button type="button" variant="outline" className="min-h-11 self-start" onClick={onAddChild} data-testid="home-form-add-child">
+        <Button type="button" variant="outline" className="self-start" onClick={onAddChild} data-testid="home-form-add-child">
           <PlusIcon aria-hidden />
           {t("addChild")}
         </Button>
@@ -219,7 +219,7 @@ export function RequestDialog({
         />
         {problem === "exists" ? (
           <p className="text-sm">
-            <Link href={FAMILY_LIST_HREF} className="font-semibold text-primary underline underline-offset-4" data-testid="home-form-exists-link">
+            <Link href={FAMILY_LIST_HREF} className="font-semibold text-brand underline underline-offset-4" data-testid="home-form-exists-link">
               {t("existsLink")}
             </Link>
           </p>

@@ -11,6 +11,7 @@ import { itemPath } from "@/lib/portfolio/paths";
 import { fetchFamilyPortfolio, pfk } from "@/lib/portfolio/queries";
 import { cn } from "@/lib/utils";
 import { ItemList } from "./item-list";
+import { ChipCheck } from "@/components/ui/chip";
 
 // The children's collections (M20): the part loads on its own and shows nothing for a school without the full portfolio.
 const FamilyCollections = lazy(() => import("./family-collections").then((m) => ({ default: m.FamilyCollections })));
@@ -34,7 +35,7 @@ export function FamilyPortfolio({ initialStudentId }: { initialStudentId?: strin
   return (
     <section aria-labelledby="family-portfolio-title" className="flex flex-col gap-4" data-testid="family-portfolio">
       <header className="flex flex-col gap-1">
-        <h1 id="family-portfolio-title" className="text-3xl font-bold">
+        <h1 id="family-portfolio-title" className="text-title1">
           {t("title")}
         </h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
@@ -75,8 +76,9 @@ function Chip({ active, onClick, children, testId }: { active: boolean; onClick:
       aria-pressed={active}
       onClick={onClick}
       data-testid={testId}
-      className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", active ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+      className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", active ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
     >
+      <ChipCheck selected={active} />
       {children}
     </button>
   );

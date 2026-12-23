@@ -60,10 +60,9 @@ class GroupDisputeConcurrencyTest extends GroupTestSupport {
 	void payoutRows() {
 		if (this.tutor != null) {
 			UUID id = this.tutor.id();
-			this.tx.executeWithoutResult((status) -> {
-				this.jdbc.execute("set local session_replication_role = replica");
-				this.jdbc.update("delete from tutor_payout_requests where tutor_id = ?", id);
-				this.jdbc.update("delete from tutor_payout_accounts where tutor_id = ?", id);
+			this.databaseAdmin.withoutTriggers((admin) -> {
+				admin.update("delete from tutor_payout_requests where tutor_id = ?", id);
+				admin.update("delete from tutor_payout_accounts where tutor_id = ?", id);
 			});
 		}
 	}

@@ -155,7 +155,7 @@ export function SessionRunner({ kind, sessionId, title, links }: { kind: "class"
     <Overlay>
       <header className="sticky top-0 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-b bg-background/95 px-4 py-3 backdrop-blur">
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-bold">{kind === "class" ? title : t("staffTitle")}</h1>
+          <h1 className="text-title2 truncate">{kind === "class" ? title : t("staffTitle")}</h1>
           <p className="text-sm text-muted-foreground">
             {kind === "staff" ? [title, subtitle].filter(Boolean).join(" · ") : subtitle}
           </p>
@@ -166,16 +166,16 @@ export function SessionRunner({ kind, sessionId, title, links }: { kind: "class"
           </p>
         ) : null}
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" className="h-11" onClick={toggleFullscreen} aria-pressed={fullscreen} data-testid="fullscreen">
+          <Button variant="outline" onClick={toggleFullscreen} aria-pressed={fullscreen} data-testid="fullscreen">
             {fullscreen ? <ShrinkIcon className="size-4" aria-hidden /> : <ExpandIcon className="size-4" aria-hidden />}
             {fullscreen ? t("exitFullscreen") : t("fullscreen")}
           </Button>
           {showing ? (
-            <Button variant="outline" className="h-11" onClick={() => setClosing(true)} data-testid="close-session">
+            <Button variant="outline" onClick={() => setClosing(true)} data-testid="close-session">
               {t("close")}
             </Button>
           ) : null}
-          <Button variant="secondary" className="h-11" onClick={leave} data-testid="leave" aria-keyshortcuts="Escape">
+          <Button variant="secondary" onClick={leave} data-testid="leave" aria-keyshortcuts="Escape">
             <XIcon className="size-4" aria-hidden />
             {t("leave")}
             <kbd className="ms-1 rounded border px-1 text-xs text-muted-foreground">{t("leaveHint")}</kbd>
@@ -197,7 +197,7 @@ export function SessionRunner({ kind, sessionId, title, links }: { kind: "class"
           {detail.data ? (
             <LiveList entries={live} timeZone={timeZone} kind={kind} disabled={remove.isPending} onRemove={(entry) => setRemoving(entry)} />
           ) : (
-            <Skeleton className="h-64 rounded-2xl" />
+            <Skeleton className="h-64 rounded-lg" />
           )}
           {detail.isError && detail.data ? (
             <p role="status" className="mt-2 text-sm text-muted-foreground">
@@ -207,7 +207,7 @@ export function SessionRunner({ kind, sessionId, title, links }: { kind: "class"
           {showing ? (
             <p className="mt-4 text-sm text-muted-foreground">
               {t("leaveNote")}{" "}
-              <Link href={links.roll} className="font-semibold text-primary hover:underline" data-testid="manual-roll-link">
+              <Link href={links.roll} className="font-semibold text-brand hover:underline" data-testid="manual-roll-link">
                 {t("openRoll")}
               </Link>
             </p>
@@ -264,7 +264,7 @@ function CodePanel({ kind, codes, wake }: { kind: "class" | "staff"; codes: Retu
     return (
       <>
         <ConnectionNotice codes={codes} />
-        <div className="w-[min(100%,70dvh)] rounded-3xl border-4 border-white bg-white p-1 shadow-lg" data-testid="qr-frame">
+        <div className="w-[min(100%,70dvh)] rounded-lg border-4 border-white bg-white p-1" data-testid="qr-frame">
           <QrCode value={display.window.payload} size="fluid" label={t("qrLabel", { seconds: rotation })} />
         </div>
         <div className="flex items-center gap-4">
@@ -287,7 +287,7 @@ function CodePanel({ kind, codes, wake }: { kind: "class" | "staff"; codes: Retu
   if (codes.status === "loading") {
     return (
       <div className="flex w-[min(100%,70dvh)] flex-col items-center gap-3" aria-busy>
-        <Skeleton className="aspect-square w-full rounded-3xl" />
+        <Skeleton className="aspect-square w-full rounded-lg" />
         <p className="text-muted-foreground">{t("loadingCodes")}</p>
       </div>
     );
@@ -301,9 +301,9 @@ function CodePanel({ kind, codes, wake }: { kind: "class" | "staff"; codes: Retu
     );
   }
   return (
-    <div role="alert" className="flex max-w-md flex-col items-center gap-3 rounded-2xl border border-warning bg-warning/10 p-6 text-center" data-testid="codes-empty">
+    <div role="alert" className="flex max-w-md flex-col items-center gap-3 rounded-lg border border-warning bg-warning/10 p-6 text-center" data-testid="codes-empty">
       <WifiOffIcon className="size-8" aria-hidden />
-      <h2 className="text-lg font-bold">{t("emptyTitle")}</h2>
+      <h2 className="text-heading">{t("emptyTitle")}</h2>
       <p>{t("emptyBody")}</p>
       <Button onClick={codes.reload}>{t("retry")}</Button>
     </div>
@@ -317,7 +317,7 @@ function ConnectionNotice({ codes }: { codes: ReturnType<typeof useRotatingCodes
   const urgent = codes.connectivity === "ending";
   const horizon = codes.display.kind === "showing" ? codes.display.horizonMs : 0;
   return (
-    <p role="status" className={`flex w-full max-w-xl items-start gap-2 rounded-xl border p-3 text-sm font-medium ${urgent ? "border-destructive bg-destructive/10" : "border-warning bg-warning/10"}`} data-testid="connection-notice">
+    <p role="status"className={`flex w-full max-w-xl items-start gap-2 rounded-lg border p-3 text-sm font-medium ${urgent ?"border-destructive bg-destructive/10" : "border-warning bg-warning/10"}`} data-testid="connection-notice">
       <WifiOffIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
       <span>
         <span className="block font-semibold">{urgent ? t("endingTitle") : t("offlineTitle")}</span>
@@ -330,8 +330,8 @@ function ConnectionNotice({ codes }: { codes: ReturnType<typeof useRotatingCodes
 function ClosedPanel({ kind, count, links }: { kind: "class" | "staff"; count: number; links: RunnerLinks }) {
   const t = useTranslations("school.attendanceQr.run");
   return (
-    <div className="flex max-w-md flex-col items-center gap-4 rounded-2xl border p-8 text-center" data-testid="session-closed">
-      <h2 className="text-2xl font-bold">{t("closedTitle")}</h2>
+    <div className="flex max-w-md flex-col items-center gap-4 rounded-lg border p-8 text-center" data-testid="session-closed">
+      <h2 className="text-title1">{t("closedTitle")}</h2>
       <p className="text-muted-foreground">{t("closedBody")}</p>
       <p className="font-semibold">{t("closedSummary", { count })}</p>
       <div className="flex flex-wrap justify-center gap-2">

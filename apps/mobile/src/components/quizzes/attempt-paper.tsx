@@ -21,7 +21,7 @@ import { saveAnswers, submitAttempt } from '@/lib/quizzes/requests';
 import type { PaperAttempt } from '@/lib/quizzes/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Button, Card, Text } from '../ui';
+import { Button, Card, Notice, Text } from '../ui';
 
 import { QuestionInput } from './question-input';
 import { SCREEN_INSET } from '@/lib/theme/layout';
@@ -199,14 +199,15 @@ export function AttemptPaper({ schoolId, quizId, attemptId, attempt, receivedAt,
         ) : null}
       </View>
       <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }}>
-        <Text variant="heading">{attempt.title}</Text>
-        <Text variant="caption">{t('family.quizzes.attempt.attemptNumber', { number: attempt.attemptNumber })}</Text>
-        {attempt.deadlineAt ? <Text variant="caption">{t('family.quizzes.attempt.ends', { time: format(attempt.deadlineAt) })}</Text> : null}
+        <View style={{ gap: spacing[1] }}>
+          <Text variant="title">{attempt.title}</Text>
+          <Text variant="caption">
+            {[t('family.quizzes.attempt.attemptNumber', { number: attempt.attemptNumber }), attempt.deadlineAt ? t('family.quizzes.attempt.ends', { time: format(attempt.deadlineAt) }) : null].filter(Boolean).join(' · ')}
+          </Text>
+        </View>
         {attempt.instructions ? <Text>{attempt.instructions}</Text> : null}
         {timeUp ? (
-          <Card>
-            <Text variant="label">{t('family.quizzes.attempt.warning.up')}</Text>
-          </Card>
+          <Notice tone="danger" title={t('family.quizzes.attempt.warning.up')} />
         ) : null}
         {attempt.questions.map((question, index) => (
           <Card key={question.id}>
@@ -218,9 +219,9 @@ export function AttemptPaper({ schoolId, quizId, attemptId, attempt, receivedAt,
           </Card>
         ))}
         {submitError ? (
-          <Text tone="destructive" accessibilityLiveRegion="polite">
+          <Notice tone="danger" accessibilityLiveRegion="polite">
             {submitError}
-          </Text>
+          </Notice>
         ) : null}
         <Button label={t('family.quizzes.attempt.submit')} loading={submitting} disabled={locked} onPress={confirmHandIn} />
       </ScrollView>

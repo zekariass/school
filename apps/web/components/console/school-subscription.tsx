@@ -1,8 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { BadgePercentIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,6 +30,7 @@ type AssignStatus = "ACTIVE" | "TRIALING";
 export function SchoolSubscription({ school }: { school: School }) {
   const t = useTranslations("console");
   const canAssign = useCan(P.subscriptionsManage);
+  const canBilling = useCan(P.billingManage);
   const configuration = useQuery({
     queryKey: queryKeys.configuration(school.id),
     queryFn: () => fetchSchoolConfiguration(school.id),
@@ -84,7 +87,7 @@ export function SchoolSubscription({ school }: { school: School }) {
           ) : (
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-xl font-bold">
+                <span className="font-heading text-heading">
                   {plans.data?.find((p) => p.code === current)?.name ?? current}
                 </span>
                 {configuration.data.planIsFreeFallback ? (
@@ -177,6 +180,17 @@ export function SchoolSubscription({ school }: { school: School }) {
             </form>
           </CardContent>
         </Card>
+      ) : null}
+
+      {canBilling ? (
+        <Link
+          href={`/platform/billing/schools/${school.id}`}
+          className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-brand underline-offset-4 hover:underline lg:col-span-2"
+          data-testid="school-discounts-link"
+        >
+          <BadgePercentIcon className="size-4" aria-hidden />
+          {t("subscription.discountsLink")}
+        </Link>
       ) : null}
     </div>
   );

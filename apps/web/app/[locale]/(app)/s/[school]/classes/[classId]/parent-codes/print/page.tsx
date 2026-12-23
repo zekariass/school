@@ -12,7 +12,7 @@ export default function ParentCodePrintPage({
   params,
 }: PageProps<"/[locale]/s/[school]/classes/[classId]/parent-codes/print">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-lg" />}>
       <Sheet params={params} />
     </Suspense>
   );

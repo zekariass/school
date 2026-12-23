@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { Button, Text } from '@/components/ui';
+import { Button, Notice } from '@/components/ui';
 import type { RosterEntry } from '@/lib/people/roster';
 import { awardView } from '@/lib/points/award-view';
 import type { PointCategory } from '@/lib/points/queries';
@@ -23,7 +23,7 @@ export function FailureBanners({
   categories: readonly PointCategory[];
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { spacing } = useAppTheme();
   const attention = useAttentionOperations();
   const failures = attention
     .filter(isAwardOp)
@@ -44,28 +44,14 @@ export function FailureBanners({
         const reason =
           failure.kind === 'expired' ? t('mobile.points.queue.expiredBody') : failure.detail ?? t('mobile.points.queue.rejectedBody');
         return (
-          <View
+          <Notice
             key={failure.id}
+            tone="danger"
             accessibilityRole="alert"
-            style={{
-              gap: spacing[1],
-              padding: spacing[4],
-              borderRadius: radii.xl,
-              borderWidth: 1,
-              borderColor: colors.destructive,
-              backgroundColor: colors.muted,
-            }}>
-            <Text variant="label" tone="destructive">
-              {t('mobile.points.queue.failedTitle', { skill, students: who })}
-            </Text>
-            <Text>{reason}</Text>
-            <Button
-              variant="ghost"
-              fullWidth={false}
-              label={t('common.done')}
-              onPress={() => void syncEngine.dismiss(failure.id)}
-            />
-          </View>
+            title={t('mobile.points.queue.failedTitle', { skill, students: who })}
+            action={<Button variant="ghost" size="dense" fullWidth={false} label={t('common.done')} onPress={() => void syncEngine.dismiss(failure.id)} />}>
+            {reason}
+          </Notice>
         );
       })}
     </View>

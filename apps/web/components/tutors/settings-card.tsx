@@ -16,6 +16,7 @@ import { updateDirectorySettings } from "@/lib/tutors/queries";
 import { settingsDraft, settingsPatch, settingsProblems } from "@/lib/tutors/teaching";
 import type { TutorProfile } from "@/lib/tutors/types";
 import { InlineProblem, SavedNote, useApplyProfile, useTutorMutation } from "./shared";
+import { Notice } from "@/components/ui/notice";
 
 /** Delivery, learners' ages, the informational rate and whether new learners are accepted. */
 export function SettingsCard({ profile, followsServices = false }: { profile: TutorProfile; followsServices?: boolean }) {
@@ -56,9 +57,9 @@ export function SettingsCard({ profile, followsServices = false }: { profile: Tu
           }}
         >
           {followsServices ? (
-            <p role="status" className="rounded-xl bg-muted p-3 text-sm" data-testid="settings-follow-services">
+            <Notice tone="neutral" role="status" data-testid="settings-follow-services">
               {t("followsServices")}
-            </p>
+            </Notice>
           ) : (
             <>
               <fieldset className="flex flex-col gap-1" aria-describedby={problems.delivery ? deliveryError : undefined}>

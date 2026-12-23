@@ -19,7 +19,7 @@ import {
   type TimerState,
 } from '@school/classroom-toolkit';
 
-import { Button, SegmentedControl, Text } from '@/components/ui';
+import { Button, ButtonRow, ChoiceChip, Text } from '@/components/ui';
 import { playFeedback } from '@/lib/points/feedback';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
@@ -102,23 +102,19 @@ export function TimerPanel() {
 
   return (
     <View style={{ gap: spacing[4] }}>
-      <SegmentedControl<Mode>
-        accessibilityLabel={t('mobile.toolkit.timer.modeLabel')}
-        value={mode}
-        onChange={(next) => choose(next, minutes)}
-        options={[
-          { value: 'timer', label: t('mobile.toolkit.timer.countdown') },
-          { value: 'stopwatch', label: t('mobile.toolkit.timer.stopwatch') },
-        ]}
-      />
+      <View accessibilityRole="radiogroup" accessibilityLabel={t('mobile.toolkit.timer.modeLabel')} style={{ flexDirection: 'row', gap: spacing[2] }}>
+        <ChoiceChip selected={mode === 'timer'} label={t('mobile.toolkit.timer.countdown')} onPress={() => choose('timer', minutes)} />
+        <ChoiceChip selected={mode === 'stopwatch'} label={t('mobile.toolkit.timer.stopwatch')} onPress={() => choose('stopwatch', minutes)} />
+      </View>
 
       <Clock text={clockText} label={clockLabel} finished={finished} running={running} onPress={() => setBig(true)} />
 
       {mode === 'timer' ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
           {PRESET_MINUTES.map((preset) => (
-            <Chip
+            <ChoiceChip
               key={preset}
+              role="button"
               label={t('mobile.toolkit.timer.minutes', { minutes: preset })}
               selected={preset === minutes && state.durationMs === preset * 60_000}
               onPress={() => choose('timer', preset)}
@@ -128,28 +124,26 @@ export function TimerPanel() {
       ) : null}
 
       <View style={{ gap: spacing[3] }}>
-        <Button
-          label={running ? t('mobile.toolkit.timer.pause') : finished ? t('mobile.toolkit.timer.reset') : t('mobile.toolkit.timer.start')}
-          onPress={finished ? () => setState((current) => reset(current)) : toggle}
-        />
-        <View style={{ flexDirection: 'row', gap: spacing[3] }}>
-          <View style={{ flex: 1 }}>
-            <Button variant="ghost" label={t('mobile.toolkit.timer.reset')} onPress={() => setState((current) => reset(current))} />
-          </View>
+        <ButtonRow gap={spacing[3]}>
+          <Button
+            size="medium"
+            label={running ? t('mobile.toolkit.timer.pause') : finished ? t('mobile.toolkit.timer.reset') : t('mobile.toolkit.timer.start')}
+            onPress={finished ? () => setState((current) => reset(current)) : toggle}
+          />
+          <Button variant="secondary" size="medium" label={t('mobile.toolkit.timer.reset')} onPress={() => setState((current) => reset(current))} />
           {mode === 'timer' ? (
-            <View style={{ flex: 1 }}>
-              <Button
-                variant="ghost"
-                label={t('mobile.toolkit.timer.addMinute')}
-                onPress={() => {
-                  const at = Date.now();
-                  setNow(at);
-                  setState((current) => addTime(current, 60_000, at));
-                }}
-              />
-            </View>
+            <Button
+              variant="secondary"
+              size="medium"
+              label={t('mobile.toolkit.timer.addMinute')}
+              onPress={() => {
+                const at = Date.now();
+                setNow(at);
+                setState((current) => addTime(current, 60_000, at));
+              }}
+            />
           ) : null}
-        </View>
+        </ButtonRow>
         <Button variant="secondary" label={t('mobile.toolkit.timer.bigClock')} onPress={() => setBig(true)} />
       </View>
 
@@ -163,30 +157,6 @@ export function TimerPanel() {
         onToggle={finished ? () => setState((current) => reset(current)) : toggle}
       />
     </View>
-  );
-}
-
-function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={{
-        minHeight: minTouchTarget,
-        minWidth: minTouchTarget + 12,
-        paddingHorizontal: spacing[4],
-        borderRadius: radii.full,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: selected ? colors.primary : colors.muted,
-      }}>
-      <Text variant="label" style={{ color: selected ? colors.primaryForeground : colors.foreground }}>
-        {label}
-      </Text>
-    </Pressable>
   );
 }
 
@@ -204,7 +174,7 @@ function Clock({
   onPress: () => void;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="timer"
@@ -212,12 +182,12 @@ function Clock({
       accessibilityHint={t('mobile.toolkit.timer.bigClockHint')}
       onPress={onPress}
       style={{
-        paddingVertical: spacing[8],
-        borderRadius: radii['2xl'],
+        paddingVertical: spacing[6],
+        borderRadius: radiusRoles.card,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: finished ? colors.secondary : colors.card,
-        borderWidth: 3,
+        backgroundColor: finished ? colors.warningSoft : colors.card,
+        borderWidth: running ? 2 : 1,
         borderColor: running ? colors.primary : colors.border,
       }}>
       <Text
@@ -225,7 +195,7 @@ function Clock({
         allowFontScaling={false}
         adjustsFontSizeToFit
         numberOfLines={1}
-        style={{ fontSize: 76, lineHeight: 88, fontVariant: ['tabular-nums'], color: finished ? colors.secondaryForeground : colors.foreground }}>
+        style={{ fontSize: 56, lineHeight: 64, fontVariant: ['tabular-nums'], color: finished ? colors.warning : colors.foreground }}>
         {text}
       </Text>
     </Pressable>
@@ -283,17 +253,13 @@ function BigClock({
             {text}
           </Text>
         </Pressable>
-        <View style={{ flexDirection: 'row', gap: spacing[3] }}>
-          <View style={{ flex: 1 }}>
-            <Button
-              label={running ? t('mobile.toolkit.timer.pause') : finished ? t('mobile.toolkit.timer.reset') : t('mobile.toolkit.timer.start')}
-              onPress={onToggle}
-            />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Button variant="ghost" label={t('common.done')} onPress={onClose} />
-          </View>
-        </View>
+        <ButtonRow gap={spacing[3]}>
+          <Button
+            label={running ? t('mobile.toolkit.timer.pause') : finished ? t('mobile.toolkit.timer.reset') : t('mobile.toolkit.timer.start')}
+            onPress={onToggle}
+          />
+          <Button variant="ghost" label={t('common.done')} onPress={onClose} />
+        </ButtonRow>
       </View>
     </Modal>
   );

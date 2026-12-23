@@ -26,7 +26,7 @@ async function Page({ searchParams }: { searchParams: PageProps<"/[locale]/timet
   return (
     <>
       <AppHeader me={me} />
-      <main id="main" className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6">
+      <main id="main" className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-3 md:px-8 py-6">
         <StudentTimetable schools={schools} initialDate={typeof date === "string" && isIsoDate(date) ? date : null} />
       </main>
     </>

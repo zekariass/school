@@ -70,16 +70,16 @@ export function StudentNav({ schools = [] }: { schools?: readonly { schoolId: st
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center gap-2 rounded-full px-3.5 text-[0.95rem] font-semibold transition-colors",
-                  active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  "flex min-h-11 items-center gap-2 rounded-md px-3.5 text-[0.95rem] transition-colors",
+                  active ? "bg-primary-soft font-semibold text-brand" : "font-medium text-muted-foreground hover:bg-raised hover:text-foreground",
                 )}
               >
-                <tab.icon className={cn("size-5", active && "text-primary")} aria-hidden />
+                <tab.icon className={cn("size-5", active && "text-brand")} aria-hidden />
                 {tab.key === "messages" ? t("messaging") : tab.key === "documents" ? t("reportCards") : tab.key === "points" ? t("pointsShort") : t(tab.key)}
                 {tab.key === "messages" && badge ? (
                   <span
                     data-testid="student-messages-badge"
-                    className="grid min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-xs leading-5 font-bold text-white"
+                    className="grid min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-xs leading-5 font-bold text-destructive-foreground"
                   >
                     {badge}
                   </span>

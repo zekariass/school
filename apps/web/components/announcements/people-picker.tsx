@@ -12,6 +12,7 @@ import { errorMessage } from "@/lib/console/errors";
 import { fetchRoster, fetchStaff, fetchStudentGuardians, fetchStudents, sk, type StudentView } from "@/lib/school/queries";
 import { useDebounced } from "@/lib/school/use-debounced";
 import { cn } from "@/lib/utils";
+import { ChipCheck } from "@/components/ui/chip";
 
 interface Child {
   id: string;
@@ -92,7 +93,7 @@ export function PeoplePicker({
                     type="button"
                     aria-label={p.name ? t("remove", { name: p.name }) : t("removeUnnamed")}
                     onClick={() => onChange(people.filter((x) => x.id !== p.id))}
-                    className="grid size-8 place-items-center rounded-full hover:bg-primary/20"
+                    className="grid size-8 place-items-center rounded-md hover:bg-primary/20"
                   >
                     <XIcon className="size-3.5" aria-hidden />
                   </button>
@@ -101,7 +102,7 @@ export function PeoplePicker({
             </ul>
             <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
               <span>{t("count", { count: people.length })}</span>
-              <button type="button" className="font-semibold text-primary hover:underline" onClick={() => onChange([])}>
+              <button type="button" className="font-semibold text-brand hover:underline" onClick={() => onChange([])}>
                 {t("clear")}
               </button>
             </div>
@@ -122,8 +123,9 @@ export function PeoplePicker({
                 setChild(null);
                 setSearch("");
               }}
-              className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", mode === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+              className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", mode === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
             >
+              <ChipCheck selected={mode === value} />
               {value === "child" ? t("modeChild") : t("modeStaff")}
             </button>
           ))}
@@ -157,7 +159,7 @@ export function PeoplePicker({
       ) : null}
 
       {manager || classId ? (
-        <div className="max-h-56 overflow-y-auto rounded-xl border">
+        <div className="max-h-56 overflow-y-auto rounded-lg border">
           {active.isPending ? (
             <p className="p-3 text-sm text-muted-foreground">{t("loading")}</p>
           ) : active.isError ? (
@@ -239,7 +241,7 @@ function ChildPeople({
   const free = options.filter((o) => !people.some((p) => p.id === o.id));
 
   return (
-    <fieldset className="flex flex-col gap-2 rounded-xl border p-3" data-testid="child-people">
+    <fieldset className="flex flex-col gap-2 rounded-lg border p-3" data-testid="child-people">
       <legend className="px-1 text-sm font-semibold">{t("guardiansOf", { name: child.name })}</legend>
       {guardians.isPending ? (
         <p className="text-sm text-muted-foreground">{t("loading")}</p>

@@ -30,7 +30,7 @@ given a named test). Schema: `docs/Database_Design.md` §4.16 ("As built (M12a)"
 4. **A feature is a mark, not an audience.** Showcases apply `viewable` and the live school cap; a school-level feature is for `school.portfolios.review` holders.
 5. **Consent gate (R-09) stays live and in one place** (`PortfolioConsent`): collections, showcases, feedback and tags never decide what files are shown.
 6. **Status moves live in `PortfolioWorkflow` (items) and `PortfolioCollectionWorkflow` (collections, one move more: reopen)**; every move appends to the append-only
-   `portfolio_approvals` / `portfolio_collection_approvals` (database triggers; only `PortfolioRetention`, the one class that mentions the retention hatch, deletes).
+   `portfolio_approvals` / `portfolio_collection_approvals` (database triggers; only `PortfolioRetention`, through the database purge functions `purge_portfolio_approvals` and `purge_portfolio_collection_approvals` (U-52), deletes).
 7. **Text** (titles, descriptions, reflections, notes, comments, feedback, rubric comments) is plain text via `PortfolioText` and exists only in the portfolio tables:
    never in logs, events, audit metadata or notifications (`PortfolioNoTextLeakTest`, `PortfolioFullNoTextLeakTest`). A request or answer record with text overrides
    `toString`. Marks and scores are not put in audit metadata either (counts and ids only).

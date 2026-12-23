@@ -105,7 +105,7 @@ export function RequestCard({ open, openKnown, openFailed }: { open: Payout | un
   return (
     <Card>
       <Text variant="heading">{t('mobile.payouts.request.title')}</Text>
-      <Text variant="caption">{t('mobile.payouts.request.hint')}</Text>
+      <Text variant="callout" tone="muted">{t('mobile.payouts.request.hint')}</Text>
       {loading && !terms.isError && !accounts.isError ? <ActivityIndicator color={colors.primary} accessibilityLabel={t('common.loading')} /> : null}
       {terms.isError && !terms.data ? <Failure error={terms.error} fallback={t('mobile.payouts.request.loadFailed')} onRetry={() => void terms.refetch()} /> : null}
       {accounts.isError && !accounts.data ? <Failure error={accounts.error} fallback={t('mobile.payouts.accounts.loadFailed')} onRetry={() => void accounts.refetch()} /> : null}

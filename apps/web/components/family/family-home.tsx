@@ -29,18 +29,18 @@ export function FamilyHome() {
   return (
     <div className="flex w-full flex-col gap-6">
       <header>
-        <h1 className="text-3xl font-bold">{t("title")}</h1>
+        <h1 className="text-title1">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </header>
 
       {open > 0 ? (
         <Link
           href="/family/consent"
-          className="flex min-h-14 items-center gap-3 rounded-2xl bg-warning/15 p-4 font-semibold hover:bg-warning/25"
+          className="flex min-h-14 items-center gap-3 rounded-sm border-s-4 border-warning-fill bg-warning-soft p-4 font-semibold hover:bg-pressed"
         >
-          <BellRingIcon className="size-5 shrink-0" aria-hidden />
+          <BellRingIcon className="size-5 shrink-0 text-warning" aria-hidden />
           <span className="flex-1">{t("consentNeeded")}</span>
-          <span className="text-primary">{t("consentReview")}</span>
+          <span className="text-brand">{t("consentReview")}</span>
         </Link>
       ) : null}
 
@@ -102,7 +102,7 @@ function ChildCard({ child, needsDecision }: { child: MyChild; needsDecision: "n
               size={64}
             />
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-xl font-bold">{child.displayName}</h2>
+              <h2 className="truncate text-title2">{child.displayName}</h2>
               <Badge variant="secondary">{tRel(child.relationshipType)}</Badge>
             </div>
           </div>
@@ -114,7 +114,7 @@ function ChildCard({ child, needsDecision }: { child: MyChild; needsDecision: "n
             }
             const teachers = teacherNames(school);
             return (
-              <section key={school.schoolId} className="flex flex-col gap-2 rounded-xl bg-muted/50 p-3">
+              <section key={school.schoolId} className="flex flex-col gap-2 rounded-lg bg-muted/50 p-3">
                 <p className="flex items-center gap-2 text-sm font-semibold">
                   <SchoolIcon className="size-4 shrink-0" aria-hidden />
                   {school.schoolName}
@@ -177,11 +177,11 @@ function PendingCard({ link }: { link: PendingLink }) {
     <li>
       <Card className="border-dashed shadow-none" data-testid="pending-card">
         <CardContent className="flex items-start gap-4">
-          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground">
+          <span className="grid size-12 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
             <ClockIcon className="size-6" aria-hidden />
           </span>
           <div className="flex min-w-0 flex-col gap-1">
-            <h2 className="text-lg font-bold">{link.childFirstName}</h2>
+            <h2 className="text-heading">{link.childFirstName}</h2>
             <p className="font-medium">{t("pendingTitle")}</p>
             <p className="text-sm text-muted-foreground">
               {link.schoolName

@@ -26,7 +26,7 @@ export interface RollRowProps {
  */
 export const RollRow = memo(function RollRow({ student, readOnly, onTap, onDetails, onChoose }: RollRowProps) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, borderWidths, spacing, minTouchTarget } = useAppTheme();
   const status = styleOf(student.status);
   const accent = status.accent(colors);
   const statusLabel = t(status.labelKey);
@@ -45,71 +45,75 @@ export const RollRow = memo(function RollRow({ student, readOnly, onTap, onDetai
   }
 
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('mobile.attendance.row.label', { name: student.name, status: statusLabel })}
-        accessibilityHint={readOnly ? undefined : t('mobile.attendance.row.hint')}
-        accessibilityState={{ disabled: readOnly }}
-        accessibilityActions={readOnly ? [] : [...ATTENDANCE_STATUSES.map((value) => ({ name: value, label: t(`mobile.attendance.status.${value}`) })), { name: 'details', label: t('mobile.attendance.row.details') }]}
-        onAccessibilityAction={(event) => {
-          const name = event.nativeEvent.actionName;
-          if (name === 'details') onDetails(student);
-          else if ((ATTENDANCE_STATUSES as readonly string[]).includes(name)) onChoose(student, name as AttendanceStatus);
-        }}
-        disabled={readOnly}
-        onPress={() => onTap(student)}
-        onLongPress={() => onDetails(student)}
-        delayLongPress={350}
-        style={({ pressed }) => ({
-          flex: 1,
-          minHeight: 72,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: spacing[3],
-          paddingVertical: spacing[2],
-          paddingHorizontal: spacing[3],
-          borderRadius: radii.xl,
-          borderWidth: student.queued ? 2 : 1,
-          borderColor: student.queued ? colors.warning : colors.border,
-          backgroundColor: pressed ? colors.muted : colors.card,
-        })}>
-        <Avatar
-          mediaId={student.avatarMediaId}
-          name={student.name}
-          seed={student.studentId}
-          config={student.avatarColor ? { color: student.avatarColor } : null}
-          size={48}
-          maxInitials={1}
-          accessibilityLabel={student.name}
-        />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text variant="label" numberOfLines={2}>
-            {student.name}
-          </Text>
-          {hint ? (
-            <Text variant="caption" numberOfLines={2}>
-              {hint}
-            </Text>
-          ) : null}
-        </View>
-        <View style={{ alignItems: 'center', gap: 2, minWidth: 64 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-          <SymbolView name={{ ...status.symbol, web: status.symbol.android } as SymbolViewProps['name']} size={30} tintColor={accent} />
-          <Text variant="caption" numberOfLines={1} style={{ color: accent }}>
-            {statusLabel}
-          </Text>
-        </View>
-      </Pressable>
-      {readOnly ? null : (
+    <View>
+      {/* The divider above the row, inset to the name (a `ListGroup` clips the first one). */}
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ height: borderWidths.hairline, marginStart: spacing[3] + 40 + spacing[3], backgroundColor: colors.border }} />
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        {student.queued ? (
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', top: 0, bottom: 0, start: 0, width: 4, backgroundColor: colors.warningFill }} />
+        ) : null}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('mobile.attendance.row.detailsFor', { name: student.name })}
-          hitSlop={4}
-          onPress={() => onDetails(student)}
-          style={{ width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center' }}>
-          <SymbolView name={{ ios: 'ellipsis.circle', android: 'more_horiz', web: 'more_horiz' } as SymbolViewProps['name']} size={26} tintColor={colors.mutedForeground} />
+          accessibilityLabel={t('mobile.attendance.row.label', { name: student.name, status: statusLabel })}
+          accessibilityHint={readOnly ? undefined : t('mobile.attendance.row.hint')}
+          accessibilityState={{ disabled: readOnly }}
+          accessibilityActions={readOnly ? [] : [...ATTENDANCE_STATUSES.map((value) => ({ name: value, label: t(`mobile.attendance.status.${value}`) })), { name: 'details', label: t('mobile.attendance.row.details') }]}
+          onAccessibilityAction={(event) => {
+            const name = event.nativeEvent.actionName;
+            if (name === 'details') onDetails(student);
+            else if ((ATTENDANCE_STATUSES as readonly string[]).includes(name)) onChoose(student, name as AttendanceStatus);
+          }}
+          disabled={readOnly}
+          onPress={() => onTap(student)}
+          onLongPress={() => onDetails(student)}
+          delayLongPress={350}
+          style={({ pressed }) => ({
+            flex: 1,
+            minHeight: 64,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing[3],
+            paddingVertical: spacing[2],
+            paddingStart: spacing[3],
+            paddingEnd: readOnly ? spacing[3] : 0,
+            backgroundColor: pressed ? colors.pressed : 'transparent',
+          })}>
+          <Avatar
+            mediaId={student.avatarMediaId}
+            name={student.name}
+            seed={student.studentId}
+            config={student.avatarColor ? { color: student.avatarColor } : null}
+            size={40}
+            accessibilityLabel={student.name}
+          />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="label" numberOfLines={2}>
+              {student.name}
+            </Text>
+            {hint ? (
+              <Text variant="caption" numberOfLines={2}>
+                {hint}
+              </Text>
+            ) : null}
+          </View>
+          <View style={{ alignItems: 'center', gap: 2, minWidth: 64 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            <SymbolView name={{ ...status.symbol, web: status.symbol.android } as SymbolViewProps['name']} size={22} tintColor={accent} />
+            <Text variant="caption" dense numberOfLines={1} style={{ color: accent }}>
+              {statusLabel}
+            </Text>
+          </View>
         </Pressable>
-      )}
+        {readOnly ? null : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('mobile.attendance.row.detailsFor', { name: student.name })}
+            hitSlop={4}
+            onPress={() => onDetails(student)}
+            style={{ width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center' }}>
+            <SymbolView name={{ ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' } as SymbolViewProps['name']} size={20} tintColor={colors.mutedForeground} />
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 });

@@ -8,7 +8,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-import { colors, palette, radii, shadows, typography, type SemanticColors } from '../src/tokens.ts';
+import { colors, palette, radii, shadows, typeScale, typography, type SemanticColors } from '../src/tokens.ts';
 
 const OUTPUT = new URL('../generated/theme.css', import.meta.url);
 
@@ -43,6 +43,18 @@ function render(): string {
     .map(([name, { size, lineHeight }]) => `  --text-${name}: ${size / 16}rem;\n  --text-${name}--line-height: ${lineHeight};`)
     .join('\n');
 
+  // The named styles of the new look as Tailwind text utilities (`text-title1`, `text-body`, ...): size, line height, weight, tracking.
+  const textStyles = Object.entries(typeScale)
+    .map(([name, t]) =>
+      [
+        `  --text-${name}: ${t.size / 16}rem;`,
+        `  --text-${name}--line-height: ${t.lineHeight / 16}rem;`,
+        `  --text-${name}--font-weight: ${typography.fontWeight[t.weight]};`,
+        ...(t.tracking ? [`  --text-${name}--letter-spacing: ${t.tracking}em;`] : []),
+      ].join('\n'),
+    )
+    .join('\n');
+
   const shadowVars = Object.entries(shadows)
     .map(([name, value]) => `  --shadow-${name}: ${value};`)
     .join('\n');
@@ -68,6 +80,8 @@ ${radius}
 ${fonts}
 
 ${textSizes}
+
+${textStyles}
 
 ${shadowVars}
 }

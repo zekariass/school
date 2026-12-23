@@ -12,6 +12,7 @@ import { childShortName } from "@/lib/family/names";
 import { cn } from "@/lib/utils";
 import { WorkAssignment } from "./work-assignment";
 import { WorkList } from "./work-list";
+import { ChipCheck } from "@/components/ui/chip";
 
 /** The children whose academics the guardian may see (the API sends the flag; the screen only follows it). */
 function useChildren() {
@@ -38,7 +39,7 @@ export function FamilyWork({ initialStudentId }: { initialStudentId?: string }) 
   return (
     <section aria-labelledby="family-work-title" className="flex flex-col gap-4" data-testid="family-work">
       <header className="flex flex-col gap-1">
-        <h1 id="family-work-title" className="text-3xl font-bold">
+        <h1 id="family-work-title" className="text-title1">
           {t("title")}
         </h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
@@ -49,7 +50,7 @@ export function FamilyWork({ initialStudentId }: { initialStudentId?: string }) 
       ) : (
         child.schools.map((school) => (
           <div key={`${child.studentId}-${school.schoolId}`} className="flex flex-col gap-3">
-            {child.schools.length > 1 ? <h2 className="text-lg font-bold">{school.schoolName}</h2> : null}
+            {child.schools.length > 1 ? <h2 className="text-heading">{school.schoolName}</h2> : null}
             <WorkList
               schoolId={school.schoolId}
               studentId={child.studentId}
@@ -73,8 +74,9 @@ function ChildChips({ kids, selected, onPick, label }: { kids: readonly MyChild[
           aria-pressed={selected === child.studentId}
           onClick={() => onPick(child.studentId)}
           data-testid={`work-child-${child.studentId}`}
-          className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", selected === child.studentId ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+          className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", selected === child.studentId ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
         >
+          <ChipCheck selected={selected === child.studentId} />
           {childShortName(child, kids)}
         </button>
       ))}

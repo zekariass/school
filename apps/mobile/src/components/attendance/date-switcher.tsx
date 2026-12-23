@@ -2,7 +2,7 @@ import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { Text } from '@/components/ui';
+import { ChoiceChip, Text } from '@/components/ui';
 import { addDays, canGoEarlier, canGoLater } from '@/lib/attendance/dates';
 import { formatTimes } from '@/lib/attendance/period-time';
 import type { RollPeriod } from '@/lib/attendance/roll-model';
@@ -31,7 +31,7 @@ export interface DateSwitcherProps {
 export function DateSwitcher({ date, today, onDate, slots = [], slot, onSlot, periods = [], timeZone, window: bounds }: DateSwitcherProps) {
   const t = useTranslations();
   const { locale } = usePreferences();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { spacing, minTouchTarget } = useAppTheme();
   const format = useFormatCivilDate();
   const slotLabel = useSlotLabel();
   const earlier = (bounds?.canGoEarlier ?? canGoEarlier)(date, today);
@@ -63,31 +63,16 @@ export function DateSwitcher({ date, today, onDate, slots = [], slot, onSlot, pe
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing[2] }} accessibilityRole="radiogroup" accessibilityLabel={t('mobile.attendance.slot.label')}>
           {slots.map((value) => {
             const lesson = periods.find((period) => period.slot === value);
-            const on = value === slot;
             const detail = lesson ? [lesson.subjectName, timeZone ? formatTimes(lesson.startsAt, lesson.endsAt, timeZone, locale) : ''].filter(Boolean).join(' · ') : '';
             return (
-              <Pressable
+              <ChoiceChip
                 key={value}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
+                selected={value === slot}
+                label={slotLabel(value)}
+                detail={detail || undefined}
                 accessibilityLabel={detail ? t('mobile.attendance.slot.withLesson', { slot: slotLabel(value), detail }) : slotLabel(value)}
                 onPress={() => onSlot(value)}
-                style={{
-                  minHeight: minTouchTarget,
-                  justifyContent: 'center',
-                  paddingHorizontal: spacing[4],
-                  borderRadius: radii.full,
-                  backgroundColor: on ? colors.primary : colors.muted,
-                }}>
-                <Text variant="label" style={{ color: on ? colors.primaryForeground : colors.foreground }}>
-                  {slotLabel(value)}
-                </Text>
-                {detail ? (
-                  <Text dense variant="caption" style={{ color: on ? colors.primaryForeground : colors.mutedForeground }}>
-                    {detail}
-                  </Text>
-                ) : null}
-              </Pressable>
+              />
             );
           })}
         </ScrollView>
@@ -109,7 +94,7 @@ export function useSlotLabel(): (slot: string) => string {
 }
 
 function Arrow({ label, symbol, material, enabled, onPress }: { label: string; symbol: string; material: string; enabled: boolean; onPress: () => void }) {
-  const { colors, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, controlHeights } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -118,8 +103,16 @@ function Arrow({ label, symbol, material, enabled, onPress }: { label: string; s
       disabled={!enabled}
       hitSlop={4}
       onPress={onPress}
-      style={{ width: minTouchTarget + 8, height: minTouchTarget + 8, alignItems: 'center', justifyContent: 'center', opacity: enabled ? 1 : 0.3 }}>
-      <SymbolView name={{ ios: symbol, android: material, web: material } as SymbolViewProps['name']} size={26} tintColor={colors.primary} />
+      style={{
+        width: controlHeights.default,
+        height: controlHeights.default,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: radiusRoles.button,
+        backgroundColor: colors.secondary,
+        opacity: enabled ? 1 : 0.4,
+      }}>
+      <SymbolView name={{ ios: symbol, android: material, web: material } as SymbolViewProps['name']} size={20} tintColor={colors.brand} />
     </Pressable>
   );
 }

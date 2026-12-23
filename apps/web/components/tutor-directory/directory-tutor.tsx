@@ -53,7 +53,7 @@ function Profile({ tutorId, today, now }: { tutorId: string; today?: string; now
   return (
     <div className={cn("flex flex-col gap-4", barLabel && ACTION_BAR_PAGE_PADDING)}>
       <div>
-        <Button asChild variant="ghost" className="min-h-11">
+        <Button asChild variant="ghost">
           <Link href="/tutor-directory">
             <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
             {t("back")}

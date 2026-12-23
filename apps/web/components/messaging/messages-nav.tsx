@@ -31,7 +31,7 @@ export function MessagesNav({ showGroups, showScheduled = true }: { showGroups: 
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-10 items-center rounded-xl px-4 text-sm font-semibold transition-colors",
+                  "flex min-h-10 items-center rounded-md px-4 text-sm font-semibold transition-colors",
                   active ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
                 )}
               >
