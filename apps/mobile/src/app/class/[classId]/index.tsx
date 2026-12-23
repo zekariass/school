@@ -8,6 +8,7 @@ import { ClassAnnouncementButton } from '@/components/announcements/school-entry
 import { ClassQrButtons } from '@/components/attendance-qr/entries';
 import { ActionTiles } from '@/components/action-tiles';
 import { ClassBanner } from '@/components/class-banner';
+import { useCanPrintCertificates } from '@/lib/certificates/queries';
 import { useClassProgressTile } from '@/components/curriculum/entries';
 import { ClassPortfolioButtons } from '@/components/portfolio/class-actions';
 import { ProblemBanner } from '@/components/problem-banner';
@@ -38,6 +39,8 @@ export default function ClassDetail() {
   const assignmentsOn = useAssignmentsAvailable(schoolId && classId ? { schoolId, classId } : null);
   const marksOn = useCanGradeClass(schoolId && classId ? { schoolId, classId } : null);
   const progressOn = useClassProgressTile(cls);
+  // The class's badge certificates: only when the API's own flag (`canPrintCertificates` of the class overview) says so.
+  const certificatesOn = useCanPrintCertificates(cls?.schoolId, cls?.id);
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
   const attentionCount = useAttentionOperations().filter((op) => isRollOp(op) && op.classId === classId).length;
@@ -178,6 +181,18 @@ export default function ClassDetail() {
                           icon: { ios: 'calendar.badge.clock', android: 'calendar_clock' } as const,
                           tone: 'primary' as const,
                           onPress: () => router.push({ pathname: '/timetable/classes/[classId]', params: { classId: cls.id, schoolId: cls.schoolId } }),
+                        },
+                      ]
+                    : []),
+                  // The class's badge certificates (D75): only when the class overview's `canPrintCertificates` flag is true.
+                  ...(certificatesOn
+                    ? [
+                        {
+                          key: 'certificates',
+                          label: t('mobile.certificates.class.open'),
+                          icon: { ios: 'rosette', android: 'workspace_premium' } as const,
+                          tone: 'warning' as const,
+                          onPress: () => router.push({ pathname: '/class/[classId]/certificates', params: { classId: cls.id } }),
                         },
                       ]
                     : []),

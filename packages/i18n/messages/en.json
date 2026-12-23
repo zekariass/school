@@ -5818,6 +5818,79 @@
       "submitHint": "A reviewer will check your documents. You can change them again once it is decided.",
       "submitFailedTitle": "We couldn't send it",
       "submitFailed": "Please check your documents and try again."
+    },
+    "certificates": {
+      "title": "Certificate",
+      "loading": "Loading the certificate",
+      "preparing": "Preparing the certificate…",
+      "shareTitle": "Certificate",
+      "privacyNote": "Nothing is saved on this phone. The certificate is made when you press a button, and a PDF is deleted when you close the share sheet.",
+      "badges": {
+        "open": "Certificate",
+        "openLabel": "Open the certificate for {badge}"
+      },
+      "summary": {
+        "school": "School",
+        "student": "Student",
+        "badge": "Badge",
+        "awarded": "Awarded on",
+        "design": "Design",
+        "paper": "Paper",
+        "paperValue": "{size}, {orientation}"
+      },
+      "design": {
+        "classic": "Classic",
+        "ribbon": "Ribbon",
+        "stars": "Stars",
+        "modern": "Modern",
+        "plain": "Plain"
+      },
+      "paper": {
+        "a4": "A4",
+        "letter": "Letter"
+      },
+      "orientation": {
+        "landscape": "Landscape",
+        "portrait": "Portrait"
+      },
+      "language": {
+        "label": "Language of the certificate"
+      },
+      "actions": {
+        "print": "Print",
+        "share": "Save or share as PDF"
+      },
+      "offline": {
+        "title": "You need a connection",
+        "body": "Certificates are not kept on this phone. Connect to the internet and try again."
+      },
+      "off": {
+        "title": "Certificates are not switched on",
+        "body": "This school has not turned on printable certificates."
+      },
+      "notFound": {
+        "title": "Nothing here",
+        "body": "This certificate could not be found."
+      },
+      "errors": {
+        "loadTitle": "The certificate could not be loaded",
+        "loadBody": "Please try again.",
+        "pdfTitle": "The PDF could not be made",
+        "pdfBody": "Something went wrong while making the certificate. Please try again.",
+        "shareUnavailable": "This phone cannot share files."
+      },
+      "class": {
+        "title": "Certificates",
+        "open": "Print certificates",
+        "pickBadge": "Choose a badge",
+        "noBadges": "This school has no badges yet.",
+        "holders": "Students who hold this badge",
+        "includeLabel": "Print the certificate of {name}",
+        "emptyTitle": "Nobody holds this badge yet",
+        "emptyBody": "Certificates appear here when students in this class earn the badge.",
+        "truncated": "More students in this class hold this badge than one sheet can hold. Only the first are shown.",
+        "count": "Certificates to print: {count}"
+      }
     }
   },
   "schoolPicker": {
