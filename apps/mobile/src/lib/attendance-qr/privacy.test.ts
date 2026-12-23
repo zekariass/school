@@ -84,7 +84,7 @@ describe('QR check-in privacy', () => {
     expect(text(join(SRC, 'components', 'attendance-qr', 'code-display.tsx'))).toMatch(/registerAttendanceQrWiper/);
     expect(text(join(SRC, 'app', 'class', '[classId]', 'scan-cards.tsx'))).toMatch(/registerAttendanceQrWiper/);
     const runtime = text(join(SRC, 'lib', 'sync', 'runtime.ts'));
-    expect(runtime).toMatch(/shredSealKey\(\)/);
+    expect(runtime).toMatch(/shredDataKey\(\)/);
   });
 
   it('the QR of the display is rendered from the window\'s payload only, never labelled with it', () => {

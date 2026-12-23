@@ -18,6 +18,7 @@ import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.common.error.ApiException;
 import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.common.security.CurrentUser;
+import com.nemaz.school.support.DatabaseAdmin;
 import com.nemaz.school.support.Persona;
 import com.nemaz.school.support.Personas;
 import com.nemaz.school.tutoring.application.PayoutModels.PayoutCreateRequest;
@@ -50,6 +51,9 @@ class PayoutConcurrencyTest {
 
 	@Autowired
 	JdbcTemplate jdbc;
+
+	@Autowired
+	DatabaseAdmin databaseAdmin;
 
 	@Autowired
 	TransactionTemplate tx;
@@ -92,13 +96,12 @@ class PayoutConcurrencyTest {
 
 	@AfterEach
 	void wipe() {
-		this.tx.executeWithoutResult((status) -> {
-			this.jdbc.execute("set local session_replication_role = replica");
-			this.jdbc.update("delete from tutor_wallet_entries where tutor_id = ?", this.tutor);
-			this.jdbc.update("delete from tutor_payout_requests where tutor_id = ?", this.tutor);
-			this.jdbc.update("delete from tutor_payout_accounts where tutor_id = ?", this.tutor);
-			this.jdbc.update("delete from tutoring_bookings where tutor_id = ?", this.tutor);
-			this.jdbc.update("delete from tutor_profiles where user_id = ?", this.tutor);
+		this.databaseAdmin.withoutTriggers((admin) -> {
+			admin.update("delete from tutor_wallet_entries where tutor_id = ?", this.tutor);
+			admin.update("delete from tutor_payout_requests where tutor_id = ?", this.tutor);
+			admin.update("delete from tutor_payout_accounts where tutor_id = ?", this.tutor);
+			admin.update("delete from tutoring_bookings where tutor_id = ?", this.tutor);
+			admin.update("delete from tutor_profiles where user_id = ?", this.tutor);
 		});
 	}
 

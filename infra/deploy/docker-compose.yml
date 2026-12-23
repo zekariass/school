@@ -4,7 +4,9 @@
 #
 #   backend   Spring Boot API (image from GHCR), non-root, read-only filesystem
 #   web       Next.js standalone server (image from GHCR), non-root, read-only filesystem
-#   migrate   one-shot job: the backend image with --migrate (Flyway), run before every roll-out
+#   migrate   one-shot job: the backend image with --migrate (Flyway), run before every roll-out. It connects as the OWNER of the
+#             schema (DB_MIGRATION_USERNAME) and prepares the API's own login (DB_USERNAME, a member of school_runtime: rows only,
+#             no DDL); the backend never sees the owner's credentials (U-52, docs/ops/Runbook.md section 6.1)
 #   proxy     Caddy: routes the web and API hostnames. It terminates nothing Cloudflare already
 #             terminates: with the tunnel profile it speaks plain HTTP inside the Docker network
 #   tunnel    (profile "tunnel") cloudflared: outbound-only connection to Cloudflare, no inbound ports
@@ -44,8 +46,11 @@ services:
       SPRING_PROFILES_ACTIVE: ${SCHOOL_PROFILE:-staging}
       SCHOOL_ENVIRONMENT: ${SCHOOL_PROFILE:-staging}
       DB_URL: ${DB_URL:?}
+      # The API's runtime login (member of school_runtime), never the owner of the schema: the deployed profiles refuse to start
+      # as a superuser or as the owner (U-52). Staging only, during a migration of the server: SCHOOL_DATABASE_ALLOW_PRIVILEGED_RUNTIME.
       DB_USERNAME: ${DB_USERNAME:?}
       DB_PASSWORD: ${DB_PASSWORD:?}
+      SCHOOL_DATABASE_ALLOW_PRIVILEGED_RUNTIME: ${SCHOOL_DATABASE_ALLOW_PRIVILEGED_RUNTIME:-false}
       REDIS_URL: ${REDIS_URL:?}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?}
       SCHOOL_AUTH_JWT_KEYS: ${SCHOOL_AUTH_JWT_KEYS:?}
@@ -233,8 +238,12 @@ services:
       - ALL
     environment:
       DB_URL: ${DB_URL:?}
-      DB_USERNAME: ${DB_USERNAME:?}
-      DB_PASSWORD: ${DB_PASSWORD:?}
+      # Flyway connects as the owner of the schema ...
+      DB_USERNAME: ${DB_MIGRATION_USERNAME:?set DB_MIGRATION_USERNAME (the owner of the schema; docs/ops/Runbook.md section 6.1)}
+      DB_PASSWORD: ${DB_MIGRATION_PASSWORD:?set DB_MIGRATION_PASSWORD}
+      # ... and then creates (or updates the password of) the API's runtime login and makes it a member of school_runtime
+      DB_RUNTIME_USERNAME: ${DB_USERNAME:?}
+      DB_RUNTIME_PASSWORD: ${DB_PASSWORD:?}
     deploy:
       resources:
         limits:
@@ -307,8 +316,10 @@ services:
     logging: *logging
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-school}
-      POSTGRES_USER: ${DB_USERNAME:?}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+      # The container's superuser, created when the volume is first initialised, is the migration role (the owner of the schema).
+      # On a volume created before U-52 it is the old DB_USERNAME: put that name and password in DB_MIGRATION_* (Runbook 6.1).
+      POSTGRES_USER: ${DB_MIGRATION_USERNAME:?}
+      POSTGRES_PASSWORD: ${DB_MIGRATION_PASSWORD:?}
     volumes:
       # Postgres 18 images keep data under /var/lib/postgresql/<major>/docker
       - pgdata:/var/lib/postgresql

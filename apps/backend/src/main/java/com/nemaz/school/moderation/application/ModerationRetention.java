@@ -108,8 +108,8 @@ public class ModerationRetention {
 		if (governanceHeld) {
 			return false;
 		}
-		this.jdbc.sql("select set_config('school.retention_purge', 'on', true)").query().listOfRows();
-		this.jdbc.sql("delete from moderation_actions where case_id = :id").param("id", caseId).update();
+		// the append-only moderation_actions go through the SECURITY DEFINER purge (U-52)
+		this.jdbc.sql("select purge_moderation_actions(:id)").param("id", caseId).query(Integer.class).single();
 		this.jdbc.sql("delete from content_reports where case_id = :id").param("id", caseId).update();
 		this.jdbc.sql("delete from account_warnings where case_id = :id").param("id", caseId).update();
 		this.jdbc.sql("delete from school_suspensions where case_id = :id").param("id", caseId).update();

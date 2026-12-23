@@ -125,13 +125,13 @@ class LessonPlanRetention implements RetentionPurge {
 	}
 
 	/**
-	 * Removes a plan for good, inside the caller's transaction: its objective tags, then the row, which takes its revisions and
-	 * reviews with it through the transaction-local escape hatch of those append-only tables. The caller checked the holds.
+	 * Removes a plan for good, inside the caller's transaction: its objective tags, then the row of lesson_plans, which takes its
+	 * revisions and reviews with it (on delete cascade) inside the SECURITY DEFINER function {@code purge_lesson_plan}, the only
+	 * way past the append-only triggers of those tables (U-52). The caller checked the holds.
 	 */
 	void remove(UUID planId) {
 		this.tagging.removeAllTags(CurriculumTargetType.LESSON_PLAN, planId);
-		this.jdbc.sql("select set_config('school.retention_purge', 'on', true)").query().listOfRows();
-		this.jdbc.sql("delete from lesson_plans where id = :id").param("id", planId).update();
+		this.jdbc.sql("select purge_lesson_plan(:id)").param("id", planId).query(Integer.class).single();
 	}
 
 }

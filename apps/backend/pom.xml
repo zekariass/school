@@ -208,10 +208,11 @@
 			<version>${commons-csv.version}</version>
 		</dependency>
 
+		<!-- compile scope (U-52): system.RuntimeLogin sets the runtime login's password through PGConnection.alterUserPassword, which
+		     hashes it (SCRAM-SHA-256) on the client so the clear password is never part of a statement -->
 		<dependency>
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
-			<scope>runtime</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.projectlombok</groupId>

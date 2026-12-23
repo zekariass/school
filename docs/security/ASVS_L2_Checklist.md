@@ -29,16 +29,16 @@ Pointer abbreviations: `BE/` = `apps/backend/src/main/java/com/nemaz/school/`, `
 | V5 Validation, sanitisation and encoding | 18 | 1 | 0 | 6 | 5 | 30 |
 | V6 Stored cryptography | 6 | 4 | 2 | 1 | 0 | 13 |
 | V7 Error handling and logging | 7 | 4 | 0 | 0 | 1 | 12 |
-| V8 Data protection | 3 | 12 | 1 | 0 | 1 | 17 |
+| V8 Data protection | 4 | 12 | 0 | 0 | 1 | 17 |
 | V9 Communications | 1 | 2 | 0 | 0 | 5 | 8 |
 | V10 Malicious code | 2 | 0 | 0 | 1 | 2 | 5 |
 | V11 Business logic | 4 | 3 | 1 | 0 | 0 | 8 |
 | V12 Files and resources | 9 | 4 | 0 | 1 | 1 | 15 |
 | V13 API and web service | 3 | 3 | 0 | 4 | 3 | 13 |
 | V14 Configuration | 11 | 6 | 3 | 2 | 2 | 24 |
-| **All** | **126** | **72** | **15** | **28** | **22** | **263** |
+| **All** | **127** | **72** | **14** | **28** | **22** | **263** |
 
-Of 229 applicable requirements, 116 are met (51 percent). The **Not met** rows are the ones to read first:
+Of 235 applicable requirements, 127 are met (54 percent). The **Not met** rows are the ones to read first:
 
 | Requirement | Not met | Item |
 |---|---|---|
@@ -75,7 +75,7 @@ Met 18, Partly 19, Not met 1, Not applicable 0, To verify 1.
 | 1.1.5 | High-level architecture and connected remote services analysed for security | Partly | Threat model 4.7 (third parties); data-processing agreements and the analysis of Cloudflare and the storage provider are open (M15 step 4) |
 | 1.1.6 | Centralised, vetted, reusable security controls | Met | `BE/common/security/AccessControl.java`, `SchoolGate.java`, `academic/ClassAccess.java`, `guardians/GuardianAccess.java`, `audit/AuditLog.java`, `system/RateLimiter.java`; boundaries enforced by `BT/ModularityTest.java` |
 | 1.1.7 | Secure coding checklists and requirements available to developers | Met | `CLAUDE.md` (per-feature privacy and security rules), Plan A3 and A4, `docs/Messaging_Rules.md`, `Safeguarding_Rules.md`, `Portfolio_Rules.md` |
-| 1.2.1 | Unique low-privilege OS accounts per component | Partly | Backend runs as uid 10001, web as `node`, ClamAV drops to `clamav` (`apps/backend/Dockerfile`, `apps/web/Dockerfile`, `INFRA/docker-compose.yml`); every module shares one database role (T-61) |
+| 1.2.1 | Unique low-privilege OS accounts per component | Partly | Backend runs as uid 10001, web as `node`, ClamAV drops to `clamav` (`apps/backend/Dockerfile`, `apps/web/Dockerfile`, `INFRA/docker-compose.yml`); the API connects to the database as a runtime login with row privileges only, separate from the migration role that owns the schema (U-52, T-61; the deployed profiles refuse a privileged login) |
 | 1.2.2 | Communication between components is authenticated | Partly | BFF to API: bearer token plus shared-secret headers (`WebForwardedIpFilter`); API to PostgreSQL and Redis: passwords; API to ClamAV: the clamd protocol has no authentication and relies on the internal network |
 | 1.2.3 | One vetted authentication mechanism | Met | All sign-in paths end in `BE/identity/application/TokenService.java`; one JWT decoder (`JwtConfig`) |
 | 1.2.4 | All authentication paths have consistent strength | Partly | OTP, password, class code and invitation differ on purpose (T-20, T-21, A-01); no multi-factor path exists for privileged accounts |
@@ -110,7 +110,7 @@ Met 18, Partly 19, Not met 1, Not applicable 0, To verify 1.
 
 ## V2 Authentication
 
-Met 17, Partly 7, Not met 9, Not applicable 18, To verify 1.
+Met 24, Partly 9, Not met 6, Not applicable 12, To verify 1.
 
 | # | Requirement | Mark | Evidence, reason or gap |
 |---|---|---|---|
@@ -169,7 +169,7 @@ Met 17, Partly 7, Not met 9, Not applicable 18, To verify 1.
 
 ## V3 Session management
 
-Met 13, Partly 3, Not met 1, Not applicable 1, To verify 0.
+Met 14, Partly 2, Not met 1, Not applicable 1, To verify 0.
 
 | # | Requirement | Mark | Evidence, reason or gap |
 |---|---|---|---|
@@ -194,7 +194,7 @@ Met 13, Partly 3, Not met 1, Not applicable 1, To verify 0.
 
 ## V4 Access control
 
-Met 5, Partly 3, Not met 1, Not applicable 0, To verify 0.
+Met 6, Partly 3, Not met 0, Not applicable 0, To verify 0.
 
 | # | Requirement | Mark | Evidence, reason or gap |
 |---|---|---|---|
@@ -254,7 +254,7 @@ Met 6, Partly 4, Not met 2, Not applicable 1, To verify 0.
 | 6.1.1 | Regulated personal data is encrypted at rest | Partly | Only safeguarding incident text is encrypted by the application (`IncidentCipher`); everything else relies on provider disk encryption that nothing verifies (T-62, U-58) |
 | 6.1.2 | Regulated health data is encrypted at rest | Partly | Absence reasons and notes (`absence_reports`) are plaintext columns; disk encryption to verify (T-62) |
 | 6.1.3 | Regulated financial data is encrypted at rest | Not applicable | No payments exist yet (M22 and later) |
-| 6.2.1 | Cryptographic modules fail securely, no padding oracle | Met | AEAD (GCM) only; failures throw or return null (`IncidentCipher.decrypt`, `MOB/lib/sync/token-seal.ts`) |
+| 6.2.1 | Cryptographic modules fail securely, no padding oracle | Met | AEAD (GCM) only; failures throw or return null (`IncidentCipher.decrypt`, `MOB/lib/seal/sealer.ts`: a value that does not open is dropped, an unreadable keystore throws) |
 | 6.2.2 | Industry-proven algorithms and libraries | Met | AES-256-GCM, ES256, HMAC-SHA256, Argon2id, SHA-256 through the JDK, Nimbus, Spring Security and `expo-crypto` |
 | 6.2.3 | IV, cipher configuration and block modes are secure | Met | Fresh random 96-bit nonce per record, 128-bit tag, record context as additional data (`IncidentCipher`) |
 | 6.2.4 | Algorithms, key lengths and rounds can be changed | Partly | Envelope version `v1` and key ids, JWT `kid`; password hashes use a fixed encoder instead of a delegating one |
@@ -278,7 +278,7 @@ Met 7, Partly 4, Not met 0, Not applicable 0, To verify 1.
 | 7.2.1 | All authentication decisions are logged | Met | `auth.*` audit actions in `TokenService`, `PasswordSignInService`, `OtpSignInService`, `LoginCodeSignInService` |
 | 7.2.2 | All access-control decisions can be logged, failures are logged | Partly | As 7.1.3 |
 | 7.3.1 | Log output is encoded against log injection | Met | Structured JSON logs; control characters stripped from user text (`PlainText`); unsafe request ids replaced (`ApiBehaviourTest.unsafeClientRequestIdsAreReplaced`) |
-| 7.3.3 | Security logs are protected from access and modification | Partly | The audit table can be changed by the single application role (T-61); container logs are rotated JSON files on the host |
+| 7.3.3 | Security logs are protected from access and modification | Partly | `audit_logs` refuses UPDATE, DELETE and TRUNCATE by trigger (every partition) and the API's runtime role holds only insert and select on it (U-52, T-61); a purge would go through an owner's function that audits itself (no audit purge exists yet). Container logs are rotated JSON files on the host (not protected) |
 | 7.3.4 | Time sources are synchronised | To verify | The application uses an injected `Clock` and UTC; host NTP is not documented |
 | 7.4.1 | Generic error messages, optionally with a support id | Met | `BT/system/api/ApiBehaviourTest.java` `unexpectedErrorsDoNotLeakInternals`; request id in problem details |
 | 7.4.2 | Exception handling across the codebase | Met | `BE/common/error/GlobalExceptionHandler.java`, `ApiException` with stable codes, `MessagesTest` |
@@ -286,7 +286,7 @@ Met 7, Partly 4, Not met 0, Not applicable 0, To verify 1.
 
 ## V8 Data protection
 
-Met 2, Partly 12, Not met 2, Not applicable 0, To verify 1.
+Met 4, Partly 12, Not met 0, Not applicable 0, To verify 1.
 
 | # | Requirement | Mark | Evidence, reason or gap |
 |---|---|---|---|
@@ -297,7 +297,7 @@ Met 2, Partly 12, Not met 2, Not applicable 0, To verify 1.
 | 8.1.5 | Regular backups with test restores | Partly | `scripts/ops/backup-postgres.sh`, `.github/workflows/backup.yml`, `scripts/ops/restore-drill.sh`; exercised against local Postgres only (Runbook 14) |
 | 8.1.6 | Backups are stored securely | Partly | age-encrypted, separate bucket and token, private key offline (Runbook 6 and 8); to verify live |
 | 8.2.1 | Anti-caching headers for sensitive data | Partly | Spring Security's defaults for API responses (not tested), `cache-control: no-store` on BFF problems and sign-in answers, upstream `cache-control` relayed (`WEB/lib/bff.ts`) |
-| 8.2.2 | No sensitive data or PII in browser storage | Partly | Web storage holds only the calendar display choice and the sound mute flag (`CLAUDE.md`); the phone's SQLite cache holds children's names for offline work by design (T-31) |
+| 8.2.2 | No sensitive data or PII in browser storage | Met | Web storage holds only the calendar display choice and the sound mute flag (`CLAUDE.md`). The phone keeps children's names and marks offline by design (T-31), sealed since U-55: AES-256-GCM per value with a per-install key in the keychain/keystore that never leaves the phone and is shredded at sign-out, values bound to their row, only ids, codes, dates and numbers in the clear; no backup or device transfer of the app's files (`MOB/lib/seal`, `apps/mobile/plugins/with-data-protection.js`; tests `MOB/lib/seal/*.test.ts`, `MOB/lib/offline/cache.test.ts`, `MOB/lib/sync/outbox-sql.test.ts`) |
 | 8.2.3 | Authenticated data is cleared when the session ends | Met | `wipeOfflineData`, `clearMessagingMemory`, query cache cleared at sign-out (`MOB/lib/sync/runtime.ts`, `MOB/lib/session`) |
 | 8.3.1 | Sensitive data is not sent in the query string | Met | The platform user search and lookup take the phone, e-mail or id in a POST body (`POST /platform/users/search`, `/platform/users/lookup`); checked again in U-51: no endpoint takes a phone or e-mail as a query parameter; ids only elsewhere |
 | 8.3.2 | Users can remove or export their data | Partly | M21a: export and erasure requests (`/api/v1/me/data-requests`, `BE/governance`) with hooks in identity, guardians, consent, notifications, portfolio and governance; switched off until the legal review; the other modules follow in M21b and are handled by the manual procedure of Runbook 13 meanwhile (U-59) |

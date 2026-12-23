@@ -140,10 +140,9 @@ public class ReportCardsRetention implements RetentionPurge {
 
 	/**
 	 * Removes the student's documents of the school in the caller's transaction (also the erasure of a data-subject request).
-	 * Issued documents can be deleted only through the retention hatch, opened for this transaction only.
+	 * Issued documents can be deleted only by the database's SECURITY DEFINER purge function (U-52), which DocumentRecords calls.
 	 */
 	void remove(UUID studentId, UUID schoolId) {
-		this.jdbc.sql("select set_config('school.retention_purge', 'on', true)").query(String.class).single();
 		this.records.erase(studentId, schoolId);
 	}
 
