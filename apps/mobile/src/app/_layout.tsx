@@ -174,7 +174,7 @@ function RootNavigator() {
           <Stack.Screen name="staff-attendance" options={{ ...header, headerTitle: '', title: t('mobile.attendance.staff.title'), headerLeft: () => <HeaderBack /> }} />
           <Stack.Screen name="notifications" options={{ ...header, headerTitle: '', title: t('mobile.notifications.title'), headerLeft: () => <HeaderBack /> }} />
           {/* Guardians decide on consent requests. */}
-          <Stack.Screen name="consent" options={{ ...header, title: t('consent.title') }} />
+          <Stack.Screen name="consent" options={{ ...header, headerTitle: '', title: t('consent.title') }} />
           {/* Settings → Password: set or change the account's password. */}
           <Stack.Screen name="change-password" options={{ ...header, title: t('account.password.title') }} />
         </Stack.Protected>

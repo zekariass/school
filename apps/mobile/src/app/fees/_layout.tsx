@@ -14,11 +14,11 @@ export default function FeesStack() {
   const header = useStackHeader();
   return (
     <Stack screenOptions={{ ...header, title: '', headerLeft: () => <HeaderBack /> }}>
-      <Stack.Screen name="index" options={{ title: t('family.fees.title') }} />
-      <Stack.Screen name="invoice/[invoiceId]" options={{ title: t('mobile.fees.invoiceTitle') }} />
-      <Stack.Screen name="credits" options={{ title: t('family.fees.credit.title') }} />
-      <Stack.Screen name="receipts" options={{ title: t('family.fees.receiptList.title') }} />
-      <Stack.Screen name="receipt/[receiptId]" options={{ title: t('mobile.fees.receiptTitle') }} />
+      <Stack.Screen name="index" options={{ headerTitle: '', title: t('family.fees.title') }} />
+      <Stack.Screen name="invoice/[invoiceId]" options={{ headerTitle: '', title: t('mobile.fees.invoiceTitle') }} />
+      <Stack.Screen name="credits" options={{ headerTitle: '', title: t('family.fees.credit.title') }} />
+      <Stack.Screen name="receipts" options={{ headerTitle: '', title: t('family.fees.receiptList.title') }} />
+      <Stack.Screen name="receipt/[receiptId]" options={{ headerTitle: '', title: t('mobile.fees.receiptTitle') }} />
       <Stack.Screen name="payment/[paymentId]" options={{ title: t('family.fees.paymentReturn.pageTitle') }} />
       <Stack.Screen name="returned" options={{ title: t('family.fees.paymentReturn.pageTitle') }} />
     </Stack>

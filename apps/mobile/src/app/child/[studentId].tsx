@@ -18,7 +18,7 @@ import { useChildExamTile } from '@/components/family-exams/entries';
 import { useChildQuizTile } from '@/components/quizzes/entries';
 import { useChildHasDocuments } from '@/components/reportcards/entries';
 import { useChildHasTimetable } from '@/components/timetable/entries';
-import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
+import { Button, Card, EmptyState, Notice, Screen, SectionLabel, Text } from '@/components/ui';
 import { useMyChildren } from '@/lib/family/queries';
 import { POINTS_ROOT } from '@/lib/points/keys';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -73,7 +73,7 @@ export default function ChildPoints() {
             icon={{ ios: 'person.crop.circle.badge.questionmark', android: 'help' }}
             title={t('mobile.points.child.notFoundTitle')}
             body={t('mobile.points.child.notFoundBody')}>
-            <Button label={t('common.back')} onPress={() => router.back()} />
+            <Button variant="secondary" label={t('common.back')} onPress={() => router.back()} />
           </EmptyState>
         )}
       </Screen>
@@ -90,7 +90,7 @@ export default function ChildPoints() {
       edges={['bottom']}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
       contentStyle={{ gap: spacing[4] }}>
-      <Stack.Screen options={{ title: firstName }} />
+      <Stack.Screen options={{ title: firstName, headerTitle: '' }} />
       <ScreenBand
         title={child.displayName}
         subtitle={child.schools.map((school) => school.schoolName).join(' · ') || null}
@@ -98,11 +98,9 @@ export default function ChildPoints() {
       />
 
       {given ? (
-        <Card accessibilityRole="alert" accessibilityLiveRegion="polite">
-          <Text variant="label" tone="primary">
-            {given}
-          </Text>
-        </Card>
+        <Notice tone="success" accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {given}
+        </Notice>
       ) : null}
 
       <ActionTiles
@@ -216,7 +214,7 @@ export default function ChildPoints() {
         ) : null;
         return (
           <View key={school.schoolId} style={{ gap: spacing[3] }}>
-            {child.schools.length > 1 ? <Text variant="heading">{school.schoolName}</Text> : null}
+            {child.schools.length > 1 ? <SectionLabel label={school.schoolName} /> : null}
             {canView ? (
               <ChildPointsView
                 schoolId={school.schoolId}

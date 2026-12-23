@@ -15,7 +15,7 @@ import { clearAwaiting, invoiceMoved, receiptAppeared } from '@/lib/fees/receipt
 import type { Invoice } from '@/lib/fees/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Button, Card, Sheet, Text } from '../ui';
+import { Button, Card, Notice, Sheet, Text } from '../ui';
 
 import { useMoney } from './fee-ui';
 import { usePayFlow, type PayState } from './use-pay-flow';
@@ -53,10 +53,12 @@ export function PayCard({ invoice }: { invoice: Invoice }) {
 
   if (marker && !moved) {
     return (
-      <Card accessibilityRole="alert">
-        <Text variant="heading">{t('mobile.fees.pay.paidWaiting')}</Text>
-        <Button variant="ghost" label={t('family.fees.paymentReturn.checkAgain')} onPress={() => void refreshFees()} />
-      </Card>
+      <Notice
+        tone="success"
+        accessibilityRole="alert"
+        action={<Button size="dense" fullWidth={false} variant="ghost" label={t('family.fees.paymentReturn.checkAgain')} onPress={() => void refreshFees()} />}>
+        {t('mobile.fees.pay.paidWaiting')}
+      </Notice>
     );
   }
   if (!invoiceTakesPayment(invoice.status) || invoice.balanceMinor <= 0) return null;
@@ -79,12 +81,12 @@ export function PayCard({ invoice }: { invoice: Invoice }) {
         : null;
 
   return (
-    <Card>
+    <Card style={{ borderWidth: 2, borderColor: colors.primary }}>
       {pending ? (
         <View style={{ gap: spacing[2] }}>
           <Text>{t('family.fees.pay.started')}</Text>
           <Button
-            variant="ghost"
+            variant="secondary"
             label={t('family.fees.pay.checkStarted')}
             onPress={() => router.push({ pathname: '/fees/payment/[paymentId]', params: { paymentId: pending.paymentId, invoiceId: invoice.id } })}
           />
@@ -92,19 +94,19 @@ export function PayCard({ invoice }: { invoice: Invoice }) {
       ) : null}
       {canOfferPay(invoice) ? (
         <>
-          <Text variant="heading">{t('family.fees.pay.stillToPay', { amount: balance })}</Text>
+          <Text variant="title2">{t('family.fees.pay.stillToPay', { amount: balance })}</Text>
           <Button label={t('mobile.fees.pay.button', { amount: balance })} onPress={() => ask({ payableType: 'SCHOOL_INVOICE', payableId: invoice.id })} />
           {instalments.map((instalment) => (
             <Button
               key={instalment.id}
-              variant="ghost"
+              variant="secondary"
               label={t('family.fees.pay.instalmentButton', { number: instalment.number })}
               onPress={() => ask({ payableType: 'SCHOOL_INVOICE_INSTALLMENT', payableId: instalment.id })}
             />
           ))}
           <View style={{ flexDirection: 'row', gap: spacing[2], alignItems: 'flex-start' }}>
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ paddingTop: 2 }}>
-              <SymbolView name={{ ios: 'lock.shield', android: 'verified_user', web: 'verified_user' } as SymbolViewProps['name']} size={18} tintColor={colors.success} />
+              <SymbolView name={{ ios: 'lock.shield', android: 'verified_user', web: 'verified_user' } as SymbolViewProps['name']} size={18} tintColor={colors.mutedForeground} />
             </View>
             <Text variant="caption" style={{ flex: 1 }}>
               {t('mobile.fees.pay.secureNote')}
@@ -123,7 +125,6 @@ export function PayCard({ invoice }: { invoice: Invoice }) {
  */
 function PaySheet({ choice, description, invoice, onClose }: { choice: Payable; description: string; invoice: Invoice; onClose: () => void }) {
   const t = useTranslations();
-  const { spacing } = useAppTheme();
   const invoiceId = invoice.id;
   const onStarted = useCallback(
     (paymentId: string) => {
@@ -150,18 +151,18 @@ function PaySheet({ choice, description, invoice, onClose }: { choice: Payable; 
   return (
     <Sheet visible title={t('family.fees.pay.confirmTitle')} onClose={close}>
       <Text>{description}</Text>
-      <Text tone="muted">{t('mobile.fees.pay.leaveNotice')}</Text>
+      <Notice tone="info">{t('mobile.fees.pay.leaveNotice')}</Notice>
       {message ? (
-        <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ gap: spacing[2] }}>
-          <Text tone="destructive">{message}</Text>
-        </View>
+        <Notice tone="danger" accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {message}
+        </Notice>
       ) : null}
       <Button
         label={working ? t('family.fees.pay.opening') : t('family.fees.pay.continue')}
         loading={working || reading}
         onPress={() => void flow.run(choice, { invoiceId, status: invoice.status, balanceMinor: invoice.balanceMinor })}
       />
-      <Button variant="ghost" label={t('common.cancel')} disabled={working} onPress={close} />
+      <Button variant="secondary" label={t('common.cancel')} disabled={working} onPress={close} />
     </Sheet>
   );
 }

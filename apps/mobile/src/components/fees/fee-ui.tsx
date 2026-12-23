@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { Children, useCallback, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -8,7 +8,7 @@ import type { InvoiceStatus } from '@/lib/fees/types';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Button, EmptyState, Text } from '../ui';
+import { Button, EmptyState, Tag } from '../ui';
 
 /** An amount of the API (minor units and the currency's code) in the language of the app. */
 export function useMoney() {
@@ -17,16 +17,13 @@ export function useMoney() {
   return useCallback((minor: number, currency: string) => formatMoney(minor, currency, locale, units), [locale, units]);
 }
 
-/** The status of an invoice as a small pill: the word carries the meaning, the colour only helps. */
+/** The status of an invoice as a tag: the word carries the meaning, the tone (and the dot) only help. */
 export function InvoiceStatusPill({ status }: { status: InvoiceStatus }) {
   const t = useTranslations();
-  const { colors, radii } = useAppTheme();
-  const tone = status === 'PAID' ? colors.success : status === 'OVERDUE' ? colors.destructive : status === 'PARTIALLY_PAID' ? colors.warning : colors.mutedForeground;
+  const tone = status === 'PAID' ? 'success' : status === 'OVERDUE' ? 'danger' : status === 'PARTIALLY_PAID' ? 'warning' : 'neutral';
   return (
-    <View style={{ alignSelf: 'flex-start', borderRadius: radii.full, borderWidth: 1, borderColor: tone, paddingHorizontal: 10, paddingVertical: 2 }}>
-      <Text variant="caption" dense style={{ color: tone }}>
-        {t(`school.fees.invoiceStatus.${status}`)}
-      </Text>
+    <View style={{ alignSelf: 'flex-start' }}>
+      <Tag tone={tone} label={t(`school.fees.invoiceStatus.${status}`)} />
     </View>
   );
 }
@@ -39,7 +36,7 @@ export function FeesNeedConnection({ onRetry }: { onRetry?: () => void }) {
   const t = useTranslations();
   return (
     <EmptyState icon={{ ios: 'wifi.slash', android: 'wifi_off' }} title={t('mobile.fees.offline.title')} body={t('mobile.fees.offline.body')}>
-      {onRetry ? <Button variant="ghost" label={t('common.retry')} onPress={onRetry} /> : null}
+      {onRetry ? <Button variant="secondary" label={t('common.retry')} onPress={onRetry} /> : null}
     </EmptyState>
   );
 }
@@ -48,4 +45,19 @@ export function FeesNeedConnection({ onRetry }: { onRetry?: () => void }) {
 export function FeesOff() {
   const t = useTranslations();
   return <EmptyState icon={{ ios: 'banknote', android: 'payments' }} title={t('mobile.fees.off.title')} body={t('mobile.fees.off.body')} />;
+}
+
+/** Rows in one framed surface (the card fill, a hairline, radius 8) with a hairline between them: lines, instalments and totals of an invoice or a receipt. */
+export function DividedFrame({ children }: { children: ReactNode }) {
+  const { colors, radiusRoles, borderWidths } = useAppTheme();
+  const rows = Children.toArray(children);
+  return (
+    <View style={{ backgroundColor: colors.card, borderRadius: radiusRoles.card, borderWidth: borderWidths.hairline, borderColor: colors.border, overflow: 'hidden' }}>
+      {rows.map((row, index) => (
+        <View key={index} style={index > 0 ? { borderTopWidth: borderWidths.hairline, borderTopColor: colors.border } : undefined}>
+          {row}
+        </View>
+      ))}
+    </View>
+  );
 }

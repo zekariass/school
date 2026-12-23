@@ -1,10 +1,10 @@
 import { randomUUID } from 'expo-crypto';
 import { useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, Sheet, Text, TextField } from '@/components/ui';
+import { Button, ChoiceChip, Notice, Sheet, Text, TextField } from '@/components/ui';
 import {
   absenceDateBounds,
   initialAbsenceForm,
@@ -41,7 +41,7 @@ const ERROR_KEY: Record<AbsenceFormError, `mobile.absence.form.errors.${AbsenceF
 /** A parent tells the school ahead of time that the child will be away: dates, a reason and an optional note. */
 export function AbsenceReportSheet({ visible, schoolId, studentId, childName, onClose, onSent }: AbsenceReportSheetProps) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { spacing } = useAppTheme();
   // The device's day: the school's own day is judged by the API (the form allows a day of slack).
   const [today] = useState(() => localDateIn(Intl.DateTimeFormat().resolvedOptions().timeZone, Date.now()));
   const [form, setForm] = useState<AbsenceForm>(() => initialAbsenceForm(today));
@@ -79,22 +79,12 @@ export function AbsenceReportSheet({ visible, schoolId, studentId, childName, on
           {REASON_CODES.map((code) => {
             const selected = form.reasonCode === code;
             return (
-              <Pressable
+              <ChoiceChip
                 key={code}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
+                label={t(`mobile.absence.reason.${code}`)}
+                selected={selected}
                 onPress={() => setForm((current) => ({ ...current, reasonCode: code }))}
-                style={{
-                  minHeight: minTouchTarget,
-                  justifyContent: 'center',
-                  paddingHorizontal: spacing[4],
-                  borderRadius: radii.full,
-                  backgroundColor: selected ? colors.primary : colors.muted,
-                }}>
-                <Text variant="label" style={{ color: selected ? colors.primaryForeground : colors.foreground }}>
-                  {t(`mobile.absence.reason.${code}`)}
-                </Text>
-              </Pressable>
+              />
             );
           })}
         </View>
@@ -110,18 +100,14 @@ export function AbsenceReportSheet({ visible, schoolId, studentId, childName, on
       />
 
       {attempted && errors.length > 0 ? (
-        <View accessibilityRole="alert" style={{ gap: spacing[1] }}>
-          {errors.map((error) => (
-            <Text key={error} tone="destructive">
-              {t(ERROR_KEY[error])}
-            </Text>
-          ))}
-        </View>
+        <Notice tone="danger" accessibilityRole="alert">
+          {errors.map((error) => t(ERROR_KEY[error])).join(' ')}
+        </Notice>
       ) : null}
       {send.isError ? <ProblemBanner error={send.error} fallbackTitle={t('mobile.absence.form.failedTitle')} fallbackBody={t('mobile.absence.form.failedBody')} /> : null}
 
       <Button label={t('mobile.absence.form.submit')} loading={send.isPending} onPress={() => void submit()} />
-      <Button variant="ghost" label={t('common.cancel')} onPress={onClose} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={onClose} />
     </Sheet>
   );
 }
