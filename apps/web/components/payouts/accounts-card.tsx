@@ -26,7 +26,7 @@ export function AccountsCard() {
   const query = useQuery({ queryKey: pyk.accounts, queryFn: fetchPayoutAccounts, gcTime: PAYOUT_GC_MS, refetchOnWindowFocus: false, retry: false });
   const accounts = (query.data ?? []).filter((account) => !account.removed);
   const add = (
-    <Button type="button" className="min-h-11" onClick={() => setAdding(true)} data-testid="add-account">
+    <Button type="button" onClick={() => setAdding(true)} data-testid="add-account">
       <PlusIcon aria-hidden />
       {t("add")}
     </Button>
@@ -96,7 +96,7 @@ function AccountRow({ account }: { account: PayoutAccount }) {
         <ToneBadge tone={accountTone(status) === "good" ? "good" : accountTone(status) === "bad" ? "bad" : "neutral"} testId="account-status">
           {ts(`${status}.label`)}
         </ToneBadge>
-        <Button type="button" variant="outline" className="min-h-11" onClick={() => setConfirming(true)} data-testid="remove-account">
+        <Button type="button" variant="outline" onClick={() => setConfirming(true)} data-testid="remove-account">
           <Trash2Icon aria-hidden />
           {t("remove")}
         </Button>

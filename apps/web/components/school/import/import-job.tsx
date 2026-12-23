@@ -39,7 +39,7 @@ export function ImportJobScreen({ jobId }: { jobId: string }) {
   return (
     <RequirePermission anyOf={[SP.importManage]}>
       <div className={pageContainerClass("narrow")}>
-        <Link href={base} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary hover:underline">
+        <Link href={base} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-brand hover:underline">
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("backToList")}
         </Link>
@@ -49,7 +49,7 @@ export function ImportJobScreen({ jobId }: { jobId: string }) {
           job.error instanceof ApiRequestError && job.error.status === 404 ? (
             <Card>
               <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-                <h1 className="text-xl font-bold">{t("notFound.title")}</h1>
+                <h1 className="text-title2">{t("notFound.title")}</h1>
                 <p className="max-w-sm text-muted-foreground">{errorMessage(job.error, t("notFound.body"))}</p>
                 <Button asChild>
                   <Link href={base}>{t("backToList")}</Link>
@@ -123,7 +123,7 @@ function JobPage({ job }: { job: ImportJob }) {
       ) : (
         <Card>
           <CardContent className="flex flex-col gap-2 py-8">
-            <h2 className="text-xl font-bold">{t("cancelled.title")}</h2>
+            <h2 className="text-title2">{t("cancelled.title")}</h2>
             <p className="text-muted-foreground">{t("cancelled.body")}</p>
           </CardContent>
         </Card>

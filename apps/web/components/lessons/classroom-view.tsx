@@ -17,6 +17,7 @@ import { LESSONS_GC_MS, fetchBooking, joinLesson, lk } from "@/lib/lessons/queri
 import { backAfterClassroom, isSimulatedProvider, joinProblemOf } from "@/lib/lessons/rules";
 import type { JoinTicket } from "@/lib/lessons/types";
 import { SimulatedRoom } from "./simulated-room";
+import { Notice } from "@/components/ui/notice";
 
 // The kit defines custom elements when it is imported: it is loaded here only, in the browser only, and only when a seat exists.
 const RealtimeRoom = dynamic(() => import("./realtime-room"), {
@@ -60,29 +61,25 @@ export function ClassroomView({ bookingId, watch, host = false, group = false }:
   return (
     <div className="flex w-full flex-col gap-6" data-testid="classroom">
       <PageHeader icon={VideoIcon} title={group ? t("groupTitle") : t("title")} description={group ? (watch ? t("groupWatchLead") : t("groupLead")) : watch ? t("watchLead") : t("lead")} />
-      <p className="flex items-start gap-2 rounded-2xl bg-muted p-4 text-sm" data-testid="not-recorded">
-        <VideoOffIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-        {group ? t("groupNotRecorded") : t("notRecorded")}
-      </p>
+      <Notice tone="neutral" icon={VideoOffIcon} data-testid="not-recorded">{group ? t("groupNotRecorded") : t("notRecorded")}
+      </Notice>
       {group ? (
-        <p className="flex items-start gap-2 rounded-2xl bg-muted p-4 text-sm" data-testid="host-centred-note">
-          <EyeIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {host ? t("groupHostNote") : t("groupHostOnly")}
-        </p>
+        <Notice tone="neutral" icon={EyeIcon} data-testid="host-centred-note">{host ? t("groupHostNote") : t("groupHostOnly")}
+        </Notice>
       ) : null}
       {ticket ? (
         <Stage ticket={ticket} bookingId={bookingId} host={host} group={group} onLeave={leave} onFailed={failed} />
       ) : (
-        <div className="flex flex-col gap-4 rounded-3xl border bg-card p-6" data-testid="classroom-before">
+        <div className="flex flex-col gap-4 rounded-lg border bg-card p-6" data-testid="classroom-before">
           <p className="text-muted-foreground">{t("before")}</p>
           {join.isError ? (
-            <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid={`join-problem-${kind}`}>
+            <Notice tone="danger" role="alert" data-testid={`join-problem-${kind}`}>
               {problemText(join.error, t("joinFailed"))}
-            </p>
+            </Notice>
           ) : roomFailed ? (
-            <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="room-failed">
+            <Notice tone="danger" role="alert" data-testid="room-failed">
               {t("joinFailed")}
-            </p>
+            </Notice>
           ) : null}
           <div className="flex flex-wrap gap-2">
             <Button
@@ -141,12 +138,12 @@ export function Stage({ ticket, bookingId, host, group = false, onLeave, onFaile
         <RealtimeRoom authToken={ticket.token} onLeft={finish} onFailed={onFailed ?? onLeave} registerLeave={register} label={t("roomLabel")} connecting={t("connecting")} hostOnly={group && ticket.role !== "HOST"} hostRef={ticket.hostRef} />
       )}
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" className="min-h-11" onClick={finish} data-testid="classroom-leave">
+        <Button type="button" variant="outline" onClick={finish} data-testid="classroom-leave">
           <LogOutIcon aria-hidden />
           {group ? t("groupLeave") : t("leave")}
         </Button>
         {!seatIsHost && hasBooking ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setReporting(true)} data-testid="classroom-report">
+          <Button type="button" variant="outline" onClick={() => setReporting(true)} data-testid="classroom-report">
             <FlagIcon aria-hidden />
             {t("report")}
           </Button>

@@ -24,6 +24,7 @@ import { HomeStatusChip, TimesList, useAgeBandText, useHomeProblemText, useReaso
 import { InlineProblem, ReasonAction, TimeChoice } from "./parts";
 import { PaymentNote } from "./payment-note";
 import { TimeRowsField } from "./time-rows-field";
+import { Notice } from "@/components/ui/notice";
 
 /** How often a request that waits for the tutor is read again. */
 const POLL_MS = 60_000;
@@ -54,7 +55,7 @@ export function TutorRequestDetail({ requestId, now: nowOverride }: { requestId:
   if (isGone(request.error)) return <NothingHere homeHref={TUTOR_LIST_HREF} />;
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6" data-testid="tutor-home-detail">
-      <Button asChild variant="ghost" className="min-h-11 self-start">
+      <Button asChild variant="ghost" className="self-start">
         <Link href={TUTOR_LIST_HREF}>
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
@@ -116,21 +117,19 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <HouseIcon className="size-6 text-primary" aria-hidden />
+        <h1 className="flex items-center gap-2 text-title1">
+          <HouseIcon className="size-6 text-brand" aria-hidden />
           {t("title")}
         </h1>
         <HomeStatusChip status={status} />
       </div>
 
       {status === "REQUESTED" && request.expiresAt ? (
-        <p role="status" className="flex items-start gap-2 rounded-2xl bg-accent p-4 text-sm font-medium text-accent-foreground" data-testid="tutor-home-answer-by">
-          <InfoIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-          {expired ? t("expired") : t("answerBy", { until: `${when.day(request.expiresAt)}, ${when.clock(request.expiresAt)}` })}
-        </p>
+        <Notice tone="info" icon={InfoIcon} role="status" data-testid="tutor-home-answer-by">{expired ? t("expired") : t("answerBy", { until: `${when.day(request.expiresAt)}, ${when.clock(request.expiresAt)}` })}
+        </Notice>
       ) : null}
 
-      <dl className="grid gap-x-6 gap-y-3 rounded-3xl border bg-card p-5 text-sm sm:grid-cols-[10rem_1fr]" data-testid="tutor-home-summary">
+      <dl className="grid gap-x-6 gap-y-3 rounded-lg border bg-card p-5 text-sm sm:grid-cols-[10rem_1fr]" data-testid="tutor-home-summary">
         {learner ? (
           <>
             <dt className="text-muted-foreground">{t("learner")}</dt>
@@ -167,12 +166,12 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
       </dl>
 
       {caps?.canAccept ? (
-        <section className="flex flex-col gap-3 rounded-3xl border bg-card p-5" aria-label={t("acceptTitle")} data-testid="tutor-home-accept">
-          <h2 className="text-lg font-semibold">{t("acceptTitle")}</h2>
+        <section className="flex flex-col gap-3 rounded-lg border bg-card p-5" aria-label={t("acceptTitle")} data-testid="tutor-home-accept">
+          <h2 className="text-heading">{t("acceptTitle")}</h2>
           <p className="text-sm text-muted-foreground">{t("acceptBody")}</p>
           <TimeChoice legend={t("acceptChoose")} times={request.preferredTimes ?? []} selected={selected} onToggle={toggle} testId="tutor-home-accept-times" />
           {accept.isError ? <InlineProblem error={accept.error} fallback={t("acceptFailed")} testId="tutor-home-accept-problem" /> : null}
-          <Button type="button" className="min-h-11 self-start" disabled={!agreement.ok || accept.isPending} onClick={() => agreement.ok && accept.mutate(agreement.times)} data-testid="tutor-home-accept-button">
+          <Button type="button" className="self-start" disabled={!agreement.ok || accept.isPending} onClick={() => agreement.ok && accept.mutate(agreement.times)} data-testid="tutor-home-accept-button">
             <CheckIcon aria-hidden />
             {accept.isPending ? t("accepting") : t("accept")}
           </Button>
@@ -182,7 +181,7 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
       {caps?.canDecline || caps?.canPropose || caps?.canCancel || caps?.canComplete ? (
         <div className="flex flex-wrap gap-2" data-testid="tutor-home-actions">
           {caps.canPropose ? (
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => setProposing(true)} data-testid="tutor-home-propose">
+            <Button type="button" variant="outline" onClick={() => setProposing(true)} data-testid="tutor-home-propose">
               <CalendarPlusIcon aria-hidden />
               {t("propose")}
             </Button>
@@ -201,7 +200,7 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
             />
           ) : null}
           {caps.canComplete ? (
-            <Button type="button" className="min-h-11" onClick={() => setCompleting(true)} data-testid="tutor-home-complete">
+            <Button type="button" onClick={() => setCompleting(true)} data-testid="tutor-home-complete">
               <CheckCheckIcon aria-hidden />
               {t("complete")}
             </Button>
@@ -239,8 +238,8 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
       {status === "ACCEPTED" && request.readableUntil ? <p className="text-sm text-muted-foreground">{t("readableUntil", { until: `${when.day(request.readableUntil)}, ${when.clock(request.readableUntil)}` })}</p> : null}
 
       {status === "DECLINED" || status === "CANCELLED" ? (
-        <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" aria-label={tc("title")} data-testid="tutor-home-closed">
-          <h2 className="text-lg font-semibold">{tc("title")}</h2>
+        <section className="flex flex-col gap-1 rounded-lg border bg-card p-5 text-sm" aria-label={tc("title")} data-testid="tutor-home-closed">
+          <h2 className="text-heading">{tc("title")}</h2>
           <p>{request.closedBy === "SYSTEM" ? (request.reasonCode === "EXPIRED" ? tc("expired") : tc("bySystem")) : request.closedBy === "FAMILY" ? tc("byFamilyForTutor") : request.closedBy === "TUTOR" ? tc("byYou") : tc("generic")}</p>
           {request.reasonCode ? <p className="text-muted-foreground">{reasonText(request.reasonCode)}</p> : null}
         </section>

@@ -21,6 +21,7 @@ import { BankDialog } from "./bank-dialog";
 import { ImportDialog } from "./import-dialog";
 import { QuestionDialog } from "./question-dialog";
 import { useBank, useBankQuestions, useCopyBank } from "./use-banks";
+import { Notice } from "@/components/ui/notice";
 
 const STATUSES: readonly BankQuestionStatus[] = ["DRAFT", "APPROVED", "RETIRED"];
 
@@ -106,9 +107,9 @@ export function BankPanel({ schoolId, bankId, bank, onOpenBank, languageCodes }:
   return (
     <div className="flex flex-col gap-4" data-testid="bank-detail">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-xl font-bold break-words">{bank.name}</h2>
+        <h2 className="text-title2 break-words">{bank.name}</h2>
         {bank.platform ? <Badge>{t("platform")}</Badge> : <Badge variant="outline">{t(`visibility.${bank.visibility}`)}</Badge>}
-        {archived ? <Badge variant="secondary">{t("archived")}</Badge> : null}
+        {archived ? <Badge variant="info">{t("archived")}</Badge> : null}
       </div>
       <p className="text-sm text-muted-foreground">
         {platformScope ? c("detailHelp", { total: bank.questionCount, approved: bank.approvedCount }) : bank.platform ? t("platformHelp") : t("counts", { total: bank.questionCount, approved: bank.approvedCount })}
@@ -184,9 +185,9 @@ export function BankPanel({ schoolId, bankId, bank, onOpenBank, languageCodes }:
       </div>
 
       {error && open === null ? (
-        <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {error}
-        </p>
+        </Notice>
       ) : null}
       {chosen.length > 0 ? (
         <Button
@@ -288,16 +289,16 @@ function QuestionRow({
   const t = useTranslations("school.questionBanks");
   const tq = useTranslations("school.quizzes.question");
   return (
-    <li className="flex items-start gap-2 rounded-2xl border bg-card p-3" data-testid="bank-question-row">
+    <li className="flex items-start gap-2 rounded-lg border bg-card p-3" data-testid="bank-question-row">
       {selectable ? (
         <label className="grid size-11 shrink-0 cursor-pointer place-items-center">
           <input type="checkbox" className="size-5 accent-primary" aria-label={t("selectQuestion", { number })} checked={selected} onChange={(e) => onSelect(e.target.checked)} />
         </label>
       ) : null}
-      <button type="button" onClick={onOpen} className="flex min-h-11 min-w-0 flex-1 flex-col gap-1 rounded-xl text-start focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
+      <button type="button" onClick={onOpen} className="flex min-h-11 min-w-0 flex-1 flex-col gap-1 rounded-md text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none">
         <span className="line-clamp-2 font-semibold break-words">{question.prompt}</span>
         <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <Badge variant={question.status === "APPROVED" ? "default" : question.status === "RETIRED" ? "secondary" : "outline"}>{t(`status.${question.status}`)}</Badge>
+          <Badge variant={question.status === "APPROVED" ? "success" : question.status === "RETIRED" ? "secondary" : "outline"}>{t(`status.${question.status}`)}</Badge>
           <span>{tq(`types.${question.type}`)}</span>
           <span>{tq("pointsValue", { points: question.points })}</span>
           {question.difficulty ? <span>{t("difficultyValue", { level: question.difficulty })}</span> : null}

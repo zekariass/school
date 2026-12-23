@@ -33,7 +33,7 @@ export function SaveButton({ tutorId, name, saved: initial, withMessage = false 
         <SymbolView
           name={{ ios: saved ? 'heart.fill' : 'heart', android: saved ? 'favorite' : 'favorite_border', web: saved ? 'favorite' : 'favorite_border' } as SymbolViewProps['name']}
           size={26}
-          tintColor={saved ? colors.primary : colors.mutedForeground}
+          tintColor={saved ? colors.brand : colors.mutedForeground}
         />
       </Pressable>
       {withMessage && error ? (

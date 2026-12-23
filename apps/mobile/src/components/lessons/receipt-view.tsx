@@ -37,7 +37,7 @@ export function ReceiptView({ bookingId }: { bookingId: string }) {
     return (
       <View style={{ gap: spacing[4] }}>
         <Text accessibilityRole="summary">{t('mobile.lessons.receipt.none')}</Text>
-        <Button variant="ghost" label={t('mobile.lessons.receipt.back')} onPress={back} />
+        <Button variant="secondary" label={t('mobile.lessons.receipt.back')} onPress={back} />
       </View>
     );
   }
@@ -49,7 +49,7 @@ export function ReceiptView({ bookingId }: { bookingId: string }) {
       <ReceiptBody receipt={query.data} />
       <ShareLessonReceipt receipt={query.data} />
       <Text variant="caption">{t('mobile.lessons.receipt.note')}</Text>
-      <Button variant="ghost" label={t('mobile.lessons.receipt.back')} onPress={back} />
+      <Button variant="secondary" label={t('mobile.lessons.receipt.back')} onPress={back} />
     </View>
   );
 }

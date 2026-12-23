@@ -21,7 +21,7 @@ export function BadgesSection({
   certificates?: { schoolId: string; studentId: string } | undefined;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const format = useFormatInstant();
 
   return (
@@ -36,7 +36,7 @@ export function BadgesSection({
             return (
               <View
                 key={badge.badgeId}
-                style={{ width: '47%', alignItems: 'center', gap: spacing[2], padding: spacing[3], borderRadius: 20, backgroundColor: colors.accent }}>
+                style={{ width: '47%', alignItems: 'center', gap: spacing[2], padding: spacing[3], borderRadius: radiusRoles.control, backgroundColor: colors.highlight }}>
                 <View
                   accessible
                   accessibilityLabel={[badge.name, badge.description, t('mobile.points.badges.earned', { date: format(badge.awardedAt) })]
@@ -46,12 +46,12 @@ export function BadgesSection({
                   <SymbolView
                     name={{ ios: icon.ios, android: icon.android, web: icon.android } as SymbolViewProps['name']}
                     size={36}
-                    tintColor={colors.accentForeground}
+                    tintColor={colors.highlightForeground}
                   />
-                  <Text variant="label" style={{ textAlign: 'center', color: colors.accentForeground }} numberOfLines={2}>
+                  <Text variant="label" style={{ textAlign: 'center', color: colors.highlightForeground }} numberOfLines={2}>
                     {badge.name}
                   </Text>
-                  <Text variant="caption" style={{ textAlign: 'center', color: colors.accentForeground }} numberOfLines={1}>
+                  <Text variant="caption" style={{ textAlign: 'center', color: colors.highlightForeground }} numberOfLines={1}>
                     {format(badge.awardedAt)}
                   </Text>
                 </View>
@@ -74,10 +74,10 @@ export function BadgesSection({
                       justifyContent: 'center',
                       gap: spacing[1],
                       paddingHorizontal: spacing[3],
-                      borderRadius: radii.full,
-                      backgroundColor: pressed ? colors.muted : colors.card,
+                      borderRadius: radiusRoles.button,
+                      backgroundColor: pressed ? colors.pressed : colors.card,
                     })}>
-                    <Text variant="label" dense numberOfLines={1} style={{ color: colors.primary }}>
+                    <Text variant="label" dense numberOfLines={1} style={{ color: colors.brand }}>
                       {t('mobile.certificates.badges.open')}
                     </Text>
                   </Pressable>

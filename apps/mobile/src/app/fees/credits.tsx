@@ -49,7 +49,7 @@ export default function Credits() {
       edges={['bottom']}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
       contentStyle={{ gap: spacing[4] }}>
-      <ScreenBand title={t('family.fees.credit.title')} subtitle={t('family.fees.credit.subtitle')} icon={{ ios: 'banknote', android: 'account_balance_wallet' }} />
+      <ScreenBand title={t('family.fees.credit.title')} subtitle={t('family.fees.credit.subtitle')} />
       <ChildChips kids={kids.map((child) => ({ studentId: child.studentId, name: child.givenName || child.displayName }))} selected={selected} onSelect={setPicked} />
       {state === 'loading' ? (
         <ActivityIndicator />

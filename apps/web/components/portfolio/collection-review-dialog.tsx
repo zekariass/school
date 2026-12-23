@@ -65,7 +65,7 @@ export function CollectionReviewDialog({ schoolId, collection, onClose }: { scho
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-sm font-medium">{tr("decision")}</legend>
           {DECISIONS.map((value) => (
-            <label key={value} className={cn("flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm", decision === value ? "border-primary bg-primary/5" : "hover:bg-accent/50")}>
+            <label key={value} className={cn("flex min-h-12 cursor-pointer items-start gap-3 rounded-md border p-3 text-sm", decision === value ? "border-primary bg-primary/5" : "hover:bg-accent/50")}>
               <input
                 type="radio"
                 name="portfolio-collection-decision"

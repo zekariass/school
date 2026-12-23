@@ -30,7 +30,7 @@ async function Page({ params }: { params: Params }) {
   if (!isUuid(schoolId) || !isUuid(sittingId)) notFound();
   const { me } = await requireStudent(schoolId);
   return (
-    <main id="main" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-4">
+    <main id="main" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-3 md:px-8 py-4">
       <ExamScreen key={sittingId} userId={me.id} schoolId={schoolId} sittingId={sittingId} />
     </main>
   );

@@ -23,7 +23,6 @@ export function SecondFactorOnWeb({ visible }: { visible: boolean }) {
         <AuthHero
           title={t('secondFactor.gate.enrolTitle')}
           subtitle={t('secondFactor.gate.enrolBody')}
-          icon={{ ios: 'lock.shield.fill', android: 'security', web: 'security' }}
         />
         <Card>
           <Text>{t('secondFactor.gate.onWeb')}</Text>

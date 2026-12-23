@@ -22,7 +22,7 @@ interface Props {
 const NO_ASSIST = { autoCorrect: false, spellCheck: false, autoComplete: 'off', autoCapitalize: 'none', importantForAutofill: 'no' } as const;
 
 function Choice({ label, selected, multiple, disabled, onPress }: { label: string; selected: boolean; multiple?: boolean; disabled: boolean; onPress: () => void }) {
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const name: { ios: string; android: string } = multiple
     ? selected
       ? { ios: 'checkmark.square.fill', android: 'check_box' }
@@ -44,14 +44,14 @@ function Choice({ label, selected, multiple, disabled, onPress }: { label: strin
         minHeight: minTouchTarget,
         paddingHorizontal: spacing[3],
         paddingVertical: spacing[2],
-        borderRadius: radii.xl,
-        borderWidth: 1,
-        borderColor: selected ? colors.primary : colors.border,
-        backgroundColor: selected ? colors.accent : colors.card,
+        borderRadius: radiusRoles.control,
+        borderWidth: selected ? 2 : 1.5,
+        borderColor: selected ? colors.primary : colors.input,
+        backgroundColor: selected ? colors.primarySoft : colors.raised,
         opacity: disabled ? 0.55 : 1,
       }}>
-      <SymbolView name={{ ios: name.ios, android: name.android, web: name.android } as SymbolViewProps['name']} size={22} tintColor={selected ? colors.primary : colors.mutedForeground} />
-      <Text style={{ flex: 1, color: selected ? colors.accentForeground : colors.foreground }}>{label}</Text>
+      <SymbolView name={{ ios: name.ios, android: name.android, web: name.android } as SymbolViewProps['name']} size={22} tintColor={selected ? colors.brand : colors.mutedForeground} />
+      <Text style={{ flex: 1, color: selected ? colors.brand : colors.foreground }}>{label}</Text>
     </Pressable>
   );
 }
@@ -189,7 +189,7 @@ function MatchingInput({ question, draft, disabled, onChange }: Props) {
 /** Items put in order with "up" and "down" buttons; nothing is saved until the student moves one or keeps the order shown. */
 function OrderingInput({ question, draft, disabled, onChange }: Props) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const [moved, setMoved] = useState<string | null>(null);
   useAnnounce(moved);
   const order = shownOrder(
@@ -211,7 +211,7 @@ function OrderingInput({ question, draft, disabled, onChange }: Props) {
       accessibilityState={{ disabled: off }}
       disabled={off}
       onPress={onPress}
-      style={{ width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center', borderRadius: radii.full, borderWidth: 1, borderColor: colors.border, opacity: off ? 0.4 : 1 }}>
+      style={{ width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center', borderRadius: radiusRoles.control, borderWidth: 1.5, borderColor: colors.input, backgroundColor: colors.raised, opacity: off ? 0.4 : 1 }}>
       <SymbolView name={{ ios: icon.ios, android: icon.android, web: icon.android } as SymbolViewProps['name']} size={20} tintColor={colors.foreground} />
     </Pressable>
   );
@@ -220,7 +220,7 @@ function OrderingInput({ question, draft, disabled, onChange }: Props) {
     <View style={{ gap: spacing[2] }}>
       <Text variant="caption">{t('family.quizzes.answer.orderHelp')}</Text>
       {order.map((id, index) => (
-        <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], padding: spacing[2], borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border }}>
+        <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], padding: spacing[2], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border }}>
           <Text variant="label" tone="muted" dense>
             {String(index + 1)}
           </Text>

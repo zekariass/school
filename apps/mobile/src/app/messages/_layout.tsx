@@ -15,12 +15,12 @@ export default function MessagesStack() {
   return (
     <Stack screenOptions={{ ...header, title: '', headerLeft: () => <HeaderBack /> }}>
       <Stack.Screen name="[conversationId]/index" options={{ title: t('mobile.messaging.conversation.title') }} />
-      <Stack.Screen name="[conversationId]/people" options={{ title: t('mobile.messaging.people.title') }} />
-      <Stack.Screen name="new" options={{ title: t('mobile.messaging.start.title') }} />
-      <Stack.Screen name="new-group" options={{ title: t('mobile.messaging.newGroup.title') }} />
-      <Stack.Screen name="groups" options={{ title: t('mobile.messaging.groups.title') }} />
-      <Stack.Screen name="scheduled" options={{ title: t('mobile.messaging.scheduled.title') }} />
-      <Stack.Screen name="blocked" options={{ title: t('mobile.messaging.blocked.title') }} />
+      <Stack.Screen name="[conversationId]/people" options={{ headerTitle: '', title: t('mobile.messaging.people.title') }} />
+      <Stack.Screen name="new" options={{ headerTitle: '', title: t('mobile.messaging.start.title') }} />
+      <Stack.Screen name="new-group" options={{ headerTitle: '', title: t('mobile.messaging.newGroup.title') }} />
+      <Stack.Screen name="groups" options={{ headerTitle: '', title: t('mobile.messaging.groups.title') }} />
+      <Stack.Screen name="scheduled" options={{ headerTitle: '', title: t('mobile.messaging.scheduled.title') }} />
+      <Stack.Screen name="blocked" options={{ headerTitle: '', title: t('mobile.messaging.blocked.title') }} />
     </Stack>
   );
 }

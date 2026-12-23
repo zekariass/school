@@ -19,6 +19,7 @@ import { useFamilyCredits } from "./family-credit";
 import { InvoiceStatusBadge, ListBody, Money, useFeeList, useMoney } from "./fees-ui";
 import { InvoiceBody } from "./invoice-parts";
 import { PayInvoice } from "./pay-invoice";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * A guardian's view of what their children's schools have billed (`GET /me/fees/...`): what is open per child, then the
@@ -44,19 +45,19 @@ export function FamilyFees() {
     <section aria-labelledby="family-fees-title" className="flex flex-col gap-6" data-testid="family-fees">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 id="family-fees-title" className="text-3xl font-bold">
+          <h1 id="family-fees-title" className="text-title1">
             {t("title")}
           </h1>
           <p className="text-muted-foreground">{t("subtitle")}</p>
         </div>
         <div className="flex flex-wrap gap-x-4">
           {credits.data && credits.data.length > 0 ? (
-            <Link href="/family/fees/credits" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline">
+            <Link href="/family/fees/credits" className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand underline-offset-4 hover:underline">
               <WalletIcon className="size-4" aria-hidden />
               {t("credit.link")}
             </Link>
           ) : null}
-          <Link href="/family/fees/receipts" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline">
+          <Link href="/family/fees/receipts" className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand underline-offset-4 hover:underline">
             <ReceiptTextIcon className="size-4" aria-hidden />
             {t("receipts")}
           </Link>
@@ -64,7 +65,7 @@ export function FamilyFees() {
       </header>
 
       <div className="flex flex-col gap-3">
-        <h2 className="text-xl font-bold">{t("open")}</h2>
+        <h2 className="text-title2">{t("open")}</h2>
         {balances.isPending ? (
           <LoadingRows rows={2} />
         ) : balances.isError ? (
@@ -92,7 +93,7 @@ export function FamilyFees() {
       </div>
 
       <div className="flex flex-col gap-3">
-        <h2 className="text-xl font-bold">{t("invoices")}</h2>
+        <h2 className="text-title2">{t("invoices")}</h2>
         {kids.length > 1 ? (
           <div role="group" aria-label={t("filter")} className="flex flex-wrap gap-2">
             <Chip active={selected === null} onClick={() => setPicked(null)}>
@@ -110,7 +111,7 @@ export function FamilyFees() {
             <ul className="flex flex-col gap-2">
               {rows.map((invoice) => (
                 <li key={invoice.id}>
-                  <Link href={`/family/fees/invoices/${invoice.id}`} className="block rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                  <Link href={`/family/fees/invoices/${invoice.id}`} className="block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
                     <Card className="shadow-none transition-colors hover:bg-muted/50">
                       <CardContent className="flex flex-wrap items-center justify-between gap-3">
                         <div className="min-w-0">
@@ -148,10 +149,10 @@ function BalanceCard({ balance }: { balance: ChildBalance }) {
     <Card className="h-full shadow-none">
       <CardContent className="flex h-full flex-col gap-2">
         <div>
-          <h3 className="text-lg font-bold">{balance.studentName}</h3>
+          <h3 className="text-heading">{balance.studentName}</h3>
           <p className="text-sm text-muted-foreground">{balance.schoolName}</p>
         </div>
-        <p className="text-2xl font-extrabold tabular-nums" data-testid={`family-balance-${balance.studentId}`}>
+        <p className="font-heading text-title2 tabular-nums" data-testid={`family-balance-${balance.studentId}`}>
           <Money minor={balance.outstandingMinor} currency={balance.currencyCode} />
         </p>
         <p className="text-sm text-muted-foreground">
@@ -169,8 +170,9 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", active ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+      className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", active ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
     >
+      <ChipCheck selected={active} />
       {children}
     </button>
   );
@@ -189,13 +191,13 @@ export function FamilyInvoice({ invoiceId }: { invoiceId: string }) {
   const data = invoice.data;
   return (
     <section aria-labelledby="family-invoice-title" className="flex flex-col gap-6" data-testid="family-invoice">
-      <Link href="/family/fees" className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-primary underline-offset-4 hover:underline">
+      <Link href="/family/fees" className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-brand underline-offset-4 hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 id="family-invoice-title" className="text-2xl font-bold">
+          <h1 id="family-invoice-title" className="text-title1">
             {t("invoiceTitle", { number: data.number })}
           </h1>
           <p className="text-muted-foreground">
@@ -209,7 +211,7 @@ export function FamilyInvoice({ invoiceId }: { invoiceId: string }) {
       </header>
       <PayInvoice invoice={data} />
       <InvoiceBody currency={data.currencyCode} lines={data.lines} installments={data.installments} totals={data} />
-      <Link href="/family/fees/receipts" className="inline-flex min-h-11 items-center self-start font-semibold text-primary underline-offset-4 hover:underline">
+      <Link href="/family/fees/receipts" className="inline-flex min-h-11 items-center self-start font-semibold text-brand underline-offset-4 hover:underline">
         {t("receipts")}
       </Link>
     </section>

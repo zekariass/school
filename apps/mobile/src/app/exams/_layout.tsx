@@ -10,7 +10,7 @@ export default function ExamsStack() {
   const header = useStackHeader();
   return (
     <Stack screenOptions={{ ...header, title: '', headerLeft: () => <HeaderBack /> }}>
-      <Stack.Screen name="mine" options={{ title: t('mobile.exams.title') }} />
+      <Stack.Screen name="mine" options={{ headerTitle: '', title: t('mobile.exams.title') }} />
       <Stack.Screen name="sitting/[sittingId]" options={{ title: t('mobile.exams.title') }} />
     </Stack>
   );

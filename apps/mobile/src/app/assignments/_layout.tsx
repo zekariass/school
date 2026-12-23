@@ -14,10 +14,10 @@ export default function AssignmentsStack() {
   const header = useStackHeader();
   return (
     <Stack screenOptions={{ ...header, title: '', headerLeft: () => <HeaderBack /> }}>
-      <Stack.Screen name="mine" options={{ title: t('mobile.assignments.mine.title') }} />
-      <Stack.Screen name="child/[studentId]" options={{ title: t('mobile.assignments.child.title') }} />
-      <Stack.Screen name="class/[classId]" options={{ title: t('mobile.assignments.class.title') }} />
-      <Stack.Screen name="item/[assignmentId]" options={{ title: t('mobile.assignments.item.title') }} />
+      <Stack.Screen name="mine" options={{ headerTitle: '', title: t('mobile.assignments.mine.title') }} />
+      <Stack.Screen name="child/[studentId]" options={{ headerTitle: '', title: t('mobile.assignments.child.title') }} />
+      <Stack.Screen name="class/[classId]" options={{ headerTitle: '', title: t('mobile.assignments.class.title') }} />
+      <Stack.Screen name="item/[assignmentId]" options={{ headerTitle: '', title: t('mobile.assignments.item.title') }} />
     </Stack>
   );
 }

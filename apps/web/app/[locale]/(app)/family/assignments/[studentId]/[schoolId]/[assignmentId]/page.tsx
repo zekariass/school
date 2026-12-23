@@ -18,7 +18,7 @@ type Params = PageProps<"/[locale]/family/assignments/[studentId]/[schoolId]/[as
 export default function ChildAssignmentPage({ params }: { params: Params }) {
   return (
     <FamilyShell>
-      <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+      <Suspense fallback={<Skeleton className="h-96 rounded-md" />}>
         <Assignment params={params} />
       </Suspense>
     </FamilyShell>

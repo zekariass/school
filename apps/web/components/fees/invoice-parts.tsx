@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useFormatDate } from "@/components/calendar-preference";
 import { Card, CardContent } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import type { Invoice } from "@/lib/fees/queries";
 import { Money } from "./fees-ui";
 
@@ -29,37 +29,35 @@ export function InvoiceBody({
   return (
     <div className="flex flex-col gap-6">
       <section aria-labelledby="invoice-lines" className="flex flex-col gap-2">
-        <h2 id="invoice-lines" className="text-lg font-bold">
+        <h2 id="invoice-lines" className="text-heading">
           {t("lines")}
         </h2>
-        <div className="rounded-2xl border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("description")}</TableHead>
-                <TableHead className="text-end">{t("quantity")}</TableHead>
-                <TableHead className="text-end">{t("unitAmount")}</TableHead>
-                <TableHead className="text-end">{t("discount")}</TableHead>
-                <TableHead className="text-end">{t("lineTotal")}</TableHead>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("description")}</TableHead>
+              <TableHead className="text-end">{t("quantity")}</TableHead>
+              <TableHead className="text-end">{t("unitAmount")}</TableHead>
+              <TableHead className="text-end">{t("discount")}</TableHead>
+              <TableHead className="text-end">{t("lineTotal")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {lines.map((line) => (
+              <TableRow key={line.id}>
+                <TableCell className="font-medium whitespace-normal">{line.description}</TableCell>
+                <TableNumberCell>{line.quantity}</TableNumberCell>
+                <TableNumberCell>
+                  <Money minor={line.unitAmountMinor} currency={currency} />
+                </TableNumberCell>
+                <TableNumberCell>{line.discountMinor > 0 ? <Money minor={-line.discountMinor} currency={currency} /> : "–"}</TableNumberCell>
+                <TableNumberCell className="font-semibold">
+                  <Money minor={line.totalMinor} currency={currency} />
+                </TableNumberCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {lines.map((line) => (
-                <TableRow key={line.id}>
-                  <TableCell className="font-medium whitespace-normal">{line.description}</TableCell>
-                  <TableCell className="text-end tabular-nums">{line.quantity}</TableCell>
-                  <TableCell className="text-end">
-                    <Money minor={line.unitAmountMinor} currency={currency} />
-                  </TableCell>
-                  <TableCell className="text-end">{line.discountMinor > 0 ? <Money minor={-line.discountMinor} currency={currency} /> : "–"}</TableCell>
-                  <TableCell className="text-end font-semibold">
-                    <Money minor={line.totalMinor} currency={currency} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+        </Table>
       </section>
 
       <Card className="shadow-none">
@@ -95,35 +93,33 @@ export function InvoiceBody({
 
       {installments.length > 0 ? (
         <section aria-labelledby="invoice-installments" className="flex flex-col gap-2">
-          <h2 id="invoice-installments" className="text-lg font-bold">
+          <h2 id="invoice-installments" className="text-heading">
             {t("installments")}
           </h2>
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("installmentNumber")}</TableHead>
-                  <TableHead>{t("dueDate")}</TableHead>
-                  <TableHead className="text-end">{t("amount")}</TableHead>
-                  <TableHead className="text-end">{t("paid")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("installmentNumber")}</TableHead>
+                <TableHead>{t("dueDate")}</TableHead>
+                <TableHead className="text-end">{t("amount")}</TableHead>
+                <TableHead className="text-end">{t("paid")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {installments.map((installment) => (
+                <TableRow key={installment.id}>
+                  <TableCell className="tabular-nums">{installment.number}</TableCell>
+                  <TableCell>{format(installment.dueDate)}</TableCell>
+                  <TableNumberCell>
+                    <Money minor={installment.amountMinor} currency={currency} />
+                  </TableNumberCell>
+                  <TableNumberCell>
+                    <Money minor={installment.paidMinor} currency={currency} />
+                  </TableNumberCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {installments.map((installment) => (
-                  <TableRow key={installment.id}>
-                    <TableCell className="tabular-nums">{installment.number}</TableCell>
-                    <TableCell>{format(installment.dueDate)}</TableCell>
-                    <TableCell className="text-end">
-                      <Money minor={installment.amountMinor} currency={currency} />
-                    </TableCell>
-                    <TableCell className="text-end">
-                      <Money minor={installment.paidMinor} currency={currency} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         </section>
       ) : null}
     </div>

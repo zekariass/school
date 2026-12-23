@@ -16,6 +16,7 @@ import { MAX_FEEDBACK } from "@/lib/grading/view";
 import { cn } from "@/lib/utils";
 import { RubricPicker } from "./rubric-picker";
 import { useRubrics } from "./use-grading";
+import { ChipCheck } from "@/components/ui/chip";
 
 type Status = "marked" | "absent" | "excused" | "none";
 const STATUSES: readonly Status[] = ["marked", "absent", "excused", "none"];
@@ -116,8 +117,9 @@ export function MarkDialog({
               aria-checked={status === value}
               onClick={() => setStatus(value)}
               data-testid={`mark-status-${value}`}
-              className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", status === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+              className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", status === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
             >
+              <ChipCheck selected={status === value} />
               {t(`statuses.${value}`)}
             </button>
           ))}

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import type { TextVariant } from '@/lib/theme/typography';
 
-import { DENSE_FONT_SCALE_CAP, FONT_SCALE_CAP, INPUT_FONT_SCALE_CAP, effectiveFontScale, fontScaleCap } from './font-scale';
+import { DENSE_FONT_SCALE_CAP, FONT_SCALE_CAP, INPUT_FONT_SCALE_CAP, effectiveFontScale, fontScaleCap, isLargeText } from './font-scale';
 
-const VARIANTS: TextVariant[] = ['title', 'heading', 'body', 'caption', 'label'];
+const VARIANTS: TextVariant[] = ['display', 'title', 'title2', 'heading', 'body', 'callout', 'caption', 'label', 'overline', 'button'];
 
 describe('fontScaleCap', () => {
   it('has a cap for every text style, between 1 and 2', () => {
@@ -18,6 +18,7 @@ describe('fontScaleCap', () => {
     expect(fontScaleCap('body')).toBe(2);
     expect(fontScaleCap('caption')).toBe(2);
     expect(fontScaleCap('title')).toBeLessThan(fontScaleCap('body'));
+    expect(fontScaleCap('display')).toBeLessThan(fontScaleCap('title'));
   });
 
   it('caps text in fixed-size cells lower, and never above the style\'s own cap', () => {
@@ -49,5 +50,16 @@ describe('effectiveFontScale', () => {
 
   it('an input is capped at twice the size too', () => {
     expect(INPUT_FONT_SCALE_CAP).toBe(2);
+  });
+});
+
+describe('isLargeText', () => {
+  it('stacks from the last standard step on, never for the default or smaller sizes', () => {
+    expect(isLargeText(1)).toBe(false);
+    expect(isLargeText(0.82)).toBe(false);
+    expect(isLargeText(1.235)).toBe(false);
+    expect(isLargeText(1.353)).toBe(true);
+    expect(isLargeText(3.12)).toBe(true);
+    expect(isLargeText(Number.NaN)).toBe(false);
   });
 });

@@ -75,7 +75,7 @@ const DayButton = memo(function DayButton({
   today: IsoDate;
   onSelect: (date: IsoDate) => void;
 }) {
-  const { colors, radii, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, minTouchTarget } = useAppTheme();
   const marks = entries.filter((entry) => !isCancelled(entry.item)).slice(0, 3);
   const dim = !cell.inMonth;
   return (
@@ -91,7 +91,7 @@ const DayButton = memo(function DayButton({
         justifyContent: 'flex-start',
         paddingTop: 4,
         gap: 3,
-        borderRadius: radii.lg,
+        borderRadius: radiusRoles.control,
         backgroundColor: selected ? colors.primary : 'transparent',
         borderWidth: isToday ? 2 : 0,
         borderColor: colors.primary,

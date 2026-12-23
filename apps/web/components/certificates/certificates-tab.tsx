@@ -61,7 +61,7 @@ function FamiliesNote() {
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4" data-testid="certificates-families">
       <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
-        {on ? <UsersIcon className="size-5 text-primary" /> : <ShieldCheckIcon className="size-5 text-primary" />}
+        {on ? <UsersIcon className="size-5 text-brand" /> : <ShieldCheckIcon className="size-5 text-brand" />}
       </span>
       <p className="min-w-0 flex-1 font-medium" role="status">
         {known ? (on ? t("on") : t("off")) : t("unknown")}

@@ -19,7 +19,7 @@ const STYLES: Readonly<Record<StaffStatus | 'NONE', StaffStatusStyle>> = {
   PRESENT: { symbol: { ios: 'checkmark.circle.fill', android: 'check_circle' }, labelKey: 'mobile.attendance.status.PRESENT', accent: (c) => c.success },
   ABSENT: { symbol: { ios: 'xmark.circle.fill', android: 'cancel' }, labelKey: 'mobile.attendance.status.ABSENT', accent: (c) => c.destructive },
   LATE: { symbol: { ios: 'clock.fill', android: 'schedule' }, labelKey: 'mobile.attendance.status.LATE', accent: (c) => c.warning },
-  HALF_DAY: { symbol: { ios: 'circle.lefthalf.filled', android: 'contrast' }, labelKey: 'mobile.attendance.staff.status.HALF_DAY', accent: (c) => c.accentForeground },
+  HALF_DAY: { symbol: { ios: 'circle.lefthalf.filled', android: 'contrast' }, labelKey: 'mobile.attendance.staff.status.HALF_DAY', accent: (c) => c.brand },
   EXCUSED: { symbol: { ios: 'envelope.circle.fill', android: 'mark_email_read' }, labelKey: 'mobile.attendance.status.EXCUSED', accent: (c) => c.info },
   NONE: { symbol: { ios: 'circle.dashed', android: 'radio_button_unchecked' }, labelKey: 'mobile.attendance.staff.notMarked', accent: (c) => c.mutedForeground },
 };

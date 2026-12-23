@@ -13,14 +13,14 @@ export function PeriodResultCard({ result }: { result: FamilyPeriodResult }) {
   const format = useFormatInstant();
   const sent = (v: number | undefined): v is number => v !== undefined && v !== null;
   return (
-    <li className="flex flex-col gap-1 rounded-2xl border bg-accent/40 p-4" data-testid="overall-result">
+    <li className="flex flex-col gap-1 rounded-lg border bg-accent/40 p-4" data-testid="overall-result">
       <div className="flex flex-wrap items-center gap-2">
         <Badge>{t("badge")}</Badge>
         {result.periodName ? <span className="font-semibold">{result.periodName}</span> : null}
         {result.className ? <span className="text-sm text-muted-foreground">{result.className}</span> : null}
       </div>
       {sent(result.averageScore) ? (
-        <p className="text-xl font-extrabold tabular-nums">
+        <p className="font-heading text-title2 tabular-nums">
           {t("average", { score: formatScore(result.averageScore) })}
           {result.gradeLabel ? (
             <Badge variant="secondary" className="ms-2 align-middle">
@@ -52,13 +52,13 @@ export function PeriodResultCard({ result }: { result: FamilyPeriodResult }) {
 export function PeriodLine({ line }: { line: FamilyPeriodGrade }) {
   const t = useTranslations("family.grading");
   return (
-    <div className="flex flex-col gap-1 rounded-2xl border bg-accent/40 p-4" data-testid="period-result">
+    <div className="flex flex-col gap-1 rounded-lg border bg-accent/40 p-4" data-testid="period-result">
       <div className="flex flex-wrap items-center gap-2">
         <Badge>{t("period.badge")}</Badge>
         <span className="font-semibold">{line.periodName ?? t("period.unnamed")}</span>
         {line.className ? <span className="text-sm text-muted-foreground">{line.className}</span> : null}
       </div>
-      <p className="text-xl font-extrabold tabular-nums">
+      <p className="font-heading text-title2 tabular-nums">
         {line.score === undefined || line.score === null ? t("result.noMark") : t("period.score", { score: formatScore(line.score) })}
         {line.gradeLabel ? <Badge variant="secondary" className="ms-2 align-middle">{line.gradeLabel}</Badge> : null}
       </p>
@@ -73,14 +73,14 @@ export function ResultCard({ result, showSubject = false }: { result: FamilyResu
   const format = useFormatInstant();
   const kind = resultKind(result);
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border bg-card p-4" data-testid="result-card">
+    <li className="flex flex-col gap-2 rounded-lg border bg-card p-4" data-testid="result-card">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="outline">{tt(result.assessmentType)}</Badge>
         {showSubject && result.subjectName ? <span className="text-sm font-medium">{result.subjectName}</span> : null}
         {result.className ? <span className="text-sm text-muted-foreground">{result.className}</span> : null}
       </div>
       <h3 className="text-base font-bold">{result.title}</h3>
-      <p className="text-xl font-extrabold tabular-nums" data-testid="result-mark">
+      <p className="font-heading text-title2 tabular-nums" data-testid="result-mark">
         {kind === "absent"
           ? t("result.absent")
           : kind === "excused"
@@ -105,7 +105,7 @@ export function ResultCard({ result, showSubject = false }: { result: FamilyResu
         </ul>
       ) : null}
       {result.feedback ? (
-        <div className="rounded-xl bg-muted/60 p-3 text-sm">
+        <div className="rounded-lg bg-muted/60 p-3 text-sm">
           <p className="font-medium">{t("result.feedback")}</p>
           <p className="whitespace-pre-wrap">{result.feedback}</p>
         </div>

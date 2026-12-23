@@ -87,7 +87,7 @@ function Editor({
   });
   return (
     <div className="flex flex-col gap-3">
-      <div className="overflow-x-auto rounded-2xl border" data-testid="availability-grid">
+      <div className="overflow-x-auto rounded-lg border" data-testid="availability-grid">
         <table className="w-full min-w-[34rem] border-collapse text-sm">
           <caption className="sr-only">{t("caption")}</caption>
           <thead>

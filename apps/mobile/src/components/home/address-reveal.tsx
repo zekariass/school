@@ -26,7 +26,7 @@ import { InlineProblem } from './parts';
  */
 export function AddressReveal({ requestId, role, shown: initial }: { requestId: string; role: 'family' | 'tutor'; shown?: ShownAddress }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const [shown, setShown] = useState<ShownAddress | null>(initial ?? null);
   const read = useMutation(addressReadOptions(() => (role === 'tutor' ? readTutorAddress(requestId) : readFamilyAddress(requestId))));
   const hide = useCallback(() => setShown(null), []);
@@ -71,18 +71,18 @@ export function AddressReveal({ requestId, role, shown: initial }: { requestId: 
   return (
     <Card accessibilityLabel={t('mobile.home.address.title')}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-        <SymbolView name={{ ios: 'mappin.circle.fill', android: 'location_on', web: 'location_on' } as SymbolViewProps['name']} size={22} tintColor={colors.primary} />
+        <SymbolView name={{ ios: 'mappin.circle.fill', android: 'location_on', web: 'location_on' } as SymbolViewProps['name']} size={22} tintColor={colors.brand} />
         <Text variant="heading">{t('mobile.home.address.title')}</Text>
       </View>
       {shown ? (
         <View style={{ gap: spacing[2] }}>
           <CaptureGuard />
           {shown.requesterName ? <Text>{t('mobile.home.address.requestedBy', { name: shown.requesterName })}</Text> : null}
-          <View accessible accessibilityLabel={`${t('mobile.home.address.shownLabel')}: ${shown.address}`} style={{ padding: spacing[4], borderRadius: radii.xl, backgroundColor: colors.muted }}>
+          <View accessible accessibilityLabel={`${t('mobile.home.address.shownLabel')}: ${shown.address}`} style={{ padding: spacing[4], borderRadius: radiusRoles.card, backgroundColor: colors.raised }}>
             <Text variant="label">{shown.address}</Text>
           </View>
           <Text variant="caption">{t('mobile.home.address.shownNote')}</Text>
-          <Button variant="ghost" label={t('mobile.home.address.hide')} onPress={hide} />
+          <Button variant="secondary" label={t('mobile.home.address.hide')} onPress={hide} />
         </View>
       ) : (
         <>

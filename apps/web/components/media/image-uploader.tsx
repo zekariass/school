@@ -175,7 +175,7 @@ export function ImageUploader({ purpose, context, hasImage, onUploaded, onRemove
       {state.phase === "running" ? (
         <div className="flex flex-col gap-1" aria-live="polite">
           <progress
-            className="h-2 w-full max-w-xs overflow-hidden rounded-full accent-primary"
+            className="h-2 w-full max-w-xs overflow-hidden rounded-sm accent-primary"
             aria-label={t("upload.progressLabel")}
             max={100}
             {...(state.stage === "uploading" ? { value: state.percent } : {})}

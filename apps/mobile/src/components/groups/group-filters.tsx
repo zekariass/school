@@ -14,7 +14,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { ChoiceField } from '../tutor-directory/choice-field';
 import { ChipSelect } from '../tutoring/chips';
-import { Button, Card, Sheet, Text, TextField } from '../ui';
+import { Button, ButtonRow, Card, Sheet, Text, TextField } from '../ui';
 
 /**
  * The search words and the filter sheet of the group classes: subject, level, who the class is for (adults or one children's age
@@ -71,16 +71,12 @@ export function GroupFilters({
         onSubmitEditing={search}
       />
       <Button label={t('mobile.groups.list.search')} onPress={search} />
-      <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-        <View style={{ flex: 1 }}>
-          <Button variant="ghost" label={count > 0 ? t('mobile.groups.list.filtersCount', { count }) : t('mobile.groups.list.filters')} accessibilityState={{ expanded: open }} onPress={() => setOpen(true)} />
-        </View>
+      <ButtonRow gap={spacing[2]}>
+        <Button variant="ghost" label={count > 0 ? t('mobile.groups.list.filtersCount', { count }) : t('mobile.groups.list.filters')} accessibilityState={{ expanded: open }} onPress={() => setOpen(true)} />
         {count > 0 || draft.q ? (
-          <View style={{ flex: 1 }}>
-            <Button variant="ghost" label={t('mobile.groups.list.reset')} onPress={reset} />
-          </View>
+          <Button variant="ghost" label={t('mobile.groups.list.reset')} onPress={reset} />
         ) : null}
-      </View>
+      </ButtonRow>
       {open ? (
         <Sheet
           visible

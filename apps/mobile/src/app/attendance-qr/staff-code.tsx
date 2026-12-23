@@ -8,7 +8,8 @@ import { ChoiceChips } from '@/components/attendance-qr/choice-chips';
 import { CodeDisplay } from '@/components/attendance-qr/lazy';
 import { LiveList } from '@/components/attendance-qr/live-list';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
+import { ScreenBand } from '@/components/band';
+import { Button, Card, EmptyState, Notice, Screen, Text } from '@/components/ui';
 import { ApiRequestError, problemOf } from '@/lib/api-error';
 import { useMe } from '@/lib/auth/use-me';
 import { membershipCampusIds, staffManagerSchools } from '@/lib/attendance-qr/access';
@@ -62,7 +63,7 @@ export default function StaffCodeScreen() {
       <Screen edges={['bottom']}>
         {header}
         <EmptyState icon={{ ios: 'qrcode', android: 'qr_code_2' }} title={t('mobile.attendanceQr.staffCode.offTitle')} body={t('mobile.attendanceQr.staffCode.offBody')}>
-          <Button label={t('common.back')} onPress={() => router.back()} />
+          <Button variant="secondary" label={t('common.back')} onPress={() => router.back()} />
         </EmptyState>
       </Screen>
     );
@@ -70,6 +71,7 @@ export default function StaffCodeScreen() {
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[5] }}>
       {header}
+      <ScreenBand title={t('mobile.attendanceQr.staffCode.title')} />
       {session ? (
         <Shown schoolId={school.schoolId} schoolName={school.schoolName} session={session} onClosed={() => router.back()} />
       ) : (
@@ -116,7 +118,9 @@ function Setup({ schoolId, schoolName, campusIds, onOpened }: { schoolId: string
     <View style={{ gap: spacing[4] }}>
       <Card>
         <Text variant="heading">{t('mobile.attendanceQr.staffCode.setupTitle', { school: schoolName })}</Text>
-        <Text tone="muted">{t('mobile.attendanceQr.staffCode.setupBody')}</Text>
+        <Text variant="callout" tone="muted">
+          {t('mobile.attendanceQr.staffCode.setupBody')}
+        </Text>
       </Card>
       {myCampus ? (
         <ChoiceChips
@@ -147,9 +151,9 @@ function Setup({ schoolId, schoolName, campusIds, onOpened }: { schoolId: string
         onChange={setLateAfter}
       />
       {failureKey ? (
-        <Text accessibilityRole="alert" variant="label" tone="destructive">
+        <Notice tone="danger" accessibilityRole="alert">
           {t(`mobile.attendanceQr.staffCode.failure.${failureKey}`)}
-        </Text>
+        </Notice>
       ) : error ? (
         <ProblemBanner error={error} fallbackTitle={t('mobile.attendanceQr.classCode.failure.title')} fallbackBody={t('mobile.attendanceQr.classCode.failure.body')} />
       ) : null}
@@ -191,10 +195,10 @@ function Shown({ schoolId, schoolName, session, onClosed }: { schoolId: string; 
   return (
     <View style={{ gap: spacing[4] }}>
       <View style={{ gap: spacing[1], alignItems: 'center' }}>
-        <Text variant="title" style={{ textAlign: 'center' }}>
+        <Text variant="title2" style={{ textAlign: 'center' }}>
           {schoolName}
         </Text>
-        <Text tone="muted" style={{ textAlign: 'center' }}>
+        <Text variant="callout" tone="muted" style={{ textAlign: 'center' }}>
           {t('mobile.attendanceQr.staffCode.shownUntil', { until: formatClock(session.closesAt, locale, session.timeZone) })}
         </Text>
       </View>

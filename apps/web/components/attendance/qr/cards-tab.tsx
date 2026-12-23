@@ -44,7 +44,7 @@ function CardsTabBody() {
   return (
     <div className="flex flex-col gap-6" data-testid="cards-tab">
       <div>
-        <h2 className="text-lg font-bold">{t("title")}</h2>
+        <h2 className="text-heading">{t("title")}</h2>
         <p className="text-muted-foreground">{t("intro")}</p>
       </div>
       <LimitsNotice context="cards" methods={methods.data?.methods} />
@@ -80,8 +80,8 @@ function SuspectedCopies() {
   const t = useTranslations("school.attendanceQr.cardsTab");
   const filters: CardFilters = { kind: "ALL", state: "LIVE", suspectedCopy: true };
   return (
-    <section aria-labelledby="alerts-title" className="flex flex-col gap-3 rounded-2xl border border-warning/60 bg-warning/5 p-4" data-testid="suspected-alerts">
-      <h3 id="alerts-title" className="flex items-center gap-2 text-lg font-bold">
+    <section aria-labelledby="alerts-title" className="flex flex-col gap-3 rounded-lg border border-warning/60 bg-warning/5 p-4" data-testid="suspected-alerts">
+      <h3 id="alerts-title" className="flex items-center gap-2 text-heading">
         <TriangleAlertIcon className="size-5" aria-hidden />
         {t("alerts.title")}
       </h3>
@@ -144,7 +144,7 @@ function CardRow({ card, alert, slug, onRevoke }: { card: CredentialView; alert:
   const tc = useTranslations("school.attendanceQr.card");
   const formatInstant = useFormatInstant();
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border bg-card p-3" data-testid={`card-row-${card.id}`}>
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-card p-3" data-testid={`card-row-${card.id}`}>
       <div className="min-w-0 flex-1">
         <p className="font-semibold break-words">{card.displayName}</p>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
@@ -157,12 +157,12 @@ function CardRow({ card, alert, slug, onRevoke }: { card: CredentialView; alert:
       </div>
       <div className="flex flex-wrap gap-2">
         {card.subjectKind === "STUDENT" && card.studentId ? (
-          <Button variant="outline" size="sm" className="min-h-11" asChild>
+          <Button variant="outline" size="sm" asChild>
             <Link href={studentPath(slug, card.studentId)}>{t("openStudent")}</Link>
           </Button>
         ) : null}
         {card.state === "LIVE" ? (
-          <Button variant={alert ? "default" : "outline"} size="sm" className="min-h-11" onClick={onRevoke} aria-label={t("revokeFor", { name: card.displayName })} data-testid={`revoke-${card.id}`}>
+          <Button variant={alert ? "default" : "outline"} size="sm" onClick={onRevoke} aria-label={t("revokeFor", { name: card.displayName })} data-testid={`revoke-${card.id}`}>
             {tc("revoke")}
           </Button>
         ) : null}

@@ -51,7 +51,7 @@ export function TutorGroupsTab({ profile, userId }: { profile: TutorProfile; use
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div>
-            <Button type="button" className="min-h-11" onClick={() => setDialog({ kind: "create" })} data-testid="new-class">
+            <Button type="button" onClick={() => setDialog({ kind: "create" })} data-testid="new-class">
               <PlusIcon aria-hidden />
               {t("newClass")}
             </Button>
@@ -83,9 +83,9 @@ export function ClassCard({ mine, onEdit, onSection, onArchive }: { mine: ClassM
   const actions = classActions(mine.status);
   const status = mine.status ?? "DRAFT";
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border p-4" data-testid="tutor-class" data-status={status}>
+    <li className="flex flex-col gap-3 rounded-lg border p-4" data-testid="tutor-class" data-status={status}>
       <div className="flex flex-wrap items-start gap-4">
-        <div className="aspect-video w-32 shrink-0 overflow-hidden rounded-xl bg-muted">
+        <div className="aspect-video w-32 shrink-0 overflow-hidden rounded-lg bg-muted">
           <MediaImage
             mediaId={mine.imageMediaId}
             variant="THUMB"
@@ -102,7 +102,7 @@ export function ClassCard({ mine, onEdit, onSection, onArchive }: { mine: ClassM
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-lg font-bold break-words">{mine.title}</h3>
+            <h3 className="text-heading break-words">{mine.title}</h3>
             <ToneBadge tone={CLASS_TONES[status]} testId="class-status">
               {tc(status)}
             </ToneBadge>
@@ -134,20 +134,20 @@ export function ClassCard({ mine, onEdit, onSection, onArchive }: { mine: ClassM
       <Sections mine={mine} />
       <div className="flex flex-wrap gap-2">
         {actions.edit ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={onEdit} data-testid="edit-class">
+          <Button type="button" variant="outline" onClick={onEdit} data-testid="edit-class">
             <PencilIcon aria-hidden />
             {t("edit")}
           </Button>
         ) : null}
         {actions.submit ? <SubmitButton classId={mine.id ?? ""} /> : null}
         {actions.addSection ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={onSection} data-testid="add-section">
+          <Button type="button" variant="outline" onClick={onSection} data-testid="add-section">
             <CalendarPlusIcon aria-hidden />
             {t("addTime")}
           </Button>
         ) : null}
         {actions.archive ? (
-          <Button type="button" variant="ghost" className="min-h-11" onClick={onArchive} data-testid="archive-class">
+          <Button type="button" variant="ghost" onClick={onArchive} data-testid="archive-class">
             <ArchiveIcon aria-hidden />
             {t("archive")}
           </Button>
@@ -175,7 +175,7 @@ function SectionLine({ section, minutes, maxLearners, home }: { section: Section
   const rhythm = useRhythm();
   return (
     <li>
-      <Link href={tutorSectionHref(section.id ?? "")} className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3 hover:bg-accent/40" data-testid="tutor-section-line">
+      <Link href={tutorSectionHref(section.id ?? "")} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 hover:bg-accent/40" data-testid="tutor-section-line">
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{rhythm.line({ firstSessionAt: firstInstantOf(section) }, minutes)}</p>
           <p className="text-sm text-muted-foreground">
@@ -199,7 +199,7 @@ function SubmitButton({ classId }: { classId: string }) {
   });
   return (
     <div className="flex flex-col gap-1">
-      <Button type="button" className="min-h-11" disabled={submit.isPending} onClick={() => submit.mutate()} data-testid="submit-class">
+      <Button type="button" disabled={submit.isPending} onClick={() => submit.mutate()} data-testid="submit-class">
         <SendIcon aria-hidden />
         {t("submit")}
       </Button>

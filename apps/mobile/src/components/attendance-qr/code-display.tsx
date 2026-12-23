@@ -4,7 +4,7 @@ import { ActivityIndicator, AppState, View, useWindowDimensions } from 'react-na
 import QRCode from 'react-native-qrcode-svg';
 import { useTranslations } from 'use-intl';
 
-import { Button, Text } from '@/components/ui';
+import { Button, Notice, Text } from '@/components/ui';
 import { ApiRequestError, problemOf } from '@/lib/api-error';
 import {
   REFRESH_RETRY_MS,
@@ -39,7 +39,7 @@ export type DisplayStop = 'closed' | 'forbidden';
  */
 export function CodeDisplay({ schoolId, sessionId, onStopped }: { schoolId: string; sessionId: string; onStopped?: (reason: DisplayStop) => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const { width } = useWindowDimensions();
   const [bank, setBank] = useState<CodeBank | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -127,10 +127,9 @@ export function CodeDisplay({ schoolId, sessionId, onStopped }: { schoolId: stri
 
   if (stopped) {
     return (
-      <View accessibilityRole="alert" style={{ padding: spacing[4], borderRadius: radii.xl, borderWidth: 2, borderColor: colors.destructive, gap: spacing[2] }}>
-        <Text variant="heading">{t(stopped === 'closed' ? 'mobile.attendanceQr.display.closedTitle' : 'mobile.attendanceQr.display.forbiddenTitle')}</Text>
-        <Text>{t(stopped === 'closed' ? 'mobile.attendanceQr.display.closedBody' : 'mobile.attendanceQr.display.forbiddenBody')}</Text>
-      </View>
+      <Notice tone="danger" accessibilityRole="alert" title={t(stopped === 'closed' ? 'mobile.attendanceQr.display.closedTitle' : 'mobile.attendanceQr.display.forbiddenTitle')}>
+        {t(stopped === 'closed' ? 'mobile.attendanceQr.display.closedBody' : 'mobile.attendanceQr.display.forbiddenBody')}
+      </Notice>
     );
   }
 
@@ -141,11 +140,11 @@ export function CodeDisplay({ schoolId, sessionId, onStopped }: { schoolId: stri
           accessible
           accessibilityRole="image"
           accessibilityLabel={t('mobile.attendanceQr.display.qrLabel')}
-          style={{ backgroundColor: '#FFFFFF', padding: 20, borderRadius: radii['2xl'] }}>
+          style={{ backgroundColor: '#FFFFFF', padding: 20, borderRadius: radiusRoles.card }}>
           <QRCode value={window.payload} size={qrSize} color="#000000" backgroundColor="#FFFFFF" ecl="M" quietZone={0} />
         </View>
       ) : (
-        <View style={{ height: qrSize + 40, width: qrSize + 40, alignItems: 'center', justifyContent: 'center', gap: spacing[3], borderRadius: radii['2xl'], backgroundColor: colors.muted }}>
+        <View style={{ height: qrSize + 40, width: qrSize + 40, alignItems: 'center', justifyContent: 'center', gap: spacing[3], borderRadius: radiusRoles.card, backgroundColor: colors.muted }}>
           {offline ? (
             <>
               <Text variant="heading" style={{ textAlign: 'center' }}>
@@ -155,7 +154,8 @@ export function CodeDisplay({ schoolId, sessionId, onStopped }: { schoolId: stri
                 {t(bank ? 'mobile.attendanceQr.display.endedBody' : 'mobile.attendanceQr.display.noCodesBody')}
               </Text>
               <Button
-                variant="ghost"
+                variant="secondary"
+                size="medium"
                 fullWidth={false}
                 label={t('common.retry')}
                 onPress={() => {
@@ -175,33 +175,27 @@ export function CodeDisplay({ schoolId, sessionId, onStopped }: { schoolId: stri
           <Text variant="label" style={{ textAlign: 'center' }} accessibilityLabel={t('mobile.attendanceQr.display.countdownLabel', { seconds: countdown.seconds })}>
             {t('mobile.attendanceQr.display.countdown', { seconds: countdown.seconds })}
           </Text>
-          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ height: 8, borderRadius: 4, backgroundColor: colors.muted, overflow: 'hidden' }}>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ height: 8, borderRadius: 4, backgroundColor: colors.raised, overflow: 'hidden' }}>
             <View style={{ height: 8, width: `${Math.round(countdown.fraction * 100)}%`, backgroundColor: colors.primary }} />
           </View>
         </View>
       ) : null}
 
       {health === 'running-low' && bank ? (
-        <Notice tone="warning" text={t(offline ? 'mobile.attendanceQr.display.runningLowOffline' : 'mobile.attendanceQr.display.runningLow', { minutes: wholeMinutes(coverageLeftMs(bank, now)) })} />
+        <Notice tone="warning" accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ alignSelf: 'stretch' }}>
+          {t(offline ? 'mobile.attendanceQr.display.runningLowOffline' : 'mobile.attendanceQr.display.runningLow', { minutes: wholeMinutes(coverageLeftMs(bank, now)) })}
+        </Notice>
       ) : null}
-      {offline && health === 'ok' ? <Notice tone="info" text={t('mobile.attendanceQr.display.offline')} /> : null}
-      {bank && clockIsOff(bank) ? <Notice tone="info" text={t('mobile.attendanceQr.display.clockOff')} /> : null}
+      {offline && health === 'ok' ? <Notice tone="info" accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ alignSelf: 'stretch' }}>
+          {t('mobile.attendanceQr.display.offline')}
+        </Notice> : null}
+      {bank && clockIsOff(bank) ? <Notice tone="info" accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ alignSelf: 'stretch' }}>
+          {t('mobile.attendanceQr.display.clockOff')}
+        </Notice> : null}
 
       <Text variant="caption" style={{ textAlign: 'center' }}>
         {t('mobile.attendanceQr.display.brightness')}
       </Text>
-    </View>
-  );
-}
-
-function Notice({ tone, text }: { tone: 'warning' | 'info'; text: string }) {
-  const { colors, radii, spacing } = useAppTheme();
-  return (
-    <View
-      accessibilityRole="alert"
-      accessibilityLiveRegion="polite"
-      style={{ alignSelf: 'stretch', padding: spacing[3], borderRadius: radii.lg, borderWidth: 1, borderColor: tone === 'warning' ? colors.warning : colors.border, backgroundColor: colors.muted }}>
-      <Text>{text}</Text>
     </View>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, PrinterIcon, RefreshCwIcon, TriangleAlertIcon } from "lucide-react";
+import { ArrowLeftIcon, PrinterIcon, RefreshCwIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { SUPPORTED_LOCALES, type Locale } from "@school/i18n/locales";
@@ -14,6 +14,7 @@ import { parentSheetForClass, sortedForPrint, type ParentCodeEntry } from "@/lib
 import { SelectField } from "./fields";
 import { useIssuedCodes } from "./issued-codes-context";
 import { useSchool } from "./school-context";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The printable parent-code sheet: one cut-out card per child, eight per A4 page. It renders from
@@ -37,10 +38,10 @@ export function ParentCodePrintView({ classId }: { classId: string }) {
     return (
       <Card className="mx-auto max-w-lg">
         <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
-          <span className="grid size-14 place-items-center rounded-2xl bg-muted text-muted-foreground">
+          <span className="grid size-14 place-items-center rounded-lg bg-muted text-muted-foreground">
             <RefreshCwIcon className="size-7" aria-hidden />
           </span>
-          <h1 className="text-xl font-bold">{t("lostTitle")}</h1>
+          <h1 className="text-title2">{t("lostTitle")}</h1>
           <p className="max-w-sm text-muted-foreground">{t("lostBody")}</p>
           <Button asChild>
             <Link href={back}>{t("issueAgain")}</Link>
@@ -60,13 +61,13 @@ export function ParentCodePrintView({ classId }: { classId: string }) {
       <style>{`@page { size: A4; margin: 8mm; } @media print { html, body { background: #fff !important; } }`}</style>
 
       <div className="flex flex-col gap-4 print:hidden">
-        <Link href={back} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline">
+        <Link href={back} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline">
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back", { class: sheet.className })}
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold">{tClass("sheetTitle", { class: sheet.className })}</h1>
+            <h1 className="text-title1">{tClass("sheetTitle", { class: sheet.className })}</h1>
             <p className="text-muted-foreground">{t("summary", { count: cards.length, pages: pages.length })}</p>
           </div>
           <div className="flex flex-wrap items-end gap-3">
@@ -86,10 +87,7 @@ export function ParentCodePrintView({ classId }: { classId: string }) {
             </Button>
           </div>
         </div>
-        <p role="note" className="flex items-start gap-2 rounded-xl bg-warning/15 p-3 text-sm font-medium">
-          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {tc("warning")}
-        </p>
+        <Notice tone="warning" role="note">{tc("warning")}</Notice>
       </div>
 
       <div data-testid="print-pages" className="flex flex-col gap-6 print:gap-0">

@@ -97,7 +97,7 @@ export function LibraryView() {
 }
 
 const TAB_CLASS =
-  "h-12 min-h-11 flex-none gap-2 rounded-none px-3.5 text-sm font-semibold data-[state=active]:text-primary md:text-base group-data-[variant=line]/tabs-list:after:bottom-0 group-data-[variant=line]/tabs-list:after:h-[3px] group-data-[variant=line]/tabs-list:after:rounded-full group-data-[variant=line]/tabs-list:after:bg-primary";
+  "h-12 min-h-11 flex-none gap-2 rounded-none px-3.5 text-callout md:text-base";
 
 function Browse({ canContribute, canManage, resourceTypes }: { canContribute: boolean; canManage: boolean; resourceTypes: readonly string[] }) {
   const t = useTranslations("school.library");
@@ -121,7 +121,7 @@ function Browse({ canContribute, canManage, resourceTypes }: { canContribute: bo
 
   return (
     <div className="flex flex-col gap-4" data-testid="library-browse">
-      <form role="search" aria-label={t("filters.label")} className="flex flex-col gap-3 rounded-2xl border bg-card p-4" onSubmit={(event) => event.preventDefault()}>
+      <form role="search" aria-label={t("filters.label")} className="flex flex-col gap-3 rounded-lg border bg-card p-4" onSubmit={(event) => event.preventDefault()}>
         <FormField label={t("filters.search")} hint={shortSearch ? t("filters.searchShort", { min: SEARCH_MIN }) : t("filters.searchHint", { min: SEARCH_MIN })}>
           {(props) => (
             <div className="relative">

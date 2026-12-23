@@ -15,7 +15,7 @@ export function LevelMeter({ level }: { level: string }) {
     <span className="inline-flex items-center gap-2" data-level={level}>
       <span aria-hidden className="inline-flex gap-0.5">
         {MASTERY_LEVELS.slice(1).map((step, index) => (
-          <span key={step} className={cn("h-2 w-4 rounded-full", index < filled ? "bg-primary" : "bg-muted")} />
+          <span key={step} className={cn("h-2 w-4 rounded-sm", index < filled ? "bg-primary" : "bg-muted")} />
         ))}
       </span>
       <span className="text-sm font-semibold">{known ? t(level as (typeof MASTERY_LEVELS)[number]) : level}</span>

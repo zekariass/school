@@ -14,7 +14,7 @@ export async function generateMetadata() {
 /** `disputeId` is runtime data, read inside Suspense. It is the only thing in the address. */
 export default function OpsGroupDisputePage({ params }: PageProps<"/[locale]/platform/tutoring/group-disputes/[disputeId]">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-md" />}>
       <Detail params={params} />
     </Suspense>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2Icon, DownloadIcon, FileCheck2Icon, FileUpIcon, ListChecksIcon, TriangleAlertIcon, UploadIcon } from "lucide-react";
+import { DownloadIcon, FileCheck2Icon, FileUpIcon, ListChecksIcon, UploadIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -16,6 +16,7 @@ import { ck, importCsv } from "@/lib/curriculum/queries";
 import type { ImportReport, PlatformVersion } from "@/lib/curriculum/types";
 import { type VersionRules } from "@/lib/curriculum/versions";
 import { useImportRuns } from "./use-curriculum";
+import { Notice } from "@/components/ui/notice";
 
 interface Chosen {
   file: File;
@@ -80,9 +81,9 @@ export function ImportPanel({ version, rules, languages }: { version: PlatformVe
   return (
     <div className="flex flex-col gap-6" data-testid="curriculum-import">
       {rules.import ? (
-        <section aria-labelledby="cur-import-title" className="flex flex-col gap-4 rounded-3xl border bg-card p-4">
+        <section aria-labelledby="cur-import-title" className="flex flex-col gap-4 rounded-lg border bg-card p-4">
           <div className="flex flex-col gap-1">
-            <h2 id="cur-import-title" className="text-lg font-bold">
+            <h2 id="cur-import-title" className="text-heading">
               {t("title")}
             </h2>
             <p className="text-sm text-muted-foreground">{t("help")}</p>
@@ -106,11 +107,11 @@ export function ImportPanel({ version, rules, languages }: { version: PlatformVe
                 setChosen(problem ? null : { file, digest: null });
               }}
             />
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => input.current?.click()}>
+            <Button type="button" variant="outline" onClick={() => input.current?.click()}>
               <FileUpIcon aria-hidden />
               {chosen ? t("chooseAnother") : t("choose")}
             </Button>
-            <Button type="button" variant="ghost" className="min-h-11" onClick={download}>
+            <Button type="button" variant="ghost" onClick={download}>
               <DownloadIcon aria-hidden />
               {t("template")}
             </Button>
@@ -126,31 +127,31 @@ export function ImportPanel({ version, rules, languages }: { version: PlatformVe
             </p>
           ) : null}
           <div className="flex flex-wrap gap-2">
-            <Button type="button" className="min-h-11" disabled={!chosen || run.isPending} onClick={() => run.mutate({ dryRun: true })} data-testid="curriculum-import-check">
+            <Button type="button" disabled={!chosen || run.isPending} onClick={() => run.mutate({ dryRun: true })} data-testid="curriculum-import-check">
               <ListChecksIcon aria-hidden />
               {run.isPending && run.variables?.dryRun ? t("checking") : t("check")}
             </Button>
-            <Button type="button" className="min-h-11" variant="secondary" disabled={!canCommit} onClick={() => run.mutate({ dryRun: false })} data-testid="curriculum-import-commit">
+            <Button type="button" variant="secondary" disabled={!canCommit} onClick={() => run.mutate({ dryRun: false })} data-testid="curriculum-import-commit">
               <UploadIcon aria-hidden />
               {run.isPending && run.variables?.dryRun === false ? t("committing") : t("commit")}
             </Button>
           </div>
           {!report ? <p className="text-sm text-muted-foreground">{t("checkFirst")}</p> : null}
           {staleFile ? (
-            <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+            <Notice tone="danger" role="alert">
               {t("fileChanged")}
-            </p>
+            </Notice>
           ) : null}
           {run.isError ? (
-            <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+            <Notice tone="danger" role="alert">
               {errorMessage(run.error, t("failed"))}
-            </p>
+            </Notice>
           ) : null}
         </section>
       ) : (
-        <p role="note" className="rounded-2xl bg-muted p-3 text-sm" data-testid="curriculum-import-draft-only">
+        <Notice tone="neutral" role="note" data-testid="curriculum-import-draft-only">
           {t("draftOnly")}
-        </p>
+        </Notice>
       )}
 
       {report && summary ? <Report report={report} summary={summary} /> : null}
@@ -163,19 +164,17 @@ function Report({ report, summary }: { report: ImportReport; summary: ReturnType
   const t = useTranslations("console.curriculum.import.report");
   return (
     <section aria-labelledby="cur-import-report" className="flex flex-col gap-4" data-testid="curriculum-import-report">
-      <h2 id="cur-import-report" className="text-lg font-bold">
+      <h2 id="cur-import-report" className="text-heading">
         {report.dryRun ? t("checked") : t("done")}
       </h2>
       {summary.clean ? (
-        <p role="status" className="flex items-center gap-2 text-sm font-semibold text-meadow-800 dark:text-meadow-200">
-          <CheckCircle2Icon aria-hidden className="size-5" />
+        <Notice tone="success" role="status">
           {summary.committed ? t("writtenAll") : t("noProblems", { rows: summary.rows })}
-        </p>
+        </Notice>
       ) : (
-        <p role="alert" className="flex items-center gap-2 text-sm font-semibold text-destructive">
-          <TriangleAlertIcon aria-hidden className="size-5" />
+        <Notice tone="danger" role="alert">
           {t("problems", { count: summary.problems })}
-        </p>
+        </Notice>
       )}
       <div className="grid gap-3 sm:grid-cols-3">
         <StatTile icon={FileCheck2Icon} tone="meadow" value={summary.created} label={report.dryRun ? t("created") : t("createdDone")} testId="curriculum-import-created" />
@@ -184,7 +183,7 @@ function Report({ report, summary }: { report: ImportReport; summary: ReturnType
       </div>
       <ul className="grid gap-2 text-sm sm:grid-cols-2">
         {IMPORT_KINDS.map((kind) => (
-          <li key={kind} className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2">
+          <li key={kind} className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2">
             <span className="font-medium">{t(`kind.${kind}`)}</span>
             <span className="text-muted-foreground">{t("tally", { created: report[kind].created, updated: report[kind].updated, unchanged: report[kind].unchanged })}</span>
           </li>
@@ -226,7 +225,7 @@ function History({ versionId }: { versionId: string }) {
   const runs = useImportRuns(versionId);
   return (
     <section aria-labelledby="cur-import-history" className="flex flex-col gap-2">
-      <h2 id="cur-import-history" className="text-lg font-bold">
+      <h2 id="cur-import-history" className="text-heading">
         {t("title")}
       </h2>
       {runs.isPending ? <LoadingRows rows={2} /> : null}
@@ -235,7 +234,7 @@ function History({ versionId }: { versionId: string }) {
       {runs.isSuccess && runs.data.length > 0 ? (
         <ul className="flex flex-col gap-1.5" data-testid="curriculum-import-history">
           {runs.data.map((run) => (
-            <li key={run.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-card p-3 text-sm">
+            <li key={run.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3 text-sm">
               <span className="font-semibold">{formatInstant(run.importedAt)}</span>
               <span className="text-muted-foreground">{t("rows", { count: run.rowCount })}</span>
               <span className="font-mono text-xs text-muted-foreground" title={run.fileSha256}>

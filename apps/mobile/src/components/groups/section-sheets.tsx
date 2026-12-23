@@ -150,7 +150,7 @@ export function SectionSheet({ classId, section, onClose, onSaved }: { classId: 
 
       {save.isError ? <ProblemBanner error={save.error} fallbackTitle={t('mobile.groups.tutor.sectionForm.saveFailed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
       <Button label={t(section ? 'mobile.groups.tutor.form.saveChanges' : 'mobile.groups.tutor.sectionForm.add')} loading={save.isPending} onPress={submit} />
-      <Button variant="ghost" label={t('common.cancel')} onPress={onClose} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={onClose} />
     </Sheet>
   );
 }
@@ -186,7 +186,7 @@ export function MoveDeadlineSheet({ section, onClose }: { section: SectionMine; 
       <ChoiceField label={t('mobile.groups.tutor.sectionForm.deadlineTime')} noneLabel={t('mobile.groups.tutor.sectionForm.startChoose')} value={time} options={QUARTERS} onChange={setTime} />
       {move.isError ? <ProblemBanner error={move.error} fallbackTitle={t('mobile.groups.tutor.deadline.failed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
       <Button label={t('mobile.groups.tutor.deadline.confirm')} disabled={!instant} loading={move.isPending} onPress={() => move.mutate()} />
-      <Button variant="ghost" label={t('common.cancel')} onPress={onClose} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={onClose} />
     </Sheet>
   );
 }
@@ -220,7 +220,7 @@ export function CancelSectionSheet({ section, onClose }: { section: SectionMine;
       />
       {cancel.isError ? <ProblemBanner error={cancel.error} fallbackTitle={t('mobile.groups.tutor.cancelSection.failed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
       <Button variant="destructive" label={t('mobile.groups.tutor.cancelSection.confirm')} disabled={!reason} loading={cancel.isPending} onPress={() => cancel.mutate()} />
-      <Button variant="ghost" label={t('mobile.groups.cancel.keep')} onPress={onClose} />
+      <Button variant="secondary" label={t('mobile.groups.cancel.keep')} onPress={onClose} />
     </Sheet>
   );
 }

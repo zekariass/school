@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, Card, EmptyState, Text } from '@/components/ui';
+import { Button, Card, EmptyState, Notice, SectionLabel, Text } from '@/components/ui';
 import { ApiRequestError, problemOf } from '@/lib/api-error';
 import { useFormatCivilDate, useFormatInstant } from '@/lib/calendar/use-format-instant';
 import { shouldLookUpSchools } from '@/lib/feed/notification-school';
@@ -293,20 +293,20 @@ function PlanBody({ plan, schoolId }: { plan: LessonPlan; schoolId: string }) {
           </View>
           <Text variant="caption">{t('mobile.lessonPlans.format', { name: pickLabel(plan.template.name, locale) })}</Text>
           {plan.template.sample ? (
-            <Card accessibilityRole="summary">
-              <Text>{t('mobile.lessonPlans.sample.notice')}</Text>
-            </Card>
+            <Notice tone="info" accessibilityRole="summary">
+              {t('mobile.lessonPlans.sample.notice')}
+            </Notice>
           ) : null}
         </View>
 
         {error ? (
-          <Text tone="destructive" accessibilityLiveRegion="polite">
+          <Notice tone="danger" accessibilityLiveRegion="polite">
             {error}
-          </Text>
+          </Notice>
         ) : null}
 
         {conflict ? (
-          <Card accessibilityRole="alert" style={{ gap: spacing[3] }}>
+          <Card accessibilityRole="alert" style={{ gap: spacing[3], borderWidth: 1.5, borderColor: colors.warning }}>
             <Text variant="heading">{t('mobile.lessonPlans.conflict.title')}</Text>
             <Text>{t('mobile.lessonPlans.conflict.body')}</Text>
             <Button label={t('mobile.lessonPlans.conflict.keepMine')} loading={busy === 'save'} onPress={() => void save(conflict.newer)} />
@@ -376,7 +376,7 @@ function Reviews({ plan }: { plan: LessonPlan }) {
   const ordered = [...plan.reviews].sort((a, b) => b.decidedAt.localeCompare(a.decidedAt));
   return (
     <View style={{ gap: spacing[2] }}>
-      <Text variant="heading">{t('mobile.lessonPlans.history.title')}</Text>
+      <SectionLabel label={t('mobile.lessonPlans.history.title')} />
       {ordered.map((review) => (
         <Card key={review.id} style={{ gap: spacing[1] }}>
           <Text variant="label">

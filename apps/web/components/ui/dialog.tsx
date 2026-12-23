@@ -40,7 +40,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
+        "fixed inset-0 z-50 bg-scrim/60 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
         className
       )}
       {...props}
@@ -63,7 +63,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto rounded-3xl border bg-background p-6 shadow-xl duration-200 max-h-[calc(100dvh-2rem)] sm:p-7 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:max-w-lg",
+          "fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto rounded-2xl border bg-card p-6 duration-200 max-h-[calc(100dvh-2rem)] sm:p-7 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:max-w-140",
           className
         )}
         {...props}
@@ -72,7 +72,7 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="absolute end-3 top-3 grid size-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5"
+            className="absolute end-3 top-3 grid size-11 place-items-center rounded-full bg-raised text-foreground transition-colors hover:bg-pressed focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5"
           >
             <XIcon />
             <span className="sr-only">{t("close")}</span>
@@ -128,7 +128,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-xl leading-tight font-extrabold", className)}
+      className={cn("font-heading text-title2", className)}
       {...props}
     />
   )
@@ -141,21 +141,21 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-callout text-muted-foreground", className)}
       {...props}
     />
   )
 }
 
 const DIALOG_ICON_TONES = {
-  brand: "bg-accent text-primary",
-  danger: "bg-destructive/10 text-destructive",
+  brand: "bg-primary-soft text-brand",
+  danger: "bg-danger-soft text-destructive",
 } as const
 
 /** A soft tile with the dialog's icon, shown beside the title. Decoration only. */
 function DialogIcon({ icon: Icon, tone = "brand" }: { icon: LucideIcon; tone?: keyof typeof DIALOG_ICON_TONES }) {
   return (
-    <span aria-hidden className={cn("grid size-12 shrink-0 place-items-center rounded-2xl", DIALOG_ICON_TONES[tone])}>
+    <span aria-hidden className={cn("grid size-12 shrink-0 place-items-center rounded-md", DIALOG_ICON_TONES[tone])}>
       <Icon className="size-6" />
     </span>
   )

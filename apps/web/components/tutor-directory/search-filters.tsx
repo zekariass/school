@@ -72,10 +72,10 @@ export function SearchFilters({
 
   return (
     <div className="flex flex-col gap-3" data-testid="directory-filters">
-      <Button type="button" variant="outline" className="min-h-11 self-start lg:hidden" aria-expanded={!folded} aria-controls={panelId} onClick={() => setFolded((f) => !f)}>
+      <Button type="button" variant="outline" className="self-start lg:hidden" aria-expanded={!folded} aria-controls={panelId} onClick={() => setFolded((f) => !f)}>
         <FilterIcon className="size-4" aria-hidden />
         {tf("toggle")}
-        {active > 0 ? <span className="ms-1 rounded-full bg-primary px-2 text-xs font-bold text-primary-foreground">{active}</span> : null}
+        {active > 0 ? <span className="ms-1 rounded-sm bg-primary px-2 text-xs font-bold text-primary-foreground">{active}</span> : null}
       </Button>
       <form
         id={panelId}
@@ -83,7 +83,7 @@ export function SearchFilters({
         role="search"
         aria-label={tf("label")}
         autoComplete="off"
-        className={cn("flex-col gap-5 rounded-2xl border bg-card p-4 lg:flex", folded ? "hidden" : "flex")}
+        className={cn("flex-col gap-5 rounded-lg border bg-card p-4 lg:flex", folded ? "hidden" : "flex")}
         onSubmit={(event) => {
           event.preventDefault();
           if (problems.q || problems.price || problems.time) {
@@ -203,7 +203,7 @@ export function SearchFilters({
         </Block>
 
         <div>
-          <Button type="button" variant="ghost" className="min-h-11 px-0" aria-expanded={more} onClick={() => setMore((open) => !open)}>
+          <Button type="button" variant="ghost" className="px-0" aria-expanded={more} onClick={() => setMore((open) => !open)}>
             {more ? tf("fewer") : tf("more")}
           </Button>
         </div>

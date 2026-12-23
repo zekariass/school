@@ -8,6 +8,7 @@ import { useProblemText } from "@/components/tutors/shared";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LESSONS_GC_MS, acceptFamilyNotice, fetchFamilyNotice, lk } from "@/lib/lessons/queries";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The family notice (the lesson's audio and video pass through a third-party provider): shown when the hold answered 409
@@ -34,20 +35,20 @@ export function FamilyNoticeStep({ onAccepted }: { onAccepted: () => void }) {
     <Card data-testid="family-notice" role="region" aria-label={t("title")}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <ShieldCheckIcon className="size-5 text-primary" aria-hidden />
+          <ShieldCheckIcon className="size-5 text-brand" aria-hidden />
           {data.title ?? t("title")}
         </CardTitle>
         <CardDescription>{t("lead")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <div className="max-h-72 overflow-y-auto rounded-2xl bg-muted/50 p-4 text-sm leading-relaxed whitespace-pre-wrap" tabIndex={0} aria-label={t("textLabel")}>
+        <div className="max-h-72 overflow-y-auto rounded-lg bg-muted/50 p-4 text-sm leading-relaxed whitespace-pre-wrap" tabIndex={0} aria-label={t("textLabel")}>
           {data.content}
         </div>
         {data.versionLabel ? <p className="text-xs text-muted-foreground">{t("version", { version: data.versionLabel })}</p> : null}
         {accept.isError ? (
-          <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+          <Notice tone="danger" role="alert">
             {problemText(accept.error, t("acceptFailed"))}
-          </p>
+          </Notice>
         ) : null}
         <Button type="button" className="min-h-12 self-start" disabled={accept.isPending || !data.versionId} onClick={() => data.versionId && accept.mutate(data.versionId)} data-testid="notice-accept">
           {accept.isPending ? t("accepting") : t("accept")}

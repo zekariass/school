@@ -33,7 +33,7 @@ function Saved() {
         <TutorCard key={card.tutorId} card={card} />
       ))}
       {saved.isError ? <Failure error={saved.error} fallback={t('mobile.tutoring.saved.loadFailed')} onRetry={() => void saved.fetchNextPage()} /> : null}
-      {saved.hasNextPage && !saved.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={saved.isFetchingNextPage} onPress={() => void saved.fetchNextPage()} /> : null}
+      {saved.hasNextPage && !saved.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={saved.isFetchingNextPage} onPress={() => void saved.fetchNextPage()} /> : null}
     </View>
   );
 }

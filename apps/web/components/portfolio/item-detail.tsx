@@ -36,6 +36,7 @@ import { ReviewDialog } from "./review-dialog";
 import { ShareDialog } from "./share-dialog";
 import { GateNotice } from "./gate-notice";
 import { parseGateError, type PortfolioGateError } from "@/lib/portfolio/consent-error";
+import { Notice } from "@/components/ui/notice";
 
 // Formal feedback (with its rubric picker) is loaded only for an item that has some to show or to write.
 const FeedbackPanel = lazy(() => import("./feedback-panel").then((m) => ({ default: m.FeedbackPanel })));
@@ -117,7 +118,7 @@ function ItemBody({ item, selfStudentId }: { item: PortfolioItem; selfStudentId?
             </span>
           ) : null}
         </div>
-        <h1 className="text-3xl font-bold break-words" data-testid="portfolio-item-title">
+        <h1 className="text-title1 break-words" data-testid="portfolio-item-title">
           {item.title?.trim() || t("untitled")}
         </h1>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
@@ -142,7 +143,7 @@ function ItemBody({ item, selfStudentId }: { item: PortfolioItem; selfStudentId?
       {item.reviewNote && (item.status === "CHANGES_REQUESTED" || item.status === "REJECTED" || item.status === "APPROVED") ? (
         <section
           aria-labelledby="portfolio-note-title"
-          className="flex flex-col gap-1 rounded-xl border border-warning/50 bg-warning/10 p-4 text-sm"
+          className="flex flex-col gap-1 rounded-lg border border-warning/50 bg-warning/10 p-4 text-sm"
           data-testid="portfolio-review-note-shown"
         >
           <h2 id="portfolio-note-title" className="font-bold">
@@ -170,7 +171,7 @@ function ItemBody({ item, selfStudentId }: { item: PortfolioItem; selfStudentId?
 
       {actions.report ? (
         <div>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setReporting(true)} data-testid="portfolio-action-report">
+          <Button type="button" variant="ghost" className="w-fit" size="sm" onClick={() => setReporting(true)} data-testid="portfolio-action-report">
             <FlagIcon aria-hidden />
             {tActions("report")}
           </Button>
@@ -178,20 +179,20 @@ function ItemBody({ item, selfStudentId }: { item: PortfolioItem; selfStudentId?
       ) : null}
 
       {item.textContent ? (
-        <p className="rounded-xl bg-muted/40 p-4 text-base leading-relaxed break-words whitespace-pre-wrap" data-testid="portfolio-item-text">
+        <p className="rounded-lg bg-muted/40 p-4 text-base leading-relaxed break-words whitespace-pre-wrap" data-testid="portfolio-item-text">
           {item.textContent}
         </p>
       ) : null}
       <ItemMedia item={item} />
       {item.description ? (
         <section className="flex flex-col gap-1">
-          <h2 className="text-lg font-bold">{t("description")}</h2>
+          <h2 className="text-heading">{t("description")}</h2>
           <p className="break-words whitespace-pre-wrap">{item.description}</p>
         </section>
       ) : null}
       {item.reflection ? (
         <section className="flex flex-col gap-1">
-          <h2 className="text-lg font-bold">{t("reflection")}</h2>
+          <h2 className="text-heading">{t("reflection")}</h2>
           <p className="break-words whitespace-pre-wrap" data-testid="portfolio-item-reflection">
             {item.reflection}
           </p>
@@ -199,10 +200,10 @@ function ItemBody({ item, selfStudentId }: { item: PortfolioItem; selfStudentId?
       ) : null}
       {item.taggedStudents && item.taggedStudents.length > 0 ? (
         <section className="flex flex-col gap-1">
-          <h2 className="text-lg font-bold">{t("tagged")}</h2>
+          <h2 className="text-heading">{t("tagged")}</h2>
           <ul className="flex flex-wrap gap-1.5">
             {item.taggedStudents.map((tag) => (
-              <li key={tag.studentId} className="rounded-full bg-muted px-3 py-1 text-sm font-medium">
+              <li key={tag.studentId} className="rounded-md bg-muted px-3 py-1 text-sm font-medium">
                 {tag.displayName ?? t("taggedUnnamed")}
               </li>
             ))}
@@ -351,9 +352,9 @@ function ActionBar({
       {actions.featureSchool || actions.featureClass ? <p className="text-sm text-muted-foreground">{t("featureHelp")}</p> : null}
       {gate ? <GateNotice error={gate} audience="reviewer" /> : null}
       {failure ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="portfolio-action-error">
+        <Notice tone="danger" role="alert" data-testid="portfolio-action-error">
           {failure}
-        </p>
+        </Notice>
       ) : null}
     </div>
   );

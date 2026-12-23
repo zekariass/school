@@ -5,7 +5,8 @@ import { useTranslations } from 'use-intl';
 
 import { ConsentItemCard, type ConsentTarget } from '@/components/family/consent-item-card';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Card, EmptyState, Screen, Text } from '@/components/ui';
+import { ScreenBand } from '@/components/band';
+import { EmptyState, Notice, Screen, SectionLabel, Text } from '@/components/ui';
 import { ApiRequestError } from '@/lib/api-error';
 import { useMyConsents, useRecordConsent } from '@/lib/family/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -91,12 +92,12 @@ export default function ConsentScreen() {
           }}
         />
       }>
-      <Text tone="muted">{t('consent.subtitle')}</Text>
+      <ScreenBand title={t('consent.title')} subtitle={t('consent.subtitle')} />
 
       <View accessibilityLiveRegion="polite" style={{ gap: spacing[2] }}>
-        {notice === 'outdated' ? <Text tone="destructive">{t('consent.versionOutdated')}</Text> : null}
-        {notice === 'gone' ? <Text tone="destructive">{t('consent.childNotFound')}</Text> : null}
-        {notice === 'saved' ? <Text variant="label">{t('consent.saved')}</Text> : null}
+        {notice === 'outdated' ? <Notice tone="warning">{t('consent.versionOutdated')}</Notice> : null}
+        {notice === 'gone' ? <Notice tone="danger">{t('consent.childNotFound')}</Notice> : null}
+        {notice === 'saved' ? <Notice tone="success">{t('consent.saved')}</Notice> : null}
         {genericError ? (
           <ProblemBanner error={genericError} fallbackTitle={t('status.errorTitle')} fallbackBody={t('consent.saveFailed')} />
         ) : null}
@@ -116,10 +117,14 @@ export default function ConsentScreen() {
       ) : null}
 
       {data?.children.map((child) => (
-        <Card key={`${child.studentId}:${child.schoolId}`}>
-          <Text variant="heading">{child.childName}</Text>
-          <Text tone="muted">{child.schoolName}</Text>
-          <Text variant="label">{t('consent.perChild', { child: child.childName })}</Text>
+        <View key={`${child.studentId}:${child.schoolId}`} style={{ gap: spacing[3] }}>
+          <View style={{ gap: 2 }}>
+            <Text variant="title2">{child.childName}</Text>
+            <Text variant="callout" tone="muted">
+              {child.schoolName}
+            </Text>
+          </View>
+          <Notice tone="info">{t('consent.perChild', { child: child.childName })}</Notice>
           {orderedChildItems(child.items).map((item) => (
             <ConsentItemCard
               key={item.consentType}
@@ -131,17 +136,19 @@ export default function ConsentScreen() {
               }
             />
           ))}
-        </Card>
+        </View>
       ))}
 
       {data && data.account.length > 0 ? (
-        <Card>
-          <Text variant="heading">{t('consent.accountTitle')}</Text>
-          <Text tone="muted">{t('consent.accountIntro')}</Text>
+        <View style={{ gap: spacing[3] }}>
+          <SectionLabel label={t('consent.accountTitle')} />
+          <Text variant="callout" tone="muted">
+            {t('consent.accountIntro')}
+          </Text>
           {data.account.map((item) => (
             <ConsentItemCard key={item.consentType} item={item} busy={record.isPending} onDecide={(action) => confirmDecision({ item }, action)} />
           ))}
-        </Card>
+        </View>
       ) : null}
     </Screen>
   );

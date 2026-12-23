@@ -124,7 +124,7 @@ export function AccessCodeControls({
                 <DialogDescription>{t("once")}</DialogDescription>
               </DialogHeader>
             </div>
-            <p dir="ltr" className="rounded-2xl bg-muted p-4 text-center font-mono text-4xl font-bold tracking-widest select-all" data-testid="access-code-value">
+            <p dir="ltr" className="rounded-lg bg-muted p-4 text-center font-mono text-4xl font-bold tracking-widest select-all" data-testid="access-code-value">
               {code}
             </p>
             <DialogFooter>

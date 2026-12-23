@@ -12,7 +12,7 @@ import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "@/components/co
 import { ConfirmDialog } from "@/components/school/confirm-dialog";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import {
   ank,
@@ -33,6 +33,8 @@ import { cn } from "@/lib/utils";
 import { TypeBadge } from "./type-badge";
 import { useAnnouncementCapabilities, useRefreshAnnouncements } from "./use-announcements";
 import { pageContainerClass } from "@/components/school/page-header";
+import { Notice } from "@/components/ui/notice";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * `/s/{slug}/announcements/{id}/report`: for the author and school managers. Delivered, read and acknowledged are
@@ -60,12 +62,12 @@ export function ReportView({ announcementId }: { announcementId: string }) {
 
   return (
     <div className={pageContainerClass("wide")}>
-      <Link href={base} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline">
+      <Link href={base} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <h1 className="text-title1">{t("title")}</h1>
         {announcement.data ? (
           <p className="flex flex-wrap items-center gap-2 text-muted-foreground">
             <TypeBadge type={announcement.data.type} />
@@ -94,10 +96,10 @@ function Stat({ label, value, of, hint, testId }: { label: string; value: number
   const t = useTranslations("school.announcements.report");
   const pct = of !== undefined ? percent(value, of) : null;
   return (
-    <div className="flex flex-col gap-1 rounded-2xl border bg-card p-4" data-testid={testId}>
+    <div className="flex flex-col gap-1 rounded-lg border bg-card p-4" data-testid={testId}>
       <dt className="text-sm font-semibold text-muted-foreground">{label}</dt>
       <dd className="flex flex-wrap items-baseline gap-x-2">
-        <span className="text-3xl font-bold tabular-nums" data-testid={`${testId}-value`}>
+        <span className="font-heading text-numeral tabular-nums" data-testid={`${testId}-value`}>
           {value}
         </span>
         {of !== undefined ? (
@@ -107,8 +109,8 @@ function Stat({ label, value, of, hint, testId }: { label: string; value: number
         ) : null}
       </dd>
       {pct !== null ? (
-        <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
-          <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+        <div className="h-2 overflow-hidden rounded-sm bg-muted" aria-hidden>
+          <div className="h-full rounded-sm bg-primary" style={{ width: `${pct}%` }} />
         </div>
       ) : null}
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
@@ -148,31 +150,29 @@ function ChannelTable({ report }: { report: ReportSummary }) {
   ];
   return (
     <section className="flex flex-col gap-2" aria-label={t("channelsTitle")}>
-      <h2 className="text-lg font-bold">{t("channelsTitle")}</h2>
-      <div className="overflow-x-auto rounded-2xl border">
-        <Table data-testid="channel-table">
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col" />
-              <TableHead scope="col" className="text-end">{t("sent")}</TableHead>
-              <TableHead scope="col" className="text-end">{t("channelFailed")}</TableHead>
-              <TableHead scope="col" className="text-end">{t("skipped")}</TableHead>
-              <TableHead scope="col" className="text-end">{t("pending")}</TableHead>
+      <h2 className="text-heading">{t("channelsTitle")}</h2>
+      <Table data-testid="channel-table">
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col" />
+            <TableHead scope="col" className="text-end">{t("sent")}</TableHead>
+            <TableHead scope="col" className="text-end">{t("channelFailed")}</TableHead>
+            <TableHead scope="col" className="text-end">{t("skipped")}</TableHead>
+            <TableHead scope="col" className="text-end">{t("pending")}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map(({ key, counts }) => (
+            <TableRow key={key} data-testid={`channel-${key}`}>
+              <TableHead scope="row" className="font-semibold">{t(`channel.${key}`)}</TableHead>
+              <TableNumberCell>{counts.sent}</TableNumberCell>
+              <TableNumberCell className={cn(counts.failed > 0 && "font-bold text-destructive")}>{counts.failed}</TableNumberCell>
+              <TableNumberCell>{counts.skipped}</TableNumberCell>
+              <TableNumberCell>{counts.pending}</TableNumberCell>
             </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map(({ key, counts }) => (
-              <TableRow key={key} data-testid={`channel-${key}`}>
-                <TableHead scope="row" className="font-semibold">{t(`channel.${key}`)}</TableHead>
-                <TableCell className="text-end tabular-nums">{counts.sent}</TableCell>
-                <TableCell className={cn("text-end tabular-nums", counts.failed > 0 && "font-bold text-destructive")}>{counts.failed}</TableCell>
-                <TableCell className="text-end tabular-nums">{counts.skipped}</TableCell>
-                <TableCell className="text-end tabular-nums">{counts.pending}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+          ))}
+        </TableBody>
+      </Table>
     </section>
   );
 }
@@ -227,9 +227,9 @@ function Actions({
       </div>
       <p className="text-xs text-muted-foreground">{t("exportNote")}</p>
       {exportCsv.isError ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="export-error">
+        <Notice tone="danger" role="alert" data-testid="export-error">
           {errorMessage(exportCsv.error, t("exportFailed"))}
-        </p>
+        </Notice>
       ) : null}
       {reminding ? (
         <ConfirmDialog
@@ -263,7 +263,7 @@ function RecipientTable({ schoolId, announcementId, requiresAcknowledgement }: {
 
   return (
     <section className="flex flex-col gap-3" aria-label={t("recipients")}>
-      <h2 className="text-lg font-bold">{t("recipients")}</h2>
+      <h2 className="text-heading">{t("recipients")}</h2>
       <div role="group" aria-label={t("filterLabel")} className="flex flex-wrap gap-2">
         {filters.map((value) => (
           <button
@@ -272,8 +272,9 @@ function RecipientTable({ schoolId, announcementId, requiresAcknowledgement }: {
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
             data-testid={`recipient-filter-${value}`}
-            className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", filter === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", filter === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
           >
+            <ChipCheck selected={filter === value} />
             {t(`filters.${value}`)}
           </button>
         ))}
@@ -286,54 +287,52 @@ function RecipientTable({ schoolId, announcementId, requiresAcknowledgement }: {
         <EmptyNotice>{t("table.empty")}</EmptyNotice>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border">
-            <Table data-testid="recipient-table">
-              <caption className="sr-only">{t("table.caption")}</caption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("table.name")}</TableHead>
-                  <TableHead scope="col">{t("table.role")}</TableHead>
-                  <TableHead scope="col">{t("table.contact")}</TableHead>
-                  <TableHead scope="col">{t("table.push")}</TableHead>
-                  <TableHead scope="col">{t("table.email")}</TableHead>
-                  <TableHead scope="col">{t("table.sms")}</TableHead>
-                  <TableHead scope="col">{t("table.read")}</TableHead>
-                  {requiresAcknowledgement ? <TableHead scope="col">{t("table.acknowledged")}</TableHead> : null}
+          <Table data-testid="recipient-table">
+            <caption className="sr-only">{t("table.caption")}</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("table.name")}</TableHead>
+                <TableHead scope="col">{t("table.role")}</TableHead>
+                <TableHead scope="col">{t("table.contact")}</TableHead>
+                <TableHead scope="col">{t("table.push")}</TableHead>
+                <TableHead scope="col">{t("table.email")}</TableHead>
+                <TableHead scope="col">{t("table.sms")}</TableHead>
+                <TableHead scope="col">{t("table.read")}</TableHead>
+                {requiresAcknowledgement ? <TableHead scope="col">{t("table.acknowledged")}</TableHead> : null}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((r) => (
+                <TableRow key={r.userId} data-testid="recipient-row">
+                  <TableCell className="min-w-40 font-medium">
+                    {r.displayName}
+                    {r.viaStudentName ? <span className="block text-xs font-normal text-muted-foreground">{t("table.child")}: {r.viaStudentName}</span> : null}
+                  </TableCell>
+                  <TableCell>{t(`roles.${r.role}`)}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground">
+                    {r.maskedPhone ? <span className="block">{r.maskedPhone}</span> : null}
+                    {r.maskedEmail ? <span className="block">{r.maskedEmail}</span> : null}
+                  </TableCell>
+                  <StateCell state={r.push} />
+                  <StateCell state={r.email} />
+                  <StateCell state={r.sms} />
+                  <TableCell>{r.readAt ? format(r.readAt) : <span className="text-muted-foreground">{t("table.notYet")}</span>}</TableCell>
+                  {requiresAcknowledgement ? (
+                    <TableCell>
+                      {r.acknowledgedAt ? (
+                        <>
+                          {format(r.acknowledgedAt)}
+                          {typeof r.acknowledgedRevision === "number" ? <span className="block text-xs text-muted-foreground">{t("table.version", { revision: r.acknowledgedRevision })}</span> : null}
+                        </>
+                      ) : (
+                        <span className="text-muted-foreground">{t("table.notYet")}</span>
+                      )}
+                    </TableCell>
+                  ) : null}
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((r) => (
-                  <TableRow key={r.userId} data-testid="recipient-row">
-                    <TableCell className="min-w-40 font-medium">
-                      {r.displayName}
-                      {r.viaStudentName ? <span className="block text-xs font-normal text-muted-foreground">{t("table.child")}: {r.viaStudentName}</span> : null}
-                    </TableCell>
-                    <TableCell>{t(`roles.${r.role}`)}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {r.maskedPhone ? <span className="block">{r.maskedPhone}</span> : null}
-                      {r.maskedEmail ? <span className="block">{r.maskedEmail}</span> : null}
-                    </TableCell>
-                    <StateCell state={r.push} />
-                    <StateCell state={r.email} />
-                    <StateCell state={r.sms} />
-                    <TableCell>{r.readAt ? format(r.readAt) : <span className="text-muted-foreground">{t("table.notYet")}</span>}</TableCell>
-                    {requiresAcknowledgement ? (
-                      <TableCell>
-                        {r.acknowledgedAt ? (
-                          <>
-                            {format(r.acknowledgedAt)}
-                            {typeof r.acknowledgedRevision === "number" ? <span className="block text-xs text-muted-foreground">{t("table.version", { revision: r.acknowledgedRevision })}</span> : null}
-                          </>
-                        ) : (
-                          <span className="text-muted-foreground">{t("table.notYet")}</span>
-                        )}
-                      </TableCell>
-                    ) : null}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
           <LoadMore hasMore={!!query.hasNextPage} loading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()} />
         </>
       )}

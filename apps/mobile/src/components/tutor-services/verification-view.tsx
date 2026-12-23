@@ -166,8 +166,8 @@ function UploadButton({ code, userId, label }: { code: string; userId: string; l
 
   return (
     <View style={{ gap: 8 }}>
-      <Button label={label} variant="ghost" loading={stage === 'working'} onPress={() => void run('library')} />
-      <Button label={t('mobile.tutorVerification.takePhoto')} variant="ghost" disabled={stage === 'working'} onPress={() => void run('camera')} />
+      <Button label={label} variant="secondary" loading={stage === 'working'} onPress={() => void run('library')} />
+      <Button label={t('mobile.tutorVerification.takePhoto')} variant="secondary" disabled={stage === 'working'} onPress={() => void run('camera')} />
       {message ? (
         <Text variant="caption" accessibilityRole="alert">
           {message}

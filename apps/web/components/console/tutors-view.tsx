@@ -25,6 +25,7 @@ import { SECTION_ICONS } from "./section-icons";
 import { ReasonDialog } from "./tutor-dialogs";
 import { SuspendControls } from "./tutor-parts";
 import { ClassReviewList } from "./tutor-class-reviews";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * `/platform/tutors`: the verification requests (one status at a time, oldest first), the listings waiting for
@@ -79,7 +80,7 @@ function RequestsList() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-2xl border bg-card p-3">
+      <div className="rounded-lg border bg-card p-3">
         <ChipGroup
           label={t("filters.status")}
           testId="tutor-filter-status"
@@ -107,7 +108,7 @@ export function RequestRow({ item }: { item: TutorQueueItem }) {
   const formatInstant = useFormatInstant();
   return (
     <li data-testid="tutor-request-row" data-status={item.status}>
-      <Link href={`/platform/tutors/${item.requestId}`} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 hover:bg-accent/40">
+      <Link href={`/platform/tutors/${item.requestId}`} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 hover:bg-accent/40">
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{item.displayName}</p>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -190,7 +191,7 @@ export function ListingCard({ item }: { item: TutorListingReviewItem }) {
   };
 
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="tutor-listing" data-rev={item.contentRev}>
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="tutor-listing" data-rev={item.contentRev}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold">{item.displayName}</p>
@@ -203,11 +204,11 @@ export function ListingCard({ item }: { item: TutorListingReviewItem }) {
       </div>
       <div className="flex items-start gap-4">
         {item.photoMediaId ? (
-          <span className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-2xl bg-muted">
+          <span className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-md bg-muted">
             <MediaImage mediaId={item.photoMediaId} variant="SMALL" alt={t("listing.photoAlt")} width={96} height={96} className="size-full object-cover" fallback={<span className="px-2 text-center text-xs text-muted-foreground">{t("listing.noPhoto")}</span>} />
           </span>
         ) : (
-          <span className="grid size-24 shrink-0 place-items-center rounded-2xl bg-muted px-2 text-center text-xs text-muted-foreground">{t("listing.noPhoto")}</span>
+          <span className="grid size-24 shrink-0 place-items-center rounded-md bg-muted px-2 text-center text-xs text-muted-foreground">{t("listing.noPhoto")}</span>
         )}
         <div className="min-w-0">
           <p className="text-lg font-bold">{item.headline}</p>
@@ -233,9 +234,9 @@ export function ListingCard({ item }: { item: TutorListingReviewItem }) {
         </div>
       </div>
       {changed ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {t("listing.changed")}
-        </p>
+        </Notice>
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" size="sm" onClick={() => setDialog("approve")} data-testid="tutor-listing-approve">

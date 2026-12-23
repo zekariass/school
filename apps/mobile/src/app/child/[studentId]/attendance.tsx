@@ -8,7 +8,7 @@ import { AbsenceReportCard } from '@/components/absence/report-card';
 import { AbsenceReportSheet } from '@/components/absence/report-form';
 import { styleOf } from '@/components/attendance/status-style';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
+import { Button, EmptyState, ListGroup, Notice, Screen, SectionLabel, Text } from '@/components/ui';
 import { ScreenBand } from '@/components/band';
 import { canCancel } from '@/lib/absence/form';
 import { useAttendanceHistory, useCancelAbsence, useMyAbsenceReports, type AttendanceHistoryItem } from '@/lib/absence/queries';
@@ -42,7 +42,7 @@ export default function ChildAttendance() {
           <ProblemBanner error={children.error} fallbackTitle={t('mobile.points.child.errorTitle')} fallbackBody={t('mobile.points.child.errorBody')} onRetry={() => void children.refetch()} />
         ) : (
           <EmptyState icon={{ ios: 'person.crop.circle.badge.questionmark', android: 'help' }} title={t('mobile.points.child.notFoundTitle')} body={t('mobile.points.child.notFoundBody')}>
-            <Button label={t('common.back')} onPress={() => router.back()} />
+            <Button variant="secondary" label={t('common.back')} onPress={() => router.back()} />
           </EmptyState>
         )}
       </Screen>
@@ -56,22 +56,20 @@ export default function ChildAttendance() {
       edges={['bottom']}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void children.refetch().finally(() => setRefreshing(false)); }} tintColor={colors.primary} />}
       contentStyle={{ gap: spacing[5] }}>
-      <Stack.Screen options={{ title: t('mobile.attendance.guardian.titleFor', { name: firstName }) }} />
-      <ScreenBand title={t('mobile.attendance.guardian.titleFor', { name: firstName })} icon={{ ios: 'checklist', android: 'checklist' }} />
+      <Stack.Screen options={{ title: t('mobile.attendance.guardian.titleFor', { name: firstName }), headerTitle: '' }} />
+      <ScreenBand title={t('mobile.attendance.guardian.titleFor', { name: firstName })} />
       {sent ? (
-        <Card accessibilityRole="alert" accessibilityLiveRegion="polite">
-          <Text variant="label" tone="primary">
-            {t('mobile.absence.sent', { name: firstName })}
-          </Text>
-        </Card>
+        <Notice tone="success" accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {t('mobile.absence.sent', { name: firstName })}
+        </Notice>
       ) : null}
 
       {child.schools.map((school) => (
         <View key={school.schoolId} style={{ gap: spacing[4] }}>
-          {child.schools.length > 1 ? <Text variant="heading">{school.schoolName}</Text> : null}
+          {child.schools.length > 1 ? <SectionLabel label={school.schoolName} /> : null}
           <Button label={t('mobile.absence.report', { name: firstName })} onPress={() => { setSent(false); setReportFor(school.schoolId); }} />
           <MyReports schoolId={school.schoolId} studentId={child.studentId} />
-          {child.permissions.canViewAcademics ? <History schoolId={school.schoolId} studentId={child.studentId} /> : <Card><Text>{t('mobile.attendance.guardian.noAccess')}</Text></Card>}
+          {child.permissions.canViewAcademics ? <History schoolId={school.schoolId} studentId={child.studentId} /> : <Notice tone="neutral">{t('mobile.attendance.guardian.noAccess')}</Notice>}
         </View>
       ))}
 
@@ -98,14 +96,14 @@ function MyReports({ schoolId, studentId }: { schoolId: string; studentId: strin
 
   return (
     <View style={{ gap: spacing[3] }}>
-      <Text variant="heading">{t('mobile.absence.mine.title')}</Text>
+      <SectionLabel label={t('mobile.absence.mine.title')} />
       {cancel.isError ? <ProblemBanner error={cancel.error} fallbackTitle={t('mobile.absence.cancel.failedTitle')} fallbackBody={t('mobile.absence.cancel.failedBody')} /> : null}
       {reports.isPending ? (
         <ActivityIndicator color={colors.primary} />
       ) : reports.isError ? (
         <ProblemBanner error={reports.error} fallbackTitle={t('mobile.absence.mine.errorTitle')} fallbackBody={t('mobile.absence.mine.errorBody')} onRetry={() => void reports.refetch()} />
       ) : items.length === 0 ? (
-        <Text tone="muted">{t('mobile.absence.mine.empty')}</Text>
+        <Text variant="callout" tone="muted">{t('mobile.absence.mine.empty')}</Text>
       ) : (
         items.map((report) => (
           <AbsenceReportCard
@@ -115,7 +113,7 @@ function MyReports({ schoolId, studentId }: { schoolId: string; studentId: strin
           />
         ))
       )}
-      {reports.hasNextPage ? <Button variant="ghost" label={t('mobile.absence.loadMore')} loading={reports.isFetchingNextPage} onPress={() => void reports.fetchNextPage()} /> : null}
+      {reports.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.absence.loadMore')} loading={reports.isFetchingNextPage} onPress={() => void reports.fetchNextPage()} /> : null}
     </View>
   );
 }
@@ -128,7 +126,7 @@ function History({ schoolId, studentId }: { schoolId: string; studentId: string 
 
   return (
     <View style={{ gap: spacing[3] }}>
-      <Text variant="heading">{t('mobile.attendance.guardian.history')}</Text>
+      <SectionLabel label={t('mobile.attendance.guardian.history')} />
       {history.isPending ? (
         <ActivityIndicator color={colors.primary} />
       ) : history.isError ? (
@@ -136,34 +134,43 @@ function History({ schoolId, studentId }: { schoolId: string; studentId: string 
       ) : items.length === 0 ? (
         <Text tone="muted">{t('mobile.attendance.guardian.historyEmpty')}</Text>
       ) : (
-        <Card style={{ gap: 0, padding: spacing[2] }}>
+        <ListGroup>
           {items.map((item) => (
             <HistoryRow key={item.recordId} item={item} />
           ))}
-        </Card>
+        </ListGroup>
       )}
-      {history.hasNextPage ? <Button variant="ghost" label={t('mobile.absence.loadMore')} loading={history.isFetchingNextPage} onPress={() => void history.fetchNextPage()} /> : null}
+      {history.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.absence.loadMore')} loading={history.isFetchingNextPage} onPress={() => void history.fetchNextPage()} /> : null}
     </View>
   );
 }
 
 function HistoryRow({ item }: { item: AttendanceHistoryItem }) {
   const t = useTranslations();
-  const { colors, spacing } = useAppTheme();
+  const { colors, radiusRoles, borderWidths, spacing } = useAppTheme();
   const format = useFormatCivilDate();
   const look = styleOf(isAttendanceStatus(item.status) ? item.status : null);
   const status = t(look.labelKey);
   const detail = item.status === 'LATE' && item.minutesLate ? `${status} · ${t('mobile.attendance.hint.minutesLate', { minutes: item.minutesLate })}` : status;
   return (
-    <View accessible accessibilityLabel={`${format(item.date)}, ${item.className}, ${detail}`} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3] }}>
-      <SymbolView name={{ ...look.symbol, web: look.symbol.android } as SymbolViewProps['name']} size={26} tintColor={look.accent(colors)} />
-      <View style={{ flex: 1 }}>
-        <Text variant="label">{format(item.date)}</Text>
-        <Text variant="caption" numberOfLines={1}>
-          {item.className}
-        </Text>
+    <View>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ height: borderWidths.hairline, marginStart: 16 + 40 + 12, backgroundColor: colors.border }} />
+      <View accessible accessibilityLabel={`${format(item.date)}, ${item.className}, ${detail}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, paddingVertical: spacing[3] }}>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ width: 40, height: 40, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.raised }}>
+          <SymbolView name={{ ...look.symbol, web: look.symbol.android } as SymbolViewProps['name']} size={22} tintColor={look.accent(colors)} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="label" numberOfLines={1}>
+            {format(item.date)} · {item.className}
+          </Text>
+          <Text variant="caption" style={{ color: look.accent(colors) }}>
+            {detail}
+          </Text>
+        </View>
       </View>
-      <Text style={{ color: look.accent(colors) }}>{detail}</Text>
     </View>
   );
 }

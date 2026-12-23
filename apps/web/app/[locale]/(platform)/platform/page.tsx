@@ -20,7 +20,7 @@ export default function PlatformHomePage() {
   return (
     <div className={pageContainerClass("wide")}>
       <Header />
-      <Suspense fallback={<Skeleton className="h-40 rounded-2xl" />}>
+      <Suspense fallback={<Skeleton className="h-40 rounded-md" />}>
         <Sections />
       </Suspense>
     </div>
@@ -45,16 +45,16 @@ async function Sections() {
             <li key={section.id}>
               <Link
                 href={section.href}
-                className="group flex h-full items-start gap-4 rounded-3xl border bg-card p-4 shadow-xs transition-all outline-none hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="group flex h-full items-start gap-4 rounded-lg border bg-card p-4 transition-all outline-none hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                <span aria-hidden className={cn("grid size-12 shrink-0 place-items-center rounded-2xl transition-transform group-hover:scale-105", SECTION_TONES[section.id])}>
-                  <Icon className="size-6" />
+                <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-md", SECTION_TONES[section.id])}>
+                  <Icon className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-lg font-extrabold">{t(`nav.${section.id}`)}</span>
-                  <span className="block text-sm text-muted-foreground">{t(`overview.${section.id}`)}</span>
+                  <span className="block font-heading text-heading">{t(`nav.${section.id}`)}</span>
+                  <span className="block text-callout text-muted-foreground">{t(`overview.${section.id}`)}</span>
                 </span>
-                <ArrowRightIcon aria-hidden className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
+                <ArrowRightIcon aria-hidden className="mt-1 size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
               </Link>
             </li>
           );

@@ -68,7 +68,7 @@ function Lessons({ scope }: { scope: Scope }) {
         <LessonCard key={lesson.id} lesson={lesson} />
       ))}
       {lessons.isError ? <Failure error={lessons.error} fallback={t('mobile.lessons.tutor.loadFailed')} onRetry={() => void lessons.fetchNextPage()} /> : null}
-      {lessons.hasNextPage && !lessons.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={lessons.isFetchingNextPage} onPress={() => void lessons.fetchNextPage()} /> : null}
+      {lessons.hasNextPage && !lessons.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={lessons.isFetchingNextPage} onPress={() => void lessons.fetchNextPage()} /> : null}
     </View>
   );
 }

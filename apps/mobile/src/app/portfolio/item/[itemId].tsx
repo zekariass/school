@@ -16,7 +16,7 @@ import { ReviewSheet } from '@/components/portfolio/review-sheet';
 import { ShareSheet } from '@/components/portfolio/share-sheet';
 import { StatusBadge } from '@/components/portfolio/status-badge';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, Card, EmptyState, Text } from '@/components/ui';
+import { Button, Card, EmptyState, Notice, SectionLabel, Tag, Text } from '@/components/ui';
 import { ApiRequestError } from '@/lib/api-error';
 import { useFormatCivilDate, useFormatInstant } from '@/lib/calendar/use-format-instant';
 import { shouldLookUpSchools } from '@/lib/feed/notification-school';
@@ -72,7 +72,7 @@ export default function ItemScreen() {
 
 function ItemView({ item }: { item: PortfolioItem }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
   const queryClient = useQueryClient();
   const formatDate = useFormatCivilDate();
   const formatInstant = useFormatInstant();
@@ -151,43 +151,45 @@ function ItemView({ item }: { item: PortfolioItem }) {
           <Text variant="title">{title}</Text>
           {studentName ? <Text>{studentName}</Text> : null}
           <Text variant="caption">{[t(ITEM_TYPE_LABEL[item.itemType]), date].filter(Boolean).join(' · ')}</Text>
+        </View>
+
+        <Card>
           <View style={{ flexDirection: 'row', gap: spacing[2], alignItems: 'center', flexWrap: 'wrap' }}>
             <StatusBadge status={item.status} />
-            {item.featured ? <Text variant="caption">{item.featuredScope === 'SCHOOL' ? t('mobile.portfolio.featuredSchool') : t('mobile.portfolio.featured')}</Text> : null}
+            {item.featured ? <Tag tone="warning" label={item.featuredScope === 'SCHOOL' ? t('mobile.portfolio.featuredSchool') : t('mobile.portfolio.featured')} /> : null}
           </View>
-          <Text variant="caption">{t(STATUS_HINT[item.status])}</Text>
+          <Text variant="callout">{t(STATUS_HINT[item.status])}</Text>
           {item.sharedToStory ? <Text variant="caption">{t('mobile.portfolio.item.shared', { when: formatInstant(item.sharedToStory.sharedAt) })}</Text> : null}
           <Text variant="caption">{t('mobile.portfolio.item.audience', { audience: t(VISIBILITY_LABEL[item.effectiveVisibility]) })}</Text>
           {isLoweredByCap(item) ? <Text variant="caption">{t('mobile.portfolio.item.loweredByCap', { chosen: t(VISIBILITY_LABEL[item.visibility]) })}</Text> : null}
           {item.submittedAt ? <Text variant="caption">{t('mobile.portfolio.item.submittedOn', { when: formatInstant(item.submittedAt) })}</Text> : null}
-        </View>
+        </Card>
 
         {item.reviewNote ? (
-          <Card accessibilityLabel={t('mobile.portfolio.item.noteTitle')}>
+          <Card accessibilityLabel={t('mobile.portfolio.item.noteTitle')} style={{ borderWidth: 1.5, borderColor: colors.primary }}>
             <Text variant="label">{t('mobile.portfolio.item.noteTitle')}</Text>
             <Text>{item.reviewNote}</Text>
           </Card>
         ) : null}
 
         {notice ? (
-          <View accessibilityRole="alert" style={{ gap: spacing[1], padding: spacing[4], borderRadius: radii.xl, borderWidth: 2, borderColor: colors.warning, backgroundColor: colors.muted }}>
-            <Text variant="label">{notice === 'hidden' ? t('mobile.portfolio.withheld.title') : t('mobile.portfolio.withheld.warningTitle')}</Text>
-            <Text>{notice === 'hidden' ? t('mobile.portfolio.withheld.body') : t('mobile.portfolio.withheld.warningBody')}</Text>
-          </View>
+          <Notice tone="warning" title={notice === 'hidden' ? t('mobile.portfolio.withheld.title') : t('mobile.portfolio.withheld.warningTitle')} accessibilityRole="alert">
+            {notice === 'hidden' ? t('mobile.portfolio.withheld.body') : t('mobile.portfolio.withheld.warningBody')}
+          </Notice>
         ) : null}
 
         <MediaGallery media={item.media} title={title} />
 
         {item.textContent ? <Text>{item.textContent}</Text> : null}
         {item.description ? (
-          <View style={{ gap: 2 }}>
-            <Text variant="label">{t('mobile.portfolio.item.description')}</Text>
+          <View style={{ gap: spacing[2] }}>
+            <SectionLabel label={t('mobile.portfolio.item.description')} />
             <Text>{item.description}</Text>
           </View>
         ) : null}
         {item.reflection ? (
-          <View style={{ gap: 2 }}>
-            <Text variant="label">{t('mobile.portfolio.item.reflection')}</Text>
+          <View style={{ gap: spacing[2] }}>
+            <SectionLabel label={t('mobile.portfolio.item.reflection')} />
             <Text>{item.reflection}</Text>
           </View>
         ) : null}
@@ -200,10 +202,9 @@ function ItemView({ item }: { item: PortfolioItem }) {
 
         <ConsentPanel gate={gate?.kind === 'consent_missing' ? gate : null} known={new Map()} mode="review" />
         {gate?.kind === 'confirmation_required' ? (
-          <View accessibilityRole="alert" style={{ gap: spacing[1] }}>
-            <Text variant="label">{t('mobile.portfolio.gate.title')}</Text>
-            <Text>{t('mobile.portfolio.gate.confirmationReview')}</Text>
-          </View>
+          <Notice tone="warning" title={t('mobile.portfolio.gate.title')} accessibilityRole="alert">
+            {t('mobile.portfolio.gate.confirmationReview')}
+          </Notice>
         ) : null}
         {problem ? (
           <ProblemBanner error={problem} fallbackTitle={t('mobile.portfolio.item.actionFailedTitle')} fallbackBody={t('mobile.portfolio.item.actionFailedBody')} />
@@ -233,7 +234,7 @@ function ItemView({ item }: { item: PortfolioItem }) {
             />
           ) : null}
           {can.canUnarchive ? <Button variant="ghost" label={t('mobile.portfolio.item.unarchive')} loading={busy === 'unarchive'} onPress={() => void change('unarchive', () => unarchiveItem(item.schoolId, item.id))} /> : null}
-          {canReportPortfolioItem(item) ? <Button variant="ghost" label={t('mobile.moderation.action')} onPress={() => setReporting(true)} /> : null}
+          {canReportPortfolioItem(item) ? <Button fullWidth={false} variant="ghost" label={t('mobile.moderation.action')} onPress={() => setReporting(true)} /> : null}
           {can.canDelete ? (
             <Button
               variant="destructive"

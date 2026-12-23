@@ -31,6 +31,7 @@ import {
 } from "@/lib/fees/queries";
 import { Money, PaymentStatusBadge, useMoney, useProblemMessage } from "./fees-ui";
 import { useOnce } from "./use-once";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * One recorded payment and the decisions its state offers: verify or reject while it waits, void once verified. The buttons
@@ -61,13 +62,13 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={`${base}/payments`} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-primary underline-offset-4 hover:underline">
+      <Link href={`${base}/payments`} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-brand underline-offset-4 hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-2xl font-bold">
+          <h2 className="text-title1">
             <Money minor={data.amountMinor} currency={data.currencyCode} /> · {tm(data.method)}
           </h2>
           <p className="text-muted-foreground">
@@ -79,9 +80,9 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
         <PaymentStatusBadge status={data.status} />
       </div>
 
-      {data.status === "PENDING" ? <p className="rounded-2xl bg-muted p-4 text-sm">{t("pendingNote")}</p> : null}
-      {data.singlePerson ? <p className="rounded-2xl border border-dashed p-4 text-sm">{t("singlePerson")}</p> : null}
-      {data.verificationMode === "CASH_SESSION" ? <p className="rounded-2xl border border-dashed p-4 text-sm">{t("acceptedInSession")}</p> : null}
+      {data.status === "PENDING" ? <Notice tone="neutral">{t("pendingNote")}</Notice> : null}
+      {data.singlePerson ? <p className="rounded-lg border border-dashed p-4 text-sm">{t("singlePerson")}</p> : null}
+      {data.verificationMode === "CASH_SESSION" ? <p className="rounded-lg border border-dashed p-4 text-sm">{t("acceptedInSession")}</p> : null}
 
       <Card className="shadow-none">
         <CardContent>
@@ -90,7 +91,7 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
             <Fact label={t("reference")}>{data.reference ?? t("noReference")}</Fact>
             <Fact label={t("invoice")}>
               {data.invoiceId ? (
-                <Link href={`${base}/invoices/${data.invoiceId}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+                <Link href={`${base}/invoices/${data.invoiceId}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
                   {data.invoiceNumber ?? t("openInvoice")}
                 </Link>
               ) : (

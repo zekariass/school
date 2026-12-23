@@ -20,7 +20,7 @@ export function ShowClassCodeButton({ cls, canOpen }: { cls: Pick<ClassView, "id
   const methods = useMethods();
   if (!canOpen || cls.status !== "ACTIVE" || !hasMethod(methods.data?.methods, "QR_ROTATING")) return null;
   return (
-    <Button variant="outline" size="sm" className="min-h-11" asChild data-testid="show-class-code">
+    <Button variant="outline" size="sm" asChild data-testid="show-class-code">
       <Link href={`/s/${encodeURIComponent(school.slug)}/classes/${cls.id}/attendance-code`}>
         <QrCodeIcon className="size-4" aria-hidden />
         {t("title")}
@@ -36,7 +36,7 @@ export function ShowStaffCodeButton() {
   const methods = useMethods();
   if (!canOpenStaffCode(permissions) || !methods.data?.staffAttendanceEnabled || !hasMethod(methods.data.methods, "QR_ROTATING")) return null;
   return (
-    <Button variant="outline" size="sm" className="min-h-11" asChild data-testid="show-staff-code">
+    <Button variant="outline" size="sm" asChild data-testid="show-staff-code">
       <Link href={`/s/${encodeURIComponent(school.slug)}/attendance/staff-code`}>
         <QrCodeIcon className="size-4" aria-hidden />
         {t("button")}

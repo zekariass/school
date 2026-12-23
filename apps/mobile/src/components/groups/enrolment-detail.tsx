@@ -132,12 +132,12 @@ function Body({ enrolment }: { enrolment: GroupEnrolment }) {
       ) : null}
 
       {hasGroupReceipt(enrolment.status) && enrolment.id ? (
-        <Button variant="ghost" label={t('mobile.groups.enrolment.receipt')} onPress={() => router.push({ pathname: '/tutor-directory/group-receipt/[enrolmentId]', params: { enrolmentId: enrolment.id! } })} />
+        <Button variant="secondary" label={t('mobile.groups.enrolment.receipt')} onPress={() => router.push({ pathname: '/tutor-directory/group-receipt/[enrolmentId]', params: { enrolmentId: enrolment.id! } })} />
       ) : null}
       {/* M50: absent while reviews are off in the country; otherwise "Rate this class" from the API's `review.canReview` and the family's own review. */}
       {enrolment.id ? <ReviewPanel source={{ kind: 'enrolment', id: enrolment.id }} state={enrolment.review} /> : null}
 
-      {enrolment.classId ? <Button variant="ghost" label={t('mobile.groups.enrolment.viewClass')} onPress={() => router.push({ pathname: '/tutor-directory/group-class/[classId]', params: { classId: enrolment.classId! } })} /> : null}
+      {enrolment.classId ? <Button variant="secondary" label={t('mobile.groups.enrolment.viewClass')} onPress={() => router.push({ pathname: '/tutor-directory/group-class/[classId]', params: { classId: enrolment.classId! } })} /> : null}
       {tutorId && status !== 'HELD' && status !== 'EXPIRED' ? <Button variant="ghost" label={t('mobile.groups.enrolment.report')} onPress={() => setReporting(true)} /> : null}
 
       {cancelling && enrolment.id ? <CancelEnrolmentSheet enrolmentId={enrolment.id} onClose={() => setCancelling(false)} /> : null}
@@ -150,7 +150,7 @@ function Body({ enrolment }: { enrolment: GroupEnrolment }) {
 /** One class: its number, day and time in the person's zone, its state, and Join / Watch while the API's `canJoin` says so. */
 function SessionRow({ enrolmentId, session, now }: { enrolmentId: string | undefined; session: GroupSession; now: number }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const times = useGroupTimes();
   const [disputing, setDisputing] = useState(false);
   const state = sessionJoinState(session, now);
@@ -161,7 +161,7 @@ function SessionRow({ enrolmentId, session, now }: { enrolmentId: string | undef
   const id = session.id;
   const dispute = groupDisputeState(session);
   return (
-    <View style={{ gap: spacing[2], padding: spacing[3], borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+    <View style={{ gap: spacing[2], padding: spacing[3], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
       <Text variant="label">{t('mobile.groups.enrolment.sessionNumber', { number: session.seq ?? 0 })}</Text>
       <Text>{times.when(session.startsAt)}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
@@ -172,7 +172,7 @@ function SessionRow({ enrolmentId, session, now }: { enrolmentId: string | undef
       {dispute === 'open' ? <Text variant="caption">{t('mobile.groups.dispute.open')}</Text> : null}
       {dispute === 'refunded' ? <Text variant="caption">{t('mobile.groups.dispute.decidedRefunded')}</Text> : null}
       {dispute === 'completed' ? <Text variant="caption">{t('mobile.groups.dispute.decidedCompleted')}</Text> : null}
-      {session.canDispute === true && id && enrolmentId ? <Button variant="ghost" label={t('mobile.groups.dispute.button')} onPress={() => setDisputing(true)} /> : null}
+      {session.canDispute === true && id && enrolmentId ? <Button variant="secondary" label={t('mobile.groups.dispute.button')} onPress={() => setDisputing(true)} /> : null}
       {disputing && id && enrolmentId ? (
         <GroupDisputeSheet enrolmentId={enrolmentId} sessionId={id} until={session.disputeUntil ? times.when(session.disputeUntil) : ''} onClose={() => setDisputing(false)} />
       ) : null}
@@ -180,7 +180,7 @@ function SessionRow({ enrolmentId, session, now }: { enrolmentId: string | undef
         <>
           <Button label={t('mobile.groups.enrolment.join')} onPress={() => router.push({ pathname: '/tutor-classroom/group/[sessionId]', params: groupRoomParams(id, 'family') })} />
           {/* The API sends no observer flag for a group session yet (M47b `canObserve`): Watch follows Join and a refusal is shown in the API's words. */}
-          <Button variant="ghost" label={t('mobile.groups.enrolment.watch')} onPress={() => router.push({ pathname: '/tutor-classroom/group/[sessionId]', params: groupRoomParams(id, 'watch') })} />
+          <Button variant="secondary" label={t('mobile.groups.enrolment.watch')} onPress={() => router.push({ pathname: '/tutor-classroom/group/[sessionId]', params: groupRoomParams(id, 'watch') })} />
         </>
       ) : state === 'later' ? (
         <Text variant="caption">{opensAt ? t('mobile.groups.enrolment.opensAt', { when: opensAt }) : t('mobile.groups.enrolment.opensSoon')}</Text>

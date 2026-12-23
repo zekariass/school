@@ -11,7 +11,7 @@ export async function generateMetadata() {
 export default function StaffAttendanceCodePage({ searchParams }: PageProps<"/[locale]/s/[school]/attendance/staff-code">) {
   // `?session=` is runtime data, so it is read inside Suspense (cacheComponents).
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-lg" />}>
       <Code searchParams={searchParams} />
     </Suspense>
   );

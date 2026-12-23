@@ -40,7 +40,7 @@ export function ObjectiveList({ schoolId, assignmentId, canEdit }: { schoolId: s
   return (
     <section aria-labelledby="assignment-objectives-title" className="flex flex-col gap-2" data-testid="assignment-objectives">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="assignment-objectives-title" className="text-lg font-bold">
+        <h2 id="assignment-objectives-title" className="text-heading">
           {t("title")}
         </h2>
         {canEdit ? (
@@ -55,7 +55,7 @@ export function ObjectiveList({ schoolId, assignmentId, canEdit }: { schoolId: s
       ) : (
         <ul className="flex flex-col gap-1.5">
           {tags.data.map((tag) => (
-            <li key={tag.objective.id} className="flex items-start gap-2 rounded-xl border p-2.5">
+            <li key={tag.objective.id} className="flex items-start gap-2 rounded-lg border p-2.5">
               <ObjectiveLine objective={tag.objective} locale={locale} />
             </li>
           ))}
@@ -122,7 +122,7 @@ function ObjectivesDialog({ schoolId, assignmentId, current, onClose }: { school
           ) : (
             <ul className="flex flex-col gap-1.5">
               {chosen.map((objective) => (
-                <li key={objective.id} className="flex items-start gap-2 rounded-xl border p-2.5">
+                <li key={objective.id} className="flex items-start gap-2 rounded-lg border p-2.5">
                   <ObjectiveLine objective={objective} locale={locale} />
                   <Button type="button" variant="ghost" size="icon-sm" aria-label={t("remove")} onClick={() => setChosen(chosen.filter((o) => o.id !== objective.id))}>
                     <XIcon aria-hidden />
@@ -151,7 +151,7 @@ function ObjectivesDialog({ schoolId, assignmentId, current, onClose }: { school
           ) : (
             <ul className="flex max-h-56 flex-col gap-1.5 overflow-y-auto" data-testid="assignment-objective-results">
               {search.data.items.map((objective) => (
-                <li key={objective.id} className="flex items-start gap-2 rounded-xl border p-2.5">
+                <li key={objective.id} className="flex items-start gap-2 rounded-lg border p-2.5">
                   <ObjectiveLine objective={objective} locale={locale} />
                   <Button
                     type="button"

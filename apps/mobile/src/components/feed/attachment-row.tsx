@@ -32,7 +32,7 @@ export function AttachmentRow({
   onMove: (direction: -1 | 1) => void;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radii, spacing, radiusRoles } = useAppTheme();
   const busy = attachment.status === 'preparing' || attachment.status === 'uploading';
   const status =
     attachment.status === 'preparing'
@@ -44,7 +44,7 @@ export function AttachmentRow({
           : t('mobile.feed.photo.ready');
 
   return (
-    <View style={{ gap: spacing[2], padding: spacing[3], borderRadius: radii.xl, backgroundColor: colors.card, borderWidth: 1, borderColor: attachment.status === 'failed' ? colors.destructive : colors.border }}>
+    <View style={{ gap: spacing[2], padding: spacing[3], borderRadius: radiusRoles.card, backgroundColor: colors.card, borderWidth: 1, borderColor: attachment.status === 'failed' ? colors.destructive : colors.border }}>
       <View style={{ flexDirection: 'row', gap: spacing[3] }}>
         {attachment.uri ? (
           <Image

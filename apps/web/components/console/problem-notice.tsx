@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Notice } from "@/components/ui/notice";
 import { ApiRequestError } from "@/lib/api-error";
 import { errorMessage } from "@/lib/console/errors";
 
@@ -12,9 +13,9 @@ export function ProblemNotice({ error, fallback }: { error: unknown; fallback: s
   const t = useTranslations("console");
   const wait = error instanceof ApiRequestError && error.status === 429 ? error.retryAfter : undefined;
   return (
-    <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+    <Notice tone="danger" role="alert">
       {errorMessage(error, fallback)}
       {wait ? ` ${t("retryAfter", { seconds: wait })}` : ""}
-    </p>
+    </Notice>
   );
 }

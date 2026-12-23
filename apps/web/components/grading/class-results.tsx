@@ -150,7 +150,7 @@ export function ClassResultsView({ schoolId, classId, periodId, canTakeBack }: {
       {sheet.results.length === 0 ? (
         <EmptyNotice icon={TrophyIcon}>{t("empty")}</EmptyNotice>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border">
+        <div className="overflow-x-auto rounded-lg border">
           <table className="w-full border-collapse text-sm">
             <caption className="sr-only">{t("caption")}</caption>
             <thead>
@@ -223,7 +223,7 @@ export function ClassResultsView({ schoolId, classId, periodId, canTakeBack }: {
                   </td>
                   {sheet.yearEnd ? <td className="p-2">{tp(r.promotionDecision)}</td> : null}
                   <td className="p-2">
-                    <Badge variant={r.status === "PUBLISHED" ? "default" : "outline"}>{tl(r.status)}</Badge>
+                    <Badge variant={r.status === "PUBLISHED" ? "success" : "outline"}>{tl(r.status)}</Badge>
                   </td>
                   {sheet.canManage ? (
                     <td className="p-2">

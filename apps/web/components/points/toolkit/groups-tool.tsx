@@ -15,6 +15,7 @@ import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
 import { errorMessage } from "@/lib/console/errors";
 import { fetchRoster, sk, type ClassView } from "@/lib/school/queries";
+import { Notice } from "@/components/ui/notice";
 
 type By = "count" | "size";
 
@@ -104,9 +105,9 @@ export function GroupsTool({ cls }: { cls: ClassView }) {
           <>
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label={t("result")} data-testid="groups-result">
               {groups.map((ids, index) => (
-                <li key={index} className="flex flex-col gap-2 rounded-2xl border bg-card p-4" data-testid="group-card">
+                <li key={index} className="flex flex-col gap-2 rounded-lg border bg-card p-4" data-testid="group-card">
                   <h3 className="flex items-center gap-2 font-bold">
-                    <UsersRoundIcon className="size-5 text-primary" aria-hidden />
+                    <UsersRoundIcon className="size-5 text-brand" aria-hidden />
                     {t("groupName", { n: index + 1 })}
                     <span className="text-sm font-normal text-muted-foreground">{t("members", { count: ids.length })}</span>
                   </h3>
@@ -126,9 +127,9 @@ export function GroupsTool({ cls }: { cls: ClassView }) {
               <p className="text-sm text-muted-foreground">{t("saveHint")}</p>
             </div>
             {save.isError ? (
-              <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+              <Notice tone="danger" role="alert">
                 {errorMessage(save.error, t("saveFailed"))}
-              </p>
+              </Notice>
             ) : null}
           </>
         ) : null}

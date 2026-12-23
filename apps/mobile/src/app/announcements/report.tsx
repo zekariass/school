@@ -131,7 +131,7 @@ export default function ReportScreen() {
           <RefreshControl
             refreshing={list.query.isRefetching && !list.query.isFetchingNextPage}
             onRefresh={() => void Promise.all([list.query.refetch(), report.refetch(), view.refetch()])}
-            tintColor={colors.primary}
+            tintColor={colors.brand}
           />
         }
         onEndReachedThreshold={0.6}
@@ -185,7 +185,7 @@ function RecipientRow({ row }: { row: AnnouncementRecipientView }) {
       <SymbolView
         name={confirmed ? { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' } : read ? { ios: 'eye.fill', android: 'visibility', web: 'visibility' } : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }}
         size={22}
-        tintColor={confirmed ? colors.success : read ? colors.primary : colors.mutedForeground}
+        tintColor={confirmed ? colors.success : read ? colors.brand : colors.mutedForeground}
       />
       <View style={{ flex: 1 }}>
         <Text variant="label">{row.displayName}</Text>

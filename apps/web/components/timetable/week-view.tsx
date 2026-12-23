@@ -13,6 +13,7 @@ import { dayColumns, isChanged, periodLabel, teacherNames, timeLabel, zoneDiffer
 import { TIMETABLE_GC_MS, type Lesson, type Week } from "@/lib/timetable/queries";
 import { shiftWeek, weekdayName, weekWindow } from "@/lib/timetable/week";
 import { cn } from "@/lib/utils";
+import { Notice } from "@/components/ui/notice";
 
 /** One lesson: what the API sent for the date (after the day's override), in the lesson's own zone. */
 export function LessonCard({
@@ -33,7 +34,7 @@ export function LessonCard({
   const cancelled = lesson.status === "CANCELLED";
   return (
     <li
-      className={cn("flex flex-col gap-1.5 rounded-2xl border bg-card p-3 text-sm", isChanged(lesson) && "border-primary/40")}
+      className={cn("flex flex-col gap-1.5 rounded-lg border bg-card p-3 text-sm", isChanged(lesson) && "border-primary/40")}
       data-testid="lesson"
       data-status={lesson.status}
     >
@@ -65,7 +66,7 @@ export function LessonCard({
         </>
       ) : null}
       {isChanged(lesson) ? (
-        <Badge variant="outline" className="self-start border-primary/50 text-primary" data-testid="lesson-status">
+        <Badge variant="outline" className="self-start border-primary/50 text-brand" data-testid="lesson-status">
           {lesson.status === "CANCELLED" ? <BanIcon aria-hidden /> : lesson.status === "SUBSTITUTED" ? <RepeatIcon aria-hidden /> : <DoorOpenIcon aria-hidden />}
           {t(`status.${lesson.status}`)}
         </Badge>
@@ -107,7 +108,7 @@ export function WeekDays({
             {day.date === today ? <Badge>{t("today")}</Badge> : null}
           </h3>
           {day.lessons.length === 0 ? (
-            <p className="rounded-2xl border border-dashed p-3 text-sm text-muted-foreground">{t("noLessonsDay")}</p>
+            <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">{t("noLessonsDay")}</p>
           ) : (
             <ul className="flex flex-col gap-2">
               {day.lessons.map((lesson) => (
@@ -188,16 +189,16 @@ export function WeekPanel({
       ) : (
         <>
           {week.data.truncated ? (
-            <p role="status" className="rounded-2xl bg-muted p-3 text-sm">
+            <Notice tone="neutral" role="status">
               {t("truncated")}
-            </p>
+            </Notice>
           ) : null}
           {week.data.lessons.length === 0 ? (
             <EmptyNotice>{emptyText}</EmptyNotice>
           ) : (
             <>
               {changedCount(week.data.lessons) > 0 ? (
-                <p role="status" className="text-sm font-medium text-primary">
+                <p role="status" className="text-sm font-medium text-brand">
                   {t("changes", { count: changedCount(week.data.lessons) })}
                 </p>
               ) : null}

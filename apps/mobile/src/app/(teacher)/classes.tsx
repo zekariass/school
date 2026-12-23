@@ -8,7 +8,7 @@ import { SchoolAnnouncementsButton } from '@/components/announcements/school-ent
 import { StaffAttendanceButton } from '@/components/attendance/staff-entry';
 import { TodaysLessons } from '@/components/attendance/todays-lessons';
 import { StaffQrButtons } from '@/components/attendance-qr/entries';
-import { ClassCard } from '@/components/class-card';
+import { ClassCard, ClassGrid } from '@/components/class-card';
 import { LessonPlansEntry } from '@/components/lesson-plans/entry';
 import { PlaceholderScreen } from '@/components/placeholder-screen';
 import { ProblemBanner } from '@/components/problem-banner';
@@ -17,7 +17,7 @@ import { OfflineNote } from '@/components/sync/offline-note';
 import { TabHeader } from '@/components/tab-header';
 import { MyLessonsEntry } from '@/components/timetable/entries';
 import { TutorServicesEntry } from '@/components/tutor-services/entry';
-import { Button, EmptyState, Screen } from '@/components/ui';
+import { EmptyState, ListGroup, ListRow, Screen, SectionLabel } from '@/components/ui';
 import { useMyClasses } from '@/lib/people/queries';
 import { useSession } from '@/lib/session/session-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -56,12 +56,12 @@ function TeacherClasses() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}
       contentStyle={{ gap: spacing[4] }}>
       <TabHeader title={t('mobile.classes.title')} icon={{ ios: 'books.vertical.fill', android: 'menu_book' }} />
+      <OfflineNote fromCache={classes.fromCache} fetchedAt={classes.fetchedAt} />
       <PushPromptCard />
       <MyLessonsEntry />
       <TodaysLessons schoolIds={schools.map((school) => school.id)} />
       <LessonPlansEntry />
       <TutorServicesEntry />
-      <OfflineNote fromCache={classes.fromCache} fetchedAt={classes.fetchedAt} />
 
       {classes.isPending ? (
         <View style={{ paddingVertical: spacing[8] }}>
@@ -81,41 +81,44 @@ function TeacherClasses() {
           body={t('mobile.empty.teacherClasses.body')}
         />
       ) : (
-        <View style={{ gap: spacing[3] }}>
-          {mine.map((cls) => {
-            const students = t('mobile.classes.studentCount', { count: cls.studentCount });
-            const lines = [
-              cls.gradeLevelName,
-              students,
-              multiSchool ? cls.schoolName : null,
-              cls.status === 'ARCHIVED' ? t('mobile.classes.archived') : null,
-            ];
-            return (
-              <ClassCard
-                key={cls.id}
-                cls={cls}
-                lines={lines}
-                accessibilityLabel={[cls.name, cls.gradeLevelName, students].filter(Boolean).join(', ')}
-                onPress={() => router.push({ pathname: '/class/[classId]', params: { classId: cls.id } })}
-              />
-            );
-          })}
+        <View style={{ gap: spacing[5] }}>
+          <View style={{ gap: spacing[3] }}>
+            <SectionLabel label={t('nav.classes')} />
+            <ClassGrid>
+              {mine.map((cls) => {
+                const students = t('mobile.classes.studentCount', { count: cls.studentCount });
+                const lines = [cls.gradeLevelName, students, multiSchool ? cls.schoolName : null];
+                return (
+                  <ClassCard
+                    key={cls.id}
+                    cls={cls}
+                    lines={lines}
+                    tag={cls.status === 'ARCHIVED' ? t('mobile.classes.archived') : undefined}
+                    accessibilityLabel={[cls.name, cls.gradeLevelName, students].filter(Boolean).join(', ')}
+                    onPress={() => router.push({ pathname: '/class/[classId]', params: { classId: cls.id } })}
+                  />
+                );
+              })}
+            </ClassGrid>
+          </View>
           {schools.map((school) => (
-            <View key={school.id} style={{ gap: spacing[2] }}>
-              <Button
-                variant="ghost"
-                label={multiSchool ? t('mobile.feed.schoolNewsNamed', { school: school.name }) : t('mobile.feed.schoolNews')}
+            <ListGroup key={school.id}>
+              <ListRow
+                icon={{ ios: 'newspaper.fill', android: 'newspaper', web: 'newspaper' }}
+                title={multiSchool ? t('mobile.feed.schoolNewsNamed', { school: school.name }) : t('mobile.feed.schoolNews')}
                 onPress={() => router.push({ pathname: '/feed/school/[schoolId]', params: { schoolId: school.id } })}
               />
-              <SchoolAnnouncementsButton schoolId={school.id} schoolName={multiSchool ? school.name : undefined} />
-            </View>
+              <SchoolAnnouncementsButton asRow schoolId={school.id} schoolName={multiSchool ? school.name : undefined} />
+            </ListGroup>
           ))}
         </View>
       )}
-      {/* Only for a teacher who is also a staff-attendance manager or reader (from /me): never for teachers as such. */}
-      <StaffAttendanceButton />
-      {/* QR check-in of staff: scanning the staff code, and for managers showing it and scanning staff cards (each follows /me and the school's methods). */}
-      <StaffQrButtons />
+      {/* Only for a teacher who is also a staff-attendance manager or reader (from /me): never for teachers as such. The QR check-in of staff:
+          scanning the staff code, and for managers showing it and scanning staff cards (each follows /me and the school's methods). */}
+      <ListGroup label={t('mobile.attendance.staff.entry')}>
+        <StaffAttendanceButton asRow />
+        <StaffQrButtons asRows />
+      </ListGroup>
     </Screen>
   );
 }

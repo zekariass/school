@@ -53,7 +53,7 @@ export function TermsCard() {
   if (!terms.data) return null;
   if (!terms.data.accepted) return <AcceptTerms key={terms.data.versionId} terms={terms.data} />;
   return (
-    <details className="rounded-xl border p-3 text-sm" data-testid="terms-accepted">
+    <details className="rounded-lg border p-3 text-sm" data-testid="terms-accepted">
       <summary className="min-h-6 cursor-pointer font-medium">{t("accepted")}</summary>
       <div className="mt-3">
         <NoticeCard title={terms.data.title} content={terms.data.content} versionLabel={terms.data.versionLabel} lang={terms.data.languageCode} testId="terms-text" />
@@ -76,7 +76,7 @@ function AcceptTerms({ terms }: { terms: TutorTerms }) {
   return (
     <section aria-label={t("title")} className="flex flex-col gap-3" data-testid="terms-gate">
       <NoticeCard title={terms.title} content={terms.content} versionLabel={terms.versionLabel} lang={terms.languageCode} scroll testId="terms-text" />
-      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5">
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md border px-3 py-2.5">
         <input type="checkbox" checked={read} onChange={(event) => setRead(event.target.checked)} className="mt-0.5 size-5 shrink-0 accent-primary" data-testid="terms-read" />
         <span className="text-sm">{t("read")}</span>
       </label>

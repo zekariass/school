@@ -14,7 +14,7 @@ export function ServiceKindLabel({ kind, className }: { kind: ServiceKind; class
   const Icon = ICONS[kind];
   return (
     <span className={className ?? "inline-flex items-center gap-1.5 text-sm"} data-kind={kind}>
-      <Icon className="size-4 shrink-0 text-primary" aria-hidden />
+      <Icon className="size-4 shrink-0 text-brand" aria-hidden />
       {t(kind)}
     </span>
   );

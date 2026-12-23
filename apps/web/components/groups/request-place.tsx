@@ -23,6 +23,7 @@ import type { GroupClass } from "@/lib/groups/types";
 import { LEARNERS_GC_MS, OWN_STALE_MS, createLearner, fetchLearners, tgk } from "@/lib/tutoring/queries";
 import { AreaLine, HomeNote, HomePriceLine } from "./home-parts";
 import { useRhythm, ZoneNote } from "./parts";
+import { Notice } from "@/components/ui/notice";
 
 /** The state the page starts in. Only tests pass it: it shows the states that otherwise need a click (a refused request). */
 export interface RequestInitial {
@@ -79,7 +80,7 @@ export function RequestPlace({ classId, sectionId, initial }: { classId: string;
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6" data-testid="group-request">
-      <Button asChild variant="ghost" className="min-h-11 self-start">
+      <Button asChild variant="ghost" className="self-start">
         <Link href={backHref}>
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
@@ -91,24 +92,22 @@ export function RequestPlace({ classId, sectionId, initial }: { classId: string;
       {data ? <ClassHeader data={data} /> : null}
 
       {blocked ? (
-        <p role="status" className="flex items-start gap-2 rounded-2xl bg-muted p-4 text-sm" data-testid={`request-blocked-${blocked}`}>
-          <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>
+        <Notice tone="neutral" icon={InfoIcon} role="status" data-testid={`request-blocked-${blocked}`}><span>
             {t(`blocked.${blocked}`)}{" "}
-            <Link href={backHref} className="font-semibold text-primary underline-offset-4 hover:underline">
+            <Link href={backHref} className="font-semibold text-brand underline-offset-4 hover:underline">
               {t("chooseAnother")}
             </Link>
           </span>
-        </p>
+        </Notice>
       ) : null}
 
       <section aria-labelledby="request-learner" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="request-learner" className="text-lg font-semibold">
+          <h2 id="request-learner" className="text-heading">
             {t("learner")}
           </h2>
           {data && split.eligible.length > 0 && data.ageGroups?.every((g) => g !== "ADULT") ? (
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => setAdding(true)} data-testid="request-add-child">
+            <Button type="button" variant="outline" onClick={() => setAdding(true)} data-testid="request-add-child">
               <PlusIcon aria-hidden />
               {t("addChild")}
             </Button>
@@ -128,7 +127,7 @@ export function RequestPlace({ classId, sectionId, initial }: { classId: string;
         {split.ineligible.length > 0 ? (
           <ul className="flex flex-col gap-1 text-sm text-muted-foreground" data-testid="request-mismatch">
             {split.ineligible.map(({ learner, reason }) => (
-              <li key={learner.id} className="flex items-start gap-2 rounded-xl bg-muted/60 p-3">
+              <li key={learner.id} className="flex items-start gap-2 rounded-lg bg-muted/60 p-3">
                 <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
                 <span>{t(`mismatch.${reason}`, { name: learner.firstName ?? "" })}</span>
               </li>
@@ -136,10 +135,8 @@ export function RequestPlace({ classId, sectionId, initial }: { classId: string;
           </ul>
         ) : null}
         {chosen?.minor ? (
-          <p className="flex items-start gap-2 rounded-2xl bg-muted p-3 text-sm" data-testid="request-minor">
-            <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {t("minorNote", { name: chosen.firstName ?? "" })}
-          </p>
+          <Notice tone="neutral" icon={InfoIcon} data-testid="request-minor">{t("minorNote", { name: chosen.firstName ?? "" })}
+          </Notice>
         ) : null}
       </section>
 
@@ -148,7 +145,7 @@ export function RequestPlace({ classId, sectionId, initial }: { classId: string;
       <HomeNote />
 
       {requestError !== undefined ? (
-        <div role="alert" className="flex flex-col gap-2 rounded-2xl bg-destructive/10 p-4 text-sm text-destructive" data-testid={`request-problem-${problem ?? "other"}`}>
+        <Notice tone="danger" role="alert" data-testid={`request-problem-${problem ?? "other"}`}>
           <p className="font-medium">{problemText(requestError, t("sendFailed"))}</p>
           {problem === "alreadyRequested" ? (
             <Link href={PLACES_HREF} className="font-semibold underline underline-offset-4" data-testid="request-existing">
@@ -160,7 +157,7 @@ export function RequestPlace({ classId, sectionId, initial }: { classId: string;
               {problem === "sectionFull" ? t("fullAction") : t("chooseAnother")}
             </Link>
           ) : null}
-        </div>
+        </Notice>
       ) : null}
 
       <div className="flex flex-col gap-2">
@@ -179,7 +176,7 @@ function ClassHeader({ data }: { data: GroupClass }) {
   const t = useTranslations("groupClasses.home.request");
   return (
     <section aria-label={t("theClass")} className="flex items-center gap-4" data-testid="request-class">
-      <div className="aspect-video w-28 shrink-0 overflow-hidden rounded-xl bg-muted">
+      <div className="aspect-video w-28 shrink-0 overflow-hidden rounded-lg bg-muted">
         <MediaImage
           mediaId={data.imageMediaId}
           variant="THUMB"
@@ -195,7 +192,7 @@ function ClassHeader({ data }: { data: GroupClass }) {
         />
       </div>
       <div className="flex min-w-0 flex-col gap-1">
-        <h2 className="text-lg font-bold break-words">{data.title}</h2>
+        <h2 className="text-heading break-words">{data.title}</h2>
         {data.tutor?.displayName ? <p className="text-sm text-muted-foreground">{t("with", { tutor: data.tutor.displayName })}</p> : null}
         <AreaLine area={data.area} />
         <HomePriceLine pricePerSessionMinor={data.pricePerSessionMinor} currencyCode={data.currencyCode} />
@@ -215,14 +212,14 @@ function NoEligible({ adultsClass, onAddChild }: { adultsClass: boolean; onAddCh
     },
   );
   return (
-    <div role="status" className="flex flex-col items-start gap-3 rounded-2xl border border-dashed bg-card/50 p-5" data-testid="request-no-eligible">
-      <span aria-hidden className="grid size-12 place-items-center rounded-2xl bg-accent">
-        {adultsClass ? <UserRoundIcon className="size-6 text-primary" /> : <BabyIcon className="size-6 text-primary" />}
+    <div role="status" className="flex flex-col items-start gap-3 rounded-lg border border-dashed bg-card/50 p-5" data-testid="request-no-eligible">
+      <span aria-hidden className="grid size-12 place-items-center rounded-md bg-accent">
+        {adultsClass ? <UserRoundIcon className="size-6 text-brand" /> : <BabyIcon className="size-6 text-brand" />}
       </span>
       <p className="text-muted-foreground">{adultsClass ? t("noEligibleAdults") : t("noEligibleChildren")}</p>
       {adultsClass ? (
         <>
-          <Button type="button" className="min-h-11" disabled={self.isPending} onClick={() => self.mutate()} data-testid="request-add-self">
+          <Button type="button" disabled={self.isPending} onClick={() => self.mutate()} data-testid="request-add-self">
             <PlusIcon aria-hidden />
             {t("addSelf")}
           </Button>
@@ -233,7 +230,7 @@ function NoEligible({ adultsClass, onAddChild }: { adultsClass: boolean; onAddCh
           ) : null}
         </>
       ) : (
-        <Button type="button" className="min-h-11" onClick={onAddChild}>
+        <Button type="button" onClick={onAddChild}>
           <PlusIcon aria-hidden />
           {t("addChild")}
         </Button>
@@ -252,7 +249,7 @@ function ScheduleCard({ data, time, backHref }: { data: GroupClass; time: NonNul
       <CardHeader>
         <CardTitle className="flex items-center justify-between gap-2 text-lg">
           {t("schedule")}
-          <Button asChild variant="outline" size="sm" className="min-h-11">
+          <Button asChild variant="outline" size="sm">
             <Link href={backHref}>{t("change")}</Link>
           </Button>
         </CardTitle>

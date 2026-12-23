@@ -40,7 +40,7 @@ export function ScaledSheet({ page, children, className }: { page: PageGeometry;
 
   const scale = width === null ? 1 : fitScale(page.widthMm, width);
   return (
-    <div className={cn("rounded-2xl border bg-muted/40 p-2 shadow-sm sm:p-4 print:border-0 print:bg-transparent print:p-0 print:shadow-none", className)}>
+    <div className={cn("rounded-2xl border bg-muted/40 p-2 sm:p-4 print:border-0 print:bg-transparent print:p-0", className)}>
       <div
         ref={outer}
         dir="ltr"

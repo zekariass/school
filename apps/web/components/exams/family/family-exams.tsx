@@ -17,6 +17,7 @@ import { childShortName } from "@/lib/family/names";
 import { withActiveSchools } from "@/lib/family/schools";
 import { cn } from "@/lib/utils";
 import { useFamilyExamCards } from "./use-family-exams";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * A guardian's view of a child's online exams: what is coming up, open now and over, in each of the child's schools, with when
@@ -38,7 +39,7 @@ export function FamilyExams({ initialStudentId }: { initialStudentId?: string })
   return (
     <section aria-labelledby="family-exams-title" className="flex flex-col gap-4" data-testid="family-exams">
       <header className="flex flex-col gap-1">
-        <h1 id="family-exams-title" className="text-3xl font-bold">
+        <h1 id="family-exams-title" className="text-title1">
           {t("title")}
         </h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
@@ -49,7 +50,7 @@ export function FamilyExams({ initialStudentId }: { initialStudentId?: string })
       ) : (
         child.schools.map((school) => (
           <div key={`${child.studentId}-${school.schoolId}`} className="flex flex-col gap-3">
-            {child.schools.length > 1 ? <h2 className="text-lg font-bold">{school.schoolName}</h2> : null}
+            {child.schools.length > 1 ? <h2 className="text-heading">{school.schoolName}</h2> : null}
             <ExamList schoolId={school.schoolId} studentId={child.studentId} />
           </div>
         ))
@@ -68,8 +69,9 @@ function ChildChips({ kids, selected, onPick, label }: { kids: readonly MyChild[
           aria-pressed={selected === child.studentId}
           onClick={() => onPick(child.studentId)}
           data-testid={`exams-child-${child.studentId}`}
-          className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", selected === child.studentId ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+          className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", selected === child.studentId ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
         >
+          <ChipCheck selected={selected === child.studentId} />
           {childShortName(child, kids)}
         </button>
       ))}
@@ -127,14 +129,14 @@ function ExamItem({ card, studentId, schoolId }: { card: FamilyExamCard; student
   const results = examResultsHref(card, studentId);
   const answers = examReviewHref(card, studentId, schoolId);
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm" data-testid="family-exam-card">
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="family-exam-card">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h4 className="text-lg font-bold break-words">{card.title}</h4>
           {card.subjectName ? <p className="text-sm text-muted-foreground">{card.subjectName}</p> : null}
         </div>
         <span className="flex flex-wrap gap-2">
-          <Badge variant={card.state === "OPEN" ? "default" : "outline"}>{t(`state.${card.state}`)}</Badge>
+          <Badge variant={card.state === "OPEN" ? "success" : "outline"}>{t(`state.${card.state}`)}</Badge>
           <Badge variant="secondary">{g(`attempt.${note}`)}</Badge>
         </span>
       </div>
@@ -146,12 +148,12 @@ function ExamItem({ card, studentId, schoolId }: { card: FamilyExamCard; student
       {results || answers ? (
         <div className="flex flex-wrap gap-2">
           {answers ? (
-            <Link href={answers} data-testid="family-exam-answers" className="inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold hover:bg-accent">
+            <Link href={answers} data-testid="family-exam-answers" className="inline-flex min-h-11 items-center rounded-full bg-secondary px-5 font-heading text-button font-bold text-secondary-foreground hover:bg-pressed">
               {g("answers")}
             </Link>
           ) : null}
           {results ? (
-            <Link href={results} data-testid="family-exam-results" className="inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold hover:bg-accent">
+            <Link href={results} data-testid="family-exam-results" className="inline-flex min-h-11 items-center rounded-full bg-secondary px-5 font-heading text-button font-bold text-secondary-foreground hover:bg-pressed">
               {g("results")}
             </Link>
           ) : null}

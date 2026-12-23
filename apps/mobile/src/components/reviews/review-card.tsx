@@ -37,14 +37,14 @@ export function useAuthorLine() {
  */
 export function ReviewCard({ review, reportable = false, children }: { review: ReviewCardData; reportable?: boolean; children?: ReactNode }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const formatDate = useFormatCivilDate();
   const who = useAuthorLine()(review);
   const [reporting, setReporting] = useState(false);
   const date = review.createdAt ? formatDate(review.createdAt.slice(0, 10)) : '';
 
   return (
-    <View style={{ gap: spacing[2], padding: spacing[4], borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+    <View style={{ gap: spacing[2], padding: spacing[4], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing[2] }}>
         <StarRow value={review.rating} />
         {date ? <Text variant="caption">{date}</Text> : null}
@@ -53,7 +53,7 @@ export function ReviewCard({ review, reportable = false, children }: { review: R
       {review.body ? <Text>{review.body}</Text> : null}
       {review.edited ? <Text variant="caption">{t('mobile.reviews.item.edited')}</Text> : null}
       {review.reply?.body ? (
-        <View accessibilityRole="summary" style={{ gap: spacing[1], backgroundColor: colors.muted, borderRadius: radii.lg, padding: spacing[3] }}>
+        <View accessibilityRole="summary" style={{ gap: spacing[1], backgroundColor: colors.raised, borderRadius: radiusRoles.control, padding: spacing[3] }}>
           <Text variant="label">{t('mobile.reviews.item.reply')}</Text>
           <Text>{review.reply.body}</Text>
         </View>

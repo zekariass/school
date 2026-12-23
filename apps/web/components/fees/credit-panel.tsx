@@ -17,7 +17,7 @@ import { FEES_GC_MS, fetchCredit, fk, type Credit } from "@/lib/fees/queries";
 import { ReturnCreditDialog, UseCreditDialog } from "./credit-dialogs";
 import { Money, useMoney } from "./fees-ui";
 
-const LINK = "inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline";
+const LINK = "inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline";
 
 /**
  * A student's credit at the school (money received above what was asked): the API's balance per currency, what waits for a
@@ -39,7 +39,7 @@ export function CreditPanel({ studentId }: { studentId: string }) {
   return (
     <section aria-labelledby="student-credit" className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="student-credit" className="text-lg font-bold">
+        <h3 id="student-credit" className="text-heading">
           {t("title")}
         </h3>
         <Link href={`${base}/credit?studentId=${studentId}`} className={LINK}>
@@ -61,7 +61,7 @@ export function CreditPanel({ studentId }: { studentId: string }) {
           <CardContent className="flex flex-col gap-3">
             {credit.data.balances.map((balance) => (
               <div key={balance.currencyCode}>
-                <p className="text-xl font-extrabold tabular-nums" data-testid="credit-balance">
+                <p className="font-heading text-heading tabular-nums" data-testid="credit-balance">
                   {t("balance", { amount: money(balance.balanceMinor, balance.currencyCode) })}
                 </p>
                 {balance.pendingMinor ? <p className="text-sm text-muted-foreground">{t("pending", { amount: money(balance.pendingMinor, balance.currencyCode) })}</p> : null}

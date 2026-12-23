@@ -1,11 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert, View } from 'react-native';
+import { Alert } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { ClassCard } from '@/components/class-card';
+import { ScreenBand } from '@/components/band';
+import { ClassCard, ClassGrid } from '@/components/class-card';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, EmptyState, Screen, Text } from '@/components/ui';
+import { Button, EmptyState, Screen } from '@/components/ui';
 import { api } from '@/lib/api';
 import { ApiRequestError, assertOk, request } from '@/lib/api-error';
 import { moveTargets } from '@/lib/people/classes';
@@ -58,7 +59,7 @@ export default function MoveStudent() {
 
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[4] }}>
-      <Text tone="muted">{t('mobile.classes.move.intro', { name: entry?.firstName ?? '' })}</Text>
+      <ScreenBand title={t('mobile.classes.move.title')} subtitle={t('mobile.classes.move.intro', { name: entry?.firstName ?? '' })} />
       {move.isError ? (
         <ProblemBanner
           error={move.error}
@@ -71,10 +72,10 @@ export default function MoveStudent() {
           icon={{ ios: 'person.3', android: 'groups' }}
           title={t('mobile.classes.move.emptyTitle')}
           body={t('mobile.classes.move.emptyBody')}>
-          <Button label={t('common.back')} onPress={() => router.back()} />
+          <Button variant="secondary" label={t('common.back')} onPress={() => router.back()} />
         </EmptyState>
       ) : (
-        <View style={{ gap: spacing[3] }}>
+        <ClassGrid>
           {targets.map((target) => (
             <ClassCard
               key={target.id}
@@ -84,7 +85,7 @@ export default function MoveStudent() {
               onPress={move.isPending ? undefined : () => choose(target.id, target.name)}
             />
           ))}
-        </View>
+        </ClassGrid>
       )}
     </Screen>
   );

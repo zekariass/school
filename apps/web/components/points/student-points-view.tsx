@@ -8,7 +8,7 @@ import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "@/components/co
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { certificatePath } from "@/lib/certificates/paths";
 import { errorMessage } from "@/lib/console/errors";
@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { CategoryIcon } from "./category-icon";
 import { PointsDonut } from "./donut-chart";
 import { HomeAwardButton } from "./home-award-sheet";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * A child's points: School points and Home points as two separate sections, never added together. Used by the
@@ -61,8 +62,8 @@ export function StudentPointsView({
   return (
     <div className="flex flex-col gap-6" data-testid="student-points">
       {heading ? (
-        <h2 className="flex items-center gap-2 text-lg font-bold">
-          <SchoolIcon className="size-5 text-primary" aria-hidden />
+        <h2 className="flex items-center gap-2 text-heading">
+          <SchoolIcon className="size-5 text-brand" aria-hidden />
           {heading}
         </h2>
       ) : null}
@@ -134,7 +135,7 @@ function Section({
         <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <CardTitle id={headingId} className="flex items-center gap-2 text-xl">
-              <Icon className="size-5 text-primary" aria-hidden />
+              <Icon className="size-5 text-brand" aria-hidden />
               {title}
             </CardTitle>
             <p className="pt-1 text-sm text-muted-foreground">{description}</p>
@@ -143,16 +144,16 @@ function Section({
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
           {note ? (
-            <p className="rounded-xl bg-muted p-3 text-sm" data-testid="home-note">
+            <Notice tone="neutral" data-testid="home-note">
               {note}
-            </p>
+            </Notice>
           ) : null}
           <div className="flex flex-wrap items-center gap-6">
             <PointsDonut categories={section.categories} total={section.total ?? 0} />
             <dl className="flex flex-col gap-1">
               <div className="flex items-baseline gap-2">
                 <dt className="text-sm text-muted-foreground">{t("total")}</dt>
-                <dd className="text-3xl font-extrabold tabular-nums" data-testid="section-total">
+                <dd className="font-heading text-numeral tabular-nums" data-testid="section-total">
                   {section.total ?? 0}
                 </dd>
               </div>
@@ -174,47 +175,45 @@ function Section({
           {section.categories.length === 0 ? (
             <EmptyNotice>{t("noPoints")}</EmptyNotice>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border">
-              <Table>
-                <caption className="sr-only">{t("tableCaption", { section: title })}</caption>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead scope="col">{t("skill")}</TableHead>
-                    <TableHead scope="col" className="text-end">
-                      {t("points")}
-                    </TableHead>
-                    <TableHead scope="col" className="text-end">
-                      {t("share")}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {section.categories.map((c) => {
-                    const share = c.polarity === "POSITIVE" && sum > 0 && (c.points ?? 0) > 0 ? Math.round(((c.points ?? 0) / sum) * 100) : null;
-                    const slice = slices.find((s) => s.categoryId === c.categoryId);
-                    return (
-                      <TableRow key={c.categoryId}>
-                        <TableCell className="font-medium">
-                          <span className="inline-flex items-center gap-2">
-                            <span
-                              aria-hidden
-                              style={{ backgroundColor: slice?.color ?? categoryColor(c), color: readableOn(slice?.color ?? categoryColor(c)) }}
-                              className="grid size-7 place-items-center rounded-lg text-sm"
-                            >
-                              <CategoryIcon icon={c.icon} className="size-4 text-sm" />
-                            </span>
-                            {c.name}
-                            {c.polarity === "NEEDS_WORK" ? <Badge variant="outline">{t("needsWorkTag")}</Badge> : null}
+            <Table>
+              <caption className="sr-only">{t("tableCaption", { section: title })}</caption>
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">{t("skill")}</TableHead>
+                  <TableHead scope="col" className="text-end">
+                    {t("points")}
+                  </TableHead>
+                  <TableHead scope="col" className="text-end">
+                    {t("share")}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {section.categories.map((c) => {
+                  const share = c.polarity === "POSITIVE" && sum > 0 && (c.points ?? 0) > 0 ? Math.round(((c.points ?? 0) / sum) * 100) : null;
+                  const slice = slices.find((s) => s.categoryId === c.categoryId);
+                  return (
+                    <TableRow key={c.categoryId}>
+                      <TableCell className="font-medium">
+                        <span className="inline-flex items-center gap-2">
+                          <span
+                            aria-hidden
+                            style={{ backgroundColor: slice?.color ?? categoryColor(c), color: readableOn(slice?.color ?? categoryColor(c)) }}
+                            className="grid size-7 place-items-center rounded-lg text-sm"
+                          >
+                            <CategoryIcon icon={c.icon} className="size-4 text-sm" />
                           </span>
-                        </TableCell>
-                        <TableCell className="text-end font-bold tabular-nums">{c.points ?? 0}</TableCell>
-                        <TableCell className="text-end tabular-nums">{share === null ? "–" : `${share}%`}</TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
+                          {c.name}
+                          {c.polarity === "NEEDS_WORK" ? <Badge variant="outline">{t("needsWorkTag")}</Badge> : null}
+                        </span>
+                      </TableCell>
+                      <TableNumberCell className="font-bold">{c.points ?? 0}</TableNumberCell>
+                      <TableNumberCell>{share === null ? "–" : `${share}%`}</TableNumberCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
           )}
 
           <Timeline schoolId={schoolId} studentId={studentId} kind={kind} />
@@ -261,8 +260,8 @@ function TimelineRow({ item }: { item: TimelineItem }) {
   const points = item.points ?? 0;
   const color = categoryColor(item);
   return (
-    <li className={cn("flex items-center gap-3 rounded-2xl border p-3", item.reversed && "opacity-60")}>
-      <span aria-hidden style={{ backgroundColor: color, color: readableOn(color) }} className="grid size-10 shrink-0 place-items-center rounded-xl text-xl">
+    <li className={cn("flex items-center gap-3 rounded-lg border p-3", item.reversed && "opacity-60")}>
+      <span aria-hidden style={{ backgroundColor: color, color: readableOn(color) }} className="grid size-10 shrink-0 place-items-center rounded-md text-xl">
         <CategoryIcon icon={item.icon} className="size-5 text-xl" />
       </span>
       <div className="min-w-0 flex-1">
@@ -290,15 +289,15 @@ function BadgesEarned({ badges, certificates }: { badges: StudentPoints["badges"
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-xl">
-          <AwardIcon className="size-5 text-primary" aria-hidden />
+          <AwardIcon className="size-5 text-brand" aria-hidden />
           {t("badges")}
         </CardTitle>
       </CardHeader>
       <CardContent>
         <ul className="grid gap-3 sm:grid-cols-2" data-testid="badges-earned">
           {badges.map((badge) => (
-            <li key={badge.badgeId} className="flex items-center gap-3 rounded-2xl border p-3">
-              <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted text-2xl">
+            <li key={badge.badgeId} className="flex items-center gap-3 rounded-lg border p-3">
+              <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-md bg-muted text-2xl">
                 <CategoryIcon icon={badge.icon} fallback="award" className="size-6" />
               </span>
               <div className="min-w-0 flex-1">

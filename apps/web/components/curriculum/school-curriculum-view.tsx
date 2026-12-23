@@ -153,7 +153,7 @@ function AdoptionsCard({ schoolId }: { schoolId: string }) {
             {current.length === 0 ? <EmptyNotice icon={LinkIcon}>{t("noneCurrent")}</EmptyNotice> : null}
             <ul className="flex flex-col gap-2" data-testid="curriculum-adoptions">
               {current.map((a) => (
-                <li key={a.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3" data-testid="curriculum-adoption">
+                <li key={a.id} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3" data-testid="curriculum-adoption">
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{a.version.name}</span>
                     <span className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -181,7 +181,7 @@ function AdoptionsCard({ schoolId }: { schoolId: string }) {
                 <h3 className="text-sm font-bold text-muted-foreground">{t("history")}</h3>
                 <ul className="flex flex-col gap-1.5">
                   {past.map((a) => (
-                    <li key={a.id} className="flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-sm">
+                    <li key={a.id} className="flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-sm">
                       <span className="font-medium">{a.version.name}</span>
                       <span className="font-mono text-xs text-muted-foreground">{a.version.versionLabel}</span>
                       <span className="text-muted-foreground">{a.adoptedTo ? t("range", { from: formatDate(a.adoptedFrom), to: formatDate(a.adoptedTo) }) : t("since", { date: formatDate(a.adoptedFrom) })}</span>
@@ -387,7 +387,7 @@ function MappingRow({
   });
   const all = staleLabel && value && !options.some((o) => o.value === value) ? [{ value, label: t("stale", { name: staleLabel }) }, ...options] : options;
   return (
-    <li className="flex flex-col gap-1 rounded-2xl border bg-card p-3" data-testid="curriculum-mapping-row">
+    <li className="flex flex-col gap-1 rounded-lg border bg-card p-3" data-testid="curriculum-mapping-row">
       <SelectField
         label={label}
         value={value}

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, PrinterIcon, RefreshCwIcon, TriangleAlertIcon } from "lucide-react";
+import { ArrowLeftIcon, PrinterIcon, RefreshCwIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatDate } from "@/components/calendar-preference";
 import { QrCode } from "@/components/school/qr-code";
@@ -11,6 +11,7 @@ import { Link } from "@/i18n/navigation";
 import { localDateIn } from "@/lib/attendance/dates";
 import { blankCells, earliestExpiry, paginateCards, printableSheet, type CardEntry } from "@/lib/attendance/cards";
 import { useIssuedCards } from "./issued-cards-context";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The printable sheet of attendance cards: ten ID-card sized cards per A4 page, each a student's name next to the QR of
@@ -30,10 +31,10 @@ export function CardSheetPrint() {
     return (
       <Card className="mx-auto max-w-lg">
         <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
-          <span className="grid size-14 place-items-center rounded-2xl bg-muted text-muted-foreground">
+          <span className="grid size-14 place-items-center rounded-lg bg-muted text-muted-foreground">
             <RefreshCwIcon className="size-7" aria-hidden />
           </span>
-          <h1 className="text-xl font-bold">{t("lostTitle")}</h1>
+          <h1 className="text-title2">{t("lostTitle")}</h1>
           <p className="max-w-sm text-muted-foreground">{t("lostBody")}</p>
           <Button asChild>
             <Link href={`/s/${encodeURIComponent(school.slug)}/attendance`}>{t("goBack")}</Link>
@@ -52,13 +53,13 @@ export function CardSheetPrint() {
       <style>{`@page { size: A4; margin: 8mm; } @media print { html, body { background: #fff !important; } }`}</style>
 
       <div className="flex flex-col gap-4 print:hidden">
-        <Link href={sheet.backPath} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline">
+        <Link href={sheet.backPath} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline">
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold">{t("heading", { title: sheet.title })}</h1>
+            <h1 className="text-title1">{t("heading", { title: sheet.title })}</h1>
             <p className="text-muted-foreground">
               {t("summary", { count: sheet.entries.length, pages: pages.length })}
               {expiry ? ` · ${t("validUntil", { date: formatExpiry(expiry) })}` : ""}
@@ -75,10 +76,7 @@ export function CardSheetPrint() {
             </Button>
           </div>
         </div>
-        <p role="note" className="flex items-start gap-2 rounded-xl bg-warning/15 p-3 text-sm font-medium">
-          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {t("warning")}
-        </p>
+        <Notice tone="warning" role="note">{t("warning")}</Notice>
       </div>
 
       <div data-testid="card-pages" className="flex flex-col gap-6 print:gap-0">

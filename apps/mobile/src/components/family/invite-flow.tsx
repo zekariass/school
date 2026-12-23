@@ -1,12 +1,13 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useId, useRef, useState, type ComponentRef } from 'react';
 import { TextInput, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { RelationshipPicker } from '@/components/family/relationship-picker';
 import { PhoneCountryPicker } from '@/components/phone-country-picker';
-import { Button, EmptyState, Screen, SegmentedControl, Text, TextField } from '@/components/ui';
+import { Button, Card, Notice, Screen, SegmentedControl, Tag, Text, TextField } from '@/components/ui';
 import { formatCountdown, nowMs, RESEND_COOLDOWN_SECONDS, sanitizeCode, secondsLeft } from '@/lib/auth/otp-timer';
 import { useNow } from '@/lib/auth/use-now';
 import { usePhoneCountry } from '@/lib/country/use-phone-country';
@@ -21,6 +22,7 @@ import {
 import { useRedeemInvitation } from '@/lib/family/queries';
 import { invitationMessageFor, invitationProblemOf, retryAfterOfInvitation } from '@/lib/family/problems';
 import { useSession } from '@/lib/session/session-provider';
+import { initialsOf } from '@/lib/people/avatar';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 import { SUPPORTED_LOCALES, isSupportedLocale } from '@school/i18n';
 import { OTP_LENGTH, otpCodeSchema } from '@school/validation';
@@ -57,9 +59,9 @@ export function InviteFlow({ keyOf }: { keyOf: InvitationKey }) {
     const { message } = invitationMessageFor(preview.error);
     return (
       <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[4] }}>
-        <Text tone="destructive" accessibilityRole="alert">
+        <Notice tone="danger" accessibilityRole="alert">
           {t(message.key, 'values' in message ? message.values : undefined)}
-        </Text>
+        </Notice>
         <Button label={t('common.retry')} onPress={() => void preview.refetch()} />
       </Screen>
     );
@@ -70,18 +72,37 @@ export function InviteFlow({ keyOf }: { keyOf: InvitationKey }) {
 /** The one answer for every invitation that cannot be used. */
 export function Dead() {
   const t = useTranslations();
+  const { spacing } = useAppTheme();
   return (
-    <Screen edges={['bottom']}>
-      <EmptyState icon={{ ios: 'link.badge.plus', android: 'link_off' }} title={t('invite.notFoundTitle')} body={t('invite.notFoundBody')}>
-        <Button label={t('common.done')} onPress={() => router.replace('/')} />
-      </EmptyState>
+    <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[4] }}>
+      <Card style={{ gap: spacing[3] }}>
+        <IconTile icon={{ ios: 'link.badge.plus', android: 'link_off' }} />
+        <Text variant="heading">{t('invite.notFoundTitle')}</Text>
+        <Text variant="callout" tone="muted">
+          {t('invite.notFoundBody')}
+        </Text>
+      </Card>
+      <Button label={t('common.done')} onPress={() => router.replace('/')} />
     </Screen>
+  );
+}
+
+/** A soft tile with a decorative icon (hidden from screen readers). */
+function IconTile({ icon }: { icon: { ios: string; android: string } }) {
+  const { colors, radiusRoles } = useAppTheme();
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ width: 40, height: 40, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft }}>
+      <SymbolView name={{ ios: icon.ios, android: icon.android, web: icon.android } as SymbolViewProps['name']} size={22} tintColor={colors.brand} />
+    </View>
   );
 }
 
 function Connect({ keyOf, preview }: { keyOf: InvitationKey; preview: { schoolName: string; childFirstName: string; relationshipType?: string | undefined } }) {
   const t = useTranslations();
-  const { spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const { status } = useSession();
   const [dead, setDead] = useState(false);
   const relationship = isRelationshipType(preview.relationshipType) ? preview.relationshipType : null;
@@ -92,11 +113,29 @@ function Connect({ keyOf, preview }: { keyOf: InvitationKey; preview: { schoolNa
 
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[5] }}>
-      <View style={{ gap: spacing[2] }}>
-        <Text variant="title">{t('invite.connectTitle', { child: preview.childFirstName })}</Text>
-        <Text tone="muted">{t('invite.connectBody', { school: preview.schoolName, child: preview.childFirstName })}</Text>
-        {relationship ? <Text tone="muted">{t('invite.relationshipLine', { relationship: t(`family.relationship.${relationship}`) })}</Text> : null}
-      </View>
+      <Card style={{ gap: spacing[3] }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={{ width: 40, height: 40, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft }}>
+            <Text variant="label" dense style={{ color: colors.brand }}>
+              {initialsOf(preview.schoolName, 2) || '?'}
+            </Text>
+          </View>
+          <Text variant="title2" style={{ flex: 1 }}>
+            {t('invite.connectTitle', { child: preview.childFirstName })}
+          </Text>
+        </View>
+        <Text variant="callout" tone="muted">
+          {t('invite.connectBody', { school: preview.schoolName, child: preview.childFirstName })}
+        </Text>
+        {relationship ? (
+          <View style={{ alignSelf: 'flex-start' }}>
+            <Tag tone="primary" label={t('invite.relationshipLine', { relationship: t(`family.relationship.${relationship}`) })} />
+          </View>
+        ) : null}
+      </Card>
       {status === 'signedIn' && !useAnother ? (
         <SignedInConnect
           keyOf={keyOf}
@@ -134,13 +173,14 @@ function SignedInConnect({
 
   return (
     <View style={{ gap: spacing[4] }}>
-      <Text variant="label">{t('invite.alreadySignedInTitle')}</Text>
-      <Text tone="muted">{t('invite.alreadySignedInBody')}</Text>
+      <Notice tone="info" title={t('invite.alreadySignedInTitle')}>
+        {t('invite.alreadySignedInBody')}
+      </Notice>
       {relationship === null ? <RelationshipPicker label={t('family.connect.relationshipLabel')} value={chosen} onChange={setChosen} /> : null}
       {message ? (
-        <Text tone="destructive" accessibilityRole="alert">
+        <Notice tone="danger" accessibilityRole="alert">
           {message.detail ?? t(message.message.key, 'values' in message.message ? message.message.values : undefined)}
-        </Text>
+        </Notice>
       ) : null}
       <Button
         label={t('invite.connectSignedIn')}
@@ -183,7 +223,9 @@ function SignedOutConnect({ keyOf, onDead }: { keyOf: InvitationKey; onDead: () 
 
   return (
     <View style={{ gap: spacing[4] }}>
-      <Text tone="muted">{t('invite.howItWorks')}</Text>
+      <Text variant="callout" tone="muted">
+        {t('invite.howItWorks')}
+      </Text>
       {destination === null ? (
         <ContactStep keyOf={keyOf} onSent={onSent} onDead={onDead} />
       ) : (
@@ -278,9 +320,9 @@ function ContactStep({
         editable={!send.isPending}
       />
       {failure ? (
-        <Text tone="destructive" accessibilityRole="alert">
+        <Notice tone="danger" accessibilityRole="alert">
           {failure.detail ?? t(failure.message.key, 'values' in failure.message ? failure.message.values : undefined)}
-        </Text>
+        </Notice>
       ) : null}
       <Button
         label={block.left > 0 ? t('invite.tryAgainIn', { seconds: block.left }) : t('invite.sendCode')}
@@ -400,7 +442,7 @@ function CodeStep({
         style={{ textAlign: 'center', fontSize: 28, letterSpacing: 8 }}
       />
       <View accessibilityLiveRegion="polite" style={{ gap: spacing[1] }}>
-        {resent ? <Text tone="muted">{t('invite.resent')}</Text> : null}
+        {resent ? <Notice tone="success">{t('invite.resent')}</Notice> : null}
         <Text variant="caption">
           {expired ? t('invite.expired') : t('invite.expiresIn', { time: formatCountdown(secondsLeft(timing.expiresAt, now)) })}
         </Text>
@@ -427,9 +469,9 @@ function CodeStep({
       </View>
 
       {failure ? (
-        <Text tone="destructive" accessibilityRole="alert">
+        <Notice tone="danger" accessibilityRole="alert">
           {failure.detail ?? t(failure.message.key, 'values' in failure.message ? failure.message.values : undefined)}
-        </Text>
+        </Notice>
       ) : null}
 
       <Button

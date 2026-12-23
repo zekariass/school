@@ -25,6 +25,7 @@ import { EventFormDialog } from "./event-form";
 import { OccurrenceFormDialog } from "./occurrence-form";
 import { useRuleText } from "./rule-text";
 import { useEvent } from "./use-calendar";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * One event: what it is, when and where (in its own time zone), how often, who is invited, the caller's answer and what
@@ -123,21 +124,21 @@ function Loaded({
   return (
     <div className="flex flex-col gap-4" data-testid="event-detail" data-status={cancelled ? "cancelled" : "scheduled"}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-bold">
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-3 py-1 text-xs font-bold">
           <ItemIcon item={{ source: event.scope === "PERSONAL" ? "PERSONAL_EVENT" : "EVENT", kind: event.eventType }} className="size-3.5" />
           {event.scope === "PERSONAL" ? t("sources.PERSONAL_EVENT") : t(`kinds.${event.eventType}`)}
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-semibold">{t(`scopes.${event.scope}`)}</span>
-        {cancelled ? <span className="rounded-full bg-destructive/15 px-3 py-1 text-xs font-bold text-destructive" data-testid="event-cancelled">{t("cancelled")}</span> : null}
-        {occurrence?.modified && !cancelled ? <span className="rounded-full bg-warning/20 px-3 py-1 text-xs font-bold">{t("modified")}</span> : null}
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-3 py-1 text-xs font-semibold">{t(`scopes.${event.scope}`)}</span>
+        {cancelled ? <span className="rounded-md bg-destructive/15 px-3 py-1 text-xs font-bold text-destructive" data-testid="event-cancelled">{t("cancelled")}</span> : null}
+        {occurrence?.modified && !cancelled ? <span className="rounded-md bg-warning/20 px-3 py-1 text-xs font-bold">{t("modified")}</span> : null}
       </div>
 
       <h2 className={cn("text-2xl font-bold break-words", cancelled && "line-through")} data-testid="event-title">
         {values.title}
       </h2>
 
-      {cancelledOccurrence && !cancelledSeries ? <Notice tone="warning">{occurrence?.reason ? t("detail.occurrenceCancelledReason", { reason: occurrence.reason }) : t("detail.occurrenceCancelled")}</Notice> : null}
-      {cancelledSeries ? <Notice tone="warning">{event.cancellationReason ? t("detail.cancelledReason", { reason: event.cancellationReason }) : t("detail.cancelled")}</Notice> : null}
+      {cancelledOccurrence && !cancelledSeries ? <Notice tone="warning" role="note">{occurrence?.reason ? t("detail.occurrenceCancelledReason", { reason: occurrence.reason }) : t("detail.occurrenceCancelled")}</Notice> : null}
+      {cancelledSeries ? <Notice tone="warning" role="note">{event.cancellationReason ? t("detail.cancelledReason", { reason: event.cancellationReason }) : t("detail.cancelled")}</Notice> : null}
 
       <dl className="flex flex-col gap-3">
         <Row icon={ClockIcon} label={t("detail.when")}>
@@ -171,9 +172,9 @@ function Loaded({
 
       {!values.allDay ? <ZoneNote item={{ allDay: false, timeZone: event.timeZone, startAt: values.startAt, endAt: values.endAt }} viewerZone={viewerZone} /> : null}
 
-      {values.description ? <p className="rounded-xl bg-muted/50 p-3 whitespace-pre-wrap break-words" data-testid="event-description">{values.description}</p> : null}
+      {values.description ? <p className="rounded-lg bg-muted/50 p-3 whitespace-pre-wrap break-words" data-testid="event-description">{values.description}</p> : null}
 
-      {meeting ? <Notice tone="info">{event.capabilities?.canEdit ? t("detail.meetingOrganiserNote") : t("detail.meetingGuardianNote")}</Notice> : null}
+      {meeting ? <Notice tone="info" role="note">{event.capabilities?.canEdit ? t("detail.meetingOrganiserNote") : t("detail.meetingGuardianNote")}</Notice> : null}
 
       <RsvpPanel event={event} />
 
@@ -236,15 +237,6 @@ function Loaded({
 
       {pending === "delete" ? <DeleteDialog event={event} onClose={() => setPending(null)} onDone={onGone} /> : null}
     </div>
-  );
-}
-
-function Notice({ tone, children }: { tone: "warning" | "info"; children: React.ReactNode }) {
-  return (
-    <p role="note" className={cn("flex items-start gap-2 rounded-xl p-3 text-sm font-medium", tone === "warning" ? "bg-warning/15" : "bg-info/10")}>
-      <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <span>{children}</span>
-    </p>
   );
 }
 
@@ -319,14 +311,12 @@ function RsvpPanel({ event }: { event: EventView }) {
   if (mode === "none" && !totals && !participants) return null;
   if (mode === "recurring") {
     return (
-      <p className="flex items-start gap-2 rounded-xl bg-muted/60 p-3 text-sm text-muted-foreground" data-testid="rsvp-recurring">
-        <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-        {t("rsvp.recurring")}
-      </p>
+      <Notice tone="neutral" icon={InfoIcon} data-testid="rsvp-recurring">{t("rsvp.recurring")}
+      </Notice>
     );
   }
   return (
-    <section aria-labelledby="rsvp-heading" className="flex flex-col gap-3 rounded-2xl border p-4" data-testid="rsvp-panel">
+    <section aria-labelledby="rsvp-heading" className="flex flex-col gap-3 rounded-lg border p-4" data-testid="rsvp-panel">
       <h3 id="rsvp-heading" className="font-bold">
         {t("rsvp.title")}
       </h3>
@@ -364,7 +354,7 @@ function RsvpPanel({ event }: { event: EventView }) {
       {totals ? (
         <ul className="flex flex-wrap gap-2 text-sm" aria-label={t("rsvp.totals")} data-testid="rsvp-totals">
           {(["yes", "maybe", "no", "pending"] as const).map((key) => (
-            <li key={key} className="rounded-full bg-muted px-3 py-1 font-semibold">
+            <li key={key} className="rounded-md bg-muted px-3 py-1 font-semibold">
               {t(`rsvp.count.${key}`, { count: totals[key] })}
             </li>
           ))}
@@ -377,7 +367,7 @@ function RsvpPanel({ event }: { event: EventView }) {
           {participants.length === 0 ? (
             <EmptyNotice>{t("rsvp.noParticipants")}</EmptyNotice>
           ) : (
-            <ul className="flex flex-col divide-y rounded-xl border">
+            <ul className="flex flex-col divide-y rounded-lg border">
               {participants.map((p, i) => (
                 <li key={`${p.name}:${i}`} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
                   <span className="font-medium">{p.name}</span>
@@ -447,7 +437,7 @@ function CancelDialog({ event, occurrenceId, onClose, onDone }: { event: EventVi
           <DialogTitle>{occurrenceId ? t("cancelDialog.titleOccurrence") : event.recurring ? t("cancelDialog.titleSeries") : t("cancelDialog.title")}</DialogTitle>
           <DialogDescription>{occurrenceId ? t("cancelDialog.helpOccurrence") : event.recurring ? t("cancelDialog.helpSeries") : t("cancelDialog.help")}</DialogDescription>
         </DialogHeader>
-        {event.scope !== "PERSONAL" ? <p className="rounded-xl bg-muted/60 p-3 text-sm">{meeting ? t("cancelDialog.meetingNotice") : t("cancelDialog.notice")}</p> : null}
+        {event.scope !== "PERSONAL" ? <Notice tone="neutral" role="status">{meeting ? t("cancelDialog.meetingNotice") : t("cancelDialog.notice")}</Notice> : null}
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           {t("cancelDialog.reason")}
           <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} rows={3} data-testid="cancel-reason" />

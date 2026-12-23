@@ -54,7 +54,7 @@ function Bookings() {
   return (
     <div className={pageContainerClass("wide")}>
       <PageHeader icon={SECTION_ICONS.tutoringBookings} title={t("bookings.title")} description={t("bookings.subtitle")} />
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-3">
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-3">
         <ChipGroup<string>
           label={t("filters.status")}
           testId="ops-filter-status"
@@ -91,7 +91,7 @@ export function BookingRow({ booking }: { booking: PlatformBooking }) {
   const reference = referenceOf(booking.reference);
   return (
     <li data-testid="ops-booking-row" data-status={booking.status}>
-      <Link href={`/platform/tutoring/bookings/${booking.id}`} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 hover:bg-accent/40">
+      <Link href={`/platform/tutoring/bookings/${booking.id}`} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 hover:bg-accent/40">
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{when.range(booking.startsAt, booking.endsAt)}</p>
           <p className="mt-1 text-sm text-muted-foreground">

@@ -17,6 +17,7 @@ import { newIdempotencyKey } from "@/lib/console/idempotency";
 import { submissionFingerprint } from "@/lib/portfolio/composer";
 import { buildFeedbackBody, feedbackForm, feedbackProblem, MAX_CRITERION_COMMENT, MAX_FEEDBACK, type FeedbackProblem } from "@/lib/portfolio/feedback";
 import { createFeedback, fetchRubricChoices, PORTFOLIO_GC_MS, pfk, updateFeedback, type PortfolioFeedback, type PortfolioFeedbackBody } from "@/lib/portfolio/queries";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * Writing (or changing) formal feedback: a note, a rubric of the school with one level for each criterion, or both. The
@@ -97,9 +98,9 @@ export function FeedbackDialog({ schoolId, itemId, existing, onClose }: { school
         {rubrics.isPending ? (
           <LoadingRows rows={1} />
         ) : rubrics.isError ? (
-          <p role="status" className="rounded-xl bg-muted p-3 text-sm" data-testid="portfolio-feedback-no-rubrics">
+          <Notice tone="neutral" role="status" data-testid="portfolio-feedback-no-rubrics">
             {t("rubricsUnavailable")} {errorMessage(rubrics.error, "")}
-          </p>
+          </Notice>
         ) : rubrics.data.length > 0 || state.rubricId ? (
           <SelectField
             label={t("rubric")}
@@ -113,12 +114,12 @@ export function FeedbackDialog({ schoolId, itemId, existing, onClose }: { school
         ) : null}
 
         {unavailable ? (
-          <div className="flex flex-col items-start gap-2 rounded-xl border border-warning/50 bg-warning/10 p-3 text-sm">
+          <Notice tone="warning">
             <p>{t("rubricGone")}</p>
             <Button type="button" variant="outline" size="sm" onClick={() => setState({ ...state, rubricId: "" })} data-testid="portfolio-feedback-drop-rubric">
               {t("withoutRubric")}
             </Button>
-          </div>
+          </Notice>
         ) : null}
         {rubric ? (
           <RubricPicker rubric={rubric} choices={state.choices} onChange={(choices) => setState({ ...state, choices })} commentMaxLength={MAX_CRITERION_COMMENT} />

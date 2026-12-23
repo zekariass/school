@@ -51,9 +51,9 @@ export function VerificationPanel({ view, userId }: { view: TutorVerification; u
         <CardDescription>{t("verification.hint")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1 rounded-2xl bg-accent/50 p-4" role="status" data-testid="tutor-stage" data-stage={stage}>
+        <div className="flex flex-col gap-1 rounded-lg bg-accent/50 p-4" role="status" data-testid="tutor-stage" data-stage={stage}>
           <p className="flex items-center gap-2 font-semibold">
-            <ShieldCheckIcon className="size-5 text-primary" aria-hidden />
+            <ShieldCheckIcon className="size-5 text-brand" aria-hidden />
             {t(`verification.stage.${stage}`)}
           </p>
           {stage === "needsInfo" || stage === "rejected" ? <ReasonLine code={view.reasonCode} /> : null}
@@ -112,7 +112,7 @@ function RequirementRow({
   const detach = useTutorMutation(async () => detachDocument(code), onChanged);
 
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border p-4" data-testid="tutor-requirement" data-state={state}>
+    <li className="flex flex-col gap-3 rounded-lg border p-4" data-testid="tutor-requirement" data-state={state}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold">{requirement.name}</p>

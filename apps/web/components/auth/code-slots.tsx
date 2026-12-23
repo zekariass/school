@@ -44,10 +44,10 @@ export function CodeSlots({
                     key={i}
                     data-filled={char ? "true" : undefined}
                     className={cn(
-                      "grid h-12 min-w-0 flex-1 place-items-center rounded-xl border bg-card font-mono text-xl font-extrabold shadow-xs transition-colors sm:h-14 sm:text-2xl",
-                      char && "border-primary/40 bg-accent/40",
-                      invalid && "border-destructive",
-                      active && "border-ring ring-[3px] ring-ring/50",
+                      "grid h-12 min-w-0 flex-1 place-items-center rounded-md border-[1.5px] border-input bg-raised font-mono text-xl font-extrabold transition-colors sm:h-14 sm:text-2xl",
+                      char && "border-primary bg-primary-soft",
+                      invalid && "border-2 border-destructive",
+                      active && "border-2 border-ring",
                       disabled && "opacity-60",
                     )}
                   >
@@ -72,7 +72,7 @@ export function CodeSlots({
           setFocused(false);
           input.onBlur?.(event);
         }}
-        className="absolute inset-0 size-full cursor-text rounded-xl bg-transparent text-transparent caret-transparent opacity-0 outline-none"
+        className="absolute inset-0 size-full cursor-text rounded-md bg-transparent text-transparent caret-transparent opacity-0 outline-none"
       />
     </div>
   );

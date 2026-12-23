@@ -200,7 +200,7 @@ function PlanCard({
 
       <ul className="grid gap-3 md:grid-cols-2">
         {plan.components.map((component) => (
-          <li key={component.id} className="flex flex-col gap-1 rounded-2xl border bg-card p-4" data-testid="plan-component">
+          <li key={component.id} className="flex flex-col gap-1 rounded-lg border bg-card p-4" data-testid="plan-component">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base font-bold">{component.name}</h3>
               <Badge variant="outline">{tt(component.componentType)}</Badge>
@@ -226,7 +226,7 @@ function PlanCard({
           ) : (
             <ul className="flex flex-col gap-2">
               {rows.map(({ assessment, componentId }) => (
-                <li key={assessment.id} className="grid items-end gap-2 rounded-2xl border p-3 sm:grid-cols-2" data-testid="plan-assessment">
+                <li key={assessment.id} className="grid items-end gap-2 rounded-lg border p-3 sm:grid-cols-2" data-testid="plan-assessment">
                   <span className="font-medium">{assessment.title}</span>
                   <SelectField
                     label={t("assessments.component", { title: assessment.title })}

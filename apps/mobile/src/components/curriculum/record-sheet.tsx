@@ -37,7 +37,7 @@ export function RecordSheet({
   onSaved: () => void;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, spacing, minTouchTarget, radiusRoles } = useAppTheme();
   const { locale } = usePreferences();
   const [mode, setMode] = useState<'search' | 'browse'>('search');
   const [typed, setTyped] = useState('');
@@ -78,7 +78,7 @@ export function RecordSheet({
     justifyContent: 'center' as const,
     paddingHorizontal: spacing[4],
     paddingVertical: spacing[2],
-    borderRadius: radii.xl,
+    borderRadius: radiusRoles.card,
     borderWidth: 1,
     borderColor: selected ? colors.primary : colors.border,
     backgroundColor: selected ? colors.accent : colors.card,

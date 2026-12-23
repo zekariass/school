@@ -82,7 +82,7 @@ export function SchemesView() {
     <div className="flex flex-col gap-6" data-testid="schemes-view">
       <section aria-labelledby="schemes-own" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="schemes-own" className="text-lg font-bold">
+          <h2 id="schemes-own" className="text-heading">
             {t("own.title")}
           </h2>
           <Button type="button" onClick={() => { setError(null); setDialog({ kind: "new" }); }} data-testid="scheme-new">
@@ -125,7 +125,7 @@ export function SchemesView() {
 
       <section aria-labelledby="schemes-templates" className="flex flex-col gap-3">
         <div>
-          <h2 id="schemes-templates" className="text-lg font-bold">
+          <h2 id="schemes-templates" className="text-heading">
             {t("templates.title")}
           </h2>
           <p className="text-sm text-muted-foreground">{t("templates.help")}</p>
@@ -173,7 +173,7 @@ function SchemeCard({ scheme, actions }: { scheme: Scheme; actions: React.ReactN
   const tt = useTranslations("school.grading.schemes.types");
   return (
     <li>
-      <Card className="h-full shadow-sm" data-testid="scheme-card">
+      <Card className="h-full" data-testid="scheme-card">
         <CardContent className="flex h-full flex-col gap-3 p-4">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-base font-bold">{scheme.name}</h3>
@@ -283,7 +283,7 @@ function SchemeFormDialog({ schoolId, mode, onClose }: { schoolId: string; mode:
           <p className="text-sm text-muted-foreground">{t("bandsHint")}</p>
           <ul className="flex flex-col gap-2">
             {state.bands.map((band, index) => (
-              <li key={index} className="grid grid-cols-2 items-end gap-2 rounded-2xl border p-3 sm:grid-cols-[1.5fr_1fr_1fr_1fr_auto]" data-testid="band-row">
+              <li key={index} className="grid grid-cols-2 items-end gap-2 rounded-lg border p-3 sm:grid-cols-[1.5fr_1fr_1fr_1fr_auto]" data-testid="band-row">
                 <FormField label={t("band.label")}>
                   {(props) => <Input {...props} value={band.label} onChange={(e) => setBand(index, { label: e.target.value })} />}
                 </FormField>

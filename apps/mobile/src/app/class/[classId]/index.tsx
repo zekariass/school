@@ -15,7 +15,7 @@ import { ProblemBanner } from '@/components/problem-banner';
 import { RosterGrid } from '@/components/roster-grid';
 import { OfflineNote } from '@/components/sync/offline-note';
 import { QueueIndicator } from '@/components/sync/queue-indicator';
-import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
+import { Button, ButtonRow, Card, EmptyState, ListGroup, Notice, Screen, SectionLabel, Text } from '@/components/ui';
 import { canEditRoster, teacherNames } from '@/lib/people/classes';
 import { useClassDetail, useClassTeachers, useMyClass, useRoster } from '@/lib/people/queries';
 import { useAttentionOperations } from '@/lib/sync/runtime';
@@ -96,11 +96,7 @@ export default function ClassDetail() {
             ]}
           />
 
-          {cls.status === 'ARCHIVED' ? (
-            <Card>
-              <Text>{t('mobile.classes.archivedNote')}</Text>
-            </Card>
-          ) : null}
+          {cls.status === 'ARCHIVED' ? <Notice tone="neutral">{t('mobile.classes.archivedNote')}</Notice> : null}
 
           {cls.role === 'TEACHER' && cls.status === 'ACTIVE' ? (
             <View style={{ gap: spacing[3] }}>
@@ -205,9 +201,11 @@ export default function ClassDetail() {
                   },
                 ]}
               />
-              <ClassQrButtons schoolId={cls.schoolId} classId={cls.id} />
-              <ClassAnnouncementButton schoolId={cls.schoolId} classId={cls.id} />
-              <ClassPortfolioButtons schoolId={cls.schoolId} classId={cls.id} />
+              <ListGroup>
+                <ClassQrButtons asRows schoolId={cls.schoolId} classId={cls.id} />
+                <ClassAnnouncementButton asRow schoolId={cls.schoolId} classId={cls.id} />
+                <ClassPortfolioButtons asRows schoolId={cls.schoolId} classId={cls.id} />
+              </ListGroup>
               <QueueIndicator classId={cls.id} />
               {attentionCount > 0 ? (
                 <Button
@@ -220,22 +218,24 @@ export default function ClassDetail() {
           ) : null}
 
           {editable ? (
-            <View style={{ gap: spacing[3] }}>
+            <ButtonRow gap={spacing[3]}>
               <Button
-                variant="ghost"
+                variant="secondary"
+                size="medium"
                 label={t('mobile.classes.addStudents')}
                 onPress={() => router.push({ pathname: '/class/[classId]/add-students', params: { classId: cls.id } })}
               />
               <Button
-                variant="ghost"
+                variant="secondary"
+                size="medium"
                 label={t('mobile.classes.newStudent.action')}
                 onPress={() => router.push({ pathname: '/class/[classId]/new-student', params: { classId: cls.id } })}
               />
-            </View>
+            </ButtonRow>
           ) : null}
 
           <View style={{ gap: spacing[3] }}>
-            <Text variant="heading">{t('mobile.classes.rosterTitle')}</Text>
+            <SectionLabel label={t('mobile.classes.rosterTitle')} />
             <OfflineNote fromCache={roster.fromCache} fetchedAt={roster.fetchedAt} />
             {roster.isPending ? (
               <ActivityIndicator color={colors.primary} />
@@ -247,10 +247,11 @@ export default function ClassDetail() {
                 onRetry={() => void roster.refetch()}
               />
             ) : students.length === 0 ? (
-              <Card>
-                <Text variant="heading">{t('mobile.classes.rosterEmptyTitle')}</Text>
-                <Text tone="muted">{t('mobile.classes.rosterEmptyBody')}</Text>
-              </Card>
+              <EmptyState
+                icon={{ ios: 'person.2.fill', android: 'groups' }}
+                title={t('mobile.classes.rosterEmptyTitle')}
+                body={t('mobile.classes.rosterEmptyBody')}
+              />
             ) : (
               <RosterGrid
                 students={students}
@@ -265,7 +266,9 @@ export default function ClassDetail() {
           </View>
 
           <Card>
-            <Text variant="caption">{t('mobile.classes.printHint')}</Text>
+            <Text variant="callout" tone="muted">
+              {t('mobile.classes.printHint')}
+            </Text>
           </Card>
         </>
       )}

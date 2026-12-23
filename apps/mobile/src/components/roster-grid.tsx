@@ -43,7 +43,6 @@ export function RosterGrid({ students, onSelect }: RosterGridProps) {
                 seed={student.id}
                 config={student.avatarConfig}
                 size={layout.avatarSize}
-                maxInitials={1}
               />
               <Text dense variant="label" numberOfLines={2} style={{ textAlign: 'center' }}>
                 {student.firstName}

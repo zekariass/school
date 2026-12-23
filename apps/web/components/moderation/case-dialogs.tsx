@@ -103,7 +103,7 @@ export function DecisionDialog({
       <fieldset className="flex flex-col gap-2" data-testid="decision-choices">
         <legend className="mb-1 text-sm font-medium">{t("choose")}</legend>
         {decisions.map((value) => (
-          <label key={value} className={cn("flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border px-3 py-2", draft.decision === value && "border-primary bg-primary/5")}>
+          <label key={value} className={cn("flex min-h-11 cursor-pointer items-start gap-3 rounded-md border px-3 py-2", draft.decision === value && "border-primary bg-primary/5")}>
             <input
               type="radio"
               name="decision"
@@ -130,7 +130,7 @@ export function DecisionDialog({
         <fieldset className="flex flex-col gap-2" data-testid="decision-level">
           <legend className="mb-1 text-sm font-medium">{t("level.label")}</legend>
           {(["SCHOOL", "PLATFORM"] as const).map((level) => (
-            <label key={level} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-xl border px-3">
+            <label key={level} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-md border px-3">
               <input type="radio" name="level" checked={draft.level === level} onChange={() => setDraft({ ...draft, level })} className="size-4 accent-primary" />
               <span>{t(`level.${level}`)}</span>
             </label>
@@ -143,7 +143,7 @@ export function DecisionDialog({
           <label className="flex flex-col gap-1.5 text-sm font-medium">
             {t("escalate.category")}
             <select
-              className="min-h-10 rounded-xl border bg-background px-3"
+              className="min-h-10 rounded-md border bg-background px-3"
               value={draft.category}
               onChange={(event) => setDraft({ ...draft, category: event.target.value as DecisionDraft["category"] })}
             >
@@ -157,7 +157,7 @@ export function DecisionDialog({
           <label className="flex flex-col gap-1.5 text-sm font-medium">
             {t("escalate.severity")}
             <select
-              className="min-h-10 rounded-xl border bg-background px-3"
+              className="min-h-10 rounded-md border bg-background px-3"
               value={draft.severity}
               onChange={(event) => setDraft({ ...draft, severity: event.target.value as DecisionDraft["severity"] })}
             >

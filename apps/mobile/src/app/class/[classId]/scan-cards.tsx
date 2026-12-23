@@ -10,7 +10,8 @@ import { ResultBanner } from '@/components/attendance-qr/result-banner';
 import { ScannerCamera } from '@/components/attendance-qr/lazy';
 import { TONE_STYLE } from '@/components/attendance-qr/tone-style';
 import { QueueIndicator } from '@/components/sync/queue-indicator';
-import { Button, EmptyState, Screen, Text } from '@/components/ui';
+import { ScreenBand } from '@/components/band';
+import { Button, EmptyState, Screen, SectionLabel, Tag, Text } from '@/components/ui';
 import { localDateIn } from '@/lib/attendance/dates';
 import { isPeriodSlot } from '@/lib/attendance/period';
 import { useClassSubjects } from '@/lib/attendance/use-class-lists';
@@ -58,7 +59,7 @@ export default function ScanCardsScreen() {
           <ActivityIndicator color={colors.primary} />
         ) : (
           <EmptyState icon={{ ios: 'questionmark.circle', android: 'help' }} title={t('mobile.classes.notFoundTitle')} body={t('mobile.classes.notFoundBody')}>
-            <Button label={t('common.back')} onPress={() => router.back()} />
+            <Button variant="secondary" label={t('common.back')} onPress={() => router.back()} />
           </EmptyState>
         )}
       </Screen>
@@ -69,7 +70,7 @@ export default function ScanCardsScreen() {
       <Screen edges={['bottom']}>
         {header}
         <EmptyState icon={{ ios: 'qrcode.viewfinder', android: 'qr_code_scanner' }} title={t('mobile.attendanceQr.scanner.offTitle')} body={t('mobile.attendanceQr.scanner.offBody')}>
-          <Button label={t('common.back')} onPress={() => router.back()} />
+          <Button variant="secondary" label={t('common.back')} onPress={() => router.back()} />
         </EmptyState>
       </Screen>
     );
@@ -207,9 +208,10 @@ function Scanner({ schoolId, classId, initialSlot, initialSubject }: { schoolId:
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[4] }}>
       <Stack.Screen options={{ title: t('mobile.attendanceQr.scanner.title') }} />
+      <ScreenBand title={t('mobile.attendanceQr.scanner.title')} />
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing[2] }}>
-        {offline ? <Text variant="label" tone="destructive">{t('mobile.sync.offline')}</Text> : null}
+        {offline ? <Tag tone="danger" label={t('mobile.sync.offline')} /> : null}
         <QueueIndicator classId={classId} />
       </View>
 
@@ -258,8 +260,8 @@ function Scanner({ schoolId, classId, initialSlot, initialSubject }: { schoolId:
 
       {entries.length > 0 ? (
         <View style={{ gap: spacing[2] }}>
-          <Text variant="heading">{t('mobile.attendanceQr.scanner.listTitle')}</Text>
-          <Text variant="caption">{t('mobile.attendanceQr.scanner.tally', { here: totals.here, late: totals.late, problems: totals.problems, waiting: totals.waiting })}</Text>
+          <SectionLabel label={t('mobile.attendanceQr.scanner.listTitle')} />
+          <Text variant="callout" tone="muted">{t('mobile.attendanceQr.scanner.tally', { here: totals.here, late: totals.late, problems: totals.problems, waiting: totals.waiting })}</Text>
           {entries.map((entry) => {
             const view = viewOf(entry, offline);
             return <ResultBanner key={entry.opId} size="row" tone={view.tone} message={describe(t, view)} detail={view.detail} person={view.person} />;

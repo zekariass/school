@@ -25,7 +25,7 @@ const ExamRunner = lazy(() => loadRunner().then((m) => ({ default: m.ExamRunner 
 
 type Phase = { kind: "intro" } | { kind: "running"; exam: LiveExam } | { kind: "ended"; reason: ExamEndReason };
 
-const backClass = "inline-flex min-h-11 items-center self-start text-sm font-semibold text-primary hover:underline";
+const backClass = "inline-flex min-h-11 items-center self-start text-sm font-semibold text-brand hover:underline";
 
 /**
  * One exam of the student: the introduction, the paper while it runs, and a closing note. The address carries ids only. The
@@ -100,9 +100,9 @@ export function ExamScreen({ userId, schoolId, sittingId }: { userId: string; sc
 
   if (phase.kind === "ended" && phase.reason === "signIn") {
     return (
-      <div role="alert" className="flex flex-col items-center gap-3 rounded-3xl border bg-card px-6 py-10 text-center" data-testid="exam-sign-in">
-        <LockIcon aria-hidden className="size-10 text-primary" />
-        <h1 className="text-2xl font-bold">{t("ended.signInTitle")}</h1>
+      <div role="alert" className="flex flex-col items-center gap-3 rounded-lg border bg-card px-6 py-10 text-center" data-testid="exam-sign-in">
+        <LockIcon aria-hidden className="size-10 text-brand" />
+        <h1 className="text-title1">{t("ended.signInTitle")}</h1>
         <p>{t("ended.signInBody")}</p>
         <Button
           type="button"
@@ -121,9 +121,9 @@ export function ExamScreen({ userId, schoolId, sittingId }: { userId: string; sc
 
   if (phase.kind === "ended") {
     return (
-      <div role="status" className="flex flex-col items-center gap-3 rounded-3xl border bg-card px-6 py-10 text-center" data-testid="exam-ended">
-        <CheckCircle2Icon aria-hidden className="size-10 text-primary" />
-        <h1 className="text-2xl font-bold">{t(`ended.${phase.reason}Title`)}</h1>
+      <div role="status" className="flex flex-col items-center gap-3 rounded-lg border bg-card px-6 py-10 text-center" data-testid="exam-ended">
+        <CheckCircle2Icon aria-hidden className="size-10 text-brand" />
+        <h1 className="text-title1">{t(`ended.${phase.reason}Title`)}</h1>
         {card ? <p className="font-semibold break-words">{card.title}</p> : null}
         {phase.reason === "submitted" ? null : <p>{t(phase.reason === "unavailable" ? "ended.unavailableBody" : "ended.savedBody")}</p>}
         {phase.reason === "unavailable" ? null : <p className="text-sm text-muted-foreground">{t("ended.marksLater")}</p>}

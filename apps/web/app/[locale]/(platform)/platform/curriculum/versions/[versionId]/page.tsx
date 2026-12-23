@@ -13,7 +13,7 @@ export async function generateMetadata() {
 /** `versionId` is runtime data, read inside Suspense. It is the only thing in the address. */
 export default function CurriculumVersionPage({ params }: PageProps<"/[locale]/platform/curriculum/versions/[versionId]">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-md" />}>
       <Detail params={params} />
     </Suspense>
   );

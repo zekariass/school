@@ -12,7 +12,7 @@ export async function generateMetadata() {
 
 export default function AnnouncementReportPage({ params }: PageProps<"/[locale]/s/[school]/announcements/[announcementId]/report">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-lg" />}>
       <Report params={params} />
     </Suspense>
   );

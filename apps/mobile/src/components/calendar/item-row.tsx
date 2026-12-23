@@ -33,7 +33,7 @@ export function detailHref(entry: DayEntry) {
 export const ItemRow = memo(function ItemRow({ entry, context, compact = false }: { entry: DayEntry; context: LabelContext; compact?: boolean }) {
   const t = useTranslations();
   const tx = useLooseT();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const { item } = entry;
   const style = itemStyle(item);
   const cancelled = isCancelled(item);
@@ -48,7 +48,7 @@ export const ItemRow = memo(function ItemRow({ entry, context, compact = false }
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={{ width: compact ? 32 : 40, height: compact ? 32 : 40, borderRadius: radii.full, backgroundColor: colors.muted, alignItems: 'center', justifyContent: 'center' }}>
+        style={{ width: compact ? 32 : 40, height: compact ? 32 : 40, borderRadius: radiusRoles.control, backgroundColor: colors.raised, alignItems: 'center', justifyContent: 'center' }}>
         <SymbolView name={{ ios: style.icon.ios, android: style.icon.android, web: style.icon.android } as SymbolViewProps['name']} size={compact ? 18 : 22} tintColor={tone} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
@@ -85,7 +85,7 @@ export const ItemRow = memo(function ItemRow({ entry, context, compact = false }
     minHeight: minTouchTarget + 8,
     paddingVertical: spacing[2],
     paddingHorizontal: spacing[3],
-    borderRadius: radii.xl,
+    borderRadius: radiusRoles.card,
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,

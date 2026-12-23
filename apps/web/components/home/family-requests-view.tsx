@@ -47,7 +47,7 @@ function Requests() {
     <div className="flex flex-col gap-6" data-testid="home-requests">
       <PageHeader icon={HouseIcon} title={t("title")} description={t("subtitle")} />
       <LessonsSwitch current="home" />
-      <div className="rounded-2xl border bg-card p-3">
+      <div className="rounded-lg border bg-card p-3">
         <ChipGroup<HomeStatus | "">
           label={t("filter")}
           testId="home-status-filter"
@@ -62,7 +62,7 @@ function Requests() {
         <EmptyNotice
           icon={HouseIcon}
           action={
-            <Button asChild className="min-h-11">
+            <Button asChild>
               <Link href="/tutor-directory">{t("find")}</Link>
             </Button>
           }
@@ -88,7 +88,7 @@ export function RequestRow({ request }: { request: FamilyRequest }) {
   const times = currentTimes(request);
   const first = times.times[0];
   return (
-    <li className="rounded-2xl border bg-card" data-testid="home-request-row" data-status={request.status}>
+    <li className="rounded-lg border bg-card" data-testid="home-request-row" data-status={request.status}>
       <Link href={requestHref(request.id ?? "")} className="flex flex-wrap items-center gap-3 p-4">
         <div className="min-w-0 flex-1">
           <p className="font-semibold break-words">{t("with", { tutor: request.tutorName ?? "" })}</p>

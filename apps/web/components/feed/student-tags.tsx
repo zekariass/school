@@ -53,7 +53,7 @@ export function StudentTags({
       ) : students.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("noStudents")}</p>
       ) : (
-        <ul className="max-h-48 overflow-y-auto rounded-xl border">
+        <ul className="max-h-48 overflow-y-auto rounded-lg border">
           {students.map((student) => {
             const checked = selected.has(student.studentId);
             return (

@@ -9,7 +9,7 @@ import type { Booking } from '@/lib/lessons/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { ProblemBanner } from '../problem-banner';
-import { Button, Card, Text } from '../ui';
+import { Button, Card, Notice, Text } from '../ui';
 import { useMoney } from '../fees/fee-ui';
 
 import { useLessonPay } from './use-lesson-pay';
@@ -23,7 +23,7 @@ import { useNow } from './use-now';
  */
 export function PayCard({ booking }: { booking: Booking }) {
   const t = useTranslations();
-  const { spacing } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
   const money = useMoney();
   const held = booking.status === 'HELD';
   const now = useNow(held);
@@ -42,9 +42,9 @@ export function PayCard({ booking }: { booking: Booking }) {
 
   if (step === 'expired') {
     return (
-      <Card accessibilityRole="alert">
+      <Card accessibilityRole="alert" style={{ borderWidth: 2, borderColor: colors.warningFill }}>
         <Text variant="heading">{t('mobile.lessons.pay.expiredTitle')}</Text>
-        <Text>{t('mobile.lessons.pay.expiredBody')}</Text>
+        <Text variant="callout" tone="muted">{t('mobile.lessons.pay.expiredBody')}</Text>
         {booking.tutor?.id ? (
           <Button label={t('mobile.lessons.pay.again')} onPress={() => router.replace({ pathname: '/tutor-directory/[tutorId]', params: { tutorId: booking.tutor!.id! } })} />
         ) : null}
@@ -72,16 +72,16 @@ export function PayCard({ booking }: { booking: Booking }) {
   }
 
   return (
-    <Card>
+    <Card style={{ borderWidth: 2, borderColor: colors.primary }}>
       <Text variant="heading">{t('mobile.lessons.pay.title')}</Text>
       <View accessibilityRole="timer" accessible accessibilityLabel={t('mobile.lessons.pay.holdLabel', { time: formatCountdown(remaining) })}>
         <Text variant="title" tone={lastMinute ? 'destructive' : 'default'}>
           {formatCountdown(remaining)}
         </Text>
       </View>
-      <Text variant="caption">{t('mobile.lessons.pay.holdHint')}</Text>
+      <Text variant="callout" tone="muted">{t('mobile.lessons.pay.holdHint')}</Text>
       {pay.state.kind === 'failed' ? <ProblemBanner error={pay.state.error} fallbackTitle={t('mobile.lessons.pay.failed')} fallbackBody={t('mobile.lessons.pay.failedBody')} /> : null}
-      {pay.state.kind === 'unsafe' ? <Text accessibilityRole="alert">{t('mobile.lessons.pay.unsafe')}</Text> : null}
+      {pay.state.kind === 'unsafe' ? <Notice tone="danger" accessibilityRole="alert">{t('mobile.lessons.pay.unsafe')}</Notice> : null}
       <View style={{ gap: spacing[2] }}>
         <Button
           label={booking.priceMinor !== undefined && booking.currencyCode ? t('mobile.lessons.pay.payAmount', { amount: money(booking.priceMinor, booking.currencyCode) }) : t('mobile.lessons.pay.pay')}

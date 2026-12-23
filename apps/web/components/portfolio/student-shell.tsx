@@ -24,7 +24,7 @@ async function Page() {
   return (
     <>
       <AppHeader me={me} />
-      <main id="main" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6">
+      <main id="main" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-3 md:px-8 py-6">
         <StudentPortfolio schools={schools} />
       </main>
     </>
@@ -34,8 +34,8 @@ async function Page() {
 function StudentSkeleton() {
   return (
     <div className="flex min-h-dvh flex-col gap-4 p-4" aria-hidden>
-      <Skeleton className="h-16 rounded-2xl" />
-      <Skeleton className="h-64 rounded-2xl" />
+      <Skeleton className="h-16 rounded-md" />
+      <Skeleton className="h-64 rounded-md" />
     </div>
   );
 }

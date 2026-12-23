@@ -75,7 +75,7 @@ function Body({ view, messagesQuery, inquiryId }: { view: InquiryView; messagesQ
 
   return (
     <div className="flex flex-col gap-4" data-testid="inquiry-conversation" data-state={state}>
-      <Button asChild variant="ghost" className="min-h-11 self-start">
+      <Button asChild variant="ghost" className="self-start">
         <Link href="/tutor-inquiries">
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
@@ -84,7 +84,7 @@ function Body({ view, messagesQuery, inquiryId }: { view: InquiryView; messagesQ
 
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-2xl font-bold break-words" data-testid="inquiry-title">
+          <h1 className="text-title1 break-words" data-testid="inquiry-title">
             {label}
           </h1>
           <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -137,13 +137,13 @@ function Body({ view, messagesQuery, inquiryId }: { view: InquiryView; messagesQ
 
       {state === "open" ? <InquiryComposer inquiryId={inquiryId} /> : null}
       {state === "readOnly" ? (
-        <p role="status" className="flex items-start gap-2 rounded-2xl border bg-card p-3 text-sm" data-testid="inquiry-readonly">
+        <p role="status" className="flex items-start gap-2 rounded-lg border bg-card p-3 text-sm" data-testid="inquiry-readonly">
           <LockIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
           {t("conversation.readOnly")}
         </p>
       ) : null}
       {state === "closed" ? (
-        <p role="status" className="flex items-start gap-2 rounded-2xl border bg-card p-3 text-sm" data-testid="inquiry-closed">
+        <p role="status" className="flex items-start gap-2 rounded-lg border bg-card p-3 text-sm" data-testid="inquiry-closed">
           <LockIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
           {t(`conversation.${closedNote(summary)}`)}
         </p>

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { percent, type ImportJob } from "@/lib/school/import/state";
 import { ProgressBar } from "./import-bits";
+import { Notice } from "@/components/ui/notice";
 
 /** The check or the import is running in the background: a bar and "N of M rows", announced politely. */
 export function ProgressPanel({ job, phase }: { job: ImportJob; phase: "check" | "apply" }) {
@@ -16,8 +17,8 @@ export function ProgressPanel({ job, phase }: { job: ImportJob; phase: "check" |
     <Card>
       <CardContent className="flex flex-col gap-4 py-8">
         <div className="flex items-center gap-3">
-          <Loader2Icon className="size-6 shrink-0 animate-spin text-primary motion-reduce:animate-none" aria-hidden />
-          <h2 className="text-xl font-bold">{t(`${phase}.title`)}</h2>
+          <Loader2Icon className="size-6 shrink-0 animate-spin text-brand motion-reduce:animate-none" aria-hidden />
+          <h2 className="text-title2">{t(`${phase}.title`)}</h2>
         </div>
         <ProgressBar value={value} label={t("label")} />
         <p role="status" aria-live="polite" className="text-sm font-medium">
@@ -49,13 +50,13 @@ export function CheckFailed({
       <CardContent className="flex flex-col gap-4 py-8">
         <div className="flex items-center gap-3">
           <TriangleAlertIcon className="size-6 shrink-0 text-destructive" aria-hidden />
-          <h2 className="text-xl font-bold">{t("title")}</h2>
+          <h2 className="text-title2">{t("title")}</h2>
         </div>
         {job.failure ? (
-          <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+          <Notice tone="danger" role="alert">
             {job.failure.rowNumber ? `${t("row", { row: job.failure.rowNumber })}: ` : ""}
             {job.failure.message}
-          </p>
+          </Notice>
         ) : null}
         {error ? (
           <p role="alert" className="text-sm font-medium text-destructive">

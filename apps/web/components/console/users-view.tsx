@@ -48,6 +48,7 @@ import { ProblemNotice } from "./problem-notice";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "./states";
 import { useSubmit } from "./use-submit";
 import { PageHeader, pageContainerClass } from "@/components/school/page-header";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * Find one account by exactly one exact criterion. What is typed stays in this component's state: it is never put in the
@@ -197,7 +198,7 @@ export function UserCard({ user, onStatus }: { user: UserSummary; onStatus: (sta
         <CardHeader>
           <CardTitle className="flex flex-wrap items-center gap-3">
             <span>{user.displayName}</span>
-            <Badge variant={locked ? "destructive" : user.status === "ACTIVE" ? "default" : "outline"}>
+            <Badge variant={locked ? "destructive" : user.status === "ACTIVE" ? "success" : "outline"}>
               {t(`users.status.${user.status}`)}
             </Badge>
             {secondFactor ? <Badge variant="outline">{tf("badge")}</Badge> : null}
@@ -485,9 +486,9 @@ function LockHistory({ userId }: { userId: string }) {
         ) : (
           <ul className="flex flex-col gap-3">
             {rows.map((row) => (
-              <li key={row.id} className="rounded-xl border p-3">
+              <li key={row.id} className="rounded-lg border p-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant={row.action === "LOCK" ? "destructive" : "default"}>{t(`users.history.action.${row.action}`)}</Badge>
+                  <Badge variant={row.action === "LOCK" ? "destructive" : "success"}>{t(`users.history.action.${row.action}`)}</Badge>
                   <span className="font-semibold">{t(`users.reasonCode.${row.reasonCode}`)}</span>
                   <span className="text-sm text-muted-foreground">{formatInstant(row.occurredAt)}</span>
                 </div>
@@ -573,7 +574,7 @@ export function SupportOpenDialog({ user, onClose }: { user: Pick<UserSummary, "
           >
             {(props) => <Textarea {...props} value={reason} onChange={(e) => setReason(e.target.value)} rows={4} />}
           </FormField>
-          <p className="rounded-xl bg-muted p-3 text-sm">{t("support.open.recorded")}</p>
+          <Notice tone="neutral" role="status">{t("support.open.recorded")}</Notice>
           {open.isError ? <ProblemNotice error={open.error} fallback={t("saveFailed")} /> : null}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={open.isPending}>

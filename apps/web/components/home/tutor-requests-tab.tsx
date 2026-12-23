@@ -80,7 +80,7 @@ export function TutorRequestRow({ request }: { request: TutorRequest }) {
   const first = times.times[0];
   const detail = [learner?.ageBand ? ageText(learner.ageBand) : "", learner?.gradeLabel ?? ""].filter(Boolean).join(" · ");
   return (
-    <li className="rounded-2xl border bg-card" data-testid="tutor-home-row" data-status={request.status}>
+    <li className="rounded-lg border bg-card" data-testid="tutor-home-row" data-status={request.status}>
       <Link href={tutorRequestHref(request.id ?? "")} className="flex flex-wrap items-center gap-3 p-4">
         <div className="min-w-0 flex-1">
           <p className="font-semibold break-words" data-testid="tutor-home-row-learner">

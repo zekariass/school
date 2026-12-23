@@ -61,7 +61,7 @@ export function ClassSettingsTab({ cls, abilities }: { cls: ClassView; abilities
     <div className="flex max-w-2xl flex-col gap-4">
       <Card className="shadow-none">
         <CardContent className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold">{t("details")}</h2>
+          <h2 className="text-heading">{t("details")}</h2>
           <p className="text-muted-foreground">{t("detailsBody")}</p>
           <div>
             <Button variant="outline" onClick={() => setEditing(true)} disabled={archived}>
@@ -74,7 +74,7 @@ export function ClassSettingsTab({ cls, abilities }: { cls: ClassView; abilities
 
       <Card className="shadow-none">
         <CardContent className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold">{archived ? t("restoreTitle") : t("archiveTitle")}</h2>
+          <h2 className="text-heading">{archived ? t("restoreTitle") : t("archiveTitle")}</h2>
           <p className="text-muted-foreground">{archived ? t("restoreBody") : t("archiveBody")}</p>
           <div>
             <Button
@@ -101,7 +101,7 @@ export function ClassSettingsTab({ cls, abilities }: { cls: ClassView; abilities
       {abilities.canLead ? (
         <Card className="border-destructive/30 shadow-none">
           <CardContent className="flex flex-col gap-3">
-            <h2 className="text-lg font-bold">{t("deleteTitle")}</h2>
+            <h2 className="text-heading">{t("deleteTitle")}</h2>
             <p className="text-muted-foreground">{t("deleteBody")}</p>
             <div>
               <Button

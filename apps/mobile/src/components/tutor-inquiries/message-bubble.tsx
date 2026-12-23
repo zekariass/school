@@ -20,13 +20,13 @@ import { Text } from '../ui';
  */
 function Bubble({ message, other, noticeLanguage, now, onOpenOptions }: { message: InquiryMessage; other: string; noticeLanguage: string | undefined; now: number; onOpenOptions: (() => void) | undefined }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const { locale } = usePreferences();
   const zone = useDisplayZone();
   const hidden = message.status === 'HIDDEN' || message.body == null;
   const author = message.mine ? t('mobile.tutorInquiries.message.you') : other;
   const time = messageTimeText(message.sentAt, now, locale, zone);
-  const tone = message.mine ? { bg: colors.accent, fg: colors.accentForeground } : { bg: colors.card, fg: colors.foreground };
+  const tone = message.mine ? { bg: colors.primary, fg: colors.primaryForeground } : { bg: colors.raised, fg: colors.foreground };
 
   const a11yLabel = [author, hidden ? t('mobile.tutorInquiries.message.hidden') : message.body, message.safetyNotice ? message.noticeText : null, time]
     .filter(Boolean)
@@ -39,9 +39,9 @@ function Bubble({ message, other, noticeLanguage, now, onOpenOptions }: { messag
         alignSelf: message.mine ? 'flex-end' : 'flex-start',
         gap: 4,
         padding: spacing[3],
-        borderRadius: radii.xl,
+        borderRadius: radiusRoles.card,
         backgroundColor: hidden ? 'transparent' : tone.bg,
-        borderWidth: hidden || !message.mine ? 1 : 0,
+        borderWidth: hidden ? 1 : 0,
         borderStyle: hidden ? 'dashed' : 'solid',
         borderColor: colors.border,
       }}>
@@ -106,7 +106,7 @@ export function useOtherLabel(summary: { myRole: string; inquirerRole: 'PARENT' 
  */
 function PendingBubble({ entry, onRetry, onDiscard }: { entry: OutboxEntry; onRetry: () => void; onDiscard: () => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const failed = entry.status === 'failed';
   const sending = entry.status === 'sending' || entry.status === 'queued' || entry.status === 'sent';
   const statusText = sending
@@ -124,14 +124,14 @@ function PendingBubble({ entry, onRetry, onDiscard }: { entry: OutboxEntry; onRe
           alignSelf: 'flex-end',
           gap: 6,
           padding: spacing[3],
-          borderRadius: radii.xl,
-          backgroundColor: colors.accent,
-          borderWidth: sending ? 0 : 1,
+          borderRadius: radiusRoles.card,
+          backgroundColor: colors.primary,
+          borderWidth: sending ? 0 : 2,
           borderColor: colors.destructive,
           opacity: sending ? 0.7 : 1,
         }}>
-        <Text style={{ color: colors.accentForeground }}>{entry.body}</Text>
-        <Text variant="caption" tone={sending ? 'muted' : 'destructive'} accessibilityLiveRegion="polite">
+        <Text style={{ color: colors.primaryForeground }}>{entry.body}</Text>
+        <Text variant="caption" style={{ color: colors.primaryForeground }} accessibilityLiveRegion="polite">
           {statusText}
         </Text>
         {!sending ? (

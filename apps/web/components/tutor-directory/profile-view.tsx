@@ -65,7 +65,7 @@ export function ProfileView({
       <div className="flex flex-wrap items-start gap-4">
         <TutorPhoto mediaId={profile.photoMediaId} name={profile.displayName ?? ""} size="large" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <Heading className="text-2xl font-bold break-words">{profile.displayName}</Heading>
+          <Heading className="text-title1 break-words">{profile.displayName}</Heading>
           {profile.verified && showVerified ? <VerifiedBadge /> : null}
           {profile.headline ? <p className="text-lg break-words">{profile.headline}</p> : null}
           {profile.yearsExperience !== undefined ? <p className="text-sm text-muted-foreground">{t("years", { years: profile.yearsExperience })}</p> : null}
@@ -153,7 +153,7 @@ export function ProfileView({
             <ul className="flex flex-col gap-1">
               {locations.map((location) => (
                 <li key={location.id} className="flex items-start gap-1.5">
-                  <MapPinIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                  <MapPinIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
                   <span>
                     <PlaceLine location={location} />
                   </span>
@@ -194,7 +194,7 @@ export function ProfileView({
 export function VerifiedBadge() {
   const t = useTranslations("tutorDirectory");
   return (
-    <Badge className="w-fit gap-1">
+    <Badge variant="success" className="w-fit gap-1">
       <BadgeCheckIcon className="size-3.5" aria-hidden />
       {t("verified")}
     </Badge>
@@ -209,7 +209,7 @@ export function TutorPhoto({ mediaId, name, size }: { mediaId: string | undefine
   const { box, pixels, variant } = PHOTO_SIZES[size];
   const fallback = <UserRoundIcon className="size-1/2 text-muted-foreground" aria-hidden />;
   return (
-    <span className={cn("grid shrink-0 place-items-center overflow-hidden rounded-2xl bg-muted", box)}>
+    <span className={cn("grid shrink-0 place-items-center overflow-hidden rounded-lg bg-muted", box)}>
       <MediaImage mediaId={mediaId} variant={variant} alt={t("photoAlt", { name })} width={pixels} height={pixels} className="size-full object-cover" fallback={fallback} />
     </span>
   );
@@ -223,14 +223,14 @@ function ServiceBlock({ service }: { service: ProfileService }) {
   const prices = pricesByLength(service.prices);
   const places = (service.areas ?? []).map((place) => [place.neighbourhood, localName(place.area?.name, locale)].filter(Boolean).join(", ")).filter(Boolean);
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border p-3" data-testid="profile-service" data-kind={serviceKind(service)}>
+    <div className="flex flex-col gap-2 rounded-lg border p-3" data-testid="profile-service" data-kind={serviceKind(service)}>
       <ServiceKindLabel kind={serviceKind(service)} className="inline-flex items-center gap-1.5 font-semibold" />
       {service.description ? <p className="break-words whitespace-pre-wrap">{service.description}</p> : null}
       {(service.subjects ?? []).length > 0 ? <p className="text-sm break-words text-muted-foreground">{(service.subjects ?? []).join(" · ")}</p> : null}
       {prices.length > 0 ? (
         <ul className="flex flex-wrap gap-2" aria-label={t("lengthsAndPrices")}>
           {prices.map((price) => (
-            <li key={price.durationMinutes} className="rounded-full border bg-muted/40 px-3 py-1 text-sm">
+            <li key={price.durationMinutes} className="rounded-md border bg-muted/40 px-3 py-1 text-sm">
               <span className="font-medium">{t("minutes", { minutes: price.durationMinutes ?? 0 })}</span> · {money(price)}
             </li>
           ))}
@@ -269,16 +269,16 @@ function SubjectsAndLevels({ subjects }: { subjects: readonly DirectorySubject[]
         const isOpen = open.has(group.key);
         const panel = `${base}-${group.key}`;
         return (
-          <div key={group.key} className="rounded-2xl border">
+          <div key={group.key} className="rounded-lg border">
             <button
               type="button"
-              className="flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl px-4 text-start font-semibold focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+              className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md px-4 text-start font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
               aria-expanded={isOpen}
               aria-controls={panel}
               onClick={() => setOpen((current) => (current.has(group.key) ? new Set([...current].filter((k) => k !== group.key)) : new Set([...current, group.key])))}
             >
               <span className="flex items-center gap-2">
-                <GraduationCapIcon className="size-4 text-primary" aria-hidden />
+                <GraduationCapIcon className="size-4 text-brand" aria-hidden />
                 {group.name}
               </span>
               <ChevronDownIcon className={cn("size-4 transition-transform motion-reduce:transition-none", isOpen && "rotate-180")} aria-hidden />
@@ -326,8 +326,8 @@ function QualificationList({ qualifications }: { qualifications: readonly Qualif
             <ul className="flex flex-col gap-3">
               {group.items.map((q, index) => (
                 <li key={index} className="flex items-start gap-3">
-                  <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent">
-                    <AwardIcon className="size-5 text-primary" />
+                  <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-md bg-accent">
+                    <AwardIcon className="size-5 text-brand" />
                   </span>
                   <span className="min-w-0">
                     <span className="block font-medium break-words">{q.title}</span>
@@ -371,7 +371,7 @@ function Bio({ text }: { text: string }) {
         {text}
       </p>
       {fold ? (
-        <Button type="button" variant="link" className="min-h-11 w-fit px-0" aria-expanded={open} aria-controls={id} onClick={() => setOpen((value) => !value)} data-testid="profile-bio-toggle">
+        <Button type="button" variant="link" className="w-fit px-0" aria-expanded={open} aria-controls={id} onClick={() => setOpen((value) => !value)} data-testid="profile-bio-toggle">
           {open ? t("showLess") : t("readMore")}
         </Button>
       ) : null}

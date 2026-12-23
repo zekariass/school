@@ -10,7 +10,7 @@ import { SelectField } from "@/components/school/fields";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { isUuid } from "@/lib/feed/ids";
 import { fetchInvoices, fk, INVOICE_STATUSES, type InvoiceFilters, type InvoiceStatus, type InvoiceSummary } from "@/lib/fees/queries";
@@ -60,7 +60,7 @@ export function InvoicesView() {
       </div>
       {runId ? (
         <p className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="rounded-full bg-accent px-3 py-1 font-semibold text-accent-foreground">{t("filters.ofRun")}</span>
+          <span className="rounded-sm bg-accent px-3 py-1 font-semibold text-accent-foreground">{t("filters.ofRun")}</span>
           <Button size="sm" variant="ghost" onClick={() => setRunId("")}>
             <XIcon className="size-4" aria-hidden />
             {t("filters.clearRun")}
@@ -69,7 +69,7 @@ export function InvoicesView() {
       ) : null}
       {student ? (
         <p>
-          <Link href={`${base}/students/${student.id}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+          <Link href={`${base}/students/${student.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
             {t("statementOf", { name: student.name })}
           </Link>
         </p>
@@ -77,46 +77,44 @@ export function InvoicesView() {
 
       <ListBody list={list} loadFailed={t("loadFailed")} empty={filtered ? t("emptyFiltered") : t("empty")} emptyIcon={ReceiptTextIcon}>
         {(rows: InvoiceSummary[]) => (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("columns.number")}</TableHead>
-                  <TableHead>{t("columns.student")}</TableHead>
-                  <TableHead>{t("columns.due")}</TableHead>
-                  <TableHead className="text-end">{t("columns.total")}</TableHead>
-                  <TableHead className="text-end">{t("columns.balance")}</TableHead>
-                  <TableHead>{t("columns.status")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("columns.number")}</TableHead>
+                <TableHead>{t("columns.student")}</TableHead>
+                <TableHead>{t("columns.due")}</TableHead>
+                <TableHead className="text-end">{t("columns.total")}</TableHead>
+                <TableHead className="text-end">{t("columns.balance")}</TableHead>
+                <TableHead>{t("columns.status")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((invoice) => (
+                <TableRow key={invoice.id}>
+                  <TableCell>
+                    <Link href={`${base}/invoices/${invoice.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
+                      {invoice.number}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="whitespace-normal">
+                    <Link href={`${base}/students/${invoice.studentId}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
+                      {invoice.studentName}
+                    </Link>
+                  </TableCell>
+                  <TableCell>{format(invoice.dueDate)}</TableCell>
+                  <TableNumberCell>
+                    <Money minor={invoice.totalMinor} currency={invoice.currencyCode} />
+                  </TableNumberCell>
+                  <TableNumberCell className="font-semibold">
+                    <Money minor={invoice.balanceMinor} currency={invoice.currencyCode} />
+                  </TableNumberCell>
+                  <TableCell>
+                    <InvoiceStatusBadge status={invoice.status} />
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((invoice) => (
-                  <TableRow key={invoice.id}>
-                    <TableCell>
-                      <Link href={`${base}/invoices/${invoice.id}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
-                        {invoice.number}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="whitespace-normal">
-                      <Link href={`${base}/students/${invoice.studentId}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
-                        {invoice.studentName}
-                      </Link>
-                    </TableCell>
-                    <TableCell>{format(invoice.dueDate)}</TableCell>
-                    <TableCell className="text-end">
-                      <Money minor={invoice.totalMinor} currency={invoice.currencyCode} />
-                    </TableCell>
-                    <TableCell className="text-end font-semibold">
-                      <Money minor={invoice.balanceMinor} currency={invoice.currencyCode} />
-                    </TableCell>
-                    <TableCell>
-                      <InvoiceStatusBadge status={invoice.status} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
     </div>

@@ -15,7 +15,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 import { FeedImage } from '../feed/feed-image';
 import { useViewerZone } from '../lessons/parts';
 import { TutorPhoto, VerifiedMark } from '../tutor-directory/parts';
-import { Text } from '../ui';
+import { Tag, Text } from '../ui';
 
 /** "For adults" or "For children: Primary school, Lower secondary": who a class is for (D64), in words. */
 export function useAgesText() {
@@ -62,11 +62,11 @@ export function useGroupTimes() {
 /** The class's approved picture (a small rendition in lists, the next size on the class screen) or a quiet mark; hidden from screen readers when none. */
 export function ClassImage({ mediaId, title, large = false, height }: { mediaId: string | undefined; title: string; large?: boolean; height: number }) {
   const t = useTranslations();
-  const { colors, radii } = useAppTheme();
-  const frame = { width: '100%' as const, height, borderRadius: radii.xl, overflow: 'hidden' as const };
+  const { colors, radiusRoles } = useAppTheme();
+  const frame = { width: '100%' as const, height, borderRadius: radiusRoles.card, overflow: 'hidden' as const };
   if (mediaId) return <FeedImage mediaId={mediaId} available={[]} variant={large ? 'SMALL' : 'THUMB'} label={t('mobile.groups.card.image', { title })} style={frame} />;
   return (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[frame, { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.muted }]}>
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[frame, { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.raised }]}>
       <SymbolView name={{ ios: 'person.3.fill', android: 'groups', web: 'groups' }} size={36} tintColor={colors.mutedForeground} />
     </View>
   );
@@ -90,13 +90,9 @@ export function TutorLine({ tutor }: { tutor: GroupTutor | undefined }) {
 
 /** A small status pill: the word carries the meaning, the colour only helps. */
 export function Pill({ label, tone }: { label: string; tone: Tone }) {
-  const { colors, radii } = useAppTheme();
-  const color = tone === 'good' ? colors.success : tone === 'bad' ? colors.destructive : colors.mutedForeground;
   return (
-    <View style={{ alignSelf: 'flex-start', borderRadius: radii.full, borderWidth: 1, borderColor: color, paddingHorizontal: 10, paddingVertical: 2 }}>
-      <Text variant="caption" dense style={{ color }}>
-        {label}
-      </Text>
+    <View style={{ alignSelf: 'flex-start' }}>
+      <Tag tone={tone === 'good' ? 'success' : tone === 'bad' ? 'danger' : 'neutral'} label={label} />
     </View>
   );
 }

@@ -13,7 +13,7 @@ export async function generateMetadata() {
 /** One assignment inside the school workspace (the teachers who set the work). The title never carries the assignment's title; `assignmentId` is runtime data, read inside Suspense. */
 export default function WorkspaceAssignmentPage({ params }: PageProps<"/[locale]/s/[school]/assignments/[assignmentId]">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-lg" />}>
       <Assignment params={params} />
     </Suspense>
   );

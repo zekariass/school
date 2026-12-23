@@ -86,4 +86,15 @@ describe("the class wall", () => {
     expect(on).toContain('href="/s/riverside/classes/c1/certificates"');
     expect(render(cls(), undefined, false)).not.toContain("print-certificates");
   });
+
+  it("offers a name search only in a class larger than twelve, with every student still on the wall", () => {
+    expect(render(cls())).not.toContain('data-testid="wall-search"');
+    const big = Array.from({ length: 13 }, (_, i) => student(`s${i}`, `Student ${String(i).padStart(2, "0")}`, i));
+    const html = render(cls(), big);
+    expect(html).toContain('data-testid="wall-search"');
+    expect(html).toContain(messages.en.school.points.search);
+    expect(html).toMatch(/<label[^>]*for="([^"]+)"[^>]*>[^<]*Search by name/);
+    expect(html.match(/data-testid="student-card"/g)).toHaveLength(13);
+    expect(html).not.toContain('data-testid="wall-no-match"');
+  });
 });

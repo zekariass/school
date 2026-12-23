@@ -22,6 +22,7 @@ import type { PaperAttempt } from "@/lib/quizzes/student/types";
 import { cn } from "@/lib/utils";
 import { QuestionInput } from "./question-input";
 import { usePaper } from "./use-student-quizzes";
+import { Notice } from "@/components/ui/notice";
 
 /** While time is up and the API has not yet ended the attempt, it is asked again this often. */
 const ENDING_POLL_MS = 3000;
@@ -41,7 +42,7 @@ export function AttemptScreen(props: AttemptProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href={STUDENT_QUIZZES} className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-primary hover:underline">
+      <Link href={STUDENT_QUIZZES} className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-brand hover:underline">
         {t("back")}
       </Link>
       {query.data ? (
@@ -63,9 +64,9 @@ function HandedIn({ attempt }: { attempt: PaperAttempt }) {
   const t = useTranslations("family.quizzes.attempt");
   const formatInstant = useFormatInstant();
   return (
-    <div role="status" className="flex flex-col items-center gap-3 rounded-3xl border bg-card px-6 py-10 text-center" data-testid="quiz-handed-in">
-      <CheckCircle2Icon aria-hidden className="size-10 text-primary" />
-      <h1 className="text-2xl font-bold break-words">{attempt.title}</h1>
+    <div role="status" className="flex flex-col items-center gap-3 rounded-lg border bg-card px-6 py-10 text-center" data-testid="quiz-handed-in">
+      <CheckCircle2Icon aria-hidden className="size-10 text-brand" />
+      <h1 className="text-title1 break-words">{attempt.title}</h1>
       <p className="font-semibold">{t("handedIn")}</p>
       {attempt.submittedAt ? <p className="text-sm text-muted-foreground">{t("handedInAt", { time: formatInstant(attempt.submittedAt) })}</p> : null}
       {attempt.autoSubmitted ? <p className="text-sm">{t("timeRanOut")}</p> : null}
@@ -194,12 +195,12 @@ export function Paper({ schoolId, quizId, attemptId, attempt, receivedAt }: Atte
   return (
     <div className="flex flex-col gap-4" data-testid="quiz-paper">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold break-words">{attempt.title}</h1>
+        <h1 className="text-title1 break-words">{attempt.title}</h1>
         <p className="text-sm text-muted-foreground">{t("attemptNumber", { number: attempt.attemptNumber })}</p>
         {attempt.instructions ? <p className="break-words whitespace-pre-wrap">{attempt.instructions}</p> : null}
       </header>
 
-      <div className="sticky top-0 z-10 flex flex-col gap-2 rounded-2xl border bg-card p-3 shadow-sm">
+      <div className="sticky top-0 z-10 flex flex-col gap-2 rounded-lg border bg-card p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className={cn("flex items-center gap-2 font-bold", left !== null && left <= 60_000 && "text-destructive")}>
             <ClockIcon aria-hidden className="size-5" />
@@ -227,7 +228,7 @@ export function Paper({ schoolId, quizId, attemptId, attempt, receivedAt }: Atte
                     type="button"
                     onClick={() => jump(question.id)}
                     aria-label={t(done ? "jumpAnswered" : "jump", { number: index + 1 })}
-                    className={cn("grid size-9 place-items-center rounded-full border text-sm font-semibold", done ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+                    className={cn("grid size-9 place-items-center rounded-full border text-sm font-semibold", done ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
                   >
                     {index + 1}
                   </button>
@@ -242,16 +243,14 @@ export function Paper({ schoolId, quizId, attemptId, attempt, receivedAt }: Atte
         {warning ? t(`warning.${warning}`) : ""}
       </p>
       {timeUp ? (
-        <p role="status" className="flex items-center gap-2 rounded-2xl bg-muted p-3 font-medium">
-          <AlertTriangleIcon aria-hidden className="size-5 shrink-0" />
-          {t("warning.up")}
-        </p>
+        <Notice tone="neutral" icon={AlertTriangleIcon} role="status">{t("warning.up")}
+        </Notice>
       ) : null}
 
       <form autoComplete="off" onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-4">
         <ol className="flex flex-col gap-4">
           {attempt.questions.map((question, index) => (
-            <li key={question.id} className="rounded-2xl border bg-card p-4">
+            <li key={question.id} className="rounded-lg border bg-card p-4">
               <fieldset className="flex min-w-0 flex-col gap-3">
                 <legend className="contents">
                   <span
@@ -272,7 +271,7 @@ export function Paper({ schoolId, quizId, attemptId, attempt, receivedAt }: Atte
         </ol>
         <Button
           type="button"
-          className="min-h-11 self-end"
+          className="self-end"
           disabled={locked || submitting}
           onClick={() => {
             setSubmitError(null);

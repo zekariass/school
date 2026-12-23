@@ -46,6 +46,8 @@ import { cn } from "@/lib/utils";
 import { FileField } from "./file-field";
 import { GateNotice } from "./gate-notice";
 import { usePortfolioCapabilities } from "./use-portfolio";
+import { Notice } from "@/components/ui/notice";
+import { ChipCheck } from "@/components/ui/chip";
 
 export type ItemFormMode =
   /** A student adds an item about their own work. */
@@ -239,11 +241,12 @@ function FormBody({
                   setGate(null);
                 }}
                 className={cn(
-                  "min-h-10 rounded-full border px-4 text-sm font-medium",
-                  state.itemType === type ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
+                  "inline-flex min-h-10 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium",
+                  state.itemType === type ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft",
                 )}
                 data-testid={`portfolio-type-${type}`}
               >
+                <ChipCheck selected={state.itemType === type} />
                 {tt(type)}
               </button>
             ))}
@@ -374,7 +377,7 @@ function FormBody({
             )
           ) : null}
           {confirmShown ? (
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border bg-muted/40 p-3 text-sm" htmlFor="portfolio-confirm">
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border bg-muted/40 p-3 text-sm" htmlFor="portfolio-confirm">
               <input
                 id="portfolio-confirm"
                 type="checkbox"
@@ -408,16 +411,18 @@ function FormBody({
       ) : null}
 
       {otherProblems.length > 0 ? (
-        <ul role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="portfolio-problems">
-          {otherProblems.map((problem) => (
-            <li key={problem}>{tp(problem)}</li>
-          ))}
-        </ul>
+        <Notice tone="danger" role="alert" data-testid="portfolio-problems">
+          <ul>
+            {otherProblems.map((problem) => (
+              <li key={problem}>{tp(problem)}</li>
+            ))}
+          </ul>
+        </Notice>
       ) : null}
       {error ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="portfolio-form-error">
+        <Notice tone="danger" role="alert" data-testid="portfolio-form-error">
           {error}
-        </p>
+        </Notice>
       ) : null}
 
       <DialogFooter className="flex-wrap">

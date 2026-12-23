@@ -42,7 +42,7 @@ export function TemplatesPanel() {
     <section className="flex flex-col gap-4" aria-labelledby="idcards-templates-title" data-testid="idcards-templates">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="idcards-templates-title" className="text-lg font-bold">
+          <h2 id="idcards-templates-title" className="text-heading">
             {t("title")}
           </h2>
           <p className="text-muted-foreground">{t("intro")}</p>
@@ -86,12 +86,12 @@ function TemplateRow({ template, onEdit }: { template: IdCardTemplate; onEdit: (
   const tAccent = useTranslations("school.idcards.accent");
   const layout = readLayout(template.layout, template.subjectType);
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border bg-card p-3" data-testid={`idcards-template-${template.id}`}>
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-card p-3" data-testid={`idcards-template-${template.id}`}>
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-2 font-semibold break-words">
           {template.name}
           <Badge variant="secondary">{t(`kind.${template.subjectType}`)}</Badge>
-          <Badge variant={template.active ? "default" : "outline"}>{template.active ? t("active") : t("inactive")}</Badge>
+          <Badge variant={template.active ? "success" : "outline"}>{template.active ? t("active") : t("inactive")}</Badge>
         </p>
         <p className="text-sm text-muted-foreground">
           {t("summary", { months: template.validityMonths, accent: tAccent(layout.accent) })}
@@ -101,7 +101,7 @@ function TemplateRow({ template, onEdit }: { template: IdCardTemplate; onEdit: (
           {template.showsQr ? ` · ${t("withQr")}` : ""}
         </p>
       </div>
-      <Button variant="outline" size="sm" className="min-h-11" onClick={onEdit} aria-label={t("editFor", { name: template.name })}>
+      <Button variant="outline" size="sm" onClick={onEdit} aria-label={t("editFor", { name: template.name })}>
         <PencilIcon aria-hidden />
         {t("edit")}
       </Button>

@@ -30,6 +30,7 @@ import {
 } from "@/lib/fees/queries";
 import { CreditStatusBadge, Money, useMoney, useProblemMessage } from "./fees-ui";
 import { useOnce } from "./use-once";
+import { Notice } from "@/components/ui/notice";
 
 const LINK = "inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline";
 
@@ -72,7 +73,7 @@ export function CreditApplicationDetail({ applicationId }: { applicationId: stri
       confirmBody={t("approveBody", { amount: money(data.amountMinor, data.currencyCode), name: data.studentName, number: data.invoiceNumber })}
     >
       <Fact label={t("invoice")}>
-        <Link href={`${base}/invoices/${data.invoiceId}`} className={`${LINK} text-primary`}>
+        <Link href={`${base}/invoices/${data.invoiceId}`} className={`${LINK} text-brand`}>
           {data.invoiceNumber}
         </Link>
       </Fact>
@@ -219,13 +220,13 @@ function RecordPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={backHref} className={`${LINK} gap-2 self-start text-primary`}>
+      <Link href={backHref} className={`${LINK} gap-2 self-start text-brand`}>
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-2xl font-bold">
+          <h2 className="text-title1">
             {title} · {amount}
           </h2>
           <p className="text-muted-foreground">
@@ -237,8 +238,8 @@ function RecordPage({
         <CreditStatusBadge status={status} />
       </div>
 
-      {status === "PENDING" ? <p className="rounded-2xl bg-muted p-4 text-sm">{pendingNote}</p> : null}
-      {singlePerson ? <p className="rounded-2xl border border-dashed p-4 text-sm">{t("singlePerson")}</p> : null}
+      {status === "PENDING" ? <Notice tone="neutral">{pendingNote}</Notice> : null}
+      {singlePerson ? <p className="rounded-lg border border-dashed p-4 text-sm">{t("singlePerson")}</p> : null}
 
       <Card className="shadow-none">
         <CardContent>

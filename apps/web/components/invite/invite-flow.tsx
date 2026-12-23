@@ -32,6 +32,7 @@ import { postJson, type CallFailure } from "@/lib/invite/calls";
 import type { InvitationKey } from "@/lib/server/invitation-input";
 import { formatCountdown } from "@/lib/problem";
 import { useSecondsLeft } from "./use-countdown";
+import { Notice } from "@/components/ui/notice";
 
 type InviteStep = "contact" | "code";
 
@@ -112,7 +113,7 @@ export function InviteFlow({ keyOf }: { keyOf: InvitationKey }) {
   if (preview.isPending) {
     return (
       <div role="status" aria-label={t("loading")} className="w-full max-w-md">
-        <Skeleton className="h-80 w-full rounded-2xl" />
+        <Skeleton className="h-80 w-full rounded-md" />
       </div>
     );
   }
@@ -123,9 +124,9 @@ export function InviteFlow({ keyOf }: { keyOf: InvitationKey }) {
       return (
         <Shell title={t("pageTitle")} icon={LinkIcon}>
           <div className="flex flex-col gap-4">
-            <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+            <Notice tone="danger" role="alert">
               {failure.problem.kind === "network" ? t("loadFailed") : failureText(failure)}
-            </p>
+            </Notice>
             <Button onClick={() => void preview.refetch()}>{tc("retry")}</Button>
           </div>
         </Shell>
@@ -138,7 +139,7 @@ export function InviteFlow({ keyOf }: { keyOf: InvitationKey }) {
 
 function Shell({ title, description, icon = HeartHandshakeIcon, children }: { title: string; description?: string; icon?: LucideIcon; children?: React.ReactNode }) {
   return (
-    <Card className="w-full max-w-md shadow-md">
+    <Card className="w-full max-w-md">
       <AuthCardTitle icon={icon} title={title} {...(description ? { description } : {})} />
       {children ? <CardContent>{children}</CardContent> : null}
     </Card>
@@ -150,10 +151,8 @@ export function DeadInvitation() {
   const t = useTranslations("invite");
   return (
     <Shell title={t("notFoundTitle")} description={t("notFoundBody")} icon={LinkIcon}>
-      <div className="flex items-center gap-3 rounded-xl bg-muted/60 p-4 text-muted-foreground">
-        <LinkIcon className="size-5 shrink-0" aria-hidden />
-        <span className="text-sm">{t("pageTitle")}</span>
-      </div>
+      <Notice tone="neutral" icon={LinkIcon}><span className="text-sm">{t("pageTitle")}</span>
+      </Notice>
     </Shell>
   );
 }
@@ -201,12 +200,12 @@ function Connect({ keyOf, preview, signedInAs }: { keyOf: InvitationKey; preview
   return (
     <Shell title={title} description={description}>
       <div className="flex flex-col gap-5">
-        <p className="flex items-start gap-3 rounded-xl bg-primary/10 p-3 text-sm">
-          <HeartHandshakeIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+        <p className="flex items-start gap-3 rounded-lg bg-primary/10 p-3 text-sm">
+          <HeartHandshakeIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
           <span>{t("howItWorks")}</span>
         </p>
-        <div className="flex items-center gap-3 rounded-2xl bg-accent/60 p-3" data-testid="invite-child">
-          <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-xl font-extrabold text-primary-foreground">
+        <div className="flex items-center gap-3 rounded-lg bg-accent/60 p-3" data-testid="invite-child">
+          <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-lg bg-primary text-xl font-extrabold text-primary-foreground">
             {Array.from(preview.childFirstName)[0]?.toLocaleUpperCase(locale) ?? ""}
           </span>
           <div className="min-w-0">
@@ -241,7 +240,7 @@ function Connect({ keyOf, preview, signedInAs }: { keyOf: InvitationKey; preview
         {mobile && keyOf.token ? (
           <a
             href={`school://invite/${keyOf.token}`}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl text-sm font-semibold text-primary hover:underline"
+            className="inline-flex min-h-11 items-center justify-center rounded-md text-sm font-semibold text-brand hover:underline"
           >
             {t("openApp")}
           </a>
@@ -351,9 +350,9 @@ function ContactStep({
       </Button>
       <div aria-live="polite" className="empty:hidden">
         {failure ? (
-          <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+          <Notice tone="danger" role="alert">
             {failure}
-          </p>
+          </Notice>
         ) : null}
       </div>
     </form>
@@ -523,18 +522,18 @@ function CodeStep({
 
       <div aria-live="polite" className="flex flex-col gap-2 empty:hidden">
         {failure ? (
-          <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+          <Notice tone="danger" role="alert">
             {failure}
-          </p>
+          </Notice>
         ) : null}
-        {notice ? <p className="rounded-xl bg-success/10 p-3 text-sm font-medium text-success">{notice}</p> : null}
+        {notice ? <Notice tone="success" role="status">{notice}</Notice> : null}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button type="button" variant="ghost" disabled={resendIn > 0 || resending || pending} onClick={() => void resend()}>
+        <Button type="button" variant="ghost" className="w-fit" disabled={resendIn > 0 || resending || pending} onClick={() => void resend()}>
           {resendIn > 0 ? t("resendIn", { seconds: resendIn }) : t("resend")}
         </Button>
-        <Button type="button" variant="ghost" disabled={pending} onClick={onChangeContact}>
+        <Button type="button" variant="ghost" className="w-fit" disabled={pending} onClick={onChangeContact}>
           {t("changeContact")}
         </Button>
       </div>
@@ -608,14 +607,14 @@ function SignedInConnect({
       <Button size="lg" onClick={() => connect.mutate()} disabled={connect.isPending}>
         {connect.isPending ? t("accepting") : t("connectSignedIn")}
       </Button>
-      <Button variant="ghost" onClick={onUseAnother} disabled={connect.isPending}>
+      <Button variant="ghost" className="w-fit" onClick={onUseAnother} disabled={connect.isPending}>
         {t("changeContact")}
       </Button>
       <div aria-live="polite" className="empty:hidden">
         {failure ? (
-          <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+          <Notice tone="danger" role="alert">
             {failure}
-          </p>
+          </Notice>
         ) : null}
       </div>
     </div>

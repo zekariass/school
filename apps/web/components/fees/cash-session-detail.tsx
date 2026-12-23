@@ -15,7 +15,7 @@ import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
@@ -41,6 +41,7 @@ import {
 } from "@/lib/fees/queries";
 import { CashStatusBadge, ListBody, Money, PaymentStatusBadge, useFeeList, useMoney, useProblemMessage } from "./fees-ui";
 import { useOnce } from "./use-once";
+import { Notice } from "@/components/ui/notice";
 
 type Action = "count" | "countForCashier" | "signOff" | "reject";
 
@@ -71,13 +72,13 @@ export function CashSessionDetail({ sessionId }: { sessionId: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={`${base}/cash`} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-primary underline-offset-4 hover:underline">
+      <Link href={`${base}/cash`} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-brand underline-offset-4 hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-2xl font-bold">{t("heading", { name: data.cashierName })}</h2>
+          <h2 className="text-title1">{t("heading", { name: data.cashierName })}</h2>
           <p className="text-muted-foreground">
             {formatInstant(data.openedAt)}
             {data.campusName ? ` · ${data.campusName}` : ""}
@@ -86,11 +87,11 @@ export function CashSessionDetail({ sessionId }: { sessionId: string }) {
         <CashStatusBadge status={data.status} />
       </div>
 
-      {data.singlePerson ? <p className="rounded-2xl border border-dashed p-4 text-sm">{t("singlePerson")}</p> : null}
+      {data.singlePerson ? <p className="rounded-lg border border-dashed p-4 text-sm">{t("singlePerson")}</p> : null}
       {data.changedSinceCount ? (
-        <p className="rounded-2xl bg-muted p-4 text-sm">{data.status === "SIGNED_OFF" ? t("changedSignedOff") : t("changed")}</p>
+        <Notice tone="neutral">{data.status === "SIGNED_OFF" ? t("changedSignedOff") : t("changed")}</Notice>
       ) : null}
-      {data.status === "CLOSED" && data.pendingCount > 0 ? <p className="rounded-2xl bg-muted p-4 text-sm">{t("pendingNote")}</p> : null}
+      {data.status === "CLOSED" && data.pendingCount > 0 ? <Notice tone="neutral">{t("pendingNote")}</Notice> : null}
 
       <Card className="shadow-none">
         <CardContent>
@@ -166,7 +167,7 @@ function Counts({ session }: { session: CashSession }) {
   if (session.counts.length === 0) return null;
   return (
     <section aria-labelledby="cash-counts" className="flex flex-col gap-3">
-      <h3 id="cash-counts" className="text-lg font-bold">
+      <h3 id="cash-counts" className="text-heading">
         {t("counts")}
       </h3>
       {session.counts.map((count: CashCount) => (
@@ -214,41 +215,39 @@ function SessionPayments({ sessionId }: { sessionId: string }) {
   const base = `/s/${school.slug}/fees`;
   return (
     <section aria-labelledby="cash-payments" className="flex flex-col gap-3">
-      <h3 id="cash-payments" className="text-lg font-bold">
+      <h3 id="cash-payments" className="text-heading">
         {t("payments")}
       </h3>
       <ListBody list={list} loadFailed={t("loadFailed")} empty={t("noPayments")} emptyIcon={CalculatorIcon}>
         {(rows: ManualPayment[]) => (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("columns.received")}</TableHead>
-                  <TableHead>{t("columns.student")}</TableHead>
-                  <TableHead className="text-end">{t("columns.amount")}</TableHead>
-                  <TableHead>{t("columns.status")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("columns.received")}</TableHead>
+                <TableHead>{t("columns.student")}</TableHead>
+                <TableHead className="text-end">{t("columns.amount")}</TableHead>
+                <TableHead>{t("columns.status")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((payment) => (
+                <TableRow key={payment.id}>
+                  <TableCell>{format(payment.receivedOn)}</TableCell>
+                  <TableCell className="whitespace-normal">
+                    <Link href={`${base}/payments/${payment.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
+                      {payment.studentName}
+                    </Link>
+                  </TableCell>
+                  <TableNumberCell className="font-semibold">
+                    <Money minor={payment.amountMinor} currency={payment.currencyCode} />
+                  </TableNumberCell>
+                  <TableCell>
+                    <PaymentStatusBadge status={payment.status} />
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((payment) => (
-                  <TableRow key={payment.id}>
-                    <TableCell>{format(payment.receivedOn)}</TableCell>
-                    <TableCell className="whitespace-normal">
-                      <Link href={`${base}/payments/${payment.id}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
-                        {payment.studentName}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="text-end font-semibold">
-                      <Money minor={payment.amountMinor} currency={payment.currencyCode} />
-                    </TableCell>
-                    <TableCell>
-                      <PaymentStatusBadge status={payment.status} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
     </section>

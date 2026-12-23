@@ -1,14 +1,18 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AwardIcon, CheckIcon, MegaphoneIcon, SlidersHorizontalIcon, SquareCheckBigIcon, TrophyIcon, Volume2Icon, VolumeXIcon, XIcon } from "lucide-react";
+import { AwardIcon, CheckIcon, MegaphoneIcon, SearchIcon, SlidersHorizontalIcon, SquareCheckBigIcon, TrophyIcon, Volume2Icon, VolumeXIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { filterByName, wallSearchShown } from "@school/classroom-toolkit";
+import { FormField } from "@/components/console/form-field";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
 import { StudentAvatar } from "@/components/school/student-avatar";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Notice } from "@/components/ui/notice";
 import { Link } from "@/i18n/navigation";
 import { classCertificatesPath } from "@/lib/certificates/paths";
 import { errorMessage } from "@/lib/console/errors";
@@ -36,6 +40,8 @@ export function ClassPointsTab({ cls }: { cls: ClassView }) {
   const [sheet, setSheet] = useState<AwardTarget | null>(null);
   const [managing, setManaging] = useState(false);
   const [celebrate, setCelebrate] = useState(false);
+  // The name typed in the wall's search: component state only (never the URL, storage or a log).
+  const [query, setQuery] = useState("");
 
   const overview = useQuery({
     queryKey: pk.overview(school.id, cls.id),
@@ -52,6 +58,8 @@ export function ClassPointsTab({ cls }: { cls: ClassView }) {
 
   const data = overview.data;
   const students = data.students.slice().sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const searchable = wallSearchShown(students.length);
+  const visible = searchable ? filterByName(students, query, (student) => student.displayName) : students;
   const leaderboard = showLeaderboard(data.settings);
 
   function toggle(id: string) {
@@ -71,12 +79,12 @@ export function ClassPointsTab({ cls }: { cls: ClassView }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border bg-card p-3 shadow-xs">
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-3">
         <div className="me-auto flex items-center gap-3">
-          <span aria-hidden className="grid size-12 min-w-12 place-items-center rounded-full bg-points-positive px-2 text-lg font-extrabold text-slate-950 tabular-nums shadow-sm">
+          <span aria-hidden className="grid size-12 min-w-12 place-items-center rounded-full bg-points-positive px-2 font-heading text-heading text-slate-950 tabular-nums">
             {data.total ?? 0}
           </span>
-          <p className="text-sm leading-tight font-semibold" data-testid="class-total">
+          <p className="text-label leading-tight" data-testid="class-total">
             {t("classTotal", { total: data.total ?? 0, count: students.length })}
           </p>
         </div>
@@ -137,19 +145,43 @@ export function ClassPointsTab({ cls }: { cls: ClassView }) {
         </Button>
       </div>
 
-      {!abilities.canAward ? <p className="rounded-xl bg-muted p-3 text-sm font-medium">{t("archivedNote")}</p> : null}
+      {!abilities.canAward ? <Notice tone="neutral" role="status">{t("archivedNote")}</Notice> : null}
       {selecting ? (
-        <p role="status" className="rounded-xl bg-primary/10 p-3 text-sm font-medium">
+        <Notice tone="info" role="status">
           {t("selectHint")}
-        </p>
+        </Notice>
       ) : null}
 
       {students.length === 0 ? (
         <EmptyNotice>{t("noStudents")}</EmptyNotice>
       ) : (
-        <div className="rounded-3xl bg-accent/40 p-3 sm:p-4" data-testid="class-wall">
+        <>
+        {searchable ? (
+          <FormField label={t("search")} className="max-w-md">
+            {(props) => (
+              <div className="relative">
+                <SearchIcon className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <Input
+                  {...props}
+                  type="search"
+                  autoComplete="off"
+                  className="ps-9"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  data-testid="wall-search"
+                />
+              </div>
+            )}
+          </FormField>
+        ) : null}
+        {visible.length === 0 ? (
+          <p role="status" className="text-muted-foreground" data-testid="wall-no-match">
+            {t("searchNoMatch")}
+          </p>
+        ) : (
+        <div className="rounded-lg bg-primary-soft p-3 sm:p-4" data-testid="class-wall">
         <ul className="grid grid-cols-2 gap-3 min-[420px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6" aria-label={t("gridLabel")}>
-          {students.map((student) => {
+          {visible.map((student) => {
             const on = selected.includes(student.studentId);
             return (
               <li key={student.studentId}>
@@ -161,9 +193,9 @@ export function ClassPointsTab({ cls }: { cls: ClassView }) {
                   disabled={!abilities.canAward}
                   onClick={() => tap(student)}
                   className={cn(
-                    "relative flex min-h-44 w-full flex-col items-center gap-2.5 rounded-3xl border bg-card p-3 pt-6 text-center shadow-sm transition-all",
-                    "focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none enabled:hover:border-primary/40 enabled:hover:shadow-md enabled:motion-safe:hover:-translate-y-0.5",
-                    on && "border-primary bg-primary/10 ring-2 ring-primary",
+                    "relative flex min-h-44 w-full flex-col items-center gap-2.5 rounded-lg border bg-card p-3 pt-6 text-center transition-colors",
+                    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none enabled:hover:border-border-strong",
+                    on && "border-primary bg-primary-soft ring-2 ring-primary",
                   )}
                 >
                   <PointBubble total={student.total ?? 0} animate={celebrate && !reducedMotion} />
@@ -171,7 +203,7 @@ export function ClassPointsTab({ cls }: { cls: ClassView }) {
                     <span
                       aria-hidden
                       className={cn(
-                        "absolute start-2 top-2 grid size-6 place-items-center rounded-full border-2 bg-background",
+                        "absolute start-2 top-2 grid size-6 place-items-center rounded-sm border-2 bg-background",
                         on && "border-primary bg-primary text-primary-foreground",
                       )}
                     >
@@ -179,13 +211,15 @@ export function ClassPointsTab({ cls }: { cls: ClassView }) {
                     </span>
                   ) : null}
                   <StudentAvatar id={student.studentId} name={student.displayName} mediaId={student.avatar?.id} config={student.avatarConfig} size={84} />
-                  <span className="w-full text-base leading-tight font-bold break-words">{student.displayName}</span>
+                  <span className="w-full font-heading text-label font-bold leading-tight break-words">{student.displayName}</span>
                 </button>
               </li>
             );
           })}
         </ul>
         </div>
+        )}
+        </>
       )}
 
       {leaderboard ? <LeaderboardCard classId={cls.id} /> : null}
@@ -218,7 +252,7 @@ function PointBubble({ total, animate }: { total: number; animate: boolean }) {
       key={total}
       data-testid="point-bubble"
       className={cn(
-        "absolute end-2.5 top-2.5 grid h-8 min-w-8 place-items-center rounded-full px-2 text-sm font-extrabold tabular-nums text-slate-950 shadow-sm",
+        "absolute end-2.5 top-2.5 grid h-8 min-w-8 place-items-center rounded-full px-2 text-callout font-bold tabular-nums text-slate-950",
         negative ? "bg-points-needs-work" : "bg-points-positive",
         animate && "points-pop",
       )}
@@ -240,8 +274,8 @@ function LeaderboardCard({ classId }: { classId: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <TrophyIcon className="size-5 text-primary" aria-hidden />
+        <CardTitle className="flex items-center gap-2">
+          <TrophyIcon className="size-5 text-brand" aria-hidden />
           {t("title")}
         </CardTitle>
       </CardHeader>

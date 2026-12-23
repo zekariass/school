@@ -16,7 +16,7 @@ export function PlainText({ text, className }: { text: string; className?: strin
             href={segment.href}
             target="_blank"
             rel="noopener noreferrer nofollow ugc"
-            className="font-medium text-primary underline underline-offset-2 hover:no-underline"
+            className="font-medium text-brand underline underline-offset-2 hover:no-underline"
           >
             {segment.text}
           </a>

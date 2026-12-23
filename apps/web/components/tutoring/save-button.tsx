@@ -37,7 +37,7 @@ export function SaveTutorButton({ tutorId, name, saved, labelled = false, classN
         onClick={() => toggle.mutate(!isSaved, { onSuccess: () => setChanged({ over: flag, to: !isSaved }) })}
         data-testid="save-tutor"
       >
-        <HeartIcon className={cn("size-5", isSaved && "fill-primary text-primary")} aria-hidden />
+        <HeartIcon className={cn("size-5", isSaved && "fill-primary text-brand")} aria-hidden />
         {labelled ? (isSaved ? t("saved") : t("saveShort")) : null}
       </Button>
       {toggle.isError ? (

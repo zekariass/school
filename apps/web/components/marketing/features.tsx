@@ -16,36 +16,36 @@ const FEATURES: Feature[] = [
   {
     key: "story",
     icon: ImageIcon,
-    panel: "bg-grape-100 dark:bg-grape-900/40",
-    chip: "bg-grape-100 text-grape-700 dark:bg-grape-900/60 dark:text-grape-200",
+    panel: "bg-primary-soft",
+    chip: "bg-primary-soft text-brand",
     visual: <StoryMock className="mx-auto max-w-sm" />,
   },
   {
     key: "messages",
     icon: MessageCircleIcon,
-    panel: "bg-sky-100 dark:bg-sky-900/40",
-    chip: "bg-sky-100 text-sky-700 dark:bg-sky-900/60 dark:text-sky-200",
+    panel: "bg-info-soft",
+    chip: "bg-info-soft text-info",
     visual: <MessageBubbles className="mx-auto max-w-sm" />,
   },
   {
     key: "calendar",
     icon: CalendarDaysIcon,
-    panel: "bg-sunshine-100 dark:bg-sunshine-900/40",
-    chip: "bg-sunshine-100 text-sunshine-800 dark:bg-sunshine-900/60 dark:text-sunshine-200",
+    panel: "bg-warning-soft",
+    chip: "bg-warning-soft text-warning",
     visual: <CalendarMock className="mx-auto max-w-sm" />,
   },
   {
     key: "points",
     icon: TrophyIcon,
-    panel: "bg-meadow-100 dark:bg-meadow-900/40",
-    chip: "bg-meadow-100 text-meadow-800 dark:bg-meadow-900/60 dark:text-meadow-200",
+    panel: "bg-success-soft",
+    chip: "bg-success-soft text-success",
     visual: <PointsMock className="mx-auto max-w-sm" />,
   },
   {
     key: "attendance",
     icon: ClipboardCheckIcon,
-    panel: "bg-coral-100 dark:bg-coral-900/40",
-    chip: "bg-coral-100 text-coral-700 dark:bg-coral-900/60 dark:text-coral-200",
+    panel: "bg-raised",
+    chip: "bg-card text-foreground ring-1 ring-border",
     visual: <AttendanceMock className="mx-auto max-w-sm" />,
   },
 ];
@@ -61,7 +61,7 @@ export function Features() {
           <section key={feature.key} aria-labelledby={`feature-${feature.key}`} className="py-10 sm:py-16">
             <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 md:grid-cols-2 md:gap-14">
               <div className={cn(index % 2 === 1 && "md:order-2")}>
-                <span className={cn("inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-bold", feature.chip)}>
+                <span className={cn("inline-flex items-center gap-2 rounded-md px-3 py-1 text-callout font-semibold", feature.chip)}>
                   <Icon className="size-4" aria-hidden />
                   {t(`${feature.key}.tag`)}
                 </span>
@@ -70,9 +70,7 @@ export function Features() {
                 </h2>
                 <p className="mt-4 max-w-lg text-lg text-pretty text-muted-foreground">{t(`${feature.key}.body`)}</p>
               </div>
-              <div className={cn("relative overflow-hidden rounded-[2rem] p-6 sm:p-10", feature.panel)}>
-                <span aria-hidden className="pointer-events-none absolute -end-10 -top-10 size-40 rounded-full bg-card/40" />
-                <span aria-hidden className="pointer-events-none absolute -bottom-12 -start-8 size-32 rounded-full bg-card/30" />
+              <div className={cn("relative overflow-hidden rounded-lg p-6 sm:p-10", feature.panel)}>
                 <div className="relative">
                   {feature.visual}
                   {feature.key === "story" ? <EventMock className="mx-auto mt-4 max-w-xs" /> : null}

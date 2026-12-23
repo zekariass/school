@@ -34,21 +34,21 @@ export function PointsView() {
     <div className={pageContainerClass("wide")}>
       <PageHeader icon={TrophyIcon} title={t("page.title")} description={t("page.subtitle")} />
       <Tabs defaultValue={access.canSeeReport ? "report" : "skills"}>
-        <TabsList className="w-full justify-start overflow-x-auto group-data-[orientation=horizontal]/tabs:h-11">
+        <TabsList className="max-w-full justify-start overflow-x-auto group-data-[orientation=horizontal]/tabs:h-12">
           {access.canSeeReport ? (
-            <TabsTrigger value="report" className="min-h-10 flex-none gap-2 px-4" data-testid="tab-report">
+            <TabsTrigger value="report" className="min-h-10 min-w-fit gap-2 px-4" data-testid="tab-report">
               <BarChart3Icon aria-hidden className="size-4" />
               {t("page.tabs.report")}
             </TabsTrigger>
           ) : null}
           {access.canManage ? (
-            <TabsTrigger value="skills" className="min-h-10 flex-none gap-2 px-4" data-testid="tab-skills">
+            <TabsTrigger value="skills" className="min-h-10 min-w-fit gap-2 px-4" data-testid="tab-skills">
               <StarIcon aria-hidden className="size-4" />
               {t("page.tabs.skills")}
             </TabsTrigger>
           ) : null}
           {access.canManage ? (
-            <TabsTrigger value="badges" className="min-h-10 flex-none gap-2 px-4" data-testid="tab-badges">
+            <TabsTrigger value="badges" className="min-h-10 min-w-fit gap-2 px-4" data-testid="tab-badges">
               <MedalIcon aria-hidden className="size-4" />
               {t("page.tabs.badges")}
             </TabsTrigger>

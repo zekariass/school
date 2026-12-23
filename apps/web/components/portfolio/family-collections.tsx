@@ -36,7 +36,7 @@ export function FamilyCollections({ childrenShown }: { childrenShown: readonly M
   if (lists.length === 0) return broken ? <ErrorNotice message={errorMessage(broken.error, t("collectionsFailed"))} onRetry={() => void broken.refetch()} /> : null;
   return (
     <section aria-labelledby="family-portfolio-collections" className="flex flex-col gap-3" data-testid="portfolio-family-collections">
-      <h2 id="family-portfolio-collections" className="text-xl font-bold">
+      <h2 id="family-portfolio-collections" className="text-title2">
         {t("collectionsTitle")}
       </h2>
       <p className="text-sm text-muted-foreground">{t("collectionsSubtitle")}</p>

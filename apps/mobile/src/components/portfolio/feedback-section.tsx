@@ -6,7 +6,7 @@ import { useFeedback } from '@/lib/portfolio/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { ProblemBanner } from '../problem-banner';
-import { Button, Card, Text } from '../ui';
+import { Button, Card, SectionLabel, Text } from '../ui';
 
 /** The teacher's formal feedback on an item, to read: shown when the API counts some for this viewer. Plain text only. */
 export function FeedbackSection({ schoolId, itemId }: { schoolId: string; itemId: string }) {
@@ -17,9 +17,7 @@ export function FeedbackSection({ schoolId, itemId }: { schoolId: string; itemId
 
   return (
     <View style={{ gap: spacing[3] }}>
-      <Text variant="heading" accessibilityRole="header">
-        {t('mobile.portfolio.feedback.title')}
-      </Text>
+      <SectionLabel label={t('mobile.portfolio.feedback.title')} />
       {query.isPending ? <ActivityIndicator color={colors.primary} /> : null}
       {query.isError ? (
         <ProblemBanner error={query.error} fallbackTitle={t('mobile.portfolio.loadFailedTitle')} fallbackBody={t('mobile.portfolio.loadFailedBody')} onRetry={() => void query.refetch()} />
@@ -39,7 +37,7 @@ export function FeedbackSection({ schoolId, itemId }: { schoolId: string; itemId
           {entry.score !== undefined && entry.maxScore !== undefined ? <Text variant="label">{t('mobile.portfolio.feedback.total', { score: entry.score, max: entry.maxScore })}</Text> : null}
         </Card>
       ))}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.portfolio.collections.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.portfolio.collections.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
     </View>
   );
 }

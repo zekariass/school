@@ -37,7 +37,7 @@ function PictureView({ resource }: { resource: LibraryResource }) {
   const t = useTranslations("school.library.viewer");
   const media = resource.media!;
   return (
-    <div className="flex justify-center overflow-hidden rounded-2xl border bg-muted/30 p-2">
+    <div className="flex justify-center overflow-hidden rounded-lg border bg-muted/30 p-2">
       <MediaImage
         mediaId={media.id}
         variant="MEDIUM"
@@ -64,11 +64,11 @@ function PdfView({ resource }: { resource: LibraryResource }) {
   return (
     <div className="flex flex-col gap-2" data-testid="library-pdf">
       {show ? (
-        <div className="flex justify-center overflow-hidden rounded-2xl border bg-muted/30 p-2">
+        <div className="flex justify-center overflow-hidden rounded-lg border bg-muted/30 p-2">
           <MediaImage mediaId={media.id} variant="PDF_PREVIEW" alt={t("pdfAlt")} width={media.width ?? 900} height={media.height ?? 1200} className="max-h-[80dvh] w-auto max-w-full rounded-lg object-contain" />
         </div>
       ) : (
-        <div className="flex items-center gap-3 rounded-2xl border p-4">
+        <div className="flex items-center gap-3 rounded-lg border p-4">
           <FileTextIcon className="size-8 shrink-0 text-muted-foreground" aria-hidden />
           <div className="min-w-0 flex-1 text-sm">
             <p className="font-medium">{t("pdfTitle")}</p>
@@ -143,7 +143,7 @@ function AudioView({ mediaId, canPlay }: { mediaId: string; canPlay: boolean }) 
   }
   if (!canPlay) return <p className="text-sm text-muted-foreground">{t("audioNotShared")}</p>;
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border p-4" data-testid="library-audio">
+    <div className="flex flex-col gap-2 rounded-lg border p-4" data-testid="library-audio">
       {url ? (
         <audio controls autoPlay src={url} preload="none" className="w-full" onError={() => { setUrl(null); setProblem(t("audioFailed")); }} />
       ) : (
@@ -169,7 +169,7 @@ function LinkView({ url }: { url: string | undefined }) {
   const href = safeExternalHref(url);
   if (!href) return <p className="text-sm text-muted-foreground">{t("linkInvalid")}</p>;
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border p-4" data-testid="library-link-view">
+    <div className="flex flex-col gap-2 rounded-lg border p-4" data-testid="library-link-view">
       <p className="text-sm text-muted-foreground">{t("linkNotice", { host: hostOf(url) ?? "" })}</p>
       <div>
         <Button asChild variant="outline">

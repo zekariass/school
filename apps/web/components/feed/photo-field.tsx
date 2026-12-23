@@ -30,7 +30,7 @@ export function PhotoField({
       {photos.length > 0 ? (
         <ul className="flex flex-col gap-3">
           {photos.map((photo, index) => (
-            <li key={photo.mediaId} className="flex items-start gap-3 rounded-xl border p-2" data-testid="composer-photo">
+            <li key={photo.mediaId} className="flex items-start gap-3 rounded-lg border p-2" data-testid="composer-photo">
               <MediaImage mediaId={photo.mediaId} variant="THUMB" alt="" width={80} height={80} className="size-20 shrink-0 rounded-lg object-cover" />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <label htmlFor={`caption-${photo.mediaId}`} className="text-xs font-medium">

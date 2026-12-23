@@ -115,39 +115,37 @@ export function SchoolsList() {
         <EmptyNotice>{t("schools.empty")}</EmptyNotice>
       ) : (
         <>
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("fields.name")}</TableHead>
-                  <TableHead>{t("fields.slug")}</TableHead>
-                  <TableHead>{t("fields.country")}</TableHead>
-                  <TableHead>{t("fields.status")}</TableHead>
-                  <TableHead>{t("fields.created")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("fields.name")}</TableHead>
+                <TableHead>{t("fields.slug")}</TableHead>
+                <TableHead>{t("fields.country")}</TableHead>
+                <TableHead>{t("fields.status")}</TableHead>
+                <TableHead>{t("fields.created")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((school) => (
+                <TableRow key={school.id}>
+                  <TableCell className="font-semibold">
+                    <Link
+                      href={`/platform/schools/${school.id}`}
+                      className="underline-offset-4 hover:underline"
+                    >
+                      {school.name}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="font-mono text-sm">{school.slug}</TableCell>
+                  <TableCell>{school.countryCode}</TableCell>
+                  <TableCell>
+                    <StatusBadge status={school.status} />
+                  </TableCell>
+                  <TableCell>{formatInstant(school.createdAt)}</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((school) => (
-                  <TableRow key={school.id}>
-                    <TableCell className="font-semibold">
-                      <Link
-                        href={`/platform/schools/${school.id}`}
-                        className="underline-offset-4 hover:underline"
-                      >
-                        {school.name}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="font-mono text-sm">{school.slug}</TableCell>
-                    <TableCell>{school.countryCode}</TableCell>
-                    <TableCell>
-                      <StatusBadge status={school.status} />
-                    </TableCell>
-                    <TableCell>{formatInstant(school.createdAt)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
           <LoadMore
             hasMore={!!schools.hasNextPage}
             loading={schools.isFetchingNextPage}

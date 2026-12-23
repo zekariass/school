@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { AttemptBadge } from "./badges";
 import { Contributions } from "./contributions";
 import { FilesView } from "./files-view";
+import { ChipCheck } from "@/components/ui/chip";
 
 const ACTIONS: readonly ReviewAction[] = ["RETURN", "REQUEST_RESUBMISSION"];
 
@@ -90,7 +91,7 @@ export function ReviewDialog({
         {attempt.textContent ? (
           <div className="flex flex-col gap-1">
             <p className="text-sm font-medium">{t("work")}</p>
-            <p className="max-h-64 overflow-y-auto rounded-xl border bg-muted/40 p-3 text-sm whitespace-pre-wrap" data-testid="assignment-review-text">
+            <p className="max-h-64 overflow-y-auto rounded-lg border bg-muted/40 p-3 text-sm whitespace-pre-wrap" data-testid="assignment-review-text">
               {attempt.textContent}
             </p>
           </div>
@@ -108,8 +109,9 @@ export function ReviewDialog({
               aria-checked={action === value}
               onClick={() => setAction(value)}
               data-testid={`assignment-review-${value}`}
-              className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", action === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+              className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", action === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
             >
+              <ChipCheck selected={action === value} />
               {t(`choice.${value}`)}
             </button>
           ))}

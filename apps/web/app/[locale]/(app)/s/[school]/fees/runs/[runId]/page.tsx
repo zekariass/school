@@ -6,7 +6,7 @@ import { isUuid } from "@/lib/feed/ids";
 
 export default function RunPage({ params }: PageProps<"/[locale]/s/[school]/fees/runs/[runId]">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-lg" />}>
       <Run params={params} />
     </Suspense>
   );

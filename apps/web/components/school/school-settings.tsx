@@ -39,6 +39,7 @@ import { RequirePermission } from "./require-permission";
 import { SchoolAddressSection } from "./school-address";
 import { useSchool } from "./school-context";
 import { pageContainerClass } from "@/components/school/page-header";
+import { Notice } from "@/components/ui/notice";
 
 /** The icon of each module's section (a module without one gets the generic sliders). Decoration only. */
 function ModuleIcon({ module, className }: { module: string; className?: string }) {
@@ -195,15 +196,15 @@ export function SchoolSettingsView() {
               data-testid="settings-search"
             />
           </div>
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-label">
             <input type="checkbox" checked={ownOnly} onChange={(e) => setOwnOnly(e.target.checked)} className="size-5 accent-primary" data-testid="settings-own-only" />
             {t("ownOnly")}
           </label>
         </div>
         {groups.length === 0 ? (
-          <p role="status" className="rounded-2xl bg-muted p-4 text-sm font-medium" data-testid="settings-no-matches">
+          <Notice tone="neutral" role="status" data-testid="settings-no-matches">
             {t("noMatches")}
-          </p>
+          </Notice>
         ) : (
           <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
             <SectionNav groups={groups} />
@@ -272,9 +273,9 @@ function SectionNav({ groups }: { groups: readonly SettingGroup[] }) {
             <li key={group.module} className="shrink-0">
               <a
                 href={`#${moduleAnchor(group.module)}`}
-                className="flex min-h-11 items-center gap-2.5 rounded-full border bg-card px-4 text-sm font-semibold transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:border-transparent lg:bg-transparent"
+                className="flex min-h-11 items-center gap-2.5 rounded-md border bg-card px-4 text-sm font-semibold transition-colors outline-none hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring lg:border-transparent lg:bg-transparent"
               >
-                <ModuleIcon module={group.module} className="size-4 text-primary" />
+                <ModuleIcon module={group.module} className="size-4 text-brand" />
                 <span className={cn("min-w-0 flex-1", label(group.module) === group.module && "capitalize")}>{label(group.module)}</span>
                 {own > 0 ? (
                   <span className="grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs leading-5 font-bold text-primary-foreground" aria-label={t("ownCount", { count: own })}>
@@ -298,14 +299,14 @@ function ModuleCard({ group }: { group: SettingGroup }) {
     <section id={moduleAnchor(group.module)} aria-labelledby={`${moduleAnchor(group.module)}-title`} className="scroll-mt-24">
       <Card className="gap-0 py-0">
         <header className="flex items-center gap-3 border-b px-5 py-4">
-          <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent">
-            <ModuleIcon module={group.module} className="size-5 text-primary" />
+          <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-md bg-primary-soft">
+            <ModuleIcon module={group.module} className="size-5 text-brand" />
           </span>
           <div className="min-w-0">
-            <h2 id={`${moduleAnchor(group.module)}-title`} className={cn("text-lg font-extrabold", label(group.module) === group.module && "capitalize")}>
+            <h2 id={`${moduleAnchor(group.module)}-title`} className={cn("font-heading text-heading", label(group.module) === group.module && "capitalize")}>
               {label(group.module)}
             </h2>
-            <p className="text-sm text-muted-foreground">{t("groupCount", { count: group.settings.length, own })}</p>
+            <p className="text-callout text-muted-foreground">{t("groupCount", { count: group.settings.length, own })}</p>
           </div>
         </header>
         <CardContent className="flex flex-col divide-y px-0">
@@ -378,7 +379,7 @@ function SettingRow({ setting }: { setting: SettingGroup["settings"][number] }) 
     >
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 flex-1 basis-64">
-          {localizedTitle ? <p className="font-bold">{localizedTitle}</p> : null}
+          {localizedTitle ? <p className="font-heading text-label font-bold">{localizedTitle}</p> : null}
           <label htmlFor={inputId} className={localizedTitle ? "block font-mono text-xs break-all text-muted-foreground" : "block font-mono text-sm font-semibold break-all"}>
             {setting.key}
           </label>

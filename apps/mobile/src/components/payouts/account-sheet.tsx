@@ -116,7 +116,7 @@ export function AccountSheet({ onClose }: { onClose: () => void }) {
       />
       {failure ? <PayoutProblem error={failure.error} fallback={t('mobile.payouts.account.failed')} /> : null}
       <Button label={t('mobile.payouts.account.submit')} loading={add.isPending} disabled={add.isPending} onPress={() => void send()} />
-      <Button variant="ghost" label={t('common.cancel')} onPress={onClose} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={onClose} />
     </Sheet>
   );
 }

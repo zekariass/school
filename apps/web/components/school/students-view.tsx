@@ -123,7 +123,7 @@ export function StudentsView() {
               <li key={student.id}>
                 <Link
                   href={`${base}/students/${student.id}`}
-                  className="flex min-h-16 items-center gap-3 rounded-2xl border bg-card p-3 shadow-xs transition-all outline-none hover:border-primary/40 hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="flex min-h-16 items-center gap-3 rounded-lg border bg-card p-3 transition-colors outline-none hover:border-border-strong focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   <StudentAvatar
                     id={student.id}
@@ -133,10 +133,10 @@ export function StudentsView() {
                     size={48}
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{student.displayName}</span>
+                    <span className="block truncate font-heading text-label font-bold">{student.displayName}</span>
                     <span className="flex flex-wrap items-center gap-1 pt-0.5">
                       {student.studentNumber ? (
-                        <span className="font-mono text-xs text-muted-foreground">#{student.studentNumber}</span>
+                        <span className="text-caption tabular-nums text-muted-foreground">#{student.studentNumber}</span>
                       ) : null}
                       {(student.classes ?? []).map((c) => (
                         <Badge key={c.id} variant="secondary">

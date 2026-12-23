@@ -38,7 +38,7 @@ import { isOfflineError } from '@/lib/quizzes/errors';
 import { QuestionInput } from '@/components/quizzes/question-input';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Button, Card, Text, TextField } from '../ui';
+import { Button, Card, Notice, Text, TextField } from '../ui';
 import { SCREEN_INSET } from '@/lib/theme/layout';
 
 export interface ExamEnd {
@@ -66,7 +66,7 @@ interface Props {
  */
 export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt, accessCodeRequired, onEnded }: Props) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radii, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const online = useIsOnline();
   // The stack header is hidden while the exam runs: only the safe area is above this screen.
   const insets = useSafeAreaInsets();
@@ -496,7 +496,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
           accessibilityLabel={t('mobile.exams.run.leave')}
           hitSlop={8}
           onPress={() => router.back()}
-          style={{ width: minTouchTarget, height: minTouchTarget, borderRadius: minTouchTarget / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.muted }}>
+          style={{ width: minTouchTarget, height: minTouchTarget, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.raised }}>
           <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' } as SymbolViewProps['name']} size={18} tintColor={colors.foreground} />
         </Pressable>
         <View style={{ flex: 1, gap: spacing[1] }}>
@@ -519,23 +519,17 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
         <Text variant="caption">{t('family.quizzes.attempt.answered', { count: answered, total })}</Text>
         {page === 0 && session.instructions ? <Text>{session.instructions}</Text> : null}
         {!online ? (
-          <Card>
-            <Text variant="label" tone="destructive" accessibilityLiveRegion="polite">
-              {t('mobile.exams.run.offline')}
-            </Text>
-          </Card>
+          <Notice tone="danger" accessibilityLiveRegion="polite">
+            {t('mobile.exams.run.offline')}
+          </Notice>
         ) : null}
         {replacedNotice ? (
-          <Card>
-            <Text variant="label" accessibilityLiveRegion="polite">
-              {t('mobile.exams.run.keptOther')}
-            </Text>
-          </Card>
+          <Notice tone="warning" accessibilityLiveRegion="polite">
+            {t('mobile.exams.run.keptOther')}
+          </Notice>
         ) : null}
         {timeUp ? (
-          <Card>
-            <Text variant="label">{t('mobile.exams.run.timeUp')}</Text>
-          </Card>
+          <Notice tone="danger" title={t('mobile.exams.run.timeUp')} />
         ) : null}
         {held ? (
           <HeldCard

@@ -45,7 +45,7 @@ describe("the family navigation pills", () => {
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
     const current = html.slice(html.indexOf('aria-current="page"') - 80, html.indexOf('aria-current="page"') + 260);
     expect(current).toContain('href="/messages"');
-    expect(current).toContain("bg-accent");
+    expect(current).toContain("bg-primary-soft");
   });
 
   it("does not mark My children as current on a sub-page of the family area", () => {

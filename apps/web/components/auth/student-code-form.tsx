@@ -15,6 +15,7 @@ import { readProblem, secondsUntil } from "@/lib/problem";
 import { AuthCardTitle } from "./auth-card-title";
 import { CodeSlots } from "./code-slots";
 import { QrScanner } from "./qr-scanner";
+import { Notice } from "@/components/ui/notice";
 
 function subscribeToClock(onTick: () => void) {
   const id = window.setInterval(onTick, 1000);
@@ -135,11 +136,11 @@ export function StudentCodeView({
   const errorId = `${id}-error`;
 
   return (
-    <Card className="w-full max-w-md shadow-md" data-testid="student-code">
+    <Card className="w-full max-w-md" data-testid="student-code">
       <AuthCardTitle icon={BackpackIcon} title={t("title")} description={t("subtitle")} />
       <CardContent className="flex flex-col gap-6">
         <section aria-label={t("scan.title")} className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold">{t("scan.title")}</h2>
+          <h2 className="text-heading">{t("scan.title")}</h2>
           <QrScanner onCode={onScanned} paused={pending || blockedFor > 0} />
         </section>
 
@@ -151,7 +152,7 @@ export function StudentCodeView({
             if (ready) onSubmit();
           }}
         >
-          <h2 className="text-lg font-bold">{t("type.title")}</h2>
+          <h2 className="text-heading">{t("type.title")}</h2>
           <div className="flex flex-col gap-2">
             <Label htmlFor={inputId}>{t("type.label")}</Label>
             <CodeSlots
@@ -181,14 +182,14 @@ export function StudentCodeView({
 
           <div aria-live="polite" className="empty:hidden">
             {failureText ? (
-              <p id={errorId} role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="student-code-error">
+              <Notice tone="danger" id={errorId} role="alert" data-testid="student-code-error">
                 {failureText}
-              </p>
+              </Notice>
             ) : null}
           </div>
         </form>
 
-        <Button asChild variant="ghost">
+        <Button asChild variant="ghost" className="w-fit">
           <Link href="/sign-in">{t("teacherLink")}</Link>
         </Button>
       </CardContent>

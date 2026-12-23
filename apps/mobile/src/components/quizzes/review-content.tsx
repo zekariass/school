@@ -22,7 +22,7 @@ export function ReviewContent({ review, schoolId, forChild = false }: { review: 
       <Text variant="title">{review.title}</Text>
       <Text variant="caption">{[t('family.quizzes.review.attempt', { number: review.attemptNumber }), review.submittedAt ? format(review.submittedAt) : null].filter(Boolean).join(' · ')}</Text>
       {review.score !== undefined && review.maxScore !== undefined ? (
-        <Text variant="heading">{t('family.quizzes.review.score', { score: String(review.score), max: String(review.maxScore) })}</Text>
+        <Text variant="title2">{t('family.quizzes.review.score', { score: String(review.score), max: String(review.maxScore) })}</Text>
       ) : null}
       {review.questions.map((question, index) => (
         <ReviewItem key={question.id} question={question} number={index + 1} forChild={forChild} />
@@ -33,11 +33,14 @@ export function ReviewContent({ review, schoolId, forChild = false }: { review: 
 
 function ReviewItem({ question, number, forChild }: { question: ReviewQuestion; number: number; forChild: boolean }) {
   const t = useTranslations();
+  const { colors } = useAppTheme();
   const released = question.correctAnswer;
+  // The verdict is the API's: a green edge for a right answer, a red one for a wrong one, a plain card when none was released.
+  const verdict = question.correct === true ? colors.success : question.correct === false ? colors.destructive : null;
   return (
-    <Card>
+    <Card style={verdict ? { borderColor: verdict, borderWidth: 1.5, borderStartWidth: 4 } : undefined}>
       <Text variant="caption">{t('family.quizzes.review.question', { number })}</Text>
-      <Text variant="label">{question.prompt}</Text>
+      <Text variant="heading">{question.prompt}</Text>
       <Part title={t(forChild ? 'mobile.quizzes.guardian.answer' : 'family.quizzes.review.yourAnswer')}>
         <AnswerValue value={describeAnswer(question.type, question.options, question.targets, question.yourAnswer)} />
       </Part>
@@ -61,7 +64,7 @@ function ReviewItem({ question, number, forChild }: { question: ReviewQuestion; 
         <Text variant="label">{t('family.quizzes.review.points', { awarded: String(question.pointsAwarded), max: String(question.points) })}</Text>
       ) : null}
       {question.correct === true || question.correct === false ? (
-        <Text variant="label">{t(question.correct ? 'family.quizzes.review.checkRight' : 'family.quizzes.review.checkWrong')}</Text>
+        <Text variant="label" style={{ color: question.correct ? colors.success : colors.destructive }}>{t(question.correct ? 'family.quizzes.review.checkRight' : 'family.quizzes.review.checkWrong')}</Text>
       ) : null}
     </Card>
   );

@@ -7,7 +7,7 @@ import { useFormatDate } from "@/components/calendar-preference";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
 import { useSchool } from "@/components/school/school-context";
 import { StatTile } from "@/components/school/stat-tile";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
 import { FEES_GC_MS, fk } from "@/lib/fees/queries";
@@ -36,12 +36,12 @@ export function StatementReportView({ studentId }: { studentId: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={`/s/${school.slug}/fees/reports`} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-primary underline-offset-4 hover:underline">
+      <Link href={`/s/${school.slug}/fees/reports`} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-brand underline-offset-4 hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>
       <div className="flex flex-col gap-1">
-        <h2 className="text-2xl font-bold">{t("title", { name: studentName })}</h2>
+        <h2 className="text-title1">{t("title", { name: studentName })}</h2>
         <p className="text-sm text-muted-foreground">{t("asOf", { date: format(asOf) })}</p>
       </div>
       <ExportButton fetchFile={() => downloadStatementCsv(school.id, studentId)} fileName="fee-statement.csv" />
@@ -56,83 +56,79 @@ export function StatementReportView({ studentId }: { studentId: string }) {
         </div>
       ))}
       <section className="flex flex-col gap-2">
-        <h3 className="text-lg font-bold">{t("invoicesTitle")}</h3>
+        <h3 className="text-heading">{t("invoicesTitle")}</h3>
         {invoices.length === 0 ? (
           <EmptyNotice icon={ReceiptTextIcon}>{t("noInvoices")}</EmptyNotice>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border">
-            <Table>
-              <caption className="sr-only">{t("invoicesTitle")}</caption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("columns.number")}</TableHead>
-                  <TableHead scope="col">{t("columns.date")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("columns.amount")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("columns.paid")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("columns.open")}</TableHead>
-                  <TableHead scope="col">{t("columns.status")}</TableHead>
+          <Table>
+            <caption className="sr-only">{t("invoicesTitle")}</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("columns.number")}</TableHead>
+                <TableHead scope="col">{t("columns.date")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("columns.amount")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("columns.paid")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("columns.open")}</TableHead>
+                <TableHead scope="col">{t("columns.status")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {invoices.map((invoice) => (
+                <TableRow key={invoice.invoiceId}>
+                  <TableCell>{invoice.number}</TableCell>
+                  <TableCell>{format(invoice.issueDate)}</TableCell>
+                  <TableNumberCell>
+                    <Money minor={invoice.totalMinor} currency={invoice.currencyCode} />
+                  </TableNumberCell>
+                  <TableNumberCell>
+                    <Money minor={invoice.paidMinor} currency={invoice.currencyCode} />
+                  </TableNumberCell>
+                  <TableNumberCell className="font-semibold">
+                    <Money minor={invoice.openMinor} currency={invoice.currencyCode} />
+                  </TableNumberCell>
+                  <TableCell>
+                    <InvoiceStatusBadge status={invoice.status} />
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {invoices.map((invoice) => (
-                  <TableRow key={invoice.invoiceId}>
-                    <TableCell>{invoice.number}</TableCell>
-                    <TableCell>{format(invoice.issueDate)}</TableCell>
-                    <TableCell className="text-end">
-                      <Money minor={invoice.totalMinor} currency={invoice.currencyCode} />
-                    </TableCell>
-                    <TableCell className="text-end">
-                      <Money minor={invoice.paidMinor} currency={invoice.currencyCode} />
-                    </TableCell>
-                    <TableCell className="text-end font-semibold">
-                      <Money minor={invoice.openMinor} currency={invoice.currencyCode} />
-                    </TableCell>
-                    <TableCell>
-                      <InvoiceStatusBadge status={invoice.status} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </section>
       <section className="flex flex-col gap-2">
-        <h3 className="text-lg font-bold">{t("movementsTitle")}</h3>
+        <h3 className="text-heading">{t("movementsTitle")}</h3>
         {movements.length === 0 ? (
           <EmptyNotice icon={BanknoteIcon}>{t("noMovements")}</EmptyNotice>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border">
-            <Table>
-              <caption className="sr-only">{t("movementsTitle")}</caption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("columns.date")}</TableHead>
-                  <TableHead scope="col">{t("columns.type")}</TableHead>
-                  <TableHead scope="col">{t("columns.number")}</TableHead>
-                  <TableHead scope="col">{t("columns.method")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("columns.amount")}</TableHead>
-                  <TableHead scope="col">{t("columns.status")}</TableHead>
+          <Table>
+            <caption className="sr-only">{t("movementsTitle")}</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("columns.date")}</TableHead>
+                <TableHead scope="col">{t("columns.type")}</TableHead>
+                <TableHead scope="col">{t("columns.number")}</TableHead>
+                <TableHead scope="col">{t("columns.method")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("columns.amount")}</TableHead>
+                <TableHead scope="col">{t("columns.status")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {movements.map((movement, index) => (
+                <TableRow key={`${movement.date}:${movement.kind}:${movement.number ?? index}`}>
+                  <TableCell>{format(movement.date)}</TableCell>
+                  <TableCell className="whitespace-normal">{t(`kinds.${movement.kind}`)}</TableCell>
+                  <TableCell>{movement.number ?? ""}</TableCell>
+                  <TableCell className="whitespace-normal">
+                    {movement.method ? tMethod(movement.method) : movement.returnMethod ? tReturn(movement.returnMethod) : ""}
+                  </TableCell>
+                  <TableNumberCell className="font-semibold">
+                    <Money minor={movement.amountMinor} currency={movement.currencyCode} />
+                  </TableNumberCell>
+                  <TableCell>{movement.voided ? t("voided") : ""}</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {movements.map((movement, index) => (
-                  <TableRow key={`${movement.date}:${movement.kind}:${movement.number ?? index}`}>
-                    <TableCell>{format(movement.date)}</TableCell>
-                    <TableCell className="whitespace-normal">{t(`kinds.${movement.kind}`)}</TableCell>
-                    <TableCell>{movement.number ?? ""}</TableCell>
-                    <TableCell className="whitespace-normal">
-                      {movement.method ? tMethod(movement.method) : movement.returnMethod ? tReturn(movement.returnMethod) : ""}
-                    </TableCell>
-                    <TableCell className="text-end font-semibold">
-                      <Money minor={movement.amountMinor} currency={movement.currencyCode} />
-                    </TableCell>
-                    <TableCell>{movement.voided ? t("voided") : ""}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </section>
     </div>

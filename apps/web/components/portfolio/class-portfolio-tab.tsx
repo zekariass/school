@@ -46,7 +46,7 @@ export function ClassPortfolioTab({ classId }: { classId: string }) {
 
       {caps.data.reviewer ? (
         <section aria-labelledby="portfolio-queue-title" className="flex flex-col gap-3">
-          <h2 id="portfolio-queue-title" className="text-xl font-bold">
+          <h2 id="portfolio-queue-title" className="text-title2">
             {t("queue")}
           </h2>
           <p className="text-sm text-muted-foreground">{t("queueHelp")}</p>
@@ -69,7 +69,7 @@ export function ClassPortfolioTab({ classId }: { classId: string }) {
       ) : null}
 
       <section aria-labelledby="portfolio-gallery-title" className="flex flex-col gap-3">
-        <h2 id="portfolio-gallery-title" className="text-xl font-bold">
+        <h2 id="portfolio-gallery-title" className="text-title2">
           {t("gallery")}
         </h2>
         <p className="text-sm text-muted-foreground">{t("galleryHelp")}</p>

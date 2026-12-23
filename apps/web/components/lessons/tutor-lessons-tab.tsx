@@ -85,7 +85,7 @@ export function TutorLessonRow({ lesson, now }: { lesson: Lesson; now: number })
   const paid = status === "CONFIRMED" || status === "IN_PROGRESS";
   const reference = referenceOf(lesson.reference);
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="tutor-lesson-row" data-status={status}>
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="tutor-lesson-row" data-status={status}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-semibold">{when.range(lesson.startsAt, lesson.endsAt)}</p>

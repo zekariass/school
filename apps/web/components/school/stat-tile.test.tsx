@@ -15,8 +15,18 @@ describe("StatTile", () => {
     expect(html).toContain(TILE_TONES.sky);
   });
 
-  it("has a tone for every palette colour with a dark variant", () => {
-    for (const [name, classes] of Object.entries(TILE_TONES)) expect(classes, name).toContain("dark:");
+  it("takes every tone from the theme's soft fills and text tones (no palette scale, so light and dark follow by themselves)", () => {
+    for (const [name, classes] of Object.entries(TILE_TONES)) {
+      expect(classes, name).toMatch(/bg-(primary|info|warning|success|danger)-soft/);
+      expect(classes, name).not.toMatch(/-(50|100|200|300|400|500|600|700|800|900)\b/);
+    }
+  });
+
+  it("puts the label as an overline above the numeral", () => {
+    const html = renderToStaticMarkup(<StatTile icon={SmileIcon} value={3} label="Absent" />);
+    expect(html.indexOf("Absent")).toBeLessThan(html.indexOf(">3<"));
+    expect(html).toContain("uppercase");
+    expect(html).toContain("text-numeral");
   });
 });
 

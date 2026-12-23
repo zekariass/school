@@ -30,7 +30,7 @@ export function PasswordInput({ className, ...props }: Omit<React.ComponentProps
         aria-label={shown ? t("hide") : t("show")}
         aria-pressed={shown}
         disabled={props.disabled}
-        className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-e-xl text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50"
+        className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-e-lg text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50"
       >
         {shown ? <EyeOffIcon className="size-5" aria-hidden /> : <EyeIcon className="size-5" aria-hidden />}
       </button>

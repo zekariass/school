@@ -119,13 +119,13 @@ function Form({ schoolId, existing }: { schoolId: string; existing: PortfolioCol
               <SymbolView
                 name={position >= 0 ? { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' } : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }}
                 size={22}
-                tintColor={position >= 0 ? colors.primary : colors.mutedForeground}
+                tintColor={position >= 0 ? colors.brand : colors.mutedForeground}
               />
               <Text style={{ flex: 1 }}>{position >= 0 ? `${position + 1}. ${title}` : title}</Text>
             </Pressable>
           );
         })}
-        {query.hasNextPage ? <Button variant="ghost" label={t('mobile.portfolio.collections.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+        {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.portfolio.collections.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
       </View>
       {problem ? <ProblemBanner error={problem} fallbackTitle={t('mobile.portfolio.item.actionFailedTitle')} fallbackBody={t('mobile.portfolio.item.actionFailedBody')} /> : null}
       <Button label={t('mobile.portfolio.collections.form.save')} loading={busy} disabled={!draft.title.trim() || (!!existing && !dirty)} onPress={() => void save()} />

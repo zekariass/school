@@ -1,3 +1,4 @@
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -29,7 +30,7 @@ export function ConsentItemCard({
   onDecide: (action: ConsentAction) => void;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, borderWidths, spacing } = useAppTheme();
   const formatInstant = useFormatInstant();
   const [reading, setReading] = useState(false);
   const state = decisionState(item);
@@ -39,23 +40,49 @@ export function ConsentItemCard({
   return (
     <View
       accessibilityLabel={t(`consent.type.${item.consentType}`)}
-      style={{ gap: spacing[2], padding: spacing[4], borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border }}>
-      <Text variant="label">{t(`consent.type.${item.consentType}`)}</Text>
-      <Text tone="muted">{t(`consent.typeHelp.${item.consentType}`, { child: name })}</Text>
-      <Text variant="label" tone={state === 'GRANTED' ? 'primary' : state === 'NONE' ? 'muted' : 'destructive'}>
-        {t('consent.yourDecision', { decision: t(`consent.state.${state}`) })}
+      style={{
+        gap: spacing[2],
+        padding: spacing[4],
+        borderRadius: radiusRoles.card,
+        borderWidth: item.outdated ? 2 : borderWidths.hairline,
+        borderColor: item.outdated ? colors.destructive : colors.border,
+        backgroundColor: colors.card,
+      }}>
+      <Text variant="heading">{t(`consent.type.${item.consentType}`)}</Text>
+      <Text variant="callout" tone="muted">
+        {t(`consent.typeHelp.${item.consentType}`, { child: name })}
       </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <SymbolView
+            name={
+              (state === 'GRANTED'
+                ? { ios: 'checkmark.circle', android: 'check_circle', web: 'check_circle' }
+                : state === 'NONE'
+                  ? { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }
+                  : { ios: 'xmark.circle', android: 'cancel', web: 'cancel' }) as SymbolViewProps['name']
+            }
+            size={18}
+            tintColor={state === 'GRANTED' ? colors.success : state === 'NONE' ? colors.mutedForeground : colors.destructive}
+          />
+        </View>
+        <Text variant="label" tone={state === 'NONE' ? 'muted' : 'default'} style={{ flex: 1, color: state === 'GRANTED' ? colors.success : state === 'NONE' ? colors.mutedForeground : colors.destructive }}>
+          {t('consent.yourDecision', { decision: t(`consent.state.${state}`) })}
+        </Text>
+      </View>
       {item.myDecision ? <Text variant="caption">{t('consent.decidedOn', { date: formatInstant(item.myDecision.decidedAt) })}</Text> : null}
-      {item.outdated ? <Text tone="destructive">{t('consent.outdated')}</Text> : null}
+      {item.outdated ? <Text variant="callout" tone="destructive">{t('consent.outdated')}</Text> : null}
 
       {item.consentType === 'MEDIA_PUBLICATION' && child ? (
         <View style={{ gap: spacing[1] }}>
-          <Text variant="label">
+          <Text variant="heading">
             {mediaOutcome(item.effectiveStatus?.status) === 'allowed'
               ? t('consent.mediaAllowed', { child: name })
               : t('consent.mediaBlocked', { child: name })}
           </Text>
-          <Text tone="muted">{t('consent.strictest', { child: name })}</Text>
+          <Text variant="callout" tone="muted">
+            {t('consent.strictest', { child: name })}
+          </Text>
         </View>
       ) : null}
 
@@ -81,15 +108,21 @@ export function ConsentItemCard({
         <Text tone="muted">{t('consent.noPolicy')}</Text>
       )}
 
-      {actions.map((action) => (
-        <Button
-          key={action}
-          variant={action === 'GRANTED' ? 'primary' : 'ghost'}
-          label={action === 'GRANTED' ? t('consent.grant') : action === 'DENIED' ? t('consent.deny') : t('consent.withdraw')}
-          disabled={busy}
-          onPress={() => onDecide(action)}
-        />
-      ))}
+      {actions.length > 0 ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[3], marginTop: spacing[2] }}>
+          {actions.map((action) => (
+            <View key={action} style={{ flex: 1, minWidth: 140 }}>
+              <Button
+                size="medium"
+                variant={action === 'GRANTED' ? 'primary' : 'secondary'}
+                label={action === 'GRANTED' ? t('consent.grant') : action === 'DENIED' ? t('consent.deny') : t('consent.withdraw')}
+                disabled={busy}
+                onPress={() => onDecide(action)}
+              />
+            </View>
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }

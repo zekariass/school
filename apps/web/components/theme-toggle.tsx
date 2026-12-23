@@ -20,23 +20,23 @@ export function ThemeToggle() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t("label")} className="size-11 rounded-xl">
+        <Button variant="ghost" size="icon" aria-label={t("label")} className="size-11 rounded-md">
           <SunIcon className="size-5 dark:hidden" aria-hidden />
           <MoonIcon className="hidden size-5 dark:block" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-40 rounded-xl p-1.5">
+      <DropdownMenuContent align="end" className="min-w-40 rounded-lg p-1.5">
         <DropdownMenuRadioGroup
           value={theme}
           onValueChange={(value) => isThemePreference(value) && setTheme(value)}
         >
-          <DropdownMenuRadioItem value="light" className="min-h-10 rounded-lg">
+          <DropdownMenuRadioItem value="light" className="min-h-10 rounded-md">
             <SunIcon aria-hidden /> {t("light")}
           </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="dark" className="min-h-10 rounded-lg">
+          <DropdownMenuRadioItem value="dark" className="min-h-10 rounded-md">
             <MoonIcon aria-hidden /> {t("dark")}
           </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="system" className="min-h-10 rounded-lg">
+          <DropdownMenuRadioItem value="system" className="min-h-10 rounded-md">
             <MonitorIcon aria-hidden /> {t("system")}
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>

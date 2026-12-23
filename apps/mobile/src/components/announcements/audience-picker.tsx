@@ -11,7 +11,7 @@ import type { AnnouncementCapabilities } from '@/lib/announcements/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { ProblemBanner } from '../problem-banner';
-import { SegmentedControl, Text, TextField } from '../ui';
+import { SectionLabel, SegmentedControl, Text, TextField } from '../ui';
 
 import { CheckRow } from './check-row';
 
@@ -39,7 +39,7 @@ export function AudiencePicker({
 
   return (
     <View style={{ gap: spacing[3] }}>
-      <Text variant="heading">{t('mobile.announcements.audience.title')}</Text>
+      <SectionLabel label={t('mobile.announcements.audience.title')} />
       {kinds.length > 1 ? (
         <SegmentedControl<AudienceKind>
           accessibilityLabel={t('mobile.announcements.audience.kindLabel')}

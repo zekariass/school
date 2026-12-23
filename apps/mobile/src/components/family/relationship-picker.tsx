@@ -1,7 +1,7 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { Text } from '@/components/ui';
+import { ChoiceChip, Text } from '@/components/ui';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 import { RELATIONSHIP_TYPES, type RelationshipType } from '@school/validation/guardians';
 
@@ -16,7 +16,7 @@ export function RelationshipPicker({
   label: string;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { spacing } = useAppTheme();
   return (
     <View style={{ gap: spacing[2] }}>
       <Text variant="label">{label}</Text>
@@ -25,23 +25,7 @@ export function RelationshipPicker({
           const selected = type === value;
           const text = t(`family.relationship.${type}`);
           return (
-            <Pressable
-              key={type}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              accessibilityLabel={text}
-              onPress={() => onChange(type)}
-              style={{
-                minHeight: minTouchTarget,
-                paddingHorizontal: spacing[4],
-                borderRadius: radii.full,
-                justifyContent: 'center',
-                backgroundColor: selected ? colors.primary : colors.muted,
-              }}>
-              <Text variant="label" style={{ color: selected ? colors.primaryForeground : colors.foreground }}>
-                {text}
-              </Text>
-            </Pressable>
+            <ChoiceChip key={type} label={text} selected={selected} onPress={() => onChange(type)} />
           );
         })}
       </View>

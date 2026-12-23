@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useAnnounce } from '@/lib/a11y/use-announce';
@@ -25,7 +25,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 import { ProblemBanner } from '../problem-banner';
 import { Failure, NeedsConnection } from '../tutor-directory/states';
 import { LearnerSheet } from '../tutoring/learner-sheet';
-import { Button, Card, Text } from '../ui';
+import { Button, Card, RadioRow, SectionLabel, Text } from '../ui';
 import { useMoney } from '../fees/fee-ui';
 
 import { FamilyNoticeSheet } from './family-notice-sheet';
@@ -42,7 +42,7 @@ import { useLessonTime } from './parts';
 export function ConfirmView({ link }: { link: BookingLink }) {
   const t = useTranslations();
   const { locale } = usePreferences();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
   const client = useQueryClient();
   const money = useMoney();
   const lessonTime = useLessonTime();
@@ -125,11 +125,11 @@ export function ConfirmView({ link }: { link: BookingLink }) {
       </Card>
 
       <View style={{ gap: spacing[2] }}>
-        <Text variant="heading">{t('mobile.lessons.confirm.who')}</Text>
+        <SectionLabel label={t('mobile.lessons.confirm.who')} />
         {list.length === 0 ? <Text tone="muted">{t('mobile.lessons.confirm.noLearners')}</Text> : null}
         <View accessibilityRole="radiogroup" accessibilityLabel={t('mobile.lessons.confirm.who')} style={{ gap: spacing[2] }}>
           {list.map((learner) => (
-            <LearnerChoice key={learner.id} learner={learner} selected={learner.id === learnerId} locale={locale} onPress={() => setChosen(learner.id ?? null)} minTouch={minTouchTarget} radius={radii.xl} />
+            <LearnerChoice key={learner.id} learner={learner} selected={learner.id === learnerId} locale={locale} onPress={() => setChosen(learner.id ?? null)} />
           ))}
         </View>
         {chosenLearner?.minor === true ? <Text variant="caption">{t('mobile.lessons.confirm.minorNote')}</Text> : null}
@@ -157,28 +157,13 @@ export function ConfirmView({ link }: { link: BookingLink }) {
   );
 }
 
-export function LearnerChoice({ learner, selected, locale, onPress, minTouch, radius }: { learner: Learner; selected: boolean; locale: string; onPress: () => void; minTouch: number; radius: number }) {
+/** One learner as a radio row (the lesson, a group place and a group class use it). `minTouch` and `radius` are kept for the callers: the row has its own look. */
+export function LearnerChoice({ learner, selected, locale, onPress }: { learner: Learner; selected: boolean; locale: string; onPress: () => void; minTouch?: number; radius?: number }) {
   const t = useTranslations();
-  const { colors, spacing } = useAppTheme();
   const name = learner.kind === 'SELF' ? t('mobile.tutoring.children.you') : (learner.firstName ?? '');
   const grade = localName(learner.grade?.name, locale) || learner.gradeLabel || '';
   const detail = [learner.ageYears !== undefined ? t('mobile.tutoring.children.age', { age: learner.ageYears }) : null, grade ? t('mobile.tutoring.children.grade', { grade }) : null].filter(Boolean).join(' · ');
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityLabel={[name, detail].filter(Boolean).join(', ')}
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={{ minHeight: minTouch, flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radius, borderWidth: 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.accent : colors.card }}>
-      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: selected ? colors.primary : colors.mutedForeground, alignItems: 'center', justifyContent: 'center' }}>
-        {selected ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary }} /> : null}
-      </View>
-      <View style={{ flex: 1 }}>
-        <Text variant="label">{name}</Text>
-        {detail ? <Text variant="caption">{detail}</Text> : null}
-      </View>
-    </Pressable>
-  );
+  return <RadioRow label={name} detail={detail || undefined} selected={selected} onPress={onPress} accessibilityLabel={[name, detail].filter(Boolean).join(', ')} />;
 }
 
 function HoldProblem({ problem, error, retryAfter }: { problem: ReturnType<typeof holdProblemOf> | null; error: unknown; retryAfter: number | undefined }) {

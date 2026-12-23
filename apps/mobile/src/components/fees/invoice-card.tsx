@@ -12,7 +12,7 @@ import { InvoiceStatusPill, useMoney } from './fee-ui';
 /** One invoice in a list: child, number, school, due date, what is left and what it was of, and its status. All of it the API's. */
 export function InvoiceCard({ invoice, onPress }: { invoice: InvoiceSummary; onPress: () => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const money = useMoney();
   const formatDate = useFormatCivilDate();
   const balance = money(invoice.balanceMinor, invoice.currencyCode);
@@ -27,10 +27,10 @@ export function InvoiceCard({ invoice, onPress }: { invoice: InvoiceSummary; onP
       style={({ pressed }) => ({
         gap: spacing[2],
         padding: spacing[4],
-        borderRadius: radii.xl,
-        borderWidth: 1,
-        borderColor: colors.border,
-        backgroundColor: pressed ? colors.muted : colors.card,
+        borderRadius: radiusRoles.card,
+        borderWidth: invoice.status === 'OVERDUE' ? 2 : 1,
+        borderColor: invoice.status === 'OVERDUE' ? colors.destructive : colors.border,
+        backgroundColor: pressed ? colors.pressed : colors.card,
       })}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing[3] }}>
         <View style={{ flex: 1, gap: spacing[1] }}>

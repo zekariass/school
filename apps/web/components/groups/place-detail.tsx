@@ -20,6 +20,7 @@ import type { GroupPlace } from "@/lib/groups/types";
 import { AreaLine, HomeNote, HomePriceLine, PlaceChip } from "./home-parts";
 import { SessionChip, useRhythm, ZoneNote } from "./parts";
 import { VenueReveal } from "./venue-reveal";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * One place in a HOME class for the requesting adult (`/tutoring/group-places/{placeId}`, the id is the only thing in the address): the
@@ -39,7 +40,7 @@ function Detail({ placeId }: { placeId: string; now?: number }) {
   if (query.error instanceof ApiRequestError && query.error.status === 404) return <NothingHere />;
   return (
     <div className="flex flex-col gap-6" data-testid="group-place">
-      <Button asChild variant="ghost" className="min-h-11 self-start">
+      <Button asChild variant="ghost" className="self-start">
         <Link href={PLACES_HREF}>
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
@@ -64,14 +65,14 @@ export function PlaceBody({ place }: { place: GroupPlace }) {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-2xl font-bold break-words" data-testid="place-title">
+        <h1 className="text-title1 break-words" data-testid="place-title">
           {place.classTitle ?? t("title")}
         </h1>
         <PlaceChip status={place.status} />
       </div>
       <AreaLine area={place.area} />
 
-      <dl className="grid gap-x-6 gap-y-3 rounded-3xl border bg-card p-5 text-sm sm:grid-cols-[11rem_1fr]" data-testid="place-summary">
+      <dl className="grid gap-x-6 gap-y-3 rounded-lg border bg-card p-5 text-sm sm:grid-cols-[11rem_1fr]" data-testid="place-summary">
         <dt className="text-muted-foreground">{t("tutor")}</dt>
         <dd className="font-semibold break-words">{place.tutor?.displayName}</dd>
         {place.learner?.firstName ? (
@@ -104,14 +105,14 @@ export function PlaceBody({ place }: { place: GroupPlace }) {
       </dl>
 
       {place.status === "REQUESTED" ? (
-        <p role="status" className="rounded-2xl bg-muted p-4 text-sm" data-testid="place-waiting">
+        <Notice tone="neutral" role="status" data-testid="place-waiting">
           {t("waiting")}
-        </p>
+        </Notice>
       ) : null}
       {place.status === "ACCEPTED" ? (
-        <p role="status" className="rounded-2xl bg-muted p-4 text-sm" data-testid="place-accepted">
+        <Notice tone="neutral" role="status" data-testid="place-accepted">
           {t("accepted")}
-        </p>
+        </Notice>
       ) : null}
       {place.closure ? <Closure place={place} /> : null}
 
@@ -119,12 +120,12 @@ export function PlaceBody({ place }: { place: GroupPlace }) {
 
       {sessions.length > 0 ? (
         <section aria-labelledby="place-sessions" className="flex flex-col gap-3">
-          <h2 id="place-sessions" className="text-lg font-semibold">
+          <h2 id="place-sessions" className="text-heading">
             {t("sessions")}
           </h2>
           <ol className="flex flex-col gap-2" data-testid="place-sessions">
             {sessions.map((session) => (
-              <li key={session.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-card p-4" data-testid="place-session">
+              <li key={session.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-4" data-testid="place-session">
                 <div>
                   <p className="font-semibold">{t("sessionNumber", { number: session.seq ?? 0 })}</p>
                   <p className="text-sm text-muted-foreground">{when.range(session.startsAt, session.endsAt)}</p>
@@ -140,12 +141,12 @@ export function PlaceBody({ place }: { place: GroupPlace }) {
 
       <div className="flex flex-wrap gap-2">
         {place.classId ? (
-          <Button asChild variant="outline" className="min-h-11">
+          <Button asChild variant="outline">
             <Link href={groupClassHref(place.classId)}>{t("viewClass")}</Link>
           </Button>
         ) : null}
         {actions.cancel ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setCancelling(true)} data-testid="place-cancel">
+          <Button type="button" variant="outline" onClick={() => setCancelling(true)} data-testid="place-cancel">
             <XCircleIcon aria-hidden />
             {place.status === "REQUESTED" ? t("withdraw") : t("cancel")}
           </Button>
@@ -163,8 +164,8 @@ function Closure({ place }: { place: GroupPlace }) {
   const c = place.closure;
   const by = (["FAMILY", "TUTOR", "PLATFORM", "SYSTEM"] as const).find((role) => role === c?.byRole);
   return (
-    <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" data-testid="place-closure">
-      <h2 className="text-lg font-semibold">{t("closureTitle")}</h2>
+    <section className="flex flex-col gap-1 rounded-lg border bg-card p-5 text-sm" data-testid="place-closure">
+      <h2 className="text-heading">{t("closureTitle")}</h2>
       <p>{by ? t(`closedBy.${by}`) : t("closedByUnknown")}</p>
       {c?.reasonCode ? <p className="text-muted-foreground">{tr(knownPlaceReason(c.reasonCode))}</p> : null}
       <p className="text-muted-foreground">{t("nothingPaid")}</p>

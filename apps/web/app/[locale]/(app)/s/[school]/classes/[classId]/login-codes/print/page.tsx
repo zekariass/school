@@ -10,7 +10,7 @@ export async function generateMetadata() {
 
 export default function PrintPage({ params }: PageProps<"/[locale]/s/[school]/classes/[classId]/login-codes/print">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-lg" />}>
       <Sheet params={params} />
     </Suspense>
   );

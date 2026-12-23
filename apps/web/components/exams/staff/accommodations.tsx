@@ -73,7 +73,7 @@ export function Accommodations({
       ) : (
         <ul className="flex flex-col gap-2">
           {query.data.map((item) => (
-            <li key={item.studentId} className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-3 py-2">
+            <li key={item.studentId} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card px-3 py-2">
               <span className="min-w-0 flex-1 font-semibold break-words">{item.studentName ?? t("unnamed")}</span>
               <span className="text-sm">
                 {t("percent", { percent: item.extraTimePct })} · {t(`reasons.${item.reasonCode}`)}

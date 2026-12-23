@@ -64,7 +64,7 @@ export function CertificatePrint({ schoolId, studentId, badgeId }: { schoolId: s
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
             <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent text-accent-foreground">
-              <AwardIcon className="size-5 text-primary" />
+              <AwardIcon className="size-5 text-brand" />
             </span>
             <div className="min-w-0">
               <h1 className="text-2xl font-bold">{t("title")}</h1>

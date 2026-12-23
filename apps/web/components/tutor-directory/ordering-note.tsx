@@ -13,7 +13,7 @@ export function OrderingNote({ ordering }: { ordering: SearchOrdering | undefine
   const factors = knownFactors(ordering);
   if (factors.length === 0) return null;
   return (
-    <div className="rounded-xl border bg-muted/40 px-3 py-2 text-sm" data-testid="directory-ordering">
+    <div className="rounded-md border bg-muted/40 px-3 py-2 text-sm" data-testid="directory-ordering">
       <span className="font-semibold">{t("title")}: </span>
       <ol className="inline">
         {factors.map((factor, index) => (

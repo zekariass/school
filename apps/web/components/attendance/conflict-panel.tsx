@@ -34,7 +34,7 @@ export function ConflictPanel({
   const all = items.map((c) => c.studentId);
 
   return (
-    <section aria-labelledby="conflict-title" className="flex flex-col gap-3 rounded-2xl border border-warning bg-warning/10 p-4" data-testid="conflict-panel">
+    <section aria-labelledby="conflict-title" className="flex flex-col gap-3 rounded-lg border border-warning bg-warning/10 p-4" data-testid="conflict-panel">
       <div className="flex items-start gap-3">
         <AlertTriangleIcon className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
         <div className="min-w-0">
@@ -49,7 +49,7 @@ export function ConflictPanel({
           const stored = markOfRecord(c.stored);
           const name = names.get(c.studentId) ?? "";
           return (
-            <li key={c.studentId} className="flex flex-col gap-2 rounded-xl border bg-card p-3" data-testid={`conflict-${c.studentId}`} aria-label={t("roll.conflict.forStudent", { name })}>
+            <li key={c.studentId} className="flex flex-col gap-2 rounded-lg border bg-card p-3" data-testid={`conflict-${c.studentId}`} aria-label={t("roll.conflict.forStudent", { name })}>
               <p className="font-semibold">{name}</p>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                 <span className="inline-flex flex-wrap items-center gap-2">
@@ -62,10 +62,10 @@ export function ConflictPanel({
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button variant="outline" className="min-h-11" disabled={pending || disabled} onClick={() => onKeepTheirs([c.studentId])} data-testid={`keep-theirs-${c.studentId}`}>
+                <Button variant="outline" disabled={pending || disabled} onClick={() => onKeepTheirs([c.studentId])} data-testid={`keep-theirs-${c.studentId}`}>
                   {t("roll.conflict.keepTheirs")}
                 </Button>
-                <Button className="min-h-11" disabled={pending || disabled} onClick={() => onUseMine([c.studentId])} data-testid={`use-mine-${c.studentId}`}>
+                <Button disabled={pending || disabled} onClick={() => onUseMine([c.studentId])} data-testid={`use-mine-${c.studentId}`}>
                   {pending ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : null}
                   {t("roll.conflict.useMine")}
                 </Button>
@@ -76,10 +76,10 @@ export function ConflictPanel({
       </ul>
       {items.length > 1 ? (
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" className="min-h-11" disabled={pending || disabled} onClick={() => onKeepTheirs(all)}>
+          <Button variant="outline" disabled={pending || disabled} onClick={() => onKeepTheirs(all)}>
             {t("roll.conflict.keepAllTheirs")}
           </Button>
-          <Button className="min-h-11" disabled={pending || disabled} onClick={() => onUseMine(all)}>
+          <Button disabled={pending || disabled} onClick={() => onUseMine(all)}>
             {t("roll.conflict.useAllMine")}
           </Button>
         </div>

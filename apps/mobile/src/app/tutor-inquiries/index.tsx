@@ -47,7 +47,7 @@ export default function TutorInquiryList() {
         ListHeaderComponent={
           <View style={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[3] }}>
             <Text tone="muted">{tutor ? t('mobile.tutorInquiries.inbox.introTutor') : t('mobile.tutorInquiries.inbox.intro')}</Text>
-            <Button fullWidth={false} variant="ghost" label={t('mobile.tutorInquiries.inbox.blocked')} onPress={() => router.push('/tutor-inquiries/blocked')} />
+            <Button fullWidth={false} variant="secondary" label={t('mobile.tutorInquiries.inbox.blocked')} onPress={() => router.push('/tutor-inquiries/blocked')} />
           </View>
         }
         contentContainerStyle={{ flexGrow: 1, paddingBottom: spacing[6] }}
@@ -90,7 +90,7 @@ export default function TutorInquiryList() {
           ) : query.isError && items.length > 0 ? (
             <View style={{ paddingHorizontal: SCREEN_INSET, gap: spacing[2] }}>
               <Text tone="muted">{t('mobile.tutorInquiries.inbox.nextPageFailed')}</Text>
-              <Button variant="ghost" fullWidth={false} label={t('common.retry')} onPress={() => void query.fetchNextPage()} />
+              <Button variant="secondary" fullWidth={false} label={t('common.retry')} onPress={() => void query.fetchNextPage()} />
             </View>
           ) : undefined
         }

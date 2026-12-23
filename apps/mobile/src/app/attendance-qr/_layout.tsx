@@ -13,9 +13,9 @@ export default function AttendanceQrStack() {
   const header = useStackHeader();
   return (
     <Stack screenOptions={{ ...header, title: '', headerLeft: () => <HeaderBack /> }}>
-      <Stack.Screen name="scan" options={{ title: t('mobile.attendanceQr.checkIn.title') }} />
-      <Stack.Screen name="staff-code" options={{ title: t('mobile.attendanceQr.staffCode.title') }} />
-      <Stack.Screen name="staff-cards" options={{ title: t('mobile.attendanceQr.staffCards.title') }} />
+      <Stack.Screen name="scan" options={{ headerTitle: '', title: t('mobile.attendanceQr.checkIn.title') }} />
+      <Stack.Screen name="staff-code" options={{ headerTitle: '', title: t('mobile.attendanceQr.staffCode.title') }} />
+      <Stack.Screen name="staff-cards" options={{ headerTitle: '', title: t('mobile.attendanceQr.staffCards.title') }} />
     </Stack>
   );
 }

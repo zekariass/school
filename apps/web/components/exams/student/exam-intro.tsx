@@ -17,6 +17,7 @@ import { startExam } from "@/lib/exams/student/queries";
 import { fetchSignedInUserId, startForPageUser } from "@/lib/exams/student/start";
 import type { ExamCard, ExamSession } from "@/lib/exams/student/types";
 import { AfterExam } from "./after-exam";
+import { Notice } from "@/components/ui/notice";
 
 export interface Started {
   session: ExamSession;
@@ -100,12 +101,12 @@ export function ExamIntro({
 
   return (
     <div className="flex flex-col gap-4" data-testid="exam-intro">
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={card.state === "OPEN" ? "default" : "outline"}>{t(`state.${card.state}`)}</Badge>
+          <Badge variant={card.state === "OPEN" ? "success" : "outline"}>{t(`state.${card.state}`)}</Badge>
           {card.attempt === "NOT_STARTED" ? null : <Badge variant="secondary">{t(`attempt.${card.attempt}`)}</Badge>}
         </div>
-        <h1 className="text-2xl font-bold break-words">{card.title}</h1>
+        <h1 className="text-title1 break-words">{card.title}</h1>
         {card.subjectName ? <p className="text-muted-foreground">{card.subjectName}</p> : null}
         <ul className="flex flex-col gap-1 text-sm">
           <li>{t("opens", { time: format(card.opensAt) })}</li>
@@ -115,12 +116,12 @@ export function ExamIntro({
       </div>
 
       {actions.over ? (
-        <div className="flex flex-col gap-3 rounded-2xl bg-muted p-4">
+        <div className="flex flex-col gap-3 rounded-lg bg-muted p-4">
           <p>{t("intro.over")}</p>
           <AfterExam schoolId={schoolId} quizId={card.quizId} />
         </div>
       ) : (
-        <div className="flex flex-col gap-2 rounded-2xl border bg-card p-4">
+        <div className="flex flex-col gap-2 rounded-lg border bg-card p-4">
           <h2 className="font-bold">{t("intro.knowTitle")}</h2>
           <ul className="flex list-disc flex-col gap-1 ps-5">
             <li>{t("intro.keepOpen")}</li>
@@ -171,19 +172,19 @@ export function ExamIntro({
             </FormField>
           ) : null}
           {error ? (
-            <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+            <Notice tone="danger" role="alert">
               {error}
-            </p>
+            </Notice>
           ) : null}
-          <Button type="submit" className="min-h-11 self-start" disabled={busy || cooling || (needsCode && code.trim() === "")} data-testid="exam-start">
+          <Button type="submit" className="self-start" disabled={busy || cooling || (needsCode && code.trim() === "")} data-testid="exam-start">
             {busy ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : <PlayIcon aria-hidden />}
             {t(actions.resume ? "continue" : "intro.start")}
           </Button>
         </form>
       ) : error ? (
-        <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {error}
-        </p>
+        </Notice>
       ) : null}
 
       {confirming ? (

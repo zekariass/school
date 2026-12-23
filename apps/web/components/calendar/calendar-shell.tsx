@@ -21,8 +21,8 @@ async function Shell({ children }: { children: (me: Me) => React.ReactNode }) {
   return (
     <>
       <AppHeader me={me} />
-      <main id="main" className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6">
-        <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>{children(me)}</Suspense>
+      <main id="main" className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-3 md:px-8 py-6">
+        <Suspense fallback={<Skeleton className="h-96 rounded-md" />}>{children(me)}</Suspense>
       </main>
     </>
   );

@@ -60,9 +60,9 @@ export function ClassGroupsTab({ cls }: { cls: ClassView }) {
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {groups.data.map((group) => (
-            <li key={group.id} className="flex flex-col gap-2 rounded-2xl border bg-card p-4">
+            <li key={group.id} className="flex flex-col gap-2 rounded-lg border bg-card p-4">
               <div className="flex items-start gap-3">
-                <UsersRoundIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <UsersRoundIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
                 <div className="min-w-0 flex-1">
                   <h3 className="truncate font-bold">{group.name}</h3>
                   <p className="text-sm text-muted-foreground">{t("members", { count: group.studentIds.length })}</p>
@@ -144,7 +144,7 @@ function GroupDialog({ cls, onClose }: { cls: ClassView; onClose: () => void }) 
       </FormField>
       <fieldset className="flex flex-col gap-2">
         <legend className="pb-1 text-sm leading-none font-medium">{t("members")}</legend>
-        <div className="grid max-h-64 gap-1 overflow-y-auto rounded-xl border p-2 sm:grid-cols-2">
+        <div className="grid max-h-64 gap-1 overflow-y-auto rounded-lg border p-2 sm:grid-cols-2">
           {(roster.data ?? []).map((s) => {
             const on = ids.includes(s.studentId);
             return (

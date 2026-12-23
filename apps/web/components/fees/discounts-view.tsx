@@ -13,7 +13,7 @@ import { useSchool } from "@/components/school/school-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
 import { errorMessage, fieldErrors } from "@/lib/console/errors";
@@ -82,53 +82,51 @@ export function DiscountsView() {
       </div>
       <ListBody list={list} loadFailed={t("loadFailed")} empty={t("empty")} emptyIcon={PercentIcon} emptyAction={add}>
         {(rows: Discount[]) => (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("columns.student")}</TableHead>
-                  <TableHead>{t("columns.value")}</TableHead>
-                  <TableHead>{t("columns.appliesTo")}</TableHead>
-                  <TableHead>{t("columns.reason")}</TableHead>
-                  <TableHead>{t("columns.valid")}</TableHead>
-                  <TableHead>{t("columns.status")}</TableHead>
-                  {manage ? <TableHead className="text-end">{t("columns.actions")}</TableHead> : null}
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("columns.student")}</TableHead>
+                <TableHead>{t("columns.value")}</TableHead>
+                <TableHead>{t("columns.appliesTo")}</TableHead>
+                <TableHead>{t("columns.reason")}</TableHead>
+                <TableHead>{t("columns.valid")}</TableHead>
+                <TableHead>{t("columns.status")}</TableHead>
+                {manage ? <TableHead className="text-end">{t("columns.actions")}</TableHead> : null}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((discount) => (
+                <TableRow key={discount.id}>
+                  <TableCell className="font-semibold whitespace-normal">{discount.studentName}</TableCell>
+                  <TableCell className="tabular-nums">
+                    {discount.type === "PERCENT" ? (
+                      formatPercent(discount.valueBps ?? 0, locale)
+                    ) : (
+                      <Money minor={discount.amountMinor ?? 0} currency={school.country.currencyCode} />
+                    )}
+                  </TableCell>
+                  <TableCell className="whitespace-normal">{itemName(discount.feeItemId) ?? t("everyLine")}</TableCell>
+                  <TableCell>{t(`reasons.${discount.reasonCode}`)}</TableCell>
+                  <TableCell className="whitespace-normal">
+                    {format(discount.validFrom)}
+                    {discount.validTo ? ` – ${format(discount.validTo)}` : ` – ${t("openEnded")}`}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={discount.status === "ACTIVE" ? "success" : "outline"}>{discount.status === "ACTIVE" ? t("status.ACTIVE") : t("status.ENDED")}</Badge>
+                  </TableCell>
+                  {manage ? (
+                    <TableNumberCell>
+                      {discount.status === "ACTIVE" ? (
+                        <Button size="sm" variant="outline" onClick={() => setEnding(discount)}>
+                          {t("end")}
+                        </Button>
+                      ) : null}
+                    </TableNumberCell>
+                  ) : null}
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((discount) => (
-                  <TableRow key={discount.id}>
-                    <TableCell className="font-semibold whitespace-normal">{discount.studentName}</TableCell>
-                    <TableCell className="tabular-nums">
-                      {discount.type === "PERCENT" ? (
-                        formatPercent(discount.valueBps ?? 0, locale)
-                      ) : (
-                        <Money minor={discount.amountMinor ?? 0} currency={school.country.currencyCode} />
-                      )}
-                    </TableCell>
-                    <TableCell className="whitespace-normal">{itemName(discount.feeItemId) ?? t("everyLine")}</TableCell>
-                    <TableCell>{t(`reasons.${discount.reasonCode}`)}</TableCell>
-                    <TableCell className="whitespace-normal">
-                      {format(discount.validFrom)}
-                      {discount.validTo ? ` – ${format(discount.validTo)}` : ` – ${t("openEnded")}`}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={discount.status === "ACTIVE" ? "secondary" : "outline"}>{discount.status === "ACTIVE" ? t("status.ACTIVE") : t("status.ENDED")}</Badge>
-                    </TableCell>
-                    {manage ? (
-                      <TableCell className="text-end">
-                        {discount.status === "ACTIVE" ? (
-                          <Button size="sm" variant="outline" onClick={() => setEnding(discount)}>
-                            {t("end")}
-                          </Button>
-                        ) : null}
-                      </TableCell>
-                    ) : null}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
       {adding ? <DiscountDialog onClose={() => setAdding(false)} /> : null}

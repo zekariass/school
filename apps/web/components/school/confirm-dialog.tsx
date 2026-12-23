@@ -12,6 +12,7 @@ import {
   DialogIcon,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Notice } from "@/components/ui/notice";
 
 /** "Are you sure?" for destructive or hard-to-undo actions. */
 export function ConfirmDialog({
@@ -48,9 +49,9 @@ export function ConfirmDialog({
           </DialogHeader>
         </div>
         {error ? (
-          <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+          <Notice tone="danger" role="alert">
             {error}
-          </p>
+          </Notice>
         ) : null}
         <DialogFooter>
           {hideCancel ? null : (

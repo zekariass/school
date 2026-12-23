@@ -13,7 +13,7 @@ export default function ChildPage({ params }: PageProps<"/[locale]/family/childr
   // `studentId` is runtime data, so it is read inside Suspense (cacheComponents).
   return (
     <FamilyShell>
-      <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+      <Suspense fallback={<Skeleton className="h-96 rounded-md" />}>
         <Child params={params} />
       </Suspense>
     </FamilyShell>

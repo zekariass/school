@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { Pressable, View } from 'react-native';
+import { Pressable } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { badgeCount } from '@/lib/announcements/inbox';
@@ -8,7 +8,7 @@ import { useAnnouncementSummary } from '@/lib/announcements/queries';
 import { badgeLabel } from '@/lib/notifications/cache';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Text } from '../ui';
+import { CountBadge } from '../ui';
 
 /**
  * The entry to the announcements inbox, next to the notification bell on every tab: a megaphone with the count of unread
@@ -16,7 +16,7 @@ import { Text } from '../ui';
  */
 export function AnnouncementsButton({ onBand = false }: { onBand?: boolean } = {}) {
   const t = useTranslations();
-  const { colors, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, controlHeights } = useAppTheme();
   const { data } = useAnnouncementSummary();
   const count = badgeCount(data);
   const label = badgeLabel(count);
@@ -30,27 +30,16 @@ export function AnnouncementsButton({ onBand = false }: { onBand?: boolean } = {
       accessibilityLabel={accessibilityLabel}
       onPress={() => router.push('/announcements' as Href)}
       hitSlop={4}
-      style={{ width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center' }}>
-      <SymbolView name={{ ios: 'megaphone.fill', android: 'campaign', web: 'campaign' }} size={26} tintColor={onBand ? colors.primaryForeground : colors.primary} />
-      {label ? (
-        <View
-          style={{
-            position: 'absolute',
-            top: 2,
-            end: 0,
-            minWidth: 20,
-            height: 20,
-            paddingHorizontal: 5,
-            borderRadius: 10,
-            backgroundColor: colors.destructive,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}>
-          <Text variant="caption" style={{ color: colors.destructiveForeground, fontSize: 12, lineHeight: 16 }}>
-            {label}
-          </Text>
-        </View>
-      ) : null}
+      style={({ pressed }) => ({
+        width: controlHeights.default,
+        height: controlHeights.default,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: radiusRoles.control,
+        backgroundColor: onBand ? (pressed ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.2)') : pressed ? colors.pressed : colors.raised,
+      })}>
+      <SymbolView name={{ ios: 'megaphone.fill', android: 'campaign', web: 'campaign' }} size={24} tintColor={onBand ? colors.primaryForeground : colors.brand} />
+      {label ? <CountBadge label={label} style={{ position: 'absolute', top: -4, end: -4 }} /> : null}
     </Pressable>
   );
 }

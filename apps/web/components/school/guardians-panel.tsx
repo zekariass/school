@@ -35,6 +35,7 @@ import {
 import { ParentCodeDialog } from "./parent-code-dialog";
 import { useSchool } from "./school-context";
 import { useIssueParentCodes } from "./use-issue-parent-codes";
+import { Notice } from "@/components/ui/notice";
 
 type Dialog =
   | { kind: "invite" }
@@ -79,7 +80,7 @@ export function GuardiansPanel({ student }: { student: StudentView }) {
       <CardContent className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">{t("intro", { name: student.displayName })}</p>
         {!abilities.canManageLinks ? (
-          <p className="rounded-xl bg-muted/60 p-3 text-sm text-muted-foreground">{t("teacherNote")}</p>
+          <Notice tone="neutral">{t("teacherNote")}</Notice>
         ) : null}
 
         {links.isPending ? (
@@ -207,7 +208,7 @@ function GuardianRow({
   const live = link.status === "PENDING" || link.status === "ACTIVE";
   const contact = [link.guardianPhone, link.guardianEmail].filter(Boolean).join(" · ");
   return (
-    <li className="flex flex-col gap-2 rounded-xl border px-3 py-3 text-sm" data-testid="guardian-row">
+    <li className="flex flex-col gap-2 rounded-lg border px-3 py-3 text-sm" data-testid="guardian-row">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-base font-semibold">{link.guardianName}</span>
         <Badge variant="secondary">{tRel(link.relationshipType)}</Badge>
@@ -285,7 +286,7 @@ function InvitationsList({ studentId }: { studentId: string }) {
         {invitations.data.map((inv) => {
           const live = inv.status === "PENDING" || inv.status === "SENT";
           return (
-            <li key={inv.id} className="flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-sm">
+            <li key={inv.id} className="flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-sm">
               <Badge variant="secondary">{t(`channel.${inv.channel}`)}</Badge>
               <Badge variant="outline">
                 {t(inv.channel === "PRINTED_CODE" && live ? "invitation.ACTIVE" : `invitation.${inv.status}`)}

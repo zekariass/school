@@ -93,7 +93,7 @@ function SubjectLink({ subject, curriculum }: { subject: TutorSubject; curriculu
   );
 
   return (
-    <fieldset className="flex flex-col gap-3 rounded-2xl border p-3" data-testid="tutor-subject-link">
+    <fieldset className="flex flex-col gap-3 rounded-lg border p-3" data-testid="tutor-subject-link">
       <legend className="px-1 font-semibold">{subject.subjectName}</legend>
       <div className="grid gap-3 sm:grid-cols-3">
         <FormField label={t("subject")}>
