@@ -101,7 +101,7 @@ function BankRow({
   const copy = useCopyBank(schoolId, onCopied);
   return (
     <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm" data-testid="bank-row">
-      <button type="button" onClick={onOpen} className="flex min-h-11 flex-col gap-2 rounded-xl text-start focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
+      <button type="button" onClick={onOpen} className="flex min-h-11 flex-col gap-2 rounded-xl text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none">
         <span className="flex flex-wrap items-center gap-2">
           {bank.platform ? <Badge>{t("platform")}</Badge> : <Badge variant="outline">{t(`visibility.${bank.visibility}`)}</Badge>}
           {bank.status === "ARCHIVED" ? <Badge variant="info">{t("archived")}</Badge> : null}

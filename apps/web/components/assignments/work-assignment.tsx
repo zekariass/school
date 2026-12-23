@@ -104,7 +104,7 @@ function Details({ assignment, latest, studentId }: { assignment: Assignment; la
         <DueBadge dueAt={deadline?.dueAt} />
         {!assignment.acceptingSubmissions && assignment.status === "CLOSED" ? <span className="text-sm font-medium text-muted-foreground">{t("detail.closedNote")}</span> : null}
       </div>
-      <h1 className="text-2xl font-bold" data-testid="work-title">
+      <h1 className="text-title1" data-testid="work-title">
         {assignment.title}
       </h1>
       <p className="text-sm text-muted-foreground">{[t(`types.${assignment.assignmentType}`), assignment.subjectName, assignment.className].filter(Boolean).join(" · ")}</p>

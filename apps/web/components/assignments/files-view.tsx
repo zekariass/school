@@ -34,7 +34,7 @@ export function FilesView({ files, label }: { files: readonly AssignmentFile[]; 
                 type="button"
                 onClick={() => setOpen(index)}
                 aria-label={t("open", { number: index + 1, total: images.length })}
-                className="block aspect-square w-full overflow-hidden rounded-xl bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="block aspect-square w-full overflow-hidden rounded-xl bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                 data-testid="assignment-picture"
               >
                 <MediaImage mediaId={file.mediaId} variant="SMALL" alt={t("alt", { number: index + 1, total: images.length })} width={file.width ?? 400} height={file.height ?? 400} className="size-full object-cover" />

@@ -95,7 +95,7 @@ export function YearsTab() {
                         aria-expanded={expanded}
                         aria-controls={`periods-${year.id}`}
                         onClick={() => setOpen(expanded ? null : year.id)}
-                        className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md text-start outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                       >
                         {expanded ? (
                           <ChevronDownIcon className="size-5 shrink-0 rtl:rotate-90" aria-hidden />

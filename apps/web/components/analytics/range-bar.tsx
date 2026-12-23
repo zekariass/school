@@ -114,7 +114,7 @@ export function RangeBar({
               aria-pressed={active}
               onClick={() => onApply(preset)}
               className={cn(
-                "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 active ? "border-transparent bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >

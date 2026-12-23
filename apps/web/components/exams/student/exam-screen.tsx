@@ -102,7 +102,7 @@ export function ExamScreen({ userId, schoolId, sittingId }: { userId: string; sc
     return (
       <div role="alert" className="flex flex-col items-center gap-3 rounded-3xl border bg-card px-6 py-10 text-center" data-testid="exam-sign-in">
         <LockIcon aria-hidden className="size-10 text-brand" />
-        <h1 className="text-2xl font-bold">{t("ended.signInTitle")}</h1>
+        <h1 className="text-title1">{t("ended.signInTitle")}</h1>
         <p>{t("ended.signInBody")}</p>
         <Button
           type="button"
@@ -123,7 +123,7 @@ export function ExamScreen({ userId, schoolId, sittingId }: { userId: string; sc
     return (
       <div role="status" className="flex flex-col items-center gap-3 rounded-3xl border bg-card px-6 py-10 text-center" data-testid="exam-ended">
         <CheckCircle2Icon aria-hidden className="size-10 text-brand" />
-        <h1 className="text-2xl font-bold">{t(`ended.${phase.reason}Title`)}</h1>
+        <h1 className="text-title1">{t(`ended.${phase.reason}Title`)}</h1>
         {card ? <p className="font-semibold break-words">{card.title}</p> : null}
         {phase.reason === "submitted" ? null : <p>{t(phase.reason === "unavailable" ? "ended.unavailableBody" : "ended.savedBody")}</p>}
         {phase.reason === "unavailable" ? null : <p className="text-sm text-muted-foreground">{t("ended.marksLater")}</p>}

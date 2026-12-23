@@ -106,7 +106,7 @@ export function MyIdCards() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4" data-testid="my-idcards">
       <header>
-        <h1 className="text-3xl font-bold">{t("myTitle")}</h1>
+        <h1 className="text-title1">{t("myTitle")}</h1>
         <p className="text-muted-foreground">{t("mySubtitle")}</p>
       </header>
       {cards.isPending ? (

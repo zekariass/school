@@ -76,7 +76,7 @@ export function IdCardPrint() {
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold">{t("heading", { title: sheet.title })}</h1>
+            <h1 className="text-title1">{t("heading", { title: sheet.title })}</h1>
             <p className="text-muted-foreground">{t("summary", { count: sheet.entries.length, pages: pages.length })}</p>
             {sheet.skipped > 0 ? <p className="text-sm text-muted-foreground">{t("skipped", { count: sheet.skipped })}</p> : null}
           </div>

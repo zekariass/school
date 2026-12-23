@@ -43,7 +43,7 @@ export function StaffReports() {
               type="button"
               aria-pressed={kind === k}
               onClick={() => setKind(k)}
-              className={cn("min-h-10 rounded-lg px-4 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60", kind === k ? "bg-background" : "text-muted-foreground")}
+              className={cn("min-h-10 rounded-lg px-4 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background", kind === k ? "bg-background" : "text-muted-foreground")}
               data-testid={`staff-report-${k}`}
             >
               {t(k)}

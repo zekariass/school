@@ -117,7 +117,7 @@ export function TeachersView() {
                 <button
                   type="button"
                   onClick={() => setOpenId(staff.id)}
-                  className="flex min-h-16 w-full items-center gap-3 rounded-lg border bg-card p-3 text-start transition-all outline-none hover:border-primary/40 hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="flex min-h-16 w-full items-center gap-3 rounded-lg border bg-card p-3 text-start transition-all outline-none hover:border-primary/40 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   <StudentAvatar id={staff.userId} name={staff.displayName} mediaId={staff.avatar?.id} size={44} />
                   <span className="min-w-0 flex-1">

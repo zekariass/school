@@ -42,7 +42,7 @@ export function RatingSummary({
           {onOpenReviews ? (
             <button
               type="button"
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
               onClick={onOpenReviews}
               data-testid="rating-open-reviews"
             >

@@ -61,7 +61,7 @@ export function CollectionsView({ canCreate }: { canCreate: boolean }) {
             <li key={collection.id}>
               <Link
                 href={collectionPath(school.slug, collection.id)}
-                className="flex h-full flex-col gap-1.5 rounded-2xl border bg-card p-4 transition-colors hover:bg-accent/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="flex h-full flex-col gap-1.5 rounded-2xl border bg-card p-4 transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                 data-testid="library-collection-card"
               >
                 <span className="flex items-center gap-2">

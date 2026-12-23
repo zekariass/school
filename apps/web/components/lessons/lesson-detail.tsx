@@ -76,7 +76,7 @@ export function LessonBody({ booking, now }: { booking: Booking; now: number }) 
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-2xl font-bold">{t("title", { name: booking.tutor?.displayName ?? "" })}</h1>
+        <h1 className="text-title1">{t("title", { name: booking.tutor?.displayName ?? "" })}</h1>
         <StatusChip status={status} />
       </div>
       {status === "CONFIRMED" ? (

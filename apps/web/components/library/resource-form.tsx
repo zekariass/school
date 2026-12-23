@@ -168,7 +168,7 @@ export function ResourceFormDialog({
                   aria-checked={state.contentMode === mode}
                   onClick={() => set({ contentMode: mode })}
                   className={cn(
-                    "min-h-11 rounded-xl border px-4 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                    "min-h-11 rounded-xl border px-4 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                     state.contentMode === mode ? "border-primary bg-primary/5" : "bg-background",
                   )}
                   data-testid={`library-content-${mode}`}

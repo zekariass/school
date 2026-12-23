@@ -38,7 +38,7 @@ export function FamilyWork({ initialStudentId }: { initialStudentId?: string }) 
   return (
     <section aria-labelledby="family-work-title" className="flex flex-col gap-4" data-testid="family-work">
       <header className="flex flex-col gap-1">
-        <h1 id="family-work-title" className="text-3xl font-bold">
+        <h1 id="family-work-title" className="text-title1">
           {t("title")}
         </h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>

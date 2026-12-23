@@ -302,7 +302,7 @@ function LessonTile({
         onClick={onOpen}
         aria-label={t("open", { subject, detail })}
         className={cn(
-          "relative flex min-h-11 w-full items-start gap-1 rounded-xl bg-accent/50 p-2 text-start outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "relative flex min-h-11 w-full items-start gap-1 rounded-xl bg-accent/50 p-2 text-start outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           lockable && "pe-11",
           entry.locked && "ring-2 ring-primary/40",
         )}

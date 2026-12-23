@@ -64,7 +64,7 @@ export function PlaceBody({ place }: { place: GroupPlace }) {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-2xl font-bold break-words" data-testid="place-title">
+        <h1 className="text-title1 break-words" data-testid="place-title">
           {place.classTitle ?? t("title")}
         </h1>
         <PlaceChip status={place.status} />

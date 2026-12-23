@@ -89,7 +89,7 @@ export function EnrolmentBody({ enrolment, now }: { enrolment: GroupEnrolment; n
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-2xl font-bold break-words">{enrolment.classTitle}</h1>
+        <h1 className="text-title1 break-words">{enrolment.classTitle}</h1>
         <EnrolmentChip status={status} />
       </div>
       {status === "CONFIRMED" ? (

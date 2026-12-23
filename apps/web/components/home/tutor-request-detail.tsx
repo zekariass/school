@@ -116,7 +116,7 @@ export function TutorRequestBody({ request, requestId, now }: { request: TutorRe
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
+        <h1 className="flex items-center gap-2 text-title1">
           <HouseIcon className="size-6 text-brand" aria-hidden />
           {t("title")}
         </h1>

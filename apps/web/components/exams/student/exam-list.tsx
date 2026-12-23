@@ -27,7 +27,7 @@ export function StudentExams({ userId, schools }: { userId: string; schools: rea
   return (
     <div className="flex flex-col gap-6" data-testid="student-exams">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">{t("title")}</h1>
+        <h1 className="text-title1">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </header>
       {schools.length > 1 ? (

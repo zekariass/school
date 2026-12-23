@@ -92,7 +92,7 @@ export function RollRow({ student, mark, unsaved, disabled, expanded, conflicted
           onClick={(e) => onCycle(e.shiftKey)}
           data-testid={`status-${student.studentId}`}
           className={cn(
-            "flex min-h-11 min-w-28 shrink-0 items-center justify-center gap-1.5 rounded-md border-2 px-3 text-sm font-bold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 disabled:opacity-70",
+            "flex min-h-11 min-w-28 shrink-0 items-center justify-center gap-1.5 rounded-md border-2 px-3 text-sm font-bold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-70",
             ui.tile,
             unsaved && "border-dashed",
           )}
@@ -110,7 +110,7 @@ export function RollRow({ student, mark, unsaved, disabled, expanded, conflicted
           aria-label={expanded ? t("roll.hideDetails") : t("roll.detailsFor", { name: student.displayName })}
           onClick={onToggle}
           data-testid={`details-${student.studentId}`}
-          className="grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/60"
+          className="grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <ChevronDownIcon className={cn("size-5 transition-transform", expanded && "rotate-180")} aria-hidden />
         </button>
@@ -133,7 +133,7 @@ export function RollRow({ student, mark, unsaved, disabled, expanded, conflicted
                     aria-checked={selected}
                     onClick={() => onStatus(status)}
                     className={cn(
-                      "inline-flex min-h-11 items-center gap-1.5 rounded-md border-2 px-3 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 disabled:opacity-60",
+                      "inline-flex min-h-11 items-center gap-1.5 rounded-md border-2 px-3 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60",
                       selected ? option.tile : "border-transparent bg-muted/60 hover:bg-accent",
                     )}
                   >

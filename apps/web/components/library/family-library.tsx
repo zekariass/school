@@ -55,7 +55,7 @@ function LibraryScreen({ audience, schools }: { audience: LibraryAudience; schoo
   return (
     <section className="flex flex-col gap-5" aria-labelledby="family-library-title" data-testid="family-library">
       <header className="flex flex-col gap-1">
-        <h1 id="family-library-title" className="flex items-center gap-3 text-3xl font-bold">
+        <h1 id="family-library-title" className="flex items-center gap-3 text-title1">
           <LibraryBigIcon className="size-7 text-brand" aria-hidden />
           {t("title")}
         </h1>
@@ -207,7 +207,7 @@ export function FamilyResource({ audience, schoolId, resourceId }: { audience: L
         <ArrowLeftIcon className="size-4" aria-hidden />
         {tf("back")}
       </Link>
-      <h1 className="flex items-center gap-3 text-3xl font-bold [overflow-wrap:anywhere]">
+      <h1 className="flex items-center gap-3 text-title1 [overflow-wrap:anywhere]">
         <LibraryBigIcon className="size-7 shrink-0 text-brand" aria-hidden />
         {resource.title}
       </h1>

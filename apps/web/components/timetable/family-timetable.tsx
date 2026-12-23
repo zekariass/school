@@ -35,7 +35,7 @@ export function FamilyTimetable({ initialDate, studentId }: { initialDate?: stri
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="flex items-center gap-3 text-2xl font-bold">
+      <h1 className="flex items-center gap-3 text-title1">
         <CalendarClockIcon className="size-6 text-brand" aria-hidden />
         {t("title")}
       </h1>

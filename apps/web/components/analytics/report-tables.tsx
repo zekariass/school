@@ -63,7 +63,7 @@ function TableSection({ title, hint, headingId, children }: { title: string; hin
 /** The scrolling frame of a wide table: reachable and scrollable by keyboard, named by its heading. */
 function Scroller({ labelledBy, children }: { labelledBy: string; children: React.ReactNode }) {
   return (
-    <div role="region" aria-labelledby={labelledBy} tabIndex={0} className="rounded-2xl border bg-card outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+    <div role="region" aria-labelledby={labelledBy} tabIndex={0} className="rounded-2xl border bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
       {children}
     </div>
   );

@@ -31,7 +31,7 @@ export function StudentTimetable({ schools, initialDate }: { schools: readonly T
   return (
     <section className="flex flex-col gap-4" aria-labelledby="student-timetable-title" data-testid="student-timetable">
       <header className="flex flex-col gap-1">
-        <h1 id="student-timetable-title" className="flex items-center gap-3 text-3xl font-bold">
+        <h1 id="student-timetable-title" className="flex items-center gap-3 text-title1">
           <CalendarClockIcon className="size-7 text-brand" aria-hidden />
           {t("title")}
         </h1>

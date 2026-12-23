@@ -105,7 +105,7 @@ export function ExamIntro({
           <Badge variant={card.state === "OPEN" ? "default" : "outline"}>{t(`state.${card.state}`)}</Badge>
           {card.attempt === "NOT_STARTED" ? null : <Badge variant="secondary">{t(`attempt.${card.attempt}`)}</Badge>}
         </div>
-        <h1 className="text-2xl font-bold break-words">{card.title}</h1>
+        <h1 className="text-title1 break-words">{card.title}</h1>
         {card.subjectName ? <p className="text-muted-foreground">{card.subjectName}</p> : null}
         <ul className="flex flex-col gap-1 text-sm">
           <li>{t("opens", { time: format(card.opensAt) })}</li>

@@ -39,7 +39,7 @@ export function FamilyReceipts() {
           <ul className="flex flex-col gap-2">
             {rows.map((receipt) => (
               <li key={receipt.id}>
-                <Link href={`/family/fees/receipts/${receipt.id}`} className="block rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                <Link href={`/family/fees/receipts/${receipt.id}`} className="block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
                   <Card className="shadow-none transition-colors hover:bg-muted/50">
                     <CardContent className="flex flex-wrap items-center justify-between gap-3">
                       <div className="min-w-0">

@@ -53,7 +53,7 @@ export function VerificationResult({ outcome }: { outcome: VerificationOutcome }
         <div className={cn("flex items-start gap-3 rounded-2xl border-2 p-4", tone)} data-testid={`verification-${outcome.status}`}>
           <Icon aria-hidden className="size-7 shrink-0" />
           <div className="min-w-0">
-            <h2 className="text-xl font-extrabold">{t(`status.${outcome.status}.title`)}</h2>
+            <h2 className="font-heading text-title2">{t(`status.${outcome.status}.title`)}</h2>
             <p className="text-sm">{t(`status.${outcome.status}.detail`)}</p>
           </div>
         </div>
@@ -80,7 +80,7 @@ export function VerificationResult({ outcome }: { outcome: VerificationOutcome }
         <div role="alert" className="flex items-start gap-3 rounded-2xl bg-destructive/10 p-4" data-testid={`verification-${outcome.kind}`}>
           <Icon aria-hidden className="size-6 shrink-0 text-destructive" />
           <div className="min-w-0 text-sm">
-            <h2 className="text-base font-extrabold">{t(limited ? "limitedTitle" : "unavailableTitle")}</h2>
+            <h2 className="font-heading text-heading">{t(limited ? "limitedTitle" : "unavailableTitle")}</h2>
             <p>{outcome.kind === "limited" ? (outcome.message ?? t("limited")) : t("unavailable")}</p>
             {outcome.kind === "limited" && outcome.retryAfter ? <p>{t("retryIn", { seconds: outcome.retryAfter })}</p> : null}
           </div>

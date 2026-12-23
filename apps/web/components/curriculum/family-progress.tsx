@@ -30,7 +30,7 @@ export function FamilyProgress({ initialStudentId }: { initialStudentId?: string
   return (
     <section aria-labelledby="family-progress-title" className="flex flex-col gap-5" data-testid="family-progress">
       <header className="flex flex-col gap-1">
-        <h1 id="family-progress-title" className="text-3xl font-bold">
+        <h1 id="family-progress-title" className="text-title1">
           {t("title")}
         </h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>

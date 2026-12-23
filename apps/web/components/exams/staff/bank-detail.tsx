@@ -294,7 +294,7 @@ function QuestionRow({
           <input type="checkbox" className="size-5 accent-primary" aria-label={t("selectQuestion", { number })} checked={selected} onChange={(e) => onSelect(e.target.checked)} />
         </label>
       ) : null}
-      <button type="button" onClick={onOpen} className="flex min-h-11 min-w-0 flex-1 flex-col gap-1 rounded-xl text-start focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
+      <button type="button" onClick={onOpen} className="flex min-h-11 min-w-0 flex-1 flex-col gap-1 rounded-xl text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none">
         <span className="line-clamp-2 font-semibold break-words">{question.prompt}</span>
         <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <Badge variant={question.status === "APPROVED" ? "default" : question.status === "RETIRED" ? "secondary" : "outline"}>{t(`status.${question.status}`)}</Badge>

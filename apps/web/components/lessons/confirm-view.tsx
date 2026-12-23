@@ -241,7 +241,7 @@ export function LearnerChoice({ learner, checked, onChoose, name = "learner" }: 
   return (
     <label
       className={cn(
-        "flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border bg-card p-3 transition-colors has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50",
+        "flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border bg-card p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
         checked ? "border-primary bg-accent" : "hover:bg-muted/60",
       )}
       data-testid="learner-choice"

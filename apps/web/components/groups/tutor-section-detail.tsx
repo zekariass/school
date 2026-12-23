@@ -71,7 +71,7 @@ export function SectionBody({ section, title, minutes, now }: { section: Section
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-2xl font-bold break-words">{title ?? t("title")}</h1>
+        <h1 className="text-title1 break-words">{title ?? t("title")}</h1>
         <SectionChip status={section.status} />
       </div>
 

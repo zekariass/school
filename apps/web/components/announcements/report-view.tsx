@@ -66,7 +66,7 @@ export function ReportView({ announcementId }: { announcementId: string }) {
         {t("back")}
       </Link>
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <h1 className="text-title1">{t("title")}</h1>
         {announcement.data ? (
           <p className="flex flex-wrap items-center gap-2 text-muted-foreground">
             <TypeBadge type={announcement.data.type} />

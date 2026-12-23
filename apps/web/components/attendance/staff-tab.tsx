@@ -332,7 +332,7 @@ function StaffRow({
                   disabled={disabled}
                   onClick={() => (selected ? onClear() : onStatus(status))}
                   className={cn(
-                    "inline-flex min-h-11 items-center gap-1.5 rounded-md border-2 px-3 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 disabled:opacity-60",
+                    "inline-flex min-h-11 items-center gap-1.5 rounded-md border-2 px-3 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60",
                     selected ? ui.tile : "border-transparent bg-muted/60 hover:bg-accent",
                   )}
                   data-testid={`staff-${status}-${entry.staffId}`}

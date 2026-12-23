@@ -77,7 +77,7 @@ function KindPicker({ kind, onChange }: { kind: ImportKind; onChange: (kind: Imp
               aria-checked={selected}
               onClick={() => onChange(option)}
               className={cn(
-                "flex min-h-16 flex-col items-start gap-0.5 rounded-lg border bg-card p-3 text-start transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                "flex min-h-16 flex-col items-start gap-0.5 rounded-lg border bg-card p-3 text-start transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 selected && "border-primary bg-primary/5 ring-2 ring-primary/40",
               )}
             >

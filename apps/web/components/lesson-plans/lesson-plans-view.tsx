@@ -163,7 +163,7 @@ function PlanRow({ plan, showOwner }: { plan: PlanSummary; showOwner: boolean })
     <li>
       <Link
         href={lessonPlanPath(school.slug, plan.id)}
-        className="flex min-h-11 items-center gap-3 rounded-2xl border bg-card p-4 outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="flex min-h-11 items-center gap-3 rounded-2xl border bg-card p-4 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         data-testid="lesson-plan-row"
       >
         <span className="flex min-w-0 flex-1 flex-col gap-1">
