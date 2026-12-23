@@ -4,7 +4,7 @@ import { borderWidths, colors, controlHeights, minTouchTarget, radiusRoles } fro
 
 import { AA_LARGE_OR_UI, AA_TEXT, contrastRatio } from '@/lib/a11y/contrast';
 
-import { avatarRadius, buttonLook, buttonPaddingX, buttonSideSlop, fieldLook, hitSlopFor, noticeLook, tagLook, SCRIM_OPACITY, type ButtonVariant, type NoticeTone, type TagTone } from './controls';
+import { avatarRadius, buttonLook, iconToneColors, iconToneFor, buttonPaddingX, buttonSideSlop, fieldLook, hitSlopFor, noticeLook, tagLook, SCRIM_OPACITY, type ButtonVariant, type NoticeTone, type TagTone } from './controls';
 
 const modes = ['light', 'dark'] as const;
 
@@ -19,9 +19,11 @@ describe.each(modes)('shared controls, %s', (mode) => {
     expect(contrastRatio(look.foreground, look.pressed), `${variant} pressed`).toBeGreaterThanOrEqual(AA_TEXT);
   });
 
-  it('the secondary button border and the destructive one are visible against the page (3:1 for the strong border is not required, it is decorative; the red one is)', () => {
+  it('the destructive border is visible against the page; the secondary button is a borderless pale tint that stands out from the page and cards', () => {
     expect(contrastRatio(buttonLook('destructive', c, 1.5).border, c.background)).toBeGreaterThanOrEqual(AA_LARGE_OR_UI);
-    expect(buttonLook('secondary', c, 1.5).borderWidth).toBe(1.5);
+    expect(buttonLook('secondary', c, 1.5).borderWidth).toBe(0);
+    expect(buttonLook('secondary', c, 1.5).background).not.toBe(c.card);
+    expect(buttonLook('secondary', c, 1.5).background).not.toBe(c.background);
   });
 
   it('a field is raised with a 1.5 px control border at rest, and 2 px at focus and on error, each at least 3:1 on the page', () => {
@@ -62,16 +64,16 @@ describe.each(modes)('shared controls, %s', (mode) => {
 });
 
 describe('sizes and shapes', () => {
-  it('buttons are 56, 48 and 40 tall, controls radius 6, and a Dense button keeps a 44 pt target through its hit slop', () => {
+  it('buttons are 56, 48 and 40 tall capsules, fields radius 12, and a Dense button keeps a 44 pt target through its hit slop', () => {
     expect(controlHeights).toEqual({ primary: 56, default: 48, dense: 40 });
-    expect(radiusRoles.control).toBe(6);
+    expect(radiusRoles.control).toBe(12);
+    expect(radiusRoles.button).toBeGreaterThanOrEqual(controlHeights.primary);
     expect(controlHeights.dense + 2 * hitSlopFor(controlHeights.dense, minTouchTarget)).toBeGreaterThanOrEqual(minTouchTarget);
     expect(hitSlopFor(56, minTouchTarget)).toBe(4);
   });
 
-  it('avatars are rounded squares: 8, and 12 from 56 pt', () => {
-    expect([24, 40, 55].map(avatarRadius)).toEqual([8, 8, 8]);
-    expect([56, 96, 160].map(avatarRadius)).toEqual([12, 12, 12]);
+  it('avatars are circles', () => {
+    expect([24, 40, 56, 96].map(avatarRadius)).toEqual([12, 20, 28, 48]);
   });
 
   it('the scrim is 60 percent', () => {
@@ -88,5 +90,21 @@ describe('button padding', () => {
       expect(buttonPaddingX(v, true)).toBe(20);
     }
     expect(buttonPaddingX('ghost', true)).toBe(20);
+  });
+});
+
+describe('icon tones', () => {
+  it('pick a steady friendly colour from the icon name and spread over the tones', () => {
+    expect(iconToneFor('bell.fill')).toBe(iconToneFor('bell.fill'));
+    const tones = new Set(['bell.fill', 'gearshape.fill', 'books.vertical.fill', 'graduationcap.fill', 'calendar', 'megaphone.fill', 'newspaper.fill', 'list.clipboard.fill'].map(iconToneFor));
+    expect(tones.size).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(modes)('the icon reads at 3:1 on its soft tile, %s', (mode) => {
+    const c = colors[mode];
+    for (const tone of ['primary', 'success', 'info', 'warning'] as const) {
+      const { soft, ink } = iconToneColors(tone, c);
+      expect(contrastRatio(ink, soft), `${tone}`).toBeGreaterThanOrEqual(3);
+    }
   });
 });

@@ -27,7 +27,7 @@ export interface AvatarProps {
 }
 
 /**
- * A rounded-square picture (radius 8, 12 from 56 pt): the signed-link photo when there is one, otherwise a colourful placeholder
+ * A round picture: the signed-link photo when there is one, otherwise a colourful placeholder
  * with initials (same colour every time for the same person, so a class wall looks friendly and
  * stable). The label is the person's name for screen readers.
  */

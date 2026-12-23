@@ -10,7 +10,7 @@ import { fontFamilyFor, scriptForLocale, textStyleFor, type TextVariant } from '
 const VARIANTS: TextVariant[] = ['display', 'title', 'title2', 'heading', 'body', 'callout', 'label', 'caption', 'overline', 'button'];
 
 describe('typography', () => {
-  it('uses the Ethiopic face for Amharic and Inter or Schibsted Grotesk otherwise', () => {
+  it('uses the Ethiopic face for Amharic and Nunito or Inter otherwise', () => {
     expect(scriptForLocale('am')).toBe('ethiopic');
     expect(scriptForLocale('en')).toBe('latin');
     // chosen by the script of the language, so a language the app has no catalog for is Latin
@@ -18,25 +18,24 @@ describe('typography', () => {
     expect(scriptForLocale('sw')).toBe('latin');
     expect(textStyleFor('body', 'en', 'ios').fontFamily).toBe('Inter-Regular');
     expect(textStyleFor('body', 'am', 'android').fontFamily).toBe('NotoSansEthiopic_400Regular');
-    expect(textStyleFor('title', 'en', 'ios').fontFamily).toBe('SchibstedGrotesk-Bold');
+    expect(textStyleFor('title', 'en', 'ios').fontFamily).toBe('Nunito-Bold');
     expect(textStyleFor('title', 'am', 'ios').fontFamily).toBe('NotoSansEthiopic-Bold');
   });
 
-  it('has a bold face of the body family (the feed sets a headline in it, never in the heading face)', () => {
-    expect(textStyleFor('button', 'en', 'ios').fontFamily).toBe('Inter-Bold');
-    expect(textStyleFor('button', 'en', 'android').fontFamily).toBe('Inter_700Bold');
+  it('sets buttons in the bold rounded face, and Amharic buttons in the Ethiopic face (the feed headline uses the button face)', () => {
+    expect(textStyleFor('button', 'en', 'ios').fontFamily).toBe('Nunito-Bold');
+    expect(textStyleFor('button', 'en', 'android').fontFamily).toBe('Nunito_700Bold');
     expect(textStyleFor('button', 'am', 'ios').fontFamily).toBe('NotoSansEthiopic-Bold');
-    expect(textStyleFor('button', 'en', 'ios').fontFamily).not.toBe(textStyleFor('heading', 'en', 'ios').fontFamily);
     const post = readFileSync(join(__dirname, '..', '..', 'components', 'feed', 'post-card.tsx'), 'utf8');
     expect(post).toContain("theme.text('button').fontFamily");
-    expect(post).not.toContain("theme.text('heading').fontFamily");
   });
 
   it('maps font names per platform', () => {
     expect(fontFamilyFor('latin', 'bold', 'ios')).toBe('Inter-Bold');
     expect(fontFamilyFor('latin', 'bold', 'android')).toBe('Inter_700Bold');
-    expect(fontFamilyFor('latin', 'bold', 'android', 'heading')).toBe('SchibstedGrotesk_700Bold');
-    expect(fontFamilyFor('latin', 'extrabold', 'ios', 'heading')).toBe('SchibstedGrotesk-ExtraBold');
+    expect(fontFamilyFor('latin', 'bold', 'android', 'heading')).toBe('Nunito_700Bold');
+    expect(fontFamilyFor('latin', 'extrabold', 'ios', 'heading')).toBe('Nunito-ExtraBold');
+    expect(fontFamilyFor('latin', 'regular', 'ios', 'heading')).toBe('Nunito-SemiBold');
     expect(fontFamilyFor('latin', 'medium', 'ios')).toBe('Inter-Medium');
     expect(fontFamilyFor('ethiopic', 'medium', 'android')).toBe('NotoSansEthiopic_500Medium');
   });
@@ -56,13 +55,13 @@ describe('typography', () => {
     expect(pair('button')).toBe('17/22');
   });
 
-  it('sets headings in Schibsted Grotesk and the rest in Inter', () => {
-    for (const v of ['display', 'title', 'title2', 'heading'] as const) expect(textStyleFor(v, 'en', 'ios').fontFamily).toMatch(/^SchibstedGrotesk-/);
-    for (const v of ['body', 'callout', 'label', 'caption', 'overline', 'button'] as const) expect(textStyleFor(v, 'en', 'ios').fontFamily).toMatch(/^Inter-/);
-    expect(textStyleFor('display', 'en', 'ios').fontFamily).toBe('SchibstedGrotesk-ExtraBold');
-    expect(textStyleFor('label', 'en', 'ios').fontFamily).toBe('Inter-SemiBold');
+  it('sets titles, labels, buttons and overlines in Nunito and reading text in Inter', () => {
+    for (const v of ['display', 'title', 'title2', 'heading', 'label', 'overline', 'button'] as const) expect(textStyleFor(v, 'en', 'ios').fontFamily).toMatch(/^Nunito-/);
+    for (const v of ['body', 'callout', 'caption'] as const) expect(textStyleFor(v, 'en', 'ios').fontFamily).toMatch(/^Inter-/);
+    expect(textStyleFor('display', 'en', 'ios').fontFamily).toBe('Nunito-ExtraBold');
+    expect(textStyleFor('label', 'en', 'ios').fontFamily).toBe('Nunito-Bold');
+    expect(textStyleFor('label', 'am', 'ios').fontFamily).toBe('NotoSansEthiopic-SemiBold');
     expect(textStyleFor('caption', 'en', 'ios').fontFamily).toBe('Inter-Medium');
-    expect(textStyleFor('button', 'en', 'ios').fontFamily).toBe('Inter-Bold');
   });
 
   it('only the overline is uppercase with +8% tracking', () => {

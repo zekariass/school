@@ -28,7 +28,7 @@ export function NotificationBell({ onBand = false }: { onBand?: boolean } = {}) 
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: radiusRoles.control,
-        backgroundColor: onBand ? 'transparent' : pressed ? colors.pressed : colors.raised,
+        backgroundColor: onBand ? (pressed ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.2)') : pressed ? colors.pressed : colors.raised,
       })}>
       <SymbolView name={{ ios: 'bell.fill', android: 'notifications', web: 'notifications' }} size={24} tintColor={onBand ? colors.primaryForeground : colors.brand} />
       {label ? <CountBadge label={label} style={{ position: 'absolute', top: -4, end: -4 }} /> : null}

@@ -45,12 +45,13 @@ describe('new look', () => {
     }
   });
 
-  it('uses the concept 2 brand values', () => {
+  it('uses the brand values of the soft look (violet primary, lavender-white page, deep navy dark)', () => {
     expect(colors.dark.primary).toBe('#6C4BFF');
     expect(colors.light.primary).toBe('#5B3BF0');
-    expect(colors.dark.background).toBe('#0B0C10');
-    expect(colors.dark.card).toBe('#14161C');
-    expect(colors.dark.raised).toBe('#1C1F27');
+    expect(colors.light.background).toBe('#F6F5FB');
+    expect(colors.dark.background).toBe('#0B1022');
+    expect(colors.dark.card).toBe('#161C33');
+    expect(colors.dark.raised).toBe('#1A2038');
     expect(colors.light.highlight).toBe(colors.dark.highlight);
     // shadcn aliases follow the roles
     for (const mode of ['light', 'dark'] as const) {
@@ -58,12 +59,14 @@ describe('new look', () => {
       expect(c.accent).toBe(c.primarySoft);
       expect(c.accentForeground).toBe(c.brand);
       expect(c.muted).toBe(c.raised);
-      expect(c.secondary).toBe(c.raised);
+      // second buttons are the pale brand tint with brand text, not a grey box
+      expect(c.secondary).toBe(c.primarySoft);
+      expect(c.secondaryForeground).toBe(c.brand);
     }
   });
 
-  it('has four radii roles, no capsule except `full`, and flat surfaces', () => {
-    expect(radiusRoles).toEqual({ tag: 4, control: 6, card: 8, sheet: 12 });
+  it('has capsule buttons and tags, rounded fields, cards and sheets, and flat surfaces', () => {
+    expect(radiusRoles).toEqual({ tag: 9999, control: 12, button: 9999, card: 20, sheet: 28 });
     expect(Math.max(...Object.values(radii).filter((r) => r !== 9999))).toBe(radiusRoles.sheet);
     expect(shadows.card).toBe('none');
     expect(shadows.raised).toBe('none');

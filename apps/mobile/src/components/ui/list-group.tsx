@@ -2,6 +2,7 @@ import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useState, type ReactNode } from 'react';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { iconToneColors, iconToneFor, type IconTone } from '@/lib/theme/controls';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { SectionLabel } from './section-label';
@@ -10,6 +11,11 @@ import { Text } from './text';
 /** Where the inset of a divider starts: the row padding plus the icon tile and its gap (rows without an icon use the row padding). */
 const ROW_PADDING = 16;
 const TILE = 40;
+
+/** The key a row's icon is coloured by: its iOS symbol name (the same in every language). */
+export function iconKey(icon: SymbolViewProps['name']): string {
+  return typeof icon === 'string' ? icon : (icon.ios ?? icon.android ?? icon.web ?? '');
+}
 const TILE_GAP = 12;
 
 export interface ListGroupProps {
@@ -53,6 +59,8 @@ export interface ListRowProps {
   hint?: string | undefined;
   /** A decorative icon in a soft tile before the text. */
   icon?: SymbolViewProps['name'] | undefined;
+  /** The icon tile's colour; by default a steady one chosen from the icon's name (`iconToneFor`). */
+  tone?: IconTone | undefined;
   /** Instead of the icon: the person's initials in the soft tile (decoration: the title names the person). */
   initials?: string | undefined;
   /** Something between the text and the chevron (a count, a tag). */
@@ -71,6 +79,7 @@ export function ListRow({
   title,
   hint,
   icon,
+  tone,
   initials,
   trailing,
   accessibilityLabel,
@@ -81,6 +90,7 @@ export function ListRow({
 }: ListRowProps) {
   const { colors, radiusRoles, borderWidths, spacing } = useAppTheme();
   const showChevron = chevron ?? onPress !== undefined;
+  const look = iconToneColors(tone ?? (icon ? iconToneFor(iconKey(icon)) : 'primary'), colors);
   const body = (
     <>
       {icon || initials ? (
@@ -93,12 +103,12 @@ export function ListRow({
             borderRadius: radiusRoles.control,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: colors.primarySoft,
+            backgroundColor: look.soft,
           }}>
           {icon ? (
-            <SymbolView name={icon} size={22} tintColor={colors.brand} />
+            <SymbolView name={icon} size={22} tintColor={look.ink} />
           ) : (
-            <Text variant="label" dense style={{ color: colors.brand }}>
+            <Text variant="label" dense style={{ color: look.ink }}>
               {initials}
             </Text>
           )}

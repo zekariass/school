@@ -19,7 +19,7 @@ export interface TagProps {
 }
 
 /**
- * A small read-only tag for a fact (a subject, a kind of lesson, a class) or a status: radius 4, a soft tone fill, a word with an
+ * A small read-only tag for a fact (a subject, a kind of lesson, a class) or a status: a capsule, a soft tone fill, a word with an
  * optional icon, and for the four status tones a dot in the tone's solid colour; theme colours only. It is not a control; filters use `ChipSelect`.
  */
 export function Tag({ label, icon, tone = 'neutral', iconOnly = false }: TagProps) {

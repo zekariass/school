@@ -4,12 +4,12 @@ import { scriptOfLocale } from '@school/i18n';
 export type FontWeightName = TypeWeight;
 export type FontScript = 'latin' | 'ethiopic';
 export type FontPlatform = 'ios' | 'android';
-/** `heading` is Schibsted Grotesk (display, titles, headings), `text` is Inter (everything else). Amharic uses Noto Sans Ethiopic for both. */
+/** `heading` is Nunito (display, titles, headings, labels, buttons and overlines: the rounded, friendly face), `text` is Inter (reading text). Amharic uses Noto Sans Ethiopic for both. */
 export type FontRole = TypeFamily;
 
 /**
  * Embedded font faces (expo-font config plugin in app.json). Android registers a family per file name; iOS uses each
- * file's PostScript name. Latin text has four weights, Latin headings two (Bold, ExtraBold), Noto Sans Ethiopic five.
+ * file's PostScript name. Latin text has four weights, Latin headings three (SemiBold, Bold, ExtraBold), Noto Sans Ethiopic five.
  */
 const LATIN_TEXT = {
   regular: { ios: 'Inter-Regular', android: 'Inter_400Regular' },
@@ -21,9 +21,13 @@ const LATIN_TEXT = {
 } as const satisfies Record<FontWeightName, Record<FontPlatform, string>>;
 
 const LATIN_HEADING = {
-  bold: { ios: 'SchibstedGrotesk-Bold', android: 'SchibstedGrotesk_700Bold' },
-  extrabold: { ios: 'SchibstedGrotesk-ExtraBold', android: 'SchibstedGrotesk_800ExtraBold' },
-} as const satisfies Record<'bold' | 'extrabold', Record<FontPlatform, string>>;
+  // Nunito Regular and Medium are not embedded: rounded text below SemiBold reads thin, so those weights use SemiBold.
+  regular: { ios: 'Nunito-SemiBold', android: 'Nunito_600SemiBold' },
+  medium: { ios: 'Nunito-SemiBold', android: 'Nunito_600SemiBold' },
+  semibold: { ios: 'Nunito-SemiBold', android: 'Nunito_600SemiBold' },
+  bold: { ios: 'Nunito-Bold', android: 'Nunito_700Bold' },
+  extrabold: { ios: 'Nunito-ExtraBold', android: 'Nunito_800ExtraBold' },
+} as const satisfies Record<FontWeightName, Record<FontPlatform, string>>;
 
 const ETHIOPIC = {
   regular: { ios: 'NotoSansEthiopic-Regular', android: 'NotoSansEthiopic_400Regular' },
@@ -33,19 +37,25 @@ const ETHIOPIC = {
   extrabold: { ios: 'NotoSansEthiopic-ExtraBold', android: 'NotoSansEthiopic_800ExtraBold' },
 } as const satisfies Record<FontWeightName, Record<FontPlatform, string>>;
 
-/** A language written in the Ethiopic script uses Noto Sans Ethiopic first; everything else uses Inter and Schibsted Grotesk. Chosen by the script of the language (`@school/i18n`), not by its code. */
+/** A language written in the Ethiopic script uses Noto Sans Ethiopic first; everything else uses Nunito and Inter. Chosen by the script of the language (`@school/i18n`), not by its code. */
 export function scriptForLocale(locale: string): FontScript {
   return scriptOfLocale(locale) === 'Ethi' ? 'ethiopic' : 'latin';
 }
 
 export function fontFamilyFor(script: FontScript, weight: FontWeightName, platform: FontPlatform, role: FontRole = 'text'): string {
   if (script === 'ethiopic') return ETHIOPIC[weight][platform];
-  if (role === 'heading') return LATIN_HEADING[weight === 'extrabold' ? 'extrabold' : 'bold'][platform];
+  if (role === 'heading') return LATIN_HEADING[weight][platform];
   return LATIN_TEXT[weight][platform];
 }
 
 /** Every text style of the new look (the `C2/` styles). `title` is Title 1; the old five names keep working. */
 export type TextVariant = 'display' | 'title' | 'title2' | 'heading' | 'body' | 'callout' | 'label' | 'caption' | 'overline' | 'button';
+
+/**
+ * Variants that use the rounded heading face on the phone although the shared scale calls them text: short, bold interface words
+ * (labels, buttons, overlines) carry the friendly look; reading text (body, callout, caption) stays in Inter.
+ */
+const ROUNDED_VARIANTS: ReadonlySet<TextVariant> = new Set(['label', 'button', 'overline']);
 
 /** Which named style of the design tokens each variant is. */
 const VARIANT_STYLE = {
@@ -79,9 +89,12 @@ const ETHIOPIC_EXTRA_LEADING = 0.1;
 export function textStyleFor(variant: TextVariant, locale: string, platform: FontPlatform): TextStyleSpec {
   const token = VARIANT_STYLE[variant];
   const script = scriptForLocale(locale);
+  const rounded = ROUNDED_VARIANTS.has(variant);
+  // Rounded labels are bold in Latin (Nunito SemiBold is too light for a 16 pt label); Ethiopic keeps the scale's weight.
+  const weight = rounded && script === 'latin' && token.weight === 'semibold' ? 'bold' : token.weight;
   const lineHeight = script === 'ethiopic' ? Math.round(token.size * (token.lineHeight / token.size + ETHIOPIC_EXTRA_LEADING)) : token.lineHeight;
   return {
-    fontFamily: fontFamilyFor(script, token.weight, platform, token.family),
+    fontFamily: fontFamilyFor(script, weight, platform, rounded ? 'heading' : token.family),
     fontSize: token.size,
     lineHeight,
     ...(token.tracking ? { letterSpacing: Math.round(token.tracking * token.size * 100) / 100 } : {}),

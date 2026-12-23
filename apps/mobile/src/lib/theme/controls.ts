@@ -21,13 +21,14 @@ export interface ButtonLook {
   borderWidth: number;
 }
 
-/** Primary: solid violet, white text. Secondary: raised surface with a strong 1.5 px border. Ghost (tertiary): text only, in the brand text colour. Destructive: soft red with a red border. */
+/** Primary: solid violet, white text. Secondary: the pale violet tint with violet text, no border. Ghost (tertiary): text only, in the brand text colour. Destructive: soft red with a red border. */
 export function buttonLook(variant: ButtonVariant, c: SemanticColors, controlBorder: number): ButtonLook {
   switch (variant) {
     case 'primary':
       return { background: c.primary, pressed: c.primaryPressed, foreground: c.primaryForeground, border: 'transparent', borderWidth: 0 };
     case 'secondary':
-      return { background: c.raised, pressed: c.pressed, foreground: c.foreground, border: c.borderStrong, borderWidth: controlBorder };
+      // The pale brand tint with brand text and no outline (the soft look): a friendly second choice, not a grey box.
+      return { background: c.secondary, pressed: c.pressed, foreground: c.secondaryForeground, border: 'transparent', borderWidth: 0 };
     case 'ghost':
       return { background: 'transparent', pressed: c.raised, foreground: c.brand, border: 'transparent', borderWidth: 0 };
     case 'destructive':
@@ -108,10 +109,38 @@ export function tagLook(tone: TagTone, c: SemanticColors): { background: string;
   }
 }
 
-/** Avatars are rounded squares: radius 8, and 12 from 56 px. */
+/** Avatars are circles (the soft look). */
 export function avatarRadius(size: number): number {
-  return size >= 56 ? 12 : 8;
+  return size / 2;
 }
 
 /** The scrim behind sheets and dialogs: the scrim token at 60 %. */
 export const SCRIM_OPACITY = 0.6;
+
+/** The friendly colours an icon tile may take (no red: red means a problem). */
+export type IconTone = 'primary' | 'success' | 'info' | 'warning';
+const ICON_TONES: readonly IconTone[] = ['primary', 'info', 'success', 'warning'];
+
+/**
+ * A steady colour for an icon tile, chosen from the icon's own name (never from translated text), so the same row has the same
+ * colour in every language and on every visit, and neighbouring rows usually differ.
+ */
+export function iconToneFor(key: string): IconTone {
+  let h = 0;
+  for (let i = 0; i < key.length; i += 1) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return ICON_TONES[h % ICON_TONES.length]!;
+}
+
+/** The soft tile and the icon colour of a tone. */
+export function iconToneColors(tone: IconTone, c: SemanticColors): { soft: string; ink: string } {
+  switch (tone) {
+    case 'primary':
+      return { soft: c.primarySoft, ink: c.brand };
+    case 'success':
+      return { soft: c.successSoft, ink: c.success };
+    case 'info':
+      return { soft: c.infoSoft, ink: c.info };
+    case 'warning':
+      return { soft: c.warningSoft, ink: c.warning };
+  }
+}

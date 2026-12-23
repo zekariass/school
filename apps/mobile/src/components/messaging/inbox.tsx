@@ -78,9 +78,12 @@ function Inbox({ role }: { role: Role }) {
         sections={sections}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <View style={{ paddingHorizontal: SCREEN_INSET, paddingBottom: spacing[2] }}>
+          <View style={{ paddingHorizontal: SCREEN_INSET - spacing[2] }}>
             <ConversationRow item={item} now={now} />
           </View>
+        )}
+        ItemSeparatorComponent={() => (
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ height: 1, marginStart: SCREEN_INSET + 44 + spacing[3], marginEnd: SCREEN_INSET, backgroundColor: colors.border }} />
         )}
         renderSectionHeader={({ section }) =>
           showHeaders ? (

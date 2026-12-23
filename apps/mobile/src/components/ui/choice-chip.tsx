@@ -21,7 +21,7 @@ export interface ChoiceChipProps {
 
 /**
  * One choice of a row of chips (a period, a status, a number of minutes): 40 pt tall (the touch area is kept at 44 pt by `hitSlop`),
- * radius 6, the raised fill and a 1.5 px border; the chosen one has the soft brand fill, a 2 px primary border, a check and the brand
+ * a capsule, the raised fill and a 1.5 px border; the chosen one has the soft brand fill, a 2 px primary border, a check and the brand
  * text, so the choice never rests on colour alone.
  */
 export function ChoiceChip({ label, selected, onPress, role = 'radio', accessibilityLabel, detail, disabled = false }: ChoiceChipProps) {
@@ -39,7 +39,7 @@ export function ChoiceChip({ label, selected, onPress, role = 'radio', accessibi
         minHeight: controlHeights.dense,
         justifyContent: 'center',
         paddingHorizontal: spacing[3],
-        borderRadius: radiusRoles.control,
+        borderRadius: radiusRoles.button,
         borderWidth: selected ? 2 : 1.5,
         borderColor: selected ? colors.primary : colors.input,
         backgroundColor: selected ? colors.primarySoft : colors.raised,

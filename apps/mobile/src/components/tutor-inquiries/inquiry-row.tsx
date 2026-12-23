@@ -62,8 +62,6 @@ function Row({ item, now }: { item: InquirySummary; now: number }) {
         padding: spacing[3],
         borderRadius: radiusRoles.card,
         backgroundColor: pressed ? colors.pressed : colors.card,
-        borderWidth: 1,
-        borderColor: colors.border,
       })}>
       <View
         accessibilityElementsHidden

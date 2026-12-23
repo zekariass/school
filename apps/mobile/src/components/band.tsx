@@ -65,10 +65,14 @@ export function ScreenBand({ title, subtitle, overline, icon, leading, trailing,
     </View>
   );
   const end = trailing ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>{trailing}</View> : null;
-  if (leading && trailing && !filled) {
+  const frame = filled
+    ? { backgroundColor: background, borderRadius: radiusRoles.card, overflow: 'hidden' as const, paddingVertical: spacing[4], paddingStart: spacing[4], paddingEnd: spacing[3] }
+    : { paddingVertical: spacing[2] };
+  if (leading && trailing) {
     // A picture and the buttons share the top line and the name gets the whole width below, so a name never wraps beside them.
     return (
-      <View style={{ gap: spacing[3], paddingVertical: spacing[2] }}>
+      <View style={{ gap: spacing[3], ...frame }}>
+        {filled ? <BandShapes color={ink} /> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing[3] }}>
           <View>{leading}</View>
           {end}
@@ -78,23 +82,16 @@ export function ScreenBand({ title, subtitle, overline, icon, leading, trailing,
     );
   }
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing[3],
-        ...(filled
-          ? { backgroundColor: background, borderRadius: radiusRoles.card, paddingVertical: spacing[4], paddingStart: spacing[4], paddingEnd: spacing[2] }
-          : { paddingVertical: spacing[2] }),
-      }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], ...frame }}>
+      {filled ? <BandShapes color={ink} /> : null}
       {leading ? (
         <View>{leading}</View>
       ) : icon ? (
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={{ width: 40, height: 40, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: filled ? 'rgba(255,255,255,0.22)' : colors.primarySoft }}>
-          <SymbolView name={icon} size={22} tintColor={filled ? ink : colors.brand} />
+          style={{ width: 44, height: 44, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: filled ? 'rgba(255,255,255,0.22)' : colors.primarySoft }}>
+          <SymbolView name={icon} size={24} tintColor={filled ? ink : colors.brand} />
         </View>
       ) : null}
       {words}

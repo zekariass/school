@@ -11,12 +11,15 @@ import { Tag, Text } from './ui';
 export interface ClassBadgeProps {
   cls: Pick<MyClassLike, 'id' | 'name' | 'color' | 'icon'>;
   size?: number;
+  /** On the class's own colour (the banner): a translucent white tile instead of the solid colour. */
+  glass?: boolean;
 }
 
 /** The class's coloured badge with its icon (or first letter), text by `readableOn`. Decorative: the name is read next to it. */
-export function ClassBadge({ cls, size = 40 }: ClassBadgeProps) {
+export function ClassBadge({ cls, size = 40, glass = false }: ClassBadgeProps) {
   const { radiusRoles } = useAppTheme();
-  const background = classColor(cls);
+  const own = classColor(cls);
+  const background = glass ? 'rgba(255,255,255,0.25)' : own;
   return (
     <View
       accessibilityElementsHidden
@@ -24,12 +27,12 @@ export function ClassBadge({ cls, size = 40 }: ClassBadgeProps) {
       style={{
         width: size,
         height: size,
-        borderRadius: size >= 56 ? 12 : radiusRoles.card,
+        borderRadius: size >= 56 ? radiusRoles.card : radiusRoles.control,
         backgroundColor: background,
         alignItems: 'center',
         justifyContent: 'center',
       }}>
-      <Text variant="title" allowFontScaling={false} style={{ color: readableOn(background), fontSize: size * 0.5, lineHeight: size * 0.7 }}>
+      <Text variant="title" allowFontScaling={false} style={{ color: readableOn(own), fontSize: size * 0.5, lineHeight: size * 0.7 }}>
         {classGlyph(cls)}
       </Text>
     </View>

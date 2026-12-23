@@ -10,6 +10,7 @@ import type { ConversationSummary } from '@/lib/messaging/types';
 import { useDisplayZone } from '@/lib/country/place';
 import { messageTimeText } from '@/lib/messaging/time';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
+import { iconToneColors } from '@/lib/theme/controls';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { RowMeta } from '../row-meta';
@@ -22,7 +23,7 @@ export function goToConversation(id: string) {
 }
 
 /**
- * One row of the inbox. The preview is the API's first 120 characters of the last message (never a body for a deleted or hidden
+ * One row of the inbox: a plain row (the list draws a hairline between rows), a round coloured mark, the name and preview. The preview is the API's first 120 characters of the last message (never a body for a deleted or hidden
  * one). A conversation a guardian only observes says so and is strictly read-only inside.
  */
 function Row({ item, now }: { item: ConversationSummary; now: number }) {
@@ -58,6 +59,8 @@ function Row({ item, now }: { item: ConversationSummary; now: number }) {
   const when = messageTimeText(item.lastMessage?.sentAt ?? item.activityAt, now, locale, zone);
   const pending = item.status === 'PENDING_APPROVAL';
   const large = useLargeText();
+  // A round, softly coloured mark: direct conversations blue, groups green, observed ones violet.
+  const tile = iconToneColors(observing ? 'primary' : item.type === 'DIRECT' ? 'info' : 'success', colors);
 
   const a11y = [
     titleText,
@@ -81,16 +84,15 @@ function Row({ item, now }: { item: ConversationSummary; now: number }) {
         alignItems: 'center',
         gap: spacing[3],
         minHeight: minTouchTarget + 16,
-        padding: spacing[3],
-        borderRadius: radiusRoles.card,
-        backgroundColor: pressed ? colors.pressed : colors.card,
-        borderWidth: 1,
-        borderColor: colors.border,
+        paddingVertical: spacing[3],
+        paddingHorizontal: spacing[2],
+        borderRadius: radiusRoles.control,
+        backgroundColor: pressed ? colors.pressed : 'transparent',
       })}>
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={{ width: 40, height: 40, borderRadius: radiusRoles.control, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+        style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: tile.soft, alignItems: 'center', justifyContent: 'center' }}>
         <SymbolView
           name={{
             ios: observing ? 'eye' : item.type === 'DIRECT' ? 'person.fill' : 'person.3.fill',
@@ -98,7 +100,7 @@ function Row({ item, now }: { item: ConversationSummary; now: number }) {
             web: 'person',
           }}
           size={22}
-          tintColor={colors.brand}
+          tintColor={tile.ink}
         />
       </View>
       <View style={{ flex: 1, gap: 2 }}>

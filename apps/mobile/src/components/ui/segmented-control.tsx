@@ -23,12 +23,12 @@ export function SegmentedControl<T extends string>({
   onChange,
   accessibilityLabel,
 }: SegmentedControlProps<T>) {
-  const { colors, radiusRoles, borderWidths, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, minTouchTarget } = useAppTheme();
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
-      style={{ flexDirection: 'row', backgroundColor: colors.raised, borderRadius: radiusRoles.control, borderWidth: borderWidths.control, borderColor: colors.borderStrong, padding: 3, gap: 3 }}>
+      style={{ flexDirection: 'row', backgroundColor: colors.raised, borderRadius: radiusRoles.button, padding: 4, gap: 4 }}>
       {options.map((option) => {
         const selected = option.value === value;
         return (

@@ -16,8 +16,8 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> 
 }
 
 /**
- * Radius 6, a bold label that wraps (the button grows with it, never clips it). Primary is the solid brand colour, Secondary the
- * raised surface with a strong border, Ghost (tertiary) only text in the brand text colour, Destructive soft red with a red border.
+ * A capsule with a bold rounded label that wraps (the button grows with it, never clips it). Primary is the solid brand colour,
+ * Secondary the pale brand tint with brand text, Ghost (tertiary) only text in the brand text colour, Destructive soft red with a red border.
  */
 export function Button({
   label,
@@ -47,7 +47,7 @@ export function Button({
         {
           minHeight: height,
           paddingHorizontal: buttonPaddingX(variant, fullWidth),
-          borderRadius: radiusRoles.control,
+          borderRadius: radiusRoles.button,
           backgroundColor: pressed ? look.pressed : look.background,
           borderColor: look.border,
           borderWidth: look.borderWidth,
