@@ -184,4 +184,27 @@ class LeadRequirementTest extends SafeguardingTestSupport {
 		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where school_id = ? and action in ('safeguarding.lead.designate', 'safeguarding.lead.remove')", Integer.class, m.schoolId())).isEqualTo(3);
 	}
 
+	@Test
+	void platformStaffAreNeverDesignatedAsASchoolsLeadEvenWhenTheyAreItsStaff() throws Exception {
+		Msg m = school("lead-platform");
+		String base = "/api/v1/schools/" + m.schoolId() + "/safeguarding";
+		var platformAdmin = this.personas.platformAdmin();
+		// S4.2: a platform administrator who added themself as staff of the school
+		this.jdbc.update("insert into school_staff (id, school_id, user_id, staff_type, status, started_on)"
+				+ " values (?, ?, ?, 'ADMINISTRATOR', 'ACTIVE', current_date)", com.nemaz.school.common.id.Ids.newId(),
+				m.schoolId(), platformAdmin.userId());
+		try {
+			assertThat(code(call(HttpMethod.POST, base + "/leads", platformAdmin, body("userId", platformAdmin.userId()), 409)))
+				.isEqualTo("safeguarding.lead_platform_staff");
+			assertThat(code(call(HttpMethod.POST, base + "/leads", m.admin(), body("userId", platformAdmin.userId()), 409)))
+				.isEqualTo("safeguarding.lead_platform_staff");
+			assertThat(this.jdbc.queryForObject("select count(*) from role_assignments where user_id = ? and role_code = 'SAFEGUARDING_LEAD' and status = 'ACTIVE'", Integer.class, platformAdmin.userId())).isZero();
+			// the school's own staff are designated as before
+			call(HttpMethod.POST, base + "/leads", m.admin(), body("userId", m.co().userId()), 201);
+		}
+		finally {
+			this.jdbc.update("delete from school_staff where school_id = ? and user_id = ?", m.schoolId(), platformAdmin.userId());
+		}
+	}
+
 }
