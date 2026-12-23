@@ -124,3 +124,67 @@ No browser, simulator or screenshot of the running app was possible (as in earli
 3. **Student avatar circles vs squares**: avatars in feed authors, person badges and the account page are circles (the task says circles for avatars) while `StudentAvatar` and `Avatar` are rounded squares since phase 2: align one way?
 4. **Chips with a check**: the phase-2 chip shows a check on a selected chip; the web chips have the fill and border only. Add the check icon (about 40 sites)?
 5. **Quiz runner progress bar** of W23 is not in the code.
+
+## Phase 3b part 3 (web, finish)
+
+Last web slice of phase 3b: the four owner decisions and the folders that parts 1 and 2 had left with only the focus-ring change. Same rule as before: visual only, every behaviour, permission check, prop, i18n key, `data-testid` and test is kept. Nothing in the backend, the catalogs, the API client or `apps/mobile` changed. Commits: chips with a check, avatars, landing mock-ups, the remaining-folders sweep, the source guard and CLAUDE.md.
+
+### Owner decisions applied
+
+| Decision | What was done |
+|---|---|
+| 1. Avatars are rounded squares everywhere | `feed/author.tsx` (`AuthorAvatar`: radius 8, 12 from 56 px), the feed story strip (the "add story" slot and the viewed/unviewed ring are 64 px rounded squares, `rounded-xl`, inner picture `rounded-lg`), `messaging/person-name.tsx` (`PersonBadge`), the account photo and its placeholder (128 px, `rounded-xl`), the invitation page's child initial, the landing mock avatars. `StudentAvatar` already was a square, but its "12 from 56 px" branch used `rounded-lg` for both sizes (a typo of phase 2): now `rounded-xl` from 56 px. The initials tiles take `bg-primary-soft` instead of `bg-primary/10`. Circles stay for count badges, point bubbles, dots, step numerals and swatches (see the count below). |
+| 2. Selected chips carry a check icon | New `components/ui/chip.tsx`: `<ChipCheck selected />` renders a `CheckIcon` (16 px, `aria-hidden`, `data-slot="chip-check"`) before the label, nothing when not selected. 47 chip sites use it: the filter and choice chips of announcements, assignments, grading, portfolio, feed, calendar, fees, curriculum, exams, report cards, tutoring, messaging review, moderation (`ChipGroup`, case priority) and the analytics range bar, plus the library content-mode radios, the booking time slots and the class-mastery student picker. `aria-pressed` / `aria-checked` are untouched. The chip tag is `inline-flex items-center justify-center gap-2` so the icon sits beside the label; the old `rounded-full border` pills (assignments, exams, fees, report cards, curriculum, calendar weekdays, analytics) became `rounded-md border-[1.5px]` with the phase-2 look. Not given a check: the seven checkbox/radio `label` chips (the native control already marks the choice: audience builder, composer timing, material choice, feed timing, contribution confirm, class form), the numbered jumpers of the exam and quiz runners (step numerals), the weekday strip of tutoring booking (a date tile, solid primary), and the `Button variant="default"/"outline"` toggles (`aria-pressed` buttons of fees reports, SMS window, audit, award sheet), which are buttons and not chips. |
+| 3. Landing mock-ups use the soft tones | `marketing/mock-cards.tsx`: avatar tones are primary, info, warning, success, highlight and danger soft fills with their text tones; the flat "photos", calendar dates and present/absent tags use the same; the point bubbles use `bg-points-positive` with dark text. No palette scale remains in any component (`grape|sky|sunshine|meadow|coral|slate` appear only in the brand mark's SVG fill and in the `StatTile` tone names). Still mock-ups only: no photo, no person. |
+| 4. `EmptyNotice` stays solid, no quiz progress bar | Nothing changed. |
+
+### The sweep (remaining folders)
+
+Folders: `exams`, `assignments`, `library`, `timetable`, `home`, `lessons`, `reviews`, `groups`, `idcards`, plus the ones the owner's grep found: `curriculum`, `lesson-plans`, `reportcards`, `fees` (family and statement pages), `verify`, `school-billing`, `payouts`, `settlements`, `notifications`, `governance`, `analytics`, `reports`, `media`, `school`, and the route pages. Same scanner rules as parts 1 and 2:
+
+- radii: 334 class strings in 144 files (`rounded-2xl|3xl|xl` to `rounded-lg` for surfaces and `rounded-md` for controls, icon tiles and thumbnails; a second pass moved the surfaces that had a `min-h-11` or a padding back to `rounded-lg`); every shadow (`shadow-xs|sm|md|lg`) and hover lift removed; the leftover `rounded-full` pills, tags and progress tracks became `rounded-md` / `rounded-sm` (timer, tags, level meter, upload, download, timetable and report progress tracks).
+- 133 `Notice`s in total in this slice (tinted `p`/`div`/`section` messages and their warning boxes, with `role`, `data-testid` and text unchanged; a leading icon is kept through `icon={...}`, a retry button through `action`): danger for errors, warning for held, locked or consent gates (`GateNotice` of feed and portfolio keep their `h3`), success for "marked", "done" and "no problems", neutral for hints. Problem lists (`ul role="alert"`) are a `Notice` around the list. Left as they were: content boxes (descriptions, reflections, access codes, venue and address reveals, quoted notes: they are content, not messages), grouped control panels with a muted fill, `section`s with `aria-labelledby` (attendance conflict panel, locked roll, suspected-card alerts, portfolio collection and item notes), the dashed empty boxes and `import-review`'s failure box.
+- status badges: assignment status, attempt and due badges, lesson plan status and decision, report card status, download job status, governance status and hold, curriculum version, ID card state (staff, family, panel) and template, exam state (open), question and bank status, live exam state, timetable coverage, version and generation status take `success`, `info`, `warning` or `destructive`; tags, visibility labels and "inactive" stay grey or outline.
+- numbers: school payouts (3 amount cells) and the analytics report tables are `TableNumberCell` (the `NUMBER_CELL` constant is gone), the announcements report's "failed" count too. Money and counts shown as figures use the heading face: `font-heading text-title2` or `text-heading` (family and credit balances, payment and receipt amounts, group and lesson prices, tutor wallet, billing plan and amount, import and points totals, the feed rail counts), `text-numeral` for the three biggest.
+- titles: 43 `h1`/`h2`/`h3` with `text-xl|2xl|3xl|lg` plus a bold weight (fees pages, QR attendance pages, class detail, announcement detail, billing, payouts, print sheets, the exam title) are `text-title1`, `text-title2` or `text-heading`; the tutor profile and the curriculum progress headings too.
+- the library, grading admin, ID cards and feed tab rows drop their own 3 px rounded underline and brand label: they use the shared line tab like the class page tabs.
+- the staff attendance report's monthly/daily switch is the segmented control (raised track, 1.5 px strong border, solid primary selected segment).
+
+### Final count of old radii and shadows (`components/` and `app/`, tests excluded)
+
+| Pattern | Count | Where and why it stays |
+|---|---|---|
+| `shadow-xs|sm|md|lg|xl` | 0 | (`shadow-none` on a few cards is a reset, not a shadow). |
+| `rounded-2xl`, `rounded-3xl` | 0 | |
+| `rounded-[...]` | 2 | `idcards/id-card-face.tsx`: the printed card is 85.6 x 54 mm and the photo 22 x 28 mm, radii in millimetres (3 mm, 1.5 mm). |
+| `rounded-xl` | 7 | `ui/dialog.tsx` (radius 12 is the dialog's, phase 2); avatars from 56 px: `StudentAvatar`, `feed/author.tsx`, two story-strip tiles (64 px), two account photo tiles (128 px). |
+| `rounded-full` | 41 | 13 count badges (`min-w-5|6`: bell, messages, announcements, family, student and sidebar navs, conversation row, inbox, group filters, settings "own" count), 9 decoration circles (`pointer-events-none`: school dashboard banner, class banner, feed banner, the design draws them), 3 dots (attendance cards alert, notification unread, the badge dot), 7 step numerals (form card, import steps, quiz and exam jumpers, tutor requirement steps, term and grade sequence numbers), 3 swatches and pickers (skill colour, emoji/colour field, grade colour), 2 point bubbles (class points total and per-student bubble), 2 landing mock bubbles ("+1" and score), 2 in `ui/switch` (track and thumb). No avatar is a circle any more. |
+
+`lib/new-look-source.test.ts` now fails the build on a shadow, a hover lift or scale, `rounded-2xl|3xl`, an arbitrary radius outside the printed card, and a `rounded-xl` outside the five allowed files. `components/ui/new-look.test.tsx` tests `ChipCheck`.
+
+### Differences left from the designs (still no visual check in a browser)
+
+- Selected chips show the check before the label and so are about 20 px wider than unselected ones: a row of chips can reflow when the selection moves (the design has the same behaviour).
+- The notices in dense rows (the tutor inquiry thread, announcement acknowledgement, the exam page error with its retry) use the standard `Notice` padding (12/16 px) where the old tinted boxes had 8 to 10 px.
+- The exam runner's `RunnerNotice` (offline, kept answers, time up) is the shared neutral `Notice` with its own icon; the exam runner's timer and question jumpers are unchanged apart from the radius.
+- The big money figures use `text-title2` or `text-heading`, not the design's 34 px `text-numeral`, except where a tile shows a single total; the designs do not draw these pages (W-frames exist for the workspace, family fees and student points only).
+- Pages that have no Figma frame (exams, assignments, library, timetable, home lessons, groups, ID cards, curriculum, lesson plans, report cards, reviews) follow the rules, not a frame; the print sheets and the printed card are unchanged apart from title type sizes.
+
+## Checks (part 3)
+
+| Command | Result |
+|---|---|
+| `npm run lint -w school-web` | pass (no errors, no warnings) |
+| `npm run typecheck -w school-web` | pass (run once before the last class-string edits of the tab rows, headings and numerals; `next build` type-checks again and passes) |
+| `npx vitest run` in `apps/web` | pass, 356 files, 4,200 tests (one more file: `lib/new-look-source.test.ts`, 4 tests; one more test: `ChipCheck`) |
+| `npm run build -w school-web` | pass, "CSP: 723 prerendered shells checked, every inline script is allowed" |
+
+No browser, simulator or screenshot of the running app was possible (as in earlier parts).
+
+## Open questions for the owner (part 3)
+
+1. **Chips without a check**: label chips with a native checkbox or radio keep the control as their mark (no extra check). Add the icon there too (the control would then be shown twice)?
+2. **Neutral `Notice` for hints** (class hints, "no sessions yet", "nothing to show"): many are calm hints that could stay plain text. They are now a grey bar notice like the design's neutral tone; keep, or return the ones that only say "there is nothing here" to plain muted text?
+3. **Print and QR pages** (`attendance/qr/*-print`, `idcards/id-card-print`, `school/print-sheet`, `parent-code-print`) take the new title sizes (`text-title1`/`title2`); check them in print preview, the sheets are paper layouts.
+4. **Segmented switch of the staff attendance report** uses the calendar's segmented look at a smaller size (40 px): align with the 44 px calendar switch?
+5. **The week strip of tutoring booking** and the points wall selection keep a solid primary selected state (a date tile and a selection mark, not chips): fine?
