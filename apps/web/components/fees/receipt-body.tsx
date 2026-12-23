@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Card, CardContent } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import type { ReceiptLine } from "@/lib/fees/queries";
 import { Money } from "./fees-ui";
@@ -51,9 +51,9 @@ export function ReceiptBody({
                   </Link>
                 )}
               </TableCell>
-              <TableCell className="text-end font-semibold">
+              <TableNumberCell className="font-semibold">
                 <Money minor={line.amountMinor} currency={currency} />
-              </TableCell>
+              </TableNumberCell>
             </TableRow>
           ))}
         </TableBody>

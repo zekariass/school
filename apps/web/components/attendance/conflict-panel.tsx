@@ -34,7 +34,7 @@ export function ConflictPanel({
   const all = items.map((c) => c.studentId);
 
   return (
-    <section aria-labelledby="conflict-title" className="flex flex-col gap-3 rounded-2xl border border-warning bg-warning/10 p-4" data-testid="conflict-panel">
+    <section aria-labelledby="conflict-title" className="flex flex-col gap-3 rounded-lg border border-warning bg-warning/10 p-4" data-testid="conflict-panel">
       <div className="flex items-start gap-3">
         <AlertTriangleIcon className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
         <div className="min-w-0">
@@ -49,7 +49,7 @@ export function ConflictPanel({
           const stored = markOfRecord(c.stored);
           const name = names.get(c.studentId) ?? "";
           return (
-            <li key={c.studentId} className="flex flex-col gap-2 rounded-xl border bg-card p-3" data-testid={`conflict-${c.studentId}`} aria-label={t("roll.conflict.forStudent", { name })}>
+            <li key={c.studentId} className="flex flex-col gap-2 rounded-lg border bg-card p-3" data-testid={`conflict-${c.studentId}`} aria-label={t("roll.conflict.forStudent", { name })}>
               <p className="font-semibold">{name}</p>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                 <span className="inline-flex flex-wrap items-center gap-2">

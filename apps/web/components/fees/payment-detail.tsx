@@ -31,6 +31,7 @@ import {
 } from "@/lib/fees/queries";
 import { Money, PaymentStatusBadge, useMoney, useProblemMessage } from "./fees-ui";
 import { useOnce } from "./use-once";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * One recorded payment and the decisions its state offers: verify or reject while it waits, void once verified. The buttons
@@ -79,9 +80,9 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
         <PaymentStatusBadge status={data.status} />
       </div>
 
-      {data.status === "PENDING" ? <p className="rounded-2xl bg-muted p-4 text-sm">{t("pendingNote")}</p> : null}
-      {data.singlePerson ? <p className="rounded-2xl border border-dashed p-4 text-sm">{t("singlePerson")}</p> : null}
-      {data.verificationMode === "CASH_SESSION" ? <p className="rounded-2xl border border-dashed p-4 text-sm">{t("acceptedInSession")}</p> : null}
+      {data.status === "PENDING" ? <Notice tone="neutral">{t("pendingNote")}</Notice> : null}
+      {data.singlePerson ? <p className="rounded-lg border border-dashed p-4 text-sm">{t("singlePerson")}</p> : null}
+      {data.verificationMode === "CASH_SESSION" ? <p className="rounded-lg border border-dashed p-4 text-sm">{t("acceptedInSession")}</p> : null}
 
       <Card className="shadow-none">
         <CardContent>

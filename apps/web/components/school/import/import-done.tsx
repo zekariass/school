@@ -60,14 +60,14 @@ export function DoneStage({ job }: { job: ImportJob }) {
         </div>
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {tiles.map((tile) => (
-            <div key={tile.key} className="rounded-2xl border bg-card p-3">
+            <div key={tile.key} className="rounded-lg border bg-card p-3">
               <dd className="text-2xl font-bold tabular-nums">{tile.value}</dd>
               <dt className="text-sm text-muted-foreground">{t(tile.key)}</dt>
             </div>
           ))}
         </dl>
         {job.importType === "STUDENTS" && contacts > 0 ? (
-          <div className="rounded-xl bg-muted/60 p-3 text-sm" role="note">
+          <div className="rounded-lg bg-muted/60 p-3 text-sm" role="note">
             <p className="font-semibold">{t("contacts", { count: contacts })}</p>
             <p className="text-muted-foreground">{t("contactsNote")}</p>
           </div>

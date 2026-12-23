@@ -83,7 +83,7 @@ export function FeesShell({ children }: { children: React.ReactNode }) {
                       >
                         {t(`tabs.${id}`)}
                         {id === "credit" && waiting > 0 ? (
-                          <span className="ms-2 rounded-full bg-muted px-2 text-xs tabular-nums text-foreground">
+                          <span className="ms-2 rounded-sm bg-muted px-2 text-xs tabular-nums text-foreground">
                             <span aria-hidden>{waiting}</span>
                             <span className="sr-only">{t("creditWaiting", { count: waiting })}</span>
                           </span>

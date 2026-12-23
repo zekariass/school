@@ -86,13 +86,13 @@ export function PeoplePicker({
           <>
             <ul className="flex flex-wrap gap-1.5" aria-label={t("count", { count: people.length })} data-testid="chosen-people">
               {people.map((p) => (
-                <li key={p.id} className="flex items-center gap-1 rounded-full bg-primary/10 py-0.5 ps-3 pe-1 text-sm font-medium">
+                <li key={p.id} className="flex items-center gap-1 rounded-sm bg-primary/10 py-0.5 ps-3 pe-1 text-sm font-medium">
                   {p.name || t("unnamed")}
                   <button
                     type="button"
                     aria-label={p.name ? t("remove", { name: p.name }) : t("removeUnnamed")}
                     onClick={() => onChange(people.filter((x) => x.id !== p.id))}
-                    className="grid size-8 place-items-center rounded-full hover:bg-primary/20"
+                    className="grid size-8 place-items-center rounded-md hover:bg-primary/20"
                   >
                     <XIcon className="size-3.5" aria-hidden />
                   </button>
@@ -122,7 +122,7 @@ export function PeoplePicker({
                 setChild(null);
                 setSearch("");
               }}
-              className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", mode === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+              className={cn("min-h-10 rounded-md border px-4 text-sm font-medium", mode === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
             >
               {value === "child" ? t("modeChild") : t("modeStaff")}
             </button>
@@ -157,7 +157,7 @@ export function PeoplePicker({
       ) : null}
 
       {manager || classId ? (
-        <div className="max-h-56 overflow-y-auto rounded-xl border">
+        <div className="max-h-56 overflow-y-auto rounded-lg border">
           {active.isPending ? (
             <p className="p-3 text-sm text-muted-foreground">{t("loading")}</p>
           ) : active.isError ? (
@@ -239,7 +239,7 @@ function ChildPeople({
   const free = options.filter((o) => !people.some((p) => p.id === o.id));
 
   return (
-    <fieldset className="flex flex-col gap-2 rounded-xl border p-3" data-testid="child-people">
+    <fieldset className="flex flex-col gap-2 rounded-lg border p-3" data-testid="child-people">
       <legend className="px-1 text-sm font-semibold">{t("guardiansOf", { name: child.name })}</legend>
       {guardians.isPending ? (
         <p className="text-sm text-muted-foreground">{t("loading")}</p>

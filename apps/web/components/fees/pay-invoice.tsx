@@ -18,6 +18,7 @@ import { parseRemembered, readRememberedRaw, rememberPayment } from "@/lib/payme
 import { PAYMENT_RETURN_PATH } from "@/lib/payments/return-path";
 import { useMoney } from "./fees-ui";
 import { useOnce } from "./use-once";
+import { Notice } from "@/components/ui/notice";
 
 type Choice = Payable & { description: string };
 
@@ -157,12 +158,12 @@ function PayDialog({ choice, invoiceId, onClose }: { choice: Choice; invoiceId: 
 
   if (notice === "check") {
     return (
-      <p role="status" className="rounded-2xl bg-muted p-4 text-sm">
+      <Notice tone="neutral" role="status">
         {t("cannotOpen")}{" "}
         <Link href={PAYMENT_RETURN_PATH} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
           {t("checkStarted")}
         </Link>
-      </p>
+      </Notice>
     );
   }
 

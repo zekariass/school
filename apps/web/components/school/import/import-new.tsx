@@ -77,7 +77,7 @@ function KindPicker({ kind, onChange }: { kind: ImportKind; onChange: (kind: Imp
               aria-checked={selected}
               onClick={() => onChange(option)}
               className={cn(
-                "flex min-h-16 flex-col items-start gap-0.5 rounded-2xl border bg-card p-3 text-start transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                "flex min-h-16 flex-col items-start gap-0.5 rounded-lg border bg-card p-3 text-start transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
                 selected && "border-primary bg-primary/5 ring-2 ring-primary/40",
               )}
             >
@@ -247,7 +247,7 @@ function FileCard({
         {state.phase === "running" ? (
           <div className="flex flex-col gap-1" aria-live="polite">
             <progress
-              className="h-2 w-full max-w-xs overflow-hidden rounded-full accent-primary"
+              className="h-2 w-full max-w-xs overflow-hidden rounded-sm accent-primary"
               aria-label={tMedia("upload.progressLabel")}
               max={100}
               {...(state.stage === "uploading" ? { value: state.percent } : {})}

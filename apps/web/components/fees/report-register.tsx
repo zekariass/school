@@ -12,6 +12,7 @@ import { fk } from "@/lib/fees/queries";
 import { downloadRegisterCsv, fetchReceiptRegister, type ReceiptRegister } from "@/lib/fees/reports";
 import { ListBody, Money, ReceiptStatusBadge, useFeeList, useMoney } from "./fees-ui";
 import { ExportButton } from "./report-parts";
+import { Notice } from "@/components/ui/notice";
 
 /** Every receipt number of a year in order, voided ones included; the API says whether a number is missing. */
 export function RegisterReportView({ campusOnly }: { campusOnly: boolean }) {
@@ -43,9 +44,9 @@ export function RegisterReportView({ campusOnly }: { campusOnly: boolean }) {
           ))}
           {first.missingNumbers === 0 ? <p className="text-sm text-muted-foreground">{t("complete")}</p> : null}
           {first.missingNumbers != null && first.missingNumbers !== 0 ? (
-            <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+            <Notice tone="danger" role="alert">
               {t("missing", { count: first.missingNumbers })}
-            </p>
+            </Notice>
           ) : null}
           <ExportButton fetchFile={() => downloadRegisterCsv(school.id, first.year)} fileName={`fee-receipts-${first.year}.csv`} downloadsHref={`/s/${school.slug}/downloads`} />
         </>

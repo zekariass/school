@@ -36,7 +36,7 @@ export function ReportsView() {
   return (
     <div className="flex flex-col gap-4">
       {access.data.scope === "CAMPUS" ? (
-        <p role="status" className="rounded-xl bg-accent p-3 text-sm font-medium text-accent-foreground">
+        <p role="status" className="rounded-lg bg-accent p-3 text-sm font-medium text-accent-foreground">
           {t("scopeCampus", { campuses })}
         </p>
       ) : null}

@@ -38,6 +38,7 @@ import type { ImportJob, ImportPreview } from "@/lib/school/import/state";
 import { ConfirmDialog } from "../confirm-dialog";
 import { SelectField } from "../fields";
 import { useSchool } from "../school-context";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * Step 2: how the file is read, which column fills which field, how dates are written. "Check the file" saves the
@@ -363,7 +364,7 @@ function MappingEditor({
             </p>
           ) : null}
 
-          <ul className="flex flex-col divide-y rounded-xl border">
+          <ul className="flex flex-col divide-y rounded-lg border">
             {preview.fields.map((field) => {
               const requirement = requirementOf(field, preview.requiredFields);
               const index = mapping[field.key];
@@ -389,7 +390,7 @@ function MappingEditor({
           </ul>
 
           {missing.length > 0 ? (
-            <p role="alert" className="rounded-xl bg-warning/15 p-3 text-sm font-medium">
+            <p role="alert" className="rounded-lg bg-warning/15 p-3 text-sm font-medium">
               {t("mapping.missing", { fields: missing.map(nameOf).join(", ") })}
             </p>
           ) : null}
@@ -419,9 +420,9 @@ function MappingEditor({
       </Card>
 
       {check.isError ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {errorMessage(check.error, t("saveFailed"))}
-        </p>
+        </Notice>
       ) : null}
 
       <div>

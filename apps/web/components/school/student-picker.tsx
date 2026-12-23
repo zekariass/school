@@ -56,13 +56,13 @@ export function StudentPicker({
       {value.length > 0 ? (
         <ul className="flex flex-wrap gap-1.5" aria-label={t("selected")}>
           {value.map((id) => (
-            <li key={id} className="flex items-center gap-1 rounded-full bg-primary/10 py-0.5 ps-3 pe-1 text-sm font-medium">
+            <li key={id} className="flex items-center gap-1 rounded-sm bg-primary/10 py-0.5 ps-3 pe-1 text-sm font-medium">
               {known[id]?.displayName ?? id}
               <button
                 type="button"
                 aria-label={t("remove", { name: known[id]?.displayName ?? id })}
                 onClick={() => onChange(value.filter((v) => v !== id))}
-                className="grid size-7 place-items-center rounded-full hover:bg-primary/20"
+                className="grid size-7 place-items-center rounded-md hover:bg-primary/20"
               >
                 <XIcon className="size-3.5" aria-hidden />
               </button>
@@ -81,7 +81,7 @@ export function StudentPicker({
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
-      <div className="max-h-56 overflow-y-auto rounded-xl border">
+      <div className="max-h-56 overflow-y-auto rounded-lg border">
         {results.isPending ? (
           <p className="p-3 text-sm text-muted-foreground">{t("loading")}</p>
         ) : results.isError ? (

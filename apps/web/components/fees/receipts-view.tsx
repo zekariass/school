@@ -8,7 +8,7 @@ import { useFormatInstant } from "@/components/calendar-preference";
 import { SelectField } from "@/components/school/fields";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { isUuid } from "@/lib/feed/ids";
 import { fetchReceipts, fk, RECEIPT_STATUSES, type Receipt, type ReceiptStatus } from "@/lib/fees/queries";
@@ -77,9 +77,9 @@ export function ReceiptsView() {
                     </Link>
                   </TableCell>
                   <TableCell className="whitespace-normal">{tm(receipt.method)}</TableCell>
-                  <TableCell className="text-end font-semibold">
+                  <TableNumberCell className="font-semibold">
                     <Money minor={receipt.amountMinor} currency={receipt.currencyCode} />
-                  </TableCell>
+                  </TableNumberCell>
                   <TableCell>
                     <ReceiptStatusBadge status={receipt.status} />
                   </TableCell>

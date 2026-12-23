@@ -119,18 +119,18 @@ function CardRow({ card, slug, onRevoke }: { card: IdCard; slug: string; onRevok
           <span className="font-mono">{card.cardNo}</span>
           {card.studentNumber ? <span className="font-mono">{card.studentNumber}</span> : null}
           {card.validUntil ? <span>{tc("validUntil", { date: formatDate(card.validUntil) })}</span> : null}
-          {endsSoon(card, today) ? <Badge variant="secondary">{t("endsSoon")}</Badge> : null}
+          {endsSoon(card, today) ? <Badge variant="warning">{t("endsSoon")}</Badge> : null}
           <span>{card.printedAt ? t("printed") : t("notPrinted")}</span>
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
         {card.subjectType === "STUDENT" && card.studentId ? (
-          <Button variant="outline" size="sm" className="min-h-11" asChild>
+          <Button variant="outline" size="sm" asChild>
             <Link href={studentPagePath(slug, card.studentId)}>{t("openStudent")}</Link>
           </Button>
         ) : null}
         {isLiveCard(card) ? (
-          <Button variant="outline" size="sm" className="min-h-11 text-destructive" onClick={onRevoke} aria-label={t("revokeFor", { name: card.displayName })} data-testid={`idcard-revoke-${card.id}`}>
+          <Button variant="outline" size="sm" className="text-destructive" onClick={onRevoke} aria-label={t("revokeFor", { name: card.displayName })} data-testid={`idcard-revoke-${card.id}`}>
             {tc("revoke")}
           </Button>
         ) : null}

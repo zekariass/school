@@ -100,7 +100,7 @@ export function RunDetail({ runId }: { runId: string }) {
         ) : null}
       </dl>
 
-      {data.awaitingApproval ? <p className="rounded-2xl bg-accent p-4 text-accent-foreground">{t("detail.awaiting")}</p> : null}
+      {data.awaitingApproval ? <p className="rounded-lg bg-accent p-4 text-accent-foreground">{t("detail.awaiting")}</p> : null}
       {data.dryRun && data.status === "DONE" ? <p className="text-muted-foreground">{t("detail.previewNote")}</p> : null}
 
       {manage ? (

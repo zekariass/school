@@ -8,7 +8,7 @@ import { useFormatDate } from "@/components/calendar-preference";
 import { SelectField } from "@/components/school/fields";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { isUuid } from "@/lib/feed/ids";
 import { canRecordPayments } from "@/lib/fees/access";
@@ -85,20 +85,20 @@ export function PaymentsView() {
                   <TableCell>{format(payment.receivedOn)}</TableCell>
                   <TableCell className="font-semibold whitespace-normal">{payment.studentName}</TableCell>
                   <TableCell className="whitespace-normal">{tm(payment.method)}</TableCell>
-                  <TableCell className="text-end font-semibold">
+                  <TableNumberCell className="font-semibold">
                     <Money minor={payment.amountMinor} currency={payment.currencyCode} />
-                  </TableCell>
+                  </TableNumberCell>
                   <TableCell className="whitespace-normal">{payment.recordedByName}</TableCell>
                   <TableCell>
                     <PaymentStatusBadge status={payment.status} />
                   </TableCell>
-                  <TableCell className="text-end">
+                  <TableNumberCell>
                     <Button asChild size="sm" variant="outline">
                       <Link href={`${base}/payments/${payment.id}`} aria-label={t("openNamed", { name: payment.studentName })}>
                         {t("open")}
                       </Link>
                     </Button>
-                  </TableCell>
+                  </TableNumberCell>
                 </TableRow>
               ))}
             </TableBody>

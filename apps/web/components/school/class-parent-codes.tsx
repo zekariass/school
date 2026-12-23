@@ -43,7 +43,7 @@ export function ClassParentCodes({ cls }: { cls: ClassView }) {
     <Card className="shadow-none">
       <CardContent className="flex flex-col gap-4">
         <div className="flex items-start gap-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-brand">
+          <span className="grid size-12 shrink-0 place-items-center rounded-md bg-primary/10 text-brand">
             <HeartHandshakeIcon className="size-6" aria-hidden />
           </span>
           <div>
@@ -51,7 +51,7 @@ export function ClassParentCodes({ cls }: { cls: ClassView }) {
             <p className="text-muted-foreground">{t("intro")}</p>
           </div>
         </div>
-        <p className="flex items-start gap-2 rounded-xl bg-warning/15 p-3 text-sm font-medium" role="note">
+        <p className="flex items-start gap-2 rounded-lg bg-warning/15 p-3 text-sm font-medium" role="note">
           <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
           {t("replaceWarning")}
         </p>

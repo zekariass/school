@@ -127,7 +127,7 @@ function RowCard({
   return (
     <article
       className={cn(
-        "flex flex-col gap-2 rounded-2xl border bg-card p-3",
+        "flex flex-col gap-2 rounded-lg border bg-card p-3",
         row.status === "INVALID" && "border-destructive/40",
         row.status === "DUPLICATE" && decision === null && "border-primary/50",
       )}
@@ -244,11 +244,11 @@ function Decision({
   const linkedTo = decision === "LINK" && typeof matched === "string" ? matched : null;
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-muted/50 p-3">
+    <div className="flex flex-col gap-3 rounded-lg bg-muted/50 p-3">
       <p className="text-sm font-semibold">{t("question")}</p>
       <ul className="flex flex-col gap-2">
         {candidates.map((c) => (
-          <li key={c.studentId} className="flex flex-col gap-2 rounded-xl border bg-background p-3 sm:flex-row sm:items-center sm:justify-between">
+          <li key={c.studentId} className="flex flex-col gap-2 rounded-lg border bg-background p-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0 text-sm">
               <p className="truncate font-semibold">{c.displayName}</p>
               <p className="text-muted-foreground">

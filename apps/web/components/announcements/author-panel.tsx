@@ -24,6 +24,7 @@ import { NOTE_MAX } from "@/lib/announcements/view";
 import { errorMessage } from "@/lib/console/errors";
 import { PublishDialog, type PublishMode } from "./publish-dialog";
 import { useAnnouncementCapabilities, useRefreshAnnouncements } from "./use-announcements";
+import { Notice } from "@/components/ui/notice";
 
 type Audience = NonNullable<Announcement["audiences"]>[number];
 
@@ -101,7 +102,7 @@ export function AuthorPanel({
   if (!canAny && lines.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border bg-card p-4" aria-label={t("detail.audience")} data-testid="author-panel">
+    <section className="flex flex-col gap-4 rounded-lg border bg-card p-4" aria-label={t("detail.audience")} data-testid="author-panel">
       {lines.length > 0 ? (
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
           <div className="flex flex-col gap-1">
@@ -126,9 +127,9 @@ export function AuthorPanel({
       ) : null}
 
       {a.scheduleErrorCode && a.status === "DRAFT" ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="schedule-failed">
+        <Notice tone="danger" role="alert" data-testid="schedule-failed">
           {t("detail.scheduleFailed")}
-        </p>
+        </Notice>
       ) : null}
       {a.status === "SCHEDULED" && a.scheduledFor ? (
         <p className="flex items-center gap-2 text-sm font-semibold" data-testid="scheduled-for">
@@ -138,13 +139,13 @@ export function AuthorPanel({
       ) : null}
 
       {showPreview && draftLike ? (
-        <p className="rounded-xl bg-muted p-3 text-sm" role="status" data-testid="preview-result">
+        <Notice tone="neutral" role="status" data-testid="preview-result">
           {preview.isPending
             ? t("publish.counting")
             : preview.isError
               ? errorMessage(preview.error, t("detail.previewFailed"))
               : t("detail.previewResult", { recipients: preview.data.recipients, guardians: preview.data.guardians, students: preview.data.students, staff: preview.data.staff })}
-        </p>
+        </Notice>
       ) : null}
 
       <div className="flex flex-wrap gap-2">
@@ -217,7 +218,7 @@ export function AuthorPanel({
       </div>
 
       {scheduling && a.status === "DRAFT" ? (
-        <div className="flex flex-col gap-2 rounded-xl bg-muted/50 p-3">
+        <div className="flex flex-col gap-2 rounded-lg bg-muted/50 p-3">
           <label htmlFor="schedule-at" className="text-sm font-medium">
             {t("actions.scheduleAt", { zone })}
           </label>
@@ -323,9 +324,9 @@ function WithdrawDialog({ schoolId, announcementId, onClose, onDone }: { schoolI
           />
         </div>
         {withdraw.isError ? (
-          <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+          <Notice tone="danger" role="alert">
             {errorMessage(withdraw.error, t("actions.failed"))}
-          </p>
+          </Notice>
         ) : null}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose} disabled={withdraw.isPending}>

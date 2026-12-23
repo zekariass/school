@@ -30,6 +30,7 @@ import {
 } from "@/lib/fees/queries";
 import { CreditStatusBadge, Money, useMoney, useProblemMessage } from "./fees-ui";
 import { useOnce } from "./use-once";
+import { Notice } from "@/components/ui/notice";
 
 const LINK = "inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline";
 
@@ -237,8 +238,8 @@ function RecordPage({
         <CreditStatusBadge status={status} />
       </div>
 
-      {status === "PENDING" ? <p className="rounded-2xl bg-muted p-4 text-sm">{pendingNote}</p> : null}
-      {singlePerson ? <p className="rounded-2xl border border-dashed p-4 text-sm">{t("singlePerson")}</p> : null}
+      {status === "PENDING" ? <Notice tone="neutral">{pendingNote}</Notice> : null}
+      {singlePerson ? <p className="rounded-lg border border-dashed p-4 text-sm">{t("singlePerson")}</p> : null}
 
       <Card className="shadow-none">
         <CardContent>

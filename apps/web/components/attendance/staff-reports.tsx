@@ -19,6 +19,7 @@ import { saveBlob } from "@/lib/points/queries";
 import { cn } from "@/lib/utils";
 import { ExportError } from "./export-error";
 import { useStaffTypeLabel } from "./staff-status";
+import { Notice } from "@/components/ui/notice";
 
 type Kind = "monthly" | "daily";
 
@@ -35,14 +36,14 @@ export function StaffReports() {
         <h2 id="staff-reports-title" className="text-lg font-bold">
           {t("title")}
         </h2>
-        <div role="group" aria-label={t("kind")} className="inline-flex gap-1 rounded-xl bg-muted p-1">
+        <div role="group" aria-label={t("kind")} className="inline-flex gap-1 rounded-lg bg-muted p-1">
           {(["monthly", "daily"] as const).map((k) => (
             <button
               key={k}
               type="button"
               aria-pressed={kind === k}
               onClick={() => setKind(k)}
-              className={cn("min-h-10 rounded-lg px-4 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60", kind === k ? "bg-background shadow-sm" : "text-muted-foreground")}
+              className={cn("min-h-10 rounded-lg px-4 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60", kind === k ? "bg-background" : "text-muted-foreground")}
               data-testid={`staff-report-${k}`}
             >
               {t(k)}
@@ -88,9 +89,9 @@ function Monthly() {
       </div>
       {exportCsv.isError ? <ExportError error={exportCsv.error} fallback={t("exportFailed")} /> : null}
       {!ok ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {t("badMonth")}
-        </p>
+        </Notice>
       ) : report.isPending ? (
         <LoadingRows rows={3} />
       ) : report.isError ? (
@@ -164,9 +165,9 @@ function Daily() {
       <p className="text-sm text-muted-foreground">{t("dailyHint")}</p>
       {exportCsv.isError ? <ExportError error={exportCsv.error} fallback={t("exportFailed")} /> : null}
       {!ok ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {t("badRange")}
-        </p>
+        </Notice>
       ) : report.isPending ? (
         <LoadingRows rows={3} />
       ) : report.isError ? (

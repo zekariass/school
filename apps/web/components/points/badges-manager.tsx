@@ -67,8 +67,8 @@ export function BadgesManager() {
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2" aria-label={t("listLabel")}>
           {badges.data.map((badge) => (
-            <li key={badge.id} data-testid="badge-row" className={cn("flex items-center gap-3 rounded-2xl border bg-card p-3", badge.active === false && "opacity-60")}>
-              <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-xl bg-muted text-2xl">
+            <li key={badge.id} data-testid="badge-row" className={cn("flex items-center gap-3 rounded-lg border bg-card p-3", badge.active === false && "opacity-60")}>
+              <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-md bg-muted text-2xl">
                 <CategoryIcon icon={badge.icon} fallback="award" className="size-6 text-2xl" />
               </span>
               <div className="min-w-0 flex-1">
@@ -247,7 +247,7 @@ function BadgeForm({ badge, onClose }: { badge: BadgeDefinition | null; onClose:
               aria-checked={icon === choice}
               aria-label={t("iconN", { n: index + 1 })}
               onClick={() => setIcon(choice)}
-              className={cn("grid size-11 place-items-center rounded-xl border text-2xl focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none", icon === choice && "border-primary bg-primary/10 ring-2 ring-primary")}
+              className={cn("grid size-11 place-items-center rounded-md border text-2xl focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none", icon === choice && "border-primary bg-primary/10 ring-2 ring-primary")}
             >
               <CategoryIcon icon={choice} fallback="award" className="size-6" />
             </button>

@@ -106,7 +106,7 @@ export function BulkCodesDialog({ yearId, onClose }: { yearId: string; onClose: 
       onSubmit={submit}
       onClose={onClose}
     >
-      <p className="flex items-start gap-2 rounded-xl bg-warning/15 p-3 text-sm font-medium" role="note">
+      <p className="flex items-start gap-2 rounded-lg bg-warning/15 p-3 text-sm font-medium" role="note">
         <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
         {t("warning")}
       </p>

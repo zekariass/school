@@ -134,7 +134,7 @@ export function SwatchPicker({
               style={kind === "color" ? { backgroundColor: choice } : undefined}
               className={cn(
                 "grid size-11 place-items-center rounded-full border-2 text-xl transition-transform outline-none hover:scale-105 focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                kind === "emoji" && "rounded-xl bg-muted",
+                kind === "emoji" && "rounded-lg bg-muted",
                 selected ? "border-foreground" : "border-transparent",
               )}
             >

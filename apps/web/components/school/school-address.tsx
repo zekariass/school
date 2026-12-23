@@ -66,7 +66,7 @@ export function SchoolAddressSection() {
     <section id="school-address" aria-labelledby="school-address-title" className="scroll-mt-24">
       <Card className="gap-0 py-0">
         <header className="flex items-center gap-3 border-b px-5 py-4">
-          <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent">
+          <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-md bg-accent">
             <MapPinIcon className="size-5 text-brand" />
           </span>
           <div className="min-w-0">

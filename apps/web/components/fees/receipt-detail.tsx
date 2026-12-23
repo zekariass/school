@@ -13,6 +13,7 @@ import { FEES_GC_MS, fetchReceipt, fk } from "@/lib/fees/queries";
 import { ReceiptStatusBadge } from "./fees-ui";
 import { ReceiptBody } from "./receipt-body";
 import { ReceiptPdfButton } from "./receipt-pdf-button";
+import { Notice } from "@/components/ui/notice";
 
 /** One receipt of the school: what it paid, and when it was voided and why (finance staff only see the reason). */
 export function ReceiptDetail({ receiptId }: { receiptId: string }) {
@@ -49,10 +50,10 @@ export function ReceiptDetail({ receiptId }: { receiptId: string }) {
         <ReceiptStatusBadge status={data.status} />
       </div>
       {data.status === "VOIDED" ? (
-        <p className="rounded-2xl bg-destructive/10 p-4 text-sm font-medium text-destructive">
+        <Notice tone="danger">
           {data.voidedAt ? t("voided", { date: formatInstant(data.voidedAt) }) : t("voidedNoDate")}
           {data.voidReasonCode ? ` ${t("voidReason", { reason: tv(data.voidReasonCode) })}` : ""}
-        </p>
+        </Notice>
       ) : null}
       <ReceiptBody
         currency={data.currencyCode}

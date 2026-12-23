@@ -18,6 +18,7 @@ import { errorMessage } from "@/lib/console/errors";
 import { fetchCampuses, fetchClasses, fetchGrades, sk } from "@/lib/school/queries";
 import { cn } from "@/lib/utils";
 import { PeoplePicker } from "./people-picker";
+import { Notice } from "@/components/ui/notice";
 
 interface Choice {
   id: string;
@@ -48,9 +49,9 @@ export function AudienceBuilder({
 
   if (state.audienceLocked) {
     return (
-      <p className="rounded-xl bg-muted p-3 text-sm" data-testid="audience-locked">
+      <Notice tone="neutral" data-testid="audience-locked">
         {t("locked")}
-      </p>
+      </Notice>
     );
   }
 
@@ -66,7 +67,7 @@ export function AudienceBuilder({
             disabled={disabled}
             onClick={() => onChange(withKind(state, kind))}
             data-testid={`kind-${kind}`}
-            className={cn("min-h-11 rounded-full border px-4 text-sm font-semibold", state.kind === kind ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("min-h-11 rounded-md border px-4 text-sm font-semibold", state.kind === kind ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
           >
             {t(`kinds.${kind}`)}
           </button>
@@ -104,7 +105,7 @@ export function AudienceBuilder({
 function RoleChip({ role, checked, onToggle }: { role: RecipientRole; checked: boolean; onToggle: () => void }) {
   const t = useTranslations("school.announcements.composer.audience.roleLabels");
   return (
-    <label className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold", checked ? "border-primary bg-primary/10" : "hover:bg-accent")}>
+    <label className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-semibold", checked ? "border-primary bg-primary/10" : "hover:bg-accent")}>
       <input type="checkbox" className="size-4 accent-primary" checked={checked} onChange={onToggle} data-testid={`role-${role}`} />
       {t(role)}
     </label>
@@ -120,7 +121,7 @@ function ChoiceList({ label, choices, selected, onToggle, empty }: { label: stri
       ) : (
         <div className="grid gap-1 sm:grid-cols-2">
           {choices.map((c) => (
-            <label key={c.id} className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3 text-sm font-medium", selected.includes(c.id) ? "border-primary bg-primary/10" : "hover:bg-accent")}>
+            <label key={c.id} className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 text-sm font-medium", selected.includes(c.id) ? "border-primary bg-primary/10" : "hover:bg-accent")}>
               <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={selected.includes(c.id)} onChange={() => onToggle(c.id)} data-testid={`choice-${c.id}`} />
               <span className="min-w-0 truncate">{c.label}</span>
             </label>
@@ -186,7 +187,7 @@ function Explanation({ state }: { state: ComposerState }) {
   const nobody = state.kind === "USER" ? state.people.length === 0 : state.roles.length === 0;
   const where = state.kind === "USER" ? null : t(`explainWhere.${state.kind as Exclude<AudienceKind, "USER">}`);
   return (
-    <section aria-label={t("explainTitle")} className="flex flex-col gap-2 rounded-xl bg-muted/60 p-3 text-sm" data-testid="audience-explain">
+    <section aria-label={t("explainTitle")} className="flex flex-col gap-2 rounded-lg bg-muted/60 p-3 text-sm" data-testid="audience-explain">
       <h3 className="font-semibold">{t("explainTitle")}</h3>
       {nobody ? (
         <p>{t("explainNobody")}</p>

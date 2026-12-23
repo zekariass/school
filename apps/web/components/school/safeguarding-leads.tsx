@@ -85,7 +85,7 @@ export function SafeguardingLeadsView() {
         ) : (
           <ul className="flex flex-col gap-2" aria-label={t("listLabel")}>
             {rows.map((lead) => (
-              <li key={lead.userId} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3">
+              <li key={lead.userId} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3">
                 <StudentAvatar id={lead.userId ?? ""} name={lead.displayName ?? ""} size={44} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{lead.displayName}</span>
@@ -137,8 +137,8 @@ function LeadNoticeCard({ notice }: { notice: LeadNotice }) {
       role="status"
       className={
         warn
-          ? "flex items-start gap-2 rounded-2xl border border-warning/40 bg-warning/10 p-3 text-sm font-medium text-foreground"
-          : "flex items-start gap-2 rounded-2xl bg-accent p-3 text-sm font-medium text-accent-foreground"
+          ? "flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm font-medium text-foreground"
+          : "flex items-start gap-2 rounded-lg bg-accent p-3 text-sm font-medium text-accent-foreground"
       }
     >
       <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />

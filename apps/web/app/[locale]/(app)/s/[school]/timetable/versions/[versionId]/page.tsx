@@ -13,7 +13,7 @@ export async function generateMetadata() {
 export default function VersionPage({ params }: PageProps<"/[locale]/s/[school]/timetable/versions/[versionId]">) {
   // `versionId` is runtime data: read inside Suspense (cacheComponents).
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-lg" />}>
       <Version params={params} />
     </Suspense>
   );

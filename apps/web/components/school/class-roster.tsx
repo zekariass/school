@@ -64,7 +64,7 @@ export function ClassRosterTab({ cls, abilities }: { cls: ClassView; abilities: 
               <button
                 type="button"
                 onClick={() => setOpenId(student.studentId)}
-                className="flex min-h-36 w-full flex-col items-center gap-2 rounded-2xl border bg-card p-3 text-center transition-all outline-none hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="flex min-h-36 w-full flex-col items-center gap-2 rounded-lg border bg-card p-3 text-center transition-all outline-none hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 <StudentAvatar
                   id={student.studentId}

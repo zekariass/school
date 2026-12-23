@@ -129,14 +129,14 @@ function DetailBody({
   }, [a.id, a.mine.read, a.status, reviewing, queryClient, refresh, schoolId]);
 
   return (
-    <article className={cn("flex flex-col gap-5 rounded-3xl border bg-card p-5 shadow-xs sm:p-6", urgent && "border-destructive border-s-4")} data-testid="announcement-detail" data-status={a.status}>
+    <article className={cn("flex flex-col gap-5 rounded-lg border bg-card p-5 sm:p-6", urgent && "border-destructive border-s-4")} data-testid="announcement-detail" data-status={a.status}>
       <header className="flex items-start gap-4">
         <TypeTile type={a.type} size="lg" className={cn(tombstone && "opacity-50 grayscale")} />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <TypeBadge type={a.type} showNormal={false} />
-          {wasNew && !tombstone ? <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">{t("detail.new")}</span> : null}
-          {(a.can.edit || a.can.viewReport || isAuthor) ? <span className="rounded-full border px-2.5 py-0.5 text-xs font-semibold">{t(`status.${a.status}`)}</span> : null}
+          {wasNew && !tombstone ? <span className="rounded-sm bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">{t("detail.new")}</span> : null}
+          {(a.can.edit || a.can.viewReport || isAuthor) ? <span className="rounded-sm border px-2.5 py-0.5 text-xs font-semibold">{t(`status.${a.status}`)}</span> : null}
         </div>
         <h1 className="text-2xl leading-tight font-bold [overflow-wrap:anywhere]" dir="auto" data-testid="announcement-title">
           {shown.title}
@@ -152,7 +152,7 @@ function DetailBody({
       </header>
 
       {tombstone ? (
-        <div role="status" className="flex flex-col gap-1 rounded-xl border border-dashed bg-muted/50 p-4" data-testid="tombstone">
+        <div role="status" className="flex flex-col gap-1 rounded-lg border border-dashed bg-muted/50 p-4" data-testid="tombstone">
           <p className="font-bold">{t("detail.withdrawnTitle")}</p>
           {a.withdrawnAt ? <p className="text-sm">{t("detail.withdrawnAt", { when: format(a.withdrawnAt) })}</p> : null}
           <p className="text-sm [overflow-wrap:anywhere]">{a.withdrawalReason ? t("detail.withdrawnReason", { reason: a.withdrawalReason }) : t("detail.withdrawnNoReason")}</p>
@@ -170,7 +170,7 @@ function DetailBody({
                   aria-pressed={shown.language === code}
                   onClick={() => setLanguage(code)}
                   data-testid={`language-${code}`}
-                  className={cn("min-h-9 rounded-full border px-3 text-sm font-medium", shown.language === code ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+                  className={cn("min-h-9 rounded-md border px-3 text-sm font-medium", shown.language === code ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
                 >
                   {code === "und" ? "—" : languageLabel(code, locale)}
                   {code === (a.bodyLanguageCode ?? "und") ? " ·" : ""}
@@ -219,14 +219,14 @@ function AckPanel({ announcement: a, schoolId, viewerId, onChanged }: { announce
   if (state === "none") return null;
   if (state === "done") {
     return (
-      <p className="flex items-center gap-2 rounded-xl bg-success/15 p-3 text-sm font-semibold" data-testid="ack-done">
+      <p className="flex items-center gap-2 rounded-lg bg-success/15 p-3 text-sm font-semibold" data-testid="ack-done">
         <CheckCircle2Icon className="size-5 shrink-0" aria-hidden />
         {a.mine.acknowledgedAt ? t("done", { when: format(a.mine.acknowledgedAt) }) : t("button")}
       </p>
     );
   }
   return (
-    <div className="flex flex-col gap-3 rounded-xl border-2 border-warning bg-warning/10 p-4" data-testid="ack-needed" data-ack-state={state}>
+    <div className="flex flex-col gap-3 rounded-lg border-2 border-warning bg-warning/10 p-4" data-testid="ack-needed" data-ack-state={state}>
       <p className="font-semibold">{state === "again" ? t("again") : t("needs")}</p>
       {canAcknowledge(a, viewerId) ? (
         <div>

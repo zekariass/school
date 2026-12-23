@@ -19,6 +19,7 @@ import { saveBlob } from "@/lib/points/queries";
 import { fetchClasses, fetchRoster, fetchStudents, sk } from "@/lib/school/queries";
 import { useDebounced } from "@/lib/school/use-debounced";
 import { ExportError } from "./export-error";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * Attendance marks per student and class over school-local dates, for teachers (a class they teach) and for
@@ -96,9 +97,9 @@ export function AttendanceReport() {
       {exportCsv.isError ? <ExportError error={exportCsv.error} fallback={t("exportFailed")} /> : null}
 
       {!rangeOk ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {t("badRange")}
-        </p>
+        </Notice>
       ) : needsClass ? (
         <EmptyNotice>{t("needClass")}</EmptyNotice>
       ) : report.isPending ? (
@@ -207,7 +208,7 @@ function StudentFilter({
         {t("student")}
         <span className="flex min-h-11 items-center justify-between gap-2 rounded-lg border px-3">
           <span className="truncate">{value.name}</span>
-          <button type="button" aria-label={t("studentClear")} onClick={() => onChange(null)} className="grid size-9 place-items-center rounded-full hover:bg-accent">
+          <button type="button" aria-label={t("studentClear")} onClick={() => onChange(null)} className="grid size-9 place-items-center rounded-md hover:bg-accent">
             <XIcon className="size-4" aria-hidden />
           </button>
         </span>
@@ -231,7 +232,7 @@ function StudentFilter({
         />
       </div>
       {q.length >= 2 && !found.isPending && !found.isError ? (
-        <ul className="absolute top-full z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border bg-popover shadow-md" data-testid="report-student-results">
+        <ul className="absolute top-full z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border bg-popover" data-testid="report-student-results">
           {results.length === 0 ? (
             <li className="p-3 text-sm font-normal text-muted-foreground">{t("studentNone")}</li>
           ) : (

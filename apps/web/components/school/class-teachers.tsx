@@ -81,7 +81,7 @@ export function ClassTeachersTab({ cls, abilities }: { cls: ClassView; abilities
           {rows.map((teacher) => {
             const mayRemove = abilities.rosterOpen && canRemoveTeacher(teacher, rows, { canLead: abilities.canLead, userId });
             return (
-              <li key={teacher.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3">
+              <li key={teacher.id} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3">
                 <StudentAvatar id={teacher.teacherId} name={teacher.displayName} mediaId={teacher.avatar?.id} size={48} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{teacher.displayName}</span>

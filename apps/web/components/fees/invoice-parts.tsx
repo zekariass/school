@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useFormatDate } from "@/components/calendar-preference";
 import { Card, CardContent } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import type { Invoice } from "@/lib/fees/queries";
 import { Money } from "./fees-ui";
 
@@ -46,14 +46,14 @@ export function InvoiceBody({
             {lines.map((line) => (
               <TableRow key={line.id}>
                 <TableCell className="font-medium whitespace-normal">{line.description}</TableCell>
-                <TableCell className="text-end tabular-nums">{line.quantity}</TableCell>
-                <TableCell className="text-end">
+                <TableNumberCell>{line.quantity}</TableNumberCell>
+                <TableNumberCell>
                   <Money minor={line.unitAmountMinor} currency={currency} />
-                </TableCell>
-                <TableCell className="text-end">{line.discountMinor > 0 ? <Money minor={-line.discountMinor} currency={currency} /> : "–"}</TableCell>
-                <TableCell className="text-end font-semibold">
+                </TableNumberCell>
+                <TableNumberCell>{line.discountMinor > 0 ? <Money minor={-line.discountMinor} currency={currency} /> : "–"}</TableNumberCell>
+                <TableNumberCell className="font-semibold">
                   <Money minor={line.totalMinor} currency={currency} />
-                </TableCell>
+                </TableNumberCell>
               </TableRow>
             ))}
           </TableBody>
@@ -110,12 +110,12 @@ export function InvoiceBody({
                 <TableRow key={installment.id}>
                   <TableCell className="tabular-nums">{installment.number}</TableCell>
                   <TableCell>{format(installment.dueDate)}</TableCell>
-                  <TableCell className="text-end">
+                  <TableNumberCell>
                     <Money minor={installment.amountMinor} currency={currency} />
-                  </TableCell>
-                  <TableCell className="text-end">
+                  </TableNumberCell>
+                  <TableNumberCell>
                     <Money minor={installment.paidMinor} currency={currency} />
-                  </TableCell>
+                  </TableNumberCell>
                 </TableRow>
               ))}
             </TableBody>

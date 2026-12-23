@@ -68,7 +68,7 @@ export function StudentSelect({
     return (
       <div className="flex flex-col gap-1.5">
         <span className="text-sm leading-none font-medium">{label}</span>
-        <div className="flex min-h-11 items-center justify-between gap-2 rounded-xl border bg-card px-3">
+        <div className="flex min-h-11 items-center justify-between gap-2 rounded-md border bg-card px-3">
           <span className="min-w-0 truncate font-semibold">{value.name}</span>
           <Button type="button" size="icon-sm" variant="ghost" aria-label={t("clear", { name: value.name })} onClick={() => onChange(null)}>
             <XIcon className="size-4" aria-hidden />
@@ -93,7 +93,7 @@ export function StudentSelect({
           </div>
         )}
       </FormField>
-      <div className="max-h-52 overflow-y-auto rounded-xl border" aria-live="polite">
+      <div className="max-h-52 overflow-y-auto rounded-lg border" aria-live="polite">
         {results.isPending ? (
           <p role="status" className="p-3 text-sm text-muted-foreground">
             {t("loading")}

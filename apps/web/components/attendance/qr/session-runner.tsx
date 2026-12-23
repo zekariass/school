@@ -197,7 +197,7 @@ export function SessionRunner({ kind, sessionId, title, links }: { kind: "class"
           {detail.data ? (
             <LiveList entries={live} timeZone={timeZone} kind={kind} disabled={remove.isPending} onRemove={(entry) => setRemoving(entry)} />
           ) : (
-            <Skeleton className="h-64 rounded-2xl" />
+            <Skeleton className="h-64 rounded-lg" />
           )}
           {detail.isError && detail.data ? (
             <p role="status" className="mt-2 text-sm text-muted-foreground">
@@ -264,7 +264,7 @@ function CodePanel({ kind, codes, wake }: { kind: "class" | "staff"; codes: Retu
     return (
       <>
         <ConnectionNotice codes={codes} />
-        <div className="w-[min(100%,70dvh)] rounded-3xl border-4 border-white bg-white p-1 shadow-lg" data-testid="qr-frame">
+        <div className="w-[min(100%,70dvh)] rounded-lg border-4 border-white bg-white p-1" data-testid="qr-frame">
           <QrCode value={display.window.payload} size="fluid" label={t("qrLabel", { seconds: rotation })} />
         </div>
         <div className="flex items-center gap-4">
@@ -287,7 +287,7 @@ function CodePanel({ kind, codes, wake }: { kind: "class" | "staff"; codes: Retu
   if (codes.status === "loading") {
     return (
       <div className="flex w-[min(100%,70dvh)] flex-col items-center gap-3" aria-busy>
-        <Skeleton className="aspect-square w-full rounded-3xl" />
+        <Skeleton className="aspect-square w-full rounded-lg" />
         <p className="text-muted-foreground">{t("loadingCodes")}</p>
       </div>
     );
@@ -301,7 +301,7 @@ function CodePanel({ kind, codes, wake }: { kind: "class" | "staff"; codes: Retu
     );
   }
   return (
-    <div role="alert" className="flex max-w-md flex-col items-center gap-3 rounded-2xl border border-warning bg-warning/10 p-6 text-center" data-testid="codes-empty">
+    <div role="alert" className="flex max-w-md flex-col items-center gap-3 rounded-lg border border-warning bg-warning/10 p-6 text-center" data-testid="codes-empty">
       <WifiOffIcon className="size-8" aria-hidden />
       <h2 className="text-lg font-bold">{t("emptyTitle")}</h2>
       <p>{t("emptyBody")}</p>
@@ -317,7 +317,7 @@ function ConnectionNotice({ codes }: { codes: ReturnType<typeof useRotatingCodes
   const urgent = codes.connectivity === "ending";
   const horizon = codes.display.kind === "showing" ? codes.display.horizonMs : 0;
   return (
-    <p role="status" className={`flex w-full max-w-xl items-start gap-2 rounded-xl border p-3 text-sm font-medium ${urgent ? "border-destructive bg-destructive/10" : "border-warning bg-warning/10"}`} data-testid="connection-notice">
+    <p role="status"className={`flex w-full max-w-xl items-start gap-2 rounded-lg border p-3 text-sm font-medium ${urgent ?"border-destructive bg-destructive/10" : "border-warning bg-warning/10"}`} data-testid="connection-notice">
       <WifiOffIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
       <span>
         <span className="block font-semibold">{urgent ? t("endingTitle") : t("offlineTitle")}</span>
@@ -330,7 +330,7 @@ function ConnectionNotice({ codes }: { codes: ReturnType<typeof useRotatingCodes
 function ClosedPanel({ kind, count, links }: { kind: "class" | "staff"; count: number; links: RunnerLinks }) {
   const t = useTranslations("school.attendanceQr.run");
   return (
-    <div className="flex max-w-md flex-col items-center gap-4 rounded-2xl border p-8 text-center" data-testid="session-closed">
+    <div className="flex max-w-md flex-col items-center gap-4 rounded-lg border p-8 text-center" data-testid="session-closed">
       <h2 className="text-2xl font-bold">{t("closedTitle")}</h2>
       <p className="text-muted-foreground">{t("closedBody")}</p>
       <p className="font-semibold">{t("closedSummary", { count })}</p>

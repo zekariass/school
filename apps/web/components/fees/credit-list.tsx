@@ -8,7 +8,7 @@ import { useFormatDate, useFormatInstant } from "@/components/calendar-preferenc
 import { SelectField } from "@/components/school/fields";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { isUuid } from "@/lib/feed/ids";
 import type { CreditFlow } from "@/lib/fees/credit";
@@ -59,7 +59,7 @@ export function CreditListView() {
             type="button"
             aria-pressed={flow === id}
             onClick={() => show(id)}
-            className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", flow === id ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("min-h-11 rounded-md border px-4 text-sm font-medium", flow === id ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
           >
             {id === "application" ? t("applications") : t("returns")}
           </button>
@@ -119,20 +119,20 @@ function Applications({ status, studentId }: { status: CreditApplicationStatus |
                 <TableCell>{formatInstant(row.requestedAt)}</TableCell>
                 <TableCell className="font-semibold whitespace-normal">{row.studentName}</TableCell>
                 <TableCell>{row.invoiceNumber}</TableCell>
-                <TableCell className="text-end font-semibold">
+                <TableNumberCell className="font-semibold">
                   <Money minor={row.amountMinor} currency={row.currencyCode} />
-                </TableCell>
+                </TableNumberCell>
                 <TableCell className="whitespace-normal">{row.requestedByName}</TableCell>
                 <TableCell>
                   <CreditStatusBadge status={row.status} />
                 </TableCell>
-                <TableCell className="text-end">
+                <TableNumberCell>
                   <Button asChild size="sm" variant="outline">
                     <Link href={`${base}/credit/applications/${row.id}`} aria-label={t("openUseNamed", { name: row.studentName })}>
                       {t("open")}
                     </Link>
                   </Button>
-                </TableCell>
+                </TableNumberCell>
               </TableRow>
             ))}
           </TableBody>
@@ -172,20 +172,20 @@ function Returns({ status, studentId }: { status: CreditReturnStatus | ""; stude
                 <TableCell>{format(row.returnedOn)}</TableCell>
                 <TableCell className="font-semibold whitespace-normal">{row.studentName}</TableCell>
                 <TableCell className="whitespace-normal">{tm(row.method)}</TableCell>
-                <TableCell className="text-end font-semibold">
+                <TableNumberCell className="font-semibold">
                   <Money minor={row.amountMinor} currency={row.currencyCode} />
-                </TableCell>
+                </TableNumberCell>
                 <TableCell className="whitespace-normal">{row.recordedByName}</TableCell>
                 <TableCell>
                   <CreditStatusBadge status={row.status} />
                 </TableCell>
-                <TableCell className="text-end">
+                <TableNumberCell>
                   <Button asChild size="sm" variant="outline">
                     <Link href={`${base}/credit/returns/${row.id}`} aria-label={t("openReturnNamed", { name: row.studentName })}>
                       {t("open")}
                     </Link>
                   </Button>
-                </TableCell>
+                </TableNumberCell>
               </TableRow>
             ))}
           </TableBody>

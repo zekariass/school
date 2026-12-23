@@ -15,7 +15,7 @@ import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
@@ -41,6 +41,7 @@ import {
 } from "@/lib/fees/queries";
 import { CashStatusBadge, ListBody, Money, PaymentStatusBadge, useFeeList, useMoney, useProblemMessage } from "./fees-ui";
 import { useOnce } from "./use-once";
+import { Notice } from "@/components/ui/notice";
 
 type Action = "count" | "countForCashier" | "signOff" | "reject";
 
@@ -86,11 +87,11 @@ export function CashSessionDetail({ sessionId }: { sessionId: string }) {
         <CashStatusBadge status={data.status} />
       </div>
 
-      {data.singlePerson ? <p className="rounded-2xl border border-dashed p-4 text-sm">{t("singlePerson")}</p> : null}
+      {data.singlePerson ? <p className="rounded-lg border border-dashed p-4 text-sm">{t("singlePerson")}</p> : null}
       {data.changedSinceCount ? (
-        <p className="rounded-2xl bg-muted p-4 text-sm">{data.status === "SIGNED_OFF" ? t("changedSignedOff") : t("changed")}</p>
+        <Notice tone="neutral">{data.status === "SIGNED_OFF" ? t("changedSignedOff") : t("changed")}</Notice>
       ) : null}
-      {data.status === "CLOSED" && data.pendingCount > 0 ? <p className="rounded-2xl bg-muted p-4 text-sm">{t("pendingNote")}</p> : null}
+      {data.status === "CLOSED" && data.pendingCount > 0 ? <Notice tone="neutral">{t("pendingNote")}</Notice> : null}
 
       <Card className="shadow-none">
         <CardContent>
@@ -237,9 +238,9 @@ function SessionPayments({ sessionId }: { sessionId: string }) {
                       {payment.studentName}
                     </Link>
                   </TableCell>
-                  <TableCell className="text-end font-semibold">
+                  <TableNumberCell className="font-semibold">
                     <Money minor={payment.amountMinor} currency={payment.currencyCode} />
-                  </TableCell>
+                  </TableNumberCell>
                   <TableCell>
                     <PaymentStatusBadge status={payment.status} />
                   </TableCell>

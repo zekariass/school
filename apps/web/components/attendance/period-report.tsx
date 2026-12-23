@@ -21,6 +21,7 @@ import { saveBlob } from "@/lib/points/queries";
 import { fetchClasses, fetchSubjects, sk } from "@/lib/school/queries";
 import { ExportError } from "./export-error";
 import { useSlotLabel } from "./date-slot-bar";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * Marks counted per class, roll call and subject over school-local dates (the Periods tab). Teachers must choose a
@@ -116,9 +117,9 @@ export function PeriodReport() {
       {exportCsv.isError ? <ExportError error={exportCsv.error} fallback={t("exportFailed")} /> : null}
 
       {!rangeOk ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {t("badRange")}
-        </p>
+        </Notice>
       ) : needsClass ? (
         <EmptyNotice>{t("needClass")}</EmptyNotice>
       ) : report.isPending ? (

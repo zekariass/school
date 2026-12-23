@@ -15,7 +15,7 @@ import { useSchool } from "@/components/school/school-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
 import { errorMessage } from "@/lib/console/errors";
@@ -90,11 +90,11 @@ export function RolesView() {
                 </TableCell>
                 <TableCell>{formatInstant(row.grantedAt)}</TableCell>
                 {manage ? (
-                  <TableCell className="text-end">
+                  <TableNumberCell>
                     <Button size="sm" variant="outline" aria-label={t("removeNamed", { name: row.displayName, role: t(`roleNames.${row.role}`) })} onClick={() => setRemoving(row)}>
                       {t("remove")}
                     </Button>
-                  </TableCell>
+                  </TableNumberCell>
                 ) : null}
               </TableRow>
             ))}

@@ -12,7 +12,7 @@ import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
@@ -76,19 +76,19 @@ export function CashSessionsView() {
                     {session.cashierName}
                     {session.campusName ? <span className="block text-sm font-normal text-muted-foreground">{session.campusName}</span> : null}
                   </TableCell>
-                  <TableCell className="text-end font-semibold">
+                  <TableNumberCell className="font-semibold">
                     <Money minor={session.expectedMinor} currency={session.currencyCode} />
-                  </TableCell>
+                  </TableNumberCell>
                   <TableCell>
                     <CashStatusBadge status={session.status} />
                   </TableCell>
-                  <TableCell className="text-end">
+                  <TableNumberCell>
                     <Button asChild size="sm" variant="outline">
                       <Link href={`${base}/cash/${session.id}`} aria-label={t("openNamed", { name: session.cashierName })}>
                         {t("open")}
                       </Link>
                     </Button>
-                  </TableCell>
+                  </TableNumberCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -146,7 +146,7 @@ function MySession() {
         </CardContent>
       </Card>
       {sentBack.rows.map((session: CashSession) => (
-        <p key={session.id} className="rounded-2xl border border-dashed p-4 text-sm">
+        <p key={session.id} className="rounded-lg border border-dashed p-4 text-sm">
           {t("sentBack")}{" "}
           <Link href={`${base}/cash/${session.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
             {t("countAgain")}

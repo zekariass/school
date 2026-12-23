@@ -12,7 +12,7 @@ import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "@/components/co
 import { ConfirmDialog } from "@/components/school/confirm-dialog";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import {
   ank,
@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { TypeBadge } from "./type-badge";
 import { useAnnouncementCapabilities, useRefreshAnnouncements } from "./use-announcements";
 import { pageContainerClass } from "@/components/school/page-header";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * `/s/{slug}/announcements/{id}/report`: for the author and school managers. Delivered, read and acknowledged are
@@ -94,7 +95,7 @@ function Stat({ label, value, of, hint, testId }: { label: string; value: number
   const t = useTranslations("school.announcements.report");
   const pct = of !== undefined ? percent(value, of) : null;
   return (
-    <div className="flex flex-col gap-1 rounded-2xl border bg-card p-4" data-testid={testId}>
+    <div className="flex flex-col gap-1 rounded-lg border bg-card p-4" data-testid={testId}>
       <dt className="text-sm font-semibold text-muted-foreground">{label}</dt>
       <dd className="flex flex-wrap items-baseline gap-x-2">
         <span className="text-3xl font-bold tabular-nums" data-testid={`${testId}-value`}>
@@ -107,8 +108,8 @@ function Stat({ label, value, of, hint, testId }: { label: string; value: number
         ) : null}
       </dd>
       {pct !== null ? (
-        <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
-          <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+        <div className="h-2 overflow-hidden rounded-sm bg-muted" aria-hidden>
+          <div className="h-full rounded-sm bg-primary" style={{ width: `${pct}%` }} />
         </div>
       ) : null}
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
@@ -163,10 +164,10 @@ function ChannelTable({ report }: { report: ReportSummary }) {
           {rows.map(({ key, counts }) => (
             <TableRow key={key} data-testid={`channel-${key}`}>
               <TableHead scope="row" className="font-semibold">{t(`channel.${key}`)}</TableHead>
-              <TableCell className="text-end tabular-nums">{counts.sent}</TableCell>
+              <TableNumberCell>{counts.sent}</TableNumberCell>
               <TableCell className={cn("text-end tabular-nums", counts.failed > 0 && "font-bold text-destructive")}>{counts.failed}</TableCell>
-              <TableCell className="text-end tabular-nums">{counts.skipped}</TableCell>
-              <TableCell className="text-end tabular-nums">{counts.pending}</TableCell>
+              <TableNumberCell>{counts.skipped}</TableNumberCell>
+              <TableNumberCell>{counts.pending}</TableNumberCell>
             </TableRow>
           ))}
         </TableBody>
@@ -225,9 +226,9 @@ function Actions({
       </div>
       <p className="text-xs text-muted-foreground">{t("exportNote")}</p>
       {exportCsv.isError ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="export-error">
+        <Notice tone="danger" role="alert" data-testid="export-error">
           {errorMessage(exportCsv.error, t("exportFailed"))}
-        </p>
+        </Notice>
       ) : null}
       {reminding ? (
         <ConfirmDialog
@@ -270,7 +271,7 @@ function RecipientTable({ schoolId, announcementId, requiresAcknowledgement }: {
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
             data-testid={`recipient-filter-${value}`}
-            className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", filter === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("min-h-10 rounded-md border px-4 text-sm font-medium", filter === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
           >
             {t(`filters.${value}`)}
           </button>

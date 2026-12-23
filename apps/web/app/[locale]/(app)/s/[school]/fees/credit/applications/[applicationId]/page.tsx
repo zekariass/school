@@ -7,7 +7,7 @@ import { isUuid } from "@/lib/feed/ids";
 export default function CreditApplicationPage({ params }: PageProps<"/[locale]/s/[school]/fees/credit/applications/[applicationId]">) {
   // `applicationId` is runtime data: read inside Suspense (cacheComponents).
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-lg" />}>
       <Detail params={params} />
     </Suspense>
   );

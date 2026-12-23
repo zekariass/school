@@ -20,6 +20,7 @@ import type { ClassView } from "@/lib/school/queries";
 import { useIssuedCards } from "./issued-cards-context";
 import { useMethods, useQrProblemText } from "./hooks";
 import { LimitsNotice } from "./limits-notice";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * "Attendance cards" of a class: makes the QR cards of every student without one and opens the print page. The tokens
@@ -79,7 +80,7 @@ export function ClassCards({ cls }: { cls: ClassView }) {
     <Card className="shadow-none" data-testid="class-cards">
       <CardContent className="flex flex-col gap-4">
         <div className="flex items-start gap-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-brand">
+          <span className="grid size-12 shrink-0 place-items-center rounded-md bg-primary/10 text-brand">
             <CreditCardIcon className="size-6" aria-hidden />
           </span>
           <div>
@@ -94,14 +95,14 @@ export function ClassCards({ cls }: { cls: ClassView }) {
           <CheckboxField label={t("replaceLabel")} hint={t("replaceHint")} checked={replace} onChange={setReplace} />
         </div>
         {nothingNew ? (
-          <p role="status" className="rounded-xl bg-muted p-3 text-sm font-medium" data-testid="cards-nothing-new">
+          <Notice tone="neutral" role="status" data-testid="cards-nothing-new">
             {t("nothingNew")}
-          </p>
+          </Notice>
         ) : null}
         {generate.isError && !confirming ? (
-          <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+          <Notice tone="danger" role="alert">
             {problemText(generate.error, t("failed"))}
-          </p>
+          </Notice>
         ) : null}
         <div className="flex flex-wrap items-center gap-3">
           <Button size="lg" disabled={blocked} onClick={start} data-testid="cards-generate">

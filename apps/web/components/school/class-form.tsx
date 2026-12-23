@@ -131,11 +131,11 @@ export function ClassFormDialog({
       onClose={onClose}
       className="sm:max-w-2xl"
     >
-      <div className="flex items-center gap-4 rounded-2xl border p-3">
+      <div className="flex items-center gap-4 rounded-lg border p-3">
         <span
           aria-hidden
           style={{ backgroundColor: color }}
-          className="grid size-16 shrink-0 place-items-center rounded-2xl text-4xl"
+          className="grid size-16 shrink-0 place-items-center rounded-lg text-4xl"
         >
           {icon}
         </span>
@@ -187,7 +187,7 @@ export function ClassFormDialog({
                   <label
                     key={s.id}
                     className={cn(
-                      "flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors",
+                      "flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors",
                       on ? "border-primary bg-primary/10" : "hover:bg-accent",
                     )}
                   >

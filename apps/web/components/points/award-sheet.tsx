@@ -27,6 +27,7 @@ import { showBadges } from "@/lib/points/access";
 import { cn } from "@/lib/utils";
 import { CategoryIcon } from "./category-icon";
 import { useAward } from "./use-award";
+import { Notice } from "@/components/ui/notice";
 
 export type AwardTarget =
   | { kind: "student"; student: ClassPointsStudent }
@@ -101,7 +102,7 @@ export function AwardSheet({
       ) : categories.isError ? (
         <ErrorNotice message={errorMessage(categories.error, t("loadFailed"))} onRetry={() => void categories.refetch()} />
       ) : tiles.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">{t("noSkills")}</p>
+        <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">{t("noSkills")}</p>
       ) : (
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label={t("skills")}>
           {tiles.map((category) => (
@@ -112,7 +113,7 @@ export function AwardSheet({
         </ul>
       )}
 
-      <details className="rounded-xl border p-3">
+      <details className="rounded-lg border p-3">
         <summary className="min-h-11 cursor-pointer text-sm font-semibold leading-[2.75rem]">{t("more")}</summary>
         <div className="flex flex-col gap-3 pt-2">
           <fieldset className="flex flex-col gap-2">
@@ -151,9 +152,9 @@ export function AwardSheet({
         </p>
       ) : null}
       {failure ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {failure}
-        </p>
+        </Notice>
       ) : null}
     </div>
   );
@@ -164,7 +165,7 @@ export function AwardSheet({
         className={cn(
           "max-h-[88dvh] overflow-y-auto sm:max-w-xl",
           // A bottom sheet on phones.
-          "top-auto bottom-0 max-w-full translate-y-0 rounded-b-none rounded-t-3xl sm:top-[50%] sm:bottom-auto sm:max-w-xl sm:translate-y-[-50%] sm:rounded-3xl",
+          "top-auto bottom-0 max-w-full translate-y-0 rounded-b-none rounded-t-3xl sm:top-[50%] sm:bottom-auto sm:max-w-xl sm:translate-y-[-50%] sm:rounded-lg",
         )}
       >
         <DialogHeader className="items-center gap-2 sm:flex-row sm:items-center">
@@ -231,14 +232,14 @@ export function SkillTile({
       onClick={() => onPick(category)}
       style={{ backgroundColor: background, color: readableOn(background) }}
       className={cn(
-        "flex min-h-24 w-full flex-col items-center justify-center gap-1 rounded-2xl p-3 text-center font-bold shadow-sm transition-transform",
+        "flex min-h-24 w-full flex-col items-center justify-center gap-1 rounded-lg p-3 text-center font-bold transition-transform",
         "motion-safe:active:scale-95 motion-safe:hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60",
         category.polarity === "NEEDS_WORK" && "outline-2 -outline-offset-4 outline-dashed outline-current",
       )}
     >
       <CategoryIcon icon={category.icon} className="size-8 text-3xl" />
       <span className="text-sm leading-tight break-words">{category.name}</span>
-      <span aria-hidden className="rounded-full bg-black/15 px-2 py-0.5 text-xs">
+      <span aria-hidden className="rounded-sm bg-black/15 px-2 py-0.5 text-xs">
         {label}
       </span>
     </button>
@@ -266,12 +267,12 @@ function BadgePicker({ student, onAwarded }: { student: ClassPointsStudent; onAw
       ) : badges.isError ? (
         <ErrorNotice message={errorMessage(badges.error, t("badgesFailed"))} onRetry={() => void badges.refetch()} />
       ) : manual.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">{t("noBadges")}</p>
+        <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">{t("noBadges")}</p>
       ) : (
         <ul className="flex flex-col gap-2" aria-label={t("tabBadges")}>
           {manual.map((badge) => (
-            <li key={badge.id} className="flex items-center gap-3 rounded-xl border p-3">
-              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-2xl">
+            <li key={badge.id} className="flex items-center gap-3 rounded-lg border p-3">
+              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-md bg-muted text-2xl">
                 <CategoryIcon icon={badge.icon} fallback="award" className="size-6" />
               </span>
               <div className="min-w-0 flex-1">
@@ -287,9 +288,9 @@ function BadgePicker({ student, onAwarded }: { student: ClassPointsStudent; onAw
         </ul>
       )}
       {award.isError ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {errorMessage(award.error, t("badgeFailed"))}
-        </p>
+        </Notice>
       ) : null}
     </div>
   );

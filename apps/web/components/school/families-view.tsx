@@ -81,7 +81,7 @@ export function FamiliesView() {
           <div className="flex flex-col gap-3">
             <ErrorNotice message={errorMessage(queue.error, tq("loadFailed"))} onRetry={() => void queue.refetch()} />
             {!abilities.canManageLinks ? (
-              <p className="rounded-xl bg-muted/60 p-3 text-sm text-muted-foreground">{tq("restrictedForTeachers")}</p>
+              <p className="rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground">{tq("restrictedForTeachers")}</p>
             ) : null}
           </div>
         ) : items.length === 0 ? (
@@ -139,7 +139,7 @@ function QueueRow({
               {t("contactMatches")}
             </p>
           ) : comparison === "differs" ? (
-            <p className="flex items-center gap-2 rounded-xl bg-warning/15 p-2 text-sm font-medium">
+            <p className="flex items-center gap-2 rounded-lg bg-warning/15 p-2 text-sm font-medium">
               <TriangleAlertIcon className="size-4 shrink-0" aria-hidden />
               {t("contactDiffers")}
             </p>

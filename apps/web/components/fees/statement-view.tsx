@@ -8,7 +8,7 @@ import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/stat
 import { useSchool } from "@/components/school/school-context";
 import { StatTile } from "@/components/school/stat-tile";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
 import { canRecordPayments, canSeeFeeReports } from "@/lib/fees/access";
@@ -91,15 +91,15 @@ export function StatementView({ studentId }: { studentId: string }) {
                 </TableCell>
                 <TableCell>{format(invoice.issueDate)}</TableCell>
                 <TableCell>{format(invoice.dueDate)}</TableCell>
-                <TableCell className="text-end">
+                <TableNumberCell>
                   <Money minor={invoice.totalMinor} currency={invoice.currencyCode} />
-                </TableCell>
-                <TableCell className="text-end">
+                </TableNumberCell>
+                <TableNumberCell>
                   <Money minor={invoice.paidMinor} currency={invoice.currencyCode} />
-                </TableCell>
-                <TableCell className="text-end font-semibold">
+                </TableNumberCell>
+                <TableNumberCell className="font-semibold">
                   <Money minor={invoice.balanceMinor} currency={invoice.currencyCode} />
-                </TableCell>
+                </TableNumberCell>
                 <TableCell>
                   <InvoiceStatusBadge status={invoice.status} />
                 </TableCell>

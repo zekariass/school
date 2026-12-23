@@ -23,6 +23,7 @@ import { tk } from "@/lib/tutors/queries";
 import { invoicePath, sk } from "@/lib/tutors/subscription";
 import { cn } from "@/lib/utils";
 import { Money } from "./fees-ui";
+import { Notice } from "@/components/ui/notice";
 
 /** How often, and how many times, a still unconfirmed payment is read again before the page leaves it to the person. */
 const POLL_MS = 5_000;
@@ -111,7 +112,7 @@ function Status({ paymentId, invoiceId, kind }: { paymentId: string; invoiceId: 
   if (!view || !outcome) {
     if (asked.isPending || stored.isPending) {
       return (
-        <p role="status" className="flex items-center gap-3 rounded-2xl bg-muted p-4">
+        <p role="status" className="flex items-center gap-3 rounded-lg bg-muted p-4">
           <Loader2Icon className="size-5 motion-safe:animate-spin" aria-hidden />
           {t("checking")}
         </p>
@@ -159,13 +160,13 @@ export function ReturnOutcome({
   return (
     <div className="flex flex-col gap-4">
       {error ? (
-        <p role="alert" className="rounded-2xl bg-destructive/10 p-4 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {error}
-        </p>
+        </Notice>
       ) : null}
       <Card className="shadow-none">
         <CardContent className="flex flex-col items-center gap-3 py-8 text-center" data-testid={`payment-${outcome}`}>
-          <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-accent">
+          <span aria-hidden className="grid size-14 place-items-center rounded-lg bg-accent">
             <Icon className={cn("size-7", outcome === "succeeded" ? "text-brand" : "text-foreground")} />
           </span>
           <div role="status" className="flex flex-col gap-2">
@@ -223,7 +224,7 @@ function Unknown({ kind }: { kind: ReturnKind }) {
     return (
       <Card className="shadow-none">
         <CardContent className="flex flex-col items-center gap-3 py-8 text-center" data-testid="payment-unknown">
-          <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-accent">
+          <span aria-hidden className="grid size-14 place-items-center rounded-lg bg-accent">
             <CircleHelpIcon className="size-7" />
           </span>
           <div role="status" className="flex flex-col gap-2">
@@ -240,7 +241,7 @@ function Unknown({ kind }: { kind: ReturnKind }) {
   return (
     <Card className="shadow-none">
       <CardContent className="flex flex-col items-center gap-3 py-8 text-center" data-testid="payment-unknown">
-        <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-accent">
+        <span aria-hidden className="grid size-14 place-items-center rounded-lg bg-accent">
           <CircleHelpIcon className="size-7" />
         </span>
         <div role="status" className="flex flex-col gap-2">

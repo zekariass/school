@@ -19,6 +19,7 @@ import { SP } from "@/lib/school/access";
 import { fetchCampuses, sk } from "@/lib/school/queries";
 import { useMethods, useQrProblemText } from "./hooks";
 import { SessionRunner } from "./session-runner";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * "Show the staff code" (M7e-b): a staff attendance manager opens a rotating code for a campus (or the whole school) for
@@ -89,7 +90,7 @@ function OpenForm({ back }: { back: string }) {
     <Card>
       <CardContent className="flex flex-col gap-5">
         <div className="flex items-start gap-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-brand">
+          <span className="grid size-12 shrink-0 place-items-center rounded-md bg-primary/10 text-brand">
             <QrCodeIcon className="size-6" aria-hidden />
           </span>
           <div>
@@ -98,7 +99,7 @@ function OpenForm({ back }: { back: string }) {
           </div>
         </div>
         {off ? (
-          <div role="status" className="flex flex-col gap-2 rounded-xl border border-warning bg-warning/10 p-4" data-testid="staff-method-off">
+          <div role="status" className="flex flex-col gap-2 rounded-lg border border-warning bg-warning/10 p-4" data-testid="staff-method-off">
             <h2 className="font-bold">{t("offTitle")}</h2>
             <p>{t("offBody")}</p>
           </div>
@@ -138,9 +139,9 @@ function OpenForm({ back }: { back: string }) {
               </FormField>
             </div>
             {open.isError ? (
-              <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="open-error">
+              <Notice tone="danger" role="alert" data-testid="open-error">
                 {problemText(open.error, tOpen("failed"))}
-              </p>
+              </Notice>
             ) : null}
             <div className="flex flex-wrap items-center gap-3">
               <Button size="lg" type="submit" disabled={open.isPending} data-testid="open-code">

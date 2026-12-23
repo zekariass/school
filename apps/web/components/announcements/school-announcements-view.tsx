@@ -65,7 +65,7 @@ export function SchoolAnnouncementsView() {
               aria-pressed={activeTab === value}
               onClick={() => setTab(value)}
               data-testid={`tab-${value}`}
-              className={cn("min-h-11 rounded-full border px-4 text-sm font-semibold", activeTab === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+              className={cn("min-h-11 rounded-md border px-4 text-sm font-semibold", activeTab === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
             >
               {t(`tabs.${value}`)}
             </button>
@@ -93,7 +93,7 @@ export function SchoolAnnouncementsView() {
                 aria-pressed={status === value}
                 onClick={() => setStatus(value)}
                 data-testid={`status-${value}`}
-                className={cn("min-h-10 rounded-full border px-3.5 text-sm font-medium", status === value ? "border-primary bg-primary/10 font-semibold" : "hover:bg-accent")}
+                className={cn("min-h-10 rounded-md border px-3.5 text-sm font-medium", status === value ? "border-primary bg-primary/10 font-semibold" : "hover:bg-accent")}
               >
                 {t(`statusTabs.${value}`)}
               </button>

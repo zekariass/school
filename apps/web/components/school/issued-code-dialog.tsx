@@ -52,11 +52,11 @@ export function IssuedCodeDialog({ sheet, onClose }: { sheet: CodeSheet; onClose
           <DialogTitle>{t("title", { name: entry.displayName })}</DialogTitle>
           <DialogDescription>{t("expires", { date: formatInstant(entry.expiresAt) })}</DialogDescription>
         </DialogHeader>
-        <p className="flex items-start gap-2 rounded-xl bg-warning/15 p-3 text-sm font-medium" role="note">
+        <p className="flex items-start gap-2 rounded-lg bg-warning/15 p-3 text-sm font-medium" role="note">
           <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
           {t("warning")}
         </p>
-        <div className="flex flex-col items-center gap-4 rounded-2xl border p-4">
+        <div className="flex flex-col items-center gap-4 rounded-lg border p-4">
           {text ? (
             <p
               className="font-mono text-3xl font-bold tracking-widest select-all"

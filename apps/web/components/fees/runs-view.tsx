@@ -11,7 +11,7 @@ import { FormDialog } from "@/components/school/form-dialog";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
 import { Link, useRouter } from "@/i18n/navigation";
 import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
@@ -107,8 +107,8 @@ export function RunsView() {
                     <span className="text-muted-foreground"> · {t(`cycles.${run.billingCycle}`)}</span>
                   </TableCell>
                   <TableCell>{run.dryRun ? t("kind.DRY") : t(`kind.${run.trigger}`)}</TableCell>
-                  <TableCell className="text-end tabular-nums">{run.invoicesCreated}</TableCell>
-                  <TableCell className="text-end tabular-nums">{run.invoicesSkipped}</TableCell>
+                  <TableNumberCell>{run.invoicesCreated}</TableNumberCell>
+                  <TableNumberCell>{run.invoicesSkipped}</TableNumberCell>
                   <TableCell>
                     <RunStageBadge run={run} />
                   </TableCell>

@@ -72,14 +72,14 @@ export function LiveList({
         {announcement}
       </div>
       {shown.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">{t("empty")}</p>
+        <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">{t("empty")}</p>
       ) : (
         <ul className="flex max-h-[60dvh] flex-col gap-2 overflow-y-auto pe-1" data-testid="live-entries">
           {shown.map((entry) => (
             <li
               key={entry.checkinId}
               data-testid={`live-entry-${entry.personId}`}
-              className={cn("flex items-center gap-3 rounded-2xl border bg-card p-2.5 transition-colors", recent.has(entry.checkinId) && "border-primary bg-primary/10")}
+              className={cn("flex items-center gap-3 rounded-lg border bg-card p-2.5 transition-colors", recent.has(entry.checkinId) && "border-primary bg-primary/10")}
             >
               <StudentAvatar id={entry.personId} name={entry.displayName} mediaId={entry.avatar?.id} size={40} />
               <div className="min-w-0 flex-1">
