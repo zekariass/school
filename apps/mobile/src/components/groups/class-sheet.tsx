@@ -282,7 +282,7 @@ export function ClassSheet({ mine, onClose }: { mine: ClassMine | null; onClose:
       ) : null}
       {save.isError && !floor ? <ProblemBanner error={save.error} fallbackTitle={t('mobile.groups.tutor.form.saveFailed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
       <Button label={t(mine ? 'mobile.groups.tutor.form.saveChanges' : 'mobile.groups.tutor.form.add')} loading={save.isPending} disabled={busyUpload} onPress={submit} />
-      <Button variant="ghost" label={t('common.cancel')} onPress={onClose} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={onClose} />
     </Sheet>
   );
 }

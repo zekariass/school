@@ -1,6 +1,7 @@
 export { Button, type ButtonProps } from './button';
 export { Card } from './card';
 export { ChoiceChip, type ChoiceChipProps } from './choice-chip';
+export { DividedFrame } from './divided-frame';
 export { EmptyState, type EmptyStateProps } from './empty-state';
 export { ListGroup, ListRow, type ListGroupProps, type ListRowProps } from './list-group';
 export { Notice, type NoticeProps, type NoticeTone } from './notice';

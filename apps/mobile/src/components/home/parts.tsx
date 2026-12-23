@@ -10,16 +10,16 @@ import type { HomeReason, HomeStatus, HomeTime } from '@/lib/home/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { useLessonTime } from '../lessons/parts';
-import { Button, Sheet, Text } from '../ui';
+import { Button, Sheet, Tag, Text } from '../ui';
 
 /** "Payment is arranged directly with the tutor": on every home screen, so nobody looks for a price or a payment. */
 export function PaymentNote() {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   return (
-    <View accessibilityRole="summary" style={{ flexDirection: 'row', gap: spacing[2], alignItems: 'flex-start', padding: spacing[3], borderRadius: radii.xl, backgroundColor: colors.accent }}>
+    <View accessibilityRole="summary" style={{ flexDirection: 'row', gap: spacing[2], alignItems: 'flex-start', padding: spacing[3], borderRadius: radiusRoles.card, backgroundColor: colors.primarySoft }}>
       <SymbolView name={{ ios: 'info.circle', android: 'info', web: 'info' } as SymbolViewProps['name']} size={18} tintColor={colors.brand} />
-      <Text variant="caption" style={{ flex: 1, color: colors.accentForeground }}>
+      <Text variant="caption" style={{ flex: 1, color: colors.brand }}>
         {t('mobile.home.payment.note')}
       </Text>
     </View>
@@ -60,15 +60,11 @@ export function InlineProblem({ error, fallback }: { error: unknown; fallback: s
 /** The chip of a request's state: the colour follows the tone, the meaning is always in the words. */
 export function HomeStatusChip({ status }: { status: string | undefined }) {
   const t = useTranslations();
-  const { colors, radii } = useAppTheme();
   const known: HomeStatus = knownStatus(status);
   const tone = statusTone(known);
-  const color = tone === 'good' ? colors.success : tone === 'bad' ? colors.destructive : colors.mutedForeground;
   return (
-    <View style={{ alignSelf: 'flex-start', borderRadius: radii.full, borderWidth: 1, borderColor: color, paddingHorizontal: 10, paddingVertical: 2 }}>
-      <Text variant="caption" dense style={{ color }}>
-        {t(`mobile.home.status.${known}`)}
-      </Text>
+    <View style={{ alignSelf: 'flex-start' }}>
+      <Tag tone={tone === 'good' ? 'success' : tone === 'bad' ? 'danger' : 'neutral'} label={t(`mobile.home.status.${known}`)} />
     </View>
   );
 }
@@ -107,7 +103,7 @@ export function TimesList({ times, label }: { times: readonly HomeTime[]; label:
 /** Times to tick: all ticked by default; each is a checkbox of at least 44 points. */
 export function TimeChoice({ legend, times, selected, onToggle }: { legend: string; times: readonly HomeTime[]; selected: ReadonlySet<string>; onToggle: (key: string) => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const lessonTime = useLessonTime();
   return (
     <View accessibilityLabel={legend} style={{ gap: spacing[2] }}>
@@ -123,7 +119,7 @@ export function TimeChoice({ legend, times, selected, onToggle }: { legend: stri
             accessibilityLabel={label}
             accessibilityState={{ checked: on }}
             onPress={() => onToggle(key)}
-            style={{ minHeight: minTouchTarget, flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radii.xl, borderWidth: 1, borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.accent : colors.card }}>
+            style={{ minHeight: minTouchTarget, flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.primarySoft : colors.card }}>
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: on ? colors.primary : colors.mutedForeground, backgroundColor: on ? colors.primary : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
               {on ? <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' } as SymbolViewProps['name']} size={14} tintColor={colors.primaryForeground} /> : null}
             </View>
@@ -160,7 +156,7 @@ export function ReasonAction({
   onDone: () => void;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const reasonText = useReasonText();
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState<HomeReason | null>(null);
@@ -203,7 +199,7 @@ export function ReasonAction({
                   accessibilityLabel={reasonText(candidate)}
                   accessibilityState={{ selected: on }}
                   onPress={() => setCode(candidate)}
-                  style={{ minHeight: minTouchTarget, justifyContent: 'center', paddingHorizontal: spacing[4], borderRadius: radii.xl, borderWidth: 1, borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.accent : colors.card }}>
+                  style={{ minHeight: minTouchTarget, justifyContent: 'center', paddingHorizontal: spacing[4], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.primarySoft : colors.card }}>
                   <Text>{reasonText(candidate)}</Text>
                 </Pressable>
               );
@@ -211,7 +207,7 @@ export function ReasonAction({
           </View>
           {error ? <InlineProblem error={error} fallback={t('mobile.home.action.failed')} /> : null}
           <Button variant={destructive ? 'destructive' : 'primary'} label={confirmLabel} disabled={!code} loading={pending} onPress={() => void confirm()} />
-          <Button variant="ghost" label={t('common.cancel')} onPress={close} />
+          <Button variant="secondary" label={t('common.cancel')} onPress={close} />
         </Sheet>
       ) : null}
     </>

@@ -184,7 +184,7 @@ export function HomeRequestSheet({ tutorId, service, onClose }: { tutorId: strin
           />
         ) : null}
         <Button label={t('mobile.home.form.submit')} loading={send.isPending} disabled={send.isPending} onPress={submit} />
-        <Button variant="ghost" label={t('common.cancel')} onPress={onClose} />
+        <Button variant="secondary" label={t('common.cancel')} onPress={onClose} />
         {/* Inside the sheet's own modal: a second modal opened beside one that is up cannot be presented on iOS. */}
         {adding ? <LearnerSheet learner={null} onClose={() => setAdding(false)} /> : null}
       </Sheet>

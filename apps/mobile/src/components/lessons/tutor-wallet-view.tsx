@@ -10,7 +10,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 import { useMoney } from '../fees/fee-ui';
 import { PayoutsPanel } from '../payouts/payouts-panel';
 import { Failure, NeedsConnection } from '../tutor-directory/states';
-import { Button, Card, EmptyState, Text } from '../ui';
+import { Button, DividedFrame, EmptyState, SectionLabel, Text } from '../ui';
 
 /**
  * The tutor's wallet: per currency pending (completed lessons inside the dispute window), available, the platform's commission and
@@ -30,7 +30,7 @@ export function TutorWalletView() {
       {walletIsEmpty(balances) ? (
         <EmptyState icon={{ ios: 'creditcard', android: 'account_balance_wallet' }} title={t('mobile.lessons.wallet.emptyTitle')} body={t('mobile.lessons.wallet.emptyBody')} />
       ) : (
-        balances.map((balance) => <Balance key={balance.currencyCode} balance={balance} />)
+        balances.map((balance) => <Balance key={balance.currencyCode} balance={balance} showCurrency={balances.length > 1} />)
       )}
       <PayoutsPanel />
       <Ledger />
@@ -38,25 +38,30 @@ export function TutorWalletView() {
   );
 }
 
-function Balance({ balance }: { balance: WalletBalance }) {
+function Balance({ balance, showCurrency }: { balance: WalletBalance; showCurrency: boolean }) {
   const t = useTranslations();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const money = useMoney();
   const currency = balance.currencyCode;
   if (!currency) return null;
   const line = (label: string, minor: number | undefined) => (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: spacing[4], paddingVertical: spacing[3] }}>
       <Text style={{ flex: 1 }}>{label}</Text>
-      <Text variant="label">{money(minor ?? 0, currency)}</Text>
+      <Text variant="heading">{money(minor ?? 0, currency)}</Text>
     </View>
   );
   return (
-    <Card accessibilityLabel={`${t('mobile.lessons.wallet.balance')} ${currency}`}>
-      <Text variant="heading">{currency}</Text>
-      {line(t('mobile.lessons.wallet.available'), balance.availableMinor)}
-      {line(t('mobile.lessons.wallet.pending'), balance.pendingMinor)}
-      {line(t('mobile.lessons.wallet.commission'), balance.commissionTotalMinor)}
-      {line(t('mobile.lessons.wallet.payouts'), balance.payoutsTotalMinor)}
-    </Card>
+    <View accessibilityLabel={`${t('mobile.lessons.wallet.balance')} ${currency}`} style={{ gap: spacing[3] }}>
+      <View style={{ borderWidth: 2, borderColor: colors.primary, borderRadius: radiusRoles.card, backgroundColor: colors.card, padding: spacing[4], gap: spacing[1] }}>
+        <Text variant="caption">{showCurrency ? `${t('mobile.lessons.wallet.available')} · ${currency}` : t('mobile.lessons.wallet.available')}</Text>
+        <Text variant="display">{money(balance.availableMinor ?? 0, currency)}</Text>
+      </View>
+      <DividedFrame>
+        {line(t('mobile.lessons.wallet.pending'), balance.pendingMinor)}
+        {line(t('mobile.lessons.wallet.commission'), balance.commissionTotalMinor)}
+        {line(t('mobile.lessons.wallet.payouts'), balance.payoutsTotalMinor)}
+      </DividedFrame>
+    </View>
   );
 }
 
@@ -71,18 +76,21 @@ function Ledger() {
   if (rows.length === 0) return <Text tone="muted">{t('mobile.lessons.wallet.ledgerEmpty')}</Text>;
   return (
     <View accessibilityLabel={t('mobile.lessons.wallet.ledger')} style={{ gap: spacing[2] }}>
-      <Text variant="heading">{t('mobile.lessons.wallet.ledger')}</Text>
-      {rows.map((entry) => (
-        <EntryRow key={entry.id} entry={entry} border={colors.border} />
-      ))}
+      <SectionLabel label={t('mobile.lessons.wallet.ledger')} />
+      <DividedFrame>
+        {rows.map((entry) => (
+          <EntryRow key={entry.id} entry={entry} border={colors.border} />
+        ))}
+      </DividedFrame>
       {entries.isError ? <Failure error={entries.error} fallback={t('mobile.lessons.wallet.ledgerFailed')} onRetry={() => void entries.fetchNextPage()} /> : null}
       {entries.hasNextPage && !entries.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={entries.isFetchingNextPage} onPress={() => void entries.fetchNextPage()} /> : null}
     </View>
   );
 }
 
-function EntryRow({ entry, border }: { entry: WalletEntry; border: string }) {
+function EntryRow({ entry }: { entry: WalletEntry; border: string }) {
   const t = useTranslations();
+  const { colors } = useAppTheme();
   const money = useMoney();
   const formatInstant = useFormatInstant();
   const type = knownEntryType(entry.entryType);
@@ -90,12 +98,12 @@ function EntryRow({ entry, border }: { entry: WalletEntry; border: string }) {
   const amount = entry.amountMinor !== undefined && entry.currencyCode ? `${sign}${money(entry.amountMinor, entry.currencyCode)}` : '';
   const when = entry.createdAt ? formatInstant(entry.createdAt) : '';
   return (
-    <View accessible accessibilityLabel={[t(`mobile.lessons.wallet.entry.${type}`), amount, when].filter(Boolean).join(', ')} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: border }}>
+    <View accessible accessibilityLabel={[t(`mobile.lessons.wallet.entry.${type}`), amount, when].filter(Boolean).join(', ')} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
       <View style={{ flex: 1 }}>
         <Text>{t(`mobile.lessons.wallet.entry.${type}`)}</Text>
         {when ? <Text variant="caption">{when}</Text> : null}
       </View>
-      <Text variant="label">{amount}</Text>
+      <Text variant="heading" style={sign === '+' ? { color: colors.success } : undefined}>{amount}</Text>
     </View>
   );
 }

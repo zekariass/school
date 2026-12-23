@@ -6,6 +6,7 @@ import { formatMoney } from '@/lib/fees/money';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { RATE_FROM_LABEL } from '@/lib/tutor-directory/labels';
 import type { DirectoryCard, RateView } from '@/lib/tutor-directory/types';
+import { avatarRadius } from '@/lib/theme/controls';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { FeedImage } from '../feed/feed-image';
@@ -14,13 +15,13 @@ import { Tag } from '../ui';
 /** The listing photo: a small rendition, kept in memory only; a plain mark without one. */
 export function TutorPhoto({ mediaId, name, large = false, compact = false }: { mediaId: string | undefined; name: string; large?: boolean; compact?: boolean }) {
   const t = useTranslations();
-  const { colors, radii } = useAppTheme();
-  const size = large ? 128 : compact ? 52 : 64;
-  const frame = { width: size, height: size, borderRadius: radii['2xl'] };
+  const { colors } = useAppTheme();
+  const size = large ? 88 : compact ? 52 : 64;
+  const frame = { width: size, height: size, borderRadius: avatarRadius(size) };
   if (mediaId) return <FeedImage mediaId={mediaId} available={[]} variant={large ? 'SMALL' : 'THUMB'} label={t('tutorDirectory.photoAlt', { name })} style={frame} />;
   return (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[frame, { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.muted }]}>
-      <SymbolView name={{ ios: 'person.fill', android: 'person', web: 'person' }} size={size / 2} tintColor={colors.mutedForeground} />
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[frame, { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft }]}>
+      <SymbolView name={{ ios: 'person.fill', android: 'person', web: 'person' }} size={size / 2} tintColor={colors.brand} />
     </View>
   );
 }

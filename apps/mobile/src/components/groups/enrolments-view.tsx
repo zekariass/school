@@ -66,7 +66,7 @@ function Rows({ scope }: { scope: EnrolmentScope }) {
         icon={{ ios: 'person.3.fill', android: 'groups' }}
         title={t(scope === 'UPCOMING' ? 'mobile.groups.mine.emptyUpcomingTitle' : 'mobile.groups.mine.emptyPastTitle')}
         body={t(scope === 'UPCOMING' ? 'mobile.groups.mine.emptyUpcomingBody' : 'mobile.groups.mine.emptyPastBody')}>
-        {scope === 'UPCOMING' ? <Button variant="ghost" label={t('mobile.groups.mine.find')} onPress={() => router.replace('/tutor-directory/group-classes')} /> : null}
+        {scope === 'UPCOMING' ? <Button variant="secondary" label={t('mobile.groups.mine.find')} onPress={() => router.replace('/tutor-directory/group-classes')} /> : null}
       </EmptyState>
     );
   }
@@ -84,7 +84,7 @@ function Rows({ scope }: { scope: EnrolmentScope }) {
 
 function Row({ enrolment }: { enrolment: GroupEnrolment }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const times = useGroupTimes();
   const status = knownEnrolmentStatus(enrolment.status);
   const paid = status === 'CONFIRMED';
@@ -103,7 +103,7 @@ function Row({ enrolment }: { enrolment: GroupEnrolment }) {
         accessibilityRole="button"
         accessibilityLabel={[enrolment.classTitle, tutor, learner, next?.startsAt ? times.when(next.startsAt) : '', statusText].filter(Boolean).join(', ')}
         onPress={open}
-        style={{ gap: spacing[1], padding: spacing[4], borderRadius: radii['2xl'], borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+        style={{ gap: spacing[1], padding: spacing[4], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
         <Pill label={statusText} tone={enrolmentTone(status)} />
         <Text variant="heading">{enrolment.classTitle ?? ''}</Text>
         <Text>{t('mobile.groups.list.with', { name: tutor })}</Text>

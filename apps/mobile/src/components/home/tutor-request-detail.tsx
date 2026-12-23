@@ -116,7 +116,7 @@ function Body({ request, requestId }: { request: TutorRequest; requestId: string
         </Card>
       ) : null}
 
-      {caps?.canPropose ? <Button variant="ghost" label={t('mobile.home.tutor.propose')} onPress={() => setProposing(true)} /> : null}
+      {caps?.canPropose ? <Button variant="secondary" label={t('mobile.home.tutor.propose')} onPress={() => setProposing(true)} /> : null}
       {caps?.canDecline ? (
         <ReasonAction
           label={t('mobile.home.tutor.decline')}
@@ -185,7 +185,7 @@ function CompleteSheet({ requestId, onClose, onDone }: { requestId: string; onCl
       <Text>{t('mobile.home.tutor.completeBody')}</Text>
       {error ? <InlineProblem error={error} fallback={t('mobile.home.tutor.completeFailed')} /> : null}
       <Button label={t('mobile.home.tutor.completeConfirm')} loading={pending} disabled={pending} onPress={() => void confirm()} />
-      <Button variant="ghost" label={t('common.cancel')} onPress={onClose} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={onClose} />
     </Sheet>
   );
 }
@@ -249,7 +249,7 @@ function ProposeSheet({ request, requestId, onClose, onDone }: { request: TutorR
       />
       {error ? <InlineProblem error={error} fallback={t('mobile.home.propose.failed')} /> : null}
       <Button label={t('mobile.home.propose.submit')} loading={pending} disabled={pending} onPress={() => void submit()} />
-      <Button variant="ghost" label={t('common.cancel')} onPress={onClose} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={onClose} />
     </Sheet>
   );
 }

@@ -38,7 +38,7 @@ const BIO_LINES = 5;
 export function ProfileView({ profile }: { profile: DirectoryProfile }) {
   const t = useTranslations();
   const { locale } = usePreferences();
-  const { spacing } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
   const languages = profile.languages ?? [];
   const locations = profile.locations ?? [];
   const availability = profile.availability ?? [];
@@ -55,7 +55,7 @@ export function ProfileView({ profile }: { profile: DirectoryProfile }) {
           {profile.verified ? <VerifiedMark /> : null}
           {profile.yearsExperience !== undefined ? <Text variant="caption">{t('tutorDirectory.years', { years: profile.yearsExperience })}</Text> : null}
           {/* Only what the API sent: a missing value says nothing (the booking bar may still offer a lesson). */}
-          {profile.settings?.acceptingLearners === true ? <Text variant="caption">{t('tutorDirectory.accepting.yes')}</Text> : null}
+          {profile.settings?.acceptingLearners === true ? <Text variant="caption" style={{ color: colors.success }}>{t('tutorDirectory.accepting.yes')}</Text> : null}
           {profile.settings?.acceptingLearners === false ? <Text variant="caption">{t('tutorDirectory.accepting.no')}</Text> : null}
           <RatingSummary rating={profile.rating} recentlyBooked={profile.recentlyBooked} />
         </View>
@@ -142,7 +142,8 @@ function HeaderActions({ tutorId, name, saved: initial }: { tutorId: string | un
     <View style={{ flexDirection: 'row', gap: spacing[2] }}>
       <View style={{ flex: 1 }}>
         <Button
-          variant="ghost"
+          variant="secondary"
+          size="medium"
           label={t(saved ? 'mobile.tutoring.profile.saved' : 'mobile.tutoring.profile.save')}
           accessibilityLabel={t(saved ? 'mobile.tutoring.save.remove' : 'mobile.tutoring.save.add', { name })}
           accessibilityState={{ selected: saved, disabled: busy, busy }}
@@ -152,7 +153,7 @@ function HeaderActions({ tutorId, name, saved: initial }: { tutorId: string | un
       </View>
       {url ? (
         <View style={{ flex: 1 }}>
-          <Button variant="ghost" label={t('mobile.tutoring.profile.share')} onPress={() => void Share.share({ message: url }).catch(() => undefined)} />
+          <Button variant="secondary" size="medium" label={t('mobile.tutoring.profile.share')} onPress={() => void Share.share({ message: url }).catch(() => undefined)} />
         </View>
       ) : null}
     </View>
@@ -256,16 +257,16 @@ function SubjectsSection({ profile }: { profile: DirectoryProfile }) {
 }
 
 function Expandable({ title, children, startOpen = false }: { title: string; children: ReactNode; startOpen?: boolean }) {
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const [open, setOpen] = useState(startOpen);
   return (
-    <View style={{ borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
+    <View style={{ borderRadius: radiusRoles.control, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={title}
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen((current) => !current)}
-        style={{ minHeight: minTouchTarget, flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingHorizontal: spacing[4], backgroundColor: colors.muted }}>
+        style={{ minHeight: minTouchTarget, flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingHorizontal: spacing[4], backgroundColor: colors.raised }}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <SymbolView name={{ ios: open ? 'minus' : 'plus', android: open ? 'remove' : 'add', web: open ? 'remove' : 'add' } as SymbolViewProps['name']} size={16} tintColor={colors.brand} />
         </View>

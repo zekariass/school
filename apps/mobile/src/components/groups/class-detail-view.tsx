@@ -112,7 +112,7 @@ function Body({ group }: { group: GroupClass }) {
       <Card>
         <Text variant="heading">{t('mobile.groups.class.tutor')}</Text>
         <TutorLine tutor={group.tutor} />
-        {tutorId ? <Button variant="ghost" label={t('mobile.groups.class.viewTutor')} onPress={() => router.push({ pathname: '/tutor-directory/[tutorId]', params: { tutorId } })} /> : null}
+        {tutorId ? <Button variant="secondary" label={t('mobile.groups.class.viewTutor')} onPress={() => router.push({ pathname: '/tutor-directory/[tutorId]', params: { tutorId } })} /> : null}
         <MessageTutorButton tutorId={tutorId} accepting={undefined} />
       </Card>
 
@@ -181,7 +181,7 @@ function TimesSheet({ group, home, onClose }: { group: GroupClass; home: boolean
 
 function TimeBlock({ time, home, onEnrol }: { time: WeeklyTime; home: boolean; onEnrol: () => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const money = useMoney();
   const times = useGroupTimes();
   const full = isFullTime(time);
@@ -189,7 +189,7 @@ function TimeBlock({ time, home, onEnrol }: { time: WeeklyTime; home: boolean; o
   const currency = time.currencyCode;
   const zoneNote = times.classZone(time);
   return (
-    <View style={{ gap: spacing[1], padding: spacing[4], borderRadius: radii['2xl'], borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+    <View style={{ gap: spacing[1], padding: spacing[4], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
       <Text variant="heading">{times.short(time)}</Text>
       <Text variant="caption">{times.weekday(time)}</Text>
       {time.firstSessionAt ? <Text>{t('mobile.groups.times.nextClass', { date: times.when(time.firstSessionAt) })}</Text> : null}

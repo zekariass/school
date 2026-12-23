@@ -67,7 +67,7 @@ function Requests({ status }: { status: HomeStatus | undefined }) {
 function Row({ request }: { request: TutorRequest }) {
   const t = useTranslations();
   const { locale } = usePreferences();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const lessonTime = useLessonTime();
   const ageText = useAgeBandText();
   const first = currentTimes(request);
@@ -85,7 +85,7 @@ function Row({ request }: { request: TutorRequest }) {
       onPress={() => {
         if (request.id) router.push({ pathname: '/tutor-services/home-requests/[requestId]', params: { requestId: request.id } });
       }}
-      style={{ gap: spacing[1], padding: spacing[4], borderRadius: radii['2xl'], borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+      style={{ gap: spacing[1], padding: spacing[4], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
       <HomeStatusChip status={status} />
       <Text variant="heading">{title}</Text>
       {detail ? <Text variant="caption">{detail}</Text> : null}

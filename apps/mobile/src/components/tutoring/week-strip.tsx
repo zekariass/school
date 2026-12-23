@@ -37,7 +37,7 @@ export function WeekStrip({
 }) {
   const t = useTranslations();
   const { locale, calendar } = usePreferences();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, borderWidths, spacing, minTouchTarget } = useAppTheme();
   const formatDay = useFormatCivilDate();
 
   const arrow = (ios: string, android: string, label: string, enabled: boolean, onPress: () => void) => (
@@ -54,7 +54,7 @@ export function WeekStrip({
   );
 
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.muted, borderRadius: radii.xl, paddingVertical: spacing[2] }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.raised, borderRadius: radiusRoles.control, borderWidth: borderWidths.control, borderColor: colors.borderStrong, paddingVertical: spacing[2] }}>
       {arrow('chevron.left', 'chevron_left', t('mobile.tutoring.book.earlierWeek'), limits.canGoBack, onPrevious)}
       <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
         {days.map((day) => {

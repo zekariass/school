@@ -7,7 +7,7 @@ import { isDraftNotice } from '@/lib/tutor-inquiries/model';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 import type { InquiryNotice } from '@/lib/tutor-inquiries/types';
 
-import { Sheet, Text } from '../ui';
+import { Notice, Sheet, Text } from '../ui';
 
 /**
  * The safety notice at the top of the conversation, for both sides: the API's own title and text (a published policy text of the
@@ -15,7 +15,7 @@ import { Sheet, Text } from '../ui';
  */
 export function NoticeBar({ notice }: { notice: InquiryNotice }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -32,9 +32,9 @@ export function NoticeBar({ notice }: { notice: InquiryNotice }) {
           padding: spacing[3],
           marginHorizontal: spacing[4],
           marginTop: spacing[2],
-          borderRadius: radii.xl,
+          borderRadius: radiusRoles.card,
           backgroundColor: colors.card,
-          borderWidth: 1,
+          borderWidth: 2,
           borderColor: colors.primary,
         }}>
         <SymbolView name={{ ios: 'shield.fill', android: 'shield', web: 'shield' }} size={20} tintColor={colors.brand} />
@@ -57,7 +57,7 @@ export function NoticeBar({ notice }: { notice: InquiryNotice }) {
       </Pressable>
       {open ? (
         <Sheet visible title={notice.title} titleLanguage={notice.languageCode} onClose={() => setOpen(false)}>
-          {isDraftNotice(notice) ? <Text tone="destructive">{t('mobile.tutorInquiries.notice.draft')}</Text> : null}
+          {isDraftNotice(notice) ? <Notice tone="danger">{t('mobile.tutorInquiries.notice.draft')}</Notice> : null}
           <Text accessibilityLanguage={notice.languageCode}>{notice.content}</Text>
         </Sheet>
       ) : null}

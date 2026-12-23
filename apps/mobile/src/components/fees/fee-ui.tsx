@@ -1,4 +1,4 @@
-import { Children, useCallback, type ReactNode } from 'react';
+import { useCallback } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -6,9 +6,10 @@ import { formatMoney } from '@/lib/fees/money';
 import { useCurrencyUnits } from '@/lib/fees/queries';
 import type { InvoiceStatus } from '@/lib/fees/types';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
-import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Button, EmptyState, Tag } from '../ui';
+
+export { DividedFrame } from '../ui';
 
 /** An amount of the API (minor units and the currency's code) in the language of the app. */
 export function useMoney() {
@@ -45,19 +46,4 @@ export function FeesNeedConnection({ onRetry }: { onRetry?: () => void }) {
 export function FeesOff() {
   const t = useTranslations();
   return <EmptyState icon={{ ios: 'banknote', android: 'payments' }} title={t('mobile.fees.off.title')} body={t('mobile.fees.off.body')} />;
-}
-
-/** Rows in one framed surface (the card fill, a hairline, radius 8) with a hairline between them: lines, instalments and totals of an invoice or a receipt. */
-export function DividedFrame({ children }: { children: ReactNode }) {
-  const { colors, radiusRoles, borderWidths } = useAppTheme();
-  const rows = Children.toArray(children);
-  return (
-    <View style={{ backgroundColor: colors.card, borderRadius: radiusRoles.card, borderWidth: borderWidths.hairline, borderColor: colors.border, overflow: 'hidden' }}>
-      {rows.map((row, index) => (
-        <View key={index} style={index > 0 ? { borderTopWidth: borderWidths.hairline, borderTopColor: colors.border } : undefined}>
-          {row}
-        </View>
-      ))}
-    </View>
-  );
 }

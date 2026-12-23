@@ -61,7 +61,7 @@ function Search({ capabilities }: { capabilities: DirectoryCapabilities }) {
           <EmptyState icon={ICON} title={t('mobile.tutoring.find.emptyTitle')} body={t(filtered ? 'mobile.tutoring.find.emptyFiltered' : 'mobile.tutoring.find.empty')}>
             {filtered ? (
               <Button
-                variant="ghost"
+                variant="secondary"
                 label={t('mobile.tutoring.filters.reset')}
                 onPress={() => {
                   setFiltersKey((key) => key + 1);
