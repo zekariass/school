@@ -194,7 +194,7 @@ export function ProfileView({
 export function VerifiedBadge() {
   const t = useTranslations("tutorDirectory");
   return (
-    <Badge className="w-fit gap-1">
+    <Badge variant="success" className="w-fit gap-1">
       <BadgeCheckIcon className="size-3.5" aria-hidden />
       {t("verified")}
     </Badge>

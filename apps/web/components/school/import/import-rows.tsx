@@ -187,7 +187,7 @@ function RowBadges({ row, decision }: { row: ImportRow; decision: Resolution | n
   return (
     <>
       {applied ? (
-        <Badge variant="default">{t(`applied.${applied}`)}</Badge>
+        <Badge variant={applied === "CREATED" || applied === "UPDATED" ? "success" : "secondary"}>{t(`applied.${applied}`)}</Badge>
       ) : decision ? (
         <Badge variant="secondary">{t(`decided.${decision}`)}</Badge>
       ) : row.status === "DUPLICATE" ? (

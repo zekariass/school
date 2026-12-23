@@ -149,7 +149,7 @@ function Answers({ answers, fields }: { answers: readonly AttemptAnswer[]; field
         <li key={answer.questionId} className="flex flex-col gap-2 rounded-2xl border p-3" data-testid="graded-answer">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-bold text-muted-foreground">{tq("number", { number: index + 1 })}</span>
-            {answer.needsGrading ? <Badge>{t("waiting")}</Badge> : null}
+            {answer.needsGrading ? <Badge variant="warning">{t("waiting")}</Badge> : null}
             {answer.gradedByTeacher ? <Badge variant="outline">{t("byTeacher")}</Badge> : null}
           </div>
           <p className="font-semibold break-words whitespace-pre-wrap">{answer.prompt}</p>

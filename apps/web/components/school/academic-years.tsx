@@ -110,7 +110,7 @@ export function YearsTab() {
                         </span>
                       </button>
                       <div className="flex flex-wrap items-center gap-2">
-                        {year.current ? <Badge>{t("current")}</Badge> : null}
+                        {year.current ? <Badge variant="success">{t("current")}</Badge> : null}
                         <Badge variant="outline">{t(`status.${year.status}`)}</Badge>
                         {!year.current && year.status !== "CLOSED" ? (
                           <Button
