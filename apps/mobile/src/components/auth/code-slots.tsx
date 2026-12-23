@@ -25,7 +25,7 @@ export interface CodeSlotsProps extends Omit<TextInputProps, 'style' | 'value' |
  * the picture of it (hidden from screen readers). The code never leaves component state.
  */
 export function CodeSlots({ label, length, value, onChangeText, error, editable = true, ref, ...props }: CodeSlotsProps) {
-  const { colors, radii, spacing, minTouchTarget, text } = useAppTheme();
+  const { colors, radiusRoles, borderWidths, spacing, minTouchTarget, text } = useAppTheme();
   const [focused, setFocused] = useState(false);
   useAnnounce(error);
   const active = focused && editable ? Math.min(value.length, length - 1) : -1;
@@ -44,10 +44,10 @@ export function CodeSlots({ label, length, value, onChangeText, error, editable 
                   minHeight: minTouchTarget + 16,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  borderRadius: radii.lg,
-                  borderWidth: error || index === active ? 2 : 1,
-                  borderColor: error ? colors.destructive : index === active ? colors.primary : colors.input,
-                  backgroundColor: colors.card,
+                  borderRadius: radiusRoles.control,
+                  borderWidth: error || index === active ? borderWidths.focus : borderWidths.control,
+                  borderColor: error ? colors.destructive : index === active ? colors.ring : colors.input,
+                  backgroundColor: colors.raised,
                   opacity: editable ? 1 : 0.55,
                 }}>
                 <Text variant="title" dense>
