@@ -10,7 +10,7 @@ export default function FamilyExamsStack() {
   const header = useStackHeader();
   return (
     <Stack screenOptions={{ ...header, title: '', headerLeft: () => <HeaderBack /> }}>
-      <Stack.Screen name="[studentId]" options={{ title: t('mobile.familyExams.title') }} />
+      <Stack.Screen name="[studentId]" options={{ headerTitle: '', title: t('mobile.familyExams.title') }} />
     </Stack>
   );
 }

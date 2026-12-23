@@ -14,9 +14,9 @@ export default function GradingStack() {
   const header = useStackHeader();
   return (
     <Stack screenOptions={{ ...header, title: '', headerLeft: () => <HeaderBack /> }}>
-      <Stack.Screen name="results" options={{ title: t('family.grading.title') }} />
-      <Stack.Screen name="class/[classId]" options={{ title: t('mobile.grading.teacher.title') }} />
-      <Stack.Screen name="assessment/[assessmentId]" options={{ title: t('mobile.grading.teacher.assessment') }} />
+      <Stack.Screen name="results" options={{ headerTitle: '', title: t('family.grading.title') }} />
+      <Stack.Screen name="class/[classId]" options={{ headerTitle: '', title: t('mobile.grading.teacher.title') }} />
+      <Stack.Screen name="assessment/[assessmentId]" options={{ headerTitle: '', title: t('mobile.grading.teacher.assessment') }} />
     </Stack>
   );
 }

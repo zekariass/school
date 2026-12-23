@@ -172,7 +172,7 @@ function RootNavigator() {
           <Stack.Screen name="attendance-qr" />
           {/* The manager's staff roll (M7d): online only; who sees an entry point comes from /me, the API checks again. */}
           <Stack.Screen name="staff-attendance" options={{ ...header, headerTitle: '', title: t('mobile.attendance.staff.title'), headerLeft: () => <HeaderBack /> }} />
-          <Stack.Screen name="notifications" options={{ ...header, title: t('mobile.notifications.title') }} />
+          <Stack.Screen name="notifications" options={{ ...header, headerTitle: '', title: t('mobile.notifications.title'), headerLeft: () => <HeaderBack /> }} />
           {/* Guardians decide on consent requests. */}
           <Stack.Screen name="consent" options={{ ...header, title: t('consent.title') }} />
           {/* Settings → Password: set or change the account's password. */}

@@ -10,8 +10,8 @@ export default function QuizzesStack() {
   const header = useStackHeader();
   return (
     <Stack screenOptions={{ ...header, title: '', headerLeft: () => <HeaderBack /> }}>
-      <Stack.Screen name="child/[studentId]" options={{ title: t('family.quizzes.title') }} />
-      <Stack.Screen name="mine" options={{ title: t('family.quizzes.title') }} />
+      <Stack.Screen name="child/[studentId]" options={{ headerTitle: '', title: t('family.quizzes.title') }} />
+      <Stack.Screen name="mine" options={{ headerTitle: '', title: t('family.quizzes.title') }} />
       <Stack.Screen name="attempt/[attemptId]" options={{ title: t('family.quizzes.title') }} />
       <Stack.Screen name="review/[quizId]" options={{ title: t('family.quizzes.title') }} />
     </Stack>
