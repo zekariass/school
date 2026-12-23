@@ -168,3 +168,137 @@ Same branch (`design/new-look-screens-mobile`). Source: Figma sections ASG, GRD,
 2. **Feed post cards** are now separate cards (as in the design) instead of full-width rows with a divider: a longer scroll for the same number of posts.
 3. **Notification icons per type** need a product decision on the type list.
 4. **Visual check** at 390 pt, largest font size, light and dark: especially the timetable day frames, the feed tabs, the messages bubbles (white text on the primary fill) and the stacked chips rows.
+
+---
+
+# Part 3 (family, fees, tutoring, settings, forms)
+
+Same branch (`design/new-look-screens-mobile`). Source: Figma sections FAM, FEE, DOC, TD, INQ, TS, ROOM, SET, SH and the six forms QUIZ-04, ANN-04, CAL-03, MSG-04, MSG-05, PORT-03 (dark frames; the principal frame of each family was compared, the rest follow from them). Only `apps/mobile` (and one sentence of `CLAUDE.md`) changed. No behaviour, privacy rule (memory-only data, protected address reveal, sealed tokens, payout accounts masked), payment rule, capability check, accessibility rule, i18n key or test changed; no catalog key was added or removed; no new copy.
+
+## New shared pieces (`components/ui`)
+
+| Piece | What it is |
+|---|---|
+| `RadioRow` | One option of an exclusive list in a sheet or form (transcript purpose, report reason, learner, area, class): a full-width 48 pt row with a round mark, the label and an optional line; the chosen one has the soft brand fill and a 2 px primary border. Replaces about ten hand-made radio rows (`LearnerChoice` of the lesson, group enrolment and place request is now one). |
+| `DividedFrame` | Rows in one framed surface with a hairline between them (invoice lines, instalments and totals, wallet figures and ledger, switches of the services, notification switches, channel switches, service status). |
+| `ListRow` `initials` | The person's initials in the soft tile instead of an icon (new message, class students). |
+| `SettingsSection` (`components/account`) | Overline and rule, one line of help and the controls under it, with no card around them. |
+
+## Per family
+
+**Family (FAM-01..03).** Child page: back-only header, avatar, name and school under it, doors as before (`ActionTiles`), "home points given" is a success `Notice`, "Back" of the not-found state is secondary. Attendance: page title, "Report sent" success `Notice`, the history is a `ListGroup` (status tile, date and class, the status word in its colour), no-access is a neutral `Notice`; the absence sheet has `ChoiceChip` reasons, a raised bordered day stepper and a danger `Notice` for the form errors. Consent: back-only header, `ScreenBand` title with the subtitle, the child's name in Title 2 with the school under it, an info `Notice` ("recorded for Liya only"), one card per item (a 2 px red border when the text changed, the decision with its icon and colour, Allow and Don't allow side by side, Withdraw alone as secondary), "Your own agreements" as a section label.
+
+**Fees and documents (FEE-01..07, DOC-01).** Fees: back-only header, title and subtitle, Receipts and Credit as one `ListGroup`, "Show the invoices of" as a section label over wrapping `ChoiceChip`s, what is still to pay as cards with a 2 px primary (red when part is late) border and the amount at display size, invoices as cards (red 2 px border when overdue) with a status `Tag`. Invoice: title and child line, status tag and dates on one row, the pay card with a 2 px primary border, "Pay ... securely" primary, instalment buttons secondary, the shield line in muted; lines, instalments and totals are three framed groups under section labels; the "go to the payment page" sheet carries the leave-the-app text as an info `Notice`. Payment status: a 56 pt tone tile (green, amber, red, neutral) in a centred card, Title 2, "Check again" and the way back as buttons under the card. Receipts, credit and the voided notice follow. Documents: a card with an icon tile per document, "Open or share PDF" secondary, requests with a status tag, the request sheet's purposes as `RadioRow`s.
+
+**Tutors for families (TD-01..19, INQ-01..04).** The segments of the area (and the tutor's own area) are 40 pt bordered pills, the active one solid primary with white text (the design's look; the web nav keeps the soft one). Search: raised 56 pt field and filter button (soft fill and primary border when filters are set), "Filters in use" as a section label over removable chips, filter sections without a frame (title in the heading face, count in a soft square, a hairline), the sheet footer is Clear filters and Show tutors side by side, the nested choice is `RadioRow`s. Tutor card: 8 px card with a hairline, rounded-square photo (the placeholder is brand-tinted), price in brand text. Profile: Save and Share secondary, "accepting" in green, expandable levels on the raised fill. Booking sheet: slots are 40 pt chips (chosen: solid primary), the week strip is a raised bordered frame. Lesson page: the pay card has a 2 px primary border, the expired hold and the refund card an amber one, cancelled lines as one muted sentence. Status pills of lessons, group places, home requests and payouts are `Tag`s. Inquiries: own bubbles solid primary with white text, the others raised, rounded-square list icon, the closed notice a neutral `Notice`, the first-message radios `RadioRow`.
+
+**Tutor side and classroom (TS-01..10, ROOM-01..02).** Services: the four switches are one framed group, each service a card with Edit and Pause side by side and Delete destructive, "listing is free" an info `Notice`. Wallet: Available as a primary-bordered card at display size (the currency code only when there are several), the other balances and the ledger as framed groups (earnings in green), payout accounts and requests under section labels, each account and payout a card. Classroom: "People in the lesson" over tiles in two columns (initials tile, name, a microphone icon), controls secondary, Leave destructive.
+
+**Settings (SET-01..03).** Sections are `SettingsSection`s (profile photo card, language, theme and calendar segments, the data-saver card with its switch, password card, notifications with a success `Notice`, "What to be notified about" as framed switch rows per category, quiet hours card, communication channels, role switch); About is a `ListGroup` (versions, Service status row with a chevron); Sign out is secondary. Service status is one framed list of label and value rows. The change-password form is on the page (no card).
+
+**Forms.** Quiz review: the card edge is green or red from the API's verdict (4 px start edge, 1.5 px border), the question is the heading, the score Title 2. Announcement compose: section labels (kind, who receives it, options, when), `CheckRow` is a bordered row with a radio or check mark, the three options are one framed group of switch rows, offline and "nobody" are notices, the send sheet's urgent text a danger `Notice`. Event form: the page title is Title 1 under a back-only header, kind/type/repeat have section labels, the steppers are one raised bordered bar (double arrows, single arrows, value), all-day and "ask people to answer" are framed rows, the "before you save" lines are warning `Notice`s, the class and student pickers' options are `RadioRow`s. New message: contacts, students and guardians are one `ListGroup` with initials tiles and section labels ("Liya's teachers", "Write to a guardian of ...", "Write to the student"). New group: kind chips, student rows with an initials tile and a check mark (soft fill and 2 px border when chosen), the safeguarding line a warning `Banner`. Portfolio compose: take and choose photo secondary, file rows on the 6 px radius, offline as a warning `Notice`. Report sheet (SH-01): reasons as `RadioRow`s, offline and failure as `Notice`s, the safety text an info `Notice`. Also `RadioRow` / `ChoiceChip` for the home-request reasons, the guardian's relationship and the phone country pickers.
+
+## Differences left (code kept, or no copy / logic to draw)
+
+- Status tags of lessons, places, home requests and payouts use only the code's three tones (good, bad, other): the design's amber "waiting" is neutral here (a tone table per status would be new logic).
+- The design's double-arrow day stepper in the absence sheet (week jumps) is not drawn: the code's `DateStepper` steps by one day.
+- Pay buttons carry no lock icon (the `Button` has no icon slot); the swap icon of "Choose another student" and the camera/photo icons of the portfolio buttons are not drawn either.
+- Wallet: the design's icon tiles in "Request a payout" (smallest payout, available now) are not drawn; the request card keeps its rows.
+- TD-01: the filter button's count badge is the brand colour (the design shows red).
+- TD-02/TS-03 group class cards: the picture, tutor line and time chips follow the code; the design's time pills are 40 pt chips here.
+- TD-06: the bottom bar keeps "More options" and "Book a lesson" as the code lays them out (owner decision); "Report this profile" stays the ghost link of the contact section.
+- ROOM: tiles show initials (and the name in a small label); the host-only room draws the same tile for the tutor. The "Update the app" and "Left the lesson" screens keep the plain card and buttons.
+- MSG-04: the student state's native "New message" header title is blank here (`headerTitle: ''` for the whole route), the empty-state card carries the words.
+- SET-01: the section icons were dropped (the design has overlines only); the "Choose from library" button has no leading icon.
+- Quiz review shows the quiz title and the attempt line (the code's strings); the design shows "Attempt 1" as the title.
+- Native `Alert`s (cancel a report, confirm a decision, remove, delete, mark all present) stay native.
+- Nothing was seen on a simulator or device (see part 1, open question 7).
+
+## Screen IDs
+
+Fully redone = layout, hierarchy and the shared pieces; shared pieces only = the screen took `Button`, `Notice`, `Tag`, `ChoiceChip`, `EmptyState`, `Sheet` and the radii of part 2 or the sweep (secondary instead of ghost, `RadioRow`, `Tag` statuses) and its section layout follows the code.
+
+| ID | Status |
+|---|---|
+| FAM-01 Child page | fully redone (header, notice, section label; doors and points views were already new) |
+| FAM-02 Child attendance | fully redone |
+| FAM-03 Consent | fully redone |
+| FEE-01 Fees | fully redone |
+| FEE-02 Invoice (with the pay sheet) | fully redone |
+| FEE-03 Payment status | fully redone |
+| FEE-04 Payment return | shared pieces only (a redirecting spinner) |
+| FEE-05 Receipts | fully redone |
+| FEE-06 Receipt | fully redone |
+| FEE-07 Credit | fully redone |
+| DOC-01 Documents | fully redone |
+| TD-01 Find a tutor | fully redone |
+| TD-02 Group classes | shared pieces only (segments, chips, cards; filters unchanged) |
+| TD-03 My lessons | shared pieces only (list rows, tags, date tile) |
+| TD-04 Saved | shared pieces only (tutor cards) |
+| TD-05 Learners | fully redone (section labels, secondary Edit; learner sheet on shared pieces) |
+| TD-06 Tutor profile (and its sheets) | fully redone |
+| TD-07 Confirm lesson | fully redone (`RadioRow` learners, section label; family notice sheet on shared pieces) |
+| TD-08 Lesson | fully redone |
+| TD-09 Lesson payment status | fully redone (shares `PaymentStatus` with FEE-03) |
+| TD-10 Lesson receipt | shared pieces only |
+| TD-11 My home requests | shared pieces only (tags, cards) |
+| TD-12 Home request | shared pieces only (tags, address reveal on the raised fill) |
+| TD-13 Group class | shared pieces only |
+| TD-14 Enrol or request a place | shared pieces only (`RadioRow` learners) |
+| TD-15 My group classes | shared pieces only |
+| TD-16 Enrolment | shared pieces only |
+| TD-17 Group payment status | fully redone (shares `PaymentStatus`) |
+| TD-18 Group receipt | shared pieces only |
+| TD-19 Group place | shared pieces only |
+| INQ-01 Tutor conversations | fully redone (rows) |
+| INQ-02 Inquiry | fully redone |
+| INQ-03 Contact a tutor | shared pieces only (`RadioRow` choices) |
+| INQ-04 Blocked people | shared pieces only |
+| TS-01 My services | fully redone |
+| TS-02 Lessons (tutor) | shared pieces only |
+| TS-03 Group classes (tutor) | shared pieces only |
+| TS-04 Weekly time | shared pieces only |
+| TS-05 Reviews | shared pieces only |
+| TS-06 Home requests (tutor) | shared pieces only |
+| TS-07 Home request (tutor) | shared pieces only |
+| TS-08 Wallet | fully redone |
+| TS-09 Verification | shared pieces only |
+| TS-10 Time off | shared pieces only |
+| ROOM-01 Lesson classroom | fully redone |
+| ROOM-02 Group classroom | fully redone (same view, host-only tiles) |
+| SET-01 Settings | fully redone |
+| SET-02 Change or set password | fully redone (form on the page) |
+| SET-03 Service status | fully redone |
+| QUIZ-04 Quiz review | fully redone |
+| ANN-04 Announcement compose | fully redone |
+| CAL-03 Event form | fully redone |
+| MSG-04 New message | fully redone |
+| MSG-05 New group | fully redone |
+| PORT-03 Portfolio compose | shared pieces only (secondary buttons, notices, file rows) |
+| SH-01 Report sheet | fully redone |
+| SH-04 Booking and More options | fully redone |
+| SH-05 Filter sheet and choice field | fully redone |
+| SH-06 Learner and family notice sheets | shared pieces only |
+| SH-07 Cancel, dispute, rate sheets | shared pieces only (secondary cancel) |
+| SH-08 Request, withdraw, place reason sheets | shared pieces only (`RadioRow` reasons, secondary cancel) |
+| SH-09 Pay sheet | fully redone |
+| SH-10 Mark and award sheets | done in part 1 |
+| SH-11 Absence report sheet | fully redone |
+| SH-12 Pickers (period, audience, schedule, relationship, phone country) | relationship and phone country are `ChoiceChip`s, the calendar pickers `RadioRow`s; the others unchanged |
+| SH-13 Confirm sheet | native `Alert`s, unchanged |
+| SH-02, SH-03 | out of this part (viewers, consent gate: parts 1 and 2) |
+
+## Checks
+
+| Command | Result |
+|---|---|
+| `npm run lint -w school-mobile` | pass, no warnings |
+| `npm run typecheck -w school-mobile` | pass |
+| `npm run test -w school-mobile` | pass, 301 files (2 skipped), 3,143 tests (20 skipped): no new tests (no logic changed); the source scans (a11y, low data, privacy), catalog and persistence tests pass |
+
+## Open questions
+
+1. **Segments in the Tutors area:** solid primary as in the design, while the signed-in shell and the web nav use the soft brand pill. Keep the two looks?
+2. **Status tones:** add a tone per lesson, place and request status (amber for waiting) as a small pure table with a test, or keep the three-tone rule?
+3. **Ghost to secondary:** about 65 `ghost` buttons became `secondary` (cancel, keep, back, retry, receipt, watch, edit, pause...). "Show more", "Add a child", "Read more" and the report links stay links.
+4. **Visual check** at 390 pt, largest font size, light and dark: especially the payment status tiles, the classroom tile grid, the wallet cards and the stacked chips of the filter sheet.
