@@ -1,0 +1,147 @@
+[
+ {
+  "name": "Journey 1 Parent: invitation to reporting an absence",
+  "frames": [
+   "80:1238",
+   "80:1282",
+   "85:530",
+   "206:9",
+   "207:339",
+   "207:587",
+   "207:467"
+  ]
+ },
+ {
+  "name": "Journey 2 Parent: paying a fee",
+  "frames": [
+   "85:530",
+   "209:1144",
+   "209:1475",
+   "209:1584",
+   "209:1850",
+   "210:1622",
+   "211:1806"
+  ]
+ },
+ {
+  "name": "Journey 3 Parent: booking a tutor and joining the lesson",
+  "frames": [
+   "225:9",
+   "231:1294",
+   "231:1389",
+   "232:1560",
+   "232:1779",
+   "233:1803",
+   "232:1820",
+   "263:1618",
+   "263:1694"
+  ]
+ },
+ {
+  "name": "Journey 4 Parent: a home lesson, from the request to completed",
+  "frames": [
+   "231:1294",
+   "231:1594",
+   "244:2074",
+   "244:2125",
+   "244:2203",
+   "244:2265",
+   "244:2342",
+   "244:2536"
+  ]
+ },
+ {
+  "name": "Journey 5 Parent: a group class, then a place at a home",
+  "frames": [
+   "225:747",
+   "247:2289",
+   "247:2356",
+   "247:2464",
+   "248:2633",
+   "249:2778",
+   "248:2544",
+   "263:1808",
+   "263:1844",
+   "247:2527",
+   "249:2949",
+   "249:3047"
+  ]
+ },
+ {
+  "name": "Journey 6 Teacher: attendance offline, then a conflict",
+  "frames": [
+   "84:21",
+   "98:9",
+   "99:802",
+   "99:1027",
+   "98:257",
+   "100:1368"
+  ]
+ },
+ {
+  "name": "Journey 7 Teacher: award points and undo, then a class post with photos",
+  "frames": [
+   "98:9",
+   "102:1548",
+   "102:1678",
+   "102:2022",
+   "153:1276",
+   "155:1974",
+   "155:2097",
+   "155:2174"
+  ]
+ },
+ {
+  "name": "Journey 8 Teacher: announcement, confirm, who has read it",
+  "frames": [
+   "192:1712",
+   "192:1840",
+   "192:1987",
+   "190:1628",
+   "193:1956"
+  ]
+ },
+ {
+  "name": "Journey 9 Student: scan in, quiz, results, portfolio work reviewed",
+  "frames": [
+   "79:826",
+   "79:893",
+   "86:823",
+   "126:1382",
+   "126:1478",
+   "126:1717",
+   "126:1818",
+   "126:1877",
+   "124:723",
+   "164:2810",
+   "163:2798",
+   "163:2532"
+  ]
+ },
+ {
+  "name": "Journey 10 Messaging: new message, unsent retry, report, block",
+  "frames": [
+   "176:21",
+   "179:1073",
+   "178:521",
+   "178:611",
+   "178:815",
+   "178:1015",
+   "178:1140",
+   "180:1371"
+  ]
+ },
+ {
+  "name": "Journey 11 Tutor: services, verification, a group class, payout",
+  "frames": [
+   "259:48",
+   "259:170",
+   "263:1424",
+   "260:502",
+   "260:402",
+   "260:639",
+   "262:1161",
+   "262:1379"
+  ]
+ }
+]
