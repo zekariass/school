@@ -28,7 +28,7 @@ export function FileRow({
   onMove: (direction: -1 | 1) => void;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radii, spacing, radiusRoles } = useAppTheme();
   const busy = attachment.status === 'preparing' || attachment.status === 'uploading';
   const label = t('mobile.portfolio.file.label', { n: index + 1, total });
   const status =
@@ -41,7 +41,7 @@ export function FileRow({
           : t('mobile.portfolio.file.ready');
 
   return (
-    <View style={{ gap: spacing[2], padding: spacing[3], borderRadius: radii.xl, backgroundColor: colors.card, borderWidth: 1, borderColor: attachment.status === 'failed' ? colors.destructive : colors.border }}>
+    <View style={{ gap: spacing[2], padding: spacing[3], borderRadius: radiusRoles.card, backgroundColor: colors.card, borderWidth: 1, borderColor: attachment.status === 'failed' ? colors.destructive : colors.border }}>
       <View style={{ flexDirection: 'row', gap: spacing[3] }}>
         {attachment.uri ? (
           <Image

@@ -29,7 +29,7 @@ const TYPE_ICON = {
  */
 export function ItemCard({ item, showStudent = false, onPress }: { item: PortfolioItem; showStudent?: boolean; onPress: (item: PortfolioItem) => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radii, spacing, radiusRoles } = useAppTheme();
   const formatDate = useFormatCivilDate();
   const first = item.media.find((file) => file.kind === 'IMAGE');
   const notice = withheldNotice(item);
@@ -48,10 +48,10 @@ export function ItemCard({ item, showStudent = false, onPress }: { item: Portfol
         flexDirection: 'row',
         gap: spacing[3],
         padding: spacing[3],
-        borderRadius: radii.xl,
+        borderRadius: radiusRoles.card,
         borderWidth: 1,
         borderColor: colors.border,
-        backgroundColor: pressed ? colors.muted : colors.card,
+        backgroundColor: pressed ? colors.pressed : colors.card,
       })}>
       <View style={{ width: 84, height: 84, borderRadius: radii.lg, overflow: 'hidden', backgroundColor: colors.muted, alignItems: 'center', justifyContent: 'center' }}>
         {first ? (

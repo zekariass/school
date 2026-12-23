@@ -5,7 +5,7 @@ import { useTranslations } from 'use-intl';
 import { namedBlocked, type GateProblem } from '@/lib/portfolio/gate';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Button, Text } from '../ui';
+import { Button, Notice, Text } from '../ui';
 
 type Consent = Extract<GateProblem, { kind: 'consent_missing' }>;
 
@@ -27,7 +27,7 @@ export function ConsentPanel({
   onRemoveTags?: () => void;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, spacing, radiusRoles } = useAppTheme();
   if (!gate) return null;
   const { named, unnamed } = namedBlocked(gate.students, known);
   const who = [...named, ...(unnamed > 0 ? [t('mobile.portfolio.gate.unnamed', { count: unnamed })] : [])].join(', ');
@@ -35,7 +35,7 @@ export function ConsentPanel({
     <View
       accessibilityRole="alert"
       accessibilityLiveRegion="assertive"
-      style={{ gap: spacing[2], padding: spacing[4], borderRadius: radii.xl, borderWidth: 2, borderColor: colors.warning, backgroundColor: colors.muted }}>
+      style={{ gap: spacing[2], padding: spacing[4], borderRadius: radiusRoles.card, borderWidth: 2, borderColor: colors.warning, backgroundColor: colors.card }}>
       <View style={{ flexDirection: 'row', gap: spacing[2], alignItems: 'center' }}>
         <SymbolView name={{ ios: 'exclamationmark.shield.fill', android: 'shield', web: 'shield' }} size={22} tintColor={colors.warning} />
         <Text variant="heading" style={{ flex: 1 }}>
@@ -52,9 +52,9 @@ export function ConsentPanel({
 /** "I confirm that no child without permission appears in these pictures": the writer's statement, audited by the API. */
 export function ConfirmPanel({ checked, onChange, highlight }: { checked: boolean; onChange: (value: boolean) => void; highlight: boolean }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, spacing, radiusRoles } = useAppTheme();
   return (
-    <View style={{ gap: spacing[2], padding: spacing[4], borderRadius: radii.xl, borderWidth: highlight ? 2 : 1, borderColor: highlight ? colors.warning : colors.border, backgroundColor: colors.card }}>
+    <View style={{ gap: spacing[2], padding: spacing[4], borderRadius: radiusRoles.card, borderWidth: highlight ? 2 : 1, borderColor: highlight ? colors.warning : colors.border, backgroundColor: colors.card }}>
       <Text variant="label">{t('mobile.portfolio.confirm.title')}</Text>
       <Text variant="caption">{t('mobile.portfolio.confirm.why')}</Text>
       <Pressable
@@ -71,9 +71,9 @@ export function ConfirmPanel({ checked, onChange, highlight }: { checked: boolea
         <Text style={{ flex: 1 }}>{t('mobile.portfolio.confirm.statement')}</Text>
       </Pressable>
       {highlight && !checked ? (
-        <Text variant="caption" tone="destructive" accessibilityLiveRegion="polite">
+        <Notice tone="danger" accessibilityLiveRegion="polite">
           {t('mobile.portfolio.confirm.required')}
-        </Text>
+        </Notice>
       ) : null}
     </View>
   );

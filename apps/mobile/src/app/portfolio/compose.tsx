@@ -13,7 +13,7 @@ import { ConfirmPanel, ConsentPanel } from '@/components/portfolio/consent-panel
 import { FileRow } from '@/components/portfolio/file-row';
 import { NeedsConnection } from '@/components/portfolio/needs-connection';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, EmptyState, Text, TextField } from '@/components/ui';
+import { Button, EmptyState, Notice, SectionLabel, Text, TextField } from '@/components/ui';
 import { ApiRequestError } from '@/lib/api-error';
 import { readyAttachments } from '@/lib/media/attachments';
 import { useMyClasses, useRoster } from '@/lib/people/queries';
@@ -245,12 +245,9 @@ function Composer({
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           {kind === 'capture' ? (
-            <View style={{ padding: spacing[4], borderRadius: 16, backgroundColor: colors.accent }}>
-              <Text style={{ color: colors.accentForeground }}>{subjectName ? t('mobile.portfolio.compose.captureFor', { name: subjectName }) : t('mobile.portfolio.compose.captureForStudent')}</Text>
-              <Text variant="caption" style={{ color: colors.accentForeground }}>
-                {t('mobile.portfolio.compose.captureNote')}
-              </Text>
-            </View>
+            <Notice tone="info" title={subjectName ? t('mobile.portfolio.compose.captureFor', { name: subjectName }) : t('mobile.portfolio.compose.captureForStudent')}>
+              {t('mobile.portfolio.compose.captureNote')}
+            </Notice>
           ) : null}
 
           {!editing && types.length > 1 ? (
@@ -290,7 +287,7 @@ function Composer({
 
           {photoType ? (
             <View style={{ gap: spacing[3] }}>
-              <Text variant="heading">{t('mobile.portfolio.compose.photos')}</Text>
+              <SectionLabel label={t('mobile.portfolio.compose.photos')} />
               <Text variant="caption">{state.itemType === 'SCAN' ? t('mobile.portfolio.compose.scanTip') : t('mobile.portfolio.compose.photosHint', { max: MAX_FILES })}</Text>
               {state.attachments.map((attachment, index) => (
                 <FileRow
@@ -314,9 +311,9 @@ function Composer({
                 </View>
               ) : null}
               {pickerMessage ? (
-                <Text variant="caption" tone="destructive" accessibilityLiveRegion="polite">
+                <Notice tone="danger" accessibilityLiveRegion="polite">
                   {pickerMessage}
-                </Text>
+                </Notice>
               ) : null}
             </View>
           ) : null}

@@ -63,10 +63,14 @@ function Items({ schoolId, schools, onSchool }: { schoolId: string; schools: { i
       {schools.length > 1 ? <Chips accessibilityLabel={t('mobile.portfolio.mine.school')} value={schoolId} onChange={onSchool} chips={schools.map((school) => ({ value: school.id, label: school.name }))} /> : null}
       {canCreate ? <Button label={t('mobile.portfolio.mine.add')} onPress={() => router.push({ pathname: '/portfolio/compose', params: { schoolId } })} /> : null}
       {caps.data?.fullEnabled ? (
-        <>
-          <Button variant="secondary" label={t('mobile.portfolio.collections.open')} onPress={() => router.push({ pathname: '/portfolio/collections', params: { schoolId } })} />
-          <Button variant="ghost" label={t('mobile.portfolio.showcase.open')} onPress={() => router.push({ pathname: '/portfolio/showcase', params: { schoolId } })} />
-        </>
+        <View style={{ flexDirection: 'row', gap: spacing[2] }}>
+          <View style={{ flex: 1 }}>
+            <Button size="medium" variant="secondary" label={t('mobile.portfolio.collections.open')} onPress={() => router.push({ pathname: '/portfolio/collections', params: { schoolId } })} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Button size="medium" variant="secondary" label={t('mobile.portfolio.showcase.open')} onPress={() => router.push({ pathname: '/portfolio/showcase', params: { schoolId } })} />
+          </View>
+        </View>
       ) : null}
       {caps.data && !canCreate ? <Text variant="caption">{t('mobile.portfolio.mine.createOff')}</Text> : null}
       <Chips<StatusFilter>
