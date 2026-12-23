@@ -4,7 +4,7 @@ import type { TextVariant } from '@/lib/theme/typography';
 
 import { DENSE_FONT_SCALE_CAP, FONT_SCALE_CAP, INPUT_FONT_SCALE_CAP, effectiveFontScale, fontScaleCap } from './font-scale';
 
-const VARIANTS: TextVariant[] = ['title', 'heading', 'body', 'caption', 'label'];
+const VARIANTS: TextVariant[] = ['display', 'title', 'title2', 'heading', 'body', 'callout', 'caption', 'label', 'overline', 'button'];
 
 describe('fontScaleCap', () => {
   it('has a cap for every text style, between 1 and 2', () => {
@@ -18,6 +18,7 @@ describe('fontScaleCap', () => {
     expect(fontScaleCap('body')).toBe(2);
     expect(fontScaleCap('caption')).toBe(2);
     expect(fontScaleCap('title')).toBeLessThan(fontScaleCap('body'));
+    expect(fontScaleCap('display')).toBeLessThan(fontScaleCap('title'));
   });
 
   it('caps text in fixed-size cells lower, and never above the style\'s own cap', () => {

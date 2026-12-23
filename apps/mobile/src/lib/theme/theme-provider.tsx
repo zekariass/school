@@ -13,8 +13,8 @@ export interface AppTheme {
   radii: typeof radii;
   spacing: typeof spacing;
   minTouchTarget: number;
-  /** CSS box-shadow of raised surfaces (RN supports `boxShadow` strings). */
-  cardShadow: string;
+  /** CSS box-shadow of raised surfaces (RN supports `boxShadow` strings); undefined while the look is flat. */
+  cardShadow: string | undefined;
   text: (variant: TextVariant) => TextStyleSpec;
   preference: ThemePreference;
   setPreference: (preference: ThemePreference) => void;
@@ -42,7 +42,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
       radii,
       spacing,
       minTouchTarget,
-      cardShadow: shadows.card,
+      cardShadow: shadows.card === 'none' ? undefined : shadows.card,
       text: (variant) => textStyleFor(variant, locale, PLATFORM),
       preference: themePreference,
       setPreference: setThemePreference,

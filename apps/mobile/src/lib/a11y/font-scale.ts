@@ -10,11 +10,16 @@ import type { TextVariant } from '@/lib/theme/typography';
 
 /** Largest multiplier of each text style when the text has room to wrap. */
 export const FONT_SCALE_CAP: Record<TextVariant, number> = {
+  display: 1.3,
   title: 1.5,
+  title2: 1.6,
   heading: 1.8,
   body: 2,
+  callout: 2,
   caption: 2,
   label: 2,
+  overline: 1.6,
+  button: 2,
 };
 
 /** Largest multiplier for text in a fixed-size cell or a single-line chip (the cell cannot grow with it). */
