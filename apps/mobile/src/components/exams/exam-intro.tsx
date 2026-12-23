@@ -11,7 +11,7 @@ import { EXAM_ATTEMPT_LABEL, EXAM_STATE_LABEL, examActions } from '@/lib/exams/m
 import { startExam } from '@/lib/exams/requests';
 import type { ExamCard, ExamSession } from '@/lib/exams/types';
 
-import { Button, Card, Text, TextField } from '../ui';
+import { Button, Card, Notice, Tag, Text, TextField } from '../ui';
 
 import { AfterExam } from './after-exam';
 
@@ -106,10 +106,13 @@ export function ExamIntro({
   return (
     <View style={{ gap: 16 }}>
       <Card>
-        <Text variant="label" tone={card.state === 'OPEN' ? 'primary' : 'muted'}>
-          {[t(EXAM_STATE_LABEL[card.state]), t(EXAM_ATTEMPT_LABEL[card.attempt]), card.subjectName].filter(Boolean).join(' · ')}
-        </Text>
-        <Text variant="heading">{card.title}</Text>
+        <Text variant="caption">{[t(EXAM_ATTEMPT_LABEL[card.attempt]), card.subjectName].filter(Boolean).join(' · ')}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <Text variant="heading" style={{ flex: 1 }}>
+            {card.title}
+          </Text>
+          <Tag label={t(EXAM_STATE_LABEL[card.state])} tone={card.state === 'OPEN' ? 'success' : card.state === 'SCHEDULED' ? 'info' : 'neutral'} />
+        </View>
         <Text variant="caption">{t('mobile.exams.card.opens', { time: format(card.opensAt) })}</Text>
         <Text variant="caption">{t('mobile.exams.card.closes', { time: format(card.closesAt) })}</Text>
         <Text variant="caption">{t('mobile.exams.card.duration', { minutes: card.durationMinutes })}</Text>
@@ -122,7 +125,7 @@ export function ExamIntro({
         </Card>
       ) : (
         <Card>
-          <Text variant="label">{t('mobile.exams.intro.knowTitle')}</Text>
+          <Text variant="heading">{t('mobile.exams.intro.knowTitle')}</Text>
           <Text>{t('mobile.exams.intro.keepOpen')}</Text>
           {card.singleDevice ? <Text>{t('mobile.exams.card.oneDevice')}</Text> : null}
           <Text>{t('mobile.exams.intro.privacy')}</Text>
@@ -154,9 +157,9 @@ export function ExamIntro({
             />
           ) : null}
           {error ? (
-            <Text tone="destructive" accessibilityLiveRegion="polite">
+            <Notice tone="danger" accessibilityLiveRegion="polite">
               {error}
-            </Text>
+            </Notice>
           ) : null}
           <Button
             label={actions.resume ? t('mobile.exams.card.continue') : t('mobile.exams.intro.start')}
@@ -166,9 +169,9 @@ export function ExamIntro({
           />
         </>
       ) : error ? (
-        <Text tone="destructive" accessibilityLiveRegion="polite">
+        <Notice tone="danger" accessibilityLiveRegion="polite">
           {error}
-        </Text>
+        </Notice>
       ) : null}
     </View>
   );

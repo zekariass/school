@@ -3,7 +3,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, Card, EmptyState, Text } from '@/components/ui';
+import { Button, Card, EmptyState, SectionLabel, Tag, Text } from '@/components/ui';
 import { useFormatInstant } from '@/lib/calendar/use-format-instant';
 import { isOfflineError, isRefused } from '@/lib/family-exams/errors';
 import { ATTEMPT_NOTE_LABEL, EXAM_STATE_LABEL, attemptNote, familyExamActions, splitExams, type FamilyExamCard } from '@/lib/family-exams/model';
@@ -50,9 +50,7 @@ function Group({ title, cards, schoolId, studentId }: { title: string; cards: re
   const { spacing } = useAppTheme();
   return (
     <View style={{ gap: spacing[3] }}>
-      <Text variant="label" tone="muted" accessibilityRole="header">
-        {title}
-      </Text>
+      <SectionLabel label={title} />
       {cards.map((card) => (
         <ExamCardView key={card.sittingId} card={card} schoolId={schoolId} studentId={studentId} />
       ))}
@@ -66,9 +64,12 @@ function ExamCardView({ card, schoolId, studentId }: { card: FamilyExamCard; sch
   const actions = familyExamActions(card);
   return (
     <Card>
-      <Text variant="label" tone="muted">
-        {[t(EXAM_STATE_LABEL[card.state]), t(ATTEMPT_NOTE_LABEL[attemptNote(card)]), card.subjectName].filter(Boolean).join(' · ')}
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <Text variant="caption" numberOfLines={1} style={{ flex: 1 }}>
+          {[t(ATTEMPT_NOTE_LABEL[attemptNote(card)]), card.subjectName].filter(Boolean).join(' · ')}
+        </Text>
+        <Tag label={t(EXAM_STATE_LABEL[card.state])} tone={card.state === 'OPEN' ? 'success' : card.state === 'SCHEDULED' ? 'info' : 'neutral'} />
+      </View>
       <Text variant="heading">{card.title}</Text>
       <Text variant="caption">{t('mobile.familyExams.opens', { time: format(card.opensAt) })}</Text>
       <Text variant="caption">{t('mobile.familyExams.closes', { time: format(card.closesAt) })}</Text>

@@ -26,7 +26,7 @@ export function goToInquiry(id: string) {
  */
 function Row({ item, now }: { item: InquirySummary; now: number }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const { locale } = usePreferences();
   const zone = useDisplayZone();
   const who = counterpartOf(item);
@@ -57,16 +57,16 @@ function Row({ item, now }: { item: InquirySummary; now: number }) {
         gap: spacing[3],
         minHeight: minTouchTarget + 16,
         padding: spacing[3],
-        borderRadius: radii.xl,
-        backgroundColor: pressed ? colors.muted : colors.card,
+        borderRadius: radiusRoles.card,
+        backgroundColor: pressed ? colors.pressed : colors.card,
         borderWidth: 1,
         borderColor: colors.border,
       })}>
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
-        <SymbolView name={{ ios: 'graduationcap.fill', android: 'school', web: 'school' }} size={22} tintColor={colors.accentForeground} />
+        style={{ width: 44, height: 44, borderRadius: radiusRoles.control, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+        <SymbolView name={{ ios: 'graduationcap.fill', android: 'school', web: 'school' }} size={22} tintColor={colors.brand} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="label" numberOfLines={1} style={{ fontWeight: unread ? '700' : '500' }}>

@@ -107,7 +107,6 @@ function HomeFeed() {
       query={feed.query}
       posts={feed.posts}
       band={band}
-      statusStrip
       header={header}
       edges={[]}
       onRefresh={() => Promise.all([stories.refetch(), children.refetch()])}
@@ -127,7 +126,7 @@ function HomeFeed() {
  */
 function ShareButton({ targets }: { targets: Target[] }) {
   const t = useTranslations();
-  const { colors, minTouchTarget, radii, spacing } = useAppTheme();
+  const { colors, minTouchTarget, radii, radiusRoles, spacing } = useAppTheme();
   const [open, setOpen] = useState<'share' | 'mine' | null>(null);
   const schools = [...new Map(targets.map((target) => [target.schoolId, target])).values()];
   const share = (target: Target) => {
@@ -152,10 +151,10 @@ function ShareButton({ targets }: { targets: Target[] }) {
           alignItems: 'center',
           gap: spacing[2],
           paddingHorizontal: spacing[4],
-          borderRadius: radii.full,
-          borderWidth: 1,
-          borderColor: colors.border,
-          backgroundColor: pressed ? colors.muted : colors.card,
+          borderRadius: radiusRoles.control,
+          borderWidth: 1.5,
+          borderColor: colors.borderStrong,
+          backgroundColor: pressed ? colors.pressed : colors.raised,
         })}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <SymbolView name={{ ios: 'square.and.pencil', android: 'edit', web: 'edit' }} size={18} tintColor={colors.brand} />

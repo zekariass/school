@@ -93,8 +93,8 @@ function Body({ section }: { section: SectionMine }) {
       {home && section.id ? <VenueCard sectionId={section.id} given={section.venueGiven === true} editable={venueEditable(status)} /> : null}
       {needsVenue ? <Text variant="caption">{t('mobile.groups.home.tutor.venueFirst')}</Text> : null}
       {actions.publish ? <Button label={t('mobile.groups.tutor.section.publish')} loading={publish.isPending} disabled={needsVenue} onPress={() => publish.mutate()} /> : null}
-      {actions.publish ? <Button variant="ghost" label={t('mobile.groups.tutor.edit')} onPress={() => setSheet('edit')} /> : null}
-      {actions.moveDeadline ? <Button variant="ghost" label={t('mobile.groups.tutor.section.moveDeadline')} onPress={() => setSheet('deadline')} /> : null}
+      {actions.publish ? <Button variant="secondary" label={t('mobile.groups.tutor.edit')} onPress={() => setSheet('edit')} /> : null}
+      {actions.moveDeadline ? <Button variant="secondary" label={t('mobile.groups.tutor.section.moveDeadline')} onPress={() => setSheet('deadline')} /> : null}
 
       <View style={{ gap: spacing[2] }}>
         <Text variant="heading">{t('mobile.groups.tutor.section.sessions')}</Text>
@@ -128,12 +128,12 @@ function Body({ section }: { section: SectionMine }) {
 
 function SessionLine({ session, home }: { session: SessionMine; home: boolean }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const times = useGroupTimes();
   const status = knownSessionStatus(session.status);
   const id = session.id;
   return (
-    <View style={{ gap: spacing[2], padding: spacing[3], borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+    <View style={{ gap: spacing[2], padding: spacing[3], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
       <Text variant="label">{t('mobile.groups.enrolment.sessionNumber', { number: session.seq ?? 0 })}</Text>
       <Text>{times.when(session.startsAt)}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
@@ -149,14 +149,14 @@ function SessionLine({ session, home }: { session: SessionMine; home: boolean })
 function RosterRow({ entry, sessions }: { entry: RosterEntry; sessions: readonly SessionMine[] }) {
   const t = useTranslations();
   const { locale } = usePreferences();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const band = knownAgeBand(entry.ageBand);
   const grade = localName(entry.grade?.name, locale) || entry.gradeLabel || '';
   const detail = [band ? t(`mobile.lessons.tutor.ageBand.${band}`) : '', grade ? t('mobile.tutoring.children.grade', { grade }) : ''].filter(Boolean).join(' · ');
   const state = t(`mobile.groups.status.roster.${entry.status ?? 'HELD'}`);
   const marks = sessions.filter((session) => attended(entry, session.seq)).map((session) => session.seq);
   return (
-    <View accessible accessibilityLabel={[entry.firstName, detail, state].filter(Boolean).join(', ')} style={{ gap: spacing[1], padding: spacing[3], borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+    <View accessible accessibilityLabel={[entry.firstName, detail, state].filter(Boolean).join(', ')} style={{ gap: spacing[1], padding: spacing[3], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
       <Text variant="label">{entry.firstName ?? t('mobile.lessons.tutor.learnerFallback')}</Text>
       {detail ? <Text variant="caption">{detail}</Text> : null}
       <Text variant="caption">{state}</Text>

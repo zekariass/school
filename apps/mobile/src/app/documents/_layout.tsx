@@ -14,7 +14,7 @@ export default function DocumentsStack() {
   const header = useStackHeader();
   return (
     <Stack screenOptions={{ ...header, title: '', headerLeft: () => <HeaderBack /> }}>
-      <Stack.Screen name="index" options={{ title: t('mobile.reportcards.title') }} />
+      <Stack.Screen name="index" options={{ headerTitle: '', title: t('mobile.reportcards.title') }} />
     </Stack>
   );
 }

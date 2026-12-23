@@ -11,7 +11,8 @@ import { ScreenBand } from '@/components/band';
 import { Banner } from '@/components/messaging/banner';
 import { Chips } from '@/components/feed/chips';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, EmptyState, Text, TextField } from '@/components/ui';
+import { Button, EmptyState, Notice, SectionLabel, Text, TextField } from '@/components/ui';
+import { initialsOf } from '@/lib/people/avatar';
 import { problemOf } from '@/lib/api-error';
 import { GROUP_KIND_HINT, GROUP_KIND_LABEL } from '@/lib/messaging/labels';
 import { INBOX_PREFIX, groupsKey } from '@/lib/messaging/keys';
@@ -82,7 +83,7 @@ export default function NewGroup() {
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }} keyboardShouldPersistTaps="handled">
-        <ScreenBand title={t('mobile.messaging.newGroup.title')} icon={{ ios: 'person.3.fill', android: 'groups' }} />
+        <ScreenBand title={t('mobile.messaging.newGroup.title')} />
         {mine.length > 1 ? <Chips accessibilityLabel={t('mobile.messaging.start.pickClass')} value={cls.id} onChange={(value) => { setClassId(value); setChosen(new Set()); }} chips={mine.map((item) => ({ value: item.id, label: item.name }))} /> : null}
         {caps.isPending ? <ActivityIndicator color={colors.primary} /> : null}
         {caps.isError ? <ProblemBanner error={caps.error} fallbackTitle={t('mobile.messaging.start.loadFailedTitle')} fallbackBody={t('mobile.messaging.start.loadFailedBody')} onRetry={() => void caps.refetch()} /> : null}
@@ -90,12 +91,12 @@ export default function NewGroup() {
         {kind ? (
           <>
             <Chips accessibilityLabel={t('mobile.messaging.newGroup.kind')} value={kind} onChange={(value) => setKindPick(value as PhoneKind)} chips={kinds.map((item) => ({ value: item, label: t(GROUP_KIND_LABEL[item]) }))} />
-            <Text tone="muted">{t(GROUP_KIND_HINT[kind])}</Text>
+            <Text variant="callout" tone="muted">{t(GROUP_KIND_HINT[kind])}</Text>
             <TextField label={studentGroup ? t('mobile.messaging.newGroup.titleLabel') : t('mobile.messaging.newGroup.titleOptional')} value={title} onChangeText={setTitle} maxLength={120} />
             {studentGroup ? (
               <View style={{ gap: spacing[2] }}>
-                <Text variant="label">{t('mobile.messaging.newGroup.pickStudents')}</Text>
-                <Text variant="caption" tone={enough ? 'muted' : 'destructive'} accessibilityLiveRegion="polite">
+                <SectionLabel label={t('mobile.messaging.newGroup.pickStudents')} />
+                <Text variant="callout" tone={enough ? 'muted' : 'destructive'} accessibilityLiveRegion="polite">
                   {t('mobile.messaging.newGroup.studentsNeeded', { chosen: chosen.size, min: MIN_STUDENTS })}
                 </Text>
                 {roster.isPending ? <ActivityIndicator color={colors.primary} /> : null}
@@ -110,7 +111,7 @@ export default function NewGroup() {
                 <Banner tone="safety" icon={{ ios: 'shield.fill', android: 'shield' }} body={t('mobile.messaging.newGroup.studentGroupNotice')} />
               </View>
             ) : null}
-            {problem ? <Text tone="destructive" accessibilityLiveRegion="polite">{problem}</Text> : null}
+            {problem ? <Notice tone="danger" accessibilityLiveRegion="polite">{problem}</Notice> : null}
             <Button label={t('mobile.messaging.newGroup.create')} loading={busy} disabled={!ready} onPress={() => void submit()} />
           </>
         ) : null}
@@ -120,18 +121,26 @@ export default function NewGroup() {
 }
 
 function StudentCheck({ name, selected, onToggle }: { name: string; selected: boolean; onToggle: () => void }) {
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, spacing, minTouchTarget, radiusRoles } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked: selected }}
       accessibilityLabel={name}
       onPress={onToggle}
-      style={{ minHeight: minTouchTarget + 4, flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radii.xl, borderWidth: 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.accent : colors.card }}>
-      <SymbolView name={{ ios: selected ? 'checkmark.circle.fill' : 'circle', android: selected ? 'check_circle' : 'radio_button_unchecked', web: 'circle' } as never} size={24} tintColor={selected ? colors.brand : colors.mutedForeground} />
+      style={{ minHeight: minTouchTarget + 8, flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radiusRoles.card, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.primarySoft : colors.card }}>
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={{ width: 40, height: 40, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? colors.primary : colors.primarySoft }}>
+        <Text variant="label" dense style={{ color: selected ? colors.primaryForeground : colors.brand }}>
+          {initialsOf(name)}
+        </Text>
+      </View>
       <Text variant="label" style={{ flex: 1 }}>
         {name}
       </Text>
+      <SymbolView name={{ ios: selected ? 'checkmark.circle' : 'circle', android: selected ? 'check_circle' : 'radio_button_unchecked', web: 'circle' } as never} size={24} tintColor={selected ? colors.brand : colors.mutedForeground} />
     </Pressable>
   );
 }

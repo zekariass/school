@@ -103,7 +103,7 @@ export function RateSheet({ source, current, onClose }: { source: ReviewSource; 
       />
       {failure ? <ProblemBanner error={failure.error} fallbackTitle={t('mobile.reviews.rate.failed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
       <Button label={editing ? t('mobile.reviews.rate.saveEdit') : t('mobile.reviews.rate.submit')} loading={mutation.isPending} onPress={() => void submit()} />
-      <Button variant="ghost" label={t('common.cancel')} onPress={onClose} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={onClose} />
     </Sheet>
   );
 }

@@ -32,7 +32,7 @@ export function ClassImageField({
   onChange: (mediaId: string) => void;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const [message, setMessage] = useState<string | null>(null);
   const current = attachments[0];
   const busy = current?.status === 'preparing' || current?.status === 'uploading';
@@ -57,8 +57,8 @@ export function ClassImageField({
       <Text variant="label">{t('mobile.groups.tutor.form.image')}</Text>
       <Text variant="caption">{t('mobile.groups.tutor.form.imageNote')}</Text>
       {current ? (
-        <View style={{ gap: spacing[2], padding: spacing[3], borderRadius: radii.xl, borderWidth: 1, borderColor: current.status === 'failed' ? colors.destructive : colors.border, backgroundColor: colors.card }}>
-          {current.uri ? <Image source={{ uri: current.uri }} cachePolicy="none" contentFit="cover" accessibilityLabel={t('mobile.groups.tutor.form.imagePreview')} style={{ width: '100%', height: 140, borderRadius: radii.lg, backgroundColor: colors.muted }} /> : null}
+        <View style={{ gap: spacing[2], padding: spacing[3], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: current.status === 'failed' ? colors.destructive : colors.border, backgroundColor: colors.card }}>
+          {current.uri ? <Image source={{ uri: current.uri }} cachePolicy="none" contentFit="cover" accessibilityLabel={t('mobile.groups.tutor.form.imagePreview')} style={{ width: '100%', height: 140, borderRadius: radiusRoles.control, backgroundColor: colors.muted }} /> : null}
           <View
             accessibilityRole="progressbar"
             accessibilityLabel={t('media.upload.progressLabel')}
@@ -82,7 +82,7 @@ export function ClassImageField({
         </View>
       ) : value ? (
         <View style={{ gap: spacing[2] }}>
-          <FeedImage mediaId={value} available={['THUMB', 'SMALL']} variant="THUMB" label={t('mobile.groups.tutor.form.imageCurrent')} style={{ width: '100%', height: 140, borderRadius: radii.lg }} />
+          <FeedImage mediaId={value} available={['THUMB', 'SMALL']} variant="THUMB" label={t('mobile.groups.tutor.form.imageCurrent')} style={{ width: '100%', height: 140, borderRadius: radiusRoles.control }} />
           <Button variant="destructive" fullWidth={false} label={t('mobile.groups.tutor.form.imageRemove')} onPress={() => onChange('')} />
         </View>
       ) : null}

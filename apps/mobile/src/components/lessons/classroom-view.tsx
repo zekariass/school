@@ -15,7 +15,7 @@ import type { JoinTicket } from '@/lib/lessons/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { ProblemBanner } from '../problem-banner';
-import { Button, Card, Text } from '../ui';
+import { Button, Card, Notice, Text } from '../ui';
 
 import { ReportLesson } from './report-lesson';
 import { loadRealtimeRoom, type RealtimeRoomProps } from './room/load-room';
@@ -128,7 +128,7 @@ export function ClassroomView({ bookingId, seat, group = false }: { bookingId: s
           <Text variant="heading">{t('mobile.lessons.classroom.updateTitle')}</Text>
           <Text>{t('mobile.lessons.classroom.updateBody')}</Text>
         </Card>
-        <Button variant="ghost" label={t(backLabel)} onPress={back} />
+        <Button variant="secondary" label={t(backLabel)} onPress={back} />
       </>,
     );
   }
@@ -178,12 +178,12 @@ export function ClassroomView({ bookingId, seat, group = false }: { bookingId: s
       </Card>
       {phase === 'failed' ? (
         <View style={{ gap: spacing[2] }}>
-          {join.isError ? <ProblemBanner error={join.error} fallbackTitle={t('mobile.lessons.classroom.joinFailed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : <Text accessibilityRole="alert">{t('mobile.lessons.classroom.connectFailed')}</Text>}
-          {problem === 'notOpen' ? <Text variant="caption">{t('mobile.lessons.classroom.notOpenHint')}</Text> : null}
+          {join.isError ? <ProblemBanner error={join.error} fallbackTitle={t('mobile.lessons.classroom.joinFailed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : <Notice tone="danger" accessibilityRole="alert">{t('mobile.lessons.classroom.connectFailed')}</Notice>}
+          {problem === 'notOpen' ? <Text variant="callout" tone="muted">{t('mobile.lessons.classroom.notOpenHint')}</Text> : null}
         </View>
       ) : null}
       <Button label={t(seat === 'watch' ? 'mobile.lessons.join.watch' : host ? 'mobile.lessons.tutor.start' : 'mobile.lessons.join.join')} loading={busy} disabled={busy} onPress={goJoin} />
-      <Button variant="ghost" label={t('common.back')} onPress={back} />
+      <Button variant="secondary" label={t('common.back')} onPress={back} />
       {!host && !group ? <ReportLesson bookingId={bookingId} /> : null}
     </>,
   );

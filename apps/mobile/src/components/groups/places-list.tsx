@@ -43,7 +43,7 @@ export function PlacesRows({ rows, error, hasNextPage, fetching, onMore, onRetry
 
 function PlaceRow({ place }: { place: GroupPlace }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const client = useQueryClient();
   const times = useGroupTimes();
   const reasonText = usePlaceReasonText();
@@ -64,7 +64,7 @@ function PlaceRow({ place }: { place: GroupPlace }) {
         accessibilityRole="button"
         accessibilityLabel={[place.classTitle, tutor, learner, first?.startsAt ? times.when(first.startsAt) : '', statusText].filter(Boolean).join(', ')}
         onPress={open}
-        style={{ gap: spacing[1], padding: spacing[4], borderRadius: radii['2xl'], borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+        style={{ gap: spacing[1], padding: spacing[4], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
         <PlaceChip status={status} />
         <Text variant="heading">{place.classTitle ?? ''}</Text>
         <Text>{t('mobile.groups.list.with', { name: tutor })}</Text>
@@ -72,7 +72,7 @@ function PlaceRow({ place }: { place: GroupPlace }) {
         <AreaLine area={place.area} />
         {first?.startsAt ? <Text>{t('mobile.groups.home.list.first', { when: times.when(first.startsAt) })}</Text> : null}
       </Pressable>
-      {actions.cancel && placeId ? <Button variant="ghost" label={t(kind === 'withdraw' ? 'mobile.groups.home.place.withdraw' : 'mobile.groups.home.place.cancel')} onPress={() => setEnding(true)} /> : null}
+      {actions.cancel && placeId ? <Button variant="secondary" label={t(kind === 'withdraw' ? 'mobile.groups.home.place.withdraw' : 'mobile.groups.home.place.cancel')} onPress={() => setEnding(true)} /> : null}
       {ending && placeId ? (
         <PlaceReasonSheet
           title={t(kind === 'withdraw' ? 'mobile.groups.home.cancel.withdrawTitle' : 'mobile.groups.home.cancel.title')}

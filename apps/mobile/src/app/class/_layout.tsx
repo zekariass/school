@@ -17,23 +17,23 @@ export default function ClassStack() {
         name="[classId]/index"
         options={{ title: t('mobile.classes.classTitle'), headerLeft: () => <HeaderBack /> }}
       />
-      <Stack.Screen name="[classId]/points" options={{ title: t('mobile.points.title') }} />
-      <Stack.Screen name="[classId]/toolkit" options={{ title: t('mobile.toolkit.title') }} />
-      <Stack.Screen name="[classId]/attendance" options={{ title: t('mobile.attendance.title'), headerLeft: () => <HeaderBack /> }} />
-      <Stack.Screen name="[classId]/attendance-issues" options={{ title: t('mobile.attendance.issues.title') }} />
-      <Stack.Screen name="[classId]/class-code" options={{ title: t('mobile.attendanceQr.classCode.title') }} />
-      <Stack.Screen name="[classId]/scan-cards" options={{ title: t('mobile.attendanceQr.scanner.title') }} />
-      <Stack.Screen name="[classId]/absences" options={{ title: t('mobile.absence.inbox.title'), headerLeft: () => <HeaderBack /> }} />
-      <Stack.Screen name="[classId]/add-students" options={{ title: t('mobile.classes.add.title') }} />
-      <Stack.Screen name="[classId]/new-student" options={{ title: t('mobile.classes.newStudent.title') }} />
+      <Stack.Screen name="[classId]/points" options={{ headerTitle: '', title: t('mobile.points.title') }} />
+      <Stack.Screen name="[classId]/toolkit" options={{ headerTitle: '', title: t('mobile.toolkit.title') }} />
+      <Stack.Screen name="[classId]/attendance" options={{ headerTitle: '', title: t('mobile.attendance.title'), headerLeft: () => <HeaderBack /> }} />
+      <Stack.Screen name="[classId]/attendance-issues" options={{ headerTitle: '', title: t('mobile.attendance.issues.title') }} />
+      <Stack.Screen name="[classId]/class-code" options={{ headerTitle: '', title: t('mobile.attendanceQr.classCode.title') }} />
+      <Stack.Screen name="[classId]/scan-cards" options={{ headerTitle: '', title: t('mobile.attendanceQr.scanner.title') }} />
+      <Stack.Screen name="[classId]/absences" options={{ headerTitle: '', title: t('mobile.absence.inbox.title'), headerLeft: () => <HeaderBack /> }} />
+      <Stack.Screen name="[classId]/add-students" options={{ headerTitle: '', title: t('mobile.classes.add.title') }} />
+      <Stack.Screen name="[classId]/new-student" options={{ headerTitle: '', title: t('mobile.classes.newStudent.title') }} />
       <Stack.Screen name="[classId]/student/[studentId]/index" options={{ title: t('mobile.classes.student.title') }} />
       <Stack.Screen
         name="[classId]/student/[studentId]/code"
-        options={{ title: t('mobile.classes.code.title'), presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+        options={{ headerTitle: '', title: t('mobile.classes.code.title'), presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
       />
       <Stack.Screen
         name="[classId]/student/[studentId]/move"
-        options={{ title: t('mobile.classes.move.title'), presentation: 'modal' }}
+        options={{ headerTitle: '', title: t('mobile.classes.move.title'), presentation: 'modal' }}
       />
     </Stack>
   );

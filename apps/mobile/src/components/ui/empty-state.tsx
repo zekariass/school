@@ -15,18 +15,18 @@ export interface EmptyStateProps {
   children?: ReactNode;
 }
 
-/** An icon tile, a heading, a sentence and an optional action, together on a surface card in the middle of the space. */
+/** An icon tile, a heading, a sentence and an optional action, together on a surface card, left-aligned at the top of the space (the design's empty state: a neutral tile, not the brand colour). */
 export function EmptyState({ icon, title, body, children }: EmptyStateProps) {
   const { colors, radiusRoles, borderWidths, spacing } = useAppTheme();
   return (
-    <View accessible={false} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing[2] }}>
+    <View accessible={false}>
       <View
         accessible={false}
         style={{
           alignSelf: 'stretch',
-          alignItems: 'center',
+          alignItems: 'flex-start',
           gap: spacing[3],
-          padding: spacing[6],
+          padding: spacing[4],
           borderRadius: radiusRoles.card,
           borderWidth: borderWidths.hairline,
           borderColor: colors.border,
@@ -39,16 +39,16 @@ export function EmptyState({ icon, title, body, children }: EmptyStateProps) {
             width: 56,
             height: 56,
             borderRadius: radiusRoles.control,
-            backgroundColor: colors.primarySoft,
+            backgroundColor: colors.raised,
             alignItems: 'center',
             justifyContent: 'center',
           }}>
-          <SymbolView name={{ ios: icon.ios, android: icon.android, web: icon.android } as SymbolViewProps['name']} size={28} tintColor={colors.brand} />
+          <SymbolView name={{ ios: icon.ios, android: icon.android, web: icon.android } as SymbolViewProps['name']} size={28} tintColor={colors.mutedForeground} />
         </View>
-        <Text variant="heading" style={{ textAlign: 'center' }}>
+        <Text variant="heading">
           {title}
         </Text>
-        <Text tone="muted" style={{ textAlign: 'center', maxWidth: 320 }}>
+        <Text variant="callout" tone="muted">
           {body}
         </Text>
         {children ? <View style={{ alignSelf: 'stretch', marginTop: spacing[2], gap: spacing[3] }}>{children}</View> : null}

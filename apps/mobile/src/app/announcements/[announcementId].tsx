@@ -11,7 +11,7 @@ import { TypeBadge } from '@/components/announcements/type-badge';
 import { WithdrawSheet } from '@/components/announcements/withdraw-sheet';
 import { ReportSheet } from '@/components/moderation/report-sheet';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
+import { Button, Card, EmptyState, Notice, Screen, Tag, Text } from '@/components/ui';
 import { ackState, canAcknowledge } from '@/lib/announcements/ack';
 import { AUDIENCE_LINE, MANAGE_STATUS, ROLE_LABEL } from '@/lib/announcements/labels';
 import { showNewBadge } from '@/lib/announcements/inbox';
@@ -86,7 +86,7 @@ export default function AnnouncementScreen() {
 
 function Detail({ view, refresh }: { view: AnnouncementView; refresh: () => Promise<unknown> }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
   const { locale, calendar } = usePreferences();
   const format = useFormatInstant();
   const queryClient = useQueryClient();
@@ -153,15 +153,10 @@ function Detail({ view, refresh }: { view: AnnouncementView; refresh: () => Prom
     <Screen scroll edges={['bottom']} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={colors.primary} />} contentStyle={{ gap: spacing[4] }}>
       <ScreenBand title={t('mobile.announcements.detail.title')} icon={{ ios: 'megaphone.fill', android: 'campaign' }} />
       <View style={{ gap: spacing[3] }}>
-        <TypeBadge type={view.type} />
-        {showNewBadge(view) ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <SymbolView name={{ ios: 'circle.fill', android: 'fiber_manual_record', web: 'fiber_manual_record' }} size={12} tintColor={colors.brand} />
-            <Text variant="caption" style={{ color: colors.brand }}>
-              {t('mobile.announcements.status.new')}
-            </Text>
-          </View>
-        ) : null}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
+          <TypeBadge type={view.type} />
+          {showNewBadge(view) ? <Tag label={t('mobile.announcements.status.new')} tone="primary" /> : null}
+        </View>
         <Text variant="title" style={withdrawn ? { textDecorationLine: 'line-through' } : undefined} accessibilityRole="header">
           {shown.title}
         </Text>
@@ -178,12 +173,9 @@ function Detail({ view, refresh }: { view: AnnouncementView; refresh: () => Prom
       </View>
 
       {urgent && !withdrawn ? (
-        <View
-          accessibilityRole="alert"
-          style={{ flexDirection: 'row', gap: spacing[3], padding: spacing[4], borderRadius: radii.xl, borderWidth: 2, borderColor: colors.destructive, backgroundColor: colors.card }}>
-          <SymbolView name={{ ios: 'exclamationmark.triangle.fill', android: 'warning', web: 'warning' }} size={24} tintColor={colors.destructive} />
-          <Text style={{ flex: 1 }}>{view.type === 'SAFETY' ? t('mobile.announcements.detail.safetyNote') : t('mobile.announcements.detail.urgentNote')}</Text>
-        </View>
+        <Notice tone="danger" accessibilityRole="alert">
+          {view.type === 'SAFETY' ? t('mobile.announcements.detail.safetyNote') : t('mobile.announcements.detail.urgentNote')}
+        </Notice>
       ) : null}
 
       {withdrawn ? (

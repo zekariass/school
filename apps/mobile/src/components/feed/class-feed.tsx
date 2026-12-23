@@ -94,7 +94,6 @@ export function ClassFeed({ schoolId, classId, schoolName, className, switcher, 
       query={feed.query}
       posts={feed.posts}
       band={band}
-      statusStrip={insetTop}
       header={header}
       translationEnabled={can?.translationEnabled ?? false}
       timeZone={can?.timeZone}
@@ -159,7 +158,6 @@ export function SchoolFeed({ schoolId, schoolName, switcher, insetTop = false, e
       query={feed.query}
       posts={feed.posts}
       band={band}
-      statusStrip={insetTop}
       header={header}
       translationEnabled={can?.translationEnabled ?? false}
       timeZone={can?.timeZone}

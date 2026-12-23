@@ -22,7 +22,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 /** A student of the class: avatar and name, private details for the student's teachers, and actions. */
 export default function StudentProfile() {
   const t = useTranslations();
-  const { spacing } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
   const { classId, studentId } = useLocalSearchParams<{ classId: string; studentId: string }>();
   const { cls } = useMyClass(classId);
   const mine = useMyClasses();
@@ -75,7 +75,7 @@ export default function StudentProfile() {
             icon={{ ios: 'person.crop.circle.badge.questionmark', android: 'help' }}
             title={t('mobile.classes.student.notFoundTitle')}
             body={t('mobile.classes.student.notFoundBody')}>
-            <Button label={t('common.back')} onPress={() => router.back()} />
+            <Button variant="secondary" label={t('common.back')} onPress={() => router.back()} />
           </EmptyState>
         )}
       </Screen>
@@ -99,37 +99,43 @@ export default function StudentProfile() {
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[5] }}>
       <Stack.Screen options={{ title: entry.firstName }} />
-      <View style={{ alignItems: 'center', gap: spacing[3] }}>
-        <Avatar
-          mediaId={entry.avatarMediaId}
-          name={entry.name}
-          seed={entry.id}
-          config={entry.avatarConfig}
-          size={140}
-          maxInitials={2}
-        />
+      <View style={{ alignItems: 'center', gap: spacing[2] }}>
+        <Avatar mediaId={entry.avatarMediaId} name={entry.name} seed={entry.id} config={entry.avatarConfig} size={72} />
         <Text variant="title" style={{ textAlign: 'center' }}>
           {entry.name}
         </Text>
-        <Text tone="muted">{cls.name}</Text>
+        <Text variant="callout" tone="muted">
+          {cls.name}
+        </Text>
       </View>
 
       {rows.length > 0 ? (
-        <Card>
-          {rows.map((row) => (
-            <View
-              key={row.label}
-              accessible
-              accessibilityLabel={`${row.label}: ${row.value}`}
-              style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing[3] }}>
-              <Text tone="muted">{row.label}</Text>
-              <Text variant="label" selectable style={{ flexShrink: 1, textAlign: 'right' }}>
-                {row.value}
-              </Text>
-            </View>
-          ))}
+        <View style={{ gap: spacing[2] }}>
+          <Card style={{ gap: 0, padding: 0 }}>
+            {rows.map((row, index) => (
+              <View
+                key={row.label}
+                accessible
+                accessibilityLabel={`${row.label}: ${row.value}`}
+                style={{
+                  flexDirection: 'row',
+                  gap: spacing[3],
+                  paddingHorizontal: spacing[3],
+                  paddingVertical: spacing[3],
+                  borderTopWidth: index > 0 ? 1 : 0,
+                  borderTopColor: colors.border,
+                }}>
+                <Text variant="caption" style={{ width: 112 }}>
+                  {row.label}
+                </Text>
+                <Text variant="label" selectable style={{ flex: 1 }}>
+                  {row.value}
+                </Text>
+              </View>
+            ))}
+          </Card>
           <Text variant="caption">{t('mobile.classes.student.privateNote')}</Text>
-        </Card>
+        </View>
       ) : null}
 
       {remove.isError ? (

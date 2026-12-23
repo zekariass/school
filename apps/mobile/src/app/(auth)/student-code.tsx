@@ -2,13 +2,14 @@ import { useMutation } from '@tanstack/react-query';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import { router, useIsFocused } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Linking, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { AuthHero } from '@/components/auth/auth-hero';
 import { SignInSafetyLine } from '@/components/moderation/sign-in-safety-line';
-import { Button, Card, Screen, Text, TextField } from '@/components/ui';
+import { Button, Notice, Screen, SectionLabel, Text, TextField } from '@/components/ui';
 import { studentCodeMessageFor, studentCodeRetryAfter, type StudentCodeMessage } from '@/lib/auth/auth-problems';
 import { signInWithLoginCode } from '@/lib/auth/auth-requests';
 import { SCAN_COOLDOWN_MS, classifyScan, formatTextCode, isCompleteTextCode } from '@/lib/auth/login-code';
@@ -38,7 +39,7 @@ function buzz(kind: 'success' | 'error') {
  */
 export default function StudentCodeScreen() {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const { completeSignIn, endReason, dismissEndReason } = useSession();
   const focused = useIsFocused();
   const [permission, requestPermission] = useCameraPermissions();
@@ -123,36 +124,23 @@ export default function StudentCodeScreen() {
 
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[5] }}>
+      <AuthHero title={t('auth.scanClassCode')} subtitle={t('mobile.studentCode.subtitle')} />
+
       {endReason ? (
-        <View
+        <Notice
+          tone="info"
+          title={t('mobile.studentCode.sessionEndedTitle')}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
-          style={{
-            gap: spacing[2],
-            padding: spacing[4],
-            borderRadius: radii.xl,
-            borderWidth: 1,
-            borderColor: colors.border,
-            backgroundColor: colors.muted,
-          }}>
-          <Text variant="heading">{t('mobile.studentCode.sessionEndedTitle')}</Text>
-          <Text>{t('mobile.studentCode.sessionEndedBody')}</Text>
-          <Button variant="ghost" fullWidth={false} label={t('mobile.studentCode.gotIt')} onPress={dismissEndReason} />
-        </View>
+          action={<Button variant="ghost" size="dense" fullWidth={false} label={t('mobile.studentCode.gotIt')} onPress={dismissEndReason} />}>
+          {t('mobile.studentCode.sessionEndedBody')}
+        </Notice>
       ) : null}
-
-      <AuthHero
-        title={t('auth.scanClassCode')}
-        subtitle={t('mobile.studentCode.subtitle')}
-        icon={{ ios: 'qrcode.viewfinder', android: 'qr_code_scanner', web: 'qr_code_scanner' }}
-        background={colors.secondary}
-        foreground={colors.secondaryForeground}
-      />
 
       {showCamera ? (
         <View style={{ gap: spacing[3] }}>
           <View
-            style={{ aspectRatio: 1.2, borderRadius: radii['2xl'], overflow: 'hidden', backgroundColor: colors.muted }}
+            style={{ aspectRatio: 1.2, borderRadius: radiusRoles.card, overflow: 'hidden', backgroundColor: colors.muted }}
             accessibilityLabel={t('auth.scanClassCode')}>
             <CameraView
               style={{ flex: 1 }}
@@ -174,14 +162,10 @@ export default function StudentCodeScreen() {
                     left: corner.endsWith('Left') ? 0 : undefined,
                     right: corner.endsWith('Right') ? 0 : undefined,
                     borderColor: frameColor,
-                    borderTopWidth: corner.startsWith('top') ? 5 : 0,
-                    borderBottomWidth: corner.startsWith('bottom') ? 5 : 0,
-                    borderLeftWidth: corner.endsWith('Left') ? 5 : 0,
-                    borderRightWidth: corner.endsWith('Right') ? 5 : 0,
-                    borderTopLeftRadius: corner === 'topLeft' ? radii.xl : 0,
-                    borderTopRightRadius: corner === 'topRight' ? radii.xl : 0,
-                    borderBottomLeftRadius: corner === 'bottomLeft' ? radii.xl : 0,
-                    borderBottomRightRadius: corner === 'bottomRight' ? radii.xl : 0,
+                    borderTopWidth: corner.startsWith('top') ? 4 : 0,
+                    borderBottomWidth: corner.startsWith('bottom') ? 4 : 0,
+                    borderLeftWidth: corner.endsWith('Left') ? 4 : 0,
+                    borderRightWidth: corner.endsWith('Right') ? 4 : 0,
                   }}
                 />
               ))}
@@ -196,7 +180,20 @@ export default function StudentCodeScreen() {
           </Text>
         </View>
       ) : (
-        <Card accessibilityLabel={t('auth.scanClassCode')}>
+        <View
+          accessibilityLabel={t('auth.scanClassCode')}
+          style={{ gap: spacing[3], padding: spacing[4], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <SymbolView
+              name={
+                cameraError || (permission && !permission.granted && !permission.canAskAgain)
+                  ? { ios: 'video.slash.fill', android: 'videocam_off', web: 'videocam_off' }
+                  : { ios: 'camera.fill', android: 'photo_camera', web: 'photo_camera' }
+              }
+              size={22}
+              tintColor={colors.mutedForeground}
+            />
+          </View>
           {cameraError ? (
             <Text tone="muted">{t('mobile.studentCode.cameraUnavailable')}</Text>
           ) : !permission ? (
@@ -204,26 +201,20 @@ export default function StudentCodeScreen() {
           ) : permission.granted ? null : permission.canAskAgain ? (
             <>
               <Text tone="muted">{t('mobile.studentCode.permissionBody')}</Text>
-              <Button label={t('mobile.studentCode.allowCamera')} onPress={() => requestPermission()} />
+              <Button size="medium" label={t('mobile.studentCode.allowCamera')} onPress={() => requestPermission()} />
             </>
           ) : (
             <>
               <Text tone="muted">{t('mobile.studentCode.permissionDenied')}</Text>
-              <Button variant="secondary" label={t('mobile.studentCode.openSettings')} onPress={() => Linking.openSettings()} />
+              <Button size="medium" variant="secondary" label={t('mobile.studentCode.openSettings')} onPress={() => Linking.openSettings()} />
             </>
           )}
-        </Card>
+        </View>
       )}
 
-      <View accessibilityElementsHidden={false} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-        <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
-        <Text variant="label" tone="muted">
-          {t('mobile.studentCode.typeInstead')}
-        </Text>
-        <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
-      </View>
+      <SectionLabel label={t('mobile.studentCode.typeInstead')} />
 
-      <Card style={{ gap: spacing[3] }}>
+      <View style={{ gap: spacing[4] }}>
         <TextField
           label={t('mobile.studentCode.manualLabel')}
           hint={t('mobile.studentCode.manualHint')}
@@ -242,7 +233,7 @@ export default function StudentCodeScreen() {
           returnKeyType="go"
           onSubmitEditing={() => ready && submit(manualCode)}
           editable={!login.isPending}
-          style={{ textAlign: 'center', fontSize: 26, letterSpacing: 3 }}
+          style={{ fontSize: 20, letterSpacing: 2 }}
         />
         <Button
           label={t('mobile.studentCode.submit')}
@@ -250,9 +241,10 @@ export default function StudentCodeScreen() {
           loading={login.isPending}
           disabled={!ready || blockedFor > 0}
         />
-      </Card>
+      </View>
 
-      <Button fullWidth={false}
+      <Button
+        fullWidth={false}
         variant="ghost"
         label={t('mobile.studentCode.teacherLink')}
         onPress={() => router.replace('/(auth)/sign-in')}

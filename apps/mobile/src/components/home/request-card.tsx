@@ -33,7 +33,7 @@ export function HomeRequestCard({ services }: { services: readonly ProfileServic
       {places.length > 0 ? <Text variant="label">{t('mobile.home.panel.places', { places: places.join(' · ') })}</Text> : null}
       {service.minNoticeHours ? <Text variant="caption">{t('mobile.home.panel.notice', { hours: service.minNoticeHours })}</Text> : null}
       <PaymentNote />
-      <Button variant="ghost" label={t('mobile.home.panel.mine')} onPress={() => router.push('/tutor-directory/home-requests')} />
+      <Button variant="secondary" label={t('mobile.home.panel.mine')} onPress={() => router.push('/tutor-directory/home-requests')} />
     </Card>
   );
 }

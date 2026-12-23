@@ -25,13 +25,13 @@ const TABS = [
 ] as const satisfies readonly { key: TutorAreaTab; href: Href; label: string; ios: string; android: string }[];
 
 /**
- * The tutor's own area: Services, Lessons, Group classes, Home requests, Wallet (Home requests only where the services answer says home lessons are on, or when the screen is open on it; Group classes only once the API lets the tutor read their classes, which is asked once and not again while it says group classes are off: `useMyClasses`; Reviews only once the API says reviews are on, `useReviewsProbe`). One scrolling row of 44 pt pills, the active one the soft brand colour with a
- * primary icon (the same look as the family's segments); a switch replaces the screen, so Back leaves the area. Drawn only inside
+ * The tutor's own area: Services, Lessons, Group classes, Home requests, Wallet (Home requests only where the services answer says home lessons are on, or when the screen is open on it; Group classes only once the API lets the tutor read their classes, which is asked once and not again while it says group classes are off: `useMyClasses`; Reviews only once the API says reviews are on, `useReviewsProbe`). One scrolling row of 44 pt pills, the active one solid primary with white text
+ * (the same look as the family's segments); a switch replaces the screen, so Back leaves the area. Drawn only inside
  * `TutorGate`, i.e. when the API says this person is a tutor with a profile.
  */
 export function TutorAreaTabs({ active }: { active: TutorAreaTab }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, controlHeights, borderWidths, spacing, minTouchTarget } = useAppTheme();
   const services = useOwnServices();
   const classes = useMyClasses();
   // Reviews: offered once the API says reviews are on in the tutor's country (the summary's `reviewsEnabled`), or when the screen is open on it.
@@ -55,9 +55,10 @@ export function TutorAreaTabs({ active }: { active: TutorAreaTab }) {
             onPress={() => {
               if (!on) router.replace(tab.href);
             }}
-            style={{ minHeight: minTouchTarget, paddingHorizontal: spacing[4], flexDirection: 'row', alignItems: 'center', gap: spacing[2], borderRadius: radii.full, backgroundColor: on ? colors.accent : colors.muted }}>
-            <SymbolView name={{ ios: tab.ios, android: tab.android, web: tab.android } as SymbolViewProps['name']} size={18} tintColor={on ? colors.brand : colors.mutedForeground} />
-            <Text dense variant="label" style={{ color: on ? colors.accentForeground : colors.foreground }}>
+            hitSlop={Math.max(0, Math.ceil((minTouchTarget - controlHeights.dense) / 2))}
+            style={{ minHeight: controlHeights.dense, paddingHorizontal: spacing[4], flexDirection: 'row', alignItems: 'center', gap: spacing[2], borderRadius: radiusRoles.control, borderWidth: borderWidths.hairline, borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.primary : colors.raised }}>
+            <SymbolView name={{ ios: tab.ios, android: tab.android, web: tab.android } as SymbolViewProps['name']} size={18} tintColor={on ? colors.primaryForeground : colors.mutedForeground} />
+            <Text dense variant="button" style={{ color: on ? colors.primaryForeground : colors.foreground }}>
               {t(tab.label)}
             </Text>
           </Pressable>

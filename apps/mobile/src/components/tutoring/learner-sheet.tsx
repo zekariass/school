@@ -110,7 +110,7 @@ export function LearnerSheet({ learner, onClose }: { learner: Learner | null; on
       <Text variant="caption">{t('mobile.tutoring.children.form.privacy')}</Text>
       {save.isError ? <ProblemBanner error={save.error} fallbackTitle={t('mobile.tutoring.children.form.failed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
       <Button label={t('common.save')} loading={save.isPending} onPress={submit} />
-      <Button variant="ghost" label={t('common.cancel')} onPress={onClose} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={onClose} />
     </Sheet>
   );
 }

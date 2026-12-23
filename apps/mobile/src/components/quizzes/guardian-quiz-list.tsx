@@ -11,7 +11,7 @@ import type { QuizCard } from '@/lib/quizzes/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { ProblemBanner } from '../problem-banner';
-import { Button, Card, EmptyState, Text } from '../ui';
+import { Button, Card, EmptyState, Tag, Text } from '../ui';
 
 import { NeedsConnection } from './needs-connection';
 
@@ -50,15 +50,20 @@ export function GuardianQuizList({ schoolId, studentId }: { schoolId: string; st
   );
 }
 
+const STATE_TONE = { NOT_OPEN: 'neutral', OPEN: 'success', CLOSED: 'neutral' } as const satisfies Record<QuizCard['state'], 'neutral' | 'success'>;
+
 function GuardianQuizCard({ schoolId, studentId, card }: { schoolId: string; studentId: string; card: QuizCard }) {
   const t = useTranslations();
   const format = useFormatInstant(usePlaceOfSchool(schoolId)?.timeZone);
   const actions = guardianCardActions(card);
   return (
     <Card>
-      <Text variant="label" tone="muted">
-        {[t(CARD_STATE_LABEL[card.state]), card.subjectName].filter(Boolean).join(' · ')}
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <Text variant="caption" numberOfLines={1} style={{ flex: 1 }}>
+          {card.subjectName ?? ''}
+        </Text>
+        <Tag label={t(CARD_STATE_LABEL[card.state])} tone={STATE_TONE[card.state]} />
+      </View>
       <Text variant="heading">{card.title}</Text>
       {card.closesAt ? <Text variant="caption">{t('family.quizzes.closes', { time: format(card.closesAt) })}</Text> : null}
       <Text variant="caption">{t('family.quizzes.attemptsUsed', { used: card.attemptsUsed, allowed: card.attemptsAllowed })}</Text>

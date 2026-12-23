@@ -14,7 +14,7 @@ import { useMoney } from './fee-ui';
 /** One receipt in a list: number, child, school, when it was issued (on the school's clock), how it was paid, the amount and, when voided, that. */
 export function ReceiptCard({ receipt, onPress }: { receipt: Receipt; onPress: () => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const money = useMoney();
   const formatInstant = useFormatInstant(usePlaceOfSchool(receipt.schoolId)?.timeZone);
   const voided = isVoided(receipt);
@@ -30,10 +30,10 @@ export function ReceiptCard({ receipt, onPress }: { receipt: Receipt; onPress: (
       style={({ pressed }) => ({
         gap: spacing[2],
         padding: spacing[4],
-        borderRadius: radii.xl,
+        borderRadius: radiusRoles.card,
         borderWidth: 1,
         borderColor: colors.border,
-        backgroundColor: pressed ? colors.muted : colors.card,
+        backgroundColor: pressed ? colors.pressed : colors.card,
       })}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing[3] }}>
         <View style={{ flex: 1, gap: spacing[1] }}>

@@ -1,14 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ScreenBand } from '@/components/band';
 import { Chips } from '@/components/feed/chips';
 import { NeedsConnection } from '@/components/grading/needs-connection';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
+import { Button, Card, EmptyState, Screen, Tag, Text } from '@/components/ui';
 import { useFormatCivilDate } from '@/lib/calendar/use-format-instant';
 import { ASSESSMENT_STATUS_LABEL, ASSESSMENT_TYPE_LABEL } from '@/lib/grading/labels';
 import { refreshGrading, useAssessments } from '@/lib/grading/queries';
@@ -93,7 +93,12 @@ function AssessmentRow({ assessment, schoolId }: { assessment: Assessment; schoo
       accessibilityLabel={[assessment.title, facts, progress].join(', ')}
       onPress={() => router.push({ pathname: '/grading/assessment/[assessmentId]', params: { assessmentId: assessment.id, classId: assessment.classId, schoolId } })}>
       <Card>
-        <Text variant="caption">{facts}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <Text variant="caption" style={{ flex: 1 }}>
+            {[t(ASSESSMENT_TYPE_LABEL[assessment.assessmentType]), assessment.assessedOn ? formatDate(assessment.assessedOn) : null].filter(Boolean).join(' · ')}
+          </Text>
+          <Tag label={t(ASSESSMENT_STATUS_LABEL[assessment.status])} tone={assessment.status === 'PUBLISHED' ? 'success' : assessment.status === 'GRADING' ? 'warning' : assessment.status === 'OPEN' ? 'info' : 'neutral'} />
+        </View>
         <Text variant="heading">{assessment.title}</Text>
         {assessment.maxScore !== undefined ? <Text variant="caption">{t('school.grading.assessments.max', { max: String(assessment.maxScore) })}</Text> : null}
         <Text variant="label">{progress}</Text>

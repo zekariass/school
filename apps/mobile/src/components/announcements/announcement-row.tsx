@@ -1,4 +1,3 @@
-import { SymbolView } from 'expo-symbols';
 import { Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -8,7 +7,7 @@ import type { AnnouncementCard } from '@/lib/announcements/types';
 import { useFormatInstant } from '@/lib/calendar/use-format-instant';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Text } from '../ui';
+import { Tag, Text } from '../ui';
 
 import { TypeBadge, useTypeBorder } from './type-badge';
 
@@ -18,7 +17,7 @@ import { TypeBadge, useTypeBorder } from './type-badge';
  */
 export function AnnouncementRow({ card, showSchool, authorView, onPress }: { card: AnnouncementCard; showSchool: boolean; authorView?: boolean; onPress: () => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const format = useFormatInstant();
   const unread = !authorView && isUnreadCard(card);
   const needsAck = !authorView && needsAcknowledgementCard(card);
@@ -26,14 +25,14 @@ export function AnnouncementRow({ card, showSchool, authorView, onPress }: { car
   const withdrawn = card.status === 'WITHDRAWN';
   const when = card.status === 'SCHEDULED' && card.scheduledFor ? card.scheduledFor : (card.publishedAt ?? card.createdAt);
 
-  const states: { key: string; icon: { ios: string; android: string }; text: string; tone: 'primary' | 'warning' | 'muted' | 'success' }[] = [];
-  if (card.status === 'DRAFT') states.push({ key: 'draft', icon: { ios: 'pencil', android: 'edit' }, text: t('mobile.announcements.status.draft'), tone: 'muted' });
-  if (card.status === 'SCHEDULED') states.push({ key: 'scheduled', icon: { ios: 'clock', android: 'schedule' }, text: t('mobile.announcements.status.scheduled'), tone: 'warning' });
-  if (withdrawn) states.push({ key: 'withdrawn', icon: { ios: 'arrow.uturn.backward.circle', android: 'undo' }, text: t('mobile.announcements.status.withdrawn'), tone: 'muted' });
-  if (unread) states.push({ key: 'new', icon: { ios: 'circle.fill', android: 'fiber_manual_record' }, text: t('mobile.announcements.status.new'), tone: 'primary' });
-  if (needsAck) states.push({ key: 'ack', icon: { ios: 'hand.raised.fill', android: 'front_hand' }, text: t('mobile.announcements.status.needsAck'), tone: 'warning' });
+  const states: { key: string; text: string; tone: 'primary' | 'warning' | 'neutral' | 'success' | 'info' }[] = [];
+  if (card.status === 'DRAFT') states.push({ key: 'draft', text: t('mobile.announcements.status.draft'), tone: 'neutral' });
+  if (card.status === 'SCHEDULED') states.push({ key: 'scheduled', text: t('mobile.announcements.status.scheduled'), tone: 'info' });
+  if (withdrawn) states.push({ key: 'withdrawn', text: t('mobile.announcements.status.withdrawn'), tone: 'neutral' });
+  if (unread) states.push({ key: 'new', text: t('mobile.announcements.status.new'), tone: 'primary' });
+  if (needsAck) states.push({ key: 'ack', text: t('mobile.announcements.status.needsAck'), tone: 'warning' });
   if (!authorView && card.requiresAcknowledgement && card.acknowledgedAt && card.status === 'PUBLISHED') {
-    states.push({ key: 'done', icon: { ios: 'checkmark.circle.fill', android: 'check_circle' }, text: t('mobile.announcements.status.confirmed'), tone: 'success' });
+    states.push({ key: 'done', text: t('mobile.announcements.status.confirmed'), tone: 'success' });
   }
 
   const label = [
@@ -48,8 +47,6 @@ export function AnnouncementRow({ card, showSchool, authorView, onPress }: { car
     .filter(Boolean)
     .join('. ');
 
-  const tone = (value: 'primary' | 'warning' | 'muted' | 'success') => (value === 'primary' ? colors.brand : value === 'warning' ? colors.warning : value === 'success' ? colors.success : colors.mutedForeground);
-
   return (
     <Pressable
       accessibilityRole="button"
@@ -58,36 +55,31 @@ export function AnnouncementRow({ card, showSchool, authorView, onPress }: { car
       style={({ pressed }) => ({
         gap: spacing[2],
         padding: spacing[4],
-        borderRadius: radii.xl,
-        backgroundColor: pressed ? colors.muted : colors.card,
-        borderWidth: unread || card.type === 'URGENT' || card.type === 'SAFETY' ? 2 : 1,
+        borderRadius: radiusRoles.card,
+        backgroundColor: pressed ? colors.pressed : colors.card,
+        borderWidth: unread || card.type !== 'NORMAL' ? 1.5 : 1,
         borderColor: border,
         opacity: withdrawn ? 0.75 : 1,
       })}>
-      <TypeBadge type={card.type} />
-      <Text variant={unread ? 'label' : 'body'} numberOfLines={2} style={withdrawn ? { textDecorationLine: 'line-through' } : undefined}>
+      {card.type !== 'NORMAL' || states.length > 0 ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
+          <TypeBadge type={card.type} />
+          {states.map((state) => (
+            <Tag key={state.key} label={state.text} tone={state.tone} />
+          ))}
+        </View>
+      ) : null}
+      <Text variant="heading" numberOfLines={2} style={withdrawn ? { textDecorationLine: 'line-through' } : undefined}>
         {card.title}
       </Text>
       {card.excerpt && !withdrawn ? (
-        <Text tone="muted" numberOfLines={2}>
+        <Text variant="callout" tone="muted" numberOfLines={2}>
           {card.excerpt}
         </Text>
       ) : null}
       <Text variant="caption" numberOfLines={2}>
         {[showSchool ? card.schoolName : null, card.authorName ? t('mobile.announcements.from', { name: card.authorName }) : null, format(when)].filter(Boolean).join(' · ')}
       </Text>
-      {states.length > 0 ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[3] }}>
-          {states.map((state) => (
-            <View key={state.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <SymbolView name={{ ios: state.icon.ios, android: state.icon.android, web: state.icon.android } as never} size={14} tintColor={tone(state.tone)} />
-              <Text variant="caption" style={{ color: tone(state.tone) }}>
-                {state.text}
-              </Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
     </Pressable>
   );
 }

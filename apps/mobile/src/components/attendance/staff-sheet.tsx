@@ -1,10 +1,10 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, Sheet, Text, TextField } from '@/components/ui';
+import { Button, ChoiceChip, Sheet, Text, TextField } from '@/components/ui';
 import {
   STAFF_NOTE_MAX,
   STAFF_REASON_MAX,
@@ -98,43 +98,19 @@ function RecordSummary({ entry }: { entry: StaffEntry }) {
 
 function StatusChoice({ value, onChange }: { value: StaffStatus; onChange: (status: StaffStatus) => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { spacing } = useAppTheme();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={t('mobile.attendance.staff.sheet.status')} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
-      {STAFF_STATUSES.map((status) => {
-        const look = staffStatusStyle(status);
-        const accent = look.accent(colors);
-        const selected = status === value;
-        return (
-          <Pressable
-            key={status}
-            accessibilityRole="radio"
-            accessibilityState={{ selected }}
-            accessibilityLabel={t(look.labelKey)}
-            onPress={() => onChange(status)}
-            style={{
-              minHeight: minTouchTarget,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: spacing[2],
-              paddingHorizontal: spacing[4],
-              borderRadius: radii.full,
-              borderWidth: 2,
-              borderColor: selected ? accent : colors.border,
-              backgroundColor: selected ? colors.muted : colors.card,
-            }}>
-            <SymbolView name={{ ...look.symbol, web: look.symbol.android } as SymbolViewProps['name']} size={22} tintColor={accent} />
-            <Text variant="label">{t(look.labelKey)}</Text>
-          </Pressable>
-        );
-      })}
+      {STAFF_STATUSES.map((status) => (
+        <ChoiceChip key={status} selected={status === value} label={t(staffStatusStyle(status).labelKey)} onPress={() => onChange(status)} />
+      ))}
     </View>
   );
 }
 
 function MinutesField({ form, onChange }: { form: MarkForm; onChange: (minutes: string) => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { spacing } = useAppTheme();
   const check = checkMark(form);
   if (form.status !== 'LATE') return null;
   return (
@@ -142,25 +118,14 @@ function MinutesField({ form, onChange }: { form: MarkForm; onChange: (minutes: 
       <Text variant="label">{t('mobile.attendance.staff.sheet.minutesLate')}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
         {QUICK_MINUTES.map((value) => (
-          <Pressable
+          <ChoiceChip
             key={value}
-            accessibilityRole="button"
-            accessibilityState={{ selected: form.minutes === String(value) }}
+            role="button"
+            selected={form.minutes === String(value)}
+            label={String(value)}
             accessibilityLabel={t('mobile.attendance.staff.sheet.minutesOption', { minutes: value })}
             onPress={() => onChange(String(value))}
-            style={{
-              minHeight: minTouchTarget,
-              minWidth: minTouchTarget + 8,
-              alignItems: 'center',
-              justifyContent: 'center',
-              paddingHorizontal: spacing[3],
-              borderRadius: radii.full,
-              borderWidth: 2,
-              borderColor: form.minutes === String(value) ? colors.warning : colors.border,
-              backgroundColor: colors.card,
-            }}>
-            <Text variant="label">{value}</Text>
-          </Pressable>
+          />
         ))}
       </View>
       <TextField

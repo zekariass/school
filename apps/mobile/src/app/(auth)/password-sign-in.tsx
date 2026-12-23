@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -8,7 +9,7 @@ import { AuthHero } from '@/components/auth/auth-hero';
 import { PasswordField } from '@/components/auth/password-field';
 import { SignInSafetyLine } from '@/components/moderation/sign-in-safety-line';
 import { PhoneCountryPicker } from '@/components/phone-country-picker';
-import { Button, Card, Screen, Text, TextField } from '@/components/ui';
+import { Button, Notice, Screen, Text, TextField } from '@/components/ui';
 import { useAnnounce } from '@/lib/a11y/use-announce';
 import { passwordSignInMessageFor, type PasswordSignInMessage } from '@/lib/auth/auth-problems';
 import { signInWithPassword } from '@/lib/auth/auth-requests';
@@ -32,7 +33,7 @@ interface Failure {
  */
 export default function PasswordSignInScreen() {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
   const { completeSignIn, endReason, dismissEndReason } = useSession();
   const phoneCountry = usePhoneCountry();
   const now = useNow();
@@ -77,23 +78,19 @@ export default function PasswordSignInScreen() {
 
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[4] }}>
+      <AuthHero title={t('auth.passwordSignIn.title')} subtitle={t('auth.passwordSignIn.subtitle')} />
+
       {endReason ? (
-        <View
+        <Notice
+          tone="info"
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
-          style={{ gap: spacing[2], padding: spacing[4], borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.muted }}>
-          <Text>{t('mobile.session.notice.expired')}</Text>
-          <Button variant="ghost" fullWidth={false} label={t('common.done')} onPress={dismissEndReason} />
-        </View>
+          action={<Button variant="ghost" size="dense" fullWidth={false} label={t('common.done')} onPress={dismissEndReason} />}>
+          {t('mobile.session.notice.expired')}
+        </Notice>
       ) : null}
 
-      <AuthHero
-        title={t('auth.passwordSignIn.title')}
-        subtitle={t('auth.passwordSignIn.subtitle')}
-        icon={{ ios: 'lock.fill', android: 'lock', web: 'lock' }}
-      />
-
-      <Card style={{ gap: spacing[4] }}>
+      <View style={{ gap: spacing[4] }}>
         {phoneCountry.showPicker ? (
           <PhoneCountryPicker
             countries={phoneCountry.countries}
@@ -136,9 +133,9 @@ export default function PasswordSignInScreen() {
         />
 
         {failureText ? (
-          <Text accessibilityRole="alert" accessibilityLiveRegion="polite" tone="destructive" variant="label">
+          <Notice tone={failure?.until ? 'warning' : 'danger'} accessibilityRole="alert" accessibilityLiveRegion="polite">
             {failureText}
-          </Text>
+          </Notice>
         ) : null}
 
         <Button
@@ -147,10 +144,21 @@ export default function PasswordSignInScreen() {
           loading={login.isPending}
           disabled={blockedFor > 0}
         />
-      </Card>
+      </View>
 
-      <Text variant="caption">{t('auth.passwordSignIn.forgot')}</Text>
-      <Button fullWidth={false} variant="ghost" label={t('auth.passwordSignIn.useCode')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/sign-in'))} />
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing[2] }}>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ paddingTop: 2 }}>
+          <SymbolView name={{ ios: 'questionmark.circle', android: 'help', web: 'help' }} size={14} tintColor={colors.mutedForeground} />
+        </View>
+        <Text variant="caption" style={{ flex: 1 }}>
+          {t('auth.passwordSignIn.forgot')}
+        </Text>
+      </View>
+      <Button
+        variant="secondary"
+        label={t('auth.passwordSignIn.useCode')}
+        onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/sign-in'))}
+      />
 
       <SignInSafetyLine />
     </Screen>

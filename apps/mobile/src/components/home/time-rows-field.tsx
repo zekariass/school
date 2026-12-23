@@ -41,7 +41,7 @@ export function TimeRowsField({
   noTimes?: boolean | undefined;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const starts = QUARTER_MARKS.map((mark) => ({ value: mark, label: mark }));
   const set = (index: number, patch: Partial<TimeRow>) => onChange(rows.map((row, at) => (at === index ? { ...row, ...patch } : row)));
   const last = rows[rows.length - 1];
@@ -55,7 +55,7 @@ export function TimeRowsField({
       {rows.map((row, index) => {
         const problem = problems?.[index] ?? null;
         return (
-          <View key={index} accessibilityLabel={t('mobile.home.form.timeRow', { n: index + 1 })} style={{ gap: spacing[2], padding: spacing[3], borderRadius: radii.xl, borderWidth: 1, borderColor: problem ? colors.destructive : colors.border }}>
+          <View key={index} accessibilityLabel={t('mobile.home.form.timeRow', { n: index + 1 })} style={{ gap: spacing[2], padding: spacing[3], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: problem ? colors.destructive : colors.border }}>
             <Text variant="label">{t('mobile.home.form.timeRow', { n: index + 1 })}</Text>
             <DateStepper label={t('mobile.home.form.date')} value={row.date || firstDay} min={firstDay} max={lastDay} onChange={(date) => set(index, { date })} />
             <ChoiceField label={t('mobile.home.form.start')} noneLabel={t('mobile.home.form.startChoose')} value={row.time} options={starts} onChange={(time) => set(index, { time, date: row.date || firstDay })} />
@@ -86,7 +86,7 @@ export function TimeRowsField({
       ) : null}
       {rows.length < TIMES_MAX ? (
         <Button
-          variant="ghost"
+          variant="secondary"
           label={t('mobile.home.form.addTime')}
           onPress={() => {
             // The next row starts on the day of the last one when it is valid, else on the earliest day.

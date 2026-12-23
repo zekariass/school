@@ -58,7 +58,7 @@ export default function BlockedPeople() {
             <Text variant="label">{t(blockedRoleLabel(block.blockedRole))}</Text>
             <Text variant="caption">{t('mobile.tutorInquiries.blocks.since', { date: formatDate(block.createdAt) })}</Text>
             <Button
-              variant="ghost"
+              variant="secondary"
               fullWidth={false}
               label={t('mobile.tutorInquiries.blocks.lift')}
               accessibilityLabel={t('mobile.tutorInquiries.blocks.liftA11y', { who: t(blockedRoleLabel(block.blockedRole)) })}

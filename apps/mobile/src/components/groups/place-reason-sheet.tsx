@@ -53,7 +53,7 @@ export function PlaceReasonSheet({
       <ChipSelect accessibilityLabel={t('mobile.groups.home.reason')} options={codes.map((code) => ({ value: code, label: reasonText(code) }))} selected={reason ? [reason] : []} onChange={([next]) => setReason(next ?? null)} />
       {end.isError ? <ProblemBanner error={end.error} fallbackTitle={t('mobile.groups.home.endFailed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
       <Button variant="destructive" label={confirmLabel} disabled={!reason} loading={end.isPending} onPress={() => reason && end.mutate(reason)} />
-      <Button variant="ghost" label={t('common.cancel')} onPress={onClose} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={onClose} />
     </Sheet>
   );
 }

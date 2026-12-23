@@ -7,6 +7,7 @@ import { GroupsPanel } from '@/components/toolkit/groups-panel';
 import { PickerPanel } from '@/components/toolkit/picker-panel';
 import { RoutinesPanel } from '@/components/toolkit/routines-panel';
 import { TimerPanel } from '@/components/toolkit/timer-panel';
+import { ScreenBand } from '@/components/band';
 import { Screen, SegmentedControl } from '@/components/ui';
 import { useMyClass, useRoster } from '@/lib/people/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -30,6 +31,7 @@ export default function Toolkit() {
 
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[4] }}>
+      <ScreenBand title={t('mobile.toolkit.title')} />
       <SegmentedControl<Tab>
         accessibilityLabel={t('mobile.toolkit.tabsLabel')}
         value={tab}

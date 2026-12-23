@@ -35,13 +35,13 @@ export function HomePriceLine({ priceMinor, currency }: { priceMinor: number | u
 /** The sentence on every screen of a class at a place: nothing is paid, held or charged through the platform. */
 export function HomeNote() {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   return (
-    <View accessibilityRole="summary" style={{ flexDirection: 'row', gap: spacing[2], alignItems: 'flex-start', padding: spacing[3], borderRadius: radii.xl, backgroundColor: colors.accent }}>
+    <View accessibilityRole="summary" style={{ flexDirection: 'row', gap: spacing[2], alignItems: 'flex-start', padding: spacing[3], borderRadius: radiusRoles.card, backgroundColor: colors.primarySoft }}>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <SymbolView name={{ ios: 'info.circle', android: 'info', web: 'info' } as SymbolViewProps['name']} size={18} tintColor={colors.brand} />
       </View>
-      <Text variant="caption" style={{ flex: 1, color: colors.accentForeground }}>
+      <Text variant="caption" style={{ flex: 1, color: colors.brand }}>
         {t('mobile.groups.home.paymentNote')}
       </Text>
     </View>

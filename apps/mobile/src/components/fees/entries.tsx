@@ -8,8 +8,7 @@ import { balanceHasOverdue } from '@/lib/fees/model';
 import { useBalances, useHasFees } from '@/lib/fees/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Tint } from '../feed/tint';
-import { Button, Text } from '../ui';
+import { Button, Card, Text } from '../ui';
 
 import { useMoney } from './fee-ui';
 
@@ -24,7 +23,7 @@ const HOME_ROWS = 3;
  */
 export function FeeReminderCard() {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const money = useMoney();
   const formatDate = useFormatCivilDate();
   const balances = useBalances();
@@ -36,14 +35,15 @@ export function FeeReminderCard() {
   const open = () => (only ? router.push({ pathname: '/fees', params: { studentId: only.studentId } }) : router.push('/fees'));
   const late = rows.some(balanceHasOverdue);
 
+  const tone = late ? colors.destructive : colors.warning;
   return (
-    <View
-      accessibilityRole="summary"
-      style={{ overflow: 'hidden', borderRadius: radii['2xl'], borderWidth: 1, borderColor: late ? colors.destructive : colors.warning, padding: spacing[4], gap: spacing[3], backgroundColor: colors.card }}>
-      <Tint color={late ? colors.destructive : colors.warning} opacity={0.12} />
+    <Card accessibilityRole="summary" style={{ gap: spacing[3] }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name={{ ios: 'creditcard', android: 'payments', web: 'payments' } as SymbolViewProps['name']} size={32} tintColor={late ? colors.destructive : colors.warning} />
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ width: 40, height: 40, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: late ? colors.dangerSoft : colors.warningSoft }}>
+          <SymbolView name={{ ios: 'banknote', android: 'payments', web: 'payments' } as SymbolViewProps['name']} size={22} tintColor={tone} />
         </View>
         <Text variant="heading" style={{ flex: 1 }}>
           {t('mobile.fees.home.title')}
@@ -54,19 +54,27 @@ export function FeeReminderCard() {
         const next = balance.nextDueDate ? t('family.fees.nextDue', { date: formatDate(balance.nextDueDate) }) : t('family.fees.noDueDate');
         const overdue = balanceHasOverdue(balance) ? t('mobile.fees.balance.overdue', { amount: money(balance.overdueMinor, balance.currencyCode) }) : null;
         return (
-          <View key={`${balance.studentId}-${balance.schoolId}`} accessible accessibilityLabel={[balance.studentName, amount, next, overdue].filter(Boolean).join(', ')} style={{ gap: spacing[1] }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing[3] }}>
+          <View
+            key={`${balance.studentId}-${balance.schoolId}`}
+            accessible
+            accessibilityLabel={[balance.studentName, amount, next, overdue].filter(Boolean).join(', ')}
+            style={{ gap: spacing[1], paddingTop: spacing[3], borderTopWidth: 1, borderTopColor: colors.border }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing[3] }}>
               <Text variant="label" style={{ flex: 1 }} numberOfLines={1}>
                 {balance.studentName}
               </Text>
-              <Text variant="label">{amount}</Text>
+              <Text variant="heading">{amount}</Text>
             </View>
-            <Text variant="caption">{overdue ? `${next} · ${overdue}` : next}</Text>
+            <Text variant="caption">
+              {next}
+              {overdue ? ' · ' : ''}
+              {overdue ? <Text variant="caption" style={{ color: colors.destructive }}>{overdue}</Text> : null}
+            </Text>
           </View>
         );
       })}
       <Button label={canPay ? t('mobile.fees.home.payNow') : t('mobile.fees.home.view')} onPress={open} />
-    </View>
+    </Card>
   );
 }
 

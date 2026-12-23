@@ -5,6 +5,7 @@ import { useTranslations } from 'use-intl';
 
 import { AbsenceReportCard } from '@/components/absence/report-card';
 import { ProblemBanner } from '@/components/problem-banner';
+import { ScreenBand } from '@/components/band';
 import { Button, EmptyState, Screen, Sheet, Text, TextField } from '@/components/ui';
 import { MAX_DECISION_NOTE_LENGTH, canDecide } from '@/lib/absence/form';
 import { useClassAbsenceReports, useDecideAbsence, type AbsenceReport } from '@/lib/absence/queries';
@@ -48,7 +49,10 @@ export default function ClassAbsences() {
       refreshControl={<RefreshControl refreshing={reports.isRefetching && !reports.isFetchingNextPage} onRefresh={() => void reports.refetch()} tintColor={colors.primary} />}
       contentStyle={{ gap: spacing[4] }}>
       <Stack.Screen options={{ title: t('mobile.absence.inbox.title') }} />
-      <Text tone="muted">{t('mobile.absence.inbox.intro')}</Text>
+      <ScreenBand title={t('mobile.absence.inbox.title')} />
+      <Text variant="callout" tone="muted">
+        {t('mobile.absence.inbox.intro')}
+      </Text>
 
       {decide.isError ? <ProblemBanner error={decide.error} fallbackTitle={t('mobile.absence.inbox.decisionFailedTitle')} fallbackBody={t('mobile.absence.inbox.decisionFailedBody')} /> : null}
 
@@ -72,7 +76,7 @@ export default function ClassAbsences() {
                       <Button label={t('mobile.absence.inbox.acknowledge')} loading={busyId === report.id} disabled={busyId !== null} onPress={() => void run(report, 'acknowledge')} />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Button variant="ghost" label={t('mobile.absence.inbox.decline')} disabled={busyId !== null} onPress={() => { setNote(''); setDeclining(report); }} />
+                      <Button variant="secondary" label={t('mobile.absence.inbox.decline')} disabled={busyId !== null} onPress={() => { setNote(''); setDeclining(report); }} />
                     </View>
                   </View>
                 ) : null
@@ -84,7 +88,9 @@ export default function ClassAbsences() {
       )}
 
       <Sheet visible={declining !== null} onClose={() => setDeclining(null)} title={t('mobile.absence.inbox.declineTitle', { name: declining?.studentName ?? '' })}>
-        <Text tone="muted">{t('mobile.absence.inbox.declineBody')}</Text>
+        <Text variant="callout" tone="muted">
+          {t('mobile.absence.inbox.declineBody')}
+        </Text>
         <TextField label={t('mobile.absence.inbox.declineNote')} value={note} onChangeText={setNote} maxLength={MAX_DECISION_NOTE_LENGTH} multiline />
         <Button
           label={t('mobile.absence.inbox.decline')}
@@ -94,7 +100,7 @@ export default function ClassAbsences() {
             if (report) void run(report, 'decline', note.trim());
           }}
         />
-        <Button variant="ghost" label={t('common.cancel')} onPress={() => setDeclining(null)} />
+        <Button variant="secondary" label={t('common.cancel')} onPress={() => setDeclining(null)} />
       </Sheet>
     </Screen>
   );

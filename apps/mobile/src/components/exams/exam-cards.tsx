@@ -15,11 +15,12 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { NeedsConnection } from './needs-connection';
 import { ProblemBanner } from '../problem-banner';
-import { Button, Card, EmptyState, Text } from '../ui';
+import { Button, Card, EmptyState, Tag, Text } from '../ui';
 
 import { AfterExam } from './after-exam';
 
 const ICON = { ios: 'doc.text', android: 'assignment' } as const;
+const STATE_TONE = { SCHEDULED: 'info', OPEN: 'success', CLOSED: 'neutral' } as const satisfies Record<ExamCard['state'], 'info' | 'success' | 'neutral'>;
 
 export function openExam(schoolId: string, sittingId: string) {
   router.push({ pathname: '/exams/sitting/[sittingId]', params: { sittingId, schoolId } });
@@ -74,9 +75,12 @@ function ExamCardView({ schoolId, card }: { schoolId: string; card: ExamCard }) 
   const actions = examActions(card);
   return (
     <Card>
-      <Text variant="label" tone={card.state === 'OPEN' ? 'primary' : 'muted'}>
-        {[t(EXAM_STATE_LABEL[card.state]), t(EXAM_ATTEMPT_LABEL[card.attempt]), card.subjectName].filter(Boolean).join(' · ')}
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <Text variant="caption" numberOfLines={1} style={{ flex: 1 }}>
+          {[t(EXAM_ATTEMPT_LABEL[card.attempt]), card.subjectName].filter(Boolean).join(' · ')}
+        </Text>
+        <Tag label={t(EXAM_STATE_LABEL[card.state])} tone={STATE_TONE[card.state]} />
+      </View>
       <Text variant="heading">{card.title}</Text>
       <Text variant="caption">{t('mobile.exams.card.opens', { time: format(card.opensAt) })}</Text>
       <Text variant="caption">{t('mobile.exams.card.closes', { time: format(card.closesAt) })}</Text>

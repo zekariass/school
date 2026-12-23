@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SymbolView } from 'expo-symbols';
 import { ActivityIndicator, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -12,7 +13,7 @@ import type { MyDocument, TranscriptRequest } from '@/lib/reportcards/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { ProblemBanner } from '../problem-banner';
-import { Button, Card, EmptyState, Text } from '../ui';
+import { Button, Card, EmptyState, Notice, SectionLabel, Tag, Text } from '../ui';
 
 import { NeedsConnection } from './needs-connection';
 import { RequestSheet } from './request-sheet';
@@ -55,18 +56,17 @@ export function DocumentsView({ schoolId, studentId }: { schoolId: string; stude
   const asked = requests.data ?? [];
   return (
     <View style={{ gap: spacing[4] }}>
-      <Text variant="heading">{t('mobile.reportcards.documents.heading')}</Text>
+      <SectionLabel label={t('mobile.reportcards.documents.heading')} />
       {dataSaver ? <Text variant="caption">{t('mobile.reportcards.documents.dataNote')}</Text> : null}
       {list.length === 0 ? (
-        <Card accessibilityRole="summary">
-          <Text variant="label">{t('mobile.reportcards.documents.empty.title')}</Text>
-          <Text>{t('mobile.reportcards.documents.empty.body')}</Text>
-        </Card>
+        <Notice tone="neutral" accessibilityRole="summary" title={t('mobile.reportcards.documents.empty.title')}>
+          {t('mobile.reportcards.documents.empty.body')}
+        </Notice>
       ) : (
         list.map((document) => <DocumentCard key={document.id} document={document} />)
       )}
 
-      <Text variant="heading">{t('mobile.reportcards.requests.heading')}</Text>
+      <SectionLabel label={t('mobile.reportcards.requests.heading')} />
       {requests.isError ? (
         <ProblemBanner
           error={requests.error}
@@ -77,19 +77,17 @@ export function DocumentsView({ schoolId, studentId }: { schoolId: string; stude
       ) : requests.isPending ? (
         <ActivityIndicator color={colors.primary} />
       ) : asked.length === 0 ? (
-        <Text>{t('mobile.reportcards.requests.empty')}</Text>
+        <Text variant="callout" tone="muted">{t('mobile.reportcards.requests.empty')}</Text>
       ) : (
         asked.map((item) => <RequestCard key={item.id} request={item} schoolId={schoolId} />)
       )}
       {sent ? (
-        <Card accessibilityRole="alert" accessibilityLiveRegion="polite">
-          <Text variant="label" tone="primary">
-            {t('mobile.reportcards.request.sent')}
-          </Text>
-        </Card>
+        <Notice tone="success" accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {t('mobile.reportcards.request.sent')}
+        </Notice>
       ) : null}
       {hasOpenRequest(requests.data) ? (
-        <Text variant="caption">{t('mobile.reportcards.requests.waiting')}</Text>
+        <Text variant="callout" tone="muted">{t('mobile.reportcards.requests.waiting')}</Text>
       ) : (
         <Button
           variant="secondary"
@@ -108,6 +106,7 @@ export function DocumentsView({ schoolId, studentId }: { schoolId: string; stude
 /** One issued document: what it is, when it was issued, and the button that hands its PDF to the system. */
 function DocumentCard({ document }: { document: MyDocument }) {
   const t = useTranslations();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const formatDate = useFormatCivilDate();
   const share = useSharePdf(t('mobile.reportcards.share.dialog'));
   const type = t(DOCUMENT_TYPE_LABEL[document.documentType]);
@@ -116,21 +115,32 @@ function DocumentCard({ document }: { document: MyDocument }) {
   const outcome = share.data;
   return (
     <Card>
-      <Text variant="label" tone="primary">
-        {[type, document.purpose ? t(PURPOSE_LABEL[document.purpose]) : null].filter(Boolean).join(' · ')}
-      </Text>
-      {heading ? <Text variant="heading">{heading}</Text> : null}
-      {document.serialNo ? <Text variant="caption">{document.serialNo}</Text> : null}
-      <Text variant="caption">{t('mobile.reportcards.documents.issued', { date: formatDate(document.issuedOn) })}</Text>
+      <View style={{ flexDirection: 'row', gap: spacing[3] }}>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ width: 40, height: 40, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft }}>
+          <SymbolView name={ICON} size={22} tintColor={colors.brand} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="caption" tone="primary">
+            {[type, document.purpose ? t(PURPOSE_LABEL[document.purpose]) : null].filter(Boolean).join(' · ')}
+          </Text>
+          {heading ? <Text variant="heading">{heading}</Text> : null}
+          {document.serialNo ? <Text variant="callout" tone="muted">{document.serialNo}</Text> : null}
+          <Text variant="callout" tone="muted">{t('mobile.reportcards.documents.issued', { date: formatDate(document.issuedOn) })}</Text>
+        </View>
+      </View>
       {share.isError ? (
         <ProblemBanner error={share.error} fallbackTitle={t('mobile.reportcards.share.failedTitle')} fallbackBody={t('mobile.reportcards.share.failedBody')} />
       ) : null}
       {outcome === 'unavailable' ? (
-        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" tone="primary">
+        <Notice tone="warning" accessibilityRole="alert" accessibilityLiveRegion="polite">
           {t('mobile.reportcards.share.unavailable')}
-        </Text>
+        </Notice>
       ) : null}
       <Button
+        variant="secondary"
         label={share.isPending ? t('mobile.reportcards.documents.opening') : t('mobile.reportcards.documents.open')}
         accessibilityLabel={t('mobile.reportcards.documents.openFor', { title })}
         loading={share.isPending}
@@ -145,14 +155,14 @@ function RequestCard({ request, schoolId }: { request: TranscriptRequest; school
   const t = useTranslations();
   const format = useFormatInstant(usePlaceOfSchool(schoolId)?.timeZone);
   return (
-    <Card>
-      <Text variant="label" tone="primary">
-        {t(PURPOSE_LABEL[request.purpose])}
-      </Text>
-      <Text variant="heading">{t(REQUEST_STATUS_LABEL[request.status])}</Text>
-      {request.declineReason ? <Text>{t(DECLINE_LABEL[request.declineReason])}</Text> : null}
-      <Text variant="caption">{t('mobile.reportcards.requests.asked', { date: format(request.requestedAt) })}</Text>
-      {request.decidedAt ? <Text variant="caption">{t('mobile.reportcards.requests.answered', { date: format(request.decidedAt) })}</Text> : null}
+    <Card style={{ gap: 8 }}>
+      <Text variant="heading">{t(PURPOSE_LABEL[request.purpose])}</Text>
+      <View style={{ alignSelf: 'flex-start' }}>
+        <Tag tone={request.status === 'FULFILLED' ? 'success' : request.status === 'DECLINED' ? 'danger' : 'warning'} label={t(REQUEST_STATUS_LABEL[request.status])} />
+      </View>
+      {request.declineReason ? <Text variant="callout">{t(DECLINE_LABEL[request.declineReason])}</Text> : null}
+      <Text variant="callout" tone="muted">{t('mobile.reportcards.requests.asked', { date: format(request.requestedAt) })}</Text>
+      {request.decidedAt ? <Text variant="callout" tone="muted">{t('mobile.reportcards.requests.answered', { date: format(request.decidedAt) })}</Text> : null}
     </Card>
   );
 }

@@ -17,7 +17,7 @@ import { Text } from '../ui';
  */
 export function ReplyComposer({ onSend }: { onSend: (body: string) => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget, text: textStyle } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget, text: textStyle } = useAppTheme();
   const [text, setText] = useState('');
   const canSend = sendable(text, REPLY_MAX_CHARS);
   const nearLimit = text.length > REPLY_MAX_CHARS * 0.85;
@@ -48,10 +48,10 @@ export function ReplyComposer({ onSend }: { onSend: (body: string) => void }) {
             minHeight: minTouchTarget + 4,
             maxHeight: 132,
             color: colors.foreground,
-            backgroundColor: colors.card,
+            backgroundColor: colors.raised,
             borderColor: colors.input,
-            borderWidth: 1,
-            borderRadius: radii.xl,
+            borderWidth: 1.5,
+            borderRadius: radiusRoles.control,
             paddingHorizontal: spacing[3],
             paddingTop: 12,
             paddingBottom: 12,
@@ -68,7 +68,7 @@ export function ReplyComposer({ onSend }: { onSend: (body: string) => void }) {
           style={{
             width: minTouchTarget + 4,
             height: minTouchTarget + 4,
-            borderRadius: (minTouchTarget + 4) / 2,
+            borderRadius: radiusRoles.control,
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: colors.primary,

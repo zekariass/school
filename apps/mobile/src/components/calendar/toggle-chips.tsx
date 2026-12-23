@@ -1,9 +1,8 @@
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Text } from '../ui';
+import { ChoiceChip } from '../ui';
 
 export interface ToggleChip<T extends string> {
   value: T;
@@ -28,44 +27,22 @@ export function ToggleChips<T extends string>({
   accessibilityLabel: string;
   minimum?: number;
 }) {
-  const { colors, radii, minTouchTarget, spacing } = useAppTheme();
+  const { spacing } = useAppTheme();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={accessibilityLabel} contentContainerStyle={{ gap: spacing[2], paddingVertical: 2 }}>
       {chips.map((chip) => {
         const on = selected.includes(chip.value);
-        const foreground = on ? colors.primaryForeground : colors.foreground;
         return (
-          <Pressable
+          <ChoiceChip
             key={chip.value}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: on }}
-            accessibilityLabel={chip.label}
+            role="checkbox"
+            label={chip.label}
+            selected={on}
             onPress={() => {
               const next = on ? selected.filter((value) => value !== chip.value) : [...selected, chip.value];
               if (next.length >= minimum) onChange(next);
             }}
-            style={{
-              minHeight: minTouchTarget - 4,
-              paddingHorizontal: 12,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 6,
-              borderRadius: radii.full,
-              borderWidth: 1,
-              borderColor: on ? colors.primary : colors.border,
-              backgroundColor: on ? colors.primary : colors.card,
-            }}>
-            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <SymbolView
-                name={(on ? { ios: 'checkmark', android: 'check', web: 'check' } : { ios: chip.icon?.ios ?? 'circle', android: chip.icon?.android ?? 'circle', web: chip.icon?.android ?? 'circle' }) as SymbolViewProps['name']}
-                size={16}
-                tintColor={foreground}
-              />
-            </View>
-            <Text dense variant="label" style={{ color: foreground }}>
-              {chip.label}
-            </Text>
-          </Pressable>
+          />
         );
       })}
     </ScrollView>

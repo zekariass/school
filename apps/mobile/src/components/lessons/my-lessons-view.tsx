@@ -88,7 +88,7 @@ function Lessons({ scope, learnerId }: { scope: Scope; learnerId: string | undef
         icon={{ ios: 'calendar', android: 'calendar_month' }}
         title={t(scope === 'UPCOMING' ? 'mobile.lessons.list.emptyUpcomingTitle' : 'mobile.lessons.list.emptyPastTitle')}
         body={t(scope === 'UPCOMING' ? 'mobile.lessons.list.emptyUpcomingBody' : 'mobile.lessons.list.emptyPastBody')}>
-        {scope === 'UPCOMING' ? <Button variant="ghost" label={t('mobile.lessons.list.find')} onPress={() => router.replace('/tutor-directory')} /> : null}
+        {scope === 'UPCOMING' ? <Button variant="secondary" label={t('mobile.lessons.list.find')} onPress={() => router.replace('/tutor-directory')} /> : null}
       </EmptyState>
     );
   }
@@ -105,7 +105,7 @@ function Lessons({ scope, learnerId }: { scope: Scope; learnerId: string | undef
 
 function Row({ booking }: { booking: Booking }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const lessonTime = useLessonTime();
   const zone = useViewerZone();
   const paid = booking.status === 'CONFIRMED' || booking.status === 'IN_PROGRESS';
@@ -125,7 +125,7 @@ function Row({ booking }: { booking: Booking }) {
         accessibilityRole="button"
         accessibilityLabel={[tutor, learner, day ? t(DAY_LABEL[day]) : null, time.when, kind, reference, t(`mobile.lessons.status.${booking.status ?? 'HELD'}`)].filter(Boolean).join(', ')}
         onPress={open}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[4], borderRadius: radii['2xl'], borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+        style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[4], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
         <DateTile startsAt={booking.startsAt} zone={zone} />
         <View style={{ flex: 1, gap: spacing[1] }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], flexWrap: 'wrap' }}>
@@ -160,7 +160,7 @@ function Row({ booking }: { booking: Booking }) {
  */
 function DateTile({ startsAt, zone }: { startsAt: string | undefined; zone: string }) {
   const { locale } = usePreferences();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const ms = startsAt ? Date.parse(startsAt) : Number.NaN;
   if (Number.isNaN(ms)) return null;
   const weekday = new Intl.DateTimeFormat(locale, { timeZone: zone, weekday: 'short' }).format(ms);
@@ -169,11 +169,11 @@ function DateTile({ startsAt, zone }: { startsAt: string | undefined; zone: stri
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={{ width: 72, paddingVertical: spacing[3], alignItems: 'center', gap: 2, borderRadius: radii.xl, backgroundColor: colors.accent }}>
-      <Text variant="caption" dense style={{ color: colors.accentForeground }}>
+      style={{ width: 72, paddingVertical: spacing[3], alignItems: 'center', gap: 2, borderRadius: radiusRoles.card, backgroundColor: colors.primarySoft }}>
+      <Text variant="caption" dense style={{ color: colors.brand }}>
         {weekday}
       </Text>
-      <Text variant="label" dense numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.accentForeground }}>
+      <Text variant="label" dense numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.brand }}>
         {clock}
       </Text>
     </View>

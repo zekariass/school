@@ -63,7 +63,7 @@ export function GroupDisputeSheet({ enrolmentId, sessionId, until, onClose }: { 
       />
       {dispute.isError ? <ProblemBanner error={dispute.error} fallbackTitle={t('mobile.groups.dispute.failed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
       <Button label={t('mobile.groups.dispute.send')} disabled={!reason} loading={dispute.isPending} onPress={() => dispute.mutate()} />
-      <Button variant="ghost" label={t('common.cancel')} onPress={onClose} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={onClose} />
     </Sheet>
   );
 }

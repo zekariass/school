@@ -12,7 +12,7 @@ import { InquiryBubble, PendingInquiryMessage, useOtherLabel } from '@/component
 import { NoticeBar } from '@/components/tutor-inquiries/notice-bar';
 import { ReplyComposer } from '@/components/tutor-inquiries/reply-composer';
 import { Failure, NeedsConnection, NothingHere } from '@/components/tutor-inquiries/states';
-import { Button, Sheet, Text } from '@/components/ui';
+import { Button, Notice, Sheet, Text } from '@/components/ui';
 import { useAnnounce } from '@/lib/a11y/use-announce';
 import { problemOf, ApiRequestError } from '@/lib/api-error';
 import { useClock } from '@/lib/feed/use-clock';
@@ -269,10 +269,8 @@ function Conversation({ view, inquiryId }: { view: InquiryView; inquiryId: strin
         {state === 'open' ? (
           <ReplyComposer onSend={send} />
         ) : (
-          <View accessible accessibilityRole="text" style={{ padding: spacing[4], borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.muted }}>
-            <Text variant="caption" style={{ textAlign: 'center', color: colors.foreground }}>
-              {state === 'closed' ? t(CLOSED_LABEL[note]) : t('mobile.tutorInquiries.conversation.readOnly')}
-            </Text>
+          <View accessible accessibilityRole="text" style={{ padding: spacing[3], borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.card }}>
+            <Notice tone="neutral">{state === 'closed' ? t(CLOSED_LABEL[note]) : t('mobile.tutorInquiries.conversation.readOnly')}</Notice>
           </View>
         )}
       </KeyboardAvoidingView>
@@ -280,7 +278,7 @@ function Conversation({ view, inquiryId }: { view: InquiryView; inquiryId: strin
       <Sheet visible={menu} onClose={() => setMenu(false)} title={t('mobile.tutorInquiries.actions.title')}>
         {tutorId ? (
           <Button
-            variant="ghost"
+            variant="secondary"
             label={t('mobile.tutorInquiries.actions.reportProfile')}
             onPress={() => {
               setMenu(false);
@@ -288,14 +286,14 @@ function Conversation({ view, inquiryId }: { view: InquiryView; inquiryId: strin
             }}
           />
         ) : null}
-        {view.canClose ? <Button variant="ghost" label={t('mobile.tutorInquiries.actions.close')} disabled={busy} onPress={confirmClose} /> : null}
+        {view.canClose ? <Button variant="secondary" label={t('mobile.tutorInquiries.actions.close')} disabled={busy} onPress={confirmClose} /> : null}
         {view.canBlock ? <Button variant="destructive" label={t('mobile.tutorInquiries.actions.block')} disabled={busy} onPress={confirmBlock} /> : null}
-        <Button variant="ghost" label={t('mobile.tutorInquiries.actions.blockList')} onPress={() => (setMenu(false), router.push('/tutor-inquiries/blocked'))} />
+        <Button variant="secondary" label={t('mobile.tutorInquiries.actions.blockList')} onPress={() => (setMenu(false), router.push('/tutor-inquiries/blocked'))} />
       </Sheet>
 
       <Sheet visible={options !== null} onClose={() => setOptions(null)} title={t('mobile.tutorInquiries.message.optionsTitle')}>
         <Button
-          variant="ghost"
+          variant="secondary"
           label={t('mobile.tutorInquiries.message.report')}
           onPress={() => {
             if (options) setReporting({ type: 'MESSAGE', id: options.id, schoolId: null });

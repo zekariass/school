@@ -12,7 +12,7 @@ import { RepeatBuilder } from '@/components/calendar/repeat-builder';
 import { Stepper } from '@/components/calendar/stepper';
 import { Chips } from '@/components/feed/chips';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, EmptyState, Sheet, Text, TextField } from '@/components/ui';
+import { Button, EmptyState, Notice, SectionLabel, Sheet, Text, TextField } from '@/components/ui';
 import { useMe } from '@/lib/auth/use-me';
 import { ApiRequestError } from '@/lib/api-error';
 import { addDays, isCivilDate } from '@/lib/calendar/civil';
@@ -187,7 +187,7 @@ const TYPE_LABEL = {
 function Form({ mode }: { mode: CreateMode | EditMode }) {
   const t = useTranslations();
   const tx = useLooseT();
-  const { colors, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const context = useLabelContext();
   const queryClient = useQueryClient();
   const deviceZone = useDeviceZone();
@@ -289,9 +289,12 @@ function Form({ mode }: { mode: CreateMode | EditMode }) {
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
-      <Stack.Screen options={{ title, headerLeft: () => <Button variant="ghost" fullWidth={false} label={t('common.cancel')} onPress={leave} /> }} />
+      <Stack.Screen options={{ title, headerTitle: '', headerLeft: () => <Button variant="ghost" fullWidth={false} label={t('common.cancel')} onPress={leave} /> }} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[5] }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+          <Text variant="title" accessibilityRole="header">
+            {title}
+          </Text>
           {mode.type === 'create' ? (
             <AudienceSection mode={mode} form={form} setForm={setForm} kinds={kinds} issue={issue} schoolZone={schoolZone} />
           ) : (
@@ -314,7 +317,7 @@ function Form({ mode }: { mode: CreateMode | EditMode }) {
           ) : null}
 
           {!occurrence && form.kind !== 'PERSONAL' && !meeting ? (
-            <View style={{ gap: spacing[1] }}>
+            <View style={{ gap: spacing[1], padding: spacing[4], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing[3] }}>
                 <Text variant="label" style={{ flex: 1 }}>
                   {t('mobile.calendar.form.rsvp')}
@@ -342,11 +345,11 @@ function Form({ mode }: { mode: CreateMode | EditMode }) {
       </KeyboardAvoidingView>
 
       <Sheet visible={confirm} onClose={() => setConfirm(false)} title={t('mobile.calendar.confirm.title')}>
-        {warnings?.clearsExceptions ? <Text>{t('mobile.calendar.confirm.clearsExceptions')}</Text> : null}
-        {warnings?.resetsAnswers ? <Text>{t('mobile.calendar.confirm.resetsAnswers')}</Text> : null}
-        {warnings?.notifies ? <Text>{meeting ? t('mobile.calendar.confirm.notifiesMeeting') : t('mobile.calendar.confirm.notifies')}</Text> : null}
+        {warnings?.clearsExceptions ? <Notice tone="warning">{t('mobile.calendar.confirm.clearsExceptions')}</Notice> : null}
+        {warnings?.resetsAnswers ? <Notice tone="warning">{t('mobile.calendar.confirm.resetsAnswers')}</Notice> : null}
+        {warnings?.notifies ? <Notice tone="warning">{meeting ? t('mobile.calendar.confirm.notifiesMeeting') : t('mobile.calendar.confirm.notifies')}</Notice> : null}
         <Button label={t('mobile.calendar.confirm.save')} loading={busy} onPress={() => void submit(true)} />
-        <Button variant="ghost" label={t('mobile.calendar.form.keepEditing')} onPress={() => setConfirm(false)} />
+        <Button variant="secondary" label={t('mobile.calendar.form.keepEditing')} onPress={() => setConfirm(false)} />
       </Sheet>
     </SafeAreaView>
   );
@@ -394,6 +397,9 @@ function AudienceSection({
           onChange={(id) => mode.onSchool(id)}
           chips={mode.schools.map((school) => ({ value: school.id, label: school.name }))}
         />
+      ) : null}
+      {kinds.length > 1 ? (
+        <SectionLabel label={t('mobile.calendar.form.kindLabel')} />
       ) : null}
       {kinds.length > 1 ? (
         <Chips<FormKind>
@@ -464,7 +470,7 @@ function WhenSection({
   deviceZone: string | null;
 }) {
   const t = useTranslations();
-  const { spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const { locale, calendar } = useLabelContext();
   // The zones of the countries the account has schools in come from /me (D42).
   const me = useMe();
@@ -476,7 +482,7 @@ function WhenSection({
   return (
     <View style={{ gap: spacing[4] }}>
       {showAllDay ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing[3] }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing[3], padding: spacing[4], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
           <Text variant="label" style={{ flex: 1 }}>
             {t('mobile.calendar.form.allDay')}
           </Text>

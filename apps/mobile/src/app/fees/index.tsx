@@ -10,7 +10,7 @@ import { ChildChips } from '@/components/fees/child-chips';
 import { FeesNeedConnection, FeesOff } from '@/components/fees/fee-ui';
 import { InvoiceList } from '@/components/fees/lists';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, EmptyState, Screen, Text } from '@/components/ui';
+import { EmptyState, ListGroup, ListRow, Screen, SectionLabel } from '@/components/ui';
 import { childrenWithFeeAccess, isUuid, listState } from '@/lib/fees/model';
 import { refreshFees, useBalances, useCredits } from '@/lib/fees/queries';
 import { useMyChildren } from '@/lib/family/queries';
@@ -61,15 +61,21 @@ export default function Fees() {
       edges={['bottom']}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
       contentStyle={{ gap: spacing[4] }}>
-      <ScreenBand title={t('family.fees.title')} subtitle={t('family.fees.subtitle')} icon={{ ios: 'creditcard', android: 'payments' }} />
-      <Button fullWidth={false} variant="ghost" label={t('family.fees.receipts')} onPress={() => router.push('/fees/receipts')} />
-      {credits.data && credits.data.length > 0 ? (
-        <Button
-          variant="ghost"
-          label={t('family.fees.credit.link')}
-          onPress={() => (selected ? router.push({ pathname: '/fees/credits', params: { studentId: selected } }) : router.push('/fees/credits'))}
+      <ScreenBand title={t('family.fees.title')} subtitle={t('family.fees.subtitle')} />
+      <ListGroup>
+        <ListRow
+          icon={{ ios: 'doc.text', android: 'receipt_long' }}
+          title={t('family.fees.receipts')}
+          onPress={() => router.push('/fees/receipts')}
         />
-      ) : null}
+        {credits.data && credits.data.length > 0 ? (
+          <ListRow
+            icon={{ ios: 'banknote', android: 'savings' }}
+            title={t('family.fees.credit.link')}
+            onPress={() => (selected ? router.push({ pathname: '/fees/credits', params: { studentId: selected } }) : router.push('/fees/credits'))}
+          />
+        ) : null}
+      </ListGroup>
 
       {children.isError ? (
         <ProblemBanner error={children.error} fallbackTitle={t('status.errorTitle')} fallbackBody={t('family.fees.loadFailed')} onRetry={() => void children.refetch()} />
@@ -78,7 +84,7 @@ export default function Fees() {
       )}
 
       <View style={{ gap: spacing[3] }}>
-        <Text variant="heading">{t('family.fees.open')}</Text>
+        <SectionLabel label={t('family.fees.open')} />
         {balanceState === 'loading' ? (
           <ActivityIndicator />
         ) : balanceState === 'offline' ? (
@@ -95,7 +101,7 @@ export default function Fees() {
       </View>
 
       <View style={{ gap: spacing[3] }}>
-        <Text variant="heading">{t('family.fees.invoices')}</Text>
+        <SectionLabel label={t('family.fees.invoices')} />
         <InvoiceList studentId={selected} />
       </View>
     </Screen>

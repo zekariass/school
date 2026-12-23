@@ -18,7 +18,7 @@ export interface DateStepperProps {
 /** A day picker without typing: the day in the user's calendar, with arrows for the day before and after. */
 export function DateStepper({ label, value, min, max, onChange }: DateStepperProps) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const format = useFormatCivilDate();
   const earlier = addDays(value, -1);
   const later = addDays(value, 1);
@@ -41,7 +41,7 @@ export function DateStepper({ label, value, min, max, onChange }: DateStepperPro
   return (
     <View style={{ gap: spacing[1] }}>
       <Text variant="label">{label}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.input }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.raised, borderRadius: radiusRoles.control, borderWidth: 1.5, borderColor: colors.borderStrong }}>
         {arrow('chevron.left', 'chevron_left', t('mobile.absence.form.dayBefore', { label }), earlier)}
         <View style={{ flex: 1, alignItems: 'center' }} accessible accessibilityLabel={`${label}: ${format(value)}`}>
           <Text variant="label" style={{ textAlign: 'center' }}>

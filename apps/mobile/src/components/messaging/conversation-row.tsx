@@ -26,7 +26,7 @@ export function goToConversation(id: string) {
  */
 function Row({ item, now }: { item: ConversationSummary; now: number }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const { locale } = usePreferences();
   const zone = useDisplayZone();
   const personText = useParticipantText();
@@ -79,15 +79,15 @@ function Row({ item, now }: { item: ConversationSummary; now: number }) {
         gap: spacing[3],
         minHeight: minTouchTarget + 16,
         padding: spacing[3],
-        borderRadius: radii.xl,
-        backgroundColor: pressed ? colors.muted : colors.card,
-        borderWidth: 1,
-        borderColor: colors.border,
+        borderRadius: radiusRoles.card,
+        backgroundColor: pressed ? colors.pressed : colors.card,
+        borderWidth: unread ? 1.5 : 1,
+        borderColor: unread ? colors.primary : colors.border,
       })}>
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+        style={{ width: 40, height: 40, borderRadius: radiusRoles.control, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
         <SymbolView
           name={{
             ios: observing ? 'eye' : item.type === 'DIRECT' ? 'person.fill' : 'person.3.fill',
@@ -95,7 +95,7 @@ function Row({ item, now }: { item: ConversationSummary; now: number }) {
             web: 'person',
           }}
           size={22}
-          tintColor={colors.accentForeground}
+          tintColor={colors.brand}
         />
       </View>
       <View style={{ flex: 1, gap: 2 }}>

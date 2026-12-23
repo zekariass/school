@@ -84,13 +84,13 @@ function MyChildren() {
         </>
       )}
 
-      <View style={{ gap: spacing[2] }}>
+      <View style={{ gap: spacing[3] }}>
         <TutorDirectoryEntry />
         <TutorInquiriesEntry />
         <TutorServicesEntry quiet />
       </View>
 
-      <Button variant={empty ? 'primary' : 'ghost'} label={t('family.connect.open')} onPress={() => router.push('/parent-code')} />
+      <Button variant={empty ? 'primary' : 'secondary'} label={t('family.connect.open')} onPress={() => router.push('/parent-code')} />
     </Screen>
   );
 }

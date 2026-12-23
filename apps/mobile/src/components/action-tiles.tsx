@@ -3,7 +3,6 @@ import { Pressable, View } from 'react-native';
 
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Tint } from './feed/tint';
 import { Text } from './ui';
 
 export type TileTone = 'primary' | 'success' | 'info' | 'warning' | 'destructive';
@@ -12,23 +11,17 @@ export interface ActionTile {
   key: string;
   label: string;
   icon: SymbolViewProps['name'];
-  tone: TileTone;
+  /** Kept for the callers: every door is the same soft brand tile now (the design has no tone per tile). */
+  tone?: TileTone;
   onPress: () => void;
 }
 
 /**
- * Big friendly doors in two columns (the class page's actions). Each is one button with a soft tile in a theme colour; the
- * label alone names it for screen readers, the icon is decoration.
+ * Doors in two columns (the class page's actions). Each is one button on the card surface with a soft brand tile; the label alone
+ * names it for screen readers, the icon is decoration.
  */
 export function ActionTiles({ tiles }: { tiles: readonly ActionTile[] }) {
-  const { colors, radii, spacing, minTouchTarget, cardShadow, scheme } = useAppTheme();
-  const toneColor: Record<TileTone, string> = {
-    primary: colors.brand,
-    success: colors.success,
-    info: colors.info,
-    warning: colors.warning,
-    destructive: colors.destructive,
-  };
+  const { colors, radiusRoles, borderWidths, spacing, minTouchTarget } = useAppTheme();
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[3] }}>
       {tiles.map((tile) => (
@@ -40,22 +33,19 @@ export function ActionTiles({ tiles }: { tiles: readonly ActionTile[] }) {
           style={({ pressed }) => ({
             width: '48%',
             minHeight: minTouchTarget * 2,
-            borderRadius: radii.xl,
+            borderRadius: radiusRoles.card,
             padding: spacing[3],
-            gap: spacing[2],
-            justifyContent: 'center',
-            backgroundColor: colors.card,
-            borderWidth: scheme === 'dark' ? 1 : 0,
+            gap: spacing[3],
+            justifyContent: 'space-between',
+            backgroundColor: pressed ? colors.pressed : colors.card,
+            borderWidth: borderWidths.hairline,
             borderColor: colors.border,
-            boxShadow: scheme === 'dark' ? undefined : cardShadow,
-            opacity: pressed ? 0.85 : 1,
           })}>
           <View
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
-            style={{ width: 44, height: 44, borderRadius: radii.lg, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-            <Tint color={toneColor[tile.tone]} opacity={0.18} />
-            <SymbolView name={tile.icon} size={24} tintColor={toneColor[tile.tone]} />
+            style={{ width: 40, height: 40, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft }}>
+            <SymbolView name={tile.icon} size={22} tintColor={colors.brand} />
           </View>
           <Text variant="label" numberOfLines={2}>
             {tile.label}

@@ -45,7 +45,7 @@ export function LessonDetail({ bookingId }: { bookingId: string }) {
 
 function Body({ booking }: { booking: Booking }) {
   const t = useTranslations();
-  const { spacing } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
   const money = useMoney();
   const lessonTime = useLessonTime();
   const [sheet, setSheet] = useState<'cancel' | 'dispute' | null>(null);
@@ -87,10 +87,10 @@ function Body({ booking }: { booking: Booking }) {
           {join === 'open' ? (
             <>
               <Button label={t('mobile.lessons.join.join')} onPress={() => router.push({ pathname: '/tutor-classroom/[bookingId]', params: { bookingId: booking.id! } })} />
-              {canWatch(booking, join) ? <Button variant="ghost" label={t('mobile.lessons.join.watch')} onPress={() => router.push({ pathname: '/tutor-classroom/[bookingId]', params: { bookingId: booking.id!, watch: '1' } })} /> : null}
+              {canWatch(booking, join) ? <Button variant="secondary" label={t('mobile.lessons.join.watch')} onPress={() => router.push({ pathname: '/tutor-classroom/[bookingId]', params: { bookingId: booking.id!, watch: '1' } })} /> : null}
             </>
           ) : (
-            <Text tone="muted">{join === 'later' ? (joinsAt ? t('mobile.lessons.join.opensAt', { time: joinsAt }) : t('mobile.lessons.join.opensSoon')) : t('mobile.lessons.join.closed')}</Text>
+            <Text variant="callout" tone="muted">{join === 'later' ? (joinsAt ? t('mobile.lessons.join.opensAt', { time: joinsAt }) : t('mobile.lessons.join.opensSoon')) : t('mobile.lessons.join.closed')}</Text>
           )}
           <Text variant="caption">{t('mobile.lessons.join.notRecorded')}</Text>
         </Card>
@@ -98,21 +98,24 @@ function Body({ booking }: { booking: Booking }) {
 
       {booking.capabilities?.canCancel === true ? <Button variant="destructive" label={t('mobile.lessons.cancel.open')} onPress={() => setSheet('cancel')} /> : null}
 
-      {hasReceipt(booking.status) && booking.id ? <Button variant="ghost" label={t('mobile.lessons.detail.receipt')} onPress={() => router.push({ pathname: '/tutor-directory/receipt/[bookingId]', params: { bookingId: booking.id! } })} /> : null}
+      {hasReceipt(booking.status) && booking.id ? <Button variant="secondary" label={t('mobile.lessons.detail.receipt')} onPress={() => router.push({ pathname: '/tutor-directory/receipt/[bookingId]', params: { bookingId: booking.id! } })} /> : null}
 
       {booking.status === 'CANCELLED' || booking.status === 'REFUNDED' ? (
         <Card accessibilityRole="summary">
           <Text variant="heading">{t('mobile.lessons.detail.cancelledTitle')}</Text>
-          {cancelledBy ? <Text>{t(`mobile.lessons.cancelledBy.${cancelledBy}`)}</Text> : null}
-          {booking.cancellation?.reasonCode ? <Text variant="caption">{t(`mobile.lessons.reasons.${knownCancelCode(booking.cancellation.reasonCode)}`)}</Text> : null}
+          {cancelledBy || booking.cancellation?.reasonCode ? (
+            <Text variant="callout" tone="muted">
+              {[cancelledBy ? t(`mobile.lessons.cancelledBy.${cancelledBy}`) : null, booking.cancellation?.reasonCode ? t(`mobile.lessons.reasons.${knownCancelCode(booking.cancellation.reasonCode)}`) : null].filter(Boolean).join(' · ')}
+            </Text>
+          ) : null}
         </Card>
       ) : null}
 
       {refund ? (
-        <Card accessibilityRole="summary">
+        <Card accessibilityRole="summary" style={{ borderWidth: 2, borderColor: colors.warningFill }}>
           <Text variant="heading">{t('mobile.lessons.refund.title')}</Text>
-          <Text>{t(`mobile.lessons.refund.${refund}`)}</Text>
-          {booking.refund?.amountMinor !== undefined && booking.refund.currencyCode ? <Text variant="label">{money(booking.refund.amountMinor, booking.refund.currencyCode)}</Text> : null}
+          <Text variant="callout" tone="muted">{t(`mobile.lessons.refund.${refund}`)}</Text>
+          {booking.refund?.amountMinor !== undefined && booking.refund.currencyCode ? <Text variant="title">{money(booking.refund.amountMinor, booking.refund.currencyCode)}</Text> : null}
         </Card>
       ) : null}
 
@@ -124,7 +127,7 @@ function Body({ booking }: { booking: Booking }) {
         </Card>
       ) : null}
 
-      {booking.capabilities?.canDispute === true ? <Button variant="ghost" label={t('mobile.lessons.dispute.open')} onPress={() => setSheet('dispute')} /> : null}
+      {booking.capabilities?.canDispute === true ? <Button variant="secondary" label={t('mobile.lessons.dispute.open')} onPress={() => setSheet('dispute')} /> : null}
 
       {/* M50: absent while reviews are off in the country; otherwise "Rate this lesson" from the API's `review.canReview` and the family's own review. */}
       {booking.id ? <ReviewPanel source={{ kind: 'booking', id: booking.id }} state={booking.review} /> : null}

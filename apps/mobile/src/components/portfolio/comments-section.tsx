@@ -15,7 +15,7 @@ import type { PortfolioComment, PortfolioItem } from '@/lib/portfolio/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { ProblemBanner } from '../problem-banner';
-import { Button, Sheet, Text, TextField } from '../ui';
+import { Button, SectionLabel, Sheet, Text, TextField } from '../ui';
 
 /**
  * The encouragement thread of an approved item: the student, their own guardians and the item's reviewers, nobody else (the API
@@ -78,7 +78,7 @@ export function CommentsSection({ item }: { item: PortfolioItem }) {
 
   return (
     <View style={{ gap: spacing[3] }}>
-      <Text variant="heading">{t('mobile.portfolio.comments.title')}</Text>
+      <SectionLabel label={t('mobile.portfolio.comments.title')} />
       <Text variant="caption">{t('mobile.portfolio.comments.privacy')}</Text>
 
       {query.isPending ? (
@@ -131,7 +131,7 @@ export function CommentsSection({ item }: { item: PortfolioItem }) {
 
 function CommentRow({ comment, when, onDelete, onHide }: { comment: PortfolioComment; when: string; onDelete: () => void; onHide: () => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, spacing, radiusRoles } = useAppTheme();
   const label = authorLabel(comment);
   const author = label.kind === 'name' ? label.name : t(label.labelKey);
   const hidden = isTombstone(comment);
@@ -139,13 +139,13 @@ function CommentRow({ comment, when, onDelete, onHide }: { comment: PortfolioCom
     <View
       accessible
       accessibilityLabel={[author, when, hidden ? t('mobile.portfolio.comments.hidden') : comment.body].filter(Boolean).join(', ')}
-      style={{ gap: 4, padding: spacing[3], borderRadius: radii.xl, backgroundColor: comment.mine ? colors.accent : colors.card, borderWidth: 1, borderColor: colors.border }}>
-      <Text variant="label" style={comment.mine ? { color: colors.accentForeground } : undefined}>
+      style={{ gap: 4, padding: spacing[3], borderRadius: radiusRoles.card, backgroundColor: comment.mine ? colors.primarySoft : colors.card, borderWidth: 1, borderColor: colors.border }}>
+      <Text variant="label" style={comment.mine ? { color: colors.brand } : undefined}>
         {comment.mine ? t('mobile.portfolio.comments.you', { author }) : author}
       </Text>
       {hidden ? <Text tone="muted">{t('mobile.portfolio.comments.hidden')}</Text> : null}
-      {comment.body ? <Text style={comment.mine ? { color: colors.accentForeground } : undefined}>{comment.body}</Text> : null}
-      <Text variant="caption" style={comment.mine ? { color: colors.accentForeground } : undefined}>
+      {comment.body ? <Text>{comment.body}</Text> : null}
+      <Text variant="caption">
         {when}
       </Text>
       {comment.canDelete || comment.canHide ? (

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Alert, Pressable, RefreshControl, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { Button, Card, Screen, Sheet, Text, TextField } from '@/components/ui';
+import { Button, Card, Notice, Screen, SectionLabel, Sheet, Text, TextField } from '@/components/ui';
 import { eventActions, isParentMeeting, rsvpLabelKey, rsvpModel, RSVP_ANSWERS } from '@/lib/calendar/event-model';
 import { itemStyle } from '@/lib/calendar/item-style';
 import { dateText, eventWhenText } from '@/lib/calendar/labels';
@@ -30,7 +30,7 @@ type Pending = 'answer' | 'cancel' | 'delete' | 'restore' | null;
 export function EventDetail({ view, occurrenceId, refresh }: { view: CalendarEventView; occurrenceId: string | null; refresh: () => Promise<unknown> }) {
   const t = useTranslations();
   const tx = useLooseT();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
   const context = useLabelContext();
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
@@ -123,12 +123,9 @@ export function EventDetail({ view, occurrenceId, refresh }: { view: CalendarEve
       </Text>
 
       {cancelled ? (
-        <View accessibilityRole="alert" style={{ padding: spacing[3], borderRadius: radii.lg, borderWidth: 1, borderColor: colors.destructive, gap: spacing[1] }}>
-          <Text variant="label" tone="destructive">
-            {actions.cancelled ? t('mobile.calendar.detail.cancelledEvent') : t('mobile.calendar.detail.cancelledOccurrence')}
-          </Text>
+        <Notice tone="danger" accessibilityRole="alert" title={actions.cancelled ? t('mobile.calendar.detail.cancelledEvent') : t('mobile.calendar.detail.cancelledOccurrence')}>
           {(actions.cancelled ? view.cancellationReason : times.cancellationReason) ? <Text>{actions.cancelled ? view.cancellationReason : times.cancellationReason}</Text> : null}
-        </View>
+        </Notice>
       ) : null}
 
       <Card>
@@ -159,7 +156,7 @@ export function EventDetail({ view, occurrenceId, refresh }: { view: CalendarEve
 
       {rsvp.enabled ? (
         <Card>
-          <Text variant="heading">{t('mobile.calendar.rsvp.title')}</Text>
+          <SectionLabel label={t('mobile.calendar.rsvp.title')} />
           {showAnswer ? <Text accessibilityLiveRegion="polite">{rsvp.mine ? t('mobile.calendar.rsvp.mine', { answer: tx(rsvpLabelKey(rsvp.mine)) }) : t('mobile.calendar.rsvp.notAsked')}</Text> : null}
           {showAnswer ? (
             <View accessibilityRole="radiogroup" accessibilityLabel={t('mobile.calendar.rsvp.title')} style={{ flexDirection: 'row', gap: spacing[2] }}>
@@ -266,7 +263,7 @@ function InfoRow({ icon, label, value, note }: { icon: { ios: string; android: s
 
 function AnswerButton({ answer, selected, disabled, onPress }: { answer: RsvpAnswer; selected: boolean; disabled: boolean; onPress: () => void }) {
   const tx = useLooseT();
-  const { colors, radii, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, minTouchTarget } = useAppTheme();
   const icon = answer === 'YES' ? { ios: 'checkmark', android: 'check' } : answer === 'NO' ? { ios: 'xmark', android: 'close' } : { ios: 'questionmark', android: 'question_mark' };
   const foreground = selected ? colors.primaryForeground : colors.foreground;
   return (
@@ -283,10 +280,10 @@ function AnswerButton({ answer, selected, disabled, onPress }: { answer: RsvpAns
         alignItems: 'center',
         justifyContent: 'center',
         gap: 6,
-        borderRadius: radii.full,
-        borderWidth: 1,
-        borderColor: selected ? colors.primary : colors.border,
-        backgroundColor: selected ? colors.primary : colors.card,
+        borderRadius: radiusRoles.control,
+        borderWidth: selected ? 2 : 1.5,
+        borderColor: selected ? colors.primary : colors.input,
+        backgroundColor: selected ? colors.primary : colors.raised,
         opacity: disabled && !selected ? 0.5 : 1,
       }}>
       <SymbolView name={{ ios: icon.ios, android: icon.android, web: icon.android } as SymbolViewProps['name']} size={16} tintColor={foreground} />

@@ -41,7 +41,7 @@ export default function Receipts() {
       edges={['bottom']}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
       contentStyle={{ gap: spacing[4] }}>
-      <ScreenBand title={t('family.fees.receiptList.title')} subtitle={t('family.fees.receiptList.subtitle')} icon={{ ios: 'doc.text', android: 'receipt_long' }} />
+      <ScreenBand title={t('family.fees.receiptList.title')} subtitle={t('family.fees.receiptList.subtitle')} />
       <ChildChips kids={kids.map((child) => ({ studentId: child.studentId, name: child.givenName || child.displayName }))} selected={selected} onSelect={setPicked} />
       <ReceiptList studentId={selected} />
     </Screen>

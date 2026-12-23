@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl';
 import { ResultBanner } from '@/components/attendance-qr/result-banner';
 import { ScannerCamera } from '@/components/attendance-qr/lazy';
 import { TONE_STYLE } from '@/components/attendance-qr/tone-style';
+import { ScreenBand } from '@/components/band';
 import { Button, EmptyState, Screen, Text } from '@/components/ui';
 import { ApiRequestError } from '@/lib/api-error';
 import { useMe } from '@/lib/auth/use-me';
@@ -125,7 +126,7 @@ export default function CheckInScanScreen() {
       <Screen edges={['bottom']}>
         {header}
         <EmptyState icon={{ ios: 'qrcode.viewfinder', android: 'qr_code_scanner' }} title={t('mobile.attendanceQr.checkIn.noSchoolTitle')} body={t('mobile.attendanceQr.checkIn.noSchoolBody')}>
-          <Button label={t('common.back')} onPress={() => router.back()} />
+          <Button variant="secondary" label={t('common.back')} onPress={() => router.back()} />
         </EmptyState>
       </Screen>
     );
@@ -133,11 +134,12 @@ export default function CheckInScanScreen() {
 
   const frame = shown ? TONE_STYLE[shown.tone].accent(colors) : undefined;
   return (
-    <Screen scroll edges={['bottom']}>
+    <Screen scroll edges={['bottom']} contentStyle={{ gap: 16 }}>
       {header}
-      <Text variant="heading" style={{ textAlign: 'center' }}>
-        {t(staff ? 'mobile.attendanceQr.checkIn.staffSubtitle' : 'mobile.attendanceQr.checkIn.subtitle')}
-      </Text>
+      <ScreenBand
+        title={t(staff ? 'mobile.attendanceQr.checkIn.staffTitle' : 'mobile.attendanceQr.checkIn.title')}
+        subtitle={t(staff ? 'mobile.attendanceQr.checkIn.staffSubtitle' : 'mobile.attendanceQr.checkIn.subtitle')}
+      />
       {shown?.done ? null : (
         <ScannerCamera
           onRead={(data) => void onRead(data)}
@@ -148,7 +150,7 @@ export default function CheckInScanScreen() {
           hint={t('mobile.attendanceQr.checkIn.hint')}
         />
       )}
-      {busy ? <Text style={{ textAlign: 'center' }}>{t('mobile.attendanceQr.checkIn.sending')}</Text> : null}
+      {busy ? <Text variant="callout" tone="muted" style={{ textAlign: 'center' }}>{t('mobile.attendanceQr.checkIn.sending')}</Text> : null}
       {shown ? (
         <View>
           <ResultBanner tone={shown.tone} message={qrText(t, shown.key, { minutes: shown.minutes ?? 0, seconds: shown.seconds ?? 0 })} />
