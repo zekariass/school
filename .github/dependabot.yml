@@ -8,6 +8,12 @@ updates:
       day: monday
     open-pull-requests-limit: 5
     groups:
+      # First match wins: the realtimekit packages get their own PR. The web's
+      # realtimekit-react(-ui) and the phone's realtimekit-react-native each pin one exact
+      # @cloudflare/realtimekit core, so they move together; otherwise the web build sees two
+      # copies of the core and fails to type check (#279, #322).
+      realtimekit:
+        patterns: ["@cloudflare/realtimekit*"]
       npm-minor-patch:
         update-types: [minor, patch]
     ignore:
