@@ -83,6 +83,20 @@ school:
     otp:
       # HMAC key of stored one-time-code hashes, >= 32 characters. Required, no default.
       pepper: ${SCHOOL_AUTH_OTP_PEPPER}
+    mfa:
+      # U-51 second factor (identity.application.MfaProperties). enforce: privileged accounts (platform and country roles, platform.*
+      # permissions, safeguarding, conversation review, school administration) must enrol before they can do anything else. On by
+      # default; production refuses to start with it off (DeploymentConfigValidator), staging may switch it off for a trial.
+      enforce: ${SCHOOL_AUTH_MFA_ENFORCE:true}
+      # The name an authenticator app shows next to the account.
+      issuer: ${SCHOOL_AUTH_MFA_ISSUER:School}
+      # How recent a proof of the second factor must be for role grants, locks, staff consent changes, exports and support views.
+      step-up-window: ${SCHOOL_AUTH_MFA_STEP_UP_WINDOW:PT10M}
+      encryption:
+        # AES-256 keys that seal the TOTP secrets (docs/ops/Runbook.md, section 6): SCHOOL_AUTH_MFA_ENCRYPTION_KEYS_K1=<base64 of
+        # 32 random bytes>, ..._K2 for rotation (key ids lower case); the ACTIVE one seals new secrets, every listed one still opens.
+        # No defaults: the deployed profiles refuse to start without a valid key, the development key lives in application-local.yaml.
+        active-key-id: ${SCHOOL_AUTH_MFA_ENCRYPTION_ACTIVE_KEY_ID:}
   sms:
     # Only "console" exists so far (log output); refused outside local/test unless allow-console.
     provider: ${SCHOOL_SMS_PROVIDER:}

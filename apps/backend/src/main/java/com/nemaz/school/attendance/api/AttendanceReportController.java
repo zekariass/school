@@ -3,6 +3,7 @@ package com.nemaz.school.attendance.api;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.attendance.application.AttendanceReports;
 import com.nemaz.school.attendance.application.AttendanceReports.AttendanceReportRow;
 import com.nemaz.school.attendance.application.AttendanceReports.ExportFile;
@@ -51,6 +52,7 @@ public class AttendanceReportController {
 	}
 
 	@GetMapping("/api/v1/schools/{schoolId}/attendance/report.csv")
+	@RequiresStepUp
 	@Operation(operationId = "exportAttendanceReport",
 			summary = "The same report as a CSV download: UTF-8 with a byte order mark, CRLF line ends, headers in the caller's language, spreadsheet formulas neutralized, sorted by student name. Audited, rate limited (10 per 10 minutes, 429 attendance.export_rate_limited), at most 50000 rows",
 			responses = @ApiResponse(responseCode = "200", content = @Content(mediaType = "text/csv", schema = @Schema(type = "string"))))
@@ -74,6 +76,7 @@ public class AttendanceReportController {
 	}
 
 	@GetMapping("/api/v1/schools/{schoolId}/attendance/period-report.csv")
+	@RequiresStepUp
 	@Operation(operationId = "exportAttendancePeriodReport",
 			summary = "The per-period summary as a CSV download: UTF-8 with a byte order mark, CRLF line ends, headers in the caller's language, spreadsheet formulas neutralized. Audited (attendance.period_report.export), rate limited with the other attendance exports (10 per 10 minutes, 429 attendance.export_rate_limited), at most 50000 rows",
 			responses = @ApiResponse(responseCode = "200", content = @Content(mediaType = "text/csv", schema = @Schema(type = "string"))))

@@ -65,7 +65,7 @@ public class PlatformUserSearch {
 
 	/** A masked account summary: never the full phone or email. */
 	public record UserSummary(UUID id, String displayName, String maskedPhone, String maskedEmail, String status,
-			String accountType, Instant createdAt, List<String> platformRoles) {
+			String accountType, Instant createdAt, List<String> platformRoles, boolean secondFactor) {
 	}
 
 	@Transactional(noRollbackFor = ApiException.class)
@@ -112,7 +112,7 @@ public class PlatformUserSearch {
 			.param("value", value)
 			.query((rs, i) -> new UserSummary(rs.getObject("id", UUID.class), rs.getString("display_name"),
 					Masking.phone(rs.getString("phone_e164")), Masking.email(rs.getString("email")), rs.getString("status"),
-					rs.getString("account_type"), rs.getTimestamp("created_at").toInstant(), List.of()))
+					rs.getString("account_type"), rs.getTimestamp("created_at").toInstant(), List.of(), false))
 			.optional()
 			.orElse(null);
 		AuditEntry entry = AuditEntry.of("user.search", (found != null) ? AuditOutcome.SUCCESS : AuditOutcome.FAILURE)
@@ -126,7 +126,15 @@ public class PlatformUserSearch {
 			throw ApiException.notFound("user.not_found");
 		}
 		return new UserSummary(found.id(), found.displayName(), found.maskedPhone(), found.maskedEmail(), found.status(),
-				found.accountType(), found.createdAt(), this.roles.platformStaffRoles(found.id()));
+				found.accountType(), found.createdAt(), this.roles.platformStaffRoles(found.id()), secondFactor(found.id()));
+	}
+
+	/** U-51: whether the account has a second factor (active or waiting for its first code): what a reset would remove. */
+	private boolean secondFactor(UUID userId) {
+		return Boolean.TRUE.equals(this.jdbc.sql("select exists (select 1 from user_mfa_factors where user_id = :id)")
+			.param("id", userId)
+			.query(Boolean.class)
+			.single());
 	}
 
 	private static boolean notBlank(String value) {

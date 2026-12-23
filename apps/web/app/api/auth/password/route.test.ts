@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { setSessionCookies } = vi.hoisted(() => ({ setSessionCookies: vi.fn(async () => undefined) }));
+const { setSessionCookies, setChallengeCookie } = vi.hoisted(() => ({
+  setSessionCookies: vi.fn(async () => undefined),
+  setChallengeCookie: vi.fn(async () => undefined),
+}));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/server/session", () => ({ setSessionCookies }));
+vi.mock("@/lib/server/session", () => ({ setSessionCookies, setChallengeCookie, deviceIdForSignIn: async () => "DEVICE-ID-0123456789abcdef" }));
 
 import { POST } from "./route";
 
@@ -30,6 +33,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockReset();
   setSessionCookies.mockClear();
+  setChallengeCookie.mockClear();
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -110,6 +114,21 @@ describe("POST /api/auth/password", () => {
       expect(text).not.toContain(secret);
       expect([...response.headers.values()].join("\n")).not.toContain(secret);
     }
+  });
+
+  it("keeps the challenge of an account with a second factor in an httpOnly cookie and tells the browser only to ask for a code", async () => {
+    const challenge = "CHALLENGE-TOKEN-0123456789abcdefghijklmnopq";
+    fetchMock.mockResolvedValueOnce(Response.json({ challengeToken: challenge, expiresIn: 300, methods: ["TOTP", "RECOVERY_CODE"] }, { status: 202 }));
+    const response = await POST(request({ identifier: "abebe.k", password: SECRET }));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    const text = await response.text();
+    expect(JSON.parse(text)).toEqual({ secondFactor: true, expiresIn: 300 });
+    expect(text).not.toContain(challenge);
+    expect(setChallengeCookie).toHaveBeenCalledWith({ token: challenge, expiresIn: 300 });
+    expect(setSessionCookies).not.toHaveBeenCalled();
+    // the browser's device id goes to the API with the sign-in (U-51 new-device notice)
+    expect(new Headers(fetchMock.mock.calls[0]![1]?.headers).get("x-school-device")).toBe("DEVICE-ID-0123456789abcdef");
   });
 
   it("answers 502 and sets nothing when the API's success answer is not a token pair", async () => {

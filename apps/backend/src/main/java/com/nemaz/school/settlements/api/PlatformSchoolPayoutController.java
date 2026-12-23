@@ -2,6 +2,7 @@ package com.nemaz.school.settlements.api;
 
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
@@ -79,6 +80,7 @@ public class PlatformSchoolPayoutController {
 	}
 
 	@GetMapping("/balances.csv")
+	@RequiresStepUp
 	@PreAuthorize(FINANCE)
 	@Operation(operationId = "exportSchoolSettlementBalances", summary = """
 			The balances as a CSV download (UTF-8 with a byte order mark, CRLF, headers in the caller's language, formulas neutralized; no account \\

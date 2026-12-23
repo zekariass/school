@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { AuthCardTitle } from "@/components/auth/auth-card-title";
 import { CodeSlots } from "@/components/auth/code-slots";
 import { PasswordInput } from "@/components/auth/password-input";
+import { SecondFactorStep } from "@/components/auth/second-factor-step";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,6 +31,8 @@ const DEFAULT_CODE_TTL_SECONDS = 300;
 type Step =
   | { name: "phone" }
   | { name: "password" }
+  /** U-51: the first step was right and the account has a second factor; the challenge waits in an httpOnly cookie. */
+  | { name: "secondFactor"; expiresAt: number }
   | {
       name: "code";
       /** E.164 */
@@ -56,9 +59,22 @@ function useSecondsLeft(deadline: number | null): number {
   return deadline === null ? 0 : secondsUntil(deadline, now);
 }
 
+/** The answer of `/api/auth/otp/verify` and `/api/auth/password` when the account has a second factor (U-51). */
+async function secondFactorOf(response: Response): Promise<number | null> {
+  const body: unknown = await response.json().catch(() => null);
+  if (typeof body !== "object" || body === null || (body as { secondFactor?: unknown }).secondFactor !== true) return null;
+  const expiresIn = (body as { expiresIn?: unknown }).expiresIn;
+  return typeof expiresIn === "number" && expiresIn > 0 ? expiresIn : DEFAULT_CODE_TTL_SECONDS;
+}
+
 export function SignInForm() {
+  const search = useSearchParams();
   const [step, setStep] = useState<Step>({ name: "phone" });
-  if (step.name === "password") return <PasswordStep onUseCode={() => setStep({ name: "phone" })} />;
+  const onSecondFactor = (expiresIn: number) => setStep({ name: "secondFactor", expiresAt: Date.now() + expiresIn * 1000 });
+  if (step.name === "secondFactor") {
+    return <SecondFactorStep expiresAt={step.expiresAt} next={search.get("next")} onStartOver={() => setStep({ name: "phone" })} />;
+  }
+  if (step.name === "password") return <PasswordStep onUseCode={() => setStep({ name: "phone" })} onSecondFactor={onSecondFactor} />;
   return step.name === "phone" ? (
     <PhoneStep
       onUsePassword={() => setStep({ name: "password" })}
@@ -76,6 +92,7 @@ export function SignInForm() {
   ) : (
     <CodeStep
       step={step}
+      onSecondFactor={onSecondFactor}
       onResent={(expiresIn) => {
         const now = Date.now();
         setStep({
@@ -259,7 +276,7 @@ function PhoneStep({
  * API's one sentence (an unknown account, a wrong password, a locked account and a school that does not allow passwords look
  * the same); a 429 waits for `Retry-After`. The password lives only in this component's state and is cleared after a refusal.
  */
-function PasswordStep({ onUseCode }: { onUseCode: () => void }) {
+function PasswordStep({ onUseCode, onSecondFactor }: { onUseCode: () => void; onSecondFactor: (expiresIn: number) => void }) {
   const t = useTranslations();
   const locale = useLocale();
   const search = useSearchParams();
@@ -298,6 +315,13 @@ function PasswordStep({ onUseCode }: { onUseCode: () => void }) {
         setPassword("");
         setPending(false);
         passwordRef.current?.focus();
+        return;
+      }
+      // U-51: an account with a second factor is asked for it before it is signed in.
+      const secondFactor = await secondFactorOf(response);
+      if (secondFactor !== null) {
+        setPassword("");
+        onSecondFactor(secondFactor);
         return;
       }
       // Signed in. A person whose school chose the password is asked for their own by the signed-in layout, on the page
@@ -396,10 +420,12 @@ function CodeStep({
   step,
   onResent,
   onChangeNumber,
+  onSecondFactor,
 }: {
   step: Extract<Step, { name: "code" }>;
   onResent: (expiresIn: number) => void;
   onChangeNumber: () => void;
+  onSecondFactor: (expiresIn: number) => void;
 }) {
   const t = useTranslations();
   const translate = t as unknown as Translate;
@@ -446,6 +472,12 @@ function CodeStep({
         setCode("");
         setPending(false);
         inputRef.current?.focus();
+        return;
+      }
+      // U-51: an account with a second factor is asked for it before it is signed in.
+      const secondFactor = await secondFactorOf(response);
+      if (secondFactor !== null) {
+        onSecondFactor(secondFactor);
         return;
       }
       // Signed in: the cookies are set. Ask who we are to decide where to go.

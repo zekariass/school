@@ -23158,5 +23158,88 @@
         "EXPIRED": "Deleted"
       }
     }
+  },
+  "secondFactor": {
+    "signIn": {
+      "title": "Second sign-in step",
+      "subtitle": "Enter the 6-digit code from your authenticator app.",
+      "recoverySubtitle": "Enter one of the recovery codes you saved when you set up the app. Each works once.",
+      "codeLabel": "Code from the app",
+      "recoveryLabel": "Recovery code",
+      "useRecovery": "Use a recovery code instead",
+      "useApp": "Use the app's code instead",
+      "verify": "Sign in",
+      "verifying": "Checking…",
+      "expired": "This sign-in has expired. Please sign in again.",
+      "startOver": "Sign in again",
+      "failed": "We couldn't check the code right now. Please try again."
+    },
+    "gate": {
+      "enrolTitle": "Set up a second sign-in step",
+      "enrolBody": "Your role needs more protection than a code or a password. Set up an authenticator app on your phone to continue.",
+      "verifyTitle": "Confirm it's you",
+      "verifyBody": "Enter a code from your authenticator app to continue.",
+      "signOut": "Sign out",
+      "onWeb": "Set it up on the web: sign in on a computer, open your account and follow the steps for the second sign-in step. Then sign in here again."
+    },
+    "account": {
+      "title": "Second sign-in step",
+      "on": "On: signing in asks for a code from your authenticator app.",
+      "off": "Off: signing in needs only your code or password.",
+      "required": "Your role needs this step.",
+      "recoveryLeft": "Recovery codes left: {count}",
+      "setUp": "Set up",
+      "turnOff": "Turn off",
+      "newCodes": "New recovery codes",
+      "enrolTitle": "Set up an authenticator app",
+      "scanBody": "Scan this code with an authenticator app on your phone, or type the key into it. Then enter the 6-digit code it shows.",
+      "qrLabel": "QR code for your authenticator app",
+      "keyLabel": "Key to type into the app",
+      "showKey": "Show the key to type in",
+      "confirmLabel": "Code from the app",
+      "confirm": "Turn on",
+      "confirming": "Turning on…",
+      "expiresIn": "This setup expires in {time}.",
+      "codesTitle": "Save your recovery codes",
+      "codesBody": "If you lose your phone, each of these codes lets you sign in once. Keep them somewhere safe: they are shown only now.",
+      "copy": "Copy the codes",
+      "copied": "Copied",
+      "print": "Print",
+      "saved": "I have saved them",
+      "enabled": "The second sign-in step is on.",
+      "disableTitle": "Turn off the second sign-in step",
+      "disableBody": "Enter a code from your authenticator app or a recovery code. Your other sessions will be signed out.",
+      "disableRequired": "Your role needs this step: after turning it off you can only set it up again.",
+      "disableConfirm": "Turn off",
+      "disabled": "The second sign-in step is off.",
+      "newCodesTitle": "Get new recovery codes",
+      "newCodesBody": "Enter a code from your authenticator app. Your old recovery codes will stop working.",
+      "newCodesConfirm": "Get new codes",
+      "codeLabel": "Code",
+      "failed": "That did not work. Please try again."
+    },
+    "stepUp": {
+      "title": "Confirm it's you",
+      "body": "For your safety, enter a code from your authenticator app to do this.",
+      "sessionBody": "Enter a code from your authenticator app to continue.",
+      "codeLabel": "Code from the app or a recovery code",
+      "confirm": "Continue",
+      "confirming": "Checking…"
+    },
+    "console": {
+      "badge": "Second step on",
+      "reset": "Reset second step",
+      "resetTitle": "Reset the second sign-in step of {name}",
+      "resetBody": "Use this when the person lost the phone with their authenticator app. All their sessions end, they are told, and they sign in with their code or password only until they set up a new app.",
+      "reason": "Reason",
+      "reasonChoose": "Choose a reason",
+      "reasonCode": {
+        "LOST_DEVICE": "Lost or replaced phone",
+        "SUSPECTED_COMPROMISE": "The account may be compromised",
+        "OTHER": "Another reason"
+      },
+      "resetConfirm": "Reset",
+      "resetDone": "The second sign-in step was reset."
+    }
   }
 }
