@@ -27,7 +27,7 @@ const AVATAR_TONES = [
 
 export function MockAvatar({ index = 0, className }: { index?: number; className?: string }) {
   return (
-    <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-lg", AVATAR_TONES[index % AVATAR_TONES.length], className)}>
+    <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-full", AVATAR_TONES[index % AVATAR_TONES.length], className)}>
       <UserRoundIcon className="size-5" />
     </span>
   );
@@ -47,7 +47,7 @@ export function StoryMock({ className }: { className?: string }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-bold">{t("mock.teacherName")}</span>
-            <span className="rounded-sm bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">{t("roles.teacher")}</span>
+            <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">{t("roles.teacher")}</span>
           </div>
           <div className="h-2 w-16 rounded-sm bg-muted" />
         </div>

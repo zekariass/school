@@ -43,7 +43,7 @@ export function RubricPicker({
                   aria-checked={selected}
                   onClick={() => onChange({ ...choices, [criterion.id]: { levelId: level.id, comment: choices[criterion.id]?.comment ?? "" } })}
                   data-testid="rubric-level"
-                  className={cn("inline-flex min-h-11 items-center justify-start gap-2 rounded-md border-[1.5px] px-3 text-start text-sm", selected ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+                  className={cn("inline-flex min-h-11 items-center justify-start gap-2 rounded-full border-2 px-3 text-start text-sm", selected ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
                 >
                   <ChipCheck selected={selected} />
                   <span className="font-semibold">{level.label}</span>

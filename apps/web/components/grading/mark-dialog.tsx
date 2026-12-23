@@ -117,7 +117,7 @@ export function MarkDialog({
               aria-checked={status === value}
               onClick={() => setStatus(value)}
               data-testid={`mark-status-${value}`}
-              className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", status === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+              className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", status === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
             >
               <ChipCheck selected={status === value} />
               {t(`statuses.${value}`)}

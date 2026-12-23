@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Noto_Sans_Ethiopic, Schibsted_Grotesk } from "next/font/google";
+import { Inter, Noto_Sans_Ethiopic, Nunito } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { locale as getRootLocale } from "next/root-params";
@@ -16,7 +16,7 @@ import "../globals.css";
 // Low data: only the files a first paint needs are preloaded. Latin covers English, Afaan Oromo and Somali. The Ethiopic
 // file (about 200 KB) is not preloaded, so an English page never fetches it; Amharic text pulls it in through
 // `unicode-range` (font-display: swap, with Ethiopic system faces standing in meanwhile, see globals.css).
-// New look: Inter for interface and body text, Schibsted Grotesk for headings. Both are variable fonts in one Latin file each
+// Soft look: Inter for interface and body text, Nunito (rounded) for headings and buttons. Both are variable fonts in one Latin file each
 // (every weight the design uses, 400 to 800, from that file), so no weight list is needed and none is downloaded twice.
 const inter = Inter({
   variable: "--font-inter",
@@ -24,8 +24,8 @@ const inter = Inter({
   display: "swap",
 });
 
-const schibstedGrotesk = Schibsted_Grotesk({
-  variable: "--font-schibsted",
+const nunito = Nunito({
+  variable: "--font-nunito",
   subsets: ["latin"],
   display: "swap",
 });
@@ -61,7 +61,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
     <html
       lang={locale}
       dir={dir}
-      className={`${inter.variable} ${schibstedGrotesk.variable} ${notoSansEthiopic.variable} h-full`}
+      className={`${inter.variable} ${nunito.variable} ${notoSansEthiopic.variable} h-full`}
       suppressHydrationWarning
     >
       <head>

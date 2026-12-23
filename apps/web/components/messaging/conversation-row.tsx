@@ -65,7 +65,7 @@ export function ConversationRow({ conversation: c, showChild = true }: { convers
               ) : null}
             </p>
             {observing ? (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-sm bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
                 <EyeIcon className="size-3" aria-hidden />
                 {t("row.observing")}
               </span>

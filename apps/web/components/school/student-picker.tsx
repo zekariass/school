@@ -56,7 +56,7 @@ export function StudentPicker({
       {value.length > 0 ? (
         <ul className="flex flex-wrap gap-1.5" aria-label={t("selected")}>
           {value.map((id) => (
-            <li key={id} className="flex items-center gap-1 rounded-sm bg-primary/10 py-0.5 ps-3 pe-1 text-sm font-medium">
+            <li key={id} className="flex items-center gap-1 rounded-full bg-primary/10 py-0.5 ps-3 pe-1 text-sm font-medium">
               {known[id]?.displayName ?? id}
               <button
                 type="button"

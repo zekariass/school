@@ -5,7 +5,7 @@ import { avatarLook } from "@/lib/school/avatar";
 import { cn } from "@/lib/utils";
 
 /**
- * A student's picture (a rounded square): their photo when they have a media avatar, otherwise a friendly
+ * A student's picture (a circle): their photo when they have a media avatar, otherwise a friendly
  * generated avatar (emoji and color from `avatarConfig`, else initials on a stable color).
  */
 export function StudentAvatar({
@@ -26,8 +26,8 @@ export function StudentAvatar({
 }) {
   const look = avatarLook(id, name, config);
   const box = { width: size, height: size };
-  // Rounded squares: radius 8, and 12 from 56 px (a caller's own `rounded-*` class wins).
-  const corners = size >= 56 ? "rounded-xl" : "rounded-lg";
+  // A circle like every avatar of the soft look (a caller's own `rounded-*` class wins).
+  const corners = "rounded-full";
   const fallback = (
     <span
       aria-hidden

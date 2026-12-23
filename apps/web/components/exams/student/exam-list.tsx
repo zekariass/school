@@ -104,7 +104,7 @@ function Card({ schoolId, card }: { schoolId: string; card: ExamCard }) {
           className={
             actions.open
               ? "inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-button text-primary-foreground hover:bg-primary-pressed"
-              : "inline-flex min-h-11 items-center rounded-md border-[1.5px] border-border-strong bg-raised px-4 text-button hover:bg-pressed"
+              : "inline-flex min-h-11 items-center rounded-full bg-secondary px-5 font-heading text-button font-bold text-secondary-foreground hover:bg-pressed"
           }
         >
           {t(actions.resume ? "continue" : actions.open ? "start" : "details")}

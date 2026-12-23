@@ -25,7 +25,7 @@ export function StatusPill({ status, label, className }: { status: AttendanceSta
   const ui = STATUS_UI[status];
   const Icon = ui.icon;
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-0.5 text-sm font-semibold", ui.tile, className)}>
+    <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-sm font-semibold", ui.tile, className)}>
       <Icon className={cn("size-4", ui.icon_)} aria-hidden />
       {label}
     </span>

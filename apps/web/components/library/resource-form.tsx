@@ -169,8 +169,8 @@ export function ResourceFormDialog({
                   aria-checked={state.contentMode === mode}
                   onClick={() => set({ contentMode: mode })}
                   className={cn(
-                    "inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                    state.contentMode === mode ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
+                    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                    state.contentMode === mode ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft",
                   )}
                   data-testid={`library-content-${mode}`}
                 >

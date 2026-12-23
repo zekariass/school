@@ -224,8 +224,8 @@ function Loaded({
                 onClick={() => toggleFilter(id)}
                 data-testid={`calendar-filter-${id}`}
                 className={cn(
-                  "inline-flex min-h-10 items-center gap-2 rounded-md border-[1.5px] px-4 text-callout font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                  on ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed",
+                  "inline-flex min-h-10 items-center gap-2 rounded-full border-2 px-4 text-callout font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  on ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft",
                 )}
               >
                 <ChipCheck selected={on} />
@@ -355,7 +355,7 @@ function Segmented<T extends string>({
   testId: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex gap-[3px] rounded-md border-[1.5px] border-border-strong bg-raised p-[3px]" data-testid={testId}>
+    <div role="group" aria-label={label} className="inline-flex gap-1 rounded-full bg-raised p-1" data-testid={testId}>
       {options.map((option) => (
         <button
           key={option.value}
@@ -364,7 +364,7 @@ function Segmented<T extends string>({
           onClick={() => onChange(option.value)}
           data-testid={`${testId}-${option.value}`}
           className={cn(
-            "min-h-10 rounded-sm px-3 text-callout font-semibold outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            "min-h-10 rounded-full px-4 font-heading text-callout font-bold outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
             value === option.value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-pressed",
           )}
         >

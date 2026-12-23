@@ -235,13 +235,13 @@ export const borderWidths = { hairline: 1, control: 1.5, focus: 2 } as const;
 
 export const typography = {
   /**
-   * Schibsted Grotesk for headings, Inter for interface and body text, Noto Sans Ethiopic for Amharic and Tigrinya
+   * Nunito (rounded) for headings and buttons, Inter for interface and body text, Noto Sans Ethiopic for Amharic and Tigrinya
    * (it follows the Latin face in every stack, so a mixed line still renders). Font files are loaded by each app
    * (next/font on web, expo-font on mobile).
    */
   fontFamily: {
     sans: ['Inter', 'Noto Sans Ethiopic', 'system-ui', 'sans-serif'],
-    heading: ['Schibsted Grotesk', 'Noto Sans Ethiopic', 'system-ui', 'sans-serif'],
+    heading: ['Nunito', 'Noto Sans Ethiopic', 'system-ui', 'sans-serif'],
     ethiopic: ['Noto Sans Ethiopic', 'Inter', 'system-ui', 'sans-serif'],
     mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
   },
@@ -268,7 +268,7 @@ export interface TypeStyle {
   /** Absolute line height in px. */
   lineHeight: number;
   weight: TypeWeight;
-  /** `heading` is Schibsted Grotesk, `text` is Inter (Noto Sans Ethiopic for Amharic in both). */
+  /** `heading` is Nunito, `text` is Inter (Noto Sans Ethiopic for Amharic in both). */
   family: TypeFamily;
   /** Letter spacing in em (0.08 = +8%). */
   tracking: number;

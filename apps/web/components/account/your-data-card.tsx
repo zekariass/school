@@ -273,7 +273,7 @@ export function NotYetIncluded({ modules }: { modules: readonly string[] }) {
       <p className="mt-1 text-muted-foreground">{t("body")}</p>
       <ul className="mt-2 flex flex-wrap gap-2">
         {modules.map((code) => (
-          <li key={code} className="rounded-sm bg-background px-2.5 py-0.5 text-xs font-semibold">
+          <li key={code} className="rounded-full bg-background px-2.5 py-0.5 text-xs font-semibold">
             {moduleLabel(code)}
           </li>
         ))}

@@ -183,7 +183,7 @@ function CaseBody({ detail, caseId }: { detail: CaseDetail; caseId: string }) {
               aria-pressed={summary.priority === value}
               disabled={priority.isPending}
               onClick={() => summary.priority !== value && priority.mutate(value)}
-              className={cn("inline-flex min-h-9 items-center gap-2 rounded-md border-[1.5px] px-3 text-sm font-semibold", summary.priority === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+              className={cn("inline-flex min-h-9 items-center gap-2 rounded-full border-2 px-3 text-sm font-semibold", summary.priority === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
             >
               <ChipCheck selected={summary.priority === value} />
               {tq(`priority.${value}`)}

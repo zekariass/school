@@ -102,7 +102,7 @@ function PendingCard({ post }: { post: Post }) {
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="font-medium text-muted-foreground">{t("tagged")}</span>
             {post.tags.map((tag) => (
-              <span key={tag.studentId} className="max-w-40 truncate rounded-sm bg-primary/10 px-3 py-0.5 font-semibold text-brand">
+              <span key={tag.studentId} className="max-w-40 truncate rounded-full bg-primary/10 px-3 py-0.5 font-semibold text-brand">
                 {tag.displayName}
               </span>
             ))}

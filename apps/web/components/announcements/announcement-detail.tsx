@@ -137,8 +137,8 @@ function DetailBody({
         <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <TypeBadge type={a.type} showNormal={false} />
-          {wasNew && !tombstone ? <span className="rounded-sm bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">{t("detail.new")}</span> : null}
-          {(a.can.edit || a.can.viewReport || isAuthor) ? <span className="rounded-sm border px-2.5 py-0.5 text-xs font-semibold">{t(`status.${a.status}`)}</span> : null}
+          {wasNew && !tombstone ? <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">{t("detail.new")}</span> : null}
+          {(a.can.edit || a.can.viewReport || isAuthor) ? <span className="rounded-full border px-2.5 py-0.5 text-xs font-semibold">{t(`status.${a.status}`)}</span> : null}
         </div>
         <h1 className="text-title1 [overflow-wrap:anywhere]" dir="auto" data-testid="announcement-title">
           {shown.title}
@@ -172,7 +172,7 @@ function DetailBody({
                   aria-pressed={shown.language === code}
                   onClick={() => setLanguage(code)}
                   data-testid={`language-${code}`}
-                  className={cn("inline-flex min-h-9 items-center justify-center gap-2 rounded-md border-[1.5px] px-3 text-sm font-medium", shown.language === code ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+                  className={cn("inline-flex min-h-9 items-center justify-center gap-2 rounded-full border-2 px-3 text-sm font-medium", shown.language === code ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
                 >
                   <ChipCheck selected={shown.language === code} />
                   {code === "und" ? "—" : languageLabel(code, locale)}

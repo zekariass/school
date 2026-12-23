@@ -83,7 +83,7 @@ export function SchoolFeedView() {
                     type="button"
                     aria-pressed={view === v}
                     onClick={() => setView(v)}
-                    className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", view === v ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+                    className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", view === v ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
                   >
                     <ChipCheck selected={view === v} />
                     {t(v)}

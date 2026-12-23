@@ -294,7 +294,7 @@ function StaffRow({
           <>
             <StaffStatusPill status={record.status} minutesLate={record.minutesLate} />
             {record.method === "QR_ROTATING" || record.method === "QR_STATIC" ? (
-              <span className="rounded-sm border px-2 py-0.5 text-xs font-medium text-muted-foreground" data-testid={`staff-source-${entry.staffId}`}>
+              <span className="rounded-full border px-2 py-0.5 text-xs font-medium text-muted-foreground" data-testid={`staff-source-${entry.staffId}`}>
                 {tQr(`source.${record.method}`)}
               </span>
             ) : null}

@@ -41,7 +41,7 @@ export function PinnedAnnouncement({ schoolId, hrefFor }: { schoolId: string | n
           <PinIcon className="size-4" aria-hidden />
           {t("label")}
           <TypeBadge type={card.type} />
-          {isNew ? <span className="rounded-sm bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">{t("new")}</span> : null}
+          {isNew ? <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">{t("new")}</span> : null}
         </p>
         <PlainText text={card.title} className="text-lg leading-snug font-bold" />
         <p className="flex items-center gap-2 text-sm text-muted-foreground">

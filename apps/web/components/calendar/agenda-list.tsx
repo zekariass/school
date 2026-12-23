@@ -61,7 +61,7 @@ export function AgendaList({
               <div className="flex items-center justify-between gap-2">
                 <Heading id={`agenda-${iso}`} className={cn("text-base font-bold", iso === today && "text-brand")}>
                   {dayLabel(iso, system, locale)}
-                  {iso === today ? <span className="ms-2 rounded-sm bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">{t("today")}</span> : null}
+                  {iso === today ? <span className="ms-2 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">{t("today")}</span> : null}
                 </Heading>
                 {onAdd ? (
                   <Button type="button" size="sm" variant="ghost" onClick={() => onAdd(iso)} aria-label={t("addOn", { date: dayLabel(iso, system, locale) })}>

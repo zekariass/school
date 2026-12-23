@@ -125,7 +125,7 @@ export function MessageList({ conversationId, messages, hasOlder, loadingOlder, 
         {messages.length === 0 ? <p className="m-auto text-center text-muted-foreground">{t("thread.empty")}</p> : null}
         {rows.map((row) =>
           row.kind === "day" ? (
-            <p key={row.key} className="self-center rounded-sm bg-muted px-3 py-0.5 text-xs font-medium text-muted-foreground">
+            <p key={row.key} className="self-center rounded-full bg-muted px-3 py-0.5 text-xs font-medium text-muted-foreground">
               {time.day(row.instant)}
             </p>
           ) : (

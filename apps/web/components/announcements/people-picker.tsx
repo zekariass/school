@@ -87,7 +87,7 @@ export function PeoplePicker({
           <>
             <ul className="flex flex-wrap gap-1.5" aria-label={t("count", { count: people.length })} data-testid="chosen-people">
               {people.map((p) => (
-                <li key={p.id} className="flex items-center gap-1 rounded-sm bg-primary/10 py-0.5 ps-3 pe-1 text-sm font-medium">
+                <li key={p.id} className="flex items-center gap-1 rounded-full bg-primary/10 py-0.5 ps-3 pe-1 text-sm font-medium">
                   {p.name || t("unnamed")}
                   <button
                     type="button"
@@ -123,7 +123,7 @@ export function PeoplePicker({
                 setChild(null);
                 setSearch("");
               }}
-              className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", mode === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+              className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", mode === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
             >
               <ChipCheck selected={mode === value} />
               {value === "child" ? t("modeChild") : t("modeStaff")}

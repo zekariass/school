@@ -20,7 +20,7 @@ export function StaffStatusPill({ status, minutesLate, className }: { status: St
   const ui = STAFF_STATUS_UI[status];
   const Icon = ui.icon;
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-0.5 text-sm font-semibold", ui.tile, className)} data-testid="staff-status">
+    <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-sm font-semibold", ui.tile, className)} data-testid="staff-status">
       <Icon className={cn("size-4", ui.iconClass)} aria-hidden />
       {t(`status.${status}`)}
       {minutesLate ? ` · ${t("history.minutes", { minutes: minutesLate })}` : ""}

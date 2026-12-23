@@ -367,7 +367,7 @@ function ComposerForm({
                 {(["now", "schedule", "draft"] as Timing[]).map((timing) => (
                   <label
                     key={timing}
-                    className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-semibold", state.timing === timing ? "border-2 border-primary bg-primary-soft" : "border-input bg-raised hover:bg-pressed")}
+                    className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 px-4 text-sm font-semibold", state.timing === timing ? "border-2 border-primary bg-primary-soft" : "border-input bg-raised hover:bg-pressed")}
                   >
                     <input type="radio" name="ann-timing" className="accent-primary" checked={state.timing === timing} onChange={() => set({ timing })} data-testid={`timing-${timing}`} />
                     {t(`when.${timing}`)}

@@ -164,7 +164,7 @@ function Detail({ enrolment, canRefund }: { enrolment: PlatformEnrolment; canRef
                   <span className="font-semibold tabular-nums">{amount(s.shareMinor, enrolment.currencyCode)}</span>
                   {s.refunded ? <span className="text-xs font-semibold text-muted-foreground">{t("refunded")}</span> : null}
                   {s.released ? <span className="text-xs font-semibold text-muted-foreground">{t("released")}</span> : null}
-                  {s.disputeStatus === "OPEN" ? <span className="rounded-sm bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">{t("disputed")}</span> : null}
+                  {s.disputeStatus === "OPEN" ? <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">{t("disputed")}</span> : null}
                   <SessionChip status={s.status} />
                 </span>
               </li>

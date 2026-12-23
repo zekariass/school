@@ -141,7 +141,7 @@ export function ContributionDialog({
               const checked = studentIds.includes(child.studentId);
               return (
                 <li key={child.studentId}>
-                  <label className={cn("flex min-h-10 cursor-pointer items-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", checked ? "border-2 border-primary bg-primary-soft" : "border-input bg-raised hover:bg-pressed")}>
+                  <label className={cn("flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-2 px-4 text-sm font-medium", checked ? "border-2 border-primary bg-primary-soft" : "border-input bg-raised hover:bg-pressed")}>
                     <input
                       type="checkbox"
                       className="size-4 accent-primary"

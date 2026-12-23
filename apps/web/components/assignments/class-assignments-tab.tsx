@@ -73,7 +73,7 @@ export function ClassAssignmentsTab({
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
             data-testid={`assignment-filter-${value}`}
-            className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", filter === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+            className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", filter === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
           >
             <ChipCheck selected={filter === value} />
             {value === "ALL" ? t("tab.all") : t(`status.${value}`)}

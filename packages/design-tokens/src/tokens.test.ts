@@ -76,7 +76,7 @@ describe('new look', () => {
     expect(controlHeights).toEqual({ primary: 56, default: 48, dense: 40 });
   });
 
-  it('has the named text styles of concept 2, headings in Schibsted Grotesk', () => {
+  it('has the named text styles of the soft look, headings in Nunito', () => {
     const sized = Object.fromEntries(Object.entries(typeScale).map(([k, t]) => [k, `${t.size}/${t.lineHeight}`]));
     expect(sized).toMatchObject({
       display: '38/42',
@@ -93,7 +93,7 @@ describe('new look', () => {
     for (const name of ['display', 'title1', 'title2', 'heading'] as const) expect(typeScale[name].family).toBe('heading');
     for (const name of ['body', 'callout', 'label', 'caption', 'overline', 'button'] as const) expect(typeScale[name].family).toBe('text');
     expect(typeScale.overline).toMatchObject({ uppercase: true, tracking: 0.08, weight: 'bold' });
-    expect(typography.fontFamily.heading[0]).toBe('Schibsted Grotesk');
+    expect(typography.fontFamily.heading[0]).toBe('Nunito');
     expect(typography.fontFamily.sans[0]).toBe('Inter');
   });
 });

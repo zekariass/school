@@ -227,7 +227,7 @@ function PhoneStep({
             {t("auth.otherWays")}
             <span className="h-px flex-1 bg-border" />
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3">
             {/* A parent with a printed code has no account yet: the code is accepted before signing in. */}
             <Button asChild variant="outline" className="h-auto min-h-11 py-2.5">
               <Link href="/connect">
@@ -244,7 +244,7 @@ function PhoneStep({
               </DocumentLink>
             </Button>
             {/* Older students whose school set a username and password, and anyone who set a password of their own. */}
-            <Button type="button" variant="outline" className="h-auto min-h-11 py-2.5 sm:col-span-2" onClick={onUsePassword}>
+            <Button type="button" variant="outline" className="h-auto min-h-11 py-2.5" onClick={onUsePassword}>
               <LockKeyholeIcon aria-hidden />
               {t("auth.passwordSignIn.link")}
             </Button>

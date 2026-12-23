@@ -3,7 +3,7 @@ import { CircleCheckIcon, InfoIcon, OctagonAlertIcon, TriangleAlertIcon, type Lu
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
-const noticeVariants = cva("flex gap-3 overflow-hidden rounded-sm border-s-4 p-3 sm:p-4", {
+const noticeVariants = cva("flex gap-3 overflow-hidden rounded-lg border-s-4 p-3 sm:p-4", {
   variants: {
     tone: {
       neutral: "border-neutral-fill bg-raised",

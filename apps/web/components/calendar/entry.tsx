@@ -206,7 +206,7 @@ export function EntryButton({
           <span className={cn("min-w-0 flex-1 truncate font-medium", cancelled && "line-through")}>{text(item)}</span>
           {schoolName && !compact ? <span className="max-w-[40%] shrink-0 truncate text-xs text-muted-foreground" data-testid="entry-school">{schoolName}</span> : null}
           {marks}
-          {cancelled && !compact ? <span className="shrink-0 rounded-sm bg-destructive/15 px-2 py-0.5 text-xs font-bold text-destructive">{t("cancelled")}</span> : null}
+          {cancelled && !compact ? <span className="shrink-0 rounded-full bg-destructive/15 px-2 py-0.5 text-xs font-bold text-destructive">{t("cancelled")}</span> : null}
         </>
       )}
     </button>

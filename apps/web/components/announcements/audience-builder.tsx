@@ -68,7 +68,7 @@ export function AudienceBuilder({
             disabled={disabled}
             onClick={() => onChange(withKind(state, kind))}
             data-testid={`kind-${kind}`}
-            className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-semibold", state.kind === kind ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+            className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-semibold", state.kind === kind ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
           >
             <ChipCheck selected={state.kind === kind} />
             {t(`kinds.${kind}`)}
@@ -107,7 +107,7 @@ export function AudienceBuilder({
 function RoleChip({ role, checked, onToggle }: { role: RecipientRole; checked: boolean; onToggle: () => void }) {
   const t = useTranslations("school.announcements.composer.audience.roleLabels");
   return (
-    <label className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-semibold", checked ? "border-2 border-primary bg-primary-soft" : "border-input bg-raised hover:bg-pressed")}>
+    <label className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 px-4 text-sm font-semibold", checked ? "border-2 border-primary bg-primary-soft" : "border-input bg-raised hover:bg-pressed")}>
       <input type="checkbox" className="size-4 accent-primary" checked={checked} onChange={onToggle} data-testid={`role-${role}`} />
       {t(role)}
     </label>

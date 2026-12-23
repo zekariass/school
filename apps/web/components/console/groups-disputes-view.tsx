@@ -112,7 +112,7 @@ export function DisputeRow({ dispute }: { dispute: PlatformGroupDispute }) {
         </div>
         <div className="flex items-center gap-3 text-sm">
           <span className="font-semibold tabular-nums">{amount(dispute.shareMinor, dispute.currencyCode)}</span>
-          <span className={open ? "rounded-sm bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive" : "rounded-sm bg-muted px-2 py-0.5 text-xs font-semibold"}>
+          <span className={open ? "rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive" : "rounded-full bg-muted px-2 py-0.5 text-xs font-semibold"}>
             {t(`status.${open ? "OPEN" : "DECIDED"}`)}
           </span>
           <ChevronRightIcon className="size-5 text-muted-foreground rtl:rotate-180" aria-hidden />

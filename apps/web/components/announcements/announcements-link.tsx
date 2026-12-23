@@ -22,7 +22,7 @@ export function AnnouncementsLink() {
       aria-label={label}
       title={t("link")}
       data-testid="announcements-link"
-      className="relative inline-flex size-10 shrink-0 sm:size-11 items-center justify-center rounded-md text-foreground transition-colors hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+      className="relative inline-flex size-10 shrink-0 sm:size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
     >
       <MegaphoneIcon className="size-5" aria-hidden />
       {unread > 0 || ack > 0 ? (

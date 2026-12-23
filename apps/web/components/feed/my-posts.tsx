@@ -21,7 +21,7 @@ export function MyPosts({ schoolId, classId, initialStatus = "DRAFT", canEdit = 
             type="button"
             aria-pressed={status === tab}
             onClick={() => setStatus(tab)}
-            className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", status === tab ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+            className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", status === tab ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
             data-testid={`mine-${tab}`}
           >
             <ChipCheck selected={status === tab} />

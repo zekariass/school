@@ -71,7 +71,7 @@ function ReviewContent() {
             aria-controls={`review-panel-${value}`}
             onClick={() => setTab(value)}
             data-testid={`review-tab-${value}`}
-            className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-semibold", tab === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+            className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-semibold", tab === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
           >
             <ChipCheck selected={tab === value} />
             {t(`tabs.${value}`)}
@@ -114,8 +114,8 @@ function ConversationsTab({ schoolId, onRead }: { schoolId: string; onRead: (id:
               <p className="font-semibold">{c.type === "DIRECT" ? tKind(c.directKind ?? "direct") : tKind(c.groupKind ?? "GROUP")}</p>
               <p className="truncate text-sm text-muted-foreground">{c.participants.map((p) => participant(p)).join(" · ")}</p>
               <p className="mt-1 flex flex-wrap gap-2 text-xs">
-                {c.adminVisible ? <span className="rounded-sm bg-secondary px-2 py-0.5 font-semibold text-secondary-foreground">{t("adminVisible")}</span> : null}
-                {c.openReports > 0 ? <span className="rounded-sm bg-destructive/10 px-2 py-0.5 font-semibold text-destructive">{t("openReports", { count: c.openReports })}</span> : null}
+                {c.adminVisible ? <span className="rounded-full bg-secondary px-2 py-0.5 font-semibold text-secondary-foreground">{t("adminVisible")}</span> : null}
+                {c.openReports > 0 ? <span className="rounded-full bg-destructive/10 px-2 py-0.5 font-semibold text-destructive">{t("openReports", { count: c.openReports })}</span> : null}
                 {c.lastMessageAt ? <RelativeTime instant={c.lastMessageAt} className="text-muted-foreground" /> : null}
               </p>
             </div>
@@ -141,7 +141,7 @@ function ReportsTab({ schoolId, onRead }: { schoolId: string; onRead: (id: strin
     <>
       <div className="flex gap-2" role="group" aria-label={t("filter")}>
         {(["OPEN", "RESOLVED"] as const).map((s) => (
-          <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)} className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-semibold", status === s ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}>
+          <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)} className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-semibold", status === s ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}>
             <ChipCheck selected={status === s} />
             {t(`status.${s}`)}
           </button>
@@ -333,8 +333,8 @@ function ReviewedMessageRow({ message: m, time }: { message: ReviewedMessage; ti
       <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
         <span className="font-semibold">{participant(m.sender)}</span>
         {m.sentAt ? <time dateTime={m.sentAt} className="text-muted-foreground">{time.full(m.sentAt)}</time> : null}
-        {m.status !== "SENT" ? <span className="rounded-sm bg-secondary px-2 py-0.5 text-xs font-semibold">{t(`status.${statusKey(m.status)}`)}</span> : null}
-        {m.reportCount > 0 ? <span className="rounded-sm bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">{t("reports", { count: m.reportCount })}</span> : null}
+        {m.status !== "SENT" ? <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold">{t(`status.${statusKey(m.status)}`)}</span> : null}
+        {m.reportCount > 0 ? <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">{t("reports", { count: m.reportCount })}</span> : null}
       </p>
       {segments.length > 0 ? (
         <p dir="auto" className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]">

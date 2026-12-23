@@ -69,7 +69,7 @@ function ChildChips({ kids, selected, onPick, label }: { kids: readonly MyChild[
           aria-pressed={selected === child.studentId}
           onClick={() => onPick(child.studentId)}
           data-testid={`exams-child-${child.studentId}`}
-          className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", selected === child.studentId ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+          className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", selected === child.studentId ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
         >
           <ChipCheck selected={selected === child.studentId} />
           {childShortName(child, kids)}
@@ -148,12 +148,12 @@ function ExamItem({ card, studentId, schoolId }: { card: FamilyExamCard; student
       {results || answers ? (
         <div className="flex flex-wrap gap-2">
           {answers ? (
-            <Link href={answers} data-testid="family-exam-answers" className="inline-flex min-h-11 items-center rounded-md border-[1.5px] border-border-strong bg-raised px-4 text-button hover:bg-pressed">
+            <Link href={answers} data-testid="family-exam-answers" className="inline-flex min-h-11 items-center rounded-full bg-secondary px-5 font-heading text-button font-bold text-secondary-foreground hover:bg-pressed">
               {g("answers")}
             </Link>
           ) : null}
           {results ? (
-            <Link href={results} data-testid="family-exam-results" className="inline-flex min-h-11 items-center rounded-md border-[1.5px] border-border-strong bg-raised px-4 text-button hover:bg-pressed">
+            <Link href={results} data-testid="family-exam-results" className="inline-flex min-h-11 items-center rounded-full bg-secondary px-5 font-heading text-button font-bold text-secondary-foreground hover:bg-pressed">
               {g("results")}
             </Link>
           ) : null}

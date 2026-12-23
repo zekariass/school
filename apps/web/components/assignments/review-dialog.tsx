@@ -109,7 +109,7 @@ export function ReviewDialog({
               aria-checked={action === value}
               onClick={() => setAction(value)}
               data-testid={`assignment-review-${value}`}
-              className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium", action === value ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
+              className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", action === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
             >
               <ChipCheck selected={action === value} />
               {t(`choice.${value}`)}

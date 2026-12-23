@@ -239,7 +239,7 @@ export function SkillTile({
     >
       <CategoryIcon icon={category.icon} className="size-8 text-3xl" />
       <span className="text-sm leading-tight break-words">{category.name}</span>
-      <span aria-hidden className="rounded-sm bg-black/15 px-2 py-0.5 text-xs">
+      <span aria-hidden className="rounded-full bg-black/15 px-2 py-0.5 text-xs">
         {label}
       </span>
     </button>

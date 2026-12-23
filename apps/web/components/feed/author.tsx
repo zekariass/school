@@ -27,8 +27,8 @@ export function AuthorName({ author, className }: { author: FeedAuthor; classNam
 
 export function AuthorAvatar({ author, size = 40 }: { author: FeedAuthor; size?: number }) {
   const Icon = ROLE_ICON[author.role];
-  // A rounded square like every avatar: radius 8, 12 from 56 px.
-  const corners = size >= 56 ? "rounded-xl" : "rounded-lg";
+  // A circle like every avatar of the soft look (a caller's own `rounded-*` class wins).
+  const corners = "rounded-full";
   const fallback = (
     <span aria-hidden style={{ width: size, height: size }} className={cn("grid shrink-0 place-items-center bg-primary-soft text-brand", corners)}>
       <Icon style={{ width: size * 0.5, height: size * 0.5 }} />

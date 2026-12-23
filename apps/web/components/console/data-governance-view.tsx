@@ -494,7 +494,7 @@ function RequestDetail({ requestId }: { requestId: string }) {
                 <span className="font-medium">{moduleLabel(outcome.module)}</span>
                 <Badge variant={outcome.outcome === "FAILED" ? "destructive" : "secondary"}>{to(outcome.outcome)}</Badge>
                 {orderedReasons(outcome.retainedReasons).map((reason) => (
-                  <span key={reason} className="rounded-sm bg-muted px-2 py-0.5 text-xs font-semibold">
+                  <span key={reason} className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">
                     {tk(reason)}
                   </span>
                 ))}

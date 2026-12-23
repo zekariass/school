@@ -93,7 +93,7 @@ export function SectionRow({ section }: { section: PlatformSection }) {
         </div>
         <div className="flex items-center gap-3 text-sm">
           <span className="font-semibold tabular-nums">{amount(section.pricePerSessionMinor, section.currencyCode)}</span>
-          {(section.tutorCancellations ?? 0) > 0 ? <span className="rounded-sm bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">{t("row.tutorCancellations", { count: section.tutorCancellations ?? 0 })}</span> : null}
+          {(section.tutorCancellations ?? 0) > 0 ? <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">{t("row.tutorCancellations", { count: section.tutorCancellations ?? 0 })}</span> : null}
           <SectionChip status={section.status} />
           <ChevronRightIcon className="size-5 text-muted-foreground rtl:rotate-180" aria-hidden />
         </div>

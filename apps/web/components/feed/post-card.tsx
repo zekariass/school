@@ -175,7 +175,7 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
                 <AuthorName author={post.author} />
                 <span
                   className={cn(
-                    "rounded-sm px-2.5 py-0.5 text-xs font-semibold",
+                    "rounded-full px-2.5 py-0.5 text-xs font-semibold",
                     roleChipTone(post.author.role) === "accent" ? "bg-primary/10 text-brand" : "bg-muted text-muted-foreground",
                   )}
                   data-testid="role-chip"
@@ -183,7 +183,7 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
                   {t(`roleOn.${post.author.role}`)}
                 </span>
                 {variant === "activity" ? (
-                  <span className="inline-flex items-center gap-1 rounded-sm bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground" data-testid="activity-chip">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground" data-testid="activity-chip">
                     <PaletteIcon className="size-3.5" aria-hidden />
                     {tr("activity")}
                   </span>
@@ -297,7 +297,7 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
               {post.tags.map((tag) => (
                 <li key={tag.studentId} className="flex flex-col items-center gap-1.5">
                   <StudentAvatar id={tag.studentId} name={tag.displayName} mediaId={tag.avatar?.id} size={56} className="ring-2 ring-primary/40 ring-offset-2 ring-offset-card" />
-                  <span className="max-w-28 truncate rounded-sm bg-primary/10 px-3 py-0.5 text-sm font-semibold text-brand" data-testid="post-tag">
+                  <span className="max-w-28 truncate rounded-full bg-primary/10 px-3 py-0.5 text-sm font-semibold text-brand" data-testid="post-tag">
                     {tag.displayName}
                   </span>
                 </li>

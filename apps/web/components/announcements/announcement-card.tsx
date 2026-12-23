@@ -53,10 +53,10 @@ export function AnnouncementListItem({
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <TypeBadge type={card.type} />
-            {isNew ? <span className="rounded-sm bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">{t("card.new")}</span> : null}
-            {mode === "author" ? <span className="rounded-sm border px-2.5 py-0.5 text-xs font-semibold">{t(`status.${card.status}`)}</span> : null}
-            {withdrawn && mode === "reader" ? <span className="rounded-sm border px-2.5 py-0.5 text-xs font-semibold">{t("status.WITHDRAWN")}</span> : null}
-            {needsAck ? <span className="rounded-sm bg-warning/25 px-2.5 py-0.5 text-xs font-bold text-foreground">{t("card.needsAck")}</span> : null}
+            {isNew ? <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">{t("card.new")}</span> : null}
+            {mode === "author" ? <span className="rounded-full border px-2.5 py-0.5 text-xs font-semibold">{t(`status.${card.status}`)}</span> : null}
+            {withdrawn && mode === "reader" ? <span className="rounded-full border px-2.5 py-0.5 text-xs font-semibold">{t("status.WITHDRAWN")}</span> : null}
+            {needsAck ? <span className="rounded-full bg-warning/25 px-2.5 py-0.5 text-xs font-bold text-foreground">{t("card.needsAck")}</span> : null}
             {mode === "reader" && card.requiresAcknowledgement && !needsAck && card.acknowledgedAt ? (
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground">
                 <CheckCircle2Icon className="size-3.5" aria-hidden />

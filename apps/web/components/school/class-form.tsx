@@ -187,7 +187,7 @@ export function ClassFormDialog({
                   <label
                     key={s.id}
                     className={cn(
-                      "flex min-h-11 cursor-pointer items-center gap-2 rounded-md border-[1.5px] px-4 text-sm font-medium transition-colors",
+                      "flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 px-4 text-sm font-medium transition-colors",
                       on ? "border-2 border-primary bg-primary-soft" : "border-input bg-raised hover:bg-pressed",
                     )}
                   >
