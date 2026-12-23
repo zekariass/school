@@ -113,7 +113,7 @@ Folders: `components/{marketing,auth,invite,calendar,messaging,feed,portfolio,fa
 | `npm run lint -w school-web` | pass |
 | `npm run typecheck -w school-web` | pass |
 | `npx vitest run` in `apps/web` | pass, 355 files, 4,194 tests |
-| `npm run build -w school-web` | see the run recorded in the final report |
+| `npm run build -w school-web` | pass, "CSP: 723 prerendered shells checked, every inline script is allowed" |
 
 No browser, simulator or screenshot of the running app was possible (as in earlier phases): each area was compared with its Figma frame and checked with the type checker, the unit tests and the build only.
 
