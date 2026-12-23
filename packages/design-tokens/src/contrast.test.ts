@@ -24,12 +24,15 @@ const TEXT_ON: [Token, Token][] = [
   ['mutedForeground', 'card'],
   ['mutedForeground', 'muted'],
   ['primaryForeground', 'primary'],
+  ['primaryForeground', 'primaryPressed'],
   ['secondaryForeground', 'secondary'],
   ['accentForeground', 'accent'],
   ['destructiveForeground', 'destructive'],
+  ['highlightForeground', 'highlight'],
   // Coloured text straight on the page and on cards (links, `text-destructive` errors, status text).
-  ['primary', 'background'],
-  ['primary', 'card'],
+  // The brand colour as text is `brand`; `primary` is the fill of a button and is not used as text (it is 3.8:1 on the dark page).
+  ['brand', 'background'],
+  ['brand', 'card'],
   ['destructive', 'background'],
   ['destructive', 'card'],
   ['success', 'background'],
@@ -40,29 +43,54 @@ const TEXT_ON: [Token, Token][] = [
   ['info', 'card'],
 ];
 
+/** The surfaces of the new look: every text level passes on all of them (the third level is the lowest, 4.5:1 on a raised surface). */
+const SURFACES: Token[] = ['background', 'card', 'raised'];
+const SOFT_TONES: [text: Token, soft: Token][] = [
+  ['brand', 'primarySoft'],
+  ['brand', 'accent'],
+  ['success', 'successSoft'],
+  ['warning', 'warningSoft'],
+  ['destructive', 'dangerSoft'],
+  ['info', 'infoSoft'],
+];
+
 /**
  * Tinted surfaces the screens use (`bg-<token>/<n>`). Body text on them is `foreground` or `muted-foreground`;
- * `coloredText` says whether the token's own colour is also used as text on its tint (warning is only ever an
- * icon colour there, so it needs 3:1 as a graphic, not 4.5:1).
+ * `text` is the colour of the token's own text on its tint (warning is only ever an icon colour there, so it needs
+ * 3:1 as a graphic, not 4.5:1).
  */
-const TINTS: { token: Token; alphas: number[]; coloredText: boolean }[] = [
-  { token: 'primary', alphas: [0.05, 0.1], coloredText: true },
-  { token: 'destructive', alphas: [0.1], coloredText: true },
-  { token: 'success', alphas: [0.1], coloredText: true },
-  { token: 'info', alphas: [0.1], coloredText: true },
-  { token: 'warning', alphas: [0.1, 0.15, 0.2], coloredText: false },
+const TINTS: { token: Token; text: Token; alphas: number[]; coloredText: boolean }[] = [
+  { token: 'primary', text: 'brand', alphas: [0.05, 0.1], coloredText: true },
+  { token: 'destructive', text: 'destructive', alphas: [0.1], coloredText: true },
+  { token: 'success', text: 'success', alphas: [0.1], coloredText: true },
+  { token: 'info', text: 'info', alphas: [0.1], coloredText: true },
+  { token: 'warning', text: 'warning', alphas: [0.1, 0.15, 0.2], coloredText: false },
 ];
 
 /** Boundaries and fills that identify a control (1.4.11). */
 const UI_ON: [Token, Token][] = [
   ['input', 'background'], // a text field's border on the page
   ['input', 'card'], // ... and inside a card
+  ['input', 'raised'], // ... and on a raised surface
   ['ring', 'background'], // the focus ring
   ['ring', 'card'],
+  ['ring', 'raised'],
   ['primary', 'background'], // a primary button, a selected tab or toggle
   ['primary', 'card'],
+  ['primary', 'raised'],
   ['destructive', 'background'],
   ['destructive', 'card'],
+  // Solid status fills (dots, progress, icons).
+  ['successFill', 'background'],
+  ['successFill', 'card'],
+  ['warningFill', 'background'],
+  ['warningFill', 'card'],
+  ['dangerFill', 'background'],
+  ['dangerFill', 'card'],
+  ['infoFill', 'background'],
+  ['infoFill', 'card'],
+  ['neutralFill', 'background'],
+  ['neutralFill', 'card'],
 ];
 
 describe.each(['light', 'dark'] as const)('%s theme', (mode) => {
@@ -72,10 +100,28 @@ describe.each(['light', 'dark'] as const)('%s theme', (mode) => {
     expect(contrastRatio(c[fg], c[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(AA_TEXT);
   });
 
-  for (const { token, alphas, coloredText } of TINTS) {
-    it.each(alphas)(`${token} and body text on ${token}/%s meet AA`, (alpha) => {
+  it.each(SURFACES)('all three text levels are readable on %s', (surface) => {
+    for (const level of ['foreground', 'mutedForeground', 'tertiaryForeground', 'brand'] as const) {
+      expect(contrastRatio(c[level], c[surface]), `${level} on ${surface}`).toBeGreaterThanOrEqual(AA_TEXT);
+    }
+  });
+
+  it.each(SOFT_TONES)('%s text on the soft background %s is at least 4.5:1', (text, soft) => {
+    expect(contrastRatio(c[text], c[soft]), `${text} on ${soft}`).toBeGreaterThanOrEqual(AA_TEXT);
+    expect(contrastRatio(c.foreground, c[soft]), `foreground on ${soft}`).toBeGreaterThanOrEqual(AA_TEXT);
+    expect(contrastRatio(c.mutedForeground, c[soft]), `muted on ${soft}`).toBeGreaterThanOrEqual(AA_TEXT);
+  });
+
+  it('text on a pressed or hovered row stays readable (the third level is only used on the three surfaces above)', () => {
+    expect(contrastRatio(c.foreground, c.pressed)).toBeGreaterThanOrEqual(AA_TEXT);
+    expect(contrastRatio(c.mutedForeground, c.pressed)).toBeGreaterThanOrEqual(AA_TEXT);
+    expect(contrastRatio(c.brand, c.pressed)).toBeGreaterThanOrEqual(AA_TEXT);
+  });
+
+  for (const { token, text, alphas, coloredText } of TINTS) {
+    it.each(alphas)(`${text} and body text on ${token}/%s meet AA`, (alpha) => {
       const surface = blend(c[token], c.background, alpha);
-      expect(contrastRatio(c[token], surface), `${token} on tint`).toBeGreaterThanOrEqual(coloredText ? AA_TEXT : AA_UI);
+      expect(contrastRatio(c[text], surface), `${text} on tint`).toBeGreaterThanOrEqual(coloredText ? AA_TEXT : AA_UI);
       expect(contrastRatio(c.foreground, surface), 'foreground on tint').toBeGreaterThanOrEqual(AA_TEXT);
       expect(contrastRatio(c.mutedForeground, surface), 'muted on tint').toBeGreaterThanOrEqual(AA_TEXT);
     });
@@ -85,6 +131,15 @@ describe.each(['light', 'dark'] as const)('%s theme', (mode) => {
     expect(contrastRatio(c[fg], c[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(AA_UI);
   });
 
+  it('the primary fill is distinguishable from its soft tint (selected against unselected)', () => {
+    expect(contrastRatio(c.primary, c.primarySoft)).toBeGreaterThanOrEqual(AA_UI);
+  });
+
+  it('hairlines and strong dividers are decorative: they stay quieter than a control border', () => {
+    expect(contrastRatio(c.border, c.background)).toBeLessThan(contrastRatio(c.input, c.background));
+    expect(contrastRatio(c.borderStrong, c.background)).toBeLessThan(contrastRatio(c.input, c.background));
+  });
+
   it('the points bubbles keep dark text readable', () => {
     // `bg-points-positive` and `bg-points-needs-work` carry `text-slate-950` numbers.
     expect(contrastRatio(palette.slate[950], c.pointsPositive)).toBeGreaterThanOrEqual(AA_TEXT);
@@ -92,7 +147,7 @@ describe.each(['light', 'dark'] as const)('%s theme', (mode) => {
   });
 
   it('keyboard focus is visible on every surface it appears on', () => {
-    for (const surface of ['background', 'card', 'muted'] as const) {
+    for (const surface of ['background', 'card', 'raised', 'muted'] as const) {
       expect(contrastRatio(c.ring, c[surface]), `ring on ${surface}`).toBeGreaterThanOrEqual(AA_UI);
     }
   });
