@@ -26,27 +26,27 @@ export function ClassBanner({
     <header
       data-testid="class-banner"
       style={{ backgroundColor: card.color, color: readableOn(card.color) }}
-      className="relative isolate overflow-hidden rounded-3xl px-5 py-5 shadow-sm sm:px-8 sm:py-7"
+      className="relative isolate overflow-hidden rounded-lg px-4 py-4 sm:px-6 sm:py-6"
     >
       <span aria-hidden className="pointer-events-none absolute -end-12 -top-20 -z-10 size-56 rounded-full bg-current opacity-10" />
       <span aria-hidden className="pointer-events-none absolute -bottom-24 end-40 -z-10 size-44 rounded-full bg-current opacity-10" />
       <span aria-hidden className="pointer-events-none absolute start-2/3 top-5 -z-10 size-6 rounded-full bg-current opacity-15" />
       <Link
         href={backHref}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-current/10 px-3.5 text-sm font-bold transition-colors hover:bg-current/20 focus-visible:ring-[3px] focus-visible:ring-ring/60 focus-visible:outline-none"
+        className="inline-flex min-h-11 items-center gap-2 rounded-md bg-current/10 px-4 text-button transition-colors hover:bg-current/20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
       >
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {backLabel}
       </Link>
       <div className="mt-3 flex flex-wrap items-center gap-4 sm:gap-5">
-        <span aria-hidden className="grid size-20 shrink-0 place-items-center rounded-3xl bg-white/35 text-5xl shadow-inner sm:size-24 sm:text-6xl">
+        <span aria-hidden className="grid size-20 shrink-0 place-items-center rounded-lg bg-white/35 text-5xl sm:size-20 sm:text-5xl">
           {card.icon}
         </span>
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl leading-tight font-extrabold break-words sm:text-4xl">{card.name}</h1>
-          {card.grade || card.year ? <p className="text-base font-semibold opacity-80">{[card.grade, card.year].filter(Boolean).join(" · ")}</p> : null}
+          <h1 className="font-heading text-title1 break-words">{card.name}</h1>
+          {card.grade || card.year ? <p className="text-body opacity-80">{[card.grade, card.year].filter(Boolean).join(" · ")}</p> : null}
           <div className="flex flex-wrap items-center gap-2 pt-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-current/10 px-3 py-1 text-sm font-bold">
+            <span className="inline-flex min-h-8 items-center gap-1.5 rounded-md bg-current/10 px-3 text-label">
               <SmileIcon className="size-4" aria-hidden />
               {studentsLabel}
             </span>

@@ -110,7 +110,7 @@ export function ClassesView() {
           ]}
         />
         {isTeacher && isAdmin ? (
-          <label className="flex min-h-11 items-center gap-3 self-end text-sm font-semibold">
+          <label className="flex min-h-11 items-center gap-3 self-end text-label">
             <Switch checked={mine} onCheckedChange={setMine} />
             {t("filters.mine")}
           </label>

@@ -38,8 +38,8 @@ const ICONS: Record<ClassTabId, LucideIcon> = {
 };
 
 /**
- * One tab of the class page, in the same line style as the feed tabs: an icon, a label and a brand-coloured underline on
- * the active one. The row scrolls sideways when the class has more tabs than the screen has room for; each tab is at
+ * One tab of the class page, in the same line style as the feed tabs: an icon, a label and a 2 px primary underline and a bold label on
+ * the active one (its icon turns brand). The row scrolls sideways when the class has more tabs than the screen has room for; each tab is at
  * least 44 px tall.
  */
 export function ClassTabTrigger({ id, label, testId }: { id: ClassTabId; label: string; testId?: string }) {
@@ -48,7 +48,7 @@ export function ClassTabTrigger({ id, label, testId }: { id: ClassTabId; label: 
     <TabsTrigger
       value={id}
       data-testid={testId}
-      className="h-12 min-h-11 flex-none gap-2 rounded-none px-3.5 text-sm font-semibold data-[state=active]:text-brand md:text-base group-data-[variant=line]/tabs-list:after:bottom-0 group-data-[variant=line]/tabs-list:after:h-[3px] group-data-[variant=line]/tabs-list:after:rounded-full group-data-[variant=line]/tabs-list:after:bg-primary"
+      className="h-12 min-h-11 flex-none gap-2 rounded-none px-3.5 text-callout data-[state=active]:[&_svg]:text-brand md:text-base"
     >
       <Icon aria-hidden />
       {label}
