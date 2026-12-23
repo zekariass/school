@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "eslint": "^9.39.5",
-    "turbo": "2.11.14",
+    "turbo": "2.11.17",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   },

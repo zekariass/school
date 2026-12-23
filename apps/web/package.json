@@ -12,8 +12,8 @@
     "sizes": "node scripts/route-sizes.mjs"
   },
   "dependencies": {
-    "@cloudflare/realtimekit-react": "2.1.0",
-    "@cloudflare/realtimekit-react-ui": "2.1.0",
+    "@cloudflare/realtimekit-react": "2.2.0",
+    "@cloudflare/realtimekit-react-ui": "2.2.0",
     "@school/api-client": "*",
     "@school/calendar": "*",
     "@school/classroom-toolkit": "*",
@@ -21,21 +21,21 @@
     "@school/i18n": "*",
     "@school/validation": "*",
     "@stomp/stompjs": "^7.5.0",
-    "@tanstack/react-query": "^5.108.7",
+    "@tanstack/react-query": "^5.108.9",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "jsqr": "^1.4.0",
     "lucide-react": "^1.91.0",
-    "next": "16.5.1",
+    "next": "16.5.3",
     "next-intl": "^4.17.3",
     "qrcode": "^1.5.4",
-    "radix-ui": "^1.8.4",
+    "radix-ui": "^1.9.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
-    "tw-animate-css": "^1.4.0"
+    "tw-animate-css": "^1.5.0"
   },
   "devDependencies": {
     "@school/config": "*",
@@ -45,7 +45,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.5.1",
+    "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.5",
     "typescript": "^5"
   }
