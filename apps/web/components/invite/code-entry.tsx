@@ -27,7 +27,7 @@ export function CodeEntry() {
   if (code) return <InviteFlow key={code} keyOf={{ code }} />;
 
   return (
-    <Card className="w-full max-w-md shadow-md">
+    <Card className="w-full max-w-md">
       <AuthCardTitle icon={KeyRoundIcon} title={t("title")} description={t("body")} />
       <CardContent>
         <form

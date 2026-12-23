@@ -8,7 +8,7 @@ export function CtaBand() {
   const t = useTranslations();
   return (
     <section aria-labelledby="cta-title" className="px-4 pb-16 sm:pb-24">
-      <div className="mx-auto max-w-4xl rounded-[2rem] bg-accent px-6 py-12 text-center sm:px-12">
+      <div className="mx-auto max-w-4xl rounded-lg bg-primary-soft px-6 py-12 text-center sm:px-12">
         <h2 id="cta-title" className="text-3xl font-extrabold tracking-tight text-balance text-accent-foreground sm:text-4xl">
           {t("marketing.cta.title")}
         </h2>

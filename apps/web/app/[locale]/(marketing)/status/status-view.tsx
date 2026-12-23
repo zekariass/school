@@ -70,7 +70,7 @@ export function StatusView() {
 
 function Detail({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="rounded-xl bg-muted/60 p-4">
+    <div className="rounded-lg bg-muted/60 p-4">
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className="mt-1 text-lg font-semibold break-words">{value}</dd>
     </div>
@@ -81,7 +81,7 @@ function DetailsSkeleton() {
   return (
     <div className="grid gap-4 sm:grid-cols-2" aria-hidden>
       {Array.from({ length: 5 }, (_, i) => (
-        <Skeleton key={i} className="h-20 rounded-xl" />
+        <Skeleton key={i} className="h-20 rounded-md" />
       ))}
     </div>
   );
@@ -91,7 +91,7 @@ function StatusError({ error, onRetry }: { error: unknown; onRetry: () => void }
   const t = useTranslations();
   const problem = error instanceof ApiRequestError ? error.problem : undefined;
   return (
-    <div role="alert" className="flex flex-col gap-3 rounded-xl bg-destructive/10 p-4 text-destructive">
+    <div role="alert" className="flex flex-col gap-3 rounded-lg bg-destructive/10 p-4 text-destructive">
       <p className="text-lg font-semibold">{problem?.title ?? t("status.errorTitle")}</p>
       <p className="text-sm">{problem?.detail ?? t("status.errorBody")}</p>
       {problem?.code ? (

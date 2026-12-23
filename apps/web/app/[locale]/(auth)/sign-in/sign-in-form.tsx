@@ -20,6 +20,7 @@ import { Link } from "@/i18n/navigation";
 import { getBrowserApi } from "@/lib/api-client";
 import { resolvePostSignInPath } from "@/lib/post-sign-in";
 import { formatCountdown, readProblem, retryAfterSeconds, secondsUntil } from "@/lib/problem";
+import { Notice } from "@/components/ui/notice";
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
 
@@ -168,7 +169,7 @@ function PhoneStep({
   const hintId = `${id}-phone-hint`;
 
   return (
-    <Card className="w-full max-w-md shadow-md">
+    <Card className="w-full max-w-md">
       <AuthCardTitle icon={SmartphoneIcon} title={t("auth.signInTitle")} description={t("auth.signInSubtitle")} />
       <CardContent>
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
@@ -215,13 +216,13 @@ function PhoneStep({
 
           <div aria-live="polite" className="empty:hidden">
             {failure ? (
-              <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+              <Notice tone="danger" role="alert">
                 {failure}
-              </p>
+              </Notice>
             ) : null}
           </div>
 
-          <div className="flex items-center gap-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase" aria-hidden>
+          <div className="flex items-center gap-3 text-overline text-muted-foreground" aria-hidden>
             <span className="h-px flex-1 bg-border" />
             {t("auth.otherWays")}
             <span className="h-px flex-1 bg-border" />
@@ -317,7 +318,7 @@ function PasswordStep({ onUseCode }: { onUseCode: () => void }) {
   const passwordError = `${id}-password-error`;
 
   return (
-    <Card className="w-full max-w-md shadow-md">
+    <Card className="w-full max-w-md">
       <AuthCardTitle icon={LockKeyholeIcon} title={t("auth.passwordSignIn.title")} description={t("auth.passwordSignIn.subtitle")} />
       <CardContent>
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
@@ -375,9 +376,9 @@ function PasswordStep({ onUseCode }: { onUseCode: () => void }) {
 
           <div aria-live="polite" className="empty:hidden">
             {failure ? (
-              <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+              <Notice tone="danger" role="alert">
                 {failure}
-              </p>
+              </Notice>
             ) : null}
           </div>
 
@@ -484,7 +485,7 @@ function CodeStep({
   const expired = expiresIn === 0;
 
   return (
-    <Card className="w-full max-w-md shadow-md">
+    <Card className="w-full max-w-md">
       <AuthCardTitle icon={MessageSquareTextIcon} title={t("auth.codeTitle")} description={t("auth.enterCode", { length: OTP_LENGTH, destination: step.phone })} />
       <CardContent>
         <form
@@ -538,12 +539,12 @@ function CodeStep({
 
           <div aria-live="polite" className="flex flex-col gap-2 empty:hidden">
             {failure ? (
-              <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+              <Notice tone="danger" role="alert">
                 {failure}
-              </p>
+              </Notice>
             ) : null}
             {notice ? (
-              <p className="rounded-xl bg-success/10 p-3 text-sm font-medium text-success">{notice}</p>
+              <Notice tone="success" role="status">{notice}</Notice>
             ) : null}
           </div>
 

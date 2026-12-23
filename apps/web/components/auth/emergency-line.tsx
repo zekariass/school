@@ -35,7 +35,7 @@ export function EmergencyLine() {
   if (line.kind === "loading") return null;
   return (
     <aside
-      className="flex w-full max-w-md items-start gap-3 rounded-2xl border bg-muted/40 p-4 text-sm"
+      className="flex w-full max-w-md items-start gap-3 rounded-lg border bg-card p-4 text-callout"
       aria-label={t("title")}
       data-testid="sign-in-emergency"
     >

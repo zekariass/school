@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default function VerifyDocumentPage({ params }: PageProps<"/[locale]/verify/[token]">) {
   return (
-    <Suspense fallback={<Skeleton className="h-80 w-full max-w-md rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-80 w-full max-w-md rounded-md" />}>
       <Check params={params} />
     </Suspense>
   );
