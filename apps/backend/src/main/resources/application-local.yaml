@@ -26,6 +26,10 @@ school:
       allow-ephemeral-key: true
     otp:
       pepper: local-development-pepper-not-a-secret-0123456789
+    password:
+      # U-13: off locally so that seeded accounts with an administrator's password can be used straight away. Try the
+      # enforcement with SCHOOL_AUTH_PASSWORD_ENFORCE_MUST_CHANGE=true.
+      enforce-must-change: ${SCHOOL_AUTH_PASSWORD_ENFORCE_MUST_CHANGE:false}
     mfa:
       # U-51: off locally, so that the demo seed (npm run seed:local) can sign administrators in with codes. An account that
       # enrols anyway is asked for its second factor at sign-in. Try the enforcement with SCHOOL_AUTH_MFA_ENFORCE=true.
