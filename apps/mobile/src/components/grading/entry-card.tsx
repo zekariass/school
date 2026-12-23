@@ -1,56 +1,138 @@
 import { router, type Href } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { createContext, useContext, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Text } from '../ui';
+import { ListGroup, ListRow, Text } from '../ui';
+
+type EntryLayout = 'row' | 'door';
+
+const EntryLayoutContext = createContext<EntryLayout>('row');
 
 /**
- * A prominent card on a home screen (a student has five tabs already, so a new area is opened from the home screen). `quiet` is
- * the same entry as a plain row on the card colour, for areas that sit below a screen's main content (the tutor entries of a
- * guardian's home) and must not outshout it.
+ * Entries inside it are drawn as doors: two columns of tiles (icon, title, one line of help), the student home's way into its areas.
+ * Entries outside it are single rows in their own frame.
  */
-export function EntryCard({ title, body, icon, href, quiet = false }: { title: string; body: string; icon: { ios: string; android: string }; href: Href; quiet?: boolean }) {
-  const { colors, radii, spacing, minTouchTarget, scheme } = useAppTheme();
-  if (quiet) {
+export function EntryDoors({ children }: { children: ReactNode }) {
+  const { spacing } = useAppTheme();
+  return (
+    <EntryLayoutContext.Provider value="door">
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[3] }}>{children}</View>
+    </EntryLayoutContext.Provider>
+  );
+}
+
+export interface EntryCardProps {
+  title: string;
+  body: string;
+  icon: { ios: string; android: string };
+  href: Href;
+  /** Kept for the callers that asked for a calmer entry: every entry is a calm row now. */
+  quiet?: boolean;
+  /** The amber highlight (what a student should notice, such as "Scan the class code"): a filled card with dark text. */
+  highlight?: boolean;
+}
+
+/**
+ * The way into an area from a home screen (a student has five tabs already, so a new area is opened from the home screen): a row
+ * of a grouped list (icon tile, title, one line of help, chevron) in its own frame, or a door tile inside `EntryDoors`.
+ */
+export function EntryCard({ title, body, icon, href, highlight = false }: EntryCardProps) {
+  const { colors, radiusRoles, borderWidths, spacing, minTouchTarget } = useAppTheme();
+  const layout = useContext(EntryLayoutContext);
+  const symbol = { ios: icon.ios, android: icon.android, web: icon.android } as SymbolViewProps['name'];
+  const open = () => router.push(href);
+
+  if (highlight) {
     return (
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={title}
         accessibilityHint={body}
-        onPress={() => router.push(href)}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: minTouchTarget + 8, paddingHorizontal: spacing[4], paddingVertical: spacing[3], borderRadius: radii.xl, backgroundColor: colors.card, borderWidth: scheme === 'dark' ? 1 : 0, borderColor: colors.border }}>
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 36, height: 36, borderRadius: radii.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent }}>
-          <SymbolView name={{ ios: icon.ios, android: icon.android, web: icon.android } as SymbolViewProps['name']} size={18} tintColor={colors.accentForeground} />
+        onPress={open}
+        style={({ pressed }) => ({
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: spacing[3],
+          minHeight: minTouchTarget + 16,
+          padding: spacing[4],
+          borderRadius: radiusRoles.card,
+          backgroundColor: colors.highlight,
+          opacity: pressed ? 0.9 : 1,
+          ...(layout === 'door' ? { width: '100%' as const } : {}),
+        })}>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: radiusRoles.control,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: 'rgba(0,0,0,0.1)',
+          }}>
+          <SymbolView name={symbol} size={22} tintColor={colors.highlightForeground} />
         </View>
-        <View style={{ flex: 1 }}>
-          <Text variant="label">{title}</Text>
-          <Text variant="caption" numberOfLines={1}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="heading" style={{ color: colors.highlightForeground }}>
+            {title}
+          </Text>
+          <Text variant="callout" style={{ color: colors.highlightForeground }}>
             {body}
           </Text>
         </View>
-        <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' } as SymbolViewProps['name']} size={14} tintColor={colors.mutedForeground} />
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <SymbolView
+            name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }}
+            size={18}
+            tintColor={colors.highlightForeground}
+          />
+        </View>
       </Pressable>
     );
   }
+
+  if (layout === 'door') {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={title}
+        accessibilityHint={body}
+        onPress={open}
+        style={({ pressed }) => ({
+          width: '48%',
+          gap: spacing[2],
+          padding: spacing[3],
+          borderRadius: radiusRoles.card,
+          borderWidth: borderWidths.hairline,
+          borderColor: colors.border,
+          backgroundColor: pressed ? colors.pressed : colors.card,
+        })}>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: radiusRoles.control,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: colors.primarySoft,
+          }}>
+          <SymbolView name={symbol} size={22} tintColor={colors.brand} />
+        </View>
+        <Text variant="label">{title}</Text>
+        <Text variant="caption">{body}</Text>
+      </Pressable>
+    );
+  }
+
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      accessibilityHint={body}
-      onPress={() => router.push(href)}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: minTouchTarget + 16, padding: spacing[4], borderRadius: radii['2xl'], backgroundColor: colors.accent }}>
-      <SymbolView name={{ ios: icon.ios, android: icon.android, web: icon.android } as SymbolViewProps['name']} size={32} tintColor={colors.accentForeground} />
-      <View style={{ flex: 1 }}>
-        <Text variant="heading" style={{ color: colors.accentForeground }}>
-          {title}
-        </Text>
-        <Text variant="caption" style={{ color: colors.accentForeground }}>
-          {body}
-        </Text>
-      </View>
-      <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' } as SymbolViewProps['name']} size={18} tintColor={colors.accentForeground} />
-    </Pressable>
+    <ListGroup>
+      <ListRow icon={symbol} title={title} hint={body} accessibilityLabel={title} accessibilityHint={body} onPress={open} />
+    </ListGroup>
   );
 }

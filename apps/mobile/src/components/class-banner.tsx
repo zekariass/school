@@ -1,16 +1,15 @@
 import { View } from 'react-native';
 
 import { classColor, type MyClassLike } from '@/lib/people/classes';
-import { readableOn } from '@/lib/theme/contrast';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { BandShapes } from './band';
 import { ClassBadge } from './class-card';
 import { Text } from './ui';
 
 /**
- * The top of a class: the class's own colour with its badge, name and a few lines, and the text in whichever of black or
- * white reads better on that colour (a school may pick any colour). Decoration is hidden from screen readers.
+ * The top of a class: a card with the class's own colour as its start edge and on its badge (the badge text is the readable one of
+ * black or white on that colour, whatever colour a school picked), the name, the grade and year, and the student and teacher
+ * lines. Decoration is hidden from screen readers.
  */
 export function ClassBanner({
   cls,
@@ -20,31 +19,42 @@ export function ClassBanner({
   /** Under the name: grade and year, student count, teachers. */
   lines: readonly (string | null | undefined)[];
 }) {
-  const { radii, spacing } = useAppTheme();
-  const background = classColor(cls);
-  const ink = readableOn(background);
+  const { colors, radiusRoles, borderWidths, spacing } = useAppTheme();
+  const [first, ...rest] = lines.filter(Boolean);
   return (
     <View
       style={{
-        backgroundColor: background,
-        overflow: 'hidden',
-        borderRadius: radii['2xl'],
-        padding: spacing[5],
         flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing[4],
+        overflow: 'hidden',
+        borderRadius: radiusRoles.card,
+        borderWidth: borderWidths.hairline,
+        borderColor: colors.border,
+        backgroundColor: colors.card,
       }}>
-      <BandShapes color={ink} />
-      <ClassBadge cls={cls} size={72} glass />
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="title" numberOfLines={2} style={{ color: ink }}>
-          {cls.name}
-        </Text>
-        {lines.filter(Boolean).map((line) => (
-          <Text key={line} variant="caption" numberOfLines={2} style={{ color: ink, opacity: 0.92 }}>
-            {line}
-          </Text>
-        ))}
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 4, backgroundColor: classColor(cls) }} />
+      <View style={{ flex: 1, gap: spacing[3], padding: spacing[4] }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
+          <ClassBadge cls={cls} size={56} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="title2" numberOfLines={2}>
+              {cls.name}
+            </Text>
+            {first ? (
+              <Text variant="caption" numberOfLines={2}>
+                {first}
+              </Text>
+            ) : null}
+          </View>
+        </View>
+        {rest.length > 0 ? (
+          <View style={{ gap: 2 }}>
+            {rest.map((line) => (
+              <Text key={line} variant="caption" tone="muted">
+                {line}
+              </Text>
+            ))}
+          </View>
+        ) : null}
       </View>
     </View>
   );

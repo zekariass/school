@@ -40,8 +40,7 @@ export default function NoAppRoleScreen() {
             borderWidth: borderWidths.hairline,
             borderColor: colors.border,
             backgroundColor: colors.card,
-          }}
-        >
+          }}>
           <View
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
@@ -52,8 +51,7 @@ export default function NoAppRoleScreen() {
               alignItems: 'center',
               justifyContent: 'center',
               backgroundColor: colors.primarySoft,
-            }}
-          >
+            }}>
             <Text variant="heading" dense style={{ color: colors.brand }}>
               {initialsOf(profile.displayName, 2) || '?'}
             </Text>

@@ -3,16 +3,34 @@ import { useTranslations } from 'use-intl';
 
 import { useAnnouncementCapabilities } from '@/lib/announcements/queries';
 
-import { Button } from '../ui';
+import { Button, ListRow } from '../ui';
 
 /**
  * "My announcements" of a school, for a teacher or a manager who may compose there (from the capabilities; the API checks
  * again). Nothing is shown to a teacher the school does not allow to announce, or while the answer is not known.
  */
-export function SchoolAnnouncementsButton({ schoolId, schoolName }: { schoolId: string; schoolName?: string | undefined }) {
+export function SchoolAnnouncementsButton({
+  schoolId,
+  schoolName,
+  asRow = false,
+}: {
+  schoolId: string;
+  schoolName?: string | undefined;
+  /** A row of a grouped list (icon tile, chevron) instead of a ghost button. */
+  asRow?: boolean;
+}) {
   const t = useTranslations();
   const caps = useAnnouncementCapabilities(schoolId);
   if (!caps.data?.canCompose) return null;
+  if (asRow) {
+    return (
+      <ListRow
+        icon={{ ios: 'megaphone.fill', android: 'campaign', web: 'campaign' }}
+        title={schoolName ? t('mobile.announcements.schoolEntryNamed', { school: schoolName }) : t('mobile.announcements.schoolEntry')}
+        onPress={() => router.push({ pathname: '/announcements/mine', params: { schoolId } })}
+      />
+    );
+  }
   return (
     <Button
       variant="ghost"
