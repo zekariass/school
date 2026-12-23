@@ -65,6 +65,12 @@ school:
     # that the schema is fully migrated and fails otherwise; staging/prod use it and run `--migrate` once per
     # deploy before the new version starts (system.startup.DatabaseMigrator, docs/ops/Runbook.md).
     mode: migrate
+  database:
+    # U-52: the API connects as a runtime login (a member of school_runtime: rows only, no DDL). The deployed profiles refuse to
+    # start as a superuser, as the owner of the schema or as a role outside school_runtime (system.startup.DatabaseRoleConfig);
+    # staging only may be started anyway while a server is being converted (SCHOOL_DATABASE_ALLOW_PRIVILEGED_RUNTIME=true).
+    allow-privileged-runtime: ${SCHOOL_DATABASE_ALLOW_PRIVILEGED_RUNTIME:false}
+    # runtime.username / runtime.password (local profile and tests only): the login Spring's Flyway prepares after migrating.
   web:
     forwarded-ip:
       # Shared with the web server (SCHOOL_WEB_FORWARDED_IP_SECRET there too). Blank = the web server's own address is used for

@@ -57,7 +57,12 @@
  * <b>The guardian's switch</b> ({@code .../students/{id}/progress-availability}, {@code Mastery.progressAvailability}): a guardian
  * (ACTIVE, unrestricted link with {@code view_academics}, read per request) of an ACTIVE student of the school gets
  * {@code {progressAvailable}}, true while the school has the feature on; everybody else gets the 404 of an unknown student. It reads
- * no level and is not audited; it exists so that the clients do not probe a child's levels to decide whether to show a link.</li>
+ * no level and is not audited; it exists so that the clients do not probe a child's levels to decide whether to show a link.
+ * <b>Where a teacher may record</b> (U-69, {@code canRecordMastery} and {@code masteryScopes} of {@code GET .../curriculum/capabilities},
+ * {@code Mastery.masteryScopes}): per ACTIVE class the school subjects the caller may decide for, built from the same SQL fragments
+ * as the write rule ({@code TEACHER_FROM}, {@code WRITER_RULE}, {@code SUBJECT_RULE}) so that the two cannot disagree; the clients
+ * offer "record a level" only for a class listed there (the student's membership and the subject mapping are still checked per
+ * record). Change the write rule only through those fragments.</li>
  * <li><b>Governance</b>: {@code CurriculumDataSubject} (export of the student's own evidence and mastery without the note; erasure)
  * and {@code CurriculumRetention} (categories {@code LEARNING_EVIDENCE} and {@code MASTERY_RECORDS}, placeholder 1825 days).</li>
  * <li><b>Feature and permissions:</b> feature {@code curriculum} (default off, entitled from SCHOOL_BASIC), permissions

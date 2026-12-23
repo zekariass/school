@@ -19,13 +19,24 @@ export function filledSteps(level: string): number {
   return levelIndex(level);
 }
 
+/** A class the API says the person may record mastery in (`masteryScopes` of the school's curriculum capabilities). */
+export interface MasteryScope {
+  classId: string;
+  subjectIds: readonly string[];
+}
+
 /**
- * Whether to offer the "record a level" action on a class page: the person teaches this class and is not only an assistant
- * (the API's rule: LEAD and CO_TEACHER for every subject, a SUBJECT_TEACHER for their own, never an assistant, never an
- * administrator). A convenience: the API decides again with `curriculum.mastery_denied`.
+ * Whether to offer the "record a level" action on a class page: only when the API's capabilities (`canRecordMastery`,
+ * `masteryScopes`: the rule the write endpoint enforces, computed by the same code) list the class with at least one subject the
+ * person may decide for. Nothing is offered until the API answered; the API still decides each record (the student, the
+ * objective's subject) with `curriculum.mastery_denied`.
  */
-export function canOfferMastery(membership: string | null | undefined, teacherRole: string | null | undefined): boolean {
-  return membership === "TEACHER" && teacherRole !== "ASSISTANT";
+export function canOfferMastery(
+  capabilities: { canRecordMastery: boolean; masteryScopes: readonly MasteryScope[] } | undefined,
+  classId: string | undefined,
+): boolean {
+  if (!capabilities?.canRecordMastery || classId === undefined) return false;
+  return capabilities.masteryScopes.some((scope) => scope.classId === classId && scope.subjectIds.length > 0);
 }
 
 /** The tab exists for the class's teachers (assistants read), where the school has the curriculum on. */

@@ -16,5 +16,5 @@ Runbook section 18; as built: `docs/as-built/sms-production-delivery.md`.
 - **Outbound URLs** pass `OutboundUrlPolicy` when saved and when used (https, an operator-listed host, no internal address, no redirect).
 - **A new adapter** implements `communications.SmsAdapter` (`failed` is a rejection, `transientFailure` is retryable), validates its configuration
   without echoing a value (`validate` returns codes), is built in `ProviderRegistry`, and gets a mock-server test.
-- **The ledger is append-only.** Rows are written only by `DeliveryLedger`; only `SmsRetention` deletes (the escape hatch in its own transaction).
+- **The ledger is append-only.** Rows are written only by `DeliveryLedger`; only `SmsRetention` deletes (through the database function `purge_sms_delivery_attempts`, U-52).
 - **identity must not depend on this module.** The two settings the sign-in request path reads are duplicated there on purpose.

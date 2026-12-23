@@ -147,6 +147,62 @@ class MasteryApiTest extends CurriculumApiSupport {
 			.isEqualTo("curriculum.mastery_denied");
 	}
 
+	/** The classes and subjects a person's capabilities say they may record mastery for, as {classId: subjectIds}. */
+	private Map<UUID, java.util.Set<UUID>> scopes(World w, Persona who) throws Exception {
+		Call caps = get(api(w) + "/capabilities", who);
+		assertThat(caps.status()).as(who.name()).isEqualTo(200);
+		Map<UUID, java.util.Set<UUID>> out = new java.util.HashMap<>();
+		for (JsonNode scope : caps.body().get("masteryScopes")) {
+			java.util.Set<UUID> subjects = new java.util.HashSet<>();
+			scope.get("subjectIds").forEach((s) -> subjects.add(UUID.fromString(s.asString())));
+			out.put(UUID.fromString(scope.get("classId").asString()), subjects);
+		}
+		assertThat(caps.body().get("canRecordMastery").asBoolean()).as(who.name() + " flag matches its scopes").isEqualTo(!out.isEmpty());
+		return out;
+	}
+
+	@Test
+	void theMasteryCapabilityIsTheWriteRuleWithoutTheStudentAndTheObjective() throws Exception {
+		World w = world("ms-caps");
+		// art is mapped as well, so that a record for an art objective is a decision and not a 422
+		this.jdbc.update("update subjects set curriculum_subject_id = ? where id = ?", w.unmapped.subject(), w.art);
+		assertThat(scopes(w, w.lead)).containsOnlyKeys(w.classId);
+		assertThat(scopes(w, w.lead).get(w.classId)).containsExactlyInAnyOrder(w.math, w.art);
+		assertThat(scopes(w, w.mathTeacher)).isEqualTo(Map.of(w.classId, java.util.Set.of(w.math)));
+		assertThat(scopes(w, w.artTeacher)).isEqualTo(Map.of(w.classId, java.util.Set.of(w.art)));
+		// somebody who teaches only another class may record there, never in this one
+		assertThat(scopes(w, w.otherClassTeacher)).doesNotContainKey(w.classId).hasSize(1);
+		// an assistant, an administrator, a student and a classmate may not record anywhere
+		for (Persona none : List.of(w.assistant, w.admin, w.student, w.classmate)) {
+			assertThat(scopes(w, none)).as(none.name()).isEmpty();
+		}
+		// a guardian does not see the curriculum capabilities at all (404), so there is nothing to offer them
+		assertThat(get(api(w) + "/capabilities", w.guardian).status()).isEqualTo(404);
+
+		// the capability equals the write rule: for every person, class and subject it says yes exactly where a record is accepted
+		for (Persona who : List.of(w.lead, w.mathTeacher, w.artTeacher, w.assistant, w.otherClassTeacher, w.admin, w.student, w.classmate)) {
+			java.util.Set<UUID> mayRecord = scopes(w, who).getOrDefault(w.classId, java.util.Set.of());
+			Call math = post(api(w) + "/mastery", who, decision(w, w.curriculum.first(), "DEVELOPING", null));
+			assertThat(math.status() == 201).as(who.name() + " math " + math.body()).isEqualTo(mayRecord.contains(w.math));
+			Call art = post(api(w) + "/mastery", who, decision(w, w.unmapped.first(), "DEVELOPING", null));
+			assertThat(art.status() == 201).as(who.name() + " art " + art.body()).isEqualTo(mayRecord.contains(w.art));
+		}
+
+		// a teacher who leaves the school or the class loses the capability at once (read live on every request)
+		this.jdbc.update("update school_staff set status = 'FORMER', ended_on = current_date where user_id = ? and school_id = ?", w.mathTeacher.userId(), w.school);
+		assertThat(get(api(w) + "/capabilities", w.mathTeacher).status()).as("a former member no longer sees the school").isEqualTo(404);
+		assertThat(record(w, w.mathTeacher, "MASTERED").status()).isIn(403, 404);
+		this.jdbc.update("update class_teachers set status = 'FORMER', left_at = now() where teacher_id = ?", w.lead.userId());
+		assertThat(scopes(w, w.lead)).isEmpty();
+
+		// the feature off: nothing is offered
+		setFeature(w.school, false);
+		JsonNode off = get(api(w) + "/capabilities", w.artTeacher).body();
+		assertThat(off.get("enabled").asBoolean()).isFalse();
+		assertThat(off.get("canRecordMastery").asBoolean()).isFalse();
+		assertThat(off.get("masteryScopes")).isEmpty();
+	}
+
 	@Test
 	void theObjectiveAndItsSubjectMappingAreChecked() throws Exception {
 		World w = world("ms-objective");

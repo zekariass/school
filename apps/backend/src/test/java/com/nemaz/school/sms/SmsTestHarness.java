@@ -96,10 +96,12 @@ public class SmsTestHarness {
 		this.jdbc.update("delete from sms_country_config");
 		this.jdbc.update("delete from sms_providers");
 		this.jdbc.update("delete from sms_alerts");
-		this.tx.executeWithoutResult((status) -> {
-			this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
-			this.jdbc.update("delete from sms_delivery_attempts");
-		});
+		// the append-only ledger: only its purge function deletes (U-52), here everything before a moment far ahead
+		Integer purged;
+		do {
+			purged = this.jdbc.queryForObject("select purge_sms_delivery_attempts(now() + interval '100 years', 10000)", Integer.class);
+		}
+		while (purged != null && purged == 10000);
 		Set<String> keys = this.redis.keys("rl:sms-*");
 		if (keys != null && !keys.isEmpty()) {
 			this.redis.delete(keys);

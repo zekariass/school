@@ -21,13 +21,17 @@ describe("levels", () => {
 });
 
 describe("who is offered what (the API decides again)", () => {
-  it("offers recording to the teachers of the class but not an assistant", () => {
-    expect(canOfferMastery("TEACHER", "LEAD")).toBe(true);
-    expect(canOfferMastery("TEACHER", "CO_TEACHER")).toBe(true);
-    expect(canOfferMastery("TEACHER", "SUBJECT_TEACHER")).toBe(true);
-    expect(canOfferMastery("TEACHER", "ASSISTANT")).toBe(false);
-    expect(canOfferMastery("STUDENT", null)).toBe(false);
-    expect(canOfferMastery(null, null)).toBe(false);
+  it("offers recording only for a class the API lists with a subject the person may decide for", () => {
+    const caps = { canRecordMastery: true, masteryScopes: [{ classId: "c1", subjectIds: ["math"] }, { classId: "c2", subjectIds: [] }] };
+    expect(canOfferMastery(caps, "c1")).toBe(true);
+    // another class, a class with no subject, an unknown class
+    expect(canOfferMastery(caps, "c3")).toBe(false);
+    expect(canOfferMastery(caps, "c2")).toBe(false);
+    expect(canOfferMastery(caps, undefined)).toBe(false);
+    // the flag decides first, and nothing is offered before the answer is there
+    expect(canOfferMastery({ canRecordMastery: false, masteryScopes: caps.masteryScopes }, "c1")).toBe(false);
+    expect(canOfferMastery({ canRecordMastery: true, masteryScopes: [] }, "c1")).toBe(false);
+    expect(canOfferMastery(undefined, "c1")).toBe(false);
   });
 
   it("opens the class tab only for a teacher of the class where the school has the curriculum on", () => {

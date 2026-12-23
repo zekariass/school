@@ -14,6 +14,7 @@ import { CoverageView } from "./coverage-view";
 import { FamilyTimetable, FamilyTimetableLink } from "./family-timetable";
 import { GridEditor } from "./grid-editor";
 import { TimetableView } from "./timetable-view";
+import { UnavailableNotice } from "./unavailable-notice";
 import { WeekDays } from "./week-view";
 
 // The display calendar needs the place providers of the real app: a plain formatter stands in for it.
@@ -217,6 +218,38 @@ describe("clashes", () => {
     const html = renderToStaticMarkup(
       <NextIntlClientProvider locale="en" messages={messages.en}>
         <ClashNotice clashes={[]} entries={entries} periods={periods} names={names} />
+      </NextIntlClientProvider>,
+    );
+    expect(html).toBe("");
+  });
+
+  it("warns about a teacher marked unavailable, by period or for the whole day, and offers what it is given", () => {
+    const html = unescape(
+      renderToStaticMarkup(
+        <NextIntlClientProvider locale="en" messages={messages.en}>
+          <UnavailableNotice
+            unavailable={[{ teacherId: "t1", weekday: 2, periodNo: 1 }, { teacherId: "t1", weekday: 3 }, { teacherId: "gone", weekday: 4, periodNo: 9 }]}
+            periods={periods}
+            names={names}
+          >
+            <button type="button">Place it anyway</button>
+          </UnavailableNotice>
+        </NextIntlClientProvider>,
+      ),
+    );
+    expect(html).toContain('data-testid="unavailable-notice"');
+    expect(html).toContain(T.unavailable.title);
+    expect(html).toContain("Abebe Kebede is marked unavailable on Tuesday, Period 1.");
+    expect(html).toContain("Abebe Kebede is marked unavailable on Wednesday.");
+    // a teacher or a period the screen does not know is still said, in plain words
+    expect(html).toContain("A teacher is marked unavailable on Thursday, Period 9.");
+    expect(html).toContain("Place it anyway");
+  });
+
+  it("renders nothing when nobody is unavailable", () => {
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider locale="en" messages={messages.en}>
+        <UnavailableNotice unavailable={[]} periods={periods} names={names} />
       </NextIntlClientProvider>,
     );
     expect(html).toBe("");

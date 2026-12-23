@@ -259,8 +259,8 @@ class StaffAttendanceApiTest extends AttendanceTestSupport {
 		assertThat(get(t.base() + "/records/" + recordId, s.admin()).get("corrections")).hasSize(2);
 
 		// append-only in the database too
-		assertThatThrownBy(() -> this.jdbc.update("update staff_attendance_corrections set reason = 'x'")).hasMessageContaining("append-only");
-		assertThatThrownBy(() -> this.jdbc.update("delete from staff_attendance_corrections")).hasMessageContaining("append-only");
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update staff_attendance_corrections set reason = 'x'")).hasMessageContaining("append-only");
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("delete from staff_attendance_corrections")).hasMessageContaining("append-only");
 
 		// audited with codes only: never the reason or the note
 		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where action = 'staff_attendance.record.correct' and school_id = ?",

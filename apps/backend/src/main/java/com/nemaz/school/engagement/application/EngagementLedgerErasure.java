@@ -7,7 +7,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * M21b: the one place where a student's append-only points ledger is deleted, for the data-subject erasure of
- * {@link EngagementDataSubject}. The escape hatch of the ledger's trigger is transaction-local and opens only inside the caller's
+ * {@link EngagementDataSubject}. The runtime role cannot delete from the ledger: the database function
+ * {@code purge_point_transactions} (SECURITY DEFINER, U-52) opens the retention hatch for its own statement only, inside the caller's
  * transaction (governance runs each hook in its own); a REVERSAL row points at the award it undoes, so the student's rows go in
  * one statement. Nothing else deletes from the ledger except a counsel-approved retention policy.
  */
@@ -22,11 +23,12 @@ class EngagementLedgerErasure {
 
 	/** Deletes the student's transactions outside the held schools; returns how many rows went. */
 	int deleteStudentTransactions(UUID studentId, UUID[] heldSchools) {
-		this.jdbc.sql("select set_config('school.retention_purge', 'on', true)").query().listOfRows();
-		return this.jdbc.sql("delete from point_transactions where student_id = :u and not (school_id = any(:held))")
+		// delete from point_transactions where student_id = :u and not (school_id = any(:held)), in the function
+		return this.jdbc.sql("select purge_point_transactions(:u, :held)")
 			.param("u", studentId)
 			.param("held", heldSchools)
-			.update();
+			.query(Integer.class)
+			.single();
 	}
 
 }

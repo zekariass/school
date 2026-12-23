@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * The status history of a collection: {@code portfolio_collection_approvals} is append-only (a database trigger refuses UPDATE and
- * DELETE; only the retention transaction's escape hatch deletes), and every transition, reopening and deletion appends one row with
+ * DELETE; only the retention job, through the database purge function, deletes), and every transition, reopening and deletion appends one row with
  * the actor, from and to status and an optional note. The same shape as {@link PortfolioLedger}.
  */
 @Component

@@ -127,8 +127,8 @@ public class SafeguardingRetention {
 			.param("id", incidentId)
 			.query(UUID.class)
 			.list();
-		this.jdbc.sql("select set_config('school.retention_purge', 'on', true)").query().listOfRows();
-		this.jdbc.sql("delete from safeguarding_incident_notes where incident_id = :id").param("id", incidentId).update();
+		// the append-only safeguarding_incident_notes go through the SECURITY DEFINER purge (U-52)
+		this.jdbc.sql("select purge_safeguarding_incident_notes(:id)").param("id", incidentId).query(Integer.class).single();
 		this.jdbc.sql("delete from safeguarding_incidents where id = :id").param("id", incidentId).update();
 		attachments.forEach(this.media::discard);
 		return true;

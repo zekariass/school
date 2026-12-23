@@ -77,27 +77,26 @@ abstract class GroupTestSupport extends BookingTestSupport {
 	}
 
 	protected void wipeGroups() {
-		this.tx.executeWithoutResult((status) -> {
-			this.jdbc.execute("set local session_replication_role = replica");
-			this.jdbc.update("delete from tutor_wallet_entries where group_enrolment_id is not null");
-			this.jdbc.update("delete from tutoring_disputes where group_enrolment_id is not null");
-			this.jdbc.update("delete from tutoring_refunds where group_enrolment_id is not null");
-			this.jdbc.update("delete from payment_transactions where payment_id in (select id from payments where payable_type = 'GROUP_ENROLMENT')");
-			this.jdbc.update("delete from payment_webhook_events where payment_id in (select id from payments where payable_type = 'GROUP_ENROLMENT')");
-			this.jdbc.update("delete from payments where payable_type = 'GROUP_ENROLMENT'");
-			this.jdbc.update("delete from tutoring_group_places");
-			this.jdbc.update("delete from tutoring_learner_blocks");
-			this.jdbc.update("delete from tutoring_group_enrolments");
-			this.jdbc.update("delete from tutor_time_blocks where source_type = 'GROUP_SESSION'");
+		this.databaseAdmin.withoutTriggers((admin) -> {
+			admin.update("delete from tutor_wallet_entries where group_enrolment_id is not null");
+			admin.update("delete from tutoring_disputes where group_enrolment_id is not null");
+			admin.update("delete from tutoring_refunds where group_enrolment_id is not null");
+			admin.update("delete from payment_transactions where payment_id in (select id from payments where payable_type = 'GROUP_ENROLMENT')");
+			admin.update("delete from payment_webhook_events where payment_id in (select id from payments where payable_type = 'GROUP_ENROLMENT')");
+			admin.update("delete from payments where payable_type = 'GROUP_ENROLMENT'");
+			admin.update("delete from tutoring_group_places");
+			admin.update("delete from tutoring_learner_blocks");
+			admin.update("delete from tutoring_group_enrolments");
+			admin.update("delete from tutor_time_blocks where source_type = 'GROUP_SESSION'");
 			String rooms = "select id from classroom_rooms where owner_type = 'GROUP_SESSION'";
-			this.jdbc.update("delete from classroom_presence where seat_id in (select id from classroom_seats where room_id in (" + rooms + "))");
-			this.jdbc.update("delete from classroom_usage where room_id in (" + rooms + ")");
-			this.jdbc.update("update classroom_webhook_events set room_id = null where room_id in (" + rooms + ")");
-			this.jdbc.update("delete from classroom_seats where room_id in (" + rooms + ")");
-			this.jdbc.update("delete from classroom_rooms where owner_type = 'GROUP_SESSION'");
-			this.jdbc.update("delete from tutoring_group_sessions");
-			this.jdbc.update("delete from tutoring_group_sections");
-			this.jdbc.update("delete from tutoring_group_classes");
+			admin.update("delete from classroom_presence where seat_id in (select id from classroom_seats where room_id in (" + rooms + "))");
+			admin.update("delete from classroom_usage where room_id in (" + rooms + ")");
+			admin.update("update classroom_webhook_events set room_id = null where room_id in (" + rooms + ")");
+			admin.update("delete from classroom_seats where room_id in (" + rooms + ")");
+			admin.update("delete from classroom_rooms where owner_type = 'GROUP_SESSION'");
+			admin.update("delete from tutoring_group_sessions");
+			admin.update("delete from tutoring_group_sections");
+			admin.update("delete from tutoring_group_classes");
 		});
 	}
 

@@ -234,7 +234,7 @@ class PaymentReconciliationTest extends PaymentTestSupport {
 			.containsEntry("resolved_by", finance.userId()).containsEntry("resolution_code", "KNOWN_PROVIDER_ISSUE");
 		// what was found never changes (trigger)
 		org.assertj.core.api.Assertions
-			.assertThatThrownBy(() -> this.jdbc.update("update payment_discrepancies set provider_amount_minor = 1 where id = ?", d))
+			.assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update payment_discrepancies set provider_amount_minor = 1 where id = ?", d))
 			.hasMessageContaining("append-only");
 	}
 
@@ -374,7 +374,7 @@ class PaymentReconciliationTest extends PaymentTestSupport {
 		assertThat(this.owner.reversals(id)).isEqualTo(1);
 		assertThat(reconcile(id)).isZero();
 		// the reversal row never changes
-		org.assertj.core.api.Assertions.assertThatThrownBy(() -> this.jdbc.update("update payment_reversals set reason_code = 'OTHER' where payment_id = ?", id))
+		org.assertj.core.api.Assertions.assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update payment_reversals set reason_code = 'OTHER' where payment_id = ?", id))
 			.hasMessageContaining("append-only");
 	}
 
@@ -431,7 +431,7 @@ class PaymentReconciliationTest extends PaymentTestSupport {
 	@Test
 	void aReversedPaymentNeedsItsReversalRow() throws Exception {
 		UUID id = succeeded(payer("recon-guard-payer"), 1_100);
-		org.assertj.core.api.Assertions.assertThatThrownBy(() -> this.jdbc.update("update payments set status = 'REVERSED' where id = ?", id))
+		org.assertj.core.api.Assertions.assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update payments set status = 'REVERSED' where id = ?", id))
 			.hasMessageContaining("payment_reversals");
 		assertThat(status(id)).isEqualTo("SUCCEEDED");
 	}

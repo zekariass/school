@@ -78,16 +78,15 @@ abstract class TutorListingTestSupport extends TutorTestSupport {
 
 	/** Removes everything the subscription tests write (the accounting tables refuse deletes except like this, in a test's own transaction). */
 	protected void wipe() {
-		this.tx.executeWithoutResult((status) -> {
-			this.jdbc.execute("set local session_replication_role = replica");
-			this.jdbc.update("delete from platform_invoice_payments");
-			this.jdbc.update("delete from payment_transactions where payment_id in (select id from payments where payable_type = 'PLATFORM_INVOICE')");
-			this.jdbc.update("delete from payment_webhook_events where payment_id in (select id from payments where payable_type = 'PLATFORM_INVOICE')");
-			this.jdbc.update("delete from payments where payable_type = 'PLATFORM_INVOICE'");
-			this.jdbc.update("delete from platform_invoices");
-			this.jdbc.update("delete from subscriptions where subscriber_type = 'TUTOR'");
-			this.jdbc.update("delete from plan_prices where plan_id = (select id from subscription_plans where code = 'TUTOR_PRO')");
-			this.jdbc.update("update subscription_plans set billing_period = 'MONTHLY', is_active = true where code = 'TUTOR_PRO'");
+		this.databaseAdmin.withoutTriggers((admin) -> {
+			admin.update("delete from platform_invoice_payments");
+			admin.update("delete from payment_transactions where payment_id in (select id from payments where payable_type = 'PLATFORM_INVOICE')");
+			admin.update("delete from payment_webhook_events where payment_id in (select id from payments where payable_type = 'PLATFORM_INVOICE')");
+			admin.update("delete from payments where payable_type = 'PLATFORM_INVOICE'");
+			admin.update("delete from platform_invoices");
+			admin.update("delete from subscriptions where subscriber_type = 'TUTOR'");
+			admin.update("delete from plan_prices where plan_id = (select id from subscription_plans where code = 'TUTOR_PRO')");
+			admin.update("update subscription_plans set billing_period = 'MONTHLY', is_active = true where code = 'TUTOR_PRO'");
 		});
 	}
 

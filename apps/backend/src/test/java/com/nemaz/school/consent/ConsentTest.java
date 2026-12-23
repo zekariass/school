@@ -81,7 +81,7 @@ class ConsentTest extends GuardianTestSupport {
 		assertThat(this.jdbc.queryForObject("select count(*) from consent_records where subject_user_id = ?",
 				Integer.class, s.studentId())).isEqualTo(4);
 		org.assertj.core.api.Assertions
-			.assertThatThrownBy(() -> this.jdbc.update("update consent_records set decision = 'GRANTED' where subject_user_id = ?",
+			.assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update consent_records set decision = 'GRANTED' where subject_user_id = ?",
 					s.studentId()))
 			.hasMessageContaining("append-only");
 

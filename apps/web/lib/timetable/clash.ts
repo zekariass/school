@@ -4,7 +4,7 @@
  * clashes (the database's unique indexes do, and the API answers the same question first).
  */
 import { ApiRequestError } from "@/lib/api-error";
-import type { Clash, Entry } from "./queries";
+import type { Clash, Entry, UnavailableTeacher } from "./queries";
 
 const KINDS = new Set<Clash["kind"]>(["CLASS", "TEACHER", "ROOM"]);
 
@@ -33,6 +33,40 @@ export function parseClashes(value: unknown): Clash[] {
 export function clashesOfError(error: unknown): Clash[] {
   if (!(error instanceof ApiRequestError) || !isClashCode(error.problem?.code)) return [];
   return parseClashes((error.problem as unknown as { clashes?: unknown }).clashes);
+}
+
+// --- teachers marked unavailable (M38 availability, U-66) ------------------------------------------------------------
+
+/** The 409 of a write that puts a teacher into a period the school marked unavailable (overridable with an acknowledgement). */
+export const UNAVAILABLE_CODE = "timetable.teacher_unavailable";
+
+export const isUnavailableCode = (code: string | undefined): boolean => code === UNAVAILABLE_CODE;
+
+/** Reads the teachers marked unavailable from untrusted JSON: entries of the wrong shape are dropped. */
+export function parseUnavailable(value: unknown): UnavailableTeacher[] {
+  if (!Array.isArray(value)) return [];
+  const out: UnavailableTeacher[] = [];
+  for (const item of value) {
+    if (typeof item !== "object" || item === null) continue;
+    const { teacherId, weekday, periodNo } = item as Record<string, unknown>;
+    if (typeof teacherId !== "string" || typeof weekday !== "number") continue;
+    out.push({ teacherId, weekday, ...(typeof periodNo === "number" ? { periodNo } : {}) });
+  }
+  return out;
+}
+
+/** The teachers of a refused write: the `unavailable` member of a 409 `timetable.teacher_unavailable`, else none. */
+export function unavailableOfError(error: unknown): UnavailableTeacher[] {
+  if (!(error instanceof ApiRequestError) || !isUnavailableCode(error.problem?.code)) return [];
+  return parseUnavailable((error.problem as unknown as { unavailable?: unknown }).unavailable);
+}
+
+/**
+ * What an acknowledgement was given for: the weekday, the period and the teachers of the lesson. It is remembered with this key,
+ * so changing any of them asks again (nothing is overridden by accident).
+ */
+export function acknowledgementKey(form: { weekday: number; periodId: string; teachers: readonly { teacherId: string }[] }): string {
+  return [form.weekday, form.periodId, ...form.teachers.map((t) => t.teacherId).filter(Boolean).sort()].join("|");
 }
 
 /** A clash with the lesson it collides with, looked up in the version's lessons. */

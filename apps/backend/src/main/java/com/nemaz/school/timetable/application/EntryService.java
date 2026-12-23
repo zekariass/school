@@ -25,6 +25,7 @@ import com.nemaz.school.timetable.application.TimetableModels.EntryTeacherReques
 import com.nemaz.school.timetable.application.TimetableModels.EntryTeacherRole;
 import com.nemaz.school.timetable.application.TimetableModels.EntryTeacherView;
 import com.nemaz.school.timetable.application.TimetableModels.EntryView;
+import com.nemaz.school.timetable.application.TimetableModels.UnavailableTeacher;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -148,6 +149,7 @@ public class EntryService {
 		Candidate c = candidate(r.classId(), r.subjectId(), r.roomId(), r.weekday(), r.periodId(), r.teachers());
 		validate(version, c);
 		requireNoClash(versionId, c, null);
+		requireAvailable(schoolId, c, null, r.acknowledgeUnavailable());
 		UUID id = Ids.newId();
 		try {
 			insert(schoolId, versionId, id, c);
@@ -169,6 +171,7 @@ public class EntryService {
 		Candidate c = candidate(r.classId(), r.subjectId(), r.roomId(), r.weekday(), r.periodId(), r.teachers());
 		validate(version, c);
 		requireNoClash(versionId, c, entryId);
+		requireAvailable(schoolId, c, entryId, r.acknowledgeUnavailable());
 		try {
 			// the old teachers go first: moving the lesson would otherwise carry them to the new slot, where they may be busy
 			this.jdbc.sql("delete from timetable_entry_teachers where entry_id = :id").param("id", entryId).update();
@@ -229,7 +232,7 @@ public class EntryService {
 		Candidate c = candidate(r.classId(), r.subjectId(), r.roomId(), r.weekday(), r.periodId(), r.teachers());
 		validate(version, c);
 		List<Clash> clashes = clashes(versionId, c, r.entryId());
-		return new EntryCheckView(clashes.isEmpty(), clashes);
+		return new EntryCheckView(clashes.isEmpty(), clashes, unavailable(schoolId, c, r.entryId()));
 	}
 
 	// --- rules ----------------------------------------------------------------------------------
@@ -359,6 +362,41 @@ public class EntryService {
 		List<Clash> clashes = clashes(versionId, c, except);
 		if (!clashes.isEmpty()) {
 			throw ApiException.conflict(code(clashes.getFirst().kind())).with("clashes", clashes);
+		}
+	}
+
+	/**
+	 * The teachers of the lesson the school marked unavailable in its weekday and period ({@code teacher_unavailability}: the
+	 * period number of the lesson's bell period, or the whole day). A teacher who already teaches the lesson being changed in the
+	 * same weekday and period is not reported again, so editing a room or a subject of an acknowledged lesson stays quiet.
+	 */
+	private List<UnavailableTeacher> unavailable(UUID schoolId, Candidate c, UUID except) {
+		if (c.teachers().isEmpty()) {
+			return List.of();
+		}
+		return this.jdbc.sql("""
+				select a.teacher_id, a.weekday, a.period_no
+				from teacher_unavailability a join bell_periods p on p.id = :p
+				where a.school_id = :s and a.teacher_id in (:t) and a.weekday = :w and (a.period_no is null or a.period_no = p.period_no)
+				  and not exists (select 1 from timetable_entry_teachers et where et.entry_id = cast(:x as uuid)
+				        and et.teacher_id = a.teacher_id and et.weekday = :w and et.period_id = :p)
+				order by a.teacher_id, a.period_no nulls first""")
+			.param("s", schoolId)
+			.param("p", c.periodId())
+			.param("w", c.weekday())
+			.param("t", c.teachers().stream().map(Teacher::id).toList())
+			.param("x", except)
+			.query((rs, i) -> new UnavailableTeacher(Rows.uuid(rs, "teacher_id"), rs.getInt("weekday"), Rows.integer(rs, "period_no")))
+			.list();
+	}
+
+	private void requireAvailable(UUID schoolId, Candidate c, UUID except, Boolean acknowledged) {
+		if (Boolean.TRUE.equals(acknowledged)) {
+			return;
+		}
+		List<UnavailableTeacher> unavailable = unavailable(schoolId, c, except);
+		if (!unavailable.isEmpty()) {
+			throw ApiException.conflict("timetable.teacher_unavailable").with("unavailable", unavailable);
 		}
 	}
 

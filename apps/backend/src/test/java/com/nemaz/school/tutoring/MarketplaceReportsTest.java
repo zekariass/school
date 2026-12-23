@@ -46,13 +46,12 @@ class MarketplaceReportsTest extends BookingTestSupport {
 				// nothing to clear
 			}
 		}
-		this.tx.executeWithoutResult((status) -> {
-			this.jdbc.execute("set local session_replication_role = replica");
-			this.jdbc.update("delete from tutor_wallet_entries");
-			this.jdbc.update("delete from tutor_payout_requests");
-			this.jdbc.update("delete from tutor_payout_accounts");
-			this.jdbc.update("delete from tutor_payout_methods where code like 'M49_%'");
-			this.jdbc.update("delete from analytics_marketplace_daily where day between date '2021-03-01' and date '2021-03-31'");
+		this.databaseAdmin.withoutTriggers((admin) -> {
+			admin.update("delete from tutor_wallet_entries");
+			admin.update("delete from tutor_payout_requests");
+			admin.update("delete from tutor_payout_accounts");
+			admin.update("delete from tutor_payout_methods where code like 'M49_%'");
+			admin.update("delete from analytics_marketplace_daily where day between date '2021-03-01' and date '2021-03-31'");
 		});
 	}
 
