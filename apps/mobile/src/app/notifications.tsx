@@ -1,13 +1,13 @@
 import { useMemo } from 'react';
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 import { schoolLabelOf, schoolLabelsFor } from '@school/validation/school-labels';
 
+import { ScreenBand } from '@/components/band';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, EmptyState, Text } from '@/components/ui';
+import { Button, EmptyState, Tag, Text } from '@/components/ui';
 import { useMe } from '@/lib/auth/use-me';
 import { useFormatInstant } from '@/lib/calendar/use-format-instant';
 import type { InboxItem } from '@/lib/notifications/events';
@@ -16,6 +16,7 @@ import { isReportNotification } from '@/lib/moderation/notifications';
 import { routeForPath } from '@/lib/notifications/routes';
 import { homeRouteFor } from '@/lib/session/roles';
 import { useSession } from '@/lib/session/session-provider';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 /** The notification inbox: newest first, pull to refresh, more as you scroll, tap to open and mark read. */
@@ -50,7 +51,7 @@ export default function NotificationsScreen() {
         data={preview ? [] : items}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <Row item={item} school={schoolLabelOf(schools, item.schoolId)} onPress={() => open(item)} />}
-        contentContainerStyle={{ flexGrow: 1, padding: spacing[4], gap: spacing[2] }}
+        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: SCREEN_INSET, paddingVertical: spacing[4], gap: spacing[2] }}
         refreshControl={
           <RefreshControl
             refreshing={inbox.isRefetching && !inbox.isFetchingNextPage}
@@ -65,17 +66,20 @@ export default function NotificationsScreen() {
           if (inbox.hasNextPage && !inbox.isFetchingNextPage) void inbox.fetchNextPage();
         }}
         ListHeaderComponent={
-          !preview && items.length > 0 ? (
-            <View style={{ alignItems: 'flex-end', marginBottom: spacing[2] }}>
-              <Button
-                variant="ghost"
-                fullWidth={false}
-                label={t('mobile.notifications.markAllRead')}
-                disabled={!unread.data}
-                onPress={() => markAllRead.mutate()}
-              />
-            </View>
-          ) : undefined
+          <View style={{ gap: spacing[2], marginBottom: spacing[2] }}>
+            <ScreenBand title={t('mobile.notifications.title')} />
+            {!preview && items.length > 0 ? (
+              <View style={{ alignItems: 'flex-end' }}>
+                <Button
+                  variant="ghost"
+                  fullWidth={false}
+                  label={t('mobile.notifications.markAllRead')}
+                  disabled={!unread.data}
+                  onPress={() => markAllRead.mutate()}
+                />
+              </View>
+            ) : null}
+          </View>
         }
         ListEmptyComponent={
           inbox.isError && !preview ? (
@@ -100,7 +104,7 @@ export default function NotificationsScreen() {
 
 function Row({ item, school, onPress }: { item: InboxItem; school: string | null; onPress: () => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const format = useFormatInstant();
   const unread = !item.readAt;
 
@@ -115,9 +119,9 @@ function Row({ item, school, onPress }: { item: InboxItem; school: string | null
         flexDirection: 'row',
         gap: spacing[3],
         padding: spacing[4],
-        borderRadius: radii.xl,
-        backgroundColor: pressed ? colors.muted : colors.card,
-        borderWidth: 1,
+        borderRadius: radiusRoles.card,
+        backgroundColor: pressed ? colors.pressed : colors.card,
+        borderWidth: unread ? 1.5 : 1,
         borderColor: unread ? colors.primary : colors.border,
       })}>
       <View
@@ -132,11 +136,8 @@ function Row({ item, school, onPress }: { item: InboxItem; school: string | null
       />
       <View style={{ flex: 1, gap: spacing[1] }}>
         {item.priority === 'URGENT' ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <SymbolView name={{ ios: 'exclamationmark.triangle.fill', android: 'warning', web: 'warning' }} size={16} tintColor={colors.destructive} />
-            <Text variant="label" style={{ color: colors.destructive }}>
-              {t('mobile.announcements.type.urgent')}
-            </Text>
+          <View style={{ flexDirection: 'row' }}>
+            <Tag label={t('mobile.announcements.type.urgent')} tone="danger" />
           </View>
         ) : null}
         <Text variant={unread ? 'label' : 'body'}>{item.title}</Text>

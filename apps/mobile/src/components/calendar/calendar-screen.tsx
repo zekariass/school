@@ -8,7 +8,7 @@ import { useTranslations } from 'use-intl';
 
 import { ProblemBanner } from '@/components/problem-banner';
 import { TabHeader } from '@/components/tab-header';
-import { Button, Screen, SegmentedControl, Text } from '@/components/ui';
+import { Button, Notice, Screen, SegmentedControl, Text } from '@/components/ui';
 import { Chips } from '@/components/feed/chips';
 import { bucketItems, daysWithEntries } from '@/lib/calendar/bucket';
 import { eachDay } from '@/lib/calendar/civil';
@@ -172,18 +172,14 @@ export function CalendarScreen({ standalone = false }: { standalone?: boolean })
         ) : null}
 
         {offline ? (
-          <View accessibilityRole="alert" style={{ flexDirection: 'row', gap: spacing[2], alignItems: 'center' }}>
-            <SymbolView name={{ ios: 'wifi.slash', android: 'wifi_off', web: 'wifi_off' } as SymbolViewProps['name']} size={16} tintColor={colors.warning} />
-            <Text variant="caption" style={{ flex: 1 }}>
-              {t('mobile.calendar.offline')}
-            </Text>
-            <Button variant="ghost" fullWidth={false} label={t('common.retry')} onPress={() => void query.refetch()} />
-          </View>
+          <Notice tone="warning" accessibilityRole="alert" action={<Button variant="ghost" fullWidth={false} label={t('common.retry')} onPress={() => void query.refetch()} />}>
+            {t('mobile.calendar.offline')}
+          </Notice>
         ) : null}
         {query.data?.truncated || query.data?.partial ? (
-          <Text variant="caption" tone="destructive" accessibilityLiveRegion="polite">
+          <Notice tone="warning" accessibilityLiveRegion="polite">
             {t('mobile.calendar.truncated')}
-          </Text>
+          </Notice>
         ) : null}
         {error ? (
           <ProblemBanner error={error} fallbackTitle={t('mobile.calendar.loadFailedTitle')} fallbackBody={t('mobile.calendar.loadFailedBody')} onRetry={() => void query.refetch()} />
@@ -217,7 +213,7 @@ export function CalendarScreen({ standalone = false }: { standalone?: boolean })
 }
 
 function ArrowButton({ direction, label, onPress }: { direction: 'previous' | 'next'; label: string; onPress: () => void }) {
-  const { colors, minTouchTarget, radii } = useAppTheme();
+  const { colors, minTouchTarget, radiusRoles } = useAppTheme();
   const previous = direction === 'previous';
   return (
     <Pressable
@@ -225,7 +221,7 @@ function ArrowButton({ direction, label, onPress }: { direction: 'previous' | 'n
       accessibilityLabel={label}
       onPress={onPress}
       hitSlop={6}
-      style={{ width: minTouchTarget, height: minTouchTarget, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.muted }}>
+      style={{ width: minTouchTarget, height: minTouchTarget, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.raised }}>
       <SymbolView name={{ ios: previous ? 'chevron.left' : 'chevron.right', android: previous ? 'chevron_left' : 'chevron_right', web: previous ? 'chevron_left' : 'chevron_right' } as SymbolViewProps['name']} size={22} tintColor={colors.brand} />
     </Pressable>
   );

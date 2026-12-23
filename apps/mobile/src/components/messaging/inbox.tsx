@@ -15,7 +15,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 import { Chips } from '../feed/chips';
 import { ProblemBanner } from '../problem-banner';
 import { TabHeader } from '../tab-header';
-import { Button, EmptyState, Sheet, Text } from '../ui';
+import { Button, EmptyState, ListGroup, ListRow, SectionLabel, Sheet, Text } from '../ui';
 
 import { ConversationRow } from './conversation-row';
 import { SCREEN_INSET } from '@/lib/theme/layout';
@@ -56,8 +56,14 @@ function Inbox({ role }: { role: Role }) {
     <View style={{ gap: spacing[3], paddingBottom: spacing[2] }}>
       <TabHeader title={t('nav.messages')} icon={{ ios: 'bubble.left.and.bubble.right.fill', android: 'forum' }} />
       <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-        {canStart ? <Button fullWidth={false} label={t('mobile.messaging.inbox.new')} onPress={() => router.push('/messages/new')} /> : null}
-        <Button fullWidth={false} variant="ghost" label={t('mobile.messaging.inbox.more')} onPress={() => setMenu(true)} />
+        {canStart ? (
+          <View style={{ flex: 1 }}>
+            <Button size="medium" label={t('mobile.messaging.inbox.new')} onPress={() => router.push('/messages/new')} />
+          </View>
+        ) : null}
+        <View style={{ flex: 1 }}>
+          <Button size="medium" variant="secondary" label={t('mobile.messaging.inbox.more')} onPress={() => setMenu(true)} />
+        </View>
       </View>
       {role === 'guardian' && kids.length > 1 ? (
         <Chips
@@ -83,9 +89,7 @@ function Inbox({ role }: { role: Role }) {
         renderSectionHeader={({ section }) =>
           showHeaders ? (
             <View style={{ paddingHorizontal: SCREEN_INSET, paddingTop: spacing[3], paddingBottom: spacing[2], backgroundColor: colors.background }}>
-              <Text variant="label" tone="muted" accessibilityRole="header">
-                {section.childName ? t('mobile.messaging.inbox.aboutChild', { child: section.childName }) : t('mobile.messaging.inbox.notAboutChild')}
-              </Text>
+              <SectionLabel label={section.childName ? t('mobile.messaging.inbox.aboutChild', { child: section.childName }) : t('mobile.messaging.inbox.notAboutChild')} />
             </View>
           ) : null
         }
@@ -149,9 +153,11 @@ function MoreMenu({ visible, onClose, role }: { visible: boolean; onClose: () =>
   };
   return (
     <Sheet visible={visible} onClose={onClose} title={t('mobile.messaging.inbox.more')}>
-      {role !== 'student' ? <Button variant="ghost" label={t('mobile.messaging.scheduled.title')} onPress={() => go('/messages/scheduled')} /> : null}
-      {role === 'teacher' ? <Button variant="ghost" label={t('mobile.messaging.groups.title')} onPress={() => go('/messages/groups')} /> : null}
-      <Button variant="ghost" label={t('mobile.messaging.blocked.title')} onPress={() => go('/messages/blocked')} />
+      <ListGroup>
+        {role !== 'student' ? <ListRow icon={{ ios: 'clock', android: 'schedule' }} title={t('mobile.messaging.scheduled.title')} onPress={() => go('/messages/scheduled')} /> : null}
+        {role === 'teacher' ? <ListRow icon={{ ios: 'person.3.fill', android: 'groups' }} title={t('mobile.messaging.groups.title')} onPress={() => go('/messages/groups')} /> : null}
+        <ListRow icon={{ ios: 'nosign', android: 'block' }} title={t('mobile.messaging.blocked.title')} onPress={() => go('/messages/blocked')} />
+      </ListGroup>
     </Sheet>
   );
 }

@@ -32,7 +32,7 @@ export function ConfirmSheet({
   onClose: () => void;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, spacing, radiusRoles } = useAppTheme();
   if (!confirmation) return null;
   const parts = confirmation.parts.map((part) => t(CONFIRM_PART[part.role], { count: part.count })).join(', ');
   return (
@@ -44,7 +44,7 @@ export function ConfirmSheet({
       {confirmation.urgent ? (
         <View
           accessibilityRole="alert"
-          style={{ flexDirection: 'row', gap: spacing[3], padding: spacing[4], borderRadius: radii.xl, borderWidth: 2, borderColor: colors.destructive }}>
+          style={{ flexDirection: 'row', gap: spacing[3], padding: spacing[4], borderRadius: radiusRoles.card, borderWidth: 2, borderColor: colors.destructive }}>
           <SymbolView name={{ ios: 'exclamationmark.triangle.fill', android: 'warning', web: 'warning' }} size={24} tintColor={colors.destructive} />
           <Text style={{ flex: 1 }}>{t('mobile.announcements.confirm.urgent')}</Text>
         </View>

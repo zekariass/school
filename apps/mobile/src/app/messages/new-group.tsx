@@ -120,14 +120,14 @@ export default function NewGroup() {
 }
 
 function StudentCheck({ name, selected, onToggle }: { name: string; selected: boolean; onToggle: () => void }) {
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, spacing, minTouchTarget, radiusRoles } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked: selected }}
       accessibilityLabel={name}
       onPress={onToggle}
-      style={{ minHeight: minTouchTarget + 4, flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radii.xl, borderWidth: 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.accent : colors.card }}>
+      style={{ minHeight: minTouchTarget + 4, flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.accent : colors.card }}>
       <SymbolView name={{ ios: selected ? 'checkmark.circle.fill' : 'circle', android: selected ? 'check_circle' : 'radio_button_unchecked', web: 'circle' } as never} size={24} tintColor={selected ? colors.brand : colors.mutedForeground} />
       <Text variant="label" style={{ flex: 1 }}>
         {name}

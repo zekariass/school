@@ -13,11 +13,11 @@ export default function AnnouncementsStack() {
   const header = useStackHeader();
   return (
     <Stack screenOptions={{ ...header, title: '', headerLeft: () => <HeaderBack /> }}>
-      <Stack.Screen name="index" options={{ title: t('mobile.announcements.title') }} />
-      <Stack.Screen name="[announcementId]" options={{ title: t('mobile.announcements.detail.title') }} />
-      <Stack.Screen name="mine" options={{ title: t('mobile.announcements.mine.title') }} />
+      <Stack.Screen name="index" options={{ headerTitle: '', title: t('mobile.announcements.title') }} />
+      <Stack.Screen name="[announcementId]" options={{ headerTitle: '', title: t('mobile.announcements.detail.title') }} />
+      <Stack.Screen name="mine" options={{ headerTitle: '', title: t('mobile.announcements.mine.title') }} />
       <Stack.Screen name="compose" options={{ title: t('mobile.announcements.compose.title'), presentation: 'modal', headerLeft: undefined }} />
-      <Stack.Screen name="report" options={{ title: t('mobile.announcements.report.title') }} />
+      <Stack.Screen name="report" options={{ headerTitle: '', title: t('mobile.announcements.report.title') }} />
     </Stack>
   );
 }

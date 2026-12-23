@@ -56,7 +56,7 @@ export function Stepper({
 }
 
 function Step({ label, ios, android, disabled, onPress }: { label: string; ios: string; android: string; disabled: boolean; onPress: () => void }) {
-  const { colors, minTouchTarget, radii } = useAppTheme();
+  const { colors, minTouchTarget, radiusRoles } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -64,7 +64,7 @@ function Step({ label, ios, android, disabled, onPress }: { label: string; ios: 
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={{ width: minTouchTarget, height: minTouchTarget, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.muted, opacity: disabled ? 0.4 : 1 }}>
+      style={{ width: minTouchTarget, height: minTouchTarget, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.raised, borderWidth: 1.5, borderColor: colors.input, opacity: disabled ? 0.4 : 1 }}>
       <SymbolView name={{ ios, android, web: android } as SymbolViewProps['name']} size={18} tintColor={colors.brand} />
     </Pressable>
   );

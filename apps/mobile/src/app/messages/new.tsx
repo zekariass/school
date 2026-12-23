@@ -80,7 +80,7 @@ function useStarter(schoolId: string | undefined) {
 }
 
 function PickRow({ title, subtitle, onPress, busy, disabled }: { title: string; subtitle?: string | undefined; onPress: () => void; busy?: boolean; disabled?: boolean }) {
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, spacing, minTouchTarget, radiusRoles } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -88,7 +88,7 @@ function PickRow({ title, subtitle, onPress, busy, disabled }: { title: string; 
       accessibilityState={{ disabled: !!disabled, busy: !!busy }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => ({ minHeight: minTouchTarget + 12, flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radii.xl, backgroundColor: pressed ? colors.muted : colors.card, borderWidth: 1, borderColor: colors.border, opacity: disabled ? 0.5 : 1 })}>
+      style={({ pressed }) => ({ minHeight: minTouchTarget + 12, flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radiusRoles.card, backgroundColor: pressed ? colors.muted : colors.card, borderWidth: 1, borderColor: colors.border, opacity: disabled ? 0.5 : 1 })}>
       <View style={{ flex: 1 }}>
         <Text variant="label">{title}</Text>
         {subtitle ? <Text variant="caption">{subtitle}</Text> : null}
