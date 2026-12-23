@@ -12,7 +12,7 @@ import { SchedulePicker } from '@/components/feed/schedule-picker';
 import { StudentTagger, type StudentOption } from '@/components/feed/student-picker';
 import { usePhotoUploads } from '@/components/media/use-photo-uploads';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, EmptyState, SegmentedControl, Text, TextField } from '@/components/ui';
+import { Button, EmptyState, Notice, SectionLabel, SegmentedControl, Text, TextField } from '@/components/ui';
 import { ApiRequestError } from '@/lib/api-error';
 import {
   MAX_PHOTOS,
@@ -275,9 +275,7 @@ function Composer({ kind, schoolId, classId, caps, existing }: { kind: ComposerK
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[4] }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           {kind === 'contribution' ? (
-            <View style={{ padding: spacing[4], borderRadius: 16, backgroundColor: colors.accent }}>
-              <Text style={{ color: colors.accentForeground }}>{caps?.contributionNeedsApproval === false ? t('mobile.feed.contribute.noApproval') : t('mobile.feed.contribute.needsApproval')}</Text>
-            </View>
+            <Notice tone="info">{caps?.contributionNeedsApproval === false ? t('mobile.feed.contribute.noApproval') : t('mobile.feed.contribute.needsApproval')}</Notice>
           ) : null}
 
           <TextField
@@ -292,7 +290,7 @@ function Composer({ kind, schoolId, classId, caps, existing }: { kind: ComposerK
           />
 
           <View style={{ gap: spacing[3] }}>
-            <Text variant="heading">{t('mobile.feed.compose.photos')}</Text>
+            <SectionLabel label={t('mobile.feed.compose.photos')} />
             <Text variant="caption">{kind === 'story' ? t('mobile.feed.compose.storyPhotoHint') : t('mobile.feed.compose.photosHint', { max: MAX_PHOTOS })}</Text>
             {state.attachments.map((attachment, index) => (
               <AttachmentRow
@@ -309,17 +307,17 @@ function Composer({ kind, schoolId, classId, caps, existing }: { kind: ComposerK
             {state.attachments.length < (kind === 'story' ? 1 : MAX_PHOTOS) ? (
               <View style={{ flexDirection: 'row', gap: spacing[2] }}>
                 <View style={{ flex: 1 }}>
-                  <Button variant="ghost" label={t('media.picker.takePhoto')} onPress={() => void photos.add('camera').then(setPickerMessage)} />
+                  <Button size="medium" variant="secondary" label={t('media.picker.takePhoto')} onPress={() => void photos.add('camera').then(setPickerMessage)} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Button variant="ghost" label={t('media.picker.chooseFromLibrary')} onPress={() => void photos.add('library').then(setPickerMessage)} />
+                  <Button size="medium" variant="secondary" label={t('media.picker.chooseFromLibrary')} onPress={() => void photos.add('library').then(setPickerMessage)} />
                 </View>
               </View>
             ) : null}
             {pickerMessage ? (
-              <Text variant="caption" tone="destructive" accessibilityLiveRegion="polite">
+              <Notice tone="danger" accessibilityLiveRegion="polite">
                 {pickerMessage}
-              </Text>
+              </Notice>
             ) : null}
           </View>
 
@@ -379,10 +377,9 @@ function Composer({ kind, schoolId, classId, caps, existing }: { kind: ComposerK
           ) : null}
 
           {offline ? (
-            <View accessibilityRole="alert" style={{ padding: spacing[4], borderRadius: 16, borderWidth: 1, borderColor: colors.warning, gap: spacing[1] }}>
-              <Text variant="label">{t('mobile.feed.compose.offlineTitle')}</Text>
-              <Text>{t('mobile.feed.compose.offlineBody')}</Text>
-            </View>
+            <Notice tone="warning" title={t('mobile.feed.compose.offlineTitle')} accessibilityRole="alert">
+              {t('mobile.feed.compose.offlineBody')}
+            </Notice>
           ) : problem ? (
             <ProblemBanner error={problem} fallbackTitle={t('mobile.feed.compose.failedTitle')} fallbackBody={t('mobile.feed.compose.failedBody')} />
           ) : null}

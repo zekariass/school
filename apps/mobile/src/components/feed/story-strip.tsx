@@ -51,10 +51,10 @@ export function StoryStrip({ stories, onAdd, loading }: { stories: readonly Stor
 
 function AddTile({ onPress }: { onPress: () => void }) {
   const t = useTranslations();
-  const { colors } = useAppTheme();
+  const { colors, radiusRoles } = useAppTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={t('mobile.feed.story.add')} onPress={onPress} style={{ width: SIZE + 12, alignItems: 'center', gap: 4 }}>
-      <View style={{ width: SIZE, height: SIZE, borderRadius: SIZE / 2, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.primary, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: colors.card }}>
+      <View style={{ width: SIZE, height: SIZE, borderRadius: radiusRoles.sheet, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.primary, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: colors.card }}>
         <Tint color={colors.primary} opacity={0.14} />
         <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} size={28} tintColor={colors.brand} />
       </View>
@@ -67,7 +67,7 @@ function AddTile({ onPress }: { onPress: () => void }) {
 
 function StoryTile({ story, now, onPress }: { story: StoryView; now: number; onPress: () => void }) {
   const t = useTranslations();
-  const { colors } = useAppTheme();
+  const { colors, radiusRoles } = useAppTheme();
   const label = authorLabel(story.author);
   const author = label.kind === 'name' ? label.name : t(`mobile.feed.author.${label.role}`);
   const left = remaining(story.expiresAt, now);
@@ -79,11 +79,11 @@ function StoryTile({ story, now, onPress }: { story: StoryView; now: number; onP
       accessibilityLabel={t('mobile.feed.story.tileLabel', { author, state: unseen ? t('mobile.feed.story.new') : t('mobile.feed.story.seen'), left: leftText })}
       onPress={onPress}
       style={{ width: SIZE + 12, alignItems: 'center', gap: 4 }}>
-      <View style={{ width: SIZE, height: SIZE, borderRadius: SIZE / 2, padding: 3, borderWidth: unseen ? 3 : 2, borderColor: unseen ? colors.primary : colors.border }}>
+      <View style={{ width: SIZE, height: SIZE, borderRadius: radiusRoles.sheet, padding: 3, borderWidth: unseen ? 3 : 2, borderColor: unseen ? colors.primary : colors.border }}>
         {story.media ? (
-          <FeedImage mediaId={story.media.mediaId} available={story.media.variants} variant="THUMB" label={author} style={{ flex: 1, borderRadius: SIZE / 2 }} />
+          <FeedImage mediaId={story.media.mediaId} available={story.media.variants} variant="THUMB" label={author} style={{ flex: 1, borderRadius: radiusRoles.card }} />
         ) : (
-          <View style={{ flex: 1, borderRadius: SIZE / 2, backgroundColor: avatarColor(story.id), alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ flex: 1, borderRadius: radiusRoles.card, backgroundColor: avatarColor(story.id), alignItems: 'center', justifyContent: 'center' }}>
             <Text variant="label" allowFontScaling={false} style={{ color: colors.primaryForeground }}>
               {initialsOf(author, 1) || '?'}
             </Text>

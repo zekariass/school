@@ -11,7 +11,7 @@ import { PostCard } from '@/components/feed/post-card';
 import { usePostMenu } from '@/components/feed/post-menu';
 import { ReportSheet } from '@/components/moderation/report-sheet';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, EmptyState, Text } from '@/components/ui';
+import { Button, EmptyState, Notice, SectionLabel, Text } from '@/components/ui';
 import { INPUT_FONT_SCALE_CAP } from '@/lib/a11y/font-scale';
 import { ApiRequestError, problemOf } from '@/lib/api-error';
 import { useFormatInstant } from '@/lib/calendar/use-format-instant';
@@ -98,7 +98,7 @@ function CommentsList({
   onMenu: ReturnType<typeof usePostMenu>['onMenu'];
 }) {
   const t = useTranslations();
-  const { colors, minTouchTarget, radii, spacing, text: textStyle } = useAppTheme();
+  const { colors, minTouchTarget, spacing, text: textStyle, radiusRoles } = useAppTheme();
   const { locale } = usePreferences();
   const queryClient = useQueryClient();
   const { query, comments } = useComments(post.schoolId, post.id);
@@ -134,7 +134,7 @@ function CommentsList({
   const header = (
     <View style={{ gap: spacing[4], paddingBottom: spacing[2] }}>
       <PostCard post={post} mode="detail" translationEnabled={translationEnabled} timeZone={timeZone} onMenu={onMenu} />
-      {post.status === 'PUBLISHED' ? <Text variant="heading">{t('mobile.feed.comments.title')}</Text> : null}
+      {post.status === 'PUBLISHED' ? <SectionLabel label={t('mobile.feed.comments.title')} /> : null}
     </View>
   );
 
@@ -185,7 +185,7 @@ function CommentsList({
                   backgroundColor: colors.card,
                   borderColor: colors.input,
                   borderWidth: 1,
-                  borderRadius: radii.xl,
+                  borderRadius: radiusRoles.card,
                   paddingHorizontal: spacing[3],
                   paddingTop: 12,
                   paddingBottom: 12,
@@ -202,7 +202,7 @@ function CommentsList({
                 style={{
                   width: minTouchTarget + 4,
                   height: minTouchTarget + 4,
-                  borderRadius: (minTouchTarget + 4) / 2,
+                  borderRadius: radiusRoles.control,
                   alignItems: 'center',
                   justifyContent: 'center',
                   backgroundColor: colors.primary,
@@ -216,9 +216,9 @@ function CommentsList({
               </Pressable>
             </View>
             {problem ? (
-              <Text variant="caption" tone="destructive" accessibilityLiveRegion="polite">
+              <Notice tone="danger" accessibilityLiveRegion="polite">
                 {problem.message}
-              </Text>
+              </Notice>
             ) : null}
           </View>
         ) : (
@@ -234,7 +234,7 @@ function CommentsList({
 
 function CommentRow({ comment, post, onReport }: { comment: CommentView; post: { schoolId: string; id: string }; onReport: () => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, spacing, radiusRoles } = useAppTheme();
   const format = useFormatInstant();
   const queryClient = useQueryClient();
   const label = authorLabel(comment.author);
@@ -259,7 +259,7 @@ function CommentRow({ comment, post, onReport }: { comment: CommentView; post: {
   }
 
   return (
-    <View style={{ padding: spacing[3], borderRadius: radii.xl, backgroundColor: colors.card, gap: 4 }}>
+    <View style={{ padding: spacing[3], borderRadius: radiusRoles.card, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, gap: 4 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing[2] }}>
         <Text variant="label" numberOfLines={1} style={{ flex: 1 }}>
           {author}
