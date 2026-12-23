@@ -134,6 +134,8 @@ function RootNavigator() {
           <Stack.Screen name="feed" />
           {/* The portfolio (M12): a student's own work, one item, the composer, a teacher's quick capture and review queue, a guardian's child page. */}
           <Stack.Screen name="portfolio" />
+          {/* Badge certificates (D75): one student's or child's, printed or shared as a PDF; entry only where the API's flag says so. */}
+          <Stack.Screen name="certificate" />
           {/* The digital library (M19): browse and open; the entry appears only where a school's library answered. */}
           <Stack.Screen name="library" />
           {/* Assignments (M17a): a student's work, a guardian's page for a child, a teacher's class list and review, one assignment. */}

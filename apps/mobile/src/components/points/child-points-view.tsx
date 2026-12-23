@@ -66,7 +66,11 @@ export function ChildPointsView({
           {homeAction}
         </Card>
       ) : null}
-      <BadgesSection badges={data.badges} />
+      {/* The certificate button of a badge appears only when the API says this person may print this student's (and the feature is on). */}
+      <BadgesSection
+        badges={data.badges}
+        certificates={data.certificatesAvailable && schoolId && studentId ? { schoolId, studentId } : undefined}
+      />
     </View>
   );
 }
