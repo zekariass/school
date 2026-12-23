@@ -263,7 +263,7 @@ function Detail({ view, refresh }: { view: AnnouncementView; refresh: () => Prom
           {manageProblem ? <ProblemBanner error={manageProblem} fallbackTitle={t('mobile.announcements.manage.failedTitle')} fallbackBody={t('mobile.announcements.manage.failedBody')} /> : null}
           {view.can.edit ? <Button variant="secondary" label={view.status === 'PUBLISHED' ? t('mobile.announcements.manage.editPublished') : t('mobile.announcements.manage.edit')} onPress={() => router.push(editHref)} /> : null}
           {view.can.viewReport ? (
-            <Button variant="ghost" label={t('mobile.announcements.manage.report')} onPress={() => router.push({ pathname: '/announcements/report', params: { schoolId: view.schoolId, announcementId: view.id } })} />
+            <Button fullWidth={false} variant="ghost" label={t('mobile.announcements.manage.report')} onPress={() => router.push({ pathname: '/announcements/report', params: { schoolId: view.schoolId, announcementId: view.id } })} />
           ) : null}
           {view.status === 'SCHEDULED' && view.can.schedule ? (
             <Button
@@ -303,7 +303,7 @@ function Detail({ view, refresh }: { view: AnnouncementView; refresh: () => Prom
           ) : null}
         </Card>
       ) : null}
-      {canReportAnnouncement(view) ? <Button variant="ghost" label={t('mobile.moderation.action')} onPress={() => setReporting(true)} /> : null}
+      {canReportAnnouncement(view) ? <Button fullWidth={false} variant="ghost" label={t('mobile.moderation.action')} onPress={() => setReporting(true)} /> : null}
       {view.can.withdraw ? <WithdrawSheet view={view} visible={withdrawing} onClose={() => setWithdrawing(false)} /> : null}
       <ReportSheet target={reporting ? { type: 'ANNOUNCEMENT', id: view.id, schoolId: view.schoolId } : null} onClose={() => setReporting(false)} />
     </Screen>

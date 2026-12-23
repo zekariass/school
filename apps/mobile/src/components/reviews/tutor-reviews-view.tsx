@@ -69,7 +69,7 @@ export function TutorReviewsView() {
         </ReviewCard>
       ))}
       {reviews.isError ? <Failure error={reviews.error} fallback={t('mobile.reviews.tutor.loadFailed')} onRetry={() => void reviews.fetchNextPage()} /> : null}
-      {reviews.hasNextPage && !reviews.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={reviews.isFetchingNextPage} onPress={() => void reviews.fetchNextPage()} /> : null}
+      {reviews.hasNextPage && !reviews.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={reviews.isFetchingNextPage} onPress={() => void reviews.fetchNextPage()} /> : null}
     </View>
   );
 }

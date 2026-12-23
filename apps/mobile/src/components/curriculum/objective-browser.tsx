@@ -162,7 +162,7 @@ function TopicsStep({ schoolId, state, onOpen, onPick }: { schoolId: string; sta
               </Text>
             );
           })}
-          {topics.query.hasNextPage ? <Button variant="ghost" label={t('mobile.curriculum.more')} loading={topics.query.isFetchingNextPage} onPress={() => void topics.query.fetchNextPage()} /> : null}
+          {topics.query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.curriculum.more')} loading={topics.query.isFetchingNextPage} onPress={() => void topics.query.fetchNextPage()} /> : null}
         </Choices>
       ) : null}
 
@@ -183,7 +183,7 @@ function TopicsStep({ schoolId, state, onOpen, onPick }: { schoolId: string; sta
               );
             })}
             {objectives.query.hasNextPage ? (
-              <Button variant="ghost" label={t('mobile.curriculum.more')} loading={objectives.query.isFetchingNextPage} onPress={() => void objectives.query.fetchNextPage()} />
+              <Button fullWidth={false} variant="ghost" label={t('mobile.curriculum.more')} loading={objectives.query.isFetchingNextPage} onPress={() => void objectives.query.fetchNextPage()} />
             ) : null}
           </Choices>
         ) : null

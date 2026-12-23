@@ -132,7 +132,7 @@ function LevelsList({ schoolId, studentId }: { schoolId: string; studentId: stri
       {items.map((item) => (
         <LevelCard key={item.id} item={item} timeZone={timeZone} />
       ))}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.curriculum.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.curriculum.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
     </View>
   );
 }
@@ -179,7 +179,7 @@ function EvidenceList({ schoolId, studentId, enabled }: { schoolId: string; stud
       {items.map((item) => (
         <EvidenceCard key={item.id} item={item} timeZone={timeZone} />
       ))}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.curriculum.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.curriculum.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
     </View>
   );
 }

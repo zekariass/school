@@ -174,7 +174,7 @@ function TimesSheet({ group, home, onClose }: { group: GroupClass; home: boolean
           />
         ))}
       </View>
-      {hidden > 0 ? <Button variant="ghost" label={t('mobile.groups.times.more', { count: hidden })} onPress={() => setAll(true)} /> : null}
+      {hidden > 0 ? <Button fullWidth={false} variant="ghost" label={t('mobile.groups.times.more', { count: hidden })} onPress={() => setAll(true)} /> : null}
     </Sheet>
   );
 }

@@ -130,7 +130,7 @@ export function RosterSection({ assignment }: { assignment: Assignment }) {
               </Card>
             );
           })}
-          {query.hasNextPage ? <Button variant="ghost" label={t('mobile.assignments.roster.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+          {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.assignments.roster.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
           {problem ? (
             needsConnection(problem) ? (
               <Text tone="destructive" accessibilityLiveRegion="polite">

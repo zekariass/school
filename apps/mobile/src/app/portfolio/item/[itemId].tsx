@@ -233,7 +233,7 @@ function ItemView({ item }: { item: PortfolioItem }) {
             />
           ) : null}
           {can.canUnarchive ? <Button variant="ghost" label={t('mobile.portfolio.item.unarchive')} loading={busy === 'unarchive'} onPress={() => void change('unarchive', () => unarchiveItem(item.schoolId, item.id))} /> : null}
-          {canReportPortfolioItem(item) ? <Button variant="ghost" label={t('mobile.moderation.action')} onPress={() => setReporting(true)} /> : null}
+          {canReportPortfolioItem(item) ? <Button fullWidth={false} variant="ghost" label={t('mobile.moderation.action')} onPress={() => setReporting(true)} /> : null}
           {can.canDelete ? (
             <Button
               variant="destructive"

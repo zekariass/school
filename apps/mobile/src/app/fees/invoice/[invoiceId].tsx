@@ -75,7 +75,7 @@ export default function InvoiceScreen() {
           </View>
           <PayCard invoice={data} />
           <InvoiceBody invoice={data} />
-          <Button variant="ghost" label={t('family.fees.receipts')} onPress={() => router.push('/fees/receipts')} />
+          <Button fullWidth={false} variant="ghost" label={t('family.fees.receipts')} onPress={() => router.push('/fees/receipts')} />
         </>
       ) : null}
     </Screen>

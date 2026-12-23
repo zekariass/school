@@ -252,7 +252,7 @@ export default function StudentCodeScreen() {
         />
       </Card>
 
-      <Button
+      <Button fullWidth={false}
         variant="ghost"
         label={t('mobile.studentCode.teacherLink')}
         onPress={() => router.replace('/(auth)/sign-in')}

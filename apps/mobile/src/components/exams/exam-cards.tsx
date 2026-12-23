@@ -63,7 +63,7 @@ export function ExamCardList({ schoolId }: { schoolId: string }) {
       {cards.map((card) => (
         <ExamCardView key={card.sittingId} schoolId={schoolId} card={card} />
       ))}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.quizzes.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.quizzes.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
     </View>
   );
 }

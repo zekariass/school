@@ -41,7 +41,7 @@ export function ChildExamList({ schoolId, studentId }: { schoolId: string; stude
     <View style={{ gap: spacing[4] }}>
       {upcoming.length > 0 ? <Group title={t('mobile.familyExams.upcoming')} cards={upcoming} schoolId={schoolId} studentId={studentId} /> : null}
       {past.length > 0 ? <Group title={t('mobile.familyExams.past')} cards={past} schoolId={schoolId} studentId={studentId} /> : null}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.familyExams.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.familyExams.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
     </View>
   );
 }

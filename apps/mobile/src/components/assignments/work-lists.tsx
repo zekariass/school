@@ -61,7 +61,7 @@ export function StudentWorkList({ schoolId, studentId, forGuardian }: { schoolId
           </View>
         );
       })}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.assignments.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.assignments.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
       {query.isError && !query.isFetchingNextPage ? <Button variant="ghost" label={t('common.retry')} onPress={() => void query.fetchNextPage()} /> : null}
     </View>
   );
@@ -90,7 +90,7 @@ export function ClassAssignmentsList({ schoolId, classId, status }: { schoolId: 
       {assignments.map((assignment) => (
         <WorkCard key={assignment.id} assignment={assignment} classMode onPress={() => openAssignment(assignment)} />
       ))}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.assignments.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.assignments.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
     </View>
   );
 }

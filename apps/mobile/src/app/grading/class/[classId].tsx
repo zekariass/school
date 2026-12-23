@@ -73,7 +73,7 @@ export default function ClassAssessments() {
           {assessments.map((assessment) => (
             <AssessmentRow key={assessment.id} assessment={assessment} schoolId={schoolId} />
           ))}
-          {query.hasNextPage ? <Button variant="ghost" label={t('mobile.grading.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+          {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.grading.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
         </>
       )}
     </Screen>

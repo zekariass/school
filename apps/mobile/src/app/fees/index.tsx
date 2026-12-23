@@ -62,7 +62,7 @@ export default function Fees() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
       contentStyle={{ gap: spacing[4] }}>
       <ScreenBand title={t('family.fees.title')} subtitle={t('family.fees.subtitle')} icon={{ ios: 'creditcard', android: 'payments' }} />
-      <Button variant="ghost" label={t('family.fees.receipts')} onPress={() => router.push('/fees/receipts')} />
+      <Button fullWidth={false} variant="ghost" label={t('family.fees.receipts')} onPress={() => router.push('/fees/receipts')} />
       {credits.data && credits.data.length > 0 ? (
         <Button
           variant="ghost"

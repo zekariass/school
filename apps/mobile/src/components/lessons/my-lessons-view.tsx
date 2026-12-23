@@ -98,7 +98,7 @@ function Lessons({ scope, learnerId }: { scope: Scope; learnerId: string | undef
         <Row key={booking.id} booking={booking} />
       ))}
       {bookings.isError ? <Failure error={bookings.error} fallback={t('mobile.lessons.list.loadFailed')} onRetry={() => void bookings.fetchNextPage()} /> : null}
-      {bookings.hasNextPage && !bookings.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={bookings.isFetchingNextPage} onPress={() => void bookings.fetchNextPage()} /> : null}
+      {bookings.hasNextPage && !bookings.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={bookings.isFetchingNextPage} onPress={() => void bookings.fetchNextPage()} /> : null}
     </View>
   );
 }

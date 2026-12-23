@@ -27,7 +27,7 @@ export function PushPromptCard() {
       <Text>{t('mobile.push.cardBody')}</Text>
       <View style={{ gap: spacing[2] }}>
         <Button label={t('mobile.push.cardAllow')} onPress={() => void ask()} />
-        <Button variant="ghost" label={t('mobile.push.cardLater')} onPress={dismiss} />
+        <Button fullWidth={false} variant="ghost" label={t('mobile.push.cardLater')} onPress={dismiss} />
       </View>
     </Card>
   );

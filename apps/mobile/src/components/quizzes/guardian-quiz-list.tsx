@@ -45,7 +45,7 @@ export function GuardianQuizList({ schoolId, studentId }: { schoolId: string; st
       {cards.map((card) => (
         <GuardianQuizCard key={card.quizId} schoolId={schoolId} studentId={studentId} card={card} />
       ))}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.quizzes.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.quizzes.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
     </View>
   );
 }

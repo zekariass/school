@@ -115,7 +115,7 @@ function MyReports({ schoolId, studentId }: { schoolId: string; studentId: strin
           />
         ))
       )}
-      {reports.hasNextPage ? <Button variant="ghost" label={t('mobile.absence.loadMore')} loading={reports.isFetchingNextPage} onPress={() => void reports.fetchNextPage()} /> : null}
+      {reports.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.absence.loadMore')} loading={reports.isFetchingNextPage} onPress={() => void reports.fetchNextPage()} /> : null}
     </View>
   );
 }
@@ -142,7 +142,7 @@ function History({ schoolId, studentId }: { schoolId: string; studentId: string 
           ))}
         </Card>
       )}
-      {history.hasNextPage ? <Button variant="ghost" label={t('mobile.absence.loadMore')} loading={history.isFetchingNextPage} onPress={() => void history.fetchNextPage()} /> : null}
+      {history.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.absence.loadMore')} loading={history.isFetchingNextPage} onPress={() => void history.fetchNextPage()} /> : null}
     </View>
   );
 }

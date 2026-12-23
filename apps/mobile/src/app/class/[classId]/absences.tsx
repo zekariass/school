@@ -79,7 +79,7 @@ export default function ClassAbsences() {
               }
             />
           ))}
-          {reports.hasNextPage ? <Button variant="ghost" label={t('mobile.absence.loadMore')} loading={reports.isFetchingNextPage} onPress={() => void reports.fetchNextPage()} /> : null}
+          {reports.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.absence.loadMore')} loading={reports.isFetchingNextPage} onPress={() => void reports.fetchNextPage()} /> : null}
         </View>
       )}
 

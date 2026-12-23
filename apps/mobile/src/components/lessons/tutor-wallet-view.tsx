@@ -76,7 +76,7 @@ function Ledger() {
         <EntryRow key={entry.id} entry={entry} border={colors.border} />
       ))}
       {entries.isError ? <Failure error={entries.error} fallback={t('mobile.lessons.wallet.ledgerFailed')} onRetry={() => void entries.fetchNextPage()} /> : null}
-      {entries.hasNextPage && !entries.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={entries.isFetchingNextPage} onPress={() => void entries.fetchNextPage()} /> : null}
+      {entries.hasNextPage && !entries.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={entries.isFetchingNextPage} onPress={() => void entries.fetchNextPage()} /> : null}
     </View>
   );
 }

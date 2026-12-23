@@ -159,12 +159,13 @@ export default function VerifyScreen() {
       <View style={{ gap: spacing[3] }}>
         <Button
           variant="ghost"
+          fullWidth={false}
           label={resendIn > 0 ? t('mobile.verify.resendIn', { seconds: resendIn }) : t('mobile.verify.resend')}
           onPress={() => resend.mutate()}
           loading={resend.isPending}
           disabled={resendIn > 0 || verify.isPending}
         />
-        <Button variant="ghost" label={t('mobile.verify.changeNumber')} onPress={() => router.back()} disabled={busy} />
+        <Button fullWidth={false} variant="ghost" label={t('mobile.verify.changeNumber')} onPress={() => router.back()} disabled={busy} />
       </View>
     </Screen>
   );

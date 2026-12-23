@@ -149,7 +149,7 @@ function Collections({ schoolId, header }: { schoolId: string; header: React.Rea
           <Text variant="caption">{t('mobile.library.count', { count: collection.resourceCount })}</Text>
         </Pressable>
       ))}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.library.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.library.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
     </Screen>
   );
 }

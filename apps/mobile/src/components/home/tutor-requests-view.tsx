@@ -59,7 +59,7 @@ function Requests({ status }: { status: HomeStatus | undefined }) {
         <Row key={request.id} request={request} />
       ))}
       {requests.isError ? <Failure error={requests.error} fallback={t('mobile.home.tutorList.loadFailed')} onRetry={() => void requests.fetchNextPage()} /> : null}
-      {requests.hasNextPage && !requests.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={requests.isFetchingNextPage} onPress={() => void requests.fetchNextPage()} /> : null}
+      {requests.hasNextPage && !requests.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={requests.isFetchingNextPage} onPress={() => void requests.fetchNextPage()} /> : null}
     </View>
   );
 }

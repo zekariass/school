@@ -94,7 +94,7 @@ export function GroupClassesView({ capabilities }: { capabilities: DirectoryCapa
             {filtered ? <Button variant="ghost" label={t('mobile.groups.list.reset')} onPress={() => search({}, EMPTY_GROUP_FILTERS)} /> : null}
           </EmptyState>
         ) : null}
-        {results.hasNextPage && !results.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={results.isFetchingNextPage} onPress={() => void results.fetchNextPage()} /> : null}
+        {results.hasNextPage && !results.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={results.isFetchingNextPage} onPress={() => void results.fetchNextPage()} /> : null}
       </View>
     </View>
   );

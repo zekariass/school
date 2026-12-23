@@ -36,7 +36,7 @@ export function PlacesRows({ rows, error, hasNextPage, fetching, onMore, onRetry
         <PlaceRow key={place.id} place={place} />
       ))}
       {error ? <Failure error={error} fallback={t('mobile.groups.home.list.loadFailed')} onRetry={onRetry} /> : null}
-      {hasNextPage && !error ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={fetching} onPress={onMore} /> : null}
+      {hasNextPage && !error ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={fetching} onPress={onMore} /> : null}
     </View>
   );
 }

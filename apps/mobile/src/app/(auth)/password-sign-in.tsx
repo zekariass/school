@@ -150,7 +150,7 @@ export default function PasswordSignInScreen() {
       </Card>
 
       <Text variant="caption">{t('auth.passwordSignIn.forgot')}</Text>
-      <Button variant="ghost" label={t('auth.passwordSignIn.useCode')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/sign-in'))} />
+      <Button fullWidth={false} variant="ghost" label={t('auth.passwordSignIn.useCode')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/sign-in'))} />
 
       <SignInSafetyLine />
     </Screen>

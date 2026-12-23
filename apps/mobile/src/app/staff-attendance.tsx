@@ -204,7 +204,7 @@ function StaffRoll({ schoolId, schoolName, membershipZone, canManage }: { school
               <StaffRow key={entry.staffId} entry={entry} onPress={() => setOpenId(entry.staffId)} />
             ))}
           </View>
-          {day.hasNextPage ? <Button variant="ghost" label={t('mobile.attendance.staff.loadMore')} loading={day.isFetchingNextPage} onPress={() => void day.fetchNextPage()} /> : null}
+          {day.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.attendance.staff.loadMore')} loading={day.isFetchingNextPage} onPress={() => void day.fetchNextPage()} /> : null}
         </>
       ) : null}
 

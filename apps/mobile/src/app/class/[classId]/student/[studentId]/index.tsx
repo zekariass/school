@@ -143,7 +143,7 @@ export default function StudentProfile() {
       <CaptureForStudentButton schoolId={cls.schoolId} classId={cls.id} studentId={entry.id} />
 
       {canReportPerson(entry.id, viewerId) ? (
-        <Button variant="ghost" label={t('mobile.moderation.personAction')} onPress={() => setReporting(true)} />
+        <Button fullWidth={false} variant="ghost" label={t('mobile.moderation.personAction')} onPress={() => setReporting(true)} />
       ) : null}
 
       {editable ? (

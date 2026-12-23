@@ -71,7 +71,7 @@ function Search({ capabilities }: { capabilities: DirectoryCapabilities }) {
             ) : null}
           </EmptyState>
         ) : null}
-        {results.hasNextPage && !results.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={results.isFetchingNextPage} onPress={() => void results.fetchNextPage()} /> : null}
+        {results.hasNextPage && !results.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={results.isFetchingNextPage} onPress={() => void results.fetchNextPage()} /> : null}
       </View>
     </View>
   );

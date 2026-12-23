@@ -69,7 +69,7 @@ export function ResultsList({ schoolId, studentId }: { schoolId: string; student
           ))}
         </View>
       ))}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.grading.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.grading.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
     </View>
   );
 }

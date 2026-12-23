@@ -46,7 +46,7 @@ export function RequestsCard({ query }: { query: ReturnType<typeof usePayoutRequ
         ))}
       </View>
       {query.isError && query.data ? <Failure error={query.error} fallback={t('mobile.payouts.requests.loadFailed')} onRetry={() => void query.fetchNextPage()} /> : null}
-      {query.hasNextPage && !query.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage && !query.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
     </Card>
   );
 }

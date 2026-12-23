@@ -131,7 +131,7 @@ function PlanList({ scope, schoolId, plans, query }: { scope: PlansScope; school
       {plans.map((plan) => (
         <PlanRow key={plan.id} plan={plan} schoolId={schoolId} showOwner={scope !== 'MINE'} />
       ))}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.lessonPlans.loadMore')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.lessonPlans.loadMore')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
     </View>
   );
 }

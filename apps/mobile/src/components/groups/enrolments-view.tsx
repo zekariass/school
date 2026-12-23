@@ -76,7 +76,7 @@ function Rows({ scope }: { scope: EnrolmentScope }) {
         <Row key={enrolment.id} enrolment={enrolment} />
       ))}
       {enrolments.isError ? <Failure error={enrolments.error} fallback={t('mobile.groups.mine.loadFailed')} onRetry={() => void enrolments.fetchNextPage()} /> : null}
-      {enrolments.hasNextPage && !enrolments.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={enrolments.isFetchingNextPage} onPress={() => void enrolments.fetchNextPage()} /> : null}
+      {enrolments.hasNextPage && !enrolments.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={enrolments.isFetchingNextPage} onPress={() => void enrolments.fetchNextPage()} /> : null}
       {placesList}
     </View>
   );

@@ -39,7 +39,7 @@ export function FeedbackSection({ schoolId, itemId }: { schoolId: string; itemId
           {entry.score !== undefined && entry.maxScore !== undefined ? <Text variant="label">{t('mobile.portfolio.feedback.total', { score: entry.score, max: entry.maxScore })}</Text> : null}
         </Card>
       ))}
-      {query.hasNextPage ? <Button variant="ghost" label={t('mobile.portfolio.collections.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
+      {query.hasNextPage ? <Button fullWidth={false} variant="ghost" label={t('mobile.portfolio.collections.more')} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}
     </View>
   );
 }
