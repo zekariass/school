@@ -68,15 +68,13 @@ export function UndoSnackbar({ message, status, onUndo, undoBusy, onDismiss }: U
             minHeight: minTouchTarget,
             minWidth: minTouchTarget + 16,
             paddingHorizontal: spacing[4],
-            borderRadius: radiusRoles.control,
+            borderRadius: radiusRoles.button,
             alignItems: 'center',
             justifyContent: 'center',
-            borderWidth: 1.5,
-            borderColor: colors.input,
-            backgroundColor: colors.raised,
+            backgroundColor: colors.secondary,
             opacity: undoBusy ? 0.6 : 1,
           }}>
-          <Text variant="label">
+          <Text variant="label" tone="primary">
             {t('mobile.points.snackbar.undo')}
           </Text>
         </Pressable>

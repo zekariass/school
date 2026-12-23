@@ -108,13 +108,11 @@ function Arrow({ label, symbol, material, enabled, onPress }: { label: string; s
         height: controlHeights.default,
         alignItems: 'center',
         justifyContent: 'center',
-        borderRadius: radiusRoles.control,
-        borderWidth: 1.5,
-        borderColor: colors.input,
-        backgroundColor: colors.raised,
+        borderRadius: radiusRoles.button,
+        backgroundColor: colors.secondary,
         opacity: enabled ? 1 : 0.4,
       }}>
-      <SymbolView name={{ ios: symbol, android: material, web: material } as SymbolViewProps['name']} size={20} tintColor={colors.foreground} />
+      <SymbolView name={{ ios: symbol, android: material, web: material } as SymbolViewProps['name']} size={20} tintColor={colors.brand} />
     </Pressable>
   );
 }

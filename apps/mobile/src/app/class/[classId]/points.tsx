@@ -192,7 +192,7 @@ export default function ClassPoints() {
               alignItems: 'center',
               gap: spacing[3],
               paddingHorizontal: spacing[4],
-              borderRadius: radiusRoles.control,
+              borderRadius: radiusRoles.card,
               backgroundColor: pressed ? colors.primaryPressed : colors.primary,
               opacity: archived || students.length === 0 ? 0.5 : 1,
             })}>
@@ -214,19 +214,19 @@ export default function ClassPoints() {
             style={{
               minHeight: minTouchTarget + 12,
               paddingHorizontal: spacing[4],
-              borderRadius: radiusRoles.control,
+              borderRadius: radiusRoles.card,
               alignItems: 'center',
               justifyContent: 'center',
-              borderWidth: 1.5,
-              borderColor: selecting ? colors.primary : colors.input,
-              backgroundColor: selecting ? colors.primarySoft : colors.raised,
+              borderWidth: 2,
+              borderColor: selecting ? colors.primary : 'transparent',
+              backgroundColor: colors.secondary,
             }}>
             <SymbolView
               name={{ ios: 'checkmark.circle', android: 'check_circle', web: 'check_circle' }}
               size={22}
-              tintColor={selecting ? colors.brand : colors.foreground}
+              tintColor={colors.brand}
             />
-            <Text variant="caption" style={{ color: selecting ? colors.brand : colors.foreground }}>
+            <Text variant="caption" style={{ color: colors.brand }}>
               {selecting ? t('mobile.points.select.done') : t('mobile.points.select.start')}
             </Text>
           </Pressable>
@@ -380,12 +380,10 @@ function HeaderIcon({
         height: controlHeights.default,
         alignItems: 'center',
         justifyContent: 'center',
-        borderRadius: radiusRoles.control,
-        borderWidth: 1.5,
-        borderColor: colors.input,
-        backgroundColor: colors.raised,
+        borderRadius: radiusRoles.button,
+        backgroundColor: colors.secondary,
       }}>
-      <SymbolView name={{ ios: symbol.ios, android: symbol.android, web: symbol.android } as never} size={22} tintColor={colors.foreground} />
+      <SymbolView name={{ ios: symbol.ios, android: symbol.android, web: symbol.android } as never} size={22} tintColor={colors.brand} />
     </Pressable>
   );
 }
