@@ -15,7 +15,7 @@ import { usePlaceOfSchool } from '@/lib/country/place';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { ProblemBanner } from '../problem-banner';
-import { Button, Card, Text } from '../ui';
+import { Button, Card, SectionLabel, Text } from '../ui';
 
 import { AttemptsSection } from './attempts-section';
 import { ExtensionSheet } from './extension-sheet';
@@ -77,7 +77,7 @@ export function RosterSection({ assignment }: { assignment: Assignment }) {
 
   return (
     <View style={{ gap: spacing[3] }}>
-      <Text variant="heading">{t('mobile.assignments.roster.title')}</Text>
+      <SectionLabel label={t('mobile.assignments.roster.title')} />
       {query.isPending ? (
         <ActivityIndicator />
       ) : query.isError && entries.length === 0 ? (

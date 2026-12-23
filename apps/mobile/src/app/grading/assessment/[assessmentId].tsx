@@ -1,14 +1,15 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, RefreshControl, View } from 'react-native';
+import { ActivityIndicator, Alert, RefreshControl, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { MarkSheet, type MarkSheetProps } from '@/components/grading/mark-sheet';
 import { useMarkText } from '@/components/grading/mark-text';
 import { NeedsConnection } from '@/components/grading/needs-connection';
+import { ScreenBand } from '@/components/band';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
+import { Button, EmptyState, ListGroup, ListRow, Notice, Screen, Text } from '@/components/ui';
 import { useAnnounce } from '@/lib/a11y/use-announce';
 import { problemOf } from '@/lib/api-error';
 import { ASSESSMENT_STATUS_LABEL, ASSESSMENT_TYPE_LABEL } from '@/lib/grading/labels';
@@ -106,51 +107,49 @@ function Marks({ data, schoolId }: { data: AssessmentResults; schoolId: string }
 
   return (
     <View style={{ gap: spacing[3] }}>
-      <Card>
-        <Text variant="caption">{`${t(ASSESSMENT_TYPE_LABEL[assessment.assessmentType])} · ${t(ASSESSMENT_STATUS_LABEL[assessment.status])}`}</Text>
-        <Text variant="heading">{assessment.title}</Text>
-        {assessment.maxScore !== undefined ? <Text variant="caption">{t('school.grading.assessments.max', { max: String(assessment.maxScore) })}</Text> : null}
-        <Text variant="label">{t('school.grading.assessments.progress', { marked: assessment.counts.marked, total: assessment.counts.students })}</Text>
-        {assessment.status === 'PUBLISHED' ? (
-          <Text>{t('school.grading.dialog.publishedNote')}</Text>
-        ) : !canWrite ? (
-          <Text>{t('mobile.grading.teacher.readOnly')}</Text>
-        ) : planned ? (
-          <Text>{t('school.grading.dialog.inPlan')}</Text>
-        ) : null}
-      </Card>
+      <ScreenBand
+        overline={`${t(ASSESSMENT_TYPE_LABEL[assessment.assessmentType])} · ${t(ASSESSMENT_STATUS_LABEL[assessment.status])}`}
+        title={assessment.title}
+        subtitle={[
+          assessment.maxScore !== undefined ? t('school.grading.assessments.max', { max: String(assessment.maxScore) }) : null,
+          t('school.grading.assessments.progress', { marked: assessment.counts.marked, total: assessment.counts.students }),
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+      />
+      {assessment.status === 'PUBLISHED' ? (
+        <Notice tone="success">{t('school.grading.dialog.publishedNote')}</Notice>
+      ) : !canWrite ? (
+        <Notice tone="neutral">{t('mobile.grading.teacher.readOnly')}</Notice>
+      ) : planned ? (
+        <Notice tone="neutral">{t('school.grading.dialog.inPlan')}</Notice>
+      ) : null}
 
       {rows.length === 0 ? <Text>{t('school.grading.grid.noStudents')}</Text> : null}
-      {rows.map((row) => {
-        const mark = markText(row.result);
-        const content = (
-          <Card>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing[2] }}>
-              <Text variant="label" style={{ flex: 1 }}>
-                {row.student.displayName}
-              </Text>
-              <Text>{[mark, row.result?.gradeLabel].filter(Boolean).join(' · ')}</Text>
-            </View>
-          </Card>
-        );
-        return canWrite ? (
-          <Pressable
-            key={row.student.studentId}
-            accessibilityRole="button"
-            accessibilityLabel={[row.student.displayName, mark, row.result?.gradeLabel].filter(Boolean).join(', ')}
-            accessibilityHint={t('mobile.grading.teacher.editHint')}
-            onPress={() => open(row)}>
-            {content}
-          </Pressable>
-        ) : (
-          <View key={row.student.studentId}>{content}</View>
-        );
-      })}
+      {rows.length > 0 ? (
+        <ListGroup>
+          {rows.map((row) => {
+            const mark = markText(row.result);
+            const markLine = [mark, row.result?.gradeLabel].filter(Boolean).join(' · ');
+            return (
+              <ListRow
+                key={row.student.studentId}
+                title={row.student.displayName}
+                trailing={<Text variant="heading">{markLine}</Text>}
+                accessibilityLabel={[row.student.displayName, mark, row.result?.gradeLabel].filter(Boolean).join(', ')}
+                accessibilityHint={canWrite ? t('mobile.grading.teacher.editHint') : undefined}
+                onPress={canWrite ? () => open(row) : undefined}
+                chevron={canWrite}
+              />
+            );
+          })}
+        </ListGroup>
+      ) : null}
 
       {message ? (
-        <Text tone={message.failed ? 'destructive' : 'primary'} accessibilityLiveRegion="polite">
+        <Notice tone={message.failed ? 'danger' : 'success'} accessibilityLiveRegion="polite">
           {message.text}
-        </Text>
+        </Notice>
       ) : null}
       {canWrite && !planned ? <Button label={t('school.grading.dialog.publish')} loading={publishing} onPress={confirmPublish} /> : null}
 

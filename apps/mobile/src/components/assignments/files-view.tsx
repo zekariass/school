@@ -18,7 +18,7 @@ import { Text } from '../ui';
  */
 export function FilesView({ files, title }: { files: readonly AssignmentFile[]; title: string }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, spacing, radiusRoles } = useAppTheme();
   const quality = useFullQuality();
   const sorted = [...files].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
   if (sorted.length === 0) return null;
@@ -36,14 +36,14 @@ export function FilesView({ files, title }: { files: readonly AssignmentFile[]; 
             fullQuality={quality.fullQuality}
             contentFit="contain"
             label={sorted.length > 1 ? `${title}, ${t('mobile.assignments.file.label', { n: index + 1, total: sorted.length })}` : title}
-            style={{ width: '100%', aspectRatio: clampAspect(aspectOf(file)), borderRadius: radii.xl }}
+            style={{ width: '100%', aspectRatio: clampAspect(aspectOf(file)), borderRadius: radiusRoles.card }}
           />
         ) : (
           <View
             key={file.mediaId}
             accessible
             accessibilityLabel={t('mobile.assignments.file.document')}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[4], borderRadius: radii.xl, backgroundColor: colors.muted }}>
+            style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[4], borderRadius: radiusRoles.card, backgroundColor: colors.muted }}>
             <SymbolView name={{ ios: 'doc.richtext', android: 'description', web: 'description' }} size={32} tintColor={colors.mutedForeground} />
             <View style={{ flex: 1 }}>
               <Text variant="label">{t('mobile.assignments.file.document')}</Text>

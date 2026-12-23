@@ -208,7 +208,7 @@ function Choices({ title, children }: { title: string; children: React.ReactNode
 
 /** A row to open or choose: at least the minimum touch height, said as a button with what it opens. */
 function Row({ label, hint, onPress, children }: { label: string; hint?: string | undefined; onPress: () => void; children?: React.ReactNode }) {
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, spacing, minTouchTarget, radiusRoles } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -221,7 +221,7 @@ function Row({ label, hint, onPress, children }: { label: string; hint?: string 
         gap: 2,
         paddingHorizontal: spacing[4],
         paddingVertical: spacing[2],
-        borderRadius: radii.xl,
+        borderRadius: radiusRoles.card,
         borderWidth: 1,
         borderColor: colors.border,
         backgroundColor: colors.card,
