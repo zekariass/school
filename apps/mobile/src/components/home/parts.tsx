@@ -10,7 +10,7 @@ import type { HomeReason, HomeStatus, HomeTime } from '@/lib/home/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { useLessonTime } from '../lessons/parts';
-import { Button, Sheet, Tag, Text } from '../ui';
+import { Button, RadioRow, Sheet, Tag, Text } from '../ui';
 
 /** "Payment is arranged directly with the tutor": on every home screen, so nobody looks for a price or a payment. */
 export function PaymentNote() {
@@ -156,7 +156,7 @@ export function ReasonAction({
   onDone: () => void;
 }) {
   const t = useTranslations();
-  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
+  const { spacing } = useAppTheme();
   const reasonText = useReasonText();
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState<HomeReason | null>(null);
@@ -185,7 +185,7 @@ export function ReasonAction({
 
   return (
     <>
-      <Button variant={destructive ? 'destructive' : 'ghost'} label={label} onPress={() => setOpen(true)} />
+      <Button variant={destructive ? 'destructive' : 'secondary'} label={label} onPress={() => setOpen(true)} />
       {open ? (
         <Sheet visible title={title} onClose={close}>
           {description ? <Text>{description}</Text> : null}
@@ -193,15 +193,7 @@ export function ReasonAction({
             {codes.map((candidate) => {
               const on = candidate === code;
               return (
-                <Pressable
-                  key={candidate}
-                  accessibilityRole="radio"
-                  accessibilityLabel={reasonText(candidate)}
-                  accessibilityState={{ selected: on }}
-                  onPress={() => setCode(candidate)}
-                  style={{ minHeight: minTouchTarget, justifyContent: 'center', paddingHorizontal: spacing[4], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.primarySoft : colors.card }}>
-                  <Text>{reasonText(candidate)}</Text>
-                </Pressable>
+                <RadioRow key={candidate} label={reasonText(candidate)} selected={on} onPress={() => setCode(candidate)} />
               );
             })}
           </View>
