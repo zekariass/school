@@ -18,6 +18,7 @@ import { pointsPageAccess } from "@/lib/points/access";
 import { downloadReportCsv, fetchCategories, fetchReport, pk, saveBlob } from "@/lib/points/queries";
 import { csvFileName, isValidRange, sumPoints, summarizeReport, type ReportFilters } from "@/lib/points/report";
 import { fetchClasses, sk } from "@/lib/school/queries";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * Points per student and category over a date range, for teachers (their classes) and `school.points.read` holders.
@@ -103,15 +104,15 @@ export function PointsReport() {
         </Button>
       </div>
       {exportCsv.isError ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="export-error">
+        <Notice tone="danger" role="alert" data-testid="export-error">
           {errorMessage(exportCsv.error, t("exportFailed"))}
-        </p>
+        </Notice>
       ) : null}
 
       {!rangeOk ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {t("badRange")}
-        </p>
+        </Notice>
       ) : needsClass ? (
         <EmptyNotice>{t("needClass")}</EmptyNotice>
       ) : report.isPending ? (
@@ -146,7 +147,7 @@ export function PointsReport() {
                   <TableCell className="font-medium">{row.studentName}</TableCell>
                   <TableCell>
                     {row.categoryName}{" "}
-                    {row.polarity === "NEEDS_WORK" ? <Badge variant="outline">{t("needsWork")}</Badge> : null}
+                    {row.polarity === "NEEDS_WORK" ? <Badge variant="warning">{t("needsWork")}</Badge> : null}
                   </TableCell>
                   <TableNumberCell className="font-bold">{row.points ?? 0}</TableNumberCell>
                   <TableNumberCell>{row.awards ?? 0}</TableNumberCell>
