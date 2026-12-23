@@ -2,6 +2,7 @@ package com.nemaz.school.governance.api;
 
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
@@ -132,6 +133,7 @@ public class PlatformGovernanceController {
 	}
 
 	@PostMapping("/requests/{requestId}/decision")
+	@RequiresStepUp
 	@Operation(operationId = "decidePlatformDataRequest", summary = """
 			APPROVE or REFUSE (with reasonCode) the platform's own approval of an erasure that no school holds a record of; REFUSE \
 			(with reasonCode) any open request; RESUME a HELD request once no hold applies (409 governance.still_held, \

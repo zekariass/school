@@ -1,3 +1,5 @@
+import { isSealed, sealContext, type DataSealer } from '@/lib/seal/sealer';
+
 import type { OutboxStorage } from './engine';
 import {
   isAttendanceStatus,
@@ -26,7 +28,8 @@ export interface OutboxDatabase {
  * recognises the id (`clientOpId` of the award is the sync operation id) and answers DUPLICATE when the
  * old build had already got it through.
  *
- * Columns hold ids, statuses, numbers and times, plus the payload (ids and marks). No notes, names or tokens.
+ * Columns hold ids, statuses, numbers and times, plus the payload (ids and marks). No notes, names or tokens. Since U-55 the
+ * payload, the conflict and the problem detail are sealed (see {@link sqlOutboxStorage}).
  */
 export const OUTBOX_STATEMENTS: readonly string[] = [
   `CREATE TABLE outbox_operations (
@@ -67,22 +70,16 @@ export const OUTBOX_STATEMENTS: readonly string[] = [
 
 /**
  * Migration 5 of the local database (M7e): one nullable column for the sealed token of a queued card scan. It holds
- * AES-GCM ciphertext (see {@link TokenSealer}) and nothing else; it is cleared when the operation settles and the row
+ * AES-GCM ciphertext (`lib/seal`) and nothing else; it is cleared when the operation settles and the row
  * disappears with the operation. A scan's payload (`payload`) never holds the token.
  */
 export const OUTBOX_SEALED_TOKEN_STATEMENTS: readonly string[] = ['ALTER TABLE outbox_operations ADD COLUMN sealed_token TEXT'];
 
 /**
- * Seals a card's token for the disk. The implementation (`token-seal.ts`) uses AES-GCM with a key that lives only in the
- * keychain/keystore (`expo-secure-store`), bound to the operation id; deleting the key (`wipeOfflineData`) makes every
- * sealed token that is still anywhere on the disk (free SQLite pages, a backup) unreadable. A test double stands in for it
- * in tests.
+ * Migration 6 of the local database (U-55) needs no statement for the outbox: SQL cannot seal, so rows written in the clear by
+ * an earlier build are sealed in place the first time the outbox is loaded (`load`), and nothing queued is lost by the update.
+ * From then on `payload`, `conflict` and `problem_detail` hold only ciphertext; see {@link sqlOutboxStorage}.
  */
-export interface TokenSealer {
-  seal(token: string, opId: string): Promise<string>;
-  /** Null when it cannot be opened (another key, another row, damaged): the scan is then reported as lost. */
-  open(sealed: string, opId: string): Promise<string | null>;
-}
 
 interface Row {
   op_id: string;
@@ -227,21 +224,64 @@ function payloadText(item: Pick<QueuedOperation, 'type' | 'payload'>): string {
   return JSON.stringify(readAward(item.payload));
 }
 
+/** A sealed column as read: its clear text and whether it was still written in the clear (an earlier build), or lost. */
+type Opened = { readonly text: string | null; readonly clear: boolean } | 'lost';
+
+async function openColumn(value: string | null, context: string, sealer: DataSealer): Promise<Opened> {
+  if (value === null) return { text: null, clear: false };
+  if (!isSealed(value)) return { text: value, clear: true };
+  const text = await sealer.open(value, context);
+  return text === null ? 'lost' : { text, clear: false };
+}
+
+const sealOrNull = (text: string | null, context: string, sealer: DataSealer): Promise<string | null> =>
+  text === null ? Promise.resolve(null) : sealer.seal(text, context);
+
 /**
- * `sealer` is what keeps a queued card scan's token off the disk in the clear. Without one (or when sealing fails) the
- * token is simply not stored: the scan is reported as lost after a restart, never written unprotected.
+ * The outbox on SQLite (U-55: sealed at rest). What a row says (`payload`: student ids and marks or awards; `conflict`: the
+ * colleague's mark and version; `problem_detail`: the API's sentence) is AES-GCM ciphertext bound to its column and operation
+ * id (`lib/seal/sealer.ts`). What stays clear is what the queue needs to order, scope and retry without opening anything: the
+ * sequence, operation id, owner id, type, school and class ids, base version, status, problem status and code, and the times
+ * and attempt counts (ids, codes and numbers, never a name, a mark or a note).
+ *
+ * - A row whose sealed text does not open (the key was shredded at sign-out or reset by the system, a damaged or moved value)
+ *   is deleted and not returned: it is dropped as lost, never guessed at or sent. When the keystore itself cannot be read,
+ *   `load` throws and nothing is dropped.
+ * - A row written in the clear by a build before U-55 is read and sealed in place, then the write-ahead log is truncated so the
+ *   old page images do not linger (`secure_delete` in `database.ts` zeroes the freed cells).
+ * - A queued card scan's token is sealed the same way (context: the bare operation id, as in M7e); when it cannot be opened the
+ *   scan comes back without it and the engine reports it as lost (`sync.scan_lost`). When sealing fails nothing is written and
+ *   the caller is told.
  */
-export function sqlOutboxStorage(db: () => Promise<OutboxDatabase>, sealer?: TokenSealer): OutboxStorage {
+export function sqlOutboxStorage(db: () => Promise<OutboxDatabase>, sealer: DataSealer): OutboxStorage {
   return {
     async load() {
-      const rows = await (await db()).getAllAsync<Row>('SELECT * FROM outbox_operations ORDER BY seq', []);
+      const database = await db();
+      const rows = await database.getAllAsync<Row>('SELECT * FROM outbox_operations ORDER BY seq', []);
       const items: QueuedOperation[] = [];
+      let converted = 0;
       for (const row of rows) {
-        const item = toItem(row);
-        if (item.type === 'ATTENDANCE_CHECKIN' && item.status === 'PENDING' && row.sealed_token && sealer) {
+        const payload = await openColumn(row.payload, sealContext.outboxPayload(row.op_id), sealer);
+        const conflict = await openColumn(row.conflict, sealContext.outboxConflict(row.op_id), sealer);
+        const detail = await openColumn(row.problem_detail, sealContext.outboxDetail(row.op_id), sealer);
+        if (payload === 'lost' || conflict === 'lost' || detail === 'lost') {
+          await database.runAsync('DELETE FROM outbox_operations WHERE op_id = ?', [row.op_id]);
+          continue;
+        }
+        if (payload.clear || conflict.clear || detail.clear) {
+          await database.runAsync('UPDATE outbox_operations SET payload = ?, conflict = ?, problem_detail = ? WHERE op_id = ?', [
+            await sealer.seal(payload.text ?? '', sealContext.outboxPayload(row.op_id)),
+            await sealOrNull(conflict.text, sealContext.outboxConflict(row.op_id), sealer),
+            await sealOrNull(detail.text, sealContext.outboxDetail(row.op_id), sealer),
+            row.op_id,
+          ]);
+          converted++;
+        }
+        const item = toItem({ ...row, payload: payload.text ?? '', conflict: conflict.text, problem_detail: detail.text });
+        if (item.type === 'ATTENDANCE_CHECKIN' && item.status === 'PENDING' && row.sealed_token) {
           let token: string | null = null;
           try {
-            token = await sealer.open(row.sealed_token, row.op_id);
+            token = await sealer.open(row.sealed_token, sealContext.outboxToken(row.op_id));
           } catch {
             token = null;
           }
@@ -250,12 +290,15 @@ export function sqlOutboxStorage(db: () => Promise<OutboxDatabase>, sealer?: Tok
           items.push(item);
         }
       }
+      // The clear text an earlier build wrote may still sit in old write-ahead-log frames: truncate the log once.
+      if (converted > 0) await database.getAllAsync('PRAGMA wal_checkpoint(TRUNCATE)', []);
       return items;
     },
     async insert(item) {
-      // Sealed first: when the sealer fails the row is never written (the caller is told), so no scan is half stored.
+      // Sealed first: when the sealer fails the row is never written (the caller is told), so nothing is half stored.
       const token = item.type === 'ATTENDANCE_CHECKIN' ? item.volatile?.token : undefined;
-      const sealed = token && sealer ? await sealer.seal(token, item.opId) : null;
+      const sealedToken = token ? await sealer.seal(token, sealContext.outboxToken(item.opId)) : null;
+      const payload = await sealer.seal(payloadText(item), sealContext.outboxPayload(item.opId));
       await (
         await db()
       ).runAsync(
@@ -269,12 +312,12 @@ export function sqlOutboxStorage(db: () => Promise<OutboxDatabase>, sealer?: Tok
           item.schoolId,
           item.classId,
           item.baseVersion,
-          payloadText(item),
+          payload,
           item.status,
           item.createdAt,
           item.attempts,
           item.nextAttemptAt,
-          sealed,
+          sealedToken,
         ],
       );
     },
@@ -284,34 +327,24 @@ export function sqlOutboxStorage(db: () => Promise<OutboxDatabase>, sealer?: Tok
       ).runAsync('UPDATE outbox_operations SET attempts = ?, next_attempt_at = ? WHERE op_id = ?', [patch.attempts, patch.nextAttemptAt, opId]);
     },
     async updatePayload(opId, patch) {
-      await (
-        await db()
-      ).runAsync('UPDATE outbox_operations SET payload = ?, base_version = ? WHERE op_id = ?', [
-        JSON.stringify(readAttendance(patch.payload)),
-        patch.baseVersion,
-        opId,
-      ]);
+      const payload = await sealer.seal(JSON.stringify(readAttendance(patch.payload)), sealContext.outboxPayload(opId));
+      await (await db()).runAsync('UPDATE outbox_operations SET payload = ?, base_version = ? WHERE op_id = ?', [payload, patch.baseVersion, opId]);
     },
     async settle(opId, patch) {
+      const detail = patch.problem ? await sealer.seal(patch.problem.detail, sealContext.outboxDetail(opId)) : null;
+      const conflict = patch.conflict ? await sealer.seal(JSON.stringify(patch.conflict), sealContext.outboxConflict(opId)) : null;
       await (
         await db()
       ).runAsync(
         `UPDATE outbox_operations
             SET status = ?, problem_status = ?, problem_code = ?, problem_detail = ?, conflict = ?, settled_at = ?, sealed_token = NULL
           WHERE op_id = ?`,
-        [
-          patch.status,
-          patch.problem?.status ?? null,
-          patch.problem?.code ?? null,
-          patch.problem?.detail ?? null,
-          patch.conflict ? JSON.stringify(patch.conflict) : null,
-          patch.settledAt,
-          opId,
-        ],
+        [patch.status, patch.problem?.status ?? null, patch.problem?.code ?? null, detail, conflict, patch.settledAt, opId],
       );
     },
     async updateConflict(opId, conflict) {
-      await (await db()).runAsync('UPDATE outbox_operations SET conflict = ? WHERE op_id = ?', [JSON.stringify(conflict), opId]);
+      const sealed = await sealer.seal(JSON.stringify(conflict), sealContext.outboxConflict(opId));
+      await (await db()).runAsync('UPDATE outbox_operations SET conflict = ? WHERE op_id = ?', [sealed, opId]);
     },
     async remove(opId) {
       await (await db()).runAsync('DELETE FROM outbox_operations WHERE op_id = ?', [opId]);

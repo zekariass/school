@@ -2,6 +2,7 @@ package com.nemaz.school.governance.api;
 
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.web.Idempotent;
@@ -78,6 +79,7 @@ public class MyDataRequestController {
 	}
 
 	@GetMapping("/{requestId}/export")
+	@RequiresStepUp
 	@Operation(operationId = "downloadMyDataExport", summary = """
 			The machine-readable archive (JSON) of a READY export: the person's own data from every module that can export, and \
 			the modules that cannot yet. Assembled now, never stored; the right to act for the person is checked again. 409 \

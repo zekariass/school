@@ -105,7 +105,7 @@ function DiscountRow({ discount, onRevoke, onOpen }: { discount: SchoolDiscount;
   );
 }
 
-function SchoolDiscounts({ schoolId }: { schoolId: string }) {
+export function SchoolDiscounts({ schoolId }: { schoolId: string }) {
   const t = useTranslations("console.schoolBilling.discounts");
   const [adding, setAdding] = useState(false);
   const [revoking, setRevoking] = useState<SchoolDiscount | null>(null);

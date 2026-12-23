@@ -3,6 +3,28 @@ import { request, unwrap } from '@/lib/api-error';
 import { authApi } from '@/lib/http';
 
 import type { IssuedTokens } from './refresh';
+import { signInOutcome, type SignInOutcome } from './second-factor';
+
+/**
+ * U-51: the phone's device id goes with the steps that finish a sign-in, so the API can tell the owner about a sign-in on a new
+ * device (it stores only a hash; no fingerprint). The id is the install's own random one (`lib/db/device-id.ts`), loaded lazily; when
+ * it cannot be read the sign-in goes on without it.
+ */
+async function deviceHeaders(): Promise<Record<string, string>> {
+  try {
+    const { getDeviceId } = await import('@/lib/db/device-id');
+    return { 'X-School-Device': await getDeviceId() };
+  } catch {
+    return {};
+  }
+}
+
+/** The 200 (tokens) or 202 (second factor) of a first factor; anything else is the API's problem. */
+function outcomeOf(result: { data?: unknown; error?: unknown; response: Response }): SignInOutcome {
+  const outcome = result.error === undefined ? signInOutcome(result.data) : null;
+  if (!outcome) unwrap({ ...result, data: undefined });
+  return outcome as SignInOutcome;
+}
 
 export interface OtpChallenge {
   codeLength: number;
@@ -23,9 +45,33 @@ export function requestOtp(phone: string, country?: string): Promise<OtpChalleng
   });
 }
 
-/** Exchanges the code for a token pair (400 `auth.invalid_code`, 429 `auth.rate_limited`). */
-export function verifyOtp(phone: string, code: string): Promise<IssuedTokens> {
-  return request(async () => unwrap(await authApi.POST('/api/v1/auth/otp/verify', { body: { phone, code } })));
+/**
+ * Exchanges the code for a token pair, or (U-51) a second-factor challenge for an account that has one (400 `auth.invalid_code`,
+ * 429 `auth.rate_limited`).
+ */
+export function verifyOtp(phone: string, code: string): Promise<SignInOutcome> {
+  return request(async () =>
+    outcomeOf(await authApi.POST('/api/v1/auth/otp/verify', { body: { phone, code }, headers: await deviceHeaders() })),
+  );
+}
+
+/**
+ * The second step of a sign-in (U-51): the challenge of the first step and a code of the authenticator app or a recovery code.
+ * 400 `mfa.invalid_code` while attempts are left, 400 `mfa.challenge_invalid` when the sign-in must start again, 429 with
+ * `Retry-After`.
+ */
+export function verifySecondFactor(challengeToken: string, code: string): Promise<IssuedTokens> {
+  return request(async () =>
+    unwrap(await authApi.POST('/api/v1/auth/mfa/verify', { body: { challengeToken, code }, headers: await deviceHeaders() })),
+  );
+}
+
+/** Proves the second factor for the signed-in session (the step-up prompt); 204 on success. */
+export function verifySecondFactorForSession(code: string): Promise<void> {
+  return request(async () => {
+    const { error, response } = await api.POST('/api/v1/me/mfa/verify', { body: { code } });
+    if (error !== undefined || !response.ok) unwrap({ error, response });
+  });
 }
 
 /** Exchanges a class QR token or text code for a token pair (400 `auth.invalid_code`, 429 `auth.rate_limited`). */
@@ -38,11 +84,12 @@ export function signInWithLoginCode(code: string): Promise<IssuedTokens> {
  * locked account, a school that does not allow passwords) is the same 400 `auth.invalid_credentials`; 429 carries `Retry-After`.
  * `country` reads a phone number typed without its country code (D42).
  */
-export function signInWithPassword(identifier: string, password: string, country?: string): Promise<IssuedTokens> {
+export function signInWithPassword(identifier: string, password: string, country?: string): Promise<SignInOutcome> {
   return request(async () =>
-    unwrap(
+    outcomeOf(
       await authApi.POST('/api/v1/auth/password', {
         body: { identifier: identifier.trim(), password, ...(country ? { country } : {}) },
+        headers: await deviceHeaders(),
       }),
     ),
   );

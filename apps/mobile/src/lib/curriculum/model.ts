@@ -99,13 +99,23 @@ export function classOffersProgress(
   return cls?.role === 'TEACHER' && cls.status === 'ACTIVE' && capabilities?.enabled === true && capabilities.canBrowse;
 }
 
+/** A class the API says the person may record mastery in (`masteryScopes` of the school's curriculum capabilities). */
+export interface MasteryScope {
+  classId: string;
+  subjectIds: readonly string[];
+}
+
 /**
- * Whether to offer "record a level": a teacher of the class who is not only an assistant (the API's rule: LEAD and CO_TEACHER for
- * every subject, a SUBJECT_TEACHER for their own, never an assistant, never an administrator). The API answers
- * `curriculum.mastery_denied` for everybody else.
+ * Whether to offer "record a level" for a class: only when the API's capabilities (`canRecordMastery`, `masteryScopes`: the rule
+ * the write endpoint enforces, computed by the same code) list the class with at least one subject the person may decide for.
+ * Nothing is offered until the API answered; the API still decides each record (the student, the objective's subject).
  */
-export function canOfferMastery(cls: { role: string; teacherRole?: string | undefined } | undefined): boolean {
-  return cls?.role === 'TEACHER' && cls.teacherRole !== undefined && cls.teacherRole !== 'ASSISTANT';
+export function canOfferMastery(
+  capabilities: { canRecordMastery: boolean; masteryScopes: readonly MasteryScope[] } | undefined,
+  classId: string | undefined,
+): boolean {
+  if (!capabilities?.canRecordMastery || classId === undefined) return false;
+  return capabilities.masteryScopes.some((scope) => scope.classId === classId && scope.subjectIds.length > 0);
 }
 
 /** The student's own (school, student) pairs offered to a student: the schools whose capabilities say the curriculum is on. */

@@ -158,6 +158,24 @@ class IdentityDataSubject implements PersonalDataHook, IdentityVerification {
 			.param("id", subject.userId())
 			.query(String.class)
 			.list());
+		// u51: whether a second factor is on and since when, how many recovery codes are left, how many devices are known (never the
+		// secret, a code or a device hash)
+		this.jdbc.sql("select status, confirmed_at from user_mfa_factors where user_id = :id")
+			.param("id", subject.userId())
+			.query((rs, i) -> {
+				signIn.put("secondFactor", rs.getString("status"));
+				put(signIn, "secondFactorSince", instant(rs.getTimestamp("confirmed_at")));
+				return true;
+			})
+			.optional();
+		signIn.put("recoveryCodesLeft", this.jdbc.sql("select count(*) from user_mfa_recovery_codes where user_id = :id and used_at is null")
+			.param("id", subject.userId())
+			.query(Integer.class)
+			.single());
+		signIn.put("knownDevices", this.jdbc.sql("select count(*) from user_devices where user_id = :id")
+			.param("id", subject.userId())
+			.query(Integer.class)
+			.single());
 		data.put("signIn", signIn);
 		List<Map<String, Object>> sessions = this.jdbc.sql("""
 				select auth_method, min(created_at) as started, max(last_seen_at) as last_seen, max(expires_at) as expires,
@@ -212,6 +230,12 @@ class IdentityDataSubject implements PersonalDataHook, IdentityVerification {
 			.update();
 		this.jdbc.sql("delete from password_credentials where user_id = :id").param("id", id).update();
 		this.jdbc.sql("delete from federated_identities where user_id = :id").param("id", id).update();
+		// u51 second factor: the sealed secret, the recovery-code hashes, live challenges, session proofs and device hashes
+		this.jdbc.sql("delete from user_mfa_recovery_codes where user_id = :id").param("id", id).update();
+		this.jdbc.sql("delete from user_mfa_factors where user_id = :id").param("id", id).update();
+		this.jdbc.sql("delete from mfa_challenges where user_id = :id").param("id", id).update();
+		this.jdbc.sql("delete from auth_session_mfa where user_id = :id").param("id", id).update();
+		this.jdbc.sql("delete from user_devices where user_id = :id").param("id", id).update();
 		this.jdbc.sql("""
 				update users set email = null, email_verified_at = null, phone_e164 = null, phone_verified_at = null, username = null,
 				  given_name = :erased, middle_name = null, family_name = null, display_name = :erased, date_of_birth = null, gender = null,

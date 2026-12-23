@@ -48,13 +48,19 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 /**
  * Boots the real application in the {@code staging} profile (own contexts, not the shared
  * {@code @IntegrationTest} one): a bad configuration fails with one message that lists every problem; the
- * migrate mode applies the schema once and is safe to run concurrently; the application then starts with Flyway
- * validate-only, answers the probes without details and reports its database and Redis in readiness.
+ * migrate mode applies the schema once and is safe to run concurrently, and prepares the API's own runtime login (U-52); the
+ * application then refuses to run as the owner of the schema, starts as the runtime login with Flyway validate-only, answers the
+ * probes without details and reports its database and Redis in readiness.
  */
 class DeployedProfileStartupTest {
 
 	/** The validator wants at least 12 characters; the container's own password is "test". */
 	private static final String DB_PASSWORD = "a-long-test-password";
+
+	/** U-52: the API's own login, prepared by the migrate job (the container's superuser is the migration role). */
+	private static final String RUNTIME_USER = "school_it_runtime";
+
+	private static final String RUNTIME_PASSWORD = "a-long-runtime-password";
 
 	static PostgreSQLContainer postgres;
 
@@ -145,7 +151,18 @@ class DeployedProfileStartupTest {
 		ByteArrayOutputStream captured = new ByteArrayOutputStream();
 		assertThat(DatabaseMigrator.run(env, new PrintStream(captured, true, StandardCharsets.UTF_8)))
 			.isEqualTo(DatabaseMigrator.EXIT_OK);
-		assertThat(captured.toString(StandardCharsets.UTF_8)).contains("0 migration(s) applied");
+		assertThat(captured.toString(StandardCharsets.UTF_8)).contains("0 migration(s) applied")
+			.contains("Runtime login " + RUNTIME_USER + ": unchanged")
+			.doesNotContain(RUNTIME_PASSWORD);
+		// the API's login signs in and is a member of the runtime role, nothing more
+		try (Connection connection = DriverManager.getConnection(jdbcUrl(db), RUNTIME_USER, RUNTIME_PASSWORD);
+				Statement statement = connection.createStatement();
+				ResultSet rows = statement.executeQuery("select pg_has_role(current_user, 'school_runtime', 'MEMBER'), r.rolsuper "
+						+ "from pg_roles r where r.rolname = current_user")) {
+			rows.next();
+			assertThat(rows.getBoolean(1)).isTrue();
+			assertThat(rows.getBoolean(2)).isFalse();
+		}
 		try (Connection connection = DriverManager.getConnection(jdbcUrl(db), postgres.getUsername(), DB_PASSWORD);
 				Statement statement = connection.createStatement();
 				ResultSet rows = statement.executeQuery("select count(*) from flyway_schema_history where success")) {
@@ -160,6 +177,18 @@ class DeployedProfileStartupTest {
 		assertThat(DatabaseMigrator.run(Map.of(), new PrintStream(captured, true, StandardCharsets.UTF_8)))
 			.isEqualTo(DatabaseMigrator.EXIT_BAD_CONFIG);
 		assertThat(captured.toString(StandardCharsets.UTF_8)).contains("DB_URL", "DB_USERNAME", "DB_PASSWORD");
+
+		// the runtime login must be the API's own, with its own password
+		captured.reset();
+		assertThat(DatabaseMigrator.run(Map.of("DB_URL", jdbcUrl("postgres"), "DB_USERNAME", postgres.getUsername(), "DB_PASSWORD",
+				DB_PASSWORD, "DB_RUNTIME_USERNAME", postgres.getUsername(), "DB_RUNTIME_PASSWORD", RUNTIME_PASSWORD),
+				new PrintStream(captured, true, StandardCharsets.UTF_8))).isEqualTo(DatabaseMigrator.EXIT_BAD_CONFIG);
+		assertThat(captured.toString(StandardCharsets.UTF_8)).contains("DB_RUNTIME_USERNAME must differ from DB_USERNAME");
+		captured.reset();
+		assertThat(DatabaseMigrator.run(Map.of("DB_URL", jdbcUrl("postgres"), "DB_USERNAME", postgres.getUsername(), "DB_PASSWORD",
+				DB_PASSWORD, "DB_RUNTIME_USERNAME", RUNTIME_USER), new PrintStream(captured, true, StandardCharsets.UTF_8)))
+			.isEqualTo(DatabaseMigrator.EXIT_BAD_CONFIG);
+		assertThat(captured.toString(StandardCharsets.UTF_8)).contains("DB_RUNTIME_PASSWORD is not set");
 
 		Map<String, String> wrongPassword = Map.of("DB_URL", jdbcUrl("postgres"), "DB_USERNAME",
 				postgres.getUsername(), "DB_PASSWORD", "definitely-wrong-password");
@@ -183,11 +212,16 @@ class DeployedProfileStartupTest {
 	void stagingStartsOnlyOnAMigratedSchemaAndExposesProbesWithoutDetails() throws Exception {
 		String db = createDatabase("staging_boot");
 		// 1. un-migrated database: validate-only mode refuses to start and tells what to do
-		assertThatThrownBy(() -> boot(db).close()).hasStackTraceContaining("Run the migrate job first");
+		assertThatThrownBy(() -> boot(db, postgres.getUsername(), DB_PASSWORD).close()).hasStackTraceContaining("Run the migrate job first");
 
-		// 2. after the migrate job the same configuration starts
+		// 2. after the migrate job, the application refuses to run as the owner of the schema (U-52) ...
 		assertThat(DatabaseMigrator.run(databaseEnvironment(db), silent())).isEqualTo(DatabaseMigrator.EXIT_OK);
-		try (ConfigurableApplicationContext context = boot(db, "--sentry.dsn=https://publickey@o0.ingest.example.org/1")) {
+		assertThatThrownBy(() -> boot(db, postgres.getUsername(), DB_PASSWORD).close())
+			.hasStackTraceContaining("The API connects to the database as a role that is a superuser");
+
+		// 3. ... and starts as its runtime login
+		try (ConfigurableApplicationContext context = boot(db, RUNTIME_USER, RUNTIME_PASSWORD,
+				"--sentry.dsn=https://publickey@o0.ingest.example.org/1")) {
 			// error tracking is on only because a DSN is set, and is configured to send no personal data
 			assertThat(io.sentry.Sentry.isEnabled()).isTrue();
 			var options = io.sentry.Sentry.getCurrentScopes().getOptions();
@@ -235,17 +269,20 @@ class DeployedProfileStartupTest {
 
 	// ----------------------------------------------------------------- helpers
 
-	private static ConfigurableApplicationContext boot(String database, String... extra) throws Exception {
+	private static ConfigurableApplicationContext boot(String database, String user, String password, String... extra) throws Exception {
 		String redisUrl = "redis://" + hostAddress + ":" + redis.getMappedPort(6379);
 		List<String> args = new java.util.ArrayList<>(List.of("--server.port=0", "--spring.main.banner-mode=off", "--spring.datasource.url=" + jdbcUrl(database),
-					"--spring.datasource.username=" + postgres.getUsername(),
-					"--spring.datasource.password=" + DB_PASSWORD, "--spring.data.redis.timeout=2s",
+					"--spring.datasource.username=" + user,
+					"--spring.datasource.password=" + password, "--spring.data.redis.timeout=2s",
 					"--spring.data.redis.url=" + redisUrl,
 					"--school.cors.allowed-origins=https://app.example.org",
 					"--school.auth.jwt.keys=" + jwkSet(), "--school.auth.otp.pepper=Zm9vYmFyYmF6cXV4MTIzNDU2Nzg5MGFiY2RlZg",
 					"--school.web.forwarded-ip.secret=Vq3mT8zLp1Xc6RbN0wKe5HyD2gJs9FuA",
 					"--school.safeguarding.encryption.active-key-id=k1",
 					"--school.safeguarding.encryption.keys.k1=UTd4IW1QMiN2TDkka1I0JnRXNip6Tjhe" + "YkgzQGNGNSU=",
+					// u51 second factor
+					"--school.auth.mfa.encryption.active-key-id=k1",
+					"--school.auth.mfa.encryption.keys.k1=cFgzIXZCOCNuTTIkcUw3JndFNCpyVDleeVUxQGlPNiU=",
 					"--school.attendance.secrets.active-key-id=k1",
 					"--school.attendance.secrets.keys.k1=SGc0IXNENyNqSzIkcFc5JnhCNSpuTTFeY1Y4QHpRMyU=",
 					"--school.attendance.secrets.qr-key=clQ2IXlVMyNpTzgkYVMxJmRGNCpnSDdeakwyQGtaOSU=",
@@ -263,7 +300,7 @@ class DeployedProfileStartupTest {
 
 	private static Map<String, String> databaseEnvironment(String database) {
 		return Map.of("DB_URL", jdbcUrl(database), "DB_USERNAME", postgres.getUsername(), "DB_PASSWORD",
-				DB_PASSWORD);
+				DB_PASSWORD, "DB_RUNTIME_USERNAME", RUNTIME_USER, "DB_RUNTIME_PASSWORD", RUNTIME_PASSWORD);
 	}
 
 	private static String jdbcUrl(String database) {

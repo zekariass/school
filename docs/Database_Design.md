@@ -22,6 +22,7 @@ Target: **PostgreSQL 18**, one shared database, used by a Spring Boot modular mo
 | Scope | Content with a scope uses `scope_type` plus **typed nullable FKs** (`school_id`, `class_id`, …) and a CHECK that exactly the right FK is set. It does not use an untyped `scope_id`, so referential integrity is kept. |
 | Extensions | `citext` (emails and usernames), `btree_gist` (exclusion constraints), `pg_trgm` (name and tutor search). |
 | Naming | snake_case, plural table names, `*_id` FKs, `*_at` instants, `*_on` dates, `is_*` / `can_*` booleans. |
+| Database roles (U-52) | The **migration role** (whoever runs Flyway) owns every object. The API connects as a login in the NOLOGIN group role **`school_runtime`**: `SELECT, INSERT, UPDATE, DELETE` on tables and `USAGE` on sequences (default privileges cover later tables), never DDL, TRUNCATE or ownership. Append-only tables additionally revoke `UPDATE, DELETE` (or `DELETE` where a guard allows forward updates) from `school_runtime` in their migration. A retention delete on an append-only table goes through a `SECURITY DEFINER` function `purge_<table>(...)` of the migration role (`search_path = pg_catalog, public, pg_temp`, `EXECUTE` revoked from `PUBLIC` and granted to `school_runtime`) that opens the hatch with `retention_purge_begin/end`; triggers test `retention_purge_active()`, never a custom setting. Migration `database_roles`; §4.19 as-built note. |
 
 The code blocks below are design DDL. They're complete enough to turn straight into Flyway migrations. Indexes are listed only where they aren't obvious; every FK also gets an index.
 
@@ -533,6 +534,26 @@ submitted code, never stored in clear. Windows are fixed 15-minute slots (`windo
 (429 `auth.rate_limited`) once 20 failures for its address bucket or 10 for its prefix fell in the current slot, and a failed attempt
 adds one to both rows (`insert ... on conflict do update`). Rows of slots that ended more than a day ago are deleted by the daily
 `identity.purge` job.
+
+*As built (U-51, `V83_01__second_factor.sql`): a second factor for privileged accounts.* Five new identity tables and one changed CHECK.
+**`user_mfa_factors`** (primary key `user_id`): one TOTP authenticator per account (`kind` TOTP; WebAuthn later), `status` PENDING (a
+secret was shown and waits for its first code) or ACTIVE (CHECK: ACTIVE exactly when `confirmed_at` is set), `secret_envelope` (CHECK
+`like 'v1.%'`: the AES-256-GCM envelope `v1.<keyId>.<nonce>.<ciphertext+tag>` of `identity.application.MfaSecretCipher`, keys
+`school.auth.mfa.encryption.*`, the account `mfa:<userId>:totp` as additional data; the secret is never stored in the clear),
+`last_used_step` (the newest 30-second step a code was accepted for; a code of that step or an older one is refused: replay),
+`created_at`, `confirmed_at`, `updated_at`. **`user_mfa_recovery_codes`** (`id`, `user_id`, `code_hash` CHECK `^[0-9a-f]{64}$` =
+`HMAC-SHA256(pepper, "mfa-recovery:<userId>:<code>")` through `identity.CodeHasher`, `created_at`, `used_at`; unique `(user_id,
+code_hash)`, partial index on the unused ones): a new set replaces the old one. **`mfa_challenges`** (`id`, `user_id`, `token_hash`
+unique, SHA-256 hex of the 256-bit challenge token, `auth_method` PASSWORD | OTP, `attempts`, `expires_at`, `consumed_at`,
+`created_at`): the single-use step between the first and the second factor of a sign-in; purged a day after expiry by `identity.purge`.
+**`auth_session_mfa`** (primary key `token_family_id`, `user_id`, `verified_at`): when a session family last proved the second factor
+(the sign-in challenge, the enrolment, `POST /me/mfa/verify`); no foreign key to `auth_sessions` (a family has many rows), orphans are
+purged daily. **`user_devices`** (primary key `(user_id, device_hash)`, `device_hash` CHECK `^[0-9a-f]{64}$` = SHA-256 of
+`userId:deviceId`, `first_seen_at`, `last_seen_at`): the devices an account signed in on, only to tell the owner about a new one; no
+fingerprint, address or user agent; rows unseen for 400 days are purged. `auth_sessions.revoked_reason` gains `MFA_CHANGED` (the
+constraint is dropped and recreated with the same name). Every table references `users` (no `school_id`: accounts are not
+school-owned); the identity data-subject hook erases all five and exports only the factor's status, its date, the number of recovery
+codes left and of known devices.
 
 ### 4.4 People & relationships (P1; tutor_profiles P4)
 
@@ -2013,6 +2034,8 @@ create table report_jobs (                       -- background reports (§91, U-
   proxy in its own transaction.
 - The health overview reads `event_publication` (incomplete count and oldest date), `notification_deliveries` (FAILED per channel,
   served by the existing partial index `ix_deliveries_retry`) and `import_jobs` (FAILED in 7 days) as counts; no new index.
+
+*As built (U-52, migration `database_roles`; `docs/as-built/U-52.md`):* **two database roles and a hatch out of the runtime role's reach.** The group role `school_runtime` (NOLOGIN, created by the migration when the migration role may create roles) gets row privileges on every table and sequence of `public`, including tables created later (`ALTER DEFAULT PRIVILEGES` of the migration role); `flyway_schema_history` is read-only for it. It has no `UPDATE` or `DELETE` on the tables whose trigger refuses every change (`audit_logs` and every partition, `consent_records`, `point_transactions`, `moderation_actions`, `safeguarding_incident_notes`, `portfolio_approvals`, `portfolio_collection_approvals`, `account_lock_actions`, `staff_attendance_corrections`, `attendance_checkins`, `attendance_checkin_removals`, `classroom_presence`, `lesson_plan_revisions`, `lesson_plan_reviews`, `result_amendments`, `sms_delivery_attempts`, `payment_allocations`, `payment_reversals`, `payment_settlement_reports`, `payment_transactions`, `school_settlement_entries`, `student_fee_credits`, `tutor_wallet_entries`) and no `DELETE` on the guarded ones that allow forward updates (`cash_sessions`, `cash_session_counts`, `fee_credit_applications`, `fee_credit_returns`, `manual_payments`, `payment_discrepancies`, `payment_settlement_lines`, `plan_prices`, `plan_price_tiers`, `platform_invoices`, `platform_invoice_payments`, `receipts`, `school_billing_discounts`, `school_documents`, `school_payout_lines`, `support_access_sessions`). New table `retention_purge_marks (xid xid8 primary key, job text, opened_at timestamptz)`, owner only: a row exists only while a purge function runs. Every trigger function that tested `current_setting('school.retention_purge')` was rewritten in place to test `retention_purge_active()` (SECURITY DEFINER: a mark for the current transaction). Purge functions (SECURITY DEFINER, one per purged ledger, the predicates of the existing jobs): `purge_attendance_checkins(student, held_schools[])`, `purge_classroom_presence(rooms[])`, `purge_point_transactions(student, held_schools[])`, `purge_result_amendments(student, school)`, `purge_lesson_plan(plan)`, `purge_moderation_actions(case)`, `purge_portfolio_approvals(item)`, `purge_portfolio_collection_approvals(collection)`, `purge_school_documents(student, school)`, `purge_safeguarding_incident_notes(incident)`, `purge_sms_delivery_attempts(older_than, limit)`; each writes an `audit_logs` row `retention.purge` (target type = the table, metadata = function and row count, no person id) when it removed rows. `audit_logs_ensure_partition(month date)` (SECURITY DEFINER) creates one monthly partition and revokes `UPDATE, DELETE, TRUNCATE` on it from `school_runtime`; `AuditPartitionMaintenance` calls it instead of running DDL. `messages` stay editable (owner decision). The earlier note's "a deployment step" is now done by the migrations and the migrate job (`DB_RUNTIME_USERNAME`).
 
 ### 4.20 Subscriptions (P1 manual; tutor listing P4; school billing P5)
 

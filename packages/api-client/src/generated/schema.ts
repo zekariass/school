@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/mfa/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish a sign-in with the second factor (U-51): the challenge token of the 202 answer and a code of the authenticator app (6 digits) or an unused recovery code. 400 mfa.invalid_code while attempts are left; 400 mfa.challenge_invalid when the challenge is unknown, used, expired or out of attempts (sign in again). Rate limited per address and per account (429 with Retry-After; 503 rate_limit.unavailable without Redis) */
+        post: operations["verifySecondFactor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/otp/request": {
         parameters: {
             query?: never;
@@ -81,7 +98,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Exchange a one-time code for tokens */
+        /** Exchange a one-time code for tokens (200). An account with a second factor (U-51) gets 202 with a challenge instead: answer it at POST /auth/mfa/verify */
         post: operations["verifyOtp"];
         delete?: never;
         options?: never;
@@ -98,7 +115,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Sign in with email, phone or username and a password */
+        /** Sign in with email, phone or username and a password (200). An account with a second factor (U-51) gets 202 with a challenge instead: answer it at POST /auth/mfa/verify */
         post: operations["signInWithPassword"];
         delete?: never;
         options?: never;
@@ -1085,6 +1102,108 @@ export interface paths {
         get: operations["getMessagingUnreadCount"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/mfa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My second factor: whether it is on, whether my roles require it, and whether this session proved it (and until when a sensitive action needs no new code) */
+        get: operations["getMySecondFactor"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/mfa/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Switch the second factor off with a fresh code; the recovery codes are deleted and the other sessions end. When the account's roles require a second factor, it can then only enrol again. 400 mfa.invalid_code, 409 mfa.not_enrolled */
+        post: operations["disableSecondFactor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/mfa/recovery-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** New recovery codes after a fresh code, returned once; the old ones stop working. 400 mfa.invalid_code, 409 mfa.not_enrolled */
+        post: operations["replaceRecoveryCodes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/mfa/totp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start switching the second factor on: a new secret, shown once, as base32 and as an otpauth:// URI for a QR code the client draws itself (never send it to another service). Confirm it with a first code within expiresIn seconds. 409 mfa.already_enrolled, 403 mfa.not_available (an account managed by a school), 503 mfa.encryption_unavailable */
+        post: operations["startSecondFactorEnrolment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/mfa/totp/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Switch the second factor on with the first code of the authenticator app. Returns the recovery codes once; this session counts as verified and every other session of the account ends. 400 mfa.invalid_code, 409 mfa.not_pending, mfa.enrolment_expired */
+        post: operations["confirmSecondFactorEnrolment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/mfa/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prove the second factor for this session (a code of the app or a recovery code): needed after a sign-in that did not ask for it (403 mfa.verification_required) and before a sensitive action (403 mfa.step_up_required); then send the refused request again. 400 mfa.invalid_code, 409 mfa.not_enrolled */
+        post: operations["verifySecondFactorForSession"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4735,6 +4854,23 @@ export interface paths {
         get: operations["listUserLockHistory"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/users/{userId}/mfa/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove the second factor of another account, e.g. a lost phone (U-51; platform.users.mfa_reset: platform administrators). Every session of the account ends at once and its owner is told; with a reason code, audited (never a note). Needs a fresh second factor of the administrator (403 mfa.step_up_required). 404 user.not_found, 409 mfa.cannot_reset_self (switch your own off in your account), mfa.not_enrolled */
+        post: operations["resetUserSecondFactor"];
         delete?: never;
         options?: never;
         head?: never;
@@ -14390,7 +14526,7 @@ export interface paths {
         /** The lessons of a version (any status), by weekday and period, optionally of one class, teacher, room or weekday */
         get: operations["listTimetableEntries"];
         put?: never;
-        /** Place a lesson in a DRAFT version. 409 timetable.clash_class / clash_teacher / clash_room (the clashes are in the problem's 'clashes' member), timetable.version_not_draft; 400 timetable.class_invalid / subject_invalid / period_invalid / room_invalid / teacher_invalid / teachers_invalid */
+        /** Place a lesson in a DRAFT version. 409 timetable.clash_class / clash_teacher / clash_room (the clashes are in the problem's 'clashes' member), timetable.teacher_unavailable (a teacher is marked unavailable in that period, listed in the problem's 'unavailable' member; send acknowledgeUnavailable=true to place it anyway), timetable.version_not_draft; 400 timetable.class_invalid / subject_invalid / period_invalid / room_invalid / teacher_invalid / teachers_invalid */
         post: operations["createTimetableEntry"];
         delete?: never;
         options?: never;
@@ -14407,7 +14543,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Ask what a lesson would collide with (the class, a teacher or the room in the same weekday and period) without writing anything; entryId names the lesson being moved. Same validation errors as placing a lesson, but a clash is the answer (ok=false), not an error */
+        /** Ask what a lesson would collide with (the class, a teacher or the room in the same weekday and period) without writing anything; entryId names the lesson being moved. Same validation errors as placing a lesson, but a clash is the answer (ok=false), not an error; a teacher marked unavailable in that period is listed in 'unavailable' (ok stays true) */
         post: operations["checkTimetableEntry"];
         delete?: never;
         options?: never;
@@ -14424,7 +14560,7 @@ export interface paths {
         };
         /** One lesson with its teachers */
         get: operations["getTimetableEntry"];
-        /** Replace a lesson of a DRAFT version: move it to another weekday or period, change its subject, room or teachers (same rules and clashes as placing one) */
+        /** Replace a lesson of a DRAFT version: move it to another weekday or period, change its subject, room or teachers (same rules, clashes and 409 timetable.teacher_unavailable as placing one) */
         put: operations["replaceTimetableEntry"];
         post?: never;
         /** Remove a lesson from a DRAFT version */
@@ -19211,7 +19347,11 @@ export interface components {
         CurriculumCapabilities: {
             canBrowse: boolean;
             canManage: boolean;
+            /** @description True when the caller may record mastery for students of at least one class: an active, non-assistant teacher (the list below is not empty) */
+            canRecordMastery: boolean;
             enabled: boolean;
+            /** @description Per active class, the school subjects the caller may record mastery for: all of the class's subjects for a lead or co-teacher, their own for a subject teacher; never an assistant, an administrator, a student or a guardian. Whether the student is in the class and the objective's subject is mapped is still decided per record */
+            masteryScopes: components["schemas"]["CurriculumMasteryScope"][];
         };
         CurriculumContentCreated: {
             /** Format: uuid */
@@ -19353,6 +19493,12 @@ export interface components {
             id: string;
             level: string;
             objective: components["schemas"]["CurriculumObjective"];
+        };
+        /** @description A class the caller may record mastery in, and for which of the class's subjects */
+        CurriculumMasteryScope: {
+            /** Format: uuid */
+            classId: string;
+            subjectIds: string[];
         };
         CurriculumObjective: {
             code?: string;
@@ -23890,10 +24036,17 @@ export interface components {
             roleAssignments: components["schemas"]["RoleAssignmentSummary"][];
             /** @description Permissions merged per scope, from all roles held there */
             scopes: components["schemas"]["ScopePermissions"][];
+            /** @description U-51: the second factor. When required and not enrolled, show the enrolment step before anything else (every other call answers 403 mfa.enrolment_required); when enrolled and the session is not verified, ask for a code (POST /me/mfa/verify) */
+            secondFactor?: components["schemas"]["MeSecondFactor"];
             /** @enum {string} */
             status: "PENDING" | "ACTIVE" | "LOCKED" | "SUSPENDED" | "DEACTIVATED";
             timezone?: string;
             username?: string;
+        };
+        MeSecondFactor: {
+            enrolled: boolean;
+            required: boolean;
+            sessionVerified: boolean;
         };
         MediaResponse: {
             /** Format: date-time */
@@ -24948,6 +25101,8 @@ export interface components {
             maskedPhone?: string;
             /** @description Role codes held at PLATFORM or COUNTRY scope (platform staff); empty for everybody else */
             platformRoles: string[];
+            /** @description U-51: the account has a second factor (on, or waiting for its first code) that a platform administrator could reset */
+            secondFactor: boolean;
             /** @enum {string} */
             status: "PENDING" | "ACTIVE" | "LOCKED" | "SUSPENDED" | "DEACTIVATED";
         };
@@ -26283,6 +26438,10 @@ export interface components {
             /** Format: uuid */
             studentId?: string;
             versionLabel: string;
+        };
+        /** @description Shown once: each code works once instead of the app's code */
+        RecoveryCodesResponse: {
+            recoveryCodes: string[];
         };
         /** @description Exactly one of token or code. relationshipType is used when the invitation names none (printed codes). */
         RedeemRequest: {
@@ -27719,6 +27878,61 @@ export interface components {
             /** @enum {string} */
             type: "PLATFORM" | "COUNTRY" | "ORGANIZATION" | "SCHOOL";
         };
+        /** @description U-51: the first factor was right and the account has a second factor. Keep the challenge token out of URLs, storage and logs; it works once, for expiresIn seconds */
+        SecondFactorChallengeResponse: {
+            challengeToken: string;
+            /**
+             * Format: int64
+             * @description Seconds the challenge stays valid
+             */
+            expiresIn: number;
+            /** @description What may answer it: TOTP (a code of the authenticator app) and RECOVERY_CODE */
+            methods: string[];
+        };
+        SecondFactorCodeRequest: {
+            /** @description 6 digits of the authenticator app, or a recovery code */
+            code: string;
+        };
+        /** @description Shown once: never store it, log it or send it to another service; draw the QR code on the device */
+        SecondFactorEnrolment: {
+            /**
+             * Format: int64
+             * @description Seconds left to confirm it with a first code
+             */
+            expiresIn: number;
+            /** @description otpauth://totp/... for the QR code */
+            otpauthUri: string;
+            /** @description The secret in base32, to type into an app */
+            secret: string;
+        };
+        SecondFactorResetRequest: {
+            /** @enum {string} */
+            reasonCode: "LOST_DEVICE" | "SUSPECTED_COMPROMISE" | "OTHER";
+        };
+        SecondFactorState: {
+            /** @description An authenticator app is set up and on */
+            enrolled: boolean;
+            /** Format: date-time */
+            enrolledAt?: string;
+            /** @description A secret was shown and waits for its first code */
+            pending: boolean;
+            /** Format: int32 */
+            recoveryCodesLeft: number;
+            /** @description The account's roles require a second factor (and the platform enforces it) */
+            required: boolean;
+            /** @description This session proved the second factor */
+            sessionVerified: boolean;
+            /**
+             * Format: date-time
+             * @description Until when a sensitive action needs no new code; absent when one is needed now
+             */
+            stepUpValidUntil?: string;
+        };
+        SecondFactorVerifyRequest: {
+            challengeToken: string;
+            /** @description 6 digits of the authenticator app, or a recovery code such as abcde-fghjk */
+            code: string;
+        };
         Section: {
             categories: components["schemas"]["CategoryTotal"][];
             /** Format: int32 */
@@ -29121,9 +29335,12 @@ export interface components {
             /** Format: int32 */
             weekday: number;
         };
+        /** @description ok is true when nothing clashes (a teacher's unavailability is a warning: see 'unavailable', it does not change ok) */
         TimetableEntryCheck: {
             clashes: components["schemas"]["TimetableClash"][];
             ok: boolean;
+            /** @description Teachers of the lesson that are marked unavailable in that period; placing the lesson needs acknowledgeUnavailable */
+            unavailable: components["schemas"]["TimetableUnavailableTeacher"][];
         };
         /** @description The same as a lesson, plus the id of the lesson being moved (it does not clash with itself). Writes nothing */
         TimetableEntryCheckRequest: {
@@ -29141,8 +29358,10 @@ export interface components {
             /** Format: int32 */
             weekday: number;
         };
-        /** @description A lesson of a DRAFT version: a class has a subject in a period (a LESSON period of the version's bell schedule) on a weekday (1 = Monday to 7), optionally in a room and with up to four teachers (at most one LEAD; the first is the LEAD when no role is given). A class, a teacher and a room can each be in one place per weekday and period: a clash is 409 timetable.clash_class, timetable.clash_teacher or timetable.clash_room, with the clashes in the problem's 'clashes' member. PUT replaces the lesson (this is how a lesson is moved). */
+        /** @description A lesson of a DRAFT version: a class has a subject in a period (a LESSON period of the version's bell schedule) on a weekday (1 = Monday to 7), optionally in a room and with up to four teachers (at most one LEAD; the first is the LEAD when no role is given). A class, a teacher and a room can each be in one place per weekday and period: a clash is 409 timetable.clash_class, timetable.clash_teacher or timetable.clash_room, with the clashes in the problem's 'clashes' member. A teacher the school marked unavailable in that period (teacher availability, M38) is a 409 timetable.teacher_unavailable with the slots in the problem's 'unavailable' member, unless acknowledgeUnavailable is true (the school knows better: the lesson is then placed). PUT replaces the lesson (this is how a lesson is moved). */
         TimetableEntryRequest: {
+            /** @description True places the lesson although a teacher is marked unavailable in that period; absent or false refuses it with 409 timetable.teacher_unavailable */
+            acknowledgeUnavailable?: boolean;
             /** Format: uuid */
             classId: string;
             /** Format: uuid */
@@ -29459,6 +29678,15 @@ export interface components {
         TimetableUnavailableSlotRequest: {
             /** Format: int32 */
             periodNo?: number;
+            /** Format: int32 */
+            weekday: number;
+        };
+        /** @description A teacher the school marked unavailable in the lesson's weekday and period (periodNo is absent when the whole day is marked) */
+        TimetableUnavailableTeacher: {
+            /** Format: int32 */
+            periodNo?: number;
+            /** Format: uuid */
+            teacherId: string;
             /** Format: int32 */
             weekday: number;
         };
@@ -33448,6 +33676,39 @@ export interface operations {
             };
         };
     };
+    verifySecondFactor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecondFactorVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     requestOtp: {
         parameters: {
             query?: never;
@@ -33494,13 +33755,22 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
+            /** @description Signed in */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description The second factor is needed */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecondFactorChallengeResponse"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -33527,13 +33797,22 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
+            /** @description Signed in */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description The second factor is needed */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecondFactorChallengeResponse"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -35895,6 +36174,192 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MessagingUnreadCount"];
                 };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getMySecondFactor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecondFactorState"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    disableSecondFactor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecondFactorCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    replaceRecoveryCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecondFactorCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodesResponse"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    startSecondFactorEnrolment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecondFactorEnrolment"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    confirmSecondFactorEnrolment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecondFactorCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodesResponse"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    verifySecondFactorForSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecondFactorCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error (RFC 9457 problem details) */
             default: {
@@ -44116,6 +44581,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CursorPageAccountLockHistoryItem"];
                 };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    resetUserSecondFactor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecondFactorResetRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error (RFC 9457 problem details) */
             default: {

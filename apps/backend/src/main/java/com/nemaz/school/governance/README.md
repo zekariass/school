@@ -37,7 +37,8 @@ The older moderation and safeguarding purges (`moderation.purge-cases`, `safegua
   `governance.retention`.
 - **Every purge transaction first calls `LegalHolds.inForce()`** (a shared advisory lock that placing a hold takes exclusively)
   and skips every row of a held person or school. `MediaService.discard` never discards media under `media.legal_hold`.
-- **Append-only tables** are purged only through the transaction-local escape hatch, and only by the classes listed in
+- **Append-only tables** are purged only through their SECURITY DEFINER purge functions in the database (`purge_*`, U-52: the
+  runtime role has no DELETE on them and cannot open the retention hatch itself), and only by the classes listed in
   `AppendOnlyTablesTest`. M21a added `portfolio_approvals` to the hatch and `PortfolioRetention` to the list.
 - **Moderation evidence holds (U-27)**: an owner's row keeps `moderation_case_id` while the case exists; the moderation purge
   removes the case when its retention ends; the owner's retention job then asks `moderation.EvidenceCases.stillHeld` and releases
@@ -119,7 +120,8 @@ Every module built after M21a does this in its own milestone and says so in its 
 2. **A `SchoolRecordHolders` bean** if the module owns memberships or links a school verifies.
 3. **A `RetentionPurge` bean and job** for each kind of data that expires: register the category, seed its platform default
    (a placeholder, long, `legally_reviewed = false`) in the module's migration, follow the purge rules above, and add the class to
-   `AppendOnlyTablesTest` if it opens the escape hatch.
+   `AppendOnlyTablesTest` if it calls a purge function of an append-only table (a new append-only table gets its own
+   `purge_<table>` function in the migration, see `docs/as-built/U-52.md`).
 4. **A `LegalHoldSource` bean** if the module has its own holds.
 5. Tests: export contains only the person's own data (and never a classmate's); erasure leaves no personal data in the module's
    tables for a seeded person; a held person's or school's data survives the purge.
@@ -131,7 +133,7 @@ Every module built after M21a does this in its own milestone and says so in its 
 classified in `PersonalDataHooksGuardTest.NO_PERSONAL_DATA` with the reason. The guard now also works **per table**: a table with
 a column that references a person (`users`, `student_profiles`, `teacher_profiles`, `guardian_profiles`) must be named by the source
 of a hook, a retention purge or an erasure helper (any file that mentions `PersonalDataHook`, `RetentionPurge`, `ErasureContext`, an
-`erase(...)` or `purge...(...)` method or the retention hatch), or be listed in `PERSON_TABLES_COVERED_ELSEWHERE` with the reason. A new
+`erase(...)` or `purge...(...)` method or a database purge function `purge_...(...)`), or be listed in `PERSON_TABLES_COVERED_ELSEWHERE` with the reason. A new
 table with a person in it therefore fails the build until its module says what an export shows and an erasure does.
 
 What each module exports, erases and keeps is the table in `docs/as-built/M21b.md`. The rules the hooks of M21b follow, on top of
@@ -144,7 +146,7 @@ the standing exemptions above:
 - **Money is kept** (`LEGAL_RECORD`): invoices, payments, allocations, receipts, credit movements, cash sessions and manual payments
   are the school's and the platform's financial records (the period is counsel's, U-59). What identifies a family inside them and is
   not the ledger goes: discounts with a reason code, billing exceptions, a guardian's billing link.
-- **Append-only ledgers** are deleted only through a named class that opens the transaction-local hatch (`AttendanceLedgerErasure`,
+- **Append-only ledgers** are deleted only through a named class that calls the ledger's database purge function (`AttendanceLedgerErasure`,
   `EngagementLedgerErasure`, listed in `AppendOnlyTablesTest`) and only for a **student's** rows; a ledger of adults (audit,
   locks, support sessions, staff attendance corrections, the points an awarder gave, moderation actions) is kept.
 - **Never a hint:** the export of the person reported, warned, locked or concerned shows nothing of a case, a lock, a warning or an

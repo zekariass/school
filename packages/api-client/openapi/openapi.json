@@ -108,6 +108,46 @@
         "tags" : [ "auth" ]
       }
     },
+    "/api/v1/auth/mfa/verify" : {
+      "post" : {
+        "operationId" : "verifySecondFactor",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SecondFactorVerifyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Finish a sign-in with the second factor (U-51): the challenge token of the 202 answer and a code of the authenticator app (6 digits) or an unused recovery code. 400 mfa.invalid_code while attempts are left; 400 mfa.challenge_invalid when the challenge is unknown, used, expired or out of attempts (sign in again). Rate limited per address and per account (429 with Retry-After; 503 rate_limit.unavailable without Redis)",
+        "tags" : [ "auth" ]
+      }
+    },
     "/api/v1/auth/otp/request" : {
       "post" : {
         "operationId" : "requestOtp",
@@ -170,7 +210,17 @@
                 }
               }
             },
-            "description" : "OK"
+            "description" : "Signed in"
+          },
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SecondFactorChallengeResponse"
+                }
+              }
+            },
+            "description" : "The second factor is needed"
           },
           "default" : {
             "content" : {
@@ -184,7 +234,7 @@
           }
         },
         "security" : [ ],
-        "summary" : "Exchange a one-time code for tokens",
+        "summary" : "Exchange a one-time code for tokens (200). An account with a second factor (U-51) gets 202 with a challenge instead: answer it at POST /auth/mfa/verify",
         "tags" : [ "auth" ]
       }
     },
@@ -210,7 +260,17 @@
                 }
               }
             },
-            "description" : "OK"
+            "description" : "Signed in"
+          },
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SecondFactorChallengeResponse"
+                }
+              }
+            },
+            "description" : "The second factor is needed"
           },
           "default" : {
             "content" : {
@@ -224,7 +284,7 @@
           }
         },
         "security" : [ ],
-        "summary" : "Sign in with email, phone or username and a password",
+        "summary" : "Sign in with email, phone or username and a password (200). An account with a second factor (U-51) gets 202 with a challenge instead: answer it at POST /auth/mfa/verify",
         "tags" : [ "auth" ]
       }
     },
@@ -3346,6 +3406,206 @@
         },
         "summary" : "Unread messages over all conversations the caller may use now",
         "tags" : [ "messaging" ]
+      }
+    },
+    "/api/v1/me/mfa" : {
+      "get" : {
+        "operationId" : "getMySecondFactor",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SecondFactorState"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "My second factor: whether it is on, whether my roles require it, and whether this session proved it (and until when a sensitive action needs no new code)",
+        "tags" : [ "me" ]
+      }
+    },
+    "/api/v1/me/mfa/disable" : {
+      "post" : {
+        "operationId" : "disableSecondFactor",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SecondFactorCodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Switch the second factor off with a fresh code; the recovery codes are deleted and the other sessions end. When the account's roles require a second factor, it can then only enrol again. 400 mfa.invalid_code, 409 mfa.not_enrolled",
+        "tags" : [ "me" ]
+      }
+    },
+    "/api/v1/me/mfa/recovery-codes" : {
+      "post" : {
+        "operationId" : "replaceRecoveryCodes",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SecondFactorCodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecoveryCodesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "New recovery codes after a fresh code, returned once; the old ones stop working. 400 mfa.invalid_code, 409 mfa.not_enrolled",
+        "tags" : [ "me" ]
+      }
+    },
+    "/api/v1/me/mfa/totp" : {
+      "post" : {
+        "operationId" : "startSecondFactorEnrolment",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SecondFactorEnrolment"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Start switching the second factor on: a new secret, shown once, as base32 and as an otpauth:// URI for a QR code the client draws itself (never send it to another service). Confirm it with a first code within expiresIn seconds. 409 mfa.already_enrolled, 403 mfa.not_available (an account managed by a school), 503 mfa.encryption_unavailable",
+        "tags" : [ "me" ]
+      }
+    },
+    "/api/v1/me/mfa/totp/confirm" : {
+      "post" : {
+        "operationId" : "confirmSecondFactorEnrolment",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SecondFactorCodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecoveryCodesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Switch the second factor on with the first code of the authenticator app. Returns the recovery codes once; this session counts as verified and every other session of the account ends. 400 mfa.invalid_code, 409 mfa.not_pending, mfa.enrolment_expired",
+        "tags" : [ "me" ]
+      }
+    },
+    "/api/v1/me/mfa/verify" : {
+      "post" : {
+        "operationId" : "verifySecondFactorForSession",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SecondFactorCodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Prove the second factor for this session (a code of the app or a recovery code): needed after a sign-in that did not ask for it (403 mfa.verification_required) and before a sensitive action (403 mfa.step_up_required); then send the refused request again. 400 mfa.invalid_code, 409 mfa.not_enrolled",
+        "tags" : [ "me" ]
       }
     },
     "/api/v1/me/notification-preferences" : {
@@ -14631,6 +14891,47 @@
           }
         },
         "summary" : "The account's locks and unlocks, newest first, with reason codes and notes (platform.users.lock)",
+        "tags" : [ "platform-users" ]
+      }
+    },
+    "/api/v1/platform/users/{userId}/mfa/reset" : {
+      "post" : {
+        "operationId" : "resetUserSecondFactor",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SecondFactorResetRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Remove the second factor of another account, e.g. a lost phone (U-51; platform.users.mfa_reset: platform administrators). Every session of the account ends at once and its owner is told; with a reason code, audited (never a note). Needs a fresh second factor of the administrator (403 mfa.step_up_required). 404 user.not_found, 409 mfa.cannot_reset_self (switch your own off in your account), mfa.not_enrolled",
         "tags" : [ "platform-users" ]
       }
     },
@@ -52525,7 +52826,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Place a lesson in a DRAFT version. 409 timetable.clash_class / clash_teacher / clash_room (the clashes are in the problem's 'clashes' member), timetable.version_not_draft; 400 timetable.class_invalid / subject_invalid / period_invalid / room_invalid / teacher_invalid / teachers_invalid",
+        "summary" : "Place a lesson in a DRAFT version. 409 timetable.clash_class / clash_teacher / clash_room (the clashes are in the problem's 'clashes' member), timetable.teacher_unavailable (a teacher is marked unavailable in that period, listed in the problem's 'unavailable' member; send acknowledgeUnavailable=true to place it anyway), timetable.version_not_draft; 400 timetable.class_invalid / subject_invalid / period_invalid / room_invalid / teacher_invalid / teachers_invalid",
         "tags" : [ "timetable" ]
       }
     },
@@ -52581,7 +52882,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Ask what a lesson would collide with (the class, a teacher or the room in the same weekday and period) without writing anything; entryId names the lesson being moved. Same validation errors as placing a lesson, but a clash is the answer (ok=false), not an error",
+        "summary" : "Ask what a lesson would collide with (the class, a teacher or the room in the same weekday and period) without writing anything; entryId names the lesson being moved. Same validation errors as placing a lesson, but a clash is the answer (ok=false), not an error; a teacher marked unavailable in that period is listed in 'unavailable' (ok stays true)",
         "tags" : [ "timetable" ]
       }
     },
@@ -52742,7 +53043,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Replace a lesson of a DRAFT version: move it to another weekday or period, change its subject, room or teachers (same rules and clashes as placing one)",
+        "summary" : "Replace a lesson of a DRAFT version: move it to another weekday or period, change its subject, room or teachers (same rules, clashes and 409 timetable.teacher_unavailable as placing one)",
         "tags" : [ "timetable" ]
       }
     },
@@ -65423,11 +65724,22 @@
           "canManage" : {
             "type" : "boolean"
           },
+          "canRecordMastery" : {
+            "type" : "boolean",
+            "description" : "True when the caller may record mastery for students of at least one class: an active, non-assistant teacher (the list below is not empty)"
+          },
           "enabled" : {
             "type" : "boolean"
+          },
+          "masteryScopes" : {
+            "type" : "array",
+            "description" : "Per active class, the school subjects the caller may record mastery for: all of the class's subjects for a lead or co-teacher, their own for a subject teacher; never an assistant, an administrator, a student or a guardian. Whether the student is in the class and the objective's subject is mapped is still decided per record",
+            "items" : {
+              "$ref" : "#/components/schemas/CurriculumMasteryScope"
+            }
           }
         },
-        "required" : [ "canBrowse", "canManage", "enabled" ]
+        "required" : [ "canBrowse", "canManage", "canRecordMastery", "enabled", "masteryScopes" ]
       },
       "CurriculumContentCreated" : {
         "type" : "object",
@@ -65771,6 +66083,24 @@
           }
         },
         "required" : [ "decidedAt", "id", "level", "objective" ]
+      },
+      "CurriculumMasteryScope" : {
+        "type" : "object",
+        "description" : "A class the caller may record mastery in, and for which of the class's subjects",
+        "properties" : {
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        },
+        "required" : [ "classId", "subjectIds" ]
       },
       "CurriculumObjective" : {
         "type" : "object",
@@ -76711,6 +77041,10 @@
               "$ref" : "#/components/schemas/ScopePermissions"
             }
           },
+          "secondFactor" : {
+            "$ref" : "#/components/schemas/MeSecondFactor",
+            "description" : "U-51: the second factor. When required and not enrolled, show the enrolment step before anything else (every other call answers 403 mfa.enrolment_required); when enrolled and the session is not verified, ask for a code (POST /me/mfa/verify)"
+          },
           "status" : {
             "type" : "string",
             "enum" : [ "PENDING", "ACTIVE", "LOCKED", "SUSPENDED", "DEACTIVATED" ]
@@ -76723,6 +77057,21 @@
           }
         },
         "required" : [ "accountType", "countries", "country", "displayName", "emailVerified", "givenName", "hasPassword", "id", "memberships", "mustChangePassword", "phoneVerified", "roleAssignments", "scopes", "status" ]
+      },
+      "MeSecondFactor" : {
+        "type" : "object",
+        "properties" : {
+          "enrolled" : {
+            "type" : "boolean"
+          },
+          "required" : {
+            "type" : "boolean"
+          },
+          "sessionVerified" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "enrolled", "required", "sessionVerified" ]
       },
       "MediaResponse" : {
         "type" : "object",
@@ -79210,12 +79559,16 @@
               "type" : "string"
             }
           },
+          "secondFactor" : {
+            "type" : "boolean",
+            "description" : "U-51: the account has a second factor (on, or waiting for its first code) that a platform administrator could reset"
+          },
           "status" : {
             "type" : "string",
             "enum" : [ "PENDING", "ACTIVE", "LOCKED", "SUSPENDED", "DEACTIVATED" ]
           }
         },
-        "required" : [ "accountType", "createdAt", "displayName", "id", "platformRoles", "status" ]
+        "required" : [ "accountType", "createdAt", "displayName", "id", "platformRoles", "secondFactor", "status" ]
       },
       "PointCategoryView" : {
         "type" : "object",
@@ -82612,6 +82965,19 @@
         },
         "required" : [ "consentType", "decision", "id", "method", "policyVersionId", "recordedAt", "versionLabel" ]
       },
+      "RecoveryCodesResponse" : {
+        "type" : "object",
+        "description" : "Shown once: each code works once instead of the app's code",
+        "properties" : {
+          "recoveryCodes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "recoveryCodes" ]
+      },
       "RedeemRequest" : {
         "type" : "object",
         "description" : "Exactly one of token or code. relationshipType is used when the invitation names none (printed codes).",
@@ -85763,6 +86129,122 @@
           }
         },
         "required" : [ "type" ]
+      },
+      "SecondFactorChallengeResponse" : {
+        "type" : "object",
+        "description" : "U-51: the first factor was right and the account has a second factor. Keep the challenge token out of URLs, storage and logs; it works once, for expiresIn seconds",
+        "properties" : {
+          "challengeToken" : {
+            "type" : "string"
+          },
+          "expiresIn" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Seconds the challenge stays valid"
+          },
+          "methods" : {
+            "type" : "array",
+            "description" : "What may answer it: TOTP (a code of the authenticator app) and RECOVERY_CODE",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "challengeToken", "expiresIn", "methods" ]
+      },
+      "SecondFactorCodeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "description" : "6 digits of the authenticator app, or a recovery code",
+            "maxLength" : 32,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "code" ]
+      },
+      "SecondFactorEnrolment" : {
+        "type" : "object",
+        "description" : "Shown once: never store it, log it or send it to another service; draw the QR code on the device",
+        "properties" : {
+          "expiresIn" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Seconds left to confirm it with a first code"
+          },
+          "otpauthUri" : {
+            "type" : "string",
+            "description" : "otpauth://totp/... for the QR code"
+          },
+          "secret" : {
+            "type" : "string",
+            "description" : "The secret in base32, to type into an app"
+          }
+        },
+        "required" : [ "expiresIn", "otpauthUri", "secret" ]
+      },
+      "SecondFactorResetRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "LOST_DEVICE", "SUSPECTED_COMPROMISE", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
+      },
+      "SecondFactorState" : {
+        "type" : "object",
+        "properties" : {
+          "enrolled" : {
+            "type" : "boolean",
+            "description" : "An authenticator app is set up and on"
+          },
+          "enrolledAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "pending" : {
+            "type" : "boolean",
+            "description" : "A secret was shown and waits for its first code"
+          },
+          "recoveryCodesLeft" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "required" : {
+            "type" : "boolean",
+            "description" : "The account's roles require a second factor (and the platform enforces it)"
+          },
+          "sessionVerified" : {
+            "type" : "boolean",
+            "description" : "This session proved the second factor"
+          },
+          "stepUpValidUntil" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Until when a sensitive action needs no new code; absent when one is needed now"
+          }
+        },
+        "required" : [ "enrolled", "pending", "recoveryCodesLeft", "required", "sessionVerified" ]
+      },
+      "SecondFactorVerifyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "challengeToken" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0
+          },
+          "code" : {
+            "type" : "string",
+            "description" : "6 digits of the authenticator app, or a recovery code such as abcde-fghjk",
+            "maxLength" : 32,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "challengeToken", "code" ]
       },
       "Section" : {
         "type" : "object",
@@ -89012,6 +89494,7 @@
       },
       "TimetableEntryCheck" : {
         "type" : "object",
+        "description" : "ok is true when nothing clashes (a teacher's unavailability is a warning: see 'unavailable', it does not change ok)",
         "properties" : {
           "clashes" : {
             "type" : "array",
@@ -89021,9 +89504,16 @@
           },
           "ok" : {
             "type" : "boolean"
+          },
+          "unavailable" : {
+            "type" : "array",
+            "description" : "Teachers of the lesson that are marked unavailable in that period; placing the lesson needs acknowledgeUnavailable",
+            "items" : {
+              "$ref" : "#/components/schemas/TimetableUnavailableTeacher"
+            }
           }
         },
-        "required" : [ "clashes", "ok" ]
+        "required" : [ "clashes", "ok", "unavailable" ]
       },
       "TimetableEntryCheckRequest" : {
         "type" : "object",
@@ -89068,8 +89558,12 @@
       },
       "TimetableEntryRequest" : {
         "type" : "object",
-        "description" : "A lesson of a DRAFT version: a class has a subject in a period (a LESSON period of the version's bell schedule) on a weekday (1 = Monday to 7), optionally in a room and with up to four teachers (at most one LEAD; the first is the LEAD when no role is given). A class, a teacher and a room can each be in one place per weekday and period: a clash is 409 timetable.clash_class, timetable.clash_teacher or timetable.clash_room, with the clashes in the problem's 'clashes' member. PUT replaces the lesson (this is how a lesson is moved).",
+        "description" : "A lesson of a DRAFT version: a class has a subject in a period (a LESSON period of the version's bell schedule) on a weekday (1 = Monday to 7), optionally in a room and with up to four teachers (at most one LEAD; the first is the LEAD when no role is given). A class, a teacher and a room can each be in one place per weekday and period: a clash is 409 timetable.clash_class, timetable.clash_teacher or timetable.clash_room, with the clashes in the problem's 'clashes' member. A teacher the school marked unavailable in that period (teacher availability, M38) is a 409 timetable.teacher_unavailable with the slots in the problem's 'unavailable' member, unless acknowledgeUnavailable is true (the school knows better: the lesson is then placed). PUT replaces the lesson (this is how a lesson is moved).",
         "properties" : {
+          "acknowledgeUnavailable" : {
+            "type" : "boolean",
+            "description" : "True places the lesson although a teacher is marked unavailable in that period; absent or false refuses it with 409 timetable.teacher_unavailable"
+          },
           "classId" : {
             "type" : "string",
             "format" : "uuid"
@@ -89739,6 +90233,25 @@
           }
         },
         "required" : [ "weekday" ]
+      },
+      "TimetableUnavailableTeacher" : {
+        "type" : "object",
+        "description" : "A teacher the school marked unavailable in the lesson's weekday and period (periodNo is absent when the whole day is marked)",
+        "properties" : {
+          "periodNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "teacherId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "weekday" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "teacherId", "weekday" ]
       },
       "TimetableUnplacedLessons" : {
         "type" : "object",

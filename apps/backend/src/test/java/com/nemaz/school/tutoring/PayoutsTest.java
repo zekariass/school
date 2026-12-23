@@ -63,12 +63,11 @@ class PayoutsTest extends BookingTestSupport {
 				}
 			}
 		}
-		this.tx.executeWithoutResult((status) -> {
-			this.jdbc.execute("set local session_replication_role = replica");
-			this.jdbc.update("delete from tutor_wallet_entries");
-			this.jdbc.update("delete from tutor_payout_requests");
-			this.jdbc.update("delete from tutor_payout_accounts");
-			this.jdbc.update("delete from tutor_payout_methods where code like 'M49_%'");
+		this.databaseAdmin.withoutTriggers((admin) -> {
+			admin.update("delete from tutor_wallet_entries");
+			admin.update("delete from tutor_payout_requests");
+			admin.update("delete from tutor_payout_accounts");
+			admin.update("delete from tutor_payout_methods where code like 'M49_%'");
 		});
 	}
 

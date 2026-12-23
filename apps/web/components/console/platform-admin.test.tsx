@@ -62,6 +62,7 @@ const user = (over: Partial<UserSummary> = {}): UserSummary => ({
   maskedPhone: "+49 *** *** 820",
   maskedEmail: "s***@example.com",
   platformRoles: [],
+  secondFactor: false,
   ...over,
 });
 
@@ -106,6 +107,16 @@ describe("the users screen", () => {
     const locked = view([P.usersSearch, P.usersLock], user({ status: "LOCKED" }));
     expect(locked).toContain(en.console.users.unlock);
     expect(locked).not.toContain(en.console.users.lock);
+  });
+
+  it("offers the second-factor reset only to platform administrators and only for an account that has one (U-51)", () => {
+    const view = (permissions: string[], u = user()) => page(<UserCard user={u} onStatus={() => undefined} />, permissions);
+    const withFactor = user({ secondFactor: true });
+    expect(view([P.usersSearch, P.usersLock], withFactor)).not.toContain(en.secondFactor.console.reset);
+    expect(view([P.usersSearch, P.usersMfaReset], user())).not.toContain(en.secondFactor.console.reset);
+    const admin = view([P.usersSearch, P.usersMfaReset], withFactor);
+    expect(admin).toContain(en.secondFactor.console.reset);
+    expect(admin).toContain(en.secondFactor.console.badge);
   });
 });
 

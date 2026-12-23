@@ -11,11 +11,11 @@ import { getDeviceId } from '@/lib/db/device-id';
 import { offlineCache, setOfflineOwner } from '@/lib/offline/runtime';
 import { queryClient } from '@/lib/query/query-client';
 import { OFFLINE_IDENTITY_KEY } from '@/lib/session/offline-identity';
+import { dataSealer, shredDataKey } from '@/lib/seal/device';
 import { kv } from '@/lib/storage';
 
 import { SyncEngine } from './engine';
 import { sqlOutboxStorage } from './outbox-sql';
-import { shredSealKey, tokenSealer } from './token-seal';
 import { classifyRequestFailure, readBatchResponse, toRequestOperation } from './protocol';
 import type { BatchOutcome, QueuedAttendance, QueuedOperation, SyncEvent } from './types';
 
@@ -57,7 +57,7 @@ async function send(batch: readonly QueuedOperation[]): Promise<BatchOutcome> {
 }
 
 export const syncEngine = new SyncEngine({
-  storage: sqlOutboxStorage(getDatabase, tokenSealer),
+  storage: sqlOutboxStorage(getDatabase, dataSealer),
   transport: send,
   now: () => Date.now(),
   getOwnerId: () => ownerId,
@@ -102,8 +102,9 @@ export async function wipeOfflineData(): Promise<void> {
   if (flushTimer) clearTimeout(flushTimer);
   flushTimer = null;
   setOfflineOwner(null);
-  // The key goes with the rows: sealed card tokens that linger on the disk (free pages, a backup) become unreadable.
-  const results = await Promise.allSettled([syncEngine.clear(), offlineCache.clear(), kv.removeItem(OFFLINE_IDENTITY_KEY), shredSealKey()]);
+  // The key goes with the rows (U-55): whatever sealed value lingers on the disk (the outbox, the offline cache, the remembered
+  // profile, the persisted query cache, card tokens; in free pages or old log frames) becomes unreadable.
+  const results = await Promise.allSettled([syncEngine.clear(), offlineCache.clear(), kv.removeItem(OFFLINE_IDENTITY_KEY), shredDataKey()]);
   for (const result of results) {
     // Nothing is sent without an owner and another user's rows are discarded unsent, so a failed wipe cannot
     // act under another account; it is retried at the next sign-out.

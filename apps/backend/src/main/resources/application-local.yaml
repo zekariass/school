@@ -6,9 +6,15 @@ server:
   port: 8180
 
 spring:
+  # Two database roles, as in a deployment (U-52, docs/ops/Runbook.md section 6.1): Flyway migrates as "school" (the
+  # container's superuser, the owner of the schema), then prepares the runtime login "school_app" (a member of
+  # school_runtime: rows only, no DDL); the application connects as school_app. Dev-only credentials.
   datasource:
     url: jdbc:postgresql://localhost:5442/school
-    username: school
+    username: school_app
+    password: school_app_local_dev
+  flyway:
+    user: school
     password: school
   data:
     redis:
@@ -18,6 +24,11 @@ spring:
     port: 1035   # Mailpit (UI on http://localhost:8035)
 
 school:
+  database:
+    # the login Flyway prepares after migrating (system.startup.DatabaseRoleConfig): the datasource's own
+    runtime:
+      username: ${spring.datasource.username}
+      password: ${spring.datasource.password}
   cors:
     allowed-origins: http://localhost:3100,http://localhost:8081
   auth:
@@ -26,6 +37,15 @@ school:
       allow-ephemeral-key: true
     otp:
       pepper: local-development-pepper-not-a-secret-0123456789
+    mfa:
+      # U-51: off locally, so that the demo seed (npm run seed:local) can sign administrators in with codes. An account that
+      # enrols anyway is asked for its second factor at sign-in. Try the enforcement with SCHOOL_AUTH_MFA_ENFORCE=true.
+      enforce: ${SCHOOL_AUTH_MFA_ENFORCE:false}
+      encryption:
+        # DEVELOPMENT KEY, not a secret: it is in the repository, so a deployed profile refuses it (DeploymentConfigValidator).
+        active-key-id: dev
+        keys:
+          dev: HkqhgikDNBVy3rqRZjFy49zzcVsdIQadoS96EQzVamg=
   storage:
     # SeaweedFS from infra/docker-compose.yml. A phone on Wi-Fi cannot reach "localhost": start the
     # backend with SCHOOL_STORAGE_PUBLIC_ENDPOINT=http://<LAN IP>:8343 for physical-device uploads.

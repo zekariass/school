@@ -3,6 +3,7 @@ package com.nemaz.school.attendance.api;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.attendance.application.AttendanceReports.ExportFile;
 import com.nemaz.school.attendance.application.StaffAttendanceModels.StaffCorrectionRequest;
 import com.nemaz.school.attendance.application.StaffAttendanceModels.StaffDailyReport;
@@ -122,6 +123,7 @@ public class StaffAttendanceController {
 	}
 
 	@GetMapping(BASE + "/reports/daily.csv")
+	@RequiresStepUp
 	@Operation(operationId = "exportStaffAttendanceDailyReport",
 			summary = "The daily summary as a CSV download (UTF-8 with a byte order mark, CRLF, headers in the caller's language). Audited (staff_attendance.report.export), rate limited (10 per 10 minutes, 429 staff_attendance.export_rate_limited). school.staff_attendance.read/manage",
 			responses = @ApiResponse(responseCode = "200", content = @Content(mediaType = "text/csv", schema = @Schema(type = "string"))))
@@ -141,6 +143,7 @@ public class StaffAttendanceController {
 	}
 
 	@GetMapping(BASE + "/reports/monthly.csv")
+	@RequiresStepUp
 	@Operation(operationId = "exportStaffAttendanceMonthlyReport",
 			summary = "The monthly summary as a CSV download, with the same rules as the daily one (audited, rate limited, at most 50000 rows). school.staff_attendance.read/manage",
 			responses = @ApiResponse(responseCode = "200", content = @Content(mediaType = "text/csv", schema = @Schema(type = "string"))))

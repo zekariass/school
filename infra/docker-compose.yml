@@ -6,7 +6,9 @@
 # local projects (5432/6379/1025/8025/8333 are commonly taken).
 #
 #   Service     Host port        Purpose
-#   postgres    5442             PostgreSQL 18 (DB "school", user/pass "school")
+#   postgres    5442             PostgreSQL 18 (DB "school", user/pass "school": the superuser, which owns the schema and
+#                                runs Flyway; the backend's local profile connects as the runtime login "school_app",
+#                                which Flyway creates on the first start: rows only, no DDL; U-52)
 #   redis       6390             Cache, rate limits, pub/sub fan-out
 #   s3          8343             SeaweedFS S3 API: local stand-in for Cloudflare R2 (bucket school-media-dev is
 #                                created by the backend's local profile, with CORS for the web app)
