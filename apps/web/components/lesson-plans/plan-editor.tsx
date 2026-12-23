@@ -23,6 +23,7 @@ import { buildOverwriteBody, buildUpdateBody, parentLevel, titleProblem, type Ed
 import { lpk, updatePlan } from "@/lib/lesson-plans/queries";
 import { LIMITS, type Plan, type TemplateField, type UpdateRequest } from "@/lib/lesson-plans/types";
 import { useParentChoices } from "./use-lesson-plans";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The author's editor: the title, the plan one level up, and one card per section of the plan's template. What is typed
@@ -127,9 +128,9 @@ export function PlanEditor({ plan, onClose, onReload }: { plan: Plan; onClose: (
       data-testid="lesson-plan-editor"
     >
       {startsNewRevision(base.status) ? (
-        <p role="status" className="rounded-2xl border bg-accent p-3 text-sm font-medium text-accent-foreground">
+        <Notice tone="info" role="status">
           {t("newRevisionNote")}
-        </p>
+        </Notice>
       ) : null}
       <p className="text-sm text-muted-foreground">{t("learnerNote")}</p>
 
@@ -163,13 +164,12 @@ export function PlanEditor({ plan, onClose, onReload }: { plan: Plan; onClose: (
       ))}
 
       {conflict ? (
-        <div role="alert" className="flex flex-col gap-3 rounded-2xl bg-destructive/10 p-4 text-sm" data-testid="lesson-plan-conflict">
+        <Notice tone="danger" role="alert" data-testid="lesson-plan-conflict">
           <p className="font-medium text-destructive">{t("conflict")}</p>
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
               variant="outline"
-              className="min-h-11"
               disabled={save.isPending || plan.version === base.version}
               onClick={() => {
                 setError(null);
@@ -179,25 +179,25 @@ export function PlanEditor({ plan, onClose, onReload }: { plan: Plan; onClose: (
             >
               {t("overwrite")}
             </Button>
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => setDiscarding(true)}>
+            <Button type="button" variant="outline" onClick={() => setDiscarding(true)}>
               {t("useLatest")}
             </Button>
           </div>
-        </div>
+        </Notice>
       ) : error ? (
         <ProblemNotice error={error} fallback={t("failed")} />
       ) : showProblems && (Object.keys(local).length > 0 || titleIssue) ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {t("checkSections")}
-        </p>
+        </Notice>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" className="min-h-11" disabled={save.isPending} data-testid="lesson-plan-save">
+        <Button type="submit" disabled={save.isPending} data-testid="lesson-plan-save">
           {save.isPending ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : null}
           {t("save")}
         </Button>
-        <Button type="button" variant="outline" className="min-h-11" disabled={save.isPending} onClick={() => (dirty ? setDiscarding(true) : onClose())}>
+        <Button type="button" variant="outline" disabled={save.isPending} onClick={() => (dirty ? setDiscarding(true) : onClose())}>
           {t("cancel")}
         </Button>
       </div>
@@ -254,7 +254,7 @@ function SectionCard({
       ) : (
         <div className="flex flex-col gap-3" data-testid={`lesson-plan-input-${field.key}`}>
           {rows.map((row, index) => (
-            <div key={row.key} className="flex flex-col gap-2 rounded-2xl border p-3 sm:flex-row sm:items-start">
+            <div key={row.key} className="flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-start">
               <Textarea
                 aria-label={t("activityDescription", { number: index + 1 })}
                 aria-describedby={describedBy}
@@ -286,7 +286,7 @@ function SectionCard({
             </div>
           ))}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <Button type="button" variant="outline" className="min-h-11" disabled={rows.length >= LIMITS.activities} onClick={() => onRows([...rows, newRow()])}>
+            <Button type="button" variant="outline" disabled={rows.length >= LIMITS.activities} onClick={() => onRows([...rows, newRow()])}>
               <PlusIcon aria-hidden />
               {t("addActivity")}
             </Button>

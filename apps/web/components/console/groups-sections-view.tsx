@@ -53,7 +53,7 @@ function Sections() {
         {t("toMarketplace")}
       </Link>
       <PageHeader icon={SECTION_ICONS.marketplace} title={t("title")} description={t("subtitle")} />
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-3">
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-3">
         <ChipGroup<string>
           label={t("filters.status")}
           testId="ops-group-status"
@@ -82,7 +82,7 @@ export function SectionRow({ section }: { section: PlatformSection }) {
   const when = useWhen();
   return (
     <li data-testid="ops-group-row" data-status={section.status}>
-      <Link href={opsSectionHref(section.id ?? "")} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 hover:bg-accent/40">
+      <Link href={opsSectionHref(section.id ?? "")} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 hover:bg-accent/40">
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{when.range(firstInstantOf(section), undefined) || (section.firstSessionOn ?? "")}</p>
           <p className="mt-1 text-sm text-muted-foreground">

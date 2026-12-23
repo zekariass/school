@@ -9,6 +9,7 @@ import { collectionPath } from "@/lib/portfolio/paths";
 import { fetchStudentCollections, pfk } from "@/lib/portfolio/queries";
 import { CollectionFormDialog } from "./collection-form";
 import { CollectionList } from "./collection-list";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The student's own collections. "New collection" appears when the API says the student may curate
@@ -28,9 +29,9 @@ export function StudentCollections({ schoolId, studentId, mayCurate }: { schoolI
           {t("new")}
         </Button>
       ) : (
-        <p role="note" className="rounded-xl bg-muted p-3 text-sm">
+        <Notice tone="neutral" role="note">
           {t("createOff")}
-        </p>
+        </Notice>
       )}
       <CollectionList
         queryKey={pfk.collections(schoolId, studentId)}

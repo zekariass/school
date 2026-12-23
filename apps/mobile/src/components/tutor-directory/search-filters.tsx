@@ -29,7 +29,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 import { ChipSelect } from '../tutoring/chips';
 import { FilterSection } from '../tutoring/filter-section';
 import { ActiveFilters, RemovableChip } from '../tutoring/removable-chip';
-import { Button, Sheet, Text, TextField } from '../ui';
+import { Button, ButtonRow, SectionLabel, Sheet, Text, TextField } from '../ui';
 
 import { ChoiceField } from './choice-field';
 
@@ -47,7 +47,7 @@ interface AreaStep {
  */
 export function SearchFilters({ currency, lengths, onSearch }: { currency: Currency | undefined; lengths: readonly number[]; onSearch: (params: SearchParams) => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget, text } = useAppTheme();
+  const { colors, radiusRoles, controlHeights, borderWidths, spacing, minTouchTarget, text } = useAppTheme();
   const [draft, setDraft] = useState<FilterDraft>(EMPTY_FILTERS);
   const [areaPath, setAreaPath] = useState<AreaStep[]>([]);
   const [open, setOpen] = useState(false);
@@ -98,20 +98,20 @@ export function SearchFilters({ currency, lengths, onSearch }: { currency: Curre
         <View
           style={{
             flex: 1,
-            minHeight: minTouchTarget + 8,
+            minHeight: controlHeights.primary,
             flexDirection: 'row',
             alignItems: 'center',
-            borderRadius: radii.full,
-            borderWidth: error ? 2 : 1,
+            borderRadius: radiusRoles.control,
+            borderWidth: error ? borderWidths.focus : borderWidths.control,
             borderColor: error ? colors.destructive : colors.input,
-            backgroundColor: colors.card,
+            backgroundColor: colors.raised,
             paddingStart: spacing[4],
           }}>
           <TextInput
             accessibilityLabel={t('mobile.tutoring.find.words')}
             accessibilityHint={t('mobile.tutoring.find.wordsHint')}
             placeholder={t('mobile.tutoring.find.placeholder')}
-            placeholderTextColor={colors.mutedForeground}
+            placeholderTextColor={colors.tertiaryForeground}
             selectionColor={colors.primary}
             maxFontSizeMultiplier={INPUT_FONT_SCALE_CAP}
             value={draft.q}
@@ -128,7 +128,7 @@ export function SearchFilters({ currency, lengths, onSearch }: { currency: Curre
             onPress={search}
             hitSlop={4}
             style={{ width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center' }}>
-            <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={20} tintColor={colors.primary} />
+            <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={20} tintColor={colors.brand} />
           </Pressable>
         </View>
         <Pressable
@@ -138,19 +138,19 @@ export function SearchFilters({ currency, lengths, onSearch }: { currency: Curre
           onPress={() => setOpen(true)}
           hitSlop={4}
           style={{
-            width: minTouchTarget + 8,
-            height: minTouchTarget + 8,
-            borderRadius: radii.full,
+            width: controlHeights.primary,
+            height: controlHeights.primary,
+            borderRadius: radiusRoles.control,
             alignItems: 'center',
             justifyContent: 'center',
-            borderWidth: 1,
+            borderWidth: count > 0 ? borderWidths.focus : borderWidths.control,
             borderColor: count > 0 ? colors.primary : colors.input,
-            backgroundColor: count > 0 ? colors.accent : colors.card,
+            backgroundColor: count > 0 ? colors.primarySoft : colors.raised,
           }}>
           <SymbolView
             name={{ ios: 'slider.horizontal.3', android: 'tune', web: 'tune' }}
             size={22}
-            tintColor={count > 0 ? colors.accentForeground : colors.primary}
+            tintColor={colors.brand}
           />
           {count > 0 ? (
             <View
@@ -185,10 +185,10 @@ export function SearchFilters({ currency, lengths, onSearch }: { currency: Curre
           title={t('mobile.tutoring.filters.title')}
           onClose={() => setOpen(false)}
           footer={
-            <>
+            <ButtonRow gap={spacing[3]}>
+              <Button variant="secondary" label={t('mobile.tutoring.filters.reset')} onPress={reset} />
               <Button label={t('mobile.tutoring.filters.apply')} onPress={search} />
-              <Button variant="ghost" label={t('mobile.tutoring.filters.reset')} onPress={reset} />
-            </>
+            </ButtonRow>
           }>
           <FilterFields draft={draft} set={set} areaPath={areaPath} onArea={setAreaPath} currency={currency} lengths={lengths} problems={tried ? problems : {}} counts={sectionCounts(draft, areaPath.length > 0)} />
         </Sheet>
@@ -420,6 +420,7 @@ function AreaLevel({ depth, path, onChange }: { depth: number; path: readonly Ar
  */
 function ActiveChips({ draft, areaPath, currency, onRemove, onReset }: { draft: FilterDraft; areaPath: readonly AreaStep[]; currency: Currency | undefined; onRemove: (key: FilterKey) => void; onReset: () => void }) {
   const t = useTranslations();
+  const { spacing } = useAppTheme();
   const { locale } = usePreferences();
   const curriculum = useCurriculum();
   const keys = activeFilterKeys(draft, areaPath.length > 0);
@@ -459,7 +460,8 @@ function ActiveChips({ draft, areaPath, currency, onRemove, onReset }: { draft: 
     }
   };
   return (
-    <View style={{ gap: 2 }}>
+    <View style={{ gap: spacing[2] }}>
+      <SectionLabel label={t('mobile.tutoring.filters.active')} />
       <ActiveFilters label={t('mobile.tutoring.filters.active')}>
         {keys.map((key) => (
           <RemovableChip key={key} label={label(key)} onRemove={() => onRemove(key)} />

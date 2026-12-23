@@ -12,7 +12,7 @@ import { useClassFeed, useClassStories, useFeedCapabilities, useSchoolFeed, useS
 import { DEFAULT_FEED_TAB, TAB_EMPTY_KEY, type FeedTab } from '@/lib/feed/tabs';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Button } from '../ui';
+import { Button, ButtonRow } from '../ui';
 
 import { FeedAnnouncementCard } from './announcement-card';
 import { FeedHeader, type HeaderSwitcher } from './feed-header';
@@ -74,16 +74,12 @@ export function ClassFeed({ schoolId, classId, schoolName, className, switcher, 
           {can?.canPost ? <Button label={t('mobile.feed.newPost')} onPress={() => compose('post')} /> : null}
           {can?.canContribute ? <Button label={t('mobile.feed.contribute.action')} variant="secondary" onPress={() => compose('contribution')} /> : null}
           {can?.canPost || can?.canContribute || can?.canModerate ? (
-            <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-              <View style={{ flex: 1 }}>
-                <Button variant="ghost" label={t('mobile.feed.myPosts.title')} onPress={() => router.push({ pathname: '/feed/my-posts', params: { schoolId, classId } })} />
-              </View>
+            <ButtonRow gap={spacing[2]}>
+              <Button variant="ghost" label={t('mobile.feed.myPosts.title')} onPress={() => router.push({ pathname: '/feed/my-posts', params: { schoolId, classId } })} />
               {can?.canModerate ? (
-                <View style={{ flex: 1 }}>
-                  <Button variant="ghost" label={t('mobile.feed.approvals.title')} onPress={() => router.push({ pathname: '/feed/approvals', params: { schoolId, classId } })} />
-                </View>
+                <Button variant="ghost" label={t('mobile.feed.approvals.title')} onPress={() => router.push({ pathname: '/feed/approvals', params: { schoolId, classId } })} />
               ) : null}
-            </View>
+            </ButtonRow>
           ) : null}
         </View>
       </View>
@@ -94,7 +90,6 @@ export function ClassFeed({ schoolId, classId, schoolName, className, switcher, 
       query={feed.query}
       posts={feed.posts}
       band={band}
-      statusStrip={insetTop}
       header={header}
       translationEnabled={can?.translationEnabled ?? false}
       timeZone={can?.timeZone}
@@ -159,7 +154,6 @@ export function SchoolFeed({ schoolId, schoolName, switcher, insetTop = false, e
       query={feed.query}
       posts={feed.posts}
       band={band}
-      statusStrip={insetTop}
       header={header}
       translationEnabled={can?.translationEnabled ?? false}
       timeZone={can?.timeZone}

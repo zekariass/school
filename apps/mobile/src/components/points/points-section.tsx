@@ -35,7 +35,7 @@ export function PointsSection({ title, note, section, schoolId, studentId, kind,
   return (
     <Card accessibilityLabel={`${title}, ${t('mobile.points.section.total', { total: formatSigned(total) })}`}>
       <Text variant="heading">{title}</Text>
-      {note ? <Text tone="muted">{note}</Text> : null}
+      {note ? <Text variant="callout" tone="muted">{note}</Text> : null}
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
         <Text variant="title" allowFontScaling={false} style={{ fontSize: 44, lineHeight: 52 }}>
           {total}
@@ -60,6 +60,7 @@ export function PointsSection({ title, note, section, schoolId, studentId, kind,
 
       <Button
         variant="ghost"
+        fullWidth={false}
         label={showTimeline ? t('mobile.points.section.hideTimeline') : t('mobile.points.section.showTimeline')}
         onPress={() => setShowTimeline((current) => !current)}
       />

@@ -31,7 +31,7 @@ type Ending = { kind: 'decline' | 'remove'; entry: RosterPlace } | null;
 export function TutorPlaces({ places, maxLearners }: { places: readonly RosterPlace[]; maxLearners: number | undefined }) {
   const t = useTranslations();
   const { locale } = usePreferences();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const times = useGroupTimes();
   const client = useQueryClient();
   const reasonText = usePlaceReasonText();
@@ -51,14 +51,14 @@ export function TutorPlaces({ places, maxLearners }: { places: readonly RosterPl
         const grade = localName(entry.grade?.name, locale) || entry.gradeLabel || '';
         const detail = [band ? t(`mobile.lessons.tutor.ageBand.${band}`) : '', grade ? t('mobile.tutoring.children.grade', { grade }) : ''].filter(Boolean).join(' · ');
         return (
-          <View key={entry.placeId} style={{ gap: spacing[2], padding: spacing[3], borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+          <View key={entry.placeId} style={{ gap: spacing[2], padding: spacing[3], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
             <PlaceChip status={entry.status} />
             <Text variant="label">{entry.firstName ?? t('mobile.lessons.tutor.learnerFallback')}</Text>
             {detail ? <Text variant="caption">{detail}</Text> : null}
             {entry.status === 'REQUESTED' && entry.answerBy ? <Text variant="caption">{t('mobile.groups.home.tutor.answerBy', { when: times.when(entry.answerBy) })}</Text> : null}
             {actions.accept ? <Button label={t('mobile.groups.home.tutor.accept')} loading={accept.isPending} disabled={accept.isPending} onPress={() => entry.placeId && accept.mutate(entry.placeId)} /> : null}
-            {actions.decline ? <Button variant="ghost" label={t('mobile.groups.home.tutor.decline')} onPress={() => setEnding({ kind: 'decline', entry })} /> : null}
-            {actions.remove ? <Button variant="ghost" label={t('mobile.groups.home.tutor.remove')} onPress={() => setEnding({ kind: 'remove', entry })} /> : null}
+            {actions.decline ? <Button variant="secondary" label={t('mobile.groups.home.tutor.decline')} onPress={() => setEnding({ kind: 'decline', entry })} /> : null}
+            {actions.remove ? <Button variant="secondary" label={t('mobile.groups.home.tutor.remove')} onPress={() => setEnding({ kind: 'remove', entry })} /> : null}
           </View>
         );
       })}

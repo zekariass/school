@@ -22,7 +22,7 @@ export function StudentWork({ schools }: { schools: readonly StudentSchool[] }) 
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">{t("title")}</h1>
+        <h1 className="text-title1">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </header>
       {schools.length > 1 ? (

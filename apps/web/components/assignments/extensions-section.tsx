@@ -45,7 +45,7 @@ export function ExtensionsSection({ schoolId, timeZone, assignment, onExtend }: 
     <section aria-labelledby="assignment-extensions-title" className="flex flex-col gap-3" data-testid="assignment-extensions">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="assignment-extensions-title" className="text-xl font-bold">
+          <h2 id="assignment-extensions-title" className="text-title2">
             {t("title")}
           </h2>
           <p className="text-sm text-muted-foreground">{t("help")}</p>
@@ -66,8 +66,8 @@ export function ExtensionsSection({ schoolId, timeZone, assignment, onExtend }: 
       ) : (
         <ul className="flex flex-col gap-2">
           {items.map((x) => (
-            <li key={x.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3" data-testid="extension-row">
-              <CalendarClockIcon className="size-5 text-primary" aria-hidden />
+            <li key={x.id} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3" data-testid="extension-row">
+              <CalendarClockIcon className="size-5 text-brand" aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{label(x)}</p>
                 <p className="text-sm text-muted-foreground">

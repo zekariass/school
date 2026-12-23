@@ -20,7 +20,7 @@ export function DirectoryEntryCard() {
     <Card data-testid="directory-entry">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <SearchIcon className="size-5 text-primary" aria-hidden />
+          <SearchIcon className="size-5 text-brand" aria-hidden />
           {t("title")}
         </CardTitle>
         <CardDescription>{t("hint")}</CardDescription>

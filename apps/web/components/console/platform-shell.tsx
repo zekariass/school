@@ -25,7 +25,7 @@ export function PlatformShell({
       <div className="flex min-h-dvh">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
         >
           {skipLabel}
         </a>
@@ -36,7 +36,7 @@ export function PlatformShell({
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
-            <div className="flex h-16 items-center justify-between gap-3 px-4">
+            <div className="flex h-16 items-center justify-between gap-3 px-3 md:px-8">
               <div className="md:hidden">
                 <Brand />
               </div>
@@ -47,7 +47,7 @@ export function PlatformShell({
               <PlatformNav orientation="horizontal" />
             </div>
           </header>
-          <main id="main" className="flex-1 p-4 md:p-8">
+          <main id="main" className="flex-1 p-3 md:p-8">
             {children}
           </main>
         </div>
@@ -60,11 +60,11 @@ export function PlatformShell({
 function ConsoleBadge() {
   const t = useTranslations("console.nav");
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-accent/60 p-3">
-      <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
+    <div className="flex items-center gap-3 rounded-lg bg-primary-soft p-3">
+      <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground">
         <ShieldCheckIcon className="size-5" />
       </span>
-      <p className="min-w-0 text-sm leading-tight font-bold break-words text-accent-foreground">{t("badge")}</p>
+      <p className="min-w-0 text-callout leading-tight font-bold break-words text-brand">{t("badge")}</p>
     </div>
   );
 }

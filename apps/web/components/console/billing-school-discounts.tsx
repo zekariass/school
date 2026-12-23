@@ -59,7 +59,7 @@ export function SchoolDiscountsTab() {
         <FormField label={t("schoolId")} hint={t("schoolIdHint")} error={badId ? t("schoolIdInvalid") : null} className="min-w-72 flex-1">
           {(props) => <Input {...props} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />}
         </FormField>
-        <Button type="submit" className="min-h-11">
+        <Button type="submit">
           <SearchIcon aria-hidden />
           {t("open")}
         </Button>
@@ -78,7 +78,7 @@ function DiscountRow({ discount, onRevoke, onOpen }: { discount: SchoolDiscount;
   const t = useTranslations("console.schoolBilling.discounts");
   const formatDate = useFormatDate();
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-card px-4 py-3" data-testid="school-discount">
+    <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card px-4 py-3" data-testid="school-discount">
       <div className="flex flex-col">
         <span className="font-semibold">
           {discount.schoolName ?? discount.schoolId} · {t("percent", { percent: percentText(discount.percentBasisPoints ?? 0) })}
@@ -91,12 +91,12 @@ function DiscountRow({ discount, onRevoke, onOpen }: { discount: SchoolDiscount;
       <div className="flex items-center gap-2">
         <ToneBadge tone={TONE[discount.state] ?? "neutral"}>{t(`state.${discount.state}`)}</ToneBadge>
         {onOpen ? (
-          <Button variant="outline" className="min-h-11" onClick={onOpen}>
+          <Button variant="outline" onClick={onOpen}>
             {t("openSchool")}
           </Button>
         ) : null}
         {onRevoke && (discount.state === "ACTIVE" || discount.state === "SCHEDULED") ? (
-          <Button variant="outline" className="min-h-11" onClick={onRevoke}>
+          <Button variant="outline" onClick={onRevoke}>
             {t("revoke")}
           </Button>
         ) : null}
@@ -122,10 +122,10 @@ export function SchoolDiscounts({ schoolId }: { schoolId: string }) {
   return (
     <section aria-labelledby="school-discounts-one" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="school-discounts-one" className="text-lg font-extrabold">
+        <h3 id="school-discounts-one" className="font-heading text-heading">
           {t("ofSchool")}
         </h3>
-        <Button className="min-h-11" onClick={() => setAdding(true)} disabled={!list.isSuccess}>
+        <Button onClick={() => setAdding(true)} disabled={!list.isSuccess}>
           <PlusIcon aria-hidden />
           {t("add")}
         </Button>
@@ -238,7 +238,7 @@ function CurrentDiscounts({ onOpen }: { onOpen: (schoolId: string) => void }) {
   const items = list.data?.pages.flatMap((p) => p.items) ?? [];
   return (
     <section aria-labelledby="school-discounts-current" className="flex flex-col gap-3">
-      <h3 id="school-discounts-current" className="text-lg font-extrabold">
+      <h3 id="school-discounts-current" className="font-heading text-heading">
         {t("current")}
       </h3>
       {list.isPending ? <LoadingRows rows={2} /> : null}

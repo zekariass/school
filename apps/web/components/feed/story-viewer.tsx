@@ -174,7 +174,7 @@ export function StoryViewer({ stories, startAt, onClose }: { stories: readonly S
       <div className="mx-auto flex h-full w-full max-w-md flex-col gap-3 p-3 sm:py-6">
         <ol className="flex gap-1" aria-label={t("progress", { number: index + 1, total: ordered.length })}>
           {ordered.map((s, i) => (
-            <li key={s.id} className="h-1 flex-1 overflow-hidden rounded-full bg-background/30">
+            <li key={s.id} className="h-1 flex-1 overflow-hidden rounded-sm bg-background/30">
               <span
                 className="block h-full bg-background"
                 style={{ width: `${i < index ? 100 : i === index ? (reduced ? 100 : progressOf(elapsed, duration) * 100) : 0}%` }}
@@ -211,7 +211,7 @@ export function StoryViewer({ stories, startAt, onClose }: { stories: readonly S
           </Button>
         </header>
 
-        <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl bg-background/10" aria-live="polite">
+        <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-md bg-background/10" aria-live="polite">
           {story.mediaWithheld && !story.media ? (
             <div className="p-4 text-foreground">
               <WithheldPlaceholder />

@@ -15,7 +15,7 @@ export async function generateMetadata() {
 export default function FamilyInvoicePage({ params }: PageProps<"/[locale]/family/fees/invoices/[invoiceId]">) {
   return (
     <FamilyShell>
-      <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+      <Suspense fallback={<Skeleton className="h-96 rounded-md" />}>
         <Invoice params={params} />
       </Suspense>
     </FamilyShell>

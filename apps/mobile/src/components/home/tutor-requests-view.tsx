@@ -59,7 +59,7 @@ function Requests({ status }: { status: HomeStatus | undefined }) {
         <Row key={request.id} request={request} />
       ))}
       {requests.isError ? <Failure error={requests.error} fallback={t('mobile.home.tutorList.loadFailed')} onRetry={() => void requests.fetchNextPage()} /> : null}
-      {requests.hasNextPage && !requests.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={requests.isFetchingNextPage} onPress={() => void requests.fetchNextPage()} /> : null}
+      {requests.hasNextPage && !requests.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={requests.isFetchingNextPage} onPress={() => void requests.fetchNextPage()} /> : null}
     </View>
   );
 }
@@ -67,7 +67,7 @@ function Requests({ status }: { status: HomeStatus | undefined }) {
 function Row({ request }: { request: TutorRequest }) {
   const t = useTranslations();
   const { locale } = usePreferences();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const lessonTime = useLessonTime();
   const ageText = useAgeBandText();
   const first = currentTimes(request);
@@ -85,7 +85,7 @@ function Row({ request }: { request: TutorRequest }) {
       onPress={() => {
         if (request.id) router.push({ pathname: '/tutor-services/home-requests/[requestId]', params: { requestId: request.id } });
       }}
-      style={{ gap: spacing[1], padding: spacing[4], borderRadius: radii['2xl'], borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+      style={{ gap: spacing[1], padding: spacing[4], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
       <HomeStatusChip status={status} />
       <Text variant="heading">{title}</Text>
       {detail ? <Text variant="caption">{detail}</Text> : null}

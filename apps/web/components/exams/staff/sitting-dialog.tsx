@@ -110,7 +110,7 @@ export function SittingDialog({
       <CheckboxField label={t("singleDevice")} hint={t("singleDeviceHint")} checked={state.singleDevice} onChange={(singleDevice) => set({ singleDevice })} />
       <CheckboxField label={t("shuffleQuestions")} checked={state.shuffleQuestions} onChange={(shuffleQuestions) => set({ shuffleQuestions })} />
       <CheckboxField label={t("shuffleOptions")} checked={state.shuffleOptions} onChange={(shuffleOptions) => set({ shuffleOptions })} />
-      <details className="flex flex-col gap-3 rounded-xl bg-muted p-3">
+      <details className="flex flex-col gap-3 rounded-lg bg-muted p-3">
         <summary className="min-h-6 cursor-pointer text-sm font-semibold">{t("advanced")}</summary>
         <div className="mt-3 flex flex-col gap-3">
           <FormField label={t("grace")} hint={t("graceHint")} error={problem("graceInvalid")}>

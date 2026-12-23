@@ -41,7 +41,7 @@ export function CardsList() {
   return (
     <section className="flex flex-col gap-4" aria-labelledby="idcards-list-title" data-testid="idcards-list">
       <div>
-        <h2 id="idcards-list-title" className="text-lg font-bold">
+        <h2 id="idcards-list-title" className="text-heading">
           {t("title")}
         </h2>
         <p className="text-muted-foreground">{t("intro")}</p>
@@ -101,7 +101,7 @@ function CardRow({ card, slug, onRevoke }: { card: IdCard; slug: string; onRevok
   const zone = useDisplayPlace()?.timeZone ?? school.timezone;
   const [today] = useState(() => localDateIn(zone, new Date()));
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border bg-card p-3" data-testid={`idcard-row-${card.id}`}>
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-card p-3" data-testid={`idcard-row-${card.id}`}>
       <MediaImage
         mediaId={card.photoMediaId}
         variant="THUMB"
@@ -114,23 +114,23 @@ function CardRow({ card, slug, onRevoke }: { card: IdCard; slug: string; onRevok
       <div className="min-w-0 flex-1">
         <p className="font-semibold break-words">{card.displayName}</p>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          <Badge variant={card.state === "ACTIVE" ? "default" : card.state === "REVOKED" ? "destructive" : "outline"}>{tc(`state.${card.state as "ACTIVE"}`)}</Badge>
+          <Badge variant={card.state === "ACTIVE" ? "success" : card.state === "REVOKED" ? "destructive" : "outline"}>{tc(`state.${card.state as "ACTIVE"}`)}</Badge>
           {card.subjectType === "STAFF" ? <Badge variant="secondary">{t("staffTag")}</Badge> : null}
           <span className="font-mono">{card.cardNo}</span>
           {card.studentNumber ? <span className="font-mono">{card.studentNumber}</span> : null}
           {card.validUntil ? <span>{tc("validUntil", { date: formatDate(card.validUntil) })}</span> : null}
-          {endsSoon(card, today) ? <Badge variant="secondary">{t("endsSoon")}</Badge> : null}
+          {endsSoon(card, today) ? <Badge variant="warning">{t("endsSoon")}</Badge> : null}
           <span>{card.printedAt ? t("printed") : t("notPrinted")}</span>
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
         {card.subjectType === "STUDENT" && card.studentId ? (
-          <Button variant="outline" size="sm" className="min-h-11" asChild>
+          <Button variant="outline" size="sm" asChild>
             <Link href={studentPagePath(slug, card.studentId)}>{t("openStudent")}</Link>
           </Button>
         ) : null}
         {isLiveCard(card) ? (
-          <Button variant="outline" size="sm" className="min-h-11 text-destructive" onClick={onRevoke} aria-label={t("revokeFor", { name: card.displayName })} data-testid={`idcard-revoke-${card.id}`}>
+          <Button variant="outline" size="sm" className="text-destructive" onClick={onRevoke} aria-label={t("revokeFor", { name: card.displayName })} data-testid={`idcard-revoke-${card.id}`}>
             {tc("revoke")}
           </Button>
         ) : null}

@@ -33,13 +33,13 @@ export function PreferenceMenu() {
   return (
     <>
       <DropdownMenuSub>
-        <DropdownMenuSubTrigger className="min-h-10 gap-2 rounded-lg" data-testid="language-menu">
+        <DropdownMenuSubTrigger className="min-h-10 gap-2 rounded-md" data-testid="language-menu">
           <LanguagesIcon className="size-4" aria-hidden />
           {tLocale("label")}
         </DropdownMenuSubTrigger>
-        <DropdownMenuSubContent className="min-w-40 rounded-xl p-1.5">
+        <DropdownMenuSubContent className="min-w-40 rounded-lg p-1.5">
           {SUPPORTED_LOCALES.map((l) => (
-            <DropdownMenuItem key={l.code} asChild className="min-h-10 rounded-lg">
+            <DropdownMenuItem key={l.code} asChild className="min-h-10 rounded-md">
               <Link
                 href={pathname}
                 locale={l.code}
@@ -56,14 +56,14 @@ export function PreferenceMenu() {
       </DropdownMenuSub>
       {calendars.length >= 2 ? (
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="min-h-10 gap-2 rounded-lg">
+          <DropdownMenuSubTrigger className="min-h-10 gap-2 rounded-md">
             <CalendarDaysIcon className="size-4" aria-hidden />
             {tCalendar("label")}
           </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent className="min-w-44 rounded-xl p-1.5">
+          <DropdownMenuSubContent className="min-w-44 rounded-lg p-1.5">
             <DropdownMenuRadioGroup value={calendar} onValueChange={(value) => isCalendarPreference(value) && setCalendar(value)}>
               {calendars.map((value) => (
-                <DropdownMenuRadioItem key={value} value={value} className="min-h-10 rounded-lg">
+                <DropdownMenuRadioItem key={value} value={value} className="min-h-10 rounded-md">
                   {tCalendar(value)}
                 </DropdownMenuRadioItem>
               ))}
@@ -72,20 +72,20 @@ export function PreferenceMenu() {
         </DropdownMenuSub>
       ) : null}
       <DropdownMenuSub>
-        <DropdownMenuSubTrigger className="min-h-10 gap-2 rounded-lg">
+        <DropdownMenuSubTrigger className="min-h-10 gap-2 rounded-md">
           <SunIcon className="size-4 dark:hidden" aria-hidden />
           <MoonIcon className="hidden size-4 dark:block" aria-hidden />
           {tTheme("label")}
         </DropdownMenuSubTrigger>
-        <DropdownMenuSubContent className="min-w-40 rounded-xl p-1.5">
+        <DropdownMenuSubContent className="min-w-40 rounded-lg p-1.5">
           <DropdownMenuRadioGroup value={theme} onValueChange={(value) => isThemePreference(value) && setTheme(value)}>
-            <DropdownMenuRadioItem value="light" className="min-h-10 rounded-lg">
+            <DropdownMenuRadioItem value="light" className="min-h-10 rounded-md">
               <SunIcon aria-hidden /> {tTheme("light")}
             </DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="dark" className="min-h-10 rounded-lg">
+            <DropdownMenuRadioItem value="dark" className="min-h-10 rounded-md">
               <MoonIcon aria-hidden /> {tTheme("dark")}
             </DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="system" className="min-h-10 rounded-lg">
+            <DropdownMenuRadioItem value="system" className="min-h-10 rounded-md">
               <MonitorIcon aria-hidden /> {tTheme("system")}
             </DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>

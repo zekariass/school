@@ -12,7 +12,7 @@ export function LimitsNotice({ context, methods }: { context: "settings" | "card
   const t = useTranslations("school.attendanceQr.limits");
   const limits = limitNotices(context, methods);
   return (
-    <aside role="note" aria-label={t("title")} className="flex flex-col gap-2 rounded-xl border border-info/40 bg-info/10 p-3 text-sm" data-testid="limits-notice">
+    <aside role="note" aria-label={t("title")} className="flex flex-col gap-2 rounded-lg border border-info/40 bg-info/10 p-3 text-sm" data-testid="limits-notice">
       <p className="flex items-center gap-2 font-semibold">
         <InfoIcon className="size-4 shrink-0 text-info" aria-hidden />
         {t("title")}

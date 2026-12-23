@@ -20,6 +20,9 @@ import { DecisionDialog, ReasonActionDialog } from "./case-dialogs";
 import { ContentPanel } from "./content-panel";
 import { NothingHere } from "./nothing-here";
 import { useModerationScope } from "./scope";
+import { Notice } from "@/components/ui/notice";
+import { ChipCheck } from "@/components/ui/chip";
+import { cn } from "@/lib/utils";
 
 type Dialog = { kind: "decide"; initial?: Decision } | { kind: "reason"; action: ReasonAction };
 
@@ -97,7 +100,7 @@ function CaseBody({ detail, caseId }: { detail: CaseDetail; caseId: string }) {
   return (
     <>
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold">{t(`title.${knownOr(summary?.targetType, QUEUE_TARGETS, "POST")}`)}</h1>
+        <h1 className="text-title1">{t(`title.${knownOr(summary?.targetType, QUEUE_TARGETS, "POST")}`)}</h1>
         <p className="flex flex-wrap items-center gap-2" data-testid="case-facts">
           <Pill tone={urgent ? "urgent" : "muted"}>{tq(`priority.${knownOr(summary?.priority, PRIORITIES, "NORMAL")}`)}</Pill>
           <Pill tone="primary">{tq(`status.${knownOr(summary?.status, ["OPEN", "ASSIGNED", "RESOLVED", "ESCALATED"] as const, "OPEN")}`)}</Pill>
@@ -124,12 +127,12 @@ function CaseBody({ detail, caseId }: { detail: CaseDetail; caseId: string }) {
       </header>
 
       {actionError ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="case-action-error">
+        <Notice tone="danger" role="alert" data-testid="case-action-error">
           {actionError}
-        </p>
+        </Notice>
       ) : null}
 
-      <section aria-label={t("actions")} className="flex flex-wrap items-center gap-2 rounded-2xl border bg-card p-3" data-testid="case-controls">
+      <section aria-label={t("actions")} className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-3" data-testid="case-controls">
         {controls.assignToMe ? (
           <Button type="button" size="sm" variant="outline" onClick={() => assign.mutate()} disabled={assign.isPending} data-testid="case-assign">
             {t("assignToMe")}
@@ -180,8 +183,9 @@ function CaseBody({ detail, caseId }: { detail: CaseDetail; caseId: string }) {
               aria-pressed={summary.priority === value}
               disabled={priority.isPending}
               onClick={() => summary.priority !== value && priority.mutate(value)}
-              className={summary.priority === value ? "min-h-9 rounded-full border border-primary bg-primary px-3 text-sm font-semibold text-primary-foreground" : "min-h-9 rounded-full border px-3 text-sm font-semibold hover:bg-accent"}
+              className={cn("inline-flex min-h-9 items-center gap-2 rounded-full border-2 px-3 text-sm font-semibold", summary.priority === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
             >
+              <ChipCheck selected={summary.priority === value} />
               {tq(`priority.${value}`)}
             </button>
           ))}
@@ -210,12 +214,12 @@ export function ReportsList({ reports, identityVisible }: { reports: readonly Ca
   const tRole = useTranslations("moderation.roles");
   return (
     <section aria-label={t("title")} className="flex flex-col gap-2" data-testid="case-reports">
-      <h2 className="text-lg font-bold">{t("title")}</h2>
+      <h2 className="text-heading">{t("title")}</h2>
       {identityVisible ? <p className="text-sm text-muted-foreground">{t("identityVisible")}</p> : <p className="text-sm text-muted-foreground">{t("identityHidden")}</p>}
       {reports.length === 0 ? <EmptyNotice>{t("none")}</EmptyNotice> : null}
       <ul className="flex flex-col gap-2">
         {reports.map((r, index) => (
-          <li key={`${r.createdAt}-${index}`} className="flex flex-col gap-1 rounded-xl border bg-card p-3" data-testid="case-report">
+          <li key={`${r.createdAt}-${index}`} className="flex flex-col gap-1 rounded-lg border bg-card p-3" data-testid="case-report">
             <p className="flex flex-wrap items-center gap-x-2 text-sm">
               <span className="font-semibold">{tr(reasonKey(r.reasonCode))}</span>
               <span className="text-muted-foreground">{t("by", { role: tRole(roleKey(r.reporterRole)) })}</span>
@@ -245,13 +249,13 @@ export function HistoryList({ actions, userId }: { actions: readonly CaseAction[
   const sorted = [...actions].sort((a, b) => (a.createdAt ?? "").localeCompare(b.createdAt ?? ""));
   return (
     <section aria-label={t("title")} className="flex flex-col gap-2" data-testid="case-history">
-      <h2 className="text-lg font-bold">{t("title")}</h2>
+      <h2 className="text-heading">{t("title")}</h2>
       {sorted.length === 0 ? <EmptyNotice>{t("none")}</EmptyNotice> : null}
       <ol className="flex flex-col gap-2">
         {sorted.map((a, index) => {
           const key = actionKey(a.action);
           return (
-            <li key={a.id ?? index} className="flex flex-col gap-1 rounded-xl border bg-card p-3" data-testid="case-action">
+            <li key={a.id ?? index} className="flex flex-col gap-1 rounded-lg border bg-card p-3" data-testid="case-action">
               <p className="flex flex-wrap items-center gap-x-2 text-sm">
                 <span className="font-semibold">{key === "OTHER" ? t("other") : tDecision(key)}</span>
                 {a.level ? <span className="text-muted-foreground">{t(`level.${a.level === "PLATFORM" ? "PLATFORM" : "SCHOOL"}`)}</span> : null}

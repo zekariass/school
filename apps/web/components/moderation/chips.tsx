@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { ChipCheck } from "@/components/ui/chip";
 
 /** A row of mutually exclusive filter chips (`aria-pressed`), the same look as the other lists. */
 export function ChipGroup<T extends string>({
@@ -27,10 +28,11 @@ export function ChipGroup<T extends string>({
           onClick={() => onChange(option.value)}
           data-testid={testId ? `${testId}-${option.value || "any"}` : undefined}
           className={cn(
-            "min-h-9 rounded-full border px-3 text-sm font-semibold",
-            value === option.value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
+            "inline-flex min-h-9 items-center justify-center gap-2 rounded-full border-2 px-3 text-sm font-semibold",
+            value === option.value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft",
           )}
         >
+          <ChipCheck selected={value === option.value} />
           {option.label}
         </button>
       ))}
@@ -46,7 +48,7 @@ export function Pill({ tone = "muted", children, testId }: { tone?: "muted" | "u
       className={cn(
         "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold",
         tone === "urgent" && "bg-destructive/10 text-destructive",
-        tone === "primary" && "bg-primary/10 text-primary",
+        tone === "primary" && "bg-primary/10 text-brand",
         tone === "muted" && "bg-secondary text-secondary-foreground",
       )}
     >

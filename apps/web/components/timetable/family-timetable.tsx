@@ -35,8 +35,8 @@ export function FamilyTimetable({ initialDate, studentId }: { initialDate?: stri
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="flex items-center gap-3 text-2xl font-bold">
-        <CalendarClockIcon className="size-6 text-primary" aria-hidden />
+      <h1 className="flex items-center gap-3 text-title1">
+        <CalendarClockIcon className="size-6 text-brand" aria-hidden />
         {t("title")}
       </h1>
       <div className="flex flex-wrap gap-4">
@@ -91,7 +91,7 @@ export function FamilyTimetableLink({ schoolIds, studentId }: { schoolIds: reado
   return (
     <Link
       href={`/family/timetable?child=${studentId}`}
-      className="inline-flex min-h-11 items-center gap-2 self-start rounded-xl border px-4 text-sm font-semibold hover:bg-accent"
+      className="inline-flex min-h-11 items-center gap-2 self-start rounded-md border px-4 text-sm font-semibold hover:bg-accent"
       data-testid="child-timetable-link"
     >
       <CalendarClockIcon className="size-4" aria-hidden />

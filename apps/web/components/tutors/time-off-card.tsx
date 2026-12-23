@@ -67,7 +67,7 @@ export function TimeOffCard({ profile, today: todayOverride }: { profile: TutorP
               const range = item.startsOn === item.endsOn ? formatDate(item.startsOn ?? "") : t("range", { from: formatDate(item.startsOn ?? ""), to: formatDate(item.endsOn ?? "") });
               const window = item.startTime && item.endTime ? ` · ${clockTime(item.startTime)} – ${clockTime(item.endTime)}` : "";
               return (
-                <li key={item.id} className="flex items-center justify-between gap-2 rounded-2xl border px-3 py-1">
+                <li key={item.id} className="flex items-center justify-between gap-2 rounded-lg border px-3 py-1">
                   <span>
                     {range}
                     {window}
@@ -107,7 +107,7 @@ export function TimeOffCard({ profile, today: todayOverride }: { profile: TutorP
           </div>
           {add.isError ? <InlineProblem error={add.error} fallback={tutors("saveFailed")} /> : null}
           <div>
-            <Button type="submit" variant="outline" className="min-h-11" disabled={add.isPending}>
+            <Button type="submit" variant="outline" disabled={add.isPending}>
               <PlusIcon className="size-4" aria-hidden />
               {t("add")}
             </Button>

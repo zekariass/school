@@ -59,20 +59,20 @@ function SchoolPlanSection({ plan, countries }: { plan: BillingPlan; countries: 
   const digits = currencyDigitsOf(countries);
   const visible = (prices.data?.prices ?? []).filter((p) => p.state === "CURRENT" || p.state === "SCHEDULED");
   return (
-    <section aria-labelledby={`school-plan-${plan.code}`} className="flex flex-col gap-3 rounded-3xl border bg-card p-4" data-testid="school-plan">
+    <section aria-labelledby={`school-plan-${plan.code}`} className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="school-plan">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span aria-hidden className="grid size-11 place-items-center rounded-2xl bg-accent">
-            <LayersIcon className="size-6 text-primary" />
+          <span aria-hidden className="grid size-11 place-items-center rounded-md bg-accent">
+            <LayersIcon className="size-6 text-brand" />
           </span>
           <div>
-            <h3 id={`school-plan-${plan.code}`} className="text-xl font-extrabold">
+            <h3 id={`school-plan-${plan.code}`} className="font-heading text-title2">
               {plan.name}
             </h3>
             <p className="font-mono text-xs text-muted-foreground">{plan.code}</p>
           </div>
         </div>
-        <Button className="min-h-11" onClick={() => setAdding(true)}>
+        <Button onClick={() => setAdding(true)}>
           <PlusIcon aria-hidden />
           {t("prices.add")}
         </Button>
@@ -109,7 +109,7 @@ function PriceVersion({ price, countryName, digits, onRetire }: { price: PlanPri
   const money = (minor: number) => formatMoney(minor, price.currencyCode, locale, digits);
   const mode = (SCHOOL_PRICING_MODES as readonly string[]).includes(price.pricingMode) ? (price.pricingMode as SchoolPricingMode) : "FLAT";
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border p-3" data-testid="school-price">
+    <li className="flex flex-col gap-2 rounded-lg border p-3" data-testid="school-price">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-semibold">{countryName}</span>
         <ToneBadge tone={STATE_TONE[price.state] ?? "neutral"}>{t(`state.${price.state}`)}</ToneBadge>
@@ -292,7 +292,7 @@ function AddSchoolPriceDialog({ plan, countries, onClose }: { plan: BillingPlan;
               </div>
             );
           })}
-          <Button type="button" variant="outline" className="min-h-11 w-fit" onClick={() => setRows((all) => [...all, { ...EMPTY_ROW }])}>
+          <Button type="button" variant="outline" className="w-fit" onClick={() => setRows((all) => [...all, { ...EMPTY_ROW }])}>
             <PlusIcon aria-hidden />
             {t("prices.addRow")}
           </Button>

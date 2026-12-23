@@ -11,7 +11,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 /** Badges a student earned (class and school points only; home points never earn them). */
 export function BadgesSection({ badges }: { badges: readonly StudentBadge[] }) {
   const t = useTranslations();
-  const { colors, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const format = useFormatInstant();
 
   return (
@@ -30,16 +30,16 @@ export function BadgesSection({ badges }: { badges: readonly StudentBadge[] }) {
                 accessibilityLabel={[badge.name, badge.description, t('mobile.points.badges.earned', { date: format(badge.awardedAt) })]
                   .filter(Boolean)
                   .join(', ')}
-                style={{ width: '47%', alignItems: 'center', gap: spacing[1], padding: spacing[3], borderRadius: 20, backgroundColor: colors.accent }}>
+                style={{ width: '47%', alignItems: 'center', gap: spacing[1], padding: spacing[3], borderRadius: radiusRoles.control, backgroundColor: colors.highlight }}>
                 <SymbolView
                   name={{ ios: icon.ios, android: icon.android, web: icon.android } as SymbolViewProps['name']}
                   size={36}
-                  tintColor={colors.accentForeground}
+                  tintColor={colors.highlightForeground}
                 />
-                <Text variant="label" style={{ textAlign: 'center', color: colors.accentForeground }} numberOfLines={2}>
+                <Text variant="label" style={{ textAlign: 'center', color: colors.highlightForeground }} numberOfLines={2}>
                   {badge.name}
                 </Text>
-                <Text variant="caption" style={{ textAlign: 'center', color: colors.accentForeground }} numberOfLines={1}>
+                <Text variant="caption" style={{ textAlign: 'center', color: colors.highlightForeground }} numberOfLines={1}>
                   {format(badge.awardedAt)}
                 </Text>
               </View>

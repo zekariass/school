@@ -8,6 +8,7 @@ import { INBOX_FILTERS, INBOX_SORTS, acknowledgementCount, badgeCount, type Inbo
 import { cn } from "@/lib/utils";
 import { AnnouncementList } from "./announcement-list";
 import { useAnnouncementSummary } from "./use-announcements";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * `/announcements`: what the school sent to the signed-in person (guardians, students and staff alike), with unread
@@ -25,7 +26,7 @@ export function InboxView() {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">{t("title")}</h1>
+        <h1 className="text-title1">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </header>
 
@@ -41,13 +42,14 @@ export function InboxView() {
                 onClick={() => setFilter(value)}
                 data-testid={`inbox-filter-${value}`}
                 className={cn(
-                  "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold",
-                  filter === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
+                  "inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 text-sm font-semibold",
+                  filter === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft",
                 )}
               >
+                <ChipCheck selected={filter === value} />
                 {t(`filters.${value}`)}
                 {count > 0 ? (
-                  <span className={cn("grid min-w-5 place-items-center rounded-full px-1.5 text-xs font-bold", filter === value ? "bg-primary-foreground text-primary" : "bg-destructive text-white")}>
+                  <span className={cn("grid min-w-5 place-items-center rounded-full px-1.5 text-xs font-bold", filter === value ? "bg-primary-foreground text-brand" : "bg-destructive text-destructive-foreground")}>
                     {count > 99 ? "99+" : count}
                   </span>
                 ) : null}

@@ -18,8 +18,8 @@ export default function FeedStack() {
       <Stack.Screen name="post/[postId]" options={{ title: t('mobile.feed.postTitle') }} />
       <Stack.Screen name="story/[storyId]" options={{ title: t('mobile.feed.story.title'), headerShown: false, presentation: 'transparentModal', animation: 'fade' }} />
       <Stack.Screen name="compose" options={{ title: t('mobile.feed.compose.title'), presentation: 'modal', headerLeft: undefined }} />
-      <Stack.Screen name="my-posts" options={{ title: t('mobile.feed.myPosts.title') }} />
-      <Stack.Screen name="approvals" options={{ title: t('mobile.feed.approvals.title') }} />
+      <Stack.Screen name="my-posts" options={{ headerTitle: '', title: t('mobile.feed.myPosts.title') }} />
+      <Stack.Screen name="approvals" options={{ headerTitle: '', title: t('mobile.feed.approvals.title') }} />
     </Stack>
   );
 }

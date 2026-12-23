@@ -38,6 +38,7 @@ import type { ImportJob, ImportPreview } from "@/lib/school/import/state";
 import { ConfirmDialog } from "../confirm-dialog";
 import { SelectField } from "../fields";
 import { useSchool } from "../school-context";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * Step 2: how the file is read, which column fills which field, how dates are written. "Check the file" saves the
@@ -67,7 +68,7 @@ export function ColumnsStage({ job, onStarted }: { job: ImportJob; onStarted: ()
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h2 className="text-xl font-bold">{t("title")}</h2>
+        <h2 className="text-title2">{t("title")}</h2>
         <p className="text-muted-foreground">{t("help")}</p>
       </div>
 
@@ -187,47 +188,43 @@ function PreviewTable({ preview }: { preview: ImportPreview }) {
   const t = useTranslations("school.import.columns.preview");
   const rows = preview.previewRows.slice(0, 6);
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("title")}</CardTitle>
-      </CardHeader>
-      <CardContent>
+    <section className="flex flex-col gap-3">
+      <h2 className="font-heading text-heading font-bold">{t("title")}</h2>
+      <div>
         {rows.length === 0 ? (
           <EmptyNotice>{t("empty")}</EmptyNotice>
         ) : (
-          <div className="overflow-x-auto rounded-xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-16">{t("row")}</TableHead>
-                  {preview.headers.map((header, index) => (
-                    <TableHead key={index} className="min-w-28">
-                      <span className="text-xs font-normal text-muted-foreground">{columnLetter(index)}</span>
-                      <span className="block">{header || t("noHeading")}</span>
-                    </TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-16">{t("row")}</TableHead>
+                {preview.headers.map((header, index) => (
+                  <TableHead key={index} className="min-w-28">
+                    <span className="text-xs font-normal text-muted-foreground">{columnLetter(index)}</span>
+                    <span className="block">{header || t("noHeading")}</span>
+                  </TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={row.rowNumber} className={row.example ? "text-muted-foreground" : undefined}>
+                  <TableCell className="whitespace-nowrap">
+                    {row.rowNumber}
+                    {row.example ? <Badge variant="outline">{t("example")}</Badge> : null}
+                  </TableCell>
+                  {preview.headers.map((_, index) => (
+                    <TableCell key={index} className="max-w-56 truncate">
+                      {row.cells[index] ?? ""}
+                    </TableCell>
                   ))}
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={row.rowNumber} className={row.example ? "text-muted-foreground" : undefined}>
-                    <TableCell className="whitespace-nowrap">
-                      {row.rowNumber}
-                      {row.example ? <Badge variant="outline">{t("example")}</Badge> : null}
-                    </TableCell>
-                    {preview.headers.map((_, index) => (
-                      <TableCell key={index} className="max-w-56 truncate">
-                        {row.cells[index] ?? ""}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 
@@ -367,7 +364,7 @@ function MappingEditor({
             </p>
           ) : null}
 
-          <ul className="flex flex-col divide-y rounded-xl border">
+          <ul className="flex flex-col divide-y rounded-lg border">
             {preview.fields.map((field) => {
               const requirement = requirementOf(field, preview.requiredFields);
               const index = mapping[field.key];
@@ -393,9 +390,9 @@ function MappingEditor({
           </ul>
 
           {missing.length > 0 ? (
-            <p role="alert" className="rounded-xl bg-warning/15 p-3 text-sm font-medium">
+            <Notice tone="warning" role="alert">
               {t("mapping.missing", { fields: missing.map(nameOf).join(", ") })}
-            </p>
+            </Notice>
           ) : null}
         </CardContent>
       </Card>
@@ -423,9 +420,9 @@ function MappingEditor({
       </Card>
 
       {check.isError ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {errorMessage(check.error, t("saveFailed"))}
-        </p>
+        </Notice>
       ) : null}
 
       <div>

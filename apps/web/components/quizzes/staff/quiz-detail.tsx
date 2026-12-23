@@ -25,6 +25,7 @@ import { QuestionsEditor } from "./questions-editor";
 import { QuestionsList } from "./questions-list";
 import { QuizSettingsDialog } from "./settings-dialog";
 import { useQuiz } from "./use-quizzes";
+import { Notice } from "@/components/ui/notice";
 
 /** The online-exam screens of a quiz are loaded when a school has them. */
 const SittingSection = lazy(() => import("@/components/exams/staff/sitting-section").then((m) => ({ default: m.SittingSection })));
@@ -154,9 +155,9 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
         {t("back")}
       </Button>
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="text-xl font-bold break-words">{quiz.title}</h3>
-        <Badge variant={quiz.status === "PUBLISHED" ? "default" : "outline"}>{t(`status.${quiz.status}`)}</Badge>
-        {quiz.closed ? <Badge variant="secondary">{t("status.closed")}</Badge> : null}
+        <h3 className="text-title2 break-words">{quiz.title}</h3>
+        <Badge variant={quiz.status === "PUBLISHED" ? "success" : "outline"}>{t(`status.${quiz.status}`)}</Badge>
+        {quiz.closed ? <Badge variant="info">{t("status.closed")}</Badge> : null}
       </div>
       {quiz.instructions ? <p className="break-words whitespace-pre-wrap">{quiz.instructions}</p> : null}
 
@@ -218,12 +219,12 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
       </div>
       {can.give && quiz.questions.length === 0 ? <p className="text-sm text-muted-foreground">{t("giveNeedsQuestions")}</p> : null}
       {transferred ? (
-        <p role="status" className="rounded-xl bg-muted p-3 text-sm" data-testid="quiz-transferred">
+        <Notice tone="neutral" role="status" data-testid="quiz-transferred">
           {t("transferred", { saved: transferred.saved, unchanged: transferred.unchanged, conflicts: transferred.conflicts, rejected: transferred.rejected })}
-        </p>
+        </Notice>
       ) : null}
       {quiz.status === "PUBLISHED" && quiz.assessmentStatus !== "PUBLISHED" ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-muted p-3 text-sm">
+        <div className="flex flex-wrap items-center gap-2 rounded-lg bg-muted p-3 text-sm">
           <p className="min-w-0 flex-1">{t("publishHint")}</p>
           <Button type="button" variant="outline" size="sm" onClick={onShowAssessments}>
             {t("goToAssessments")}

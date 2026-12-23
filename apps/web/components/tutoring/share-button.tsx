@@ -18,7 +18,6 @@ export function ShareButton({ tutorId }: { tutorId: string }) {
       <Button
         type="button"
         variant="outline"
-        className="min-h-11"
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(`${window.location.origin}/${locale}/tutor-directory/${tutorId}`);

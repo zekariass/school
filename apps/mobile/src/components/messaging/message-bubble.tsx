@@ -44,7 +44,7 @@ function Bubble({
   canReact: boolean;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radii, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const { locale } = usePreferences();
   const zone = useDisplayZone();
   const personText = useParticipantText();
@@ -67,7 +67,8 @@ function Bubble({
   const author = personText(message.sender, viewer);
   const time = messageTimeText(message.sentAt ?? message.scheduledFor, now, locale, zone);
   const media: FeedMediaItem[] = images.map((image, index) => ({ mediaId: image.mediaId, kind: 'IMAGE', sortOrder: index, variants: [...image.variants] as FeedMediaItem['variants'] }));
-  const bubbleColors = mine ? { bg: colors.accent, fg: colors.accentForeground } : { bg: colors.card, fg: colors.foreground };
+  // Own messages are solid primary (white text); everyone else's sit on the raised surface.
+  const bubbleColors = mine ? { bg: colors.primary, fg: colors.primaryForeground } : { bg: colors.raised, fg: colors.foreground };
 
   const a11yLabel = tombstone
     ? `${mine ? t('mobile.messaging.label.you') : author}. ${message.status === 'HIDDEN' ? t('mobile.messaging.message.hidden') : t('mobile.messaging.message.deleted')}. ${time}`
@@ -89,7 +90,7 @@ function Bubble({
         alignSelf: mine ? 'flex-end' : 'flex-start',
         gap: 4,
         padding: spacing[3],
-        borderRadius: radii.xl,
+        borderRadius: radiusRoles.card,
         backgroundColor: tombstone ? 'transparent' : bubbleColors.bg,
         borderWidth: tombstone ? 1 : mine ? 0 : 1,
         borderStyle: tombstone ? 'dashed' : 'solid',
@@ -101,11 +102,11 @@ function Bubble({
         </Text>
       ) : null}
       {replyTo && !tombstone ? (
-        <View style={{ borderStartWidth: 3, borderStartColor: colors.primary, paddingStart: 8 }}>
-          <Text variant="caption" numberOfLines={1} style={{ fontWeight: '600' }}>
+        <View style={{ borderStartWidth: 3, borderStartColor: mine ? bubbleColors.fg : colors.primary, paddingStart: 8 }}>
+          <Text variant="caption" numberOfLines={1} style={{ fontWeight: '600', color: bubbleColors.fg }}>
             {t('mobile.messaging.message.replyTo', { name: replyTo.author })}
           </Text>
-          <Text variant="caption" numberOfLines={1}>
+          <Text variant="caption" numberOfLines={1} style={{ color: bubbleColors.fg }}>
             {replyTo.snippet ?? t('mobile.messaging.message.replyEarlier')}
           </Text>
         </View>
@@ -154,14 +155,16 @@ function Bubble({
                   style={{
                     minHeight: 32,
                     paddingHorizontal: 8,
-                    borderRadius: radii.full,
+                    borderRadius: radiusRoles.control,
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: 4,
-                    backgroundColor: reaction.mine ? colors.primary : colors.muted,
+                    borderWidth: reaction.mine ? 2 : 0,
+                    borderColor: colors.primary,
+                    backgroundColor: reaction.mine ? colors.primarySoft : mine ? colors.primaryPressed : colors.pressed,
                   }}>
                   <Text>{reaction.emoji}</Text>
-                  <Text variant="caption" style={{ color: reaction.mine ? colors.primaryForeground : colors.foreground }}>
+                  <Text variant="caption" style={{ color: reaction.mine ? colors.brand : mine ? colors.primaryForeground : colors.foreground }}>
                     {reaction.count}
                   </Text>
                 </Pressable>
@@ -171,9 +174,9 @@ function Bubble({
         </>
       )}
       <View style={{ flexDirection: 'row', gap: 8, alignSelf: mine ? 'flex-end' : 'flex-start' }}>
-        {message.editedAt && !tombstone ? <Text variant="caption">{t('mobile.messaging.message.edited')}</Text> : null}
-        <Text variant="caption">{time}</Text>
-        {seen ? <Text variant="caption" tone="primary">{t('mobile.messaging.message.seen')}</Text> : null}
+        {message.editedAt && !tombstone ? <Text variant="caption" style={mine && !tombstone ? { color: bubbleColors.fg } : undefined}>{t('mobile.messaging.message.edited')}</Text> : null}
+        <Text variant="caption" style={mine && !tombstone ? { color: bubbleColors.fg } : undefined}>{time}</Text>
+        {seen ? <Text variant="caption" tone={mine ? undefined : 'primary'} style={mine ? { color: bubbleColors.fg } : undefined}>{t('mobile.messaging.message.seen')}</Text> : null}
       </View>
     </View>
   );
@@ -208,7 +211,7 @@ export const MessageBubble = memo(Bubble);
  */
 function PendingBubble({ entry, onRetry, onDiscard }: { entry: OutboxEntry; onRetry: () => void; onDiscard: () => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const failed = entry.status === 'failed';
   const sending = entry.status === 'sending' || entry.status === 'queued' || entry.status === 'sent';
   const statusText = sending
@@ -219,39 +222,41 @@ function PendingBubble({ entry, onRetry, onDiscard }: { entry: OutboxEntry; onRe
         : entry.problem.detail
       : t('mobile.messaging.pending.retrying');
   return (
-    <View style={{ paddingHorizontal: spacing[4], paddingVertical: 3 }}>
+    <View style={{ paddingHorizontal: spacing[4], paddingVertical: 3, gap: 4 }}>
       <View
         style={{
           maxWidth: '86%',
           alignSelf: 'flex-end',
           gap: 6,
           padding: spacing[3],
-          borderRadius: radii.xl,
-          backgroundColor: colors.accent,
-          borderWidth: sending ? 0 : 1,
-          borderColor: colors.destructive,
+          borderRadius: radiusRoles.card,
+          backgroundColor: colors.primary,
           opacity: sending ? 0.7 : 1,
         }}>
-        {entry.body.length > 0 ? <LinkedText text={entry.body} style={{ color: colors.accentForeground }} /> : null}
-        {entry.mediaIds.length > 0 ? <Text variant="caption">{t('mobile.messaging.message.photos', { count: entry.mediaIds.length })}</Text> : null}
-        <Text variant="caption" tone={sending ? 'muted' : 'destructive'} accessibilityLiveRegion="polite">
-          {statusText}
-        </Text>
-        {!sending ? (
-          <View style={{ flexDirection: 'row', gap: spacing[3] }}>
-            <Pressable accessibilityRole="button" accessibilityLabel={t('mobile.messaging.pending.retryA11y')} onPress={onRetry} style={{ minHeight: 44, justifyContent: 'center' }}>
-              <Text variant="label" tone="primary">
-                {t('mobile.messaging.pending.retry')}
-              </Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={t('mobile.messaging.pending.discardA11y')} onPress={onDiscard} style={{ minHeight: 44, justifyContent: 'center' }}>
-              <Text variant="label" tone="destructive">
-                {t('mobile.messaging.pending.discard')}
-              </Text>
-            </Pressable>
-          </View>
+        {entry.body.length > 0 ? <LinkedText text={entry.body} style={{ color: colors.primaryForeground }} /> : null}
+        {entry.mediaIds.length > 0 ? (
+          <Text variant="caption" style={{ color: colors.primaryForeground }}>
+            {t('mobile.messaging.message.photos', { count: entry.mediaIds.length })}
+          </Text>
         ) : null}
       </View>
+      <Text variant="caption" tone={sending ? 'muted' : 'destructive'} accessibilityLiveRegion="polite" style={{ alignSelf: 'flex-end' }}>
+        {statusText}
+      </Text>
+      {!sending ? (
+        <View style={{ flexDirection: 'row', gap: spacing[3], alignSelf: 'flex-end' }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('mobile.messaging.pending.retryA11y')} onPress={onRetry} style={{ minHeight: 44, justifyContent: 'center' }}>
+            <Text variant="label" tone="primary">
+              {t('mobile.messaging.pending.retry')}
+            </Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('mobile.messaging.pending.discardA11y')} onPress={onDiscard} style={{ minHeight: 44, justifyContent: 'center' }}>
+            <Text variant="label" tone="destructive">
+              {t('mobile.messaging.pending.discard')}
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
     </View>
   );
 }

@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 /** The cashier's desk. The student and invoice in the address are ids only, read inside Suspense (cacheComponents). */
 export default function RecordPaymentPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-lg" />}>
       <RecordPayment />
     </Suspense>
   );

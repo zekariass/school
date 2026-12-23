@@ -41,7 +41,7 @@ export interface ComposerProps {
  */
 export function Composer({ conversationId, maxLength, canAttach, schedule, reply, onCancelReply, onSend, onScheduled }: ComposerProps) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget, text: textStyle } = useAppTheme();
+  const { colors, radii, spacing, minTouchTarget, text: textStyle, radiusRoles } = useAppTheme();
   const [text, setText] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const [attachMenu, setAttachMenu] = useState(false);
@@ -143,7 +143,7 @@ export function Composer({ conversationId, maxLength, canAttach, schedule, reply
             backgroundColor: colors.card,
             borderColor: colors.input,
             borderWidth: 1,
-            borderRadius: radii.xl,
+            borderRadius: radiusRoles.control,
             paddingHorizontal: spacing[3],
             paddingTop: 12,
             paddingBottom: 12,
@@ -184,7 +184,7 @@ export function Composer({ conversationId, maxLength, canAttach, schedule, reply
 }
 
 function RoundButton({ label, ios, android, onPress, disabled, primary }: { label: string; ios: string; android: string; onPress: () => void; disabled?: boolean; primary?: boolean }) {
-  const { colors, minTouchTarget } = useAppTheme();
+  const { colors, minTouchTarget, radiusRoles } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -192,8 +192,8 @@ function RoundButton({ label, ios, android, onPress, disabled, primary }: { labe
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={{ width: minTouchTarget + 4, height: minTouchTarget + 4, borderRadius: (minTouchTarget + 4) / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: primary ? colors.primary : colors.muted, opacity: disabled ? 0.45 : 1 }}>
-      <SymbolView name={{ ios, android, web: android } as never} size={22} tintColor={primary ? colors.primaryForeground : colors.primary} />
+      style={{ width: minTouchTarget + 4, height: minTouchTarget + 4, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: primary ? colors.primary : colors.raised, opacity: disabled ? 0.45 : 1 }}>
+      <SymbolView name={{ ios, android, web: android } as never} size={22} tintColor={primary ? colors.primaryForeground : colors.brand} />
     </Pressable>
   );
 }

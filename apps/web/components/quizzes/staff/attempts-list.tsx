@@ -36,7 +36,7 @@ export function AttemptsList({ schoolId, classId, quizId, canGrade }: { schoolId
           {query.data.map((attempt) => {
             const running = attempt.status === "IN_PROGRESS";
             return (
-              <li key={attempt.id} className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-3 py-2" data-testid="attempt-row">
+              <li key={attempt.id} className="flex flex-wrap items-center gap-3 rounded-md border bg-card px-3 py-2" data-testid="attempt-row">
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold break-words">{attempt.studentName ?? t("unnamed")}</span>
                   <span className="block text-sm text-muted-foreground">
@@ -44,7 +44,7 @@ export function AttemptsList({ schoolId, classId, quizId, canGrade }: { schoolId
                     {attempt.autoSubmitted ? ` · ${t("auto")}` : ""}
                   </span>
                 </span>
-                <Badge variant={attempt.status === "GRADED" ? "default" : attempt.status === "SUBMITTED" ? "secondary" : "outline"}>{t(`status.${attempt.status}`)}</Badge>
+                <Badge variant={attempt.status === "GRADED" ? "success" : attempt.status === "SUBMITTED" ? "secondary" : "outline"}>{t(`status.${attempt.status}`)}</Badge>
                 {attempt.pendingGrading > 0 && !running ? <span className="text-sm font-semibold">{t("waiting", { count: attempt.pendingGrading })}</span> : null}
                 <span className="text-sm">{attempt.score !== undefined && attempt.maxScore !== undefined ? t("score", { score: attempt.score, max: attempt.maxScore }) : t("noScore")}</span>
                 {running ? null : (

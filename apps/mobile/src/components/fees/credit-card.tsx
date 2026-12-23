@@ -8,7 +8,7 @@ import { reversedEntry } from '@/lib/fees/model';
 import type { Credit, CreditEntry } from '@/lib/fees/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Button, Text } from '../ui';
+import { Button, SectionLabel, Text } from '../ui';
 
 import { useMoney } from './fee-ui';
 
@@ -18,17 +18,17 @@ import { useMoney } from './fee-ui';
  */
 export function CreditCard({ credit }: { credit: Credit }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const money = useMoney();
   const balance = t('family.fees.credit.balance', { amount: money(credit.balanceMinor, credit.currencyCode) });
   return (
-    <View style={{ gap: spacing[3], padding: spacing[4], borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+    <View style={{ gap: spacing[3], padding: spacing[4], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
       <View accessible accessibilityLabel={[credit.studentName, credit.schoolName, balance].join(', ')} style={{ gap: spacing[1] }}>
         <Text variant="heading">{credit.studentName}</Text>
         <Text variant="caption">{credit.schoolName}</Text>
         <Text variant="title">{balance}</Text>
       </View>
-      <Text variant="label">{t('family.fees.credit.history')}</Text>
+      <SectionLabel label={t('family.fees.credit.history')} />
       {credit.entries.map((entry) => (
         <Movement key={entry.id} entry={entry} credit={credit} />
       ))}

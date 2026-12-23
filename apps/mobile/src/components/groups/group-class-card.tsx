@@ -22,7 +22,7 @@ import { ClassImage, TutorLine, useAgesText, useGroupTimes } from './parts';
  */
 export function GroupClassCard({ card, onOnlyTutor }: { card: Card_; onOnlyTutor?: (tutor: { id: string; name: string }) => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, controlHeights, spacing, minTouchTarget } = useAppTheme();
   const money = useMoney();
   const times = useGroupTimes();
   const agesText = useAgesText();
@@ -81,7 +81,8 @@ export function GroupClassCard({ card, onOnlyTutor }: { card: Card_; onOnlyTutor
                   accessibilityState={{ disabled: full }}
                   disabled={full || !time.id}
                   onPress={() => enrol(time.id)}
-                  style={{ minHeight: minTouchTarget, justifyContent: 'center', paddingHorizontal: spacing[3], borderRadius: radii.full, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, opacity: full ? 0.5 : 1 }}>
+                  hitSlop={Math.max(0, Math.ceil((minTouchTarget - controlHeights.dense) / 2))}
+                  style={{ minHeight: controlHeights.dense, justifyContent: 'center', paddingHorizontal: spacing[3], borderRadius: radiusRoles.control, borderWidth: 1.5, borderColor: colors.input, backgroundColor: colors.raised, opacity: full ? 0.5 : 1 }}>
                   <Text dense variant="label">
                     {times.short(time)}
                   </Text>

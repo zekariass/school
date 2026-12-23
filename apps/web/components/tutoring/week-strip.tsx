@@ -70,7 +70,7 @@ export function WeekStrip({
                 aria-label={t("dayLabel", { weekday: parts.weekday, day: parts.number })}
                 onClick={() => onChoose(day)}
                 className={cn(
-                  "flex min-h-11 w-full min-w-0 flex-col items-center justify-center rounded-xl py-1 text-xs transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+                  "flex min-h-11 w-full min-w-0 flex-col items-center justify-center rounded-md py-1 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
                   on ? "bg-primary text-primary-foreground" : has ? "bg-background hover:bg-muted" : "text-muted-foreground opacity-60",
                 )}
               >

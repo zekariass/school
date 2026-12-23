@@ -17,7 +17,7 @@ function Star({ filled, size }: { filled: boolean; size: number }) {
     <SymbolView
       name={{ ios: filled ? 'star.fill' : 'star', android: filled ? 'star' : 'star_border', web: filled ? 'star' : 'star_border' } as SymbolViewProps['name']}
       size={size}
-      tintColor={filled ? colors.primary : colors.mutedForeground}
+      tintColor={filled ? colors.brand : colors.mutedForeground}
     />
   );
 }

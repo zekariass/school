@@ -18,7 +18,7 @@ import { useTemplates } from "./use-idcards";
 type Tab = "cards" | "batch" | "templates";
 
 const TAB_CLASS =
-  "h-12 min-h-11 flex-none gap-2 rounded-none px-3.5 text-sm font-semibold data-[state=active]:text-primary md:text-base group-data-[variant=line]/tabs-list:after:bottom-0 group-data-[variant=line]/tabs-list:after:h-[3px] group-data-[variant=line]/tabs-list:after:rounded-full group-data-[variant=line]/tabs-list:after:bg-primary";
+  "h-12 min-h-11 flex-none gap-2 rounded-none px-3.5 text-callout md:text-base";
 
 /** What the pages show while the school has not switched ID cards and student numbers on (403 `idcard.feature_disabled`). */
 export function FeatureOffNotice() {

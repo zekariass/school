@@ -52,7 +52,7 @@ function WriteCard({ source, until }: { source: ReviewSource; until: string | un
 
 function OwnReviewCard({ source, review }: { source: ReviewSource; review: OwnReview }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const formatInstant = useFormatInstant(useViewerZone());
   const [editing, setEditing] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
@@ -72,19 +72,19 @@ function OwnReviewCard({ source, review }: { source: ReviewSource; review: OwnRe
           </View>
           {review.text ? <Text>{review.text}</Text> : null}
           {status === 'hidden' ? (
-            <View accessibilityRole="summary" style={{ borderWidth: 1, borderColor: colors.warning, borderRadius: radii.xl, padding: spacing[3] }}>
+            <View accessibilityRole="summary" style={{ borderWidth: 1, borderColor: colors.warning, borderRadius: radiusRoles.card, padding: spacing[3] }}>
               <Text variant="caption">{t('mobile.reviews.own.hidden')}</Text>
             </View>
           ) : null}
           {review.editedAt ? <Text variant="caption">{t('mobile.reviews.own.edited')}</Text> : null}
           {review.reply?.body ? (
-            <View accessibilityRole="summary" style={{ gap: spacing[1], backgroundColor: colors.muted, borderRadius: radii.xl, padding: spacing[3] }}>
+            <View accessibilityRole="summary" style={{ gap: spacing[1], backgroundColor: colors.raised, borderRadius: radiusRoles.card, padding: spacing[3] }}>
               <Text variant="label">{t('mobile.reviews.own.reply')}</Text>
               <Text>{review.reply.body}</Text>
             </View>
           ) : null}
           {editUntil ? <Text variant="caption">{t('mobile.reviews.own.editUntil', { date: editUntil })}</Text> : null}
-          {review.canEdit === true ? <Button variant="ghost" label={t('mobile.reviews.own.edit')} onPress={() => setEditing(true)} /> : null}
+          {review.canEdit === true ? <Button variant="secondary" label={t('mobile.reviews.own.edit')} onPress={() => setEditing(true)} /> : null}
           {review.canWithdraw === true ? <Button variant="destructive" label={t('mobile.reviews.own.withdraw')} onPress={() => setWithdrawing(true)} /> : null}
         </>
       )}
@@ -121,7 +121,7 @@ function WithdrawSheet({ source, reviewId, onClose }: { source: ReviewSource; re
       <Text>{t('mobile.reviews.own.withdrawBody')}</Text>
       {failure ? <ProblemBanner error={failure.error} fallbackTitle={t('mobile.reviews.own.withdrawFailed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
       <Button variant="destructive" label={t('mobile.reviews.own.withdrawConfirm')} loading={mutation.isPending} onPress={() => void confirm()} />
-      <Button variant="ghost" label={t('mobile.reviews.own.withdrawKeep')} onPress={onClose} />
+      <Button variant="secondary" label={t('mobile.reviews.own.withdrawKeep')} onPress={onClose} />
     </Sheet>
   );
 }

@@ -14,7 +14,7 @@ export async function generateMetadata() {
 /** One library collection inside the school workspace. `collectionId` is runtime data, read inside Suspense. */
 export default function LibraryCollectionPage({ params }: PageProps<"/[locale]/s/[school]/library/collections/[collectionId]">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-lg" />}>
       <Collection params={params} />
     </Suspense>
   );

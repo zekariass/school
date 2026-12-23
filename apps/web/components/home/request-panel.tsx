@@ -54,10 +54,10 @@ export function HomeRequestPanel({
   const reason = canRequest ? null : unavailable ? tp(`unavailable.${unavailable}`) : tp("cannotBook");
 
   return (
-    <section aria-label={t("title")} className="flex flex-col gap-4 rounded-3xl border bg-card p-4 shadow-sm" data-testid="home-request-panel">
+    <section aria-label={t("title")} className="flex flex-col gap-4 rounded-lg border bg-card p-4" data-testid="home-request-panel">
       <div className="flex flex-col gap-1">
-        <h2 className="flex items-center gap-2 text-xl font-bold">
-          <HouseIcon className="size-5 text-primary" aria-hidden />
+        <h2 className="flex items-center gap-2 text-title2">
+          <HouseIcon className="size-5 text-brand" aria-hidden />
           {t("title")}
         </h2>
         <p className="text-sm text-muted-foreground">{t("how")}</p>
@@ -80,7 +80,7 @@ export function HomeRequestPanel({
           </p>
         ) : null}
         {withMessage ? <MessageTutorButton tutorId={tutorId} subjects={subjects} acceptingLearners={acceptingLearners} className="min-h-11 w-full" /> : null}
-        <Button asChild variant="ghost" className="min-h-11 w-full">
+        <Button asChild variant="ghost" className="w-full">
           <Link href={FAMILY_LIST_HREF}>{t("mine")}</Link>
         </Button>
       </div>

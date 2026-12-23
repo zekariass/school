@@ -6,7 +6,7 @@ import { useTranslations } from 'use-intl';
 import { ScreenBand } from '@/components/band';
 import { AnnouncementList } from '@/components/announcements/announcement-list';
 import { Chips } from '@/components/feed/chips';
-import { SegmentedControl } from '@/components/ui';
+import { SectionLabel, SegmentedControl } from '@/components/ui';
 import { useAnnouncementSummary, useInbox } from '@/lib/announcements/queries';
 import type { InboxFilter, InboxSort } from '@/lib/announcements/keys';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -27,6 +27,7 @@ export default function AnnouncementsInbox() {
   const header = (
     <View style={{ gap: spacing[3], marginBottom: spacing[2] }}>
       <ScreenBand title={t('mobile.announcements.title')} icon={{ ios: 'megaphone.fill', android: 'campaign' }} />
+      <SectionLabel label={t('mobile.announcements.filter.label')} />
       <Chips
         accessibilityLabel={t('mobile.announcements.filter.label')}
         value={filter}
@@ -40,6 +41,7 @@ export default function AnnouncementsInbox() {
           },
         ]}
       />
+      <SectionLabel label={t('mobile.announcements.sort.label')} />
       <SegmentedControl
         accessibilityLabel={t('mobile.announcements.sort.label')}
         value={sort}

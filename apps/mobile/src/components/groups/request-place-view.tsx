@@ -40,7 +40,7 @@ import { TutorLine, useAgesText, useGroupTimes } from './parts';
 export function RequestPlaceView({ classId, sectionId }: { classId: string; sectionId: string }) {
   const t = useTranslations();
   const { locale } = usePreferences();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
   const client = useQueryClient();
   const times = useGroupTimes();
   const agesText = useAgesText();
@@ -174,7 +174,7 @@ export function RequestPlaceView({ classId, sectionId }: { classId: string; sect
         {eligible.length === 0 ? <Text tone="muted">{t(kind === 'adults' ? 'mobile.groups.home.request.noEligibleAdults' : 'mobile.groups.home.request.noEligibleChildren')}</Text> : null}
         <View accessibilityRole="radiogroup" accessibilityLabel={t('mobile.groups.home.request.learner')} style={{ gap: spacing[2] }}>
           {eligible.map((learner) => (
-            <LearnerChoice key={learner.id} learner={learner} selected={learner.id === learnerId} locale={locale} onPress={() => setChosen(learner.id ?? null)} minTouch={minTouchTarget} radius={radii.xl} />
+            <LearnerChoice key={learner.id} learner={learner} selected={learner.id === learnerId} locale={locale} onPress={() => setChosen(learner.id ?? null)}  />
           ))}
         </View>
         {ineligible.map(({ learner, reason }) => (

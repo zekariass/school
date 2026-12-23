@@ -94,7 +94,7 @@ export function StoryComposer({ schoolId, classId, onClose }: { schoolId: string
 
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">{t("photo")}</span>
-        {mediaId ? <MediaImage mediaId={mediaId} variant="SMALL" alt={t("photoPreview")} width={240} height={180} className="max-h-48 w-auto rounded-xl object-cover" /> : null}
+        {mediaId ? <MediaImage mediaId={mediaId} variant="SMALL" alt={t("photoPreview")} width={240} height={180} className="max-h-48 w-auto rounded-lg object-cover" /> : null}
         <ImageUploader
           purpose="STORY"
           context={{ type: classId ? "CLASS" : "SCHOOL", id: classId ?? schoolId }}
@@ -141,7 +141,7 @@ export function StoryComposer({ schoolId, classId, onClose }: { schoolId: string
       )}
 
       {needsConfirm ? (
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border bg-muted/40 p-3 text-sm" htmlFor="story-confirm">
+        <label className="flex cursor-pointer items-start gap-3 rounded-lg border bg-muted/40 p-3 text-sm" htmlFor="story-confirm">
           <input
             id="story-confirm"
             type="checkbox"

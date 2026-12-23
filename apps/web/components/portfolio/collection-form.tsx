@@ -174,7 +174,7 @@ export function CollectionFormDialog({
               {state.items.map((item, index) => {
                 const name = item.title || tc("untitled");
                 return (
-                  <li key={item.id} className="flex items-center gap-1 rounded-xl border p-2" data-testid="portfolio-collection-chosen-item">
+                  <li key={item.id} className="flex items-center gap-1 rounded-lg border p-2" data-testid="portfolio-collection-chosen-item">
                     <span className="min-w-0 flex-1 text-sm break-words">{name}</span>
                     <StatusBadge status={item.status} />
                     <Button type="button" variant="ghost" size="icon-sm" disabled={index === 0} aria-label={t("moveUp", { title: name })} onClick={() => set({ items: moveItem(state.items, index, -1) })}>
@@ -248,7 +248,7 @@ function ItemPicker({
         <ul className="flex max-h-64 flex-col gap-1.5 overflow-y-auto" data-testid="portfolio-collection-picker">
           {items.map((item) => (
             <li key={item.id}>
-              <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border p-2 text-sm hover:bg-accent/50">
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border p-2 text-sm hover:bg-accent/50">
                 <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={chosen.has(item.id)} disabled={full && !chosen.has(item.id)} onChange={() => onToggle(item)} />
                 <span className="min-w-0 flex-1 break-words">{item.title?.trim() || tc("untitled")}</span>
                 <StatusBadge status={item.status} />

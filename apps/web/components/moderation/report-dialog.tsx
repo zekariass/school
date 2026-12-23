@@ -54,7 +54,7 @@ export function ReportFields({
         {reasonsFor(target).map((value: ReasonCode) => (
           <label
             key={value}
-            className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3", draft.reason === value && "border-primary bg-primary/5")}
+            className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3", draft.reason === value && "border-primary bg-primary/5")}
           >
             <input
               type="radio"
@@ -104,14 +104,14 @@ export function ReportSent({ emergency, onClose, platform = false }: { emergency
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <CheckCircle2Icon className="size-5 text-primary" aria-hidden />
+            <CheckCircle2Icon className="size-5 text-brand" aria-hidden />
             {t("sentTitle")}
           </DialogTitle>
           <DialogDescription data-testid="report-sent">{t(platform ? "sentBodyPlatform" : "sentBody")}</DialogDescription>
         </DialogHeader>
         {emergency}
         <p className="text-sm">
-          <Link href="/safety" className="font-medium text-primary underline underline-offset-2" data-testid="report-safety-link">
+          <Link href="/safety" className="font-medium text-brand underline underline-offset-2" data-testid="report-safety-link">
             {t("safetyLink")}
           </Link>
         </p>

@@ -8,7 +8,7 @@ import { isVoided, receiptLineKind } from '@/lib/fees/model';
 import type { Receipt, ReceiptLine } from '@/lib/fees/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Card, Text } from '../ui';
+import { Card, Notice, SectionLabel, Text } from '../ui';
 
 import { useMoney } from './fee-ui';
 
@@ -18,7 +18,7 @@ import { useMoney } from './fee-ui';
  */
 export function ReceiptBody({ receipt }: { receipt: Receipt }) {
   const t = useTranslations();
-  const { colors, spacing } = useAppTheme();
+  const { spacing } = useAppTheme();
   const money = useMoney();
   const formatInstant = useFormatInstant(usePlaceOfSchool(receipt.schoolId)?.timeZone);
   const currency = receipt.currencyCode;
@@ -27,12 +27,9 @@ export function ReceiptBody({ receipt }: { receipt: Receipt }) {
   return (
     <View style={{ gap: spacing[4] }}>
       {voided ? (
-        <Card accessibilityRole="alert" style={{ borderWidth: 1, borderColor: colors.destructive, boxShadow: undefined }}>
-          <Text variant="label" tone="destructive">
-            {receipt.voidedAt ? t('school.fees.receipt.voided', { date: formatInstant(receipt.voidedAt) }) : t('school.fees.receipt.voidedNoDate')}
-          </Text>
-          <Text>{t('family.fees.receiptList.voidedHelp')}</Text>
-        </Card>
+        <Notice tone="danger" accessibilityRole="alert" title={receipt.voidedAt ? t('school.fees.receipt.voided', { date: formatInstant(receipt.voidedAt) }) : t('school.fees.receipt.voidedNoDate')}>
+          {t('family.fees.receiptList.voidedHelp')}
+        </Notice>
       ) : null}
 
       <View style={{ gap: spacing[1] }}>
@@ -44,7 +41,7 @@ export function ReceiptBody({ receipt }: { receipt: Receipt }) {
       </View>
 
       <View style={{ gap: spacing[2] }}>
-        <Text variant="heading">{t('school.fees.receipt.line')}</Text>
+        <SectionLabel label={t('school.fees.receipt.line')} />
         {receipt.lines.map((line, index) => (
           <LineRow key={index} line={line} currency={currency} />
         ))}
@@ -73,7 +70,7 @@ function TotalRow({ label, value, strong = false }: { label: string; value: stri
 
 function LineRow({ line, currency }: { line: ReceiptLine; currency: string }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const money = useMoney();
   const kind = receiptLineKind(line);
   const text =
@@ -89,7 +86,7 @@ function LineRow({ line, currency }: { line: ReceiptLine; currency: string }) {
       <Text variant="label">{amount}</Text>
     </>
   );
-  const style = { flexDirection: 'row', justifyContent: 'space-between', gap: spacing[3], padding: spacing[3], borderRadius: radii.xl, backgroundColor: colors.muted } as const;
+  const style = { flexDirection: 'row', justifyContent: 'space-between', gap: spacing[3], padding: spacing[3], borderRadius: radiusRoles.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card } as const;
   // An invoice line opens the invoice of this guardian's child (the API answers 404 when it may not be read).
   if (line.invoiceId && kind !== 'credit') {
     const invoiceId = line.invoiceId;

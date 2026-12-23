@@ -60,7 +60,7 @@ export function MarketplaceClassesView() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="groups" className="mt-4 flex flex-col gap-4">
-          <Link href="/platform/tutoring/groups" className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary hover:underline" data-testid="all-weekly-times">
+          <Link href="/platform/tutoring/groups" className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-brand hover:underline" data-testid="all-weekly-times">
             <ChevronRightIcon className="size-4 rtl:rotate-180" aria-hidden />
             {t("allTimes")}
           </Link>
@@ -98,7 +98,7 @@ export function GroupSections() {
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <>
-      <div className="flex flex-col gap-4 rounded-2xl border bg-card p-3">
+      <div className="flex flex-col gap-4 rounded-lg border bg-card p-3">
         <ChipGroup<string>
           label={t("filters.status")}
           testId="section-filter-status"
@@ -133,7 +133,7 @@ export function SectionRow({ section }: { section: GroupSection }) {
   const status = knownOr<SectionStatus | "">(section.status, SECTION_STATUSES, "");
   const cancellable = section.status !== "CANCELLED" && section.status !== "COMPLETED" && section.status !== "DRAFT";
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="group-section" data-status={section.status}>
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="group-section" data-status={section.status}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-semibold">
@@ -155,12 +155,12 @@ export function SectionRow({ section }: { section: GroupSection }) {
         {section.firstSessionOn ? <Fact label={t("firstSession")}>{formatDate(section.firstSessionOn)}</Fact> : null}
       </dl>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" className="min-h-11" aria-expanded={open} onClick={() => setOpen((v) => !v)} data-testid="section-details">
+        <Button type="button" variant="outline" aria-expanded={open} onClick={() => setOpen((v) => !v)} data-testid="section-details">
           {open ? <ChevronUpIcon aria-hidden /> : <ChevronDownIcon aria-hidden />}
           {open ? t("hideDetails") : t("showDetails")}
         </Button>
         {cancellable && section.id ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setCancelling(true)} data-testid="section-cancel">
+          <Button type="button" variant="outline" onClick={() => setCancelling(true)} data-testid="section-cancel">
             <XIcon aria-hidden />
             {t("cancelSection.action")}
           </Button>
@@ -184,7 +184,7 @@ function SectionDetail({ sectionId }: { sectionId: string }) {
   const sessions = section.sessions ?? [];
   const enrolments = section.enrolments ?? [];
   return (
-    <div className="flex flex-col gap-4 rounded-2xl bg-muted/40 p-3" data-testid="section-detail">
+    <div className="flex flex-col gap-4 rounded-lg bg-muted/40 p-3" data-testid="section-detail">
       {section.tutorCancellations !== undefined ? <p className="text-sm">{t("tutorCancellations", { count: section.tutorCancellations })}</p> : null}
       <div className="flex flex-col gap-2">
         <h3 className="font-bold">{t("sessionsHeading")}</h3>
@@ -220,7 +220,7 @@ function EnrolmentRow({ enrolment }: { enrolment: GroupEnrolment }) {
   const [cancelling, setCancelling] = useState(false);
   const cancellable = enrolment.status === "CONFIRMED";
   return (
-    <li className="flex flex-col gap-2 rounded-xl border bg-card p-3" data-testid="group-enrolment">
+    <li className="flex flex-col gap-2 rounded-lg border bg-card p-3" data-testid="group-enrolment">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm">
           {t("enrolmentIds", { enrolment: shortId(enrolment.id ?? ""), learner: shortId(enrolment.learnerId ?? "") })} · {amount(enrolment.amountMinor, enrolment.currencyCode)} ·{" "}
@@ -233,7 +233,7 @@ function EnrolmentRow({ enrolment }: { enrolment: GroupEnrolment }) {
       ) : null}
       {cancellable && enrolment.id ? (
         <div>
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setCancelling(true)} data-testid="enrolment-cancel">
+          <Button type="button" variant="outline" onClick={() => setCancelling(true)} data-testid="enrolment-cancel">
             <XIcon aria-hidden />
             {t("cancelEnrolment.action")}
           </Button>
@@ -295,7 +295,7 @@ export function HomeRequests() {
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <>
-      <div className="flex flex-col gap-4 rounded-2xl border bg-card p-3">
+      <div className="flex flex-col gap-4 rounded-lg border bg-card p-3">
         <ChipGroup<string>
           label={t("filters.status")}
           testId="home-filter-status"
@@ -335,7 +335,7 @@ export function HomeRequestRow({ request }: { request: HomeRequest }) {
   const status = knownOr<(typeof HOME_STATUSES)[number] | "">(request.status, HOME_STATUSES, "");
   const reason = knownOr<(typeof HOME_REASONS)[number] | "">(request.reasonCode, HOME_REASONS, "");
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border bg-card p-3" data-testid="home-request" data-status={request.status}>
+    <li className="flex flex-col gap-2 rounded-lg border bg-card p-3" data-testid="home-request" data-status={request.status}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="text-sm">
           {t("homeIds", { request: shortId(request.id ?? ""), tutor: shortId(request.tutorId ?? ""), family: shortId(request.requestedBy ?? "") })}

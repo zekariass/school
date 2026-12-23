@@ -5,9 +5,9 @@ import { Badge } from "@/components/ui/badge";
 
 type Known = "ONBOARDING" | "ACTIVE" | "SUSPENDED" | "ARCHIVED";
 
-const VARIANTS: Record<Known, "default" | "secondary" | "destructive" | "outline"> = {
-  ACTIVE: "default",
-  ONBOARDING: "secondary",
+const VARIANTS: Record<Known, "success" | "info" | "destructive" | "outline"> = {
+  ACTIVE: "success",
+  ONBOARDING: "info",
   SUSPENDED: "destructive",
   ARCHIVED: "outline",
 };

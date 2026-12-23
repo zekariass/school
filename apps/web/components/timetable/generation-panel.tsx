@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/console/errors";
 import { GENERATION_POLL_MS, hasActiveJob, improvementPercent, isActive, latestJob, resultNumbers, sortUnplaced } from "@/lib/timetable/generator";
+import { Notice } from "@/components/ui/notice";
 import {
   cancelGeneration,
   fetchGenerationJobs,
@@ -90,7 +91,7 @@ export function GenerationPanel({ version, draft, onGenerate }: { version: Versi
       <p className="text-muted-foreground">{t("intro")}</p>
       <JobCard job={job} draft={draft} onGenerate={onGenerate} onCancel={() => cancel.mutate(job.id)} cancelling={cancel.isPending} />
       {job.status === "COMPLETED" && job.summary ? <Result summary={job.summary} /> : null}
-      {job.status === "FAILED" ? <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm text-destructive">{failureText(t, job.failureCode)}</p> : null}
+      {job.status === "FAILED" ? <Notice tone="danger" role="alert">{failureText(t, job.failureCode)}</Notice> : null}
     </div>
   );
 }
@@ -120,10 +121,10 @@ function JobCard({ job, draft, onGenerate, onCancel, cancelling }: { job: Genera
   const active = isActive(job);
   const phase = phaseOf(job.phase);
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="generation-job">
+    <div className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="generation-job">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={job.status === "COMPLETED" ? "default" : "outline"}>{t(`status.${job.status}`)}</Badge>
+          <Badge variant={job.status === "COMPLETED" ? "success" : "outline"}>{t(`status.${job.status}`)}</Badge>
           {active && phase ? <span className="text-sm text-muted-foreground">{t(`phase.${phase}`)}</span> : null}
           {job.cancelRequested && active ? <span className="text-sm text-muted-foreground">{t("cancelling")}</span> : null}
         </div>
@@ -142,8 +143,8 @@ function JobCard({ job, draft, onGenerate, onCancel, cancelling }: { job: Genera
       </div>
       {active ? (
         <div className="flex flex-col gap-1">
-          <div role="progressbar" aria-label={t("progress")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={job.progress} className="h-2.5 overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-primary motion-safe:transition-[width]" style={{ width: `${job.progress}%` }} />
+          <div role="progressbar" aria-label={t("progress")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={job.progress} className="h-2.5 overflow-hidden rounded-sm bg-muted">
+            <div className="h-full rounded-sm bg-primary motion-safe:transition-[width]" style={{ width: `${job.progress}%` }} />
           </div>
           <p className="text-sm text-muted-foreground tabular-nums">{t("percent", { value: job.progress })}</p>
         </div>
@@ -174,9 +175,9 @@ function Result({ summary }: { summary: GenerationSummary }) {
         {summary.timeLimitReached ? <li>{t("timeLimitReached")}</li> : null}
       </ul>
       {numbers.complete ? (
-        <p role="status" className="rounded-2xl bg-muted p-3 text-sm">
+        <Notice tone="neutral" role="status">
           {t("complete")}
-        </p>
+        </Notice>
       ) : (
         <section aria-labelledby="unplaced-title" className="flex flex-col gap-2">
           <h3 id="unplaced-title" className="flex items-center gap-2 font-bold">
@@ -199,7 +200,7 @@ function UnplacedRow({ item }: { item: UnplacedLessons }) {
   const t = useTranslations("school.timetable.generator");
   const unknown = t("result.unknown");
   return (
-    <li className="rounded-2xl border bg-card p-3">
+    <li className="rounded-lg border bg-card p-3">
       <p className="font-bold">
         {t("result.row", { class: item.className ?? unknown, subject: item.subjectName ?? unknown, count: item.lessons })}
       </p>

@@ -56,18 +56,18 @@ export function DoneStage({ job }: { job: ImportJob }) {
       <CardContent className="flex flex-col gap-5 py-8">
         <div className="flex items-center gap-3">
           <CircleCheckIcon className="size-7 shrink-0 text-success" aria-hidden />
-          <h2 className="text-xl font-bold">{t("title")}</h2>
+          <h2 className="text-title2">{t("title")}</h2>
         </div>
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {tiles.map((tile) => (
-            <div key={tile.key} className="rounded-2xl border bg-card p-3">
-              <dd className="text-2xl font-bold tabular-nums">{tile.value}</dd>
+            <div key={tile.key} className="rounded-lg border bg-card p-3">
+              <dd className="font-heading text-title2 tabular-nums">{tile.value}</dd>
               <dt className="text-sm text-muted-foreground">{t(tile.key)}</dt>
             </div>
           ))}
         </dl>
         {job.importType === "STUDENTS" && contacts > 0 ? (
-          <div className="rounded-xl bg-muted/60 p-3 text-sm" role="note">
+          <div className="rounded-lg bg-muted/60 p-3 text-sm" role="note">
             <p className="font-semibold">{t("contacts", { count: contacts })}</p>
             <p className="text-muted-foreground">{t("contactsNote")}</p>
           </div>

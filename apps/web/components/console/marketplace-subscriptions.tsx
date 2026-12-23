@@ -101,7 +101,7 @@ export function MarketplaceSubscriptionsView() {
 
   return (
     <MarketplaceFrame page="subscriptions" title={t("subscriptions.title")} description={t("subscriptions.subtitle")}>
-      <div className="flex flex-col gap-4 rounded-2xl border bg-card p-3">
+      <div className="flex flex-col gap-4 rounded-lg border bg-card p-3">
         <ChipGroup<string>
           label={t("filters.status")}
           testId="run-filter-status"
@@ -142,7 +142,7 @@ export function RunRow({ run, linkToHistory = true }: { run: ListingRun; linkToH
   const acts = runActions(run.status, canManage);
   const verification = knownOr<(typeof VERIFICATION_STATUSES)[number] | "">(run.verificationStatus, VERIFICATION_STATUSES, "");
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="listing-run" data-status={run.status}>
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="listing-run" data-status={run.status}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-semibold">
@@ -162,19 +162,19 @@ export function RunRow({ run, linkToHistory = true }: { run: ListingRun; linkToH
       </dl>
       <div className="flex flex-wrap gap-2">
         {acts.extend ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("extend")} data-testid="run-extend">
+          <Button type="button" variant="outline" onClick={() => setDialog("extend")} data-testid="run-extend">
             <CalendarPlusIcon aria-hidden />
             {t("actions.extend")}
           </Button>
         ) : null}
         {acts.suspend ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("suspend")} data-testid="run-suspend">
+          <Button type="button" variant="outline" onClick={() => setDialog("suspend")} data-testid="run-suspend">
             <BanIcon aria-hidden />
             {t("actions.suspend")}
           </Button>
         ) : null}
         {acts.reinstate ? (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("reinstate")} data-testid="run-reinstate">
+          <Button type="button" variant="outline" onClick={() => setDialog("reinstate")} data-testid="run-reinstate">
             <RotateCcwIcon aria-hidden />
             {t("actions.reinstate")}
           </Button>
@@ -182,7 +182,7 @@ export function RunRow({ run, linkToHistory = true }: { run: ListingRun; linkToH
         {linkToHistory && run.tutorId ? (
           <Link
             href={`/platform/marketplace/subscriptions/${run.tutorId}`}
-            className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center gap-1 rounded-md px-3 text-sm font-semibold text-brand underline-offset-4 hover:underline"
             data-testid="run-history-link"
           >
             {t("actions.history")}
@@ -328,7 +328,7 @@ export function MarketplaceTutorHistory({ tutorId }: { tutorId: string }) {
   const actions = query.data?.actions ?? [];
   return (
     <MarketplaceFrame page="subscriptions" title={t("history.title", { id: shortId(tutorId) })} description={t("history.subtitle")}>
-      <Link href="/platform/marketplace/subscriptions" className="inline-flex min-h-11 w-fit items-center text-sm font-semibold text-primary underline-offset-4 hover:underline">
+      <Link href="/platform/marketplace/subscriptions" className="inline-flex min-h-11 w-fit items-center text-sm font-semibold text-brand underline-offset-4 hover:underline">
         {t("history.back")}
       </Link>
       <p className="font-mono text-xs break-all text-muted-foreground" data-testid="history-tutor-id">
@@ -339,7 +339,7 @@ export function MarketplaceTutorHistory({ tutorId }: { tutorId: string }) {
       {query.isSuccess ? (
         <>
           <section aria-labelledby="history-runs" className="flex flex-col gap-3">
-            <h2 id="history-runs" className="text-lg font-bold">
+            <h2 id="history-runs" className="text-heading">
               {t("history.runs")}
             </h2>
             {runs.length === 0 ? <EmptyNotice>{t("history.noRuns")}</EmptyNotice> : null}
@@ -350,7 +350,7 @@ export function MarketplaceTutorHistory({ tutorId }: { tutorId: string }) {
             </ul>
           </section>
           <section aria-labelledby="history-actions" className="flex flex-col gap-3">
-            <h2 id="history-actions" className="text-lg font-bold">
+            <h2 id="history-actions" className="text-heading">
               {t("history.actions")}
             </h2>
             {actions.length === 0 ? <EmptyNotice>{t("history.noActions")}</EmptyNotice> : null}
@@ -361,7 +361,7 @@ export function MarketplaceTutorHistory({ tutorId }: { tutorId: string }) {
             </ul>
           </section>
           <section aria-labelledby="history-invoices" className="flex flex-col gap-3">
-            <h2 id="history-invoices" className="text-lg font-bold">
+            <h2 id="history-invoices" className="text-heading">
               {t("history.invoices")}
             </h2>
             {invoices.length === 0 ? <EmptyNotice>{t("history.noInvoices")}</EmptyNotice> : null}
@@ -389,7 +389,7 @@ function ActionEntry({ entry }: { entry: ListingActionEntry }) {
     return known ? ts(known) : (code ?? "");
   };
   return (
-    <li className="flex flex-col gap-1 rounded-2xl border bg-card p-3" data-testid="history-action" data-action={entry.action}>
+    <li className="flex flex-col gap-1 rounded-lg border bg-card p-3" data-testid="history-action" data-action={entry.action}>
       <p className="font-semibold">
         {action ? t(`action.${action}`) : entry.action} · {reason ? tr(reason) : entry.reasonCode}
         {entry.days ? ` · ${t("days", { days: entry.days })}` : ""}
@@ -420,7 +420,7 @@ function InvoiceLine({ invoice }: { invoice: PlatformInvoice }) {
   const formatDate = useFormatDate();
   const status = invoiceStatusCode(invoice.status);
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-card p-3" data-testid="history-invoice">
+    <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3" data-testid="history-invoice">
       <div className="min-w-0">
         <p className="font-mono text-sm font-semibold">{invoice.invoiceNo}</p>
         <p className="text-sm text-muted-foreground">{t("invoicePeriod", { from: formatDate(invoice.periodStart), to: formatDate(invoice.periodEnd) })}</p>

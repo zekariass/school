@@ -27,11 +27,12 @@ import { ImportPanel } from "./import-panel";
 import { useCurriculumSubmit } from "./use-submit";
 import { useLevels, usePlatformVersion, useSubjects } from "./use-curriculum";
 import { CloneVersionDialog, EditVersionDialog, RetireVersionDialog } from "./version-dialogs";
+import { Notice } from "@/components/ui/notice";
 
 export function VersionStatusBadge({ status }: { status: string }) {
   const t = useTranslations("console.curriculum.versionStatus");
   const known = status === "DRAFT" || status === "ACTIVE" || status === "RETIRED";
-  return <Badge variant={status === "ACTIVE" ? "default" : status === "DRAFT" ? "secondary" : "outline"}>{known ? t(status) : status}</Badge>;
+  return <Badge variant={status === "ACTIVE" ? "success" : status === "DRAFT" ? "secondary" : "outline"}>{known ? t(status) : status}</Badge>;
 }
 
 type Dialog = "edit" | "clone" | "retire" | "activate" | "delete" | null;
@@ -61,7 +62,7 @@ export function VersionView({ versionId }: { versionId: string }) {
 
   return (
     <div className={pageContainerClass("wide")} data-testid="curriculum-version">
-      <Link href="/platform/curriculum" className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline">
+      <Link href="/platform/curriculum" className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>
@@ -108,13 +109,13 @@ export function VersionView({ versionId }: { versionId: string }) {
       <Details version={data} />
 
       {rules.readOnlyReason ? (
-        <p role="note" className="rounded-2xl bg-muted p-3 text-sm" data-testid="curriculum-readonly">
+        <Notice tone="neutral" role="note" data-testid="curriculum-readonly">
           {t(`readOnly.${rules.readOnlyReason}`)}
-        </p>
+        </Notice>
       ) : blocked ? (
-        <p role="note" className="rounded-2xl bg-muted p-3 text-sm" data-testid="curriculum-activation-blocked">
+        <Notice tone="neutral" role="note" data-testid="curriculum-activation-blocked">
           {t("activationEmpty")}
-        </p>
+        </Notice>
       ) : null}
 
       <Body version={data} />
@@ -167,7 +168,7 @@ function Details({ version }: { version: PlatformVersion }) {
     [t("fields.counts"), t("counts", { levels: version.levelCount, subjects: version.subjectCount, topics: version.topicCount, objectives: version.objectiveCount })],
   ];
   return (
-    <dl className="grid gap-x-6 gap-y-3 rounded-3xl border bg-card p-4 sm:grid-cols-2" data-testid="curriculum-version-details">
+    <dl className="grid gap-x-6 gap-y-3 rounded-lg border bg-card p-4 sm:grid-cols-2" data-testid="curriculum-version-details">
       {rows.map(([label, value]) => (
         <div key={label} className="flex flex-col gap-0.5">
           <dt className="text-xs font-bold tracking-wide text-muted-foreground uppercase">{label}</dt>

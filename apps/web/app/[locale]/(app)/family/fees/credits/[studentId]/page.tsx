@@ -15,7 +15,7 @@ export async function generateMetadata() {
 export default function ChildCreditPage({ params }: PageProps<"/[locale]/family/fees/credits/[studentId]">) {
   return (
     <FamilyShell>
-      <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+      <Suspense fallback={<Skeleton className="h-96 rounded-md" />}>
         <Credit params={params} />
       </Suspense>
     </FamilyShell>

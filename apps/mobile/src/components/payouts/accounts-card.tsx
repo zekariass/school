@@ -13,7 +13,7 @@ import type { PayoutAccount } from '@/lib/payouts/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Failure } from '../tutor-directory/states';
-import { Button, Card, Sheet, Text } from '../ui';
+import { Button, Card, SectionLabel, Sheet, Text } from '../ui';
 
 import { AccountSheet } from './account-sheet';
 import { Chip, PayoutProblem } from './parts';
@@ -46,11 +46,11 @@ export function AccountsCard() {
   };
   const query = usePayoutAccounts();
   const accounts = listedAccounts(query.data ?? []);
-  const add = <Button label={t('mobile.payouts.accounts.add')} fullWidth={false} onPress={() => void open()} />;
+  const add = <Button variant="secondary" label={t('mobile.payouts.accounts.add')} onPress={() => void open()} />;
   return (
-    <Card>
-      <Text variant="heading">{t('mobile.payouts.accounts.title')}</Text>
-      <Text variant="caption">{t('mobile.payouts.accounts.hint')}</Text>
+    <View style={{ gap: spacing[3] }}>
+      <SectionLabel label={t('mobile.payouts.accounts.title')} />
+      <Text variant="callout" tone="muted">{t('mobile.payouts.accounts.hint')}</Text>
       {query.isPending ? <ActivityIndicator color={colors.primary} accessibilityLabel={t('common.loading')} /> : null}
       {query.isError && !query.data ? <Failure error={query.error} fallback={t('mobile.payouts.accounts.loadFailed')} onRetry={() => void query.refetch()} /> : null}
       {query.isSuccess && accounts.length === 0 ? <Text tone="muted">{t('mobile.payouts.accounts.empty')}</Text> : null}
@@ -66,13 +66,13 @@ export function AccountsCard() {
         </Text>
       ) : null}
       {adding ? <AccountSheet onClose={close} /> : null}
-    </Card>
+    </View>
   );
 }
 
 function AccountRow({ account }: { account: PayoutAccount }) {
   const t = useTranslations();
-  const { colors, spacing } = useAppTheme();
+  const { spacing } = useAppTheme();
   const client = useQueryClient();
   const [confirming, setConfirming] = useState(false);
   const status = knownAccountStatus(account.status);
@@ -93,7 +93,7 @@ function AccountRow({ account }: { account: PayoutAccount }) {
   };
   const meaning = `${t(`mobile.payouts.accountStatus.${status}.meaning`)}${status === 'REJECTED' ? ` ${t(`mobile.payouts.accountReject.${accountRejectReason(account.rejectReasonCode)}`)}` : ''}`;
   return (
-    <View style={{ gap: spacing[2], paddingBottom: spacing[3], borderBottomWidth: 1, borderBottomColor: colors.border }}>
+    <Card style={{ gap: spacing[2] }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: spacing[3] }}>
         <View style={{ flex: 1 }} accessible accessibilityLabel={[account.methodName, account.accountMasked, account.holderName].filter(Boolean).join(', ')}>
           <Text variant="label">{`${account.methodName ?? ''} ${account.accountMasked ?? ''}`.trim()}</Text>
@@ -102,15 +102,15 @@ function AccountRow({ account }: { account: PayoutAccount }) {
         <Chip label={t(`mobile.payouts.accountStatus.${status}.label`)} tone={accountTone(status)} />
       </View>
       <Text>{meaning}</Text>
-      <Button variant="ghost" fullWidth={false} label={t('mobile.payouts.accounts.remove')} accessibilityLabel={`${t('mobile.payouts.accounts.remove')}: ${account.methodName ?? ''} ${account.accountMasked ?? ''}`.trim()} onPress={() => setConfirming(true)} />
+      <Button variant="secondary" fullWidth={false} label={t('mobile.payouts.accounts.remove')} accessibilityLabel={`${t('mobile.payouts.accounts.remove')}: ${account.methodName ?? ''} ${account.accountMasked ?? ''}`.trim()} onPress={() => setConfirming(true)} />
       {confirming ? (
         <Sheet visible title={t('mobile.payouts.accounts.removeTitle')} onClose={close}>
           <Text>{t('mobile.payouts.accounts.removeBody', { method: account.methodName ?? '', last: account.accountMasked ?? '' })}</Text>
           {remove.isError ? <PayoutProblem error={remove.error} fallback={t('mobile.payouts.accounts.removeFailed')} /> : null}
           <Button variant="destructive" label={t('mobile.payouts.accounts.removeConfirm')} loading={remove.isPending} disabled={remove.isPending} onPress={() => remove.mutate()} />
-          <Button variant="ghost" label={t('common.cancel')} onPress={close} />
+          <Button variant="secondary" label={t('common.cancel')} onPress={close} />
         </Sheet>
       ) : null}
-    </View>
+    </Card>
   );
 }

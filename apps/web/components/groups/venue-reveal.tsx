@@ -53,18 +53,18 @@ export function VenueReveal({ target, shown: initial }: { target: VenueTarget; s
   };
 
   return (
-    <section aria-label={t("title")} className="flex flex-col gap-3 rounded-3xl border bg-card p-5" data-testid="venue-reveal" data-shown={shown ? "yes" : "no"}>
-      <h2 className="flex items-center gap-2 text-lg font-semibold">
-        <MapPinIcon className="size-5 text-primary" aria-hidden />
+    <section aria-label={t("title")} className="flex flex-col gap-3 rounded-lg border bg-card p-5" data-testid="venue-reveal" data-shown={shown ? "yes" : "no"}>
+      <h2 className="flex items-center gap-2 text-heading">
+        <MapPinIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
       </h2>
       {shown ? (
         <div className="flex flex-col gap-2 print:hidden" role="region" aria-live="polite" aria-label={t("shownLabel")}>
-          <p className="rounded-2xl bg-muted p-4 text-base font-medium break-words whitespace-pre-wrap" data-testid="venue-text">
+          <p className="rounded-lg bg-muted p-4 text-base font-medium break-words whitespace-pre-wrap" data-testid="venue-text">
             {shown.venue}
           </p>
           <p className="text-sm text-muted-foreground">{t("shownNote")}</p>
-          <Button type="button" variant="outline" className="min-h-11 self-start" onClick={hide} data-testid="venue-hide">
+          <Button type="button" variant="outline" className="self-start" onClick={hide} data-testid="venue-hide">
             <EyeOffIcon aria-hidden />
             {t("hide")}
           </Button>
@@ -72,7 +72,7 @@ export function VenueReveal({ target, shown: initial }: { target: VenueTarget; s
       ) : (
         <>
           <p className="text-sm text-muted-foreground">{target.kind === "tutor" ? t("hiddenTutor") : t("hiddenFamily")}</p>
-          <Button type="button" className="min-h-11 self-start" disabled={read.isPending} onClick={show} data-testid="venue-show">
+          <Button type="button" className="self-start" disabled={read.isPending} onClick={show} data-testid="venue-show">
             <EyeIcon aria-hidden />
             {read.isPending ? t("showing") : t("show")}
           </Button>

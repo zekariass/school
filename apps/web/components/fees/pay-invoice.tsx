@@ -18,6 +18,7 @@ import { parseRemembered, readRememberedRaw, rememberPayment } from "@/lib/payme
 import { PAYMENT_RETURN_PATH } from "@/lib/payments/return-path";
 import { useMoney } from "./fees-ui";
 import { useOnce } from "./use-once";
+import { Notice } from "@/components/ui/notice";
 
 type Choice = Payable & { description: string };
 
@@ -53,7 +54,7 @@ export function PayInvoice({ invoice }: { invoice: GuardianInvoiceDetail }) {
         {startedHere ? (
           <p className="text-sm">
             {t("started")}{" "}
-            <Link href={PAYMENT_RETURN_PATH} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+            <Link href={PAYMENT_RETURN_PATH} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
               {t("checkStarted")}
             </Link>
           </p>
@@ -63,7 +64,6 @@ export function PayInvoice({ invoice }: { invoice: GuardianInvoiceDetail }) {
             <p className="text-lg font-bold">{t("stillToPay", { amount: money(invoice.balanceMinor, invoice.currencyCode) })}</p>
             <div className="flex flex-wrap gap-2">
               <Button
-                className="min-h-11"
                 onClick={() =>
                   choose({
                     payableType: "SCHOOL_INVOICE",
@@ -79,7 +79,6 @@ export function PayInvoice({ invoice }: { invoice: GuardianInvoiceDetail }) {
                 <Button
                   key={instalment.id}
                   variant="outline"
-                  className="min-h-11"
                   onClick={() =>
                     choose({
                       payableType: "SCHOOL_INVOICE_INSTALLMENT",
@@ -159,12 +158,12 @@ function PayDialog({ choice, invoiceId, onClose }: { choice: Choice; invoiceId: 
 
   if (notice === "check") {
     return (
-      <p role="status" className="rounded-2xl bg-muted p-4 text-sm">
+      <Notice tone="neutral" role="status">
         {t("cannotOpen")}{" "}
-        <Link href={PAYMENT_RETURN_PATH} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+        <Link href={PAYMENT_RETURN_PATH} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
           {t("checkStarted")}
         </Link>
-      </p>
+      </Notice>
     );
   }
 

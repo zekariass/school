@@ -22,16 +22,16 @@ export function FamilyCard({ card, heading }: { card: IdCard; heading?: string }
   const formatDate = useFormatDate();
   const ended = card.state === "REVOKED" || card.state === "REPLACED";
   return (
-    <li className="flex gap-3 rounded-2xl border bg-card p-3" data-testid="family-idcard" data-state={card.state}>
+    <li className="flex gap-3 rounded-lg border bg-card p-3" data-testid="family-idcard" data-state={card.state}>
       <MediaImage
         mediaId={card.photoMediaId}
         variant="SMALL"
         alt={t("photoAlt", { name: card.displayName })}
         width={72}
         height={90}
-        className="h-[90px] w-[72px] shrink-0 rounded-xl object-cover"
+        className="h-[90px] w-[72px] shrink-0 rounded-md object-cover"
         fallback={
-          <span aria-hidden className="grid h-[90px] w-[72px] shrink-0 place-items-center rounded-xl bg-muted text-xs text-muted-foreground">
+          <span aria-hidden className="grid h-[90px] w-[72px] shrink-0 place-items-center rounded-md bg-muted text-xs text-muted-foreground">
             {t("noPhoto")}
           </span>
         }
@@ -39,7 +39,7 @@ export function FamilyCard({ card, heading }: { card: IdCard; heading?: string }
       <div className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
         {heading ? <p className="font-semibold">{heading}</p> : null}
         <p className="flex flex-wrap items-center gap-2">
-          <Badge variant={card.state === "ACTIVE" ? "default" : card.state === "REVOKED" ? "destructive" : "outline"}>{t(`state.${card.state as "ACTIVE"}`)}</Badge>
+          <Badge variant={card.state === "ACTIVE" ? "success" : card.state === "REVOKED" ? "destructive" : "outline"}>{t(`state.${card.state as "ACTIVE"}`)}</Badge>
           <span className="font-semibold break-words">{card.schoolName}</span>
         </p>
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
@@ -85,8 +85,8 @@ export function ChildIdCards({ studentId, childName, hideSchoolIds = [] }: { stu
   if (shown.length === 0) return null;
   return (
     <section className="flex flex-col gap-3" aria-labelledby={`idcards-${studentId}`} data-testid="child-idcards">
-      <h2 id={`idcards-${studentId}`} className="flex items-center gap-2 text-lg font-bold">
-        <IdCardIcon className="size-5 text-primary" aria-hidden />
+      <h2 id={`idcards-${studentId}`} className="flex items-center gap-2 text-heading">
+        <IdCardIcon className="size-5 text-brand" aria-hidden />
         {t("childTitle", { name: childName })}
       </h2>
       <ul className="flex flex-col gap-2">
@@ -106,7 +106,7 @@ export function MyIdCards() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4" data-testid="my-idcards">
       <header>
-        <h1 className="text-3xl font-bold">{t("myTitle")}</h1>
+        <h1 className="text-title1">{t("myTitle")}</h1>
         <p className="text-muted-foreground">{t("mySubtitle")}</p>
       </header>
       {cards.isPending ? (
@@ -140,7 +140,7 @@ export function TransferredNotice({ schoolName, leftOn, childName }: { schoolNam
   return (
     <Card className="shadow-none" data-testid="transferred-school">
       <CardContent className="flex items-start gap-3">
-        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
           <ArrowRightLeftIcon className="size-5" />
         </span>
         <div className="min-w-0 text-sm">

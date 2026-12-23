@@ -6,7 +6,7 @@ import { isUuid } from "@/lib/feed/ids";
 
 export default function StatementReportPage({ params }: PageProps<"/[locale]/s/[school]/fees/reports/students/[studentId]">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-lg" />}>
       <Statement params={params} />
     </Suspense>
   );

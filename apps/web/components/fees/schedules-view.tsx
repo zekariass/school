@@ -76,7 +76,7 @@ export function SchedulesView() {
                   <CardContent className="flex flex-col gap-3">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h2 className="text-lg font-bold">{structureName(schedule.feeStructureId) || t("structureUnknown")}</h2>
+                        <h2 className="text-heading">{structureName(schedule.feeStructureId) || t("structureUnknown")}</h2>
                         <p className="text-sm text-muted-foreground">
                           {t(`cycles.${schedule.cycle}`)}
                           {schedule.cycle === "MONTHLY" ? ` · ${t("onDay", { day: schedule.dayOfMonth })}` : ""}

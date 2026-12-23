@@ -16,6 +16,7 @@ import type { ExamSession } from "@/lib/exams/student/types";
 import { formatRemaining, warningFor } from "@/lib/quizzes/student/clock";
 import { cn } from "@/lib/utils";
 import { TakeBackCard } from "./take-back";
+import { Notice } from "@/components/ui/notice";
 
 interface Props {
   /** The tab's live run of this exam (`lib/exams/student/live.ts`); it outlives this screen. */
@@ -144,13 +145,13 @@ export function ExamPaperView({
     <div className="flex flex-col gap-4" data-testid="exam-paper">
       <div className="sticky top-0 z-10 flex flex-col gap-2 border-b bg-background py-2">
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="button" variant="ghost" className="min-h-11" onClick={() => setDialog("leave")} data-testid="exam-leave">
+          <Button type="button" variant="ghost" onClick={() => setDialog("leave")} data-testid="exam-leave">
             <LogOutIcon aria-hidden />
             {t("leave")}
           </Button>
           <p className="me-auto text-sm font-semibold">{t("page", { number: state.page + 1, total: session.pageCount })}</p>
           <p
-            className={cn("flex min-h-9 items-center gap-1.5 rounded-full bg-muted px-3 font-bold tabular-nums", state.left !== null && state.left <= 60_000 && "bg-destructive/10 text-destructive")}
+            className={cn("flex min-h-9 items-center gap-1.5 rounded-md bg-muted px-3 font-bold tabular-nums", state.left !== null && state.left <= 60_000 && "bg-destructive/10 text-destructive")}
           >
             <ClockIcon aria-hidden className="size-4" />
             {state.left === null ? (
@@ -172,7 +173,7 @@ export function ExamPaperView({
                   aria-label={t("goToPage", { number: index + 1 })}
                   disabled={state.submitting}
                   onClick={() => run.goTo(index)}
-                  className={cn("grid size-9 place-items-center rounded-full border text-sm font-semibold", index === state.page ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+                  className={cn("grid size-9 place-items-center rounded-full border text-sm font-semibold", index === state.page ? "border-2 border-primary bg-primary-soft text-brand" : "border-input bg-raised hover:bg-pressed")}
                 >
                   {index + 1}
                 </button>
@@ -190,34 +191,31 @@ export function ExamPaperView({
         {trouble ? saveText : ""}
       </p>
 
-      <h1 ref={heading} tabIndex={-1} className="scroll-mt-32 text-xl font-bold break-words outline-none">
+      <h1 ref={heading} tabIndex={-1} className="text-title2 scroll-mt-32 break-words outline-none">
         {session.title}
       </h1>
       <p className="text-sm text-muted-foreground">{tq("answered", { count: answered, total })}</p>
       {state.page === 0 && session.instructions ? <p className="break-words whitespace-pre-wrap">{session.instructions}</p> : null}
 
       {state.signedOut ? (
-        <div role="alert" className="flex flex-col items-start gap-2 rounded-2xl bg-destructive/10 p-3 font-medium" data-testid="exam-signed-out">
-          <p className="flex items-start gap-2">
-            <AlertTriangleIcon aria-hidden className="mt-0.5 size-5 shrink-0" />
-            {t("signedOut")}
-          </p>
+        <Notice tone="danger" role="alert" data-testid="exam-signed-out">
+          <p className="font-medium">{t("signedOut")}</p>
           {/* Another tab: this one keeps the answers. */}
-          <a href={`/${locale}/sign-in`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-semibold text-primary underline">
+          <a href={`/${locale}/sign-in`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-semibold text-brand underline">
             {t("signInNewTab")}
           </a>
-        </div>
+        </Notice>
       ) : null}
-      {!state.online ? <Notice icon={CloudOffIcon} text={t("offline")} /> : null}
-      {state.keptOther ? <Notice icon={AlertTriangleIcon} text={t("keptOther")} /> : null}
-      {timeUp ? <Notice icon={ClockIcon} text={t("timeUp")} /> : null}
+      {!state.online ? <RunnerNotice icon={CloudOffIcon} text={t("offline")} /> : null}
+      {state.keptOther ? <RunnerNotice icon={AlertTriangleIcon} text={t("keptOther")} /> : null}
+      {timeUp ? <RunnerNotice icon={ClockIcon} text={t("timeUp")} /> : null}
       {state.held ? <TakeBackCard detail={state.held.detail} accessCodeRequired={accessCodeRequired} onTakeBack={(code) => run.takeBack(code)} /> : null}
 
       {current ? (
         <form autoComplete="off" onSubmit={(e) => e.preventDefault()}>
           <ol className="flex flex-col gap-4">
             {current.questions.map((question, index) => (
-              <li key={question.id} className="rounded-2xl border bg-card p-4">
+              <li key={question.id} className="rounded-lg border bg-card p-4">
                 <fieldset className="flex min-w-0 flex-col gap-3">
                   <legend className="contents">
                     <span className="block text-sm font-bold text-muted-foreground">
@@ -232,20 +230,25 @@ export function ExamPaperView({
           </ol>
         </form>
       ) : state.pageError ? (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-destructive/10 p-4 text-sm font-medium text-destructive">
-          <p>{state.online ? state.pageError : t("pageOffline")}</p>
-          <Button type="button" variant="outline" size="sm" onClick={() => run.retryPage()}>
-            {t("retry")}
-          </Button>
-        </div>
+        <Notice
+          tone="danger"
+          role="alert"
+          action={
+            <Button type="button" variant="outline" size="sm" onClick={() => run.retryPage()}>
+              {t("retry")}
+            </Button>
+          }
+        >
+          {state.online ? state.pageError : t("pageOffline")}
+        </Notice>
       ) : state.held === null ? (
         <LoadingRows rows={3} />
       ) : null}
 
       {state.submitError && !state.askUnsaved && dialog !== "submit" ? (
-        <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {state.submitError}
-        </p>
+        </Notice>
       ) : null}
 
       <div className="sticky bottom-0 flex flex-col gap-2 border-t bg-background py-3">
@@ -261,17 +264,17 @@ export function ExamPaperView({
           ) : null}
         </div>
         <div className="flex items-center justify-between gap-3">
-          <Button type="button" variant="outline" className="min-h-11" disabled={state.page === 0 || state.submitting} onClick={() => run.goTo(state.page - 1)}>
+          <Button type="button" variant="outline" disabled={state.page === 0 || state.submitting} onClick={() => run.goTo(state.page - 1)}>
             <ArrowLeftIcon aria-hidden />
             {t("previous")}
           </Button>
           {lastPage ? (
-            <Button type="button" className="min-h-11" disabled={locked} onClick={() => setDialog("submit")} data-testid="exam-hand-in">
+            <Button type="button" disabled={locked} onClick={() => setDialog("submit")} data-testid="exam-hand-in">
               <SendIcon aria-hidden />
               {tq("submit")}
             </Button>
           ) : (
-            <Button type="button" className="min-h-11" disabled={state.submitting} onClick={() => run.goTo(state.page + 1)} data-testid="exam-next">
+            <Button type="button" disabled={state.submitting} onClick={() => run.goTo(state.page + 1)} data-testid="exam-next">
               {t("next")}
               <ArrowRightIcon aria-hidden />
             </Button>
@@ -325,11 +328,10 @@ export function ExamPaperView({
   );
 }
 
-function Notice({ icon: Icon, text }: { icon: typeof ClockIcon; text: string }) {
+function RunnerNotice({ icon, text }: { icon: typeof ClockIcon; text: string }) {
   return (
-    <p role="status" className="flex items-start gap-2 rounded-2xl bg-muted p-3 font-medium">
-      <Icon aria-hidden className="mt-0.5 size-5 shrink-0" />
+    <Notice tone="neutral" role="status" icon={icon}>
       {text}
-    </p>
+    </Notice>
   );
 }

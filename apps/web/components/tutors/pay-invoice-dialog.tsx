@@ -14,6 +14,7 @@ import { rememberPayment } from "@/lib/payments/return-memory";
 import { PAYMENT_RETURN_PATH } from "@/lib/payments/return-path";
 import { sk, type PlatformInvoice } from "@/lib/tutors/subscription";
 import { useProblemText, useTutorMutation } from "./shared";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The confirmation before a tutor leaves for the payment provider's page. The amount is the invoice's (the server decides what
@@ -67,12 +68,12 @@ export function PayInvoiceDialog({ invoice, onClose }: { invoice: PlatformInvoic
 
   if (notice === "check") {
     return (
-      <p role="status" className="rounded-2xl bg-muted p-4 text-sm">
+      <Notice tone="neutral" role="status">
         {t("cannotOpen")}{" "}
-        <Link href={PAYMENT_RETURN_PATH} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+        <Link href={PAYMENT_RETURN_PATH} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
           {t("checkStarted")}
         </Link>
-      </p>
+      </Notice>
     );
   }
 

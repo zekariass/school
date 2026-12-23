@@ -20,6 +20,7 @@ import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
 import { errorMessage } from "@/lib/console/errors";
 import { familyKeys } from "@/lib/family/queries";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * "Connect with a parent code" for a signed-in adult: the printed code from the school. The code is
@@ -100,11 +101,11 @@ export function ConnectCodeCard() {
           </Button>
           <div aria-live="polite" className="empty:hidden">
             {connect.isError ? (
-              <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+              <Notice tone="danger" role="alert">
                 {errorMessage(connect.error, t("failed"))}
-              </p>
+              </Notice>
             ) : null}
-            {done ? <p className="rounded-xl bg-success/10 p-3 text-sm font-medium text-success">{done}</p> : null}
+            {done ? <Notice tone="success" role="status">{done}</Notice> : null}
           </div>
         </form>
       </CardContent>

@@ -35,7 +35,7 @@ import { WeekStrip } from './week-strip';
 export function BookingSheet({ profile, onClose }: { profile: DirectoryProfile; onClose: () => void }) {
   const t = useTranslations();
   const { locale } = usePreferences();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, controlHeights, minTouchTarget, spacing } = useAppTheme();
   const place = usePlace();
   const formatDay = useFormatCivilDate();
   const zone = place?.timeZone ?? deviceZone();
@@ -185,7 +185,8 @@ export function BookingSheet({ profile, onClose }: { profile: DirectoryProfile; 
                             accessibilityLabel={clock}
                             accessibilityState={{ selected: on }}
                             onPress={() => setChosenSlot(slot.startsAt ?? null)}
-                            style={{ minHeight: minTouchTarget, minWidth: 84, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing[3], borderRadius: radii.xl, borderWidth: 1, borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.primary : colors.card }}>
+                            hitSlop={Math.max(0, Math.ceil((minTouchTarget - controlHeights.dense) / 2))}
+                            style={{ minHeight: controlHeights.dense, minWidth: 72, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing[3], borderRadius: radiusRoles.control, borderWidth: on ? 2 : 1.5, borderColor: on ? colors.primary : colors.input, backgroundColor: on ? colors.primary : colors.raised }}>
                             <Text variant="label" style={{ color: on ? colors.primaryForeground : colors.foreground }}>
                               {clock}
                             </Text>

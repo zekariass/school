@@ -29,7 +29,7 @@ export function MediaGrid({ items }: { items: readonly FeedMediaItem[] }) {
     <>
       <ul
         className={cn(
-          "grid gap-2 overflow-hidden rounded-2xl",
+          "grid gap-2 overflow-hidden rounded-lg",
           shape === "one" && "grid-cols-1",
           shape === "two" && "grid-cols-2",
           shape === "three" && "aspect-[4/3] grid-cols-5 grid-rows-2 sm:aspect-[16/9]",
@@ -44,7 +44,7 @@ export function MediaGrid({ items }: { items: readonly FeedMediaItem[] }) {
             <li
               key={item.mediaId}
               className={cn(
-                "relative overflow-hidden rounded-xl bg-muted",
+                "relative overflow-hidden rounded-lg bg-muted",
                 shape === "three" && (index === 0 ? "col-span-3 row-span-2" : "col-span-2"),
               )}
             >
@@ -52,7 +52,7 @@ export function MediaGrid({ items }: { items: readonly FeedMediaItem[] }) {
                 type="button"
                 onClick={() => setOpen(index)}
                 className={cn(
-                  "block w-full focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+                  "block w-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
                   shape === "one" && "aspect-[4/3] max-h-[28rem] sm:aspect-[16/10]",
                   shape === "two" && "aspect-square sm:aspect-[4/3]",
                   shape === "three" && "h-full",
@@ -147,7 +147,7 @@ export function WithheldPlaceholder() {
     <div
       role="note"
       data-testid="media-withheld"
-      className="flex items-center gap-3 rounded-xl border border-dashed bg-muted/50 p-4 text-sm text-muted-foreground"
+      className="flex items-center gap-3 rounded-lg border border-dashed bg-muted/50 p-4 text-sm text-muted-foreground"
     >
       <EyeOffIcon className="size-5 shrink-0" aria-hidden />
       <p>{t("withheld")}</p>

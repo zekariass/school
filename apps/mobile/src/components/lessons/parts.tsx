@@ -7,9 +7,8 @@ import { usePlace } from '@/lib/country/place';
 import { knownStatus, statusTone } from '@/lib/lessons/rules';
 import type { BookingStatus } from '@/lib/lessons/types';
 import { deviceZone, showsTutorZone, zoneNote } from '@/lib/tutoring/week';
-import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Text } from '../ui';
+import { Tag } from '../ui';
 
 /** The zone times are shown in: the person's place (D42), the phone's only until the place is known. */
 export function useViewerZone(): string {
@@ -41,15 +40,11 @@ export function useLessonTime() {
 /** A lesson's status as a small pill: the word carries the meaning, the colour only helps. */
 export function StatusPill({ status }: { status: BookingStatus | undefined }) {
   const t = useTranslations();
-  const { colors, radii } = useAppTheme();
   const known = knownStatus(status);
   const tone = statusTone(known);
-  const color = tone === 'good' ? colors.success : tone === 'bad' ? colors.destructive : colors.mutedForeground;
   return (
-    <View style={{ alignSelf: 'flex-start', borderRadius: radii.full, borderWidth: 1, borderColor: color, paddingHorizontal: 10, paddingVertical: 2 }}>
-      <Text variant="caption" dense style={{ color }}>
-        {t(`mobile.lessons.status.${known}`)}
-      </Text>
+    <View style={{ alignSelf: 'flex-start' }}>
+      <Tag tone={tone === 'good' ? 'success' : tone === 'bad' ? 'danger' : 'neutral'} label={t(`mobile.lessons.status.${known}`)} />
     </View>
   );
 }

@@ -10,7 +10,7 @@ import { ConversationView } from "./conversation-view";
  */
 export function ConversationRoute({ params }: { params: Promise<{ conversationId: string }> }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-md" />}>
       <Opened params={params} />
     </Suspense>
   );

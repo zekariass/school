@@ -17,6 +17,7 @@ import { LevelMeter } from "./level-meter";
 import { RecordMasteryDialog } from "./record-mastery-dialog";
 import { ObjectiveText } from "./topic-tree";
 import { useEvidence, useMastery } from "./use-curriculum";
+import { Notice } from "@/components/ui/notice";
 
 /** What an unreadable answer means here: 404 is "nothing to show" (the API answers it for everybody who may not read, a missing student included), 403 is the feature being off. */
 function useProgressProblem() {
@@ -58,7 +59,7 @@ export function StudentProgress({
   return (
     <section aria-labelledby={`progress-${studentId}`} className="flex flex-col gap-4" data-testid="student-progress">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Heading id={`progress-${studentId}`} className="text-xl font-bold">
+        <Heading id={`progress-${studentId}`} className="text-title2">
           {t("title")}
         </Heading>
         {canRecord ? (
@@ -142,7 +143,7 @@ function MasteryRow({ item }: { item: Mastery }) {
   const locale = useLocale();
   const formatInstant = useFormatInstant();
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border bg-card p-3" data-testid="mastery-row">
+    <li className="flex flex-col gap-2 rounded-lg border bg-card p-3" data-testid="mastery-row">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <ObjectiveText objective={item.objective} />
@@ -152,10 +153,10 @@ function MasteryRow({ item }: { item: Mastery }) {
       </div>
       <p className="text-xs text-muted-foreground">{t("decidedOn", { when: formatInstant(item.decidedAt) })}</p>
       {hasBasisNote(item) ? (
-        <p className="rounded-xl bg-muted p-2.5 text-sm" data-testid="mastery-note">
+        <Notice tone="neutral" data-testid="mastery-note">
           <span className="me-1 font-semibold">{t("teacherNote")}</span>
           {item.basisNote}
-        </p>
+        </Notice>
       ) : null}
     </li>
   );
@@ -189,7 +190,7 @@ function EvidenceRow({ item }: { item: Evidence }) {
   const percent = scorePercent(item.scoreNormalized);
   const known = (EVIDENCE_SOURCES as readonly string[]).includes(item.source);
   return (
-    <li className="flex flex-col gap-1 rounded-2xl border bg-card p-3" data-testid="evidence-row">
+    <li className="flex flex-col gap-1 rounded-lg border bg-card p-3" data-testid="evidence-row">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <ObjectiveText objective={item.objective} />

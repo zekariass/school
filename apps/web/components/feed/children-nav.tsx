@@ -42,7 +42,7 @@ export function ChildrenNav({
   return (
     <div className="flex flex-col gap-4" data-testid="children-nav">
       <nav aria-labelledby="feed-children-title" className="flex flex-col gap-2">
-        <h2 id="feed-children-title" className="px-1 text-lg font-bold">
+        <h2 id="feed-children-title" className="px-1 text-heading">
           {t("title")}
         </h2>
         <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
@@ -54,7 +54,7 @@ export function ChildrenNav({
                 label={t("showAll")}
                 testId="filter-all"
                 avatar={
-                  <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+                  <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-md bg-primary/10 text-brand">
                     <UsersIcon className="size-5" />
                   </span>
                 }
@@ -85,20 +85,20 @@ export function ChildrenNav({
       <nav aria-label={t("quickLinks")} className="hidden flex-col gap-1 border-t pt-3 lg:flex">
         <Link
           href="/announcements"
-          className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-base font-medium hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="flex min-h-11 items-center gap-3 rounded-md px-3 text-base font-medium hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
           data-testid="quick-announcements"
         >
           <MegaphoneIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
           <span className="flex-1">{t("announcements")}</span>
           {unread > 0 ? (
-            <span className="grid min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-xs leading-5 font-bold text-white" aria-label={t("unread", { count: unread })}>
+            <span className="grid min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-xs leading-5 font-bold text-destructive-foreground" aria-label={t("unread", { count: unread })}>
               {badgeText(unread)}
             </span>
           ) : null}
         </Link>
         <Link
           href="/calendar"
-          className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-base font-medium hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="flex min-h-11 items-center gap-3 rounded-md px-3 text-base font-medium hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
           data-testid="quick-calendar"
         >
           <CalendarDaysIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
@@ -134,7 +134,7 @@ function ChildRow({
       onClick={onClick}
       data-testid={testId}
       className={cn(
-        "flex min-h-14 w-full items-center gap-3 rounded-2xl border p-2 pe-3 text-start transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+        "flex min-h-14 w-full items-center gap-3 rounded-md border p-2 pe-3 text-start transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
         active ? "border-primary/40 bg-primary/10" : "border-transparent hover:bg-accent",
       )}
     >

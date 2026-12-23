@@ -81,7 +81,7 @@ export function RoutinesTool({ cls }: { cls: ClassView }) {
               <Card data-testid="routine-card" className="h-full">
                 <CardContent className="flex h-full flex-col gap-3">
                   <div className="flex items-start gap-3">
-                    <ListChecksIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                    <ListChecksIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
                     <div className="min-w-0 flex-1">
                       <h3 className="font-bold break-words">{template.title}</h3>
                       <p className="flex flex-wrap items-center gap-1.5 pt-1 text-xs text-muted-foreground">
@@ -173,14 +173,14 @@ function TickList({ template, onClose }: { template: ActivityTemplate; onClose: 
           aria-valuemax={p.total}
           aria-valuenow={p.done}
           aria-label={t("progress", { done: p.done, total: p.total })}
-          className="h-3 overflow-hidden rounded-full bg-muted"
+          className="h-3 overflow-hidden rounded-sm bg-muted"
         >
-          <div className="h-full rounded-full bg-primary motion-safe:transition-all" style={{ width: `${Math.round(p.ratio * 100)}%` }} />
+          <div className="h-full rounded-sm bg-primary motion-safe:transition-all" style={{ width: `${Math.round(p.ratio * 100)}%` }} />
         </div>
         <ul className="flex flex-col gap-1" data-testid="tick-list">
           {template.items.map((item, index) => (
             <li key={index}>
-              <label className={cn("flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-3 hover:bg-accent", checked.has(index) && "text-muted-foreground")}>
+              <label className={cn("flex min-h-12 cursor-pointer items-center gap-3 rounded-md px-3 hover:bg-accent", checked.has(index) && "text-muted-foreground")}>
                 <input type="checkbox" className="size-6 accent-primary" checked={checked.has(index)} onChange={() => toggle(index)} />
                 <span className={cn("flex-1 text-base", checked.has(index) && "line-through")}>{item.text}</span>
                 {item.minutes ? <span className="text-sm text-muted-foreground">{t("minutes", { count: item.minutes })}</span> : null}

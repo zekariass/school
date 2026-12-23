@@ -32,7 +32,7 @@ export function ProfileReviews({ tutorId, rating }: { tutorId: string | undefine
         <ReviewCard key={review.id} review={review} reportable />
       ))}
       {reviews.isError && reviews.data ? <Failure error={reviews.error} fallback={t('mobile.reviews.profile.loadFailed')} onRetry={() => void reviews.fetchNextPage()} /> : null}
-      {reviews.hasNextPage && !reviews.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={reviews.isFetchingNextPage} onPress={() => void reviews.fetchNextPage()} /> : null}
+      {reviews.hasNextPage && !reviews.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={reviews.isFetchingNextPage} onPress={() => void reviews.fetchNextPage()} /> : null}
     </View>
   );
 }

@@ -112,7 +112,7 @@ export function ClassWeek({
                   <Button
                     size="sm"
                     variant="outline"
-                    className="min-h-11 self-start"
+                    className="self-start"
                     onClick={() => setOverride({ classId: lesson.classId, entryId: lesson.entryId, date: lesson.date })}
                   >
                     <RepeatIcon className="size-4" aria-hidden />

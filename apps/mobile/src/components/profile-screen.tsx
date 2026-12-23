@@ -11,7 +11,7 @@ import { Avatar } from './avatar';
 import { LibraryEntry } from './library/entry';
 import { MyDocumentsEntry } from './reportcards/entries';
 import { TabHeader } from './tab-header';
-import { Button, Card, EmptyState, Screen, Text } from './ui';
+import { Button, ListGroup, ListRow, Screen } from './ui';
 
 const MEMBERSHIP_OF_ROLE = { teacher: 'TEACHER', student: 'STUDENT', guardian: 'GUARDIAN' } as const;
 
@@ -24,14 +24,11 @@ export function ProfileScreen({ role }: { role: Role }) {
 
   if (preview || !me.data) {
     return (
-      <Screen>
-        <TabHeader />
-        <EmptyState
-          icon={{ ios: 'person.crop.circle', android: 'account_circle' }}
-          title={t(ROLE_LABEL_KEY[role])}
-          body={t('mobile.empty.profile.body')}>
-          <Button label={t('nav.settings')} onPress={() => router.push('/settings')} />
-        </EmptyState>
+      <Screen contentStyle={{ gap: spacing[4] }}>
+        <TabHeader title={t(ROLE_LABEL_KEY[role])} subtitle={t('mobile.empty.profile.body')} />
+        <ListGroup>
+          <ListRow icon={{ ios: 'gearshape.fill', android: 'settings', web: 'settings' }} title={t('nav.settings')} onPress={() => router.push('/settings')} />
+        </ListGroup>
       </Screen>
     );
   }
@@ -60,23 +57,22 @@ export function ProfileScreen({ role }: { role: Role }) {
       />
 
       {schools.length > 0 ? (
-        <Card>
-          <Text variant="caption">{t(schools.length > 1 ? 'mobile.profile.schools' : 'mobile.profile.school')}</Text>
+        <ListGroup label={t(schools.length > 1 ? 'mobile.profile.schools' : 'mobile.profile.school')}>
           {schools.map((name) => (
-            <Text key={name} variant="heading">
-              {name}
-            </Text>
+            <ListRow key={name} icon={{ ios: 'graduationcap.fill', android: 'school', web: 'school' }} title={name} />
           ))}
-        </Card>
+        </ListGroup>
       ) : null}
 
-      {role === 'student' ? <MyDocumentsEntry /> : null}
-      <LibraryEntry />
-
       <View style={{ gap: spacing[3] }}>
-        <Button variant="secondary" label={t('nav.settings')} onPress={() => router.push('/settings')} />
-        <Button variant="ghost" label={t('auth.signOut')} onPress={() => void signOut()} />
+        {role === 'student' ? <MyDocumentsEntry /> : null}
+        <LibraryEntry />
+        <ListGroup>
+          <ListRow icon={{ ios: 'gearshape.fill', android: 'settings', web: 'settings' }} title={t('nav.settings')} onPress={() => router.push('/settings')} />
+        </ListGroup>
       </View>
+
+      <Button variant="destructive" label={t('auth.signOut')} onPress={() => void signOut()} />
     </Screen>
   );
 }

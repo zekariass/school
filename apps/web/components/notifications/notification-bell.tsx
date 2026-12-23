@@ -57,19 +57,19 @@ export function NotificationBell() {
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative size-11 rounded-xl" aria-label={label}>
+        <Button variant="ghost" size="icon" className="relative size-12 rounded-md" aria-label={label}>
           <BellIcon className="size-5" aria-hidden />
           {count > 0 ? (
             <span
               data-testid="notification-badge"
-              className="absolute end-1 top-1 grid min-w-5 place-items-center rounded-full bg-destructive px-1 text-[0.7rem] font-bold leading-5 text-white"
+              className="absolute end-1 top-1 grid min-w-5 place-items-center rounded-full bg-destructive px-1 text-[0.7rem] font-bold leading-5 text-destructive-foreground"
             >
               {count > 99 ? "99+" : count}
             </span>
           ) : null}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[min(24rem,calc(100vw-1.5rem))] rounded-xl p-1.5">
+      <DropdownMenuContent align="end" className="w-[min(24rem,calc(100vw-1.5rem))] rounded-lg p-1.5">
         <div className="flex items-center justify-between gap-2 px-2 py-1">
           <DropdownMenuLabel className="p-0 text-base">{t("title")}</DropdownMenuLabel>
           <Button variant="ghost" size="sm" className="h-8 gap-1.5" onClick={() => void markAll()} disabled={count === 0}>
@@ -103,7 +103,7 @@ export function NotificationBell() {
           )}
         </div>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild className="min-h-10 justify-center rounded-lg font-medium">
+        <DropdownMenuItem asChild className="min-h-10 justify-center rounded-md font-medium">
           <Link href="/notifications">{t("bell.viewAll")}</Link>
         </DropdownMenuItem>
       </DropdownMenuContent>

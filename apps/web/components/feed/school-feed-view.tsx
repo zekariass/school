@@ -25,6 +25,7 @@ import { RecentAchievementsCard, UpcomingCard } from "./rail";
 import { StoryStrip } from "./story-strip";
 import { useCapabilities } from "./use-feed";
 import { pageContainerClass } from "@/components/school/page-header";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * `/s/{slug}/feed`: the school-wide posts and stories for members (tabs Feed | Photos | Activities | Achievements, each a
@@ -82,15 +83,16 @@ export function SchoolFeedView() {
                     type="button"
                     aria-pressed={view === v}
                     onClick={() => setView(v)}
-                    className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", view === v ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+                    className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", view === v ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
                   >
+                    <ChipCheck selected={view === v} />
                     {t(v)}
                   </button>
                 ))}
               </div>
             ) : null}
             {canOpenApprovals(access) ? (
-              <Button asChild variant="outline" className="min-h-11 rounded-full">
+              <Button asChild variant="outline" className="rounded-md">
                 <Link href={`/s/${encodeURIComponent(school.slug)}/feed/approvals`} data-testid="approvals-link">
                   <ClipboardCheckIcon aria-hidden />
                   {t("approvals")}
@@ -98,7 +100,7 @@ export function SchoolFeedView() {
               </Button>
             ) : null}
             {canPost ? (
-              <Button onClick={() => setComposing(true)} data-testid="new-school-post" className="min-h-11 rounded-full">
+              <Button onClick={() => setComposing(true)} data-testid="new-school-post" className="rounded-md">
                 <PlusIcon aria-hidden />
                 {t("newPost")}
               </Button>

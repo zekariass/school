@@ -20,12 +20,12 @@ export function CollectionCard({ collection, href, showStudent = false }: { coll
     <li>
       <Link
         href={href}
-        className="flex h-full gap-3 rounded-2xl border bg-card p-3 transition-colors hover:bg-accent/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="flex h-full gap-3 rounded-lg border bg-card p-3 transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         data-testid="portfolio-collection-card"
         data-collection-id={collection.id}
         data-status={collection.status}
       >
-        <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
+        <span className="grid size-16 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
           <FolderOpenIcon className="size-7" aria-hidden />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1.5">

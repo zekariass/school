@@ -21,6 +21,7 @@ import { useMessagesPlace } from "./messages-context";
 import { usePersonText } from "./person-name";
 import { useMessageTime } from "./use-message-time";
 import { useUnsavedGuard } from "./use-unsaved-guard";
+import { Notice } from "@/components/ui/notice";
 
 type Pages = InfiniteData<{ items: Message[]; nextCursor?: string }, string | undefined>;
 type Notice = "afterHours" | "scheduled" | null;
@@ -125,7 +126,7 @@ export function Composer({
 
   return (
     <form
-      className="flex flex-col gap-2 rounded-2xl border bg-card p-3"
+      className="flex flex-col gap-2 rounded-lg border bg-card p-3"
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
@@ -135,12 +136,12 @@ export function Composer({
       data-testid="composer"
     >
       {notice === "afterHours" ? (
-        <p role="status" className="rounded-xl bg-secondary p-3 text-sm text-secondary-foreground" data-testid="after-hours-notice">
+        <p role="status" className="rounded-lg bg-secondary p-3 text-sm text-secondary-foreground" data-testid="after-hours-notice">
           {t("afterHours")}
         </p>
       ) : null}
       {notice === "scheduled" ? (
-        <p role="status" className="rounded-xl bg-secondary p-3 text-sm text-secondary-foreground" data-testid="scheduled-notice">
+        <p role="status" className="rounded-lg bg-secondary p-3 text-sm text-secondary-foreground" data-testid="scheduled-notice">
           {t("scheduledNotice")}{" "}
           <Link href={`${base}/scheduled`} className="font-semibold underline underline-offset-2">
             {t("seeScheduled")}
@@ -149,7 +150,7 @@ export function Composer({
       ) : null}
 
       {replyTo ? (
-        <div className="flex items-start justify-between gap-2 rounded-xl bg-muted p-2 text-sm" data-testid="reply-bar">
+        <div className="flex items-start justify-between gap-2 rounded-lg bg-muted p-2 text-sm" data-testid="reply-bar">
           <p className="min-w-0">
             <span className="block font-semibold">{t("replyingTo", { name: replyTo.mine ? t("you") : participant(replyTo.sender) })}</span>
             <span dir="auto" className="line-clamp-1 text-muted-foreground [overflow-wrap:anywhere]">
@@ -171,7 +172,7 @@ export function Composer({
                 type="button"
                 variant="secondary"
                 size="icon-xs"
-                className="absolute -end-1.5 -top-1.5 rounded-full"
+                className="absolute -end-1.5 -top-1.5 rounded-md"
                 aria-label={t("removeImage", { number: index + 1 })}
                 onClick={() => setDraft((d) => removeMedia(d, mediaId))}
               >
@@ -192,7 +193,7 @@ export function Composer({
         rows={2}
         placeholder={t("placeholder")}
         data-testid="composer-text"
-        className="max-h-48 min-h-14 w-full resize-none rounded-xl border border-input bg-background px-3 py-2 text-base outline-none [field-sizing:content] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="max-h-48 min-h-14 w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-base outline-none [field-sizing:content] focus-visible:border-2 focus-visible:border-ring"
         onChange={(event) => setDraft((d) => withText(d, event.target.value))}
         onKeyDown={(event) => {
           if (shouldSendOnKey({ key: event.key, shiftKey: event.shiftKey, isComposing: event.nativeEvent.isComposing })) {
@@ -243,7 +244,7 @@ export function Composer({
       </div>
 
       {sendLater && capabilities?.timeZone ? (
-        <div className="flex flex-col gap-1 rounded-xl bg-muted p-3">
+        <div className="flex flex-col gap-1 rounded-lg bg-muted p-3">
           <label htmlFor="composer-when" className="text-sm font-medium">
             {t("schedule.when", { zone: capabilities.timeZone })}
           </label>
@@ -258,9 +259,9 @@ export function Composer({
       ) : null}
 
       {send.isError ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="send-error">
+        <Notice tone="danger" role="alert" data-testid="send-error">
           {errorMessage(send.error, t("failed"))}
-        </p>
+        </Notice>
       ) : null}
 
     </form>

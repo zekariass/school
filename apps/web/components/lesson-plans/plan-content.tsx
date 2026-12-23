@@ -14,7 +14,7 @@ export function PlanContentView({ fields, content }: { fields: readonly Template
   const t = useTranslations("school.lessonPlans.content");
   const locale = useLocale();
   return (
-    <dl className="flex flex-col gap-5 rounded-3xl border bg-card p-5 shadow-xs sm:p-6" data-testid="lesson-plan-content">
+    <dl className="flex flex-col gap-5 rounded-lg border bg-card p-5 sm:p-6" data-testid="lesson-plan-content">
       {fields.map((field) => {
         const rows = field.type === "ACTIVITIES" ? activitiesOf(content[field.key]) : [];
         const text = field.type === "ACTIVITIES" ? "" : textOf(content[field.key]);
@@ -30,7 +30,7 @@ export function PlanContentView({ fields, content }: { fields: readonly Template
                 <>
                   <ol className="flex flex-col gap-1.5">
                     {rows.map((row, index) => (
-                      <li key={index} className="flex flex-wrap items-start justify-between gap-2 rounded-xl border p-2.5">
+                      <li key={index} className="flex flex-wrap items-start justify-between gap-2 rounded-lg border p-2.5">
                         <span className="min-w-0 flex-1 break-words whitespace-pre-wrap">{row.description}</span>
                         {row.minutes === undefined ? null : <span className="text-muted-foreground">{t("minutes", { count: row.minutes })}</span>}
                       </li>

@@ -115,7 +115,7 @@ export function RequestRow({
   });
   const waiting = prepared.data?.status === "PENDING_SIGNATURE";
   return (
-    <Card className="shadow-sm" data-testid={`request-${request.id}`}>
+    <Card data-testid={`request-${request.id}`}>
       <CardContent className="flex flex-col gap-3 px-4 py-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">

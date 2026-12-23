@@ -52,7 +52,7 @@ export function NotificationsView() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{t("title")}</h1>
+          <h1 className="text-title1">{t("title")}</h1>
           <p className="text-muted-foreground">{t("page.subtitle")}</p>
         </div>
         <Button asChild variant="outline" size="sm" className="gap-1.5">
@@ -64,7 +64,7 @@ export function NotificationsView() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label={t("title")} className="inline-flex rounded-xl border p-1">
+        <div role="group" aria-label={t("title")} className="inline-flex rounded-lg border p-1">
           {([false, true] as const).map((value) => (
             <Button
               key={String(value)}
@@ -97,7 +97,7 @@ export function NotificationsView() {
       ) : items.length === 0 ? (
         <EmptyNotice>{unreadOnly ? t("page.emptyUnread") : t("page.emptyAll")}</EmptyNotice>
       ) : (
-        <ul className="flex flex-col divide-y rounded-2xl border bg-card">
+        <ul className="flex flex-col divide-y rounded-lg border bg-card">
           {items.map((item) => (
             <li key={item.id} className={cn("flex items-start gap-2 p-2", !item.readAt && "bg-accent/30")}>
               <button

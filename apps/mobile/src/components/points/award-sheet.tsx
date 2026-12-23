@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { Sheet, Text } from '@/components/ui';
+import { ChoiceChip, SectionLabel, Sheet, Text } from '@/components/ui';
 import { POINT_CHOICES, sortedCategories } from '@/lib/points/categories';
 import type { PointCategory } from '@/lib/points/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -28,7 +28,7 @@ export interface AwardSheetProps {
  */
 export function AwardSheet({ visible, onClose, header, title, categories, loading, onAward }: AwardSheetProps) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { spacing } = useAppTheme();
   const [override, setOverride] = useState<number | null>(null);
   const { positive, needsWork } = sortedCategories(categories);
 
@@ -44,31 +44,15 @@ export function AwardSheet({ visible, onClose, header, title, categories, loadin
       <View style={{ gap: spacing[2] }}>
         <Text variant="label">{t('mobile.points.sheet.pointsLabel')}</Text>
         <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
-          {POINT_CHOICES.map((choice) => {
-            const selected = choice === override;
-            const label = choice === null ? t('mobile.points.sheet.pointsDefault') : String(choice);
-            return (
-              <Pressable
-                key={choice ?? 'default'}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
-                accessibilityLabel={choice === null ? label : t('mobile.points.sheet.pointsChoice', { count: choice })}
-                onPress={() => setOverride(choice)}
-                style={{
-                  minWidth: minTouchTarget + 8,
-                  minHeight: minTouchTarget,
-                  paddingHorizontal: spacing[4],
-                  borderRadius: radii.full,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: selected ? colors.primary : colors.muted,
-                }}>
-                <Text variant="label" style={{ color: selected ? colors.primaryForeground : colors.foreground }}>
-                  {label}
-                </Text>
-              </Pressable>
-            );
-          })}
+          {POINT_CHOICES.map((choice) => (
+            <ChoiceChip
+              key={choice ?? 'default'}
+              selected={choice === override}
+              label={choice === null ? t('mobile.points.sheet.pointsDefault') : String(choice)}
+              accessibilityLabel={choice === null ? t('mobile.points.sheet.pointsDefault') : t('mobile.points.sheet.pointsChoice', { count: choice })}
+              onPress={() => setOverride(choice)}
+            />
+          ))}
         </View>
       </View>
 
@@ -79,7 +63,7 @@ export function AwardSheet({ visible, onClose, header, title, categories, loadin
       ) : (
         <>
           <View style={{ gap: spacing[2] }}>
-            <Text variant="label">{t('mobile.points.sheet.positiveTitle')}</Text>
+            <SectionLabel label={t('mobile.points.sheet.positiveTitle')} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2], justifyContent: 'space-between' }}>
               {positive.map((category) => (
                 <CategoryTile
@@ -94,7 +78,7 @@ export function AwardSheet({ visible, onClose, header, title, categories, loadin
           </View>
           {needsWork.length > 0 ? (
             <View style={{ gap: spacing[2] }}>
-              <Text variant="label">{t('mobile.points.sheet.needsWorkTitle')}</Text>
+              <SectionLabel label={t('mobile.points.sheet.needsWorkTitle')} />
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2], justifyContent: 'space-between' }}>
                 {needsWork.map((category) => (
                   <CategoryTile

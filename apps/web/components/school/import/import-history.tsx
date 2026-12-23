@@ -123,12 +123,12 @@ function HistoryItem({ job, base }: { job: ImportJob; base: string }) {
         : null;
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3">
+    <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3">
       <Link
         href={`${base}/${job.id}`}
-        className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
+        <span className="grid size-10 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
           <FileUpIcon className="size-5" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">

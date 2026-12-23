@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default function InvitePage({ params }: PageProps<"/[locale]/invite/[token]">) {
   return (
-    <Suspense fallback={<Skeleton className="h-80 w-full max-w-md rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-80 w-full max-w-md rounded-md" />}>
       <Invite params={params} />
     </Suspense>
   );

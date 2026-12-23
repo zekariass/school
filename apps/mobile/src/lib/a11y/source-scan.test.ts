@@ -115,7 +115,7 @@ describe('fonts follow the script of the language', () => {
       return /\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name) ? [path] : [];
     });
 
-  it('no font family is written in a screen: it comes from the theme (`text(variant).fontFamily`, which picks Nunito or Noto Sans Ethiopic by script)', () => {
+  it('no font family is written in a screen: it comes from the theme (`text(variant).fontFamily`, which picks Inter and Schibsted Grotesk or Noto Sans Ethiopic by script)', () => {
     const offenders = all(SRC)
       .filter((file) => rel(file).replaceAll('\\', '/') !== 'lib/theme/typography.ts')
       .flatMap((file) =>

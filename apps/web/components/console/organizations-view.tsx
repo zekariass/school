@@ -72,46 +72,44 @@ export function OrganizationsView() {
         <EmptyNotice>{t("organizations.empty")}</EmptyNotice>
       ) : (
         <>
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("fields.name")}</TableHead>
-                  <TableHead>{t("fields.slug")}</TableHead>
-                  <TableHead>{t("fields.country")}</TableHead>
-                  <TableHead>{t("fields.status")}</TableHead>
-                  <TableHead className="w-12" />
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("fields.name")}</TableHead>
+                <TableHead>{t("fields.slug")}</TableHead>
+                <TableHead>{t("fields.country")}</TableHead>
+                <TableHead>{t("fields.status")}</TableHead>
+                <TableHead className="w-12" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((org) => (
+                <TableRow key={org.id}>
+                  <TableCell>
+                    <div className="font-semibold">{org.name}</div>
+                    {org.legalName ? <div className="text-sm text-muted-foreground">{org.legalName}</div> : null}
+                  </TableCell>
+                  <TableCell className="font-mono text-sm">{org.slug}</TableCell>
+                  <TableCell>{org.countryCode}</TableCell>
+                  <TableCell>
+                    <StatusBadge status={org.status} />
+                  </TableCell>
+                  <TableCell>
+                    {canManage ? (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        aria-label={t("organizations.edit", { name: org.name })}
+                        onClick={() => setEditing(org)}
+                      >
+                        <PencilIcon className="size-4" aria-hidden />
+                      </Button>
+                    ) : null}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((org) => (
-                  <TableRow key={org.id}>
-                    <TableCell>
-                      <div className="font-semibold">{org.name}</div>
-                      {org.legalName ? <div className="text-sm text-muted-foreground">{org.legalName}</div> : null}
-                    </TableCell>
-                    <TableCell className="font-mono text-sm">{org.slug}</TableCell>
-                    <TableCell>{org.countryCode}</TableCell>
-                    <TableCell>
-                      <StatusBadge status={org.status} />
-                    </TableCell>
-                    <TableCell>
-                      {canManage ? (
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          aria-label={t("organizations.edit", { name: org.name })}
-                          onClick={() => setEditing(org)}
-                        >
-                          <PencilIcon className="size-4" aria-hidden />
-                        </Button>
-                      ) : null}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
           <LoadMore
             hasMore={!!organizations.hasNextPage}
             loading={organizations.isFetchingNextPage}

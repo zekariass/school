@@ -90,7 +90,7 @@ function Detail({ section, canManage }: { section: PlatformSection; canManage: b
 
   return (
     <>
-      <dl className="grid gap-x-6 gap-y-3 rounded-3xl border bg-card p-5 text-sm sm:grid-cols-[11rem_1fr]" data-testid="ops-group-detail">
+      <dl className="grid gap-x-6 gap-y-3 rounded-lg border bg-card p-5 text-sm sm:grid-cols-[11rem_1fr]" data-testid="ops-group-detail">
         <dt className="text-muted-foreground">{t("section")}</dt>
         <dd className="font-mono text-xs font-semibold">{shortId(section.id)}</dd>
         <dt className="text-muted-foreground">{t("tutor")}</dt>
@@ -130,7 +130,7 @@ function Detail({ section, canManage }: { section: PlatformSection; canManage: b
 
       {canManage && live ? (
         <div>
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog({ kind: "section" })} data-testid="ops-cancel-section">
+          <Button type="button" variant="outline" onClick={() => setDialog({ kind: "section" })} data-testid="ops-cancel-section">
             <XIcon aria-hidden />
             {t("cancelSection")}
           </Button>
@@ -139,14 +139,14 @@ function Detail({ section, canManage }: { section: PlatformSection; canManage: b
 
       {(section.sessions ?? []).length > 0 ? (
         <section aria-labelledby="ops-group-sessions" className="flex flex-col gap-2">
-          <h2 id="ops-group-sessions" className="text-lg font-semibold">
+          <h2 id="ops-group-sessions" className="text-heading">
             {t("sessions")}
           </h2>
           <ol className="flex flex-col gap-2" data-testid="ops-group-sessions">
             {[...(section.sessions ?? [])]
               .sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0))
               .map((session) => (
-                <li key={session.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-3 text-sm">
+                <li key={session.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3 text-sm">
                   <span>
                     {t("sessionNumber", { number: session.seq ?? 0 })} · {when.range(session.startsAt, session.endsAt)}
                   </span>
@@ -161,7 +161,7 @@ function Detail({ section, canManage }: { section: PlatformSection; canManage: b
       ) : null}
 
       <section aria-labelledby="ops-group-enrolments" className="flex flex-col gap-2">
-        <h2 id="ops-group-enrolments" className="text-lg font-semibold">
+        <h2 id="ops-group-enrolments" className="text-heading">
           {t("enrolments")}
         </h2>
         {(section.enrolments ?? []).length === 0 ? <p className="text-sm text-muted-foreground">{t("noEnrolments")}</p> : null}
@@ -199,7 +199,7 @@ function EnrolmentLine({ enrolment, canCancel, onCancel }: { enrolment: Platform
   const tr = useTranslations("lessons.refund");
   const amount = useAmount();
   return (
-    <li className="flex flex-col gap-2 rounded-xl border bg-card p-3 text-sm" data-testid="ops-group-enrolment" data-status={enrolment.status}>
+    <li className="flex flex-col gap-2 rounded-lg border bg-card p-3 text-sm" data-testid="ops-group-enrolment" data-status={enrolment.status}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link href={opsEnrolmentHref(enrolment.id ?? "")} className="font-mono text-xs font-semibold underline underline-offset-2" data-testid="ops-enrolment-link">
           {shortId(enrolment.id)}
@@ -220,7 +220,7 @@ function EnrolmentLine({ enrolment, canCancel, onCancel }: { enrolment: Platform
       })}
       {canCancel ? (
         <div>
-          <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={onCancel} data-testid="ops-cancel-enrolment">
+          <Button type="button" variant="outline" size="sm" onClick={onCancel} data-testid="ops-cancel-enrolment">
             {t("cancelEnrolment")}
           </Button>
         </div>

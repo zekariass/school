@@ -81,7 +81,7 @@ export function RubricsView() {
         <ul className="grid gap-3 md:grid-cols-2">
           {rubrics.data.map((rubric) => (
             <li key={rubric.id}>
-              <Card className="h-full shadow-sm" data-testid="rubric-card">
+              <Card className="h-full" data-testid="rubric-card">
                 <CardContent className="flex h-full flex-col gap-3 p-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-base font-bold">{rubric.title}</h3>
@@ -193,7 +193,7 @@ function RubricFormDialog({ schoolId, mode, onClose }: { schoolId: string; mode:
 
         <div className="flex flex-col gap-3">
           {state.criteria.map((criterion, ci) => (
-            <fieldset key={ci} className="flex flex-col gap-3 rounded-2xl border p-3" data-testid="criterion-row">
+            <fieldset key={ci} className="flex flex-col gap-3 rounded-lg border p-3" data-testid="criterion-row">
               <legend className="px-1 text-sm font-semibold">{t("criterion", { number: ci + 1 })}</legend>
               <div className="grid gap-3 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
                 <FormField label={t("criterionTitle")}>{(props) => <Input {...props} value={criterion.title} onChange={(e) => setCriterion(ci, { title: e.target.value })} />}</FormField>

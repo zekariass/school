@@ -50,10 +50,10 @@ export function ListingTab({ profile }: { profile: TutorProfile }) {
           <CardDescription>{t("listing.hint")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <section aria-label={t("listing.preview")} className="flex flex-col gap-3 rounded-2xl border p-4" data-testid="tutor-listing-preview">
+          <section aria-label={t("listing.preview")} className="flex flex-col gap-3 rounded-lg border p-4" data-testid="tutor-listing-preview">
             <div className="flex items-start gap-4">
               {profile.photoMediaId ? (
-                <span className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-muted">
+                <span className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-md bg-muted">
                   <MediaImage mediaId={profile.photoMediaId} variant="THUMB" alt={t("photo.alt")} width={80} height={80} className="size-full object-cover" />
                 </span>
               ) : null}

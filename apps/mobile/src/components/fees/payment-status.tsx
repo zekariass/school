@@ -1,3 +1,4 @@
+import type { SemanticColors } from '@school/design-tokens';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
@@ -29,6 +30,16 @@ import { useMoney } from './fee-ui';
 /** The words of the status screen: the school fees', the lesson's or the group class's (the same keys under each root). */
 type ReturnWords = 'family.fees.paymentReturn' | 'mobile.lessons.return' | 'mobile.groups.return';
 
+/** The tile of an outcome: success is green, waiting and review amber, a failure red, the rest neutral. */
+const TONES: Record<Outcome, { soft: (c: SemanticColors) => string; ink: (c: SemanticColors) => string }> = {
+  succeeded: { soft: (c) => c.successSoft, ink: (c) => c.success },
+  pending: { soft: (c) => c.warningSoft, ink: (c) => c.warning },
+  review: { soft: (c) => c.warningSoft, ink: (c) => c.warning },
+  failed: { soft: (c) => c.dangerSoft, ink: (c) => c.destructive },
+  cancelled: { soft: (c) => c.dangerSoft, ink: (c) => c.destructive },
+  reversed: { soft: (c) => c.raised, ink: (c) => c.mutedForeground },
+};
+
 const ICONS: Record<Outcome, { ios: string; android: string }> = {
   succeeded: { ios: 'checkmark.circle.fill', android: 'check_circle' },
   pending: { ios: 'clock', android: 'schedule' },
@@ -47,7 +58,7 @@ const ICONS: Record<Outcome, { ios: string; android: string }> = {
  */
 export function PaymentStatus({ paymentId, invoiceId, lessonId, groupId }: { paymentId: string; invoiceId: string | null; lessonId?: string | null; groupId?: string | null }) {
   const t = useTranslations();
-  const { colors, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const refreshFees = useRefreshFees();
   const client = useQueryClient();
   // A tutoring lesson's payment (M46) is read, confirmed and worded the same way; only its words and its way out differ.
@@ -134,7 +145,7 @@ export function PaymentStatus({ paymentId, invoiceId, lessonId, groupId }: { pay
   if (!view || !outcome) {
     if (asked.isPending && !offline) {
       return (
-        <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: spacing[3], alignItems: 'center', padding: spacing[4], borderRadius: 16, backgroundColor: colors.muted }}>
+        <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: spacing[3], alignItems: 'center', padding: spacing[4], borderRadius: radiusRoles.card, backgroundColor: colors.raised }}>
           <ActivityIndicator color={colors.primary} />
           <Text style={{ flex: 1 }}>{t(`${prefix}.checking`)}</Text>
         </View>
@@ -194,7 +205,7 @@ function OutcomeCard({
   onReceipts: () => void;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const money = useMoney();
   const canCheck = outcome === 'pending' || outcome === 'failed' || outcome === 'cancelled';
   const dropped = error instanceof ApiRequestError && needsConnection(error);
@@ -205,15 +216,11 @@ function OutcomeCard({
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={{ width: 64, height: 64, borderRadius: radii.xl, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <SymbolView
-            name={{ ...ICONS[outcome], web: ICONS[outcome].android } as SymbolViewProps['name']}
-            size={32}
-            tintColor={outcome === 'succeeded' ? colors.success : colors.accentForeground}
-          />
+          style={{ width: 56, height: 56, borderRadius: radiusRoles.control, backgroundColor: TONES[outcome].soft(colors), alignItems: 'center', justifyContent: 'center' }}>
+          <SymbolView name={{ ...ICONS[outcome], web: ICONS[outcome].android } as SymbolViewProps['name']} size={28} tintColor={TONES[outcome].ink(colors)} />
         </View>
         <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ gap: spacing[2], alignItems: 'center' }}>
-          <Text variant="heading" style={{ textAlign: 'center' }}>
+          <Text variant="title2" style={{ textAlign: 'center' }}>
             {t(`${prefix}.${outcome}.title`)}
           </Text>
           <Text tone="muted" style={{ textAlign: 'center' }}>
@@ -226,8 +233,8 @@ function OutcomeCard({
           </Text>
         )}
         {dropped ? <Text tone="muted" style={{ textAlign: 'center' }}>{t('mobile.fees.status.offlineNote')}</Text> : null}
-        {canCheck ? <Button variant="ghost" label={t(`${prefix}.checkAgain`)} loading={checking} onPress={onCheck} /> : null}
-      </Card>
+        </Card>
+      {canCheck ? <Button variant="secondary" label={t(`${prefix}.checkAgain`)} loading={checking} onPress={onCheck} /> : null}
       <Links prefix={prefix} onInvoice={onInvoice} onReceipts={onReceipts} />
     </View>
   );
@@ -238,7 +245,7 @@ function Links({ prefix, onInvoice, onReceipts }: { prefix: ReturnWords; onInvoi
   return (
     <View style={{ gap: 12 }}>
       {onInvoice ? <Button label={t(`${prefix}.toInvoice`)} onPress={onInvoice} /> : null}
-      <Button variant={onInvoice ? 'ghost' : 'primary'} label={t(`${prefix}.toReceipts`)} onPress={onReceipts} />
+      <Button variant={onInvoice ? 'secondary' : 'primary'} label={t(`${prefix}.toReceipts`)} onPress={onReceipts} />
     </View>
   );
 }
@@ -247,18 +254,18 @@ function Links({ prefix, onInvoice, onReceipts }: { prefix: ReturnWords; onInvoi
 export function Unknown({ lesson = false, group = false }: { lesson?: boolean; group?: boolean }) {
   const t = useTranslations();
   const prefix: ReturnWords = group ? 'mobile.groups.return' : lesson ? 'mobile.lessons.return' : 'family.fees.paymentReturn';
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   return (
     <View style={{ gap: spacing[4] }}>
       <Card style={{ alignItems: 'center', paddingVertical: spacing[6] }}>
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={{ width: 64, height: 64, borderRadius: radii.xl, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <SymbolView name={{ ios: 'questionmark.circle', android: 'help', web: 'help' } as SymbolViewProps['name']} size={32} tintColor={colors.accentForeground} />
+          style={{ width: 56, height: 56, borderRadius: radiusRoles.control, backgroundColor: colors.raised, alignItems: 'center', justifyContent: 'center' }}>
+          <SymbolView name={{ ios: 'questionmark.circle', android: 'help', web: 'help' } as SymbolViewProps['name']} size={28} tintColor={colors.mutedForeground} />
         </View>
         <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ gap: spacing[2], alignItems: 'center' }}>
-          <Text variant="heading" style={{ textAlign: 'center' }}>
+          <Text variant="title2" style={{ textAlign: 'center' }}>
             {t(`${prefix}.unknown.title`)}
           </Text>
           <Text tone="muted" style={{ textAlign: 'center' }}>
@@ -267,7 +274,7 @@ export function Unknown({ lesson = false, group = false }: { lesson?: boolean; g
         </View>
       </Card>
       <Button label={t(`${prefix}.toFees`)} onPress={() => router.replace(group ? '/tutor-directory/group-enrolments' : lesson ? '/tutor-directory/lessons' : '/fees')} />
-      {lesson || group ? null : <Button variant="ghost" label={t(`${prefix}.toReceipts`)} onPress={() => router.replace('/fees/receipts')} />}
+      {lesson || group ? null : <Button variant="secondary" label={t(`${prefix}.toReceipts`)} onPress={() => router.replace('/fees/receipts')} />}
     </View>
   );
 }

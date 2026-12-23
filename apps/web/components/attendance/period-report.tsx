@@ -10,7 +10,7 @@ import { SelectField } from "@/components/school/fields";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { attendancePageAccess } from "@/lib/attendance/access";
 import { periodCsvFileName, type PeriodFilters } from "@/lib/attendance/period-report";
 import { activeSubjects, subjectLabel } from "@/lib/attendance/periods";
@@ -21,6 +21,7 @@ import { saveBlob } from "@/lib/points/queries";
 import { fetchClasses, fetchSubjects, sk } from "@/lib/school/queries";
 import { ExportError } from "./export-error";
 import { useSlotLabel } from "./date-slot-bar";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * Marks counted per class, roll call and subject over school-local dates (the Periods tab). Teachers must choose a
@@ -98,11 +99,11 @@ export function PeriodReport() {
         />
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           {t("from")}
-          <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="h-11" data-testid="period-from" />
+          <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} data-testid="period-from" />
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           {t("to")}
-          <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="h-11" data-testid="period-to" />
+          <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} data-testid="period-to" />
         </label>
       </div>
 
@@ -116,9 +117,9 @@ export function PeriodReport() {
       {exportCsv.isError ? <ExportError error={exportCsv.error} fallback={t("exportFailed")} /> : null}
 
       {!rangeOk ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {t("badRange")}
-        </p>
+        </Notice>
       ) : needsClass ? (
         <EmptyNotice>{t("needClass")}</EmptyNotice>
       ) : report.isPending ? (
@@ -129,43 +130,41 @@ export function PeriodReport() {
         <EmptyNotice>{t("empty")}</EmptyNotice>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border">
-            <Table data-testid="period-report-table">
-              <caption className="sr-only">{t("caption")}</caption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("classColumn")}</TableHead>
-                  <TableHead scope="col">{t("slot")}</TableHead>
-                  <TableHead scope="col">{t("subject")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("rolls")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("marked")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("present")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("absent")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("late")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("excused")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("leftEarly")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("minutesLate")}</TableHead>
+          <Table data-testid="period-report-table">
+            <caption className="sr-only">{t("caption")}</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("classColumn")}</TableHead>
+                <TableHead scope="col">{t("slot")}</TableHead>
+                <TableHead scope="col">{t("subject")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("rolls")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("marked")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("present")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("absent")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("late")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("excused")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("leftEarly")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("minutesLate")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={`${row.classId}:${row.slot}:${row.subjectId ?? "none"}`}>
+                  <TableCell className="font-medium">{row.className}</TableCell>
+                  <TableCell>{slotLabel(row.slot)}</TableCell>
+                  <TableCell>{subjectLabel(row) ?? t("noSubject")}</TableCell>
+                  <TableNumberCell>{row.rolls ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.marked ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.present ?? 0}</TableNumberCell>
+                  <TableNumberCell className="font-bold">{row.absent ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.late ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.excused ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.leftEarly ?? 0}</TableNumberCell>
+                  <TableNumberCell>{row.minutesLate ?? 0}</TableNumberCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={`${row.classId}:${row.slot}:${row.subjectId ?? "none"}`}>
-                    <TableCell className="font-medium">{row.className}</TableCell>
-                    <TableCell>{slotLabel(row.slot)}</TableCell>
-                    <TableCell>{subjectLabel(row) ?? t("noSubject")}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.rolls ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.marked ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.present ?? 0}</TableCell>
-                    <TableCell className="text-end font-bold tabular-nums">{row.absent ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.late ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.excused ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.leftEarly ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.minutesLate ?? 0}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
           <LoadMore hasMore={!!report.hasNextPage} loading={report.isFetchingNextPage} onClick={() => void report.fetchNextPage()} />
         </>
       )}

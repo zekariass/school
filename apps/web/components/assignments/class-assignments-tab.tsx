@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { AssignmentCard } from "./assignment-card";
 import { AssignmentFormDialog } from "./assignment-form";
 import { useClassAssignments } from "./use-assignments";
+import { ChipCheck } from "@/components/ui/chip";
 
 const FILTERS: readonly (AssignmentStatus | "ALL")[] = ["ALL", "DRAFT", "SCHEDULED", "PUBLISHED", "CLOSED", "ARCHIVED"];
 
@@ -51,7 +52,7 @@ export function ClassAssignmentsTab({
     <section aria-labelledby="class-assignments-title" className="flex flex-col gap-4" data-testid="class-assignments">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="class-assignments-title" className="text-xl font-bold">
+          <h2 id="class-assignments-title" className="text-title2">
             {t("tab.title")}
           </h2>
           <p className="text-sm text-muted-foreground">{t("tab.help")}</p>
@@ -72,8 +73,9 @@ export function ClassAssignmentsTab({
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
             data-testid={`assignment-filter-${value}`}
-            className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", filter === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("inline-flex min-h-10 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", filter === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
           >
+            <ChipCheck selected={filter === value} />
             {value === "ALL" ? t("tab.all") : t(`status.${value}`)}
           </button>
         ))}

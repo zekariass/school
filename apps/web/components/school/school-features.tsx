@@ -42,40 +42,38 @@ export function SchoolFeaturesView() {
               <Badge>{configuration.data.planCode}</Badge>
               {configuration.data.planIsFreeFallback ? <Badge variant="outline">{t("freeFallback")}</Badge> : null}
             </p>
-            <div className="rounded-2xl border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t("feature")}</TableHead>
-                    <TableHead>{t("available")}</TableHead>
-                    <TableHead>{t("flag")}</TableHead>
-                    <TableHead>{t("plan")}</TableHead>
-                    <TableHead>{t("limit")}</TableHead>
-                    <TableHead>{t("source")}</TableHead>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("feature")}</TableHead>
+                  <TableHead>{t("available")}</TableHead>
+                  <TableHead>{t("flag")}</TableHead>
+                  <TableHead>{t("plan")}</TableHead>
+                  <TableHead>{t("limit")}</TableHead>
+                  <TableHead>{t("source")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {configuration.data.features.map((f) => (
+                  <TableRow key={f.key}>
+                    <TableCell className="font-mono text-sm">{f.key}</TableCell>
+                    <TableCell>
+                      <Tick on={f.enabled} yes={t("yes")} no={t("no")} />
+                    </TableCell>
+                    <TableCell>
+                      <Tick on={f.flagEnabled} yes={t("yes")} no={t("no")} />
+                    </TableCell>
+                    <TableCell>
+                      <Tick on={f.entitled} yes={t("yes")} no={t("no")} />
+                    </TableCell>
+                    <TableCell>{f.limit ?? "—"}</TableCell>
+                    <TableCell>
+                      <SourceBadge source={f.flagSource} />
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {configuration.data.features.map((f) => (
-                    <TableRow key={f.key}>
-                      <TableCell className="font-mono text-sm">{f.key}</TableCell>
-                      <TableCell>
-                        <Tick on={f.enabled} yes={t("yes")} no={t("no")} />
-                      </TableCell>
-                      <TableCell>
-                        <Tick on={f.flagEnabled} yes={t("yes")} no={t("no")} />
-                      </TableCell>
-                      <TableCell>
-                        <Tick on={f.entitled} yes={t("yes")} no={t("no")} />
-                      </TableCell>
-                      <TableCell>{f.limit ?? "—"}</TableCell>
-                      <TableCell>
-                        <SourceBadge source={f.flagSource} />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                ))}
+              </TableBody>
+            </Table>
             <p className="text-sm text-muted-foreground">{t("note")}</p>
           </>
         )}

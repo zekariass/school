@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { AnnouncementList } from "./announcement-list";
 import { useAnnouncementCapabilities } from "./use-announcements";
 import { pageContainerClass } from "@/components/school/page-header";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * `/s/{slug}/announcements`: the school's announcements the caller may read, the ones they wrote ("Mine", by status) and,
@@ -65,8 +66,9 @@ export function SchoolAnnouncementsView() {
               aria-pressed={activeTab === value}
               onClick={() => setTab(value)}
               data-testid={`tab-${value}`}
-              className={cn("min-h-11 rounded-full border px-4 text-sm font-semibold", activeTab === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+              className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-semibold", activeTab === value ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
             >
+              <ChipCheck selected={activeTab === value} />
               {t(`tabs.${value}`)}
             </button>
           ))}
@@ -93,7 +95,7 @@ export function SchoolAnnouncementsView() {
                 aria-pressed={status === value}
                 onClick={() => setStatus(value)}
                 data-testid={`status-${value}`}
-                className={cn("min-h-10 rounded-full border px-3.5 text-sm font-medium", status === value ? "border-primary bg-primary/10 font-semibold" : "hover:bg-accent")}
+                className={cn("min-h-10 rounded-md border px-3.5 text-sm font-medium", status === value ? "border-primary bg-primary/10 font-semibold" : "hover:bg-accent")}
               >
                 {t(`statusTabs.${value}`)}
               </button>

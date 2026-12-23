@@ -25,7 +25,7 @@ export function GroupClassCard({ model, onlyTutor }: { model: GroupClassCardMode
   return (
     <Card data-testid="group-class-card">
       <CardContent className="flex flex-col gap-3">
-        <div className="aspect-video overflow-hidden rounded-2xl bg-muted">
+        <div className="aspect-video overflow-hidden rounded-lg bg-muted">
           <MediaImage
             mediaId={model.imageMediaId}
             variant="THUMB"
@@ -40,7 +40,7 @@ export function GroupClassCard({ model, onlyTutor }: { model: GroupClassCardMode
             }
           />
         </div>
-        <h3 className="text-lg leading-snug font-bold break-words">
+        <h3 className="text-heading break-words">
           <Link href={href} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
             {model.title}
           </Link>
@@ -49,12 +49,12 @@ export function GroupClassCard({ model, onlyTutor }: { model: GroupClassCardMode
           <div className="flex flex-col gap-1 text-sm" data-testid="group-card-home">
             {model.areaName ? (
               <p className="flex items-center gap-1.5 text-muted-foreground">
-                <MapPinIcon className="size-4 shrink-0 text-primary" aria-hidden />
+                <MapPinIcon className="size-4 shrink-0 text-brand" aria-hidden />
                 {t("heldIn", { area: model.areaName })}
               </p>
             ) : null}
             <p className="flex items-start gap-1.5">
-              <HandCoinsIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+              <HandCoinsIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
               {price ? t("priceInformative", { amount: price }) : t("priceArranged")}
             </p>
           </div>
@@ -71,7 +71,7 @@ export function GroupClassCard({ model, onlyTutor }: { model: GroupClassCardMode
             {onlyTutor && model.tutor.id ? (
               <button
                 type="button"
-                className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-brand underline-offset-4 hover:underline"
                 onClick={() => onlyTutor({ id: model.tutor.id ?? "", name: model.tutor.name })}
                 data-testid="only-this-tutor"
               >
@@ -83,18 +83,18 @@ export function GroupClassCard({ model, onlyTutor }: { model: GroupClassCardMode
         {model.nextTimes.length > 0 ? (
           <div className="flex flex-col gap-1.5">
             <p className="flex items-center gap-1.5 text-sm font-medium">
-              <CalendarIcon className="size-4 text-primary" aria-hidden />
+              <CalendarIcon className="size-4 text-brand" aria-hidden />
               {t("pickATime")}
             </p>
             <ul className="flex flex-wrap gap-2">
               {model.nextTimes.map((time, index) => (
                 <li key={`${time.label}-${time.sectionId ?? index}`}>
                   {time.sectionId && !time.full ? (
-                    <Link href={enrolHref(model.id, time.sectionId)} className="inline-flex min-h-11 items-center rounded-full border px-3 py-1 text-sm hover:bg-muted" data-testid="time-chip-link">
+                    <Link href={enrolHref(model.id, time.sectionId)} className="inline-flex min-h-11 items-center rounded-md border px-3 py-1 text-sm hover:bg-muted" data-testid="time-chip-link">
                       {time.label}
                     </Link>
                   ) : (
-                    <span className="inline-flex min-h-11 items-center rounded-full border border-dashed px-3 py-1 text-sm text-muted-foreground" data-testid="time-chip-text">
+                    <span className="inline-flex min-h-11 items-center rounded-md border border-dashed px-3 py-1 text-sm text-muted-foreground" data-testid="time-chip-text">
                       {time.label}
                     </span>
                   )}

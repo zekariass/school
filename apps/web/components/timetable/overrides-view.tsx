@@ -60,7 +60,7 @@ export function OverridesView({ lookups, names, today }: { lookups: Lookups; nam
       ) : (
         <ul className="flex flex-col gap-2">
           {overrides.data.map((o) => (
-            <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-3" data-testid="override">
+            <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3" data-testid="override">
               <div className="min-w-0">
                 <p className="flex flex-wrap items-center gap-2 font-bold">
                   <span>

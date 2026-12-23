@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarCheckIcon, CalendarPlusIcon, ChevronLeftIcon, ChevronRightIcon, ClipboardListIcon, FlagIcon, GraduationCapIcon, TriangleAlertIcon, UserIcon } from "lucide-react";
+import { CalendarCheckIcon, CalendarPlusIcon, ChevronLeftIcon, ChevronRightIcon, ClipboardListIcon, FlagIcon, GraduationCapIcon, UserIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { useCalendarPreference } from "@/components/calendar-preference";
@@ -22,6 +22,8 @@ import { EventDialog } from "./event-dialog";
 import { EventFormDialog } from "./event-form";
 import { InfoDialog } from "./info-dialog";
 import { useIsNarrow, useToday, useViewerTimeZone } from "./use-calendar";
+import { Notice } from "@/components/ui/notice";
+import { ChipCheck } from "@/components/ui/chip";
 
 export interface SchoolRef {
   id: string;
@@ -181,7 +183,7 @@ function Loaded({
             <ChevronRightIcon className="size-5 rtl:rotate-180" aria-hidden />
           </Button>
         </div>
-        <h2 aria-live="polite" className="min-w-0 flex-1 text-xl font-bold" data-testid="calendar-title">
+        <h2 aria-live="polite" className="min-w-0 flex-1 text-title2" data-testid="calendar-title">
           {title}
         </h2>
         <Segmented
@@ -222,10 +224,11 @@ function Loaded({
                 onClick={() => toggleFilter(id)}
                 data-testid={`calendar-filter-${id}`}
                 className={cn(
-                  "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60",
-                  on ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
+                  "inline-flex min-h-10 items-center gap-2 rounded-full border-2 px-4 text-callout font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  on ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft",
                 )}
               >
+                <ChipCheck selected={on} />
                 <Icon className="size-4" aria-hidden />
                 {t(`filters.${id}`)}
               </button>
@@ -256,12 +259,9 @@ function Loaded({
 
       {query.isError ? <ErrorNotice message={errorMessage(query.error, t("loadFailed"))} onRetry={() => void query.refetch()} /> : null}
       {query.data?.truncated ? (
-        <p role="status" className="flex items-start gap-2 rounded-xl bg-warning/15 p-3 text-sm font-medium" data-testid="calendar-truncated">
-          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {t("truncated")}
-        </p>
+        <Notice tone="warning" role="status" data-testid="calendar-truncated">{t("truncated")}</Notice>
       ) : null}
-      {sources === "" ? <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">{t("noSources")}</p> : null}
+      {sources === "" ? <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">{t("noSources")}</p> : null}
 
       {sources !== "" && query.isPending ? <LoadingRows rows={6} /> : null}
 
@@ -286,7 +286,7 @@ function Loaded({
                 limit={view === "week" ? Number.POSITIVE_INFINITY : 3}
               />
               {selectedDay ? (
-                <section aria-labelledby={`agenda-${selectedDay}`} className="mt-4 rounded-2xl border p-4" data-testid="calendar-day-panel">
+                <section aria-labelledby={`agenda-${selectedDay}`} className="mt-4 rounded-lg border p-4" data-testid="calendar-day-panel">
                   <AgendaList
                     days={[selectedDay]}
                     buckets={buckets}
@@ -355,7 +355,7 @@ function Segmented<T extends string>({
   testId: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex overflow-hidden rounded-xl border" data-testid={testId}>
+    <div role="group" aria-label={label} className="inline-flex gap-1 rounded-full bg-raised p-1" data-testid={testId}>
       {options.map((option) => (
         <button
           key={option.value}
@@ -364,8 +364,8 @@ function Segmented<T extends string>({
           onClick={() => onChange(option.value)}
           data-testid={`${testId}-${option.value}`}
           className={cn(
-            "min-h-11 px-3 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/60",
-            value === option.value ? "bg-primary text-primary-foreground" : "hover:bg-accent",
+            "min-h-10 rounded-full px-4 font-heading text-callout font-bold outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            value === option.value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-pressed",
           )}
         >
           {option.label}

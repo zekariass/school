@@ -28,7 +28,7 @@ export type VenueTarget = { kind: 'family'; placeId: string } | { kind: 'tutor';
  */
 export function VenueReveal({ target, shown: initial }: { target: VenueTarget; shown?: ShownVenue }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const [shown, setShown] = useState<ShownVenue | null>(initial ?? null);
   const [busy, setBusy] = useState(false);
   const [unprotected, setUnprotected] = useState(false);
@@ -91,17 +91,17 @@ export function VenueReveal({ target, shown: initial }: { target: VenueTarget; s
     <Card accessibilityLabel={t('mobile.groups.home.venue.title')}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name={{ ios: 'mappin.circle.fill', android: 'location_on', web: 'location_on' } as SymbolViewProps['name']} size={22} tintColor={colors.primary} />
+          <SymbolView name={{ ios: 'mappin.circle.fill', android: 'location_on', web: 'location_on' } as SymbolViewProps['name']} size={22} tintColor={colors.brand} />
         </View>
         <Text variant="heading">{t('mobile.groups.home.venue.title')}</Text>
       </View>
       {shown ? (
         <View style={{ gap: spacing[2] }}>
-          <View accessible accessibilityLabel={`${t('mobile.groups.home.venue.shownLabel')}: ${shown.venue}`} style={{ padding: spacing[4], borderRadius: radii.xl, backgroundColor: colors.muted }}>
+          <View accessible accessibilityLabel={`${t('mobile.groups.home.venue.shownLabel')}: ${shown.venue}`} style={{ padding: spacing[4], borderRadius: radiusRoles.card, backgroundColor: colors.raised }}>
             <Text variant="label">{shown.venue}</Text>
           </View>
           <Text variant="caption">{t('mobile.groups.home.venue.shownNote')}</Text>
-          <Button variant="ghost" label={t('mobile.groups.home.venue.hide')} onPress={hide} />
+          <Button variant="secondary" label={t('mobile.groups.home.venue.hide')} onPress={hide} />
         </View>
       ) : (
         <>

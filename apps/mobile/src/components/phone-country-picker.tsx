@@ -1,7 +1,7 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { Text } from '@/components/ui';
+import { ChoiceChip, Text } from '@/components/ui';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 export interface PickableCountry {
@@ -26,7 +26,7 @@ export function PhoneCountryPicker({
   disabled?: boolean;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { spacing } = useAppTheme();
   return (
     <View style={{ gap: spacing[2] }}>
       <Text variant="label">{t('auth.phoneCountry')}</Text>
@@ -38,26 +38,7 @@ export function PhoneCountryPicker({
           const selected = country.code === value;
           const label = `${country.name} (${country.phoneCountryCode})`;
           return (
-            <Pressable
-              key={country.code}
-              accessibilityRole="radio"
-              accessibilityState={{ selected, disabled }}
-              accessibilityLabel={label}
-              disabled={disabled}
-              onPress={() => onChange(country.code)}
-              style={{
-                minHeight: minTouchTarget,
-                justifyContent: 'center',
-                borderRadius: radii.full,
-                paddingHorizontal: spacing[4],
-                borderWidth: 1,
-                borderColor: selected ? colors.primary : colors.border,
-                backgroundColor: selected ? colors.primary : colors.muted,
-              }}>
-              <Text variant="label" style={{ color: selected ? colors.primaryForeground : colors.foreground }}>
-                {label}
-              </Text>
-            </Pressable>
+            <ChoiceChip key={country.code} label={label} selected={selected} disabled={disabled} onPress={() => onChange(country.code)} />
           );
         })}
       </View>

@@ -62,12 +62,12 @@ export function TutorCard({ card, headingLevel: Heading = "h2" }: { card: Direct
             <RatingSummary rating={card.rating} recentlyBooked={card.recentlyBooked} />
             {subjectLines.length > 0 ? (
               <p className="flex items-start gap-1.5 text-sm font-medium break-words" data-testid="card-subjects">
-                <GraduationCapIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                <GraduationCapIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
                 <span>{subjectLines.map((line) => (line.levels ? `${line.name}, ${line.levels}` : line.name)).join(" · ")}</span>
               </p>
             ) : (card.subjects ?? []).length > 0 ? (
               <p className="flex items-start gap-1.5 text-sm font-medium break-words" data-testid="card-subjects">
-                <GraduationCapIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                <GraduationCapIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
                 <span>{(card.subjects ?? []).join(" · ")}</span>
               </p>
             ) : null}
@@ -109,7 +109,7 @@ export function TutorCard({ card, headingLevel: Heading = "h2" }: { card: Direct
             {card.tutorId ? <SaveTutorButton tutorId={card.tutorId} name={name} saved={card.saved} /> : null}
           </div>
           <div className="flex flex-wrap gap-2 sm:justify-end">
-            <Button asChild className="min-h-11">
+            <Button asChild>
               <Link href={`/tutor-directory/${card.tutorId}`}>{t("card.choose")}</Link>
             </Button>
             {card.tutorId ? <MessageTutorButton tutorId={card.tutorId} subjects={card.subjects ?? []} acceptingLearners={card.acceptingLearners} className="min-h-11" /> : null}

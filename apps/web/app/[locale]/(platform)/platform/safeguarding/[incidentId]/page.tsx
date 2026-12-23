@@ -15,7 +15,7 @@ export async function generateMetadata() {
 /** `incidentId` is runtime data, read inside Suspense. */
 export default function PlatformIncidentPage({ params }: PageProps<"/[locale]/platform/safeguarding/[incidentId]">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-md" />}>
       <Detail params={params} />
     </Suspense>
   );

@@ -7,7 +7,7 @@ import { useFormatInstant } from '@/lib/calendar/use-format-instant';
 import { usePlaceOfSchool } from '@/lib/country/place';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Card, Text } from '../ui';
+import { Card, SectionLabel, Text } from '../ui';
 
 import { AttemptsContributions } from './contributions';
 import { FilesView } from './files-view';
@@ -25,7 +25,7 @@ export function AttemptsSection({ attempts, schoolId, title }: { attempts: reado
   const newestFirst = [...attempts].reverse();
   return (
     <View style={{ gap: spacing[3] }}>
-      <Text variant="heading">{t('mobile.assignments.attempts.title')}</Text>
+      <SectionLabel label={t('mobile.assignments.attempts.title')} />
       {newestFirst.map((attempt) => (
         <Card key={attempt.id} accessibilityLabel={t('mobile.assignments.attempts.attempt', { n: attempt.attemptNumber ?? 1 })}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing[2] }}>

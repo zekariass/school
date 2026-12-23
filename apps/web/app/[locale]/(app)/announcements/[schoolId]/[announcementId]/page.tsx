@@ -19,7 +19,7 @@ export default function AnnouncementPage({ params }: PageProps<"/[locale]/announ
   return (
     <AnnouncementsShell>
       {(me) => (
-        <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
+        <Suspense fallback={<Skeleton className="h-64 rounded-md" />}>
           <Opened params={params} me={me} />
         </Suspense>
       )}

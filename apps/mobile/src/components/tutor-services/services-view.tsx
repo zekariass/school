@@ -19,7 +19,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 import { ProblemBanner } from '../problem-banner';
 import { Failure, NeedsConnection } from '../tutor-directory/states';
 import { KindLine } from '../tutoring/service-kind';
-import { Button, Card, Text } from '../ui';
+import { Button, ButtonRow, Card, DividedFrame, Notice, Text } from '../ui';
 
 import { ServiceSheet } from './service-sheet';
 
@@ -60,14 +60,13 @@ export function ServicesList() {
   return (
     <View style={{ gap: spacing[4] }}>
       {preview.data?.listingMode === 'FREE' ? (
-        <Card>
-          <Text variant="heading">{t('mobile.tutorServices.listingFree.title')}</Text>
-          <Text>{t('mobile.tutorServices.listingFree.body')}</Text>
-        </Card>
+        <Notice tone="info" title={t('mobile.tutorServices.listingFree.title')}>
+          {t('mobile.tutorServices.listingFree.body')}
+        </Notice>
       ) : null}
 
-      <Text>{t('mobile.tutorServices.intro')}</Text>
-      <Card>
+      <Text tone="muted">{t('mobile.tutorServices.intro')}</Text>
+      <DividedFrame>
         {SERVICE_SWITCHES.map((entry) => (
           <SwitchRow
             key={entry.key}
@@ -77,13 +76,13 @@ export function ServicesList() {
             onTurnOn={() => setEditing({ mode: entry.mode, service: null })}
           />
         ))}
-      </Card>
+      </DividedFrame>
 
       {(view.services ?? []).map((service) => (
         <ServiceCard key={service.id} service={service} digits={digits} onEdit={() => setEditing({ mode: service.deliveryMode ?? 'ONLINE', service })} />
       ))}
 
-      <Button variant="ghost" label={t('mobile.tutorServices.timeOff.open')} onPress={() => router.push('/tutor-services/time-off')} />
+      <Button variant="secondary" label={t('mobile.tutorServices.timeOff.open')} onPress={() => router.push('/tutor-services/time-off')} />
       {editing ? <ServiceSheet key={editing.service?.id ?? editing.mode} service={editing.service} mode={editing.mode} view={view} profile={profile.data} digits={digits} onClose={() => setEditing(null)} /> : null}
     </View>
   );
@@ -113,7 +112,7 @@ function SwitchRow({ switchKey, view, placeCount, onTurnOn }: { switchKey: Switc
   }
 
   return (
-    <View style={{ gap: spacing[1] }}>
+    <View style={{ gap: spacing[1], paddingHorizontal: spacing[4], paddingVertical: spacing[2] }}>
       <Pressable
         accessibilityRole="switch"
         accessibilityLabel={t(SWITCH_LABEL[switchKey])}
@@ -135,7 +134,7 @@ function SwitchRow({ switchKey, view, placeCount, onTurnOn }: { switchKey: Switc
 function ServiceCard({ service, digits, onEdit }: { service: ServiceView; digits: number; onEdit: () => void }) {
   const t = useTranslations();
   const { locale } = usePreferences();
-  const { spacing } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
   const client = useQueryClient();
   const toggle = useMutation({
     gcTime: 0,
@@ -158,7 +157,7 @@ function ServiceCard({ service, digits, onEdit }: { service: ServiceView; digits
     <Card>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing[2] }}>
         <KindLine kind={serviceKind(service)} />
-        <Text variant="label" tone={paused ? 'muted' : 'primary'}>
+        <Text variant="label" style={{ color: paused ? colors.mutedForeground : colors.success }}>
           {t(paused ? 'mobile.tutorServices.status.PAUSED' : 'mobile.tutorServices.status.ACTIVE')}
         </Text>
       </View>
@@ -177,8 +176,10 @@ function ServiceCard({ service, digits, onEdit }: { service: ServiceView; digits
         ].join(' · ')}
       </Text>
       {failure ? <ProblemBanner error={failure} fallbackTitle={t('mobile.tutorServices.actionFailed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
-      <Button variant="ghost" label={t('common.edit')} onPress={onEdit} />
-      <Button variant="ghost" label={t(paused ? 'mobile.tutorServices.resume' : 'mobile.tutorServices.pause')} loading={toggle.isPending} onPress={() => toggle.mutate()} />
+      <ButtonRow gap={spacing[3]}>
+        <Button variant="secondary" size="medium" label={t('common.edit')} onPress={onEdit} />
+        <Button variant="secondary" size="medium" label={t(paused ? 'mobile.tutorServices.resume' : 'mobile.tutorServices.pause')} loading={toggle.isPending} onPress={() => toggle.mutate()} />
+      </ButtonRow>
       <Button variant="destructive" label={t('common.delete')} loading={remove.isPending} onPress={confirmDelete} />
     </Card>
   );

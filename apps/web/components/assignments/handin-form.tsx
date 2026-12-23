@@ -16,6 +16,7 @@ import { ak, editSubmission, handInSubmission, startSubmission } from "@/lib/ass
 import type { Assignment, Submission } from "@/lib/assignments/types";
 import { MAX_FILES, MAX_SUBMISSION_TEXT, acceptsFiles, acceptsText, submissionMimeTypes } from "@/lib/assignments/view";
 import { FileField } from "./file-field";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The hand-in: write, add photos or PDFs, save a draft or hand it in. Starting an attempt carries one `clientOpId` per user
@@ -120,17 +121,17 @@ export function HandInEditor({
   return (
     <form
       noValidate
-      className="flex flex-col gap-4 rounded-2xl border bg-card p-5"
+      className="flex flex-col gap-4 rounded-lg border bg-card p-5"
       onSubmit={(event) => {
         event.preventDefault();
         go("SUBMIT");
       }}
       data-testid="assignment-handin"
     >
-      <h2 className="text-lg font-bold">{t(group ? "groupTitle" : draft ? "continueTitle" : forChild ? "titleForChild" : "title")}</h2>
+      <h2 className="text-heading">{t(group ? "groupTitle" : draft ? "continueTitle" : forChild ? "titleForChild" : "title")}</h2>
       {group ? <p className="text-sm text-muted-foreground">{t("groupHelp")}</p> : null}
       {changedElsewhere || stale ? (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl border border-warning/60 bg-warning/15 p-3 text-sm" data-testid="assignment-handin-changed">
+        <Notice tone="warning" role="status" data-testid="assignment-handin-changed">
           <p className="min-w-0 flex-1">{t("changedByGroup")}</p>
           <Button type="button" variant="outline" onClick={() => void loadLatest(false)}>
             {t("loadLatest")}
@@ -138,7 +139,7 @@ export function HandInEditor({
           <Button type="button" variant="outline" onClick={() => void loadLatest(true)}>
             {t("keepMine")}
           </Button>
-        </div>
+        </Notice>
       ) : null}
       {acceptsText(types) ? (
         <FormField label={t("text")} hint={t("textHint")}>
@@ -165,9 +166,9 @@ export function HandInEditor({
         </ul>
       ) : null}
       {error ? (
-        <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="assignment-handin-error">
+        <Notice tone="danger" role="alert" data-testid="assignment-handin-error">
           {error}
-        </p>
+        </Notice>
       ) : null}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" size="lg" disabled={send.isPending} data-testid="assignment-handin-submit">

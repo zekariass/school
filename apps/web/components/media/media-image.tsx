@@ -79,7 +79,7 @@ export function MediaImage({ mediaId, variant, alt, width, height, className, fa
   return (
     <span className="relative inline-flex max-w-full">
       {image}
-      <Button type="button" variant="secondary" size="sm" className="absolute end-2 bottom-2 min-h-8 shadow-md" onClick={() => setFullQuality(true)}>
+      <Button type="button" variant="secondary" size="sm" className="absolute end-2 bottom-2 min-h-8" onClick={() => setFullQuality(true)}>
         {tSaver("loadFull")}
       </Button>
     </span>

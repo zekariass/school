@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Notice } from "@/components/ui/notice";
 
 const emptyForm = (timeZone: string): AbsenceForm => {
   // The school's calendar day is a good starting point; the API checks the school's window.
@@ -61,12 +62,12 @@ export function AbsenceReports({ schoolId, studentId, childName }: { schoolId: s
         <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <CardTitle id={`absence-title-${studentId}`} className="flex items-center gap-2 text-xl">
-              <CalendarOffIcon className="size-5 text-primary" aria-hidden />
+              <CalendarOffIcon className="size-5 text-brand" aria-hidden />
               {t("title")}
             </CardTitle>
             <p className="pt-1 text-sm text-muted-foreground">{t("intro")}</p>
           </div>
-          <Button className="min-h-11" onClick={() => setFormOpen(true)} data-testid="report-absence">
+          <Button onClick={() => setFormOpen(true)} data-testid="report-absence">
             <PlusIcon className="size-4" aria-hidden />
             {t("open")}
           </Button>
@@ -114,7 +115,7 @@ function ReportRow({ report, onWithdraw }: { report: AbsenceReport; onWithdraw: 
   const formatDate = useFormatDate();
   const status = isReportStatus(report.status) ? report.status : null;
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border p-3" data-testid={`absence-row-${report.id}`} data-status={report.status}>
+    <li className="flex flex-col gap-2 rounded-lg border p-3" data-testid={`absence-row-${report.id}`} data-status={report.status}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold">
@@ -122,12 +123,12 @@ function ReportRow({ report, onWithdraw }: { report: AbsenceReport; onWithdraw: 
           </p>
           {report.reasonCode && isReason(report.reasonCode) ? <p className="text-sm text-muted-foreground">{t(`reasonName.${report.reasonCode}`)}</p> : null}
         </div>
-        {status ? <Badge variant={status === "ACKNOWLEDGED" ? "default" : "secondary"}>{t(`status.${status}`)}</Badge> : null}
+        {status ? <Badge variant={status === "ACKNOWLEDGED" ? "success" : "secondary"}>{t(`status.${status}`)}</Badge> : null}
       </div>
-      {report.note ? <p className="rounded-xl bg-muted p-2 text-sm break-words">{report.note}</p> : null}
+      {report.note ? <p className="rounded-md bg-muted p-2 text-sm break-words">{report.note}</p> : null}
       {canCancel(report.status) ? (
         <div>
-          <Button variant="outline" size="sm" className="min-h-11" onClick={onWithdraw} data-testid={`withdraw-${report.id}`}>
+          <Button variant="outline" size="sm" onClick={onWithdraw} data-testid={`withdraw-${report.id}`}>
             {t("withdraw")}
           </Button>
         </div>
@@ -177,15 +178,15 @@ function AbsenceFormDialog({ schoolId, studentId, childName, onClose }: { school
       onSubmit={send}
       onClose={onClose}
     >
-      <p className="rounded-xl bg-muted p-3 text-sm" data-testid="absence-privacy">
+      <Notice tone="neutral" data-testid="absence-privacy" role="status">
         {t("privacy")}
-      </p>
+      </Notice>
       <div className="grid gap-3 sm:grid-cols-2">
         <FormField label={t("from")} error={message(errors.fromDate) ?? apiErrors.fromDate}>
-          {(props) => <Input {...props} type="date" value={form.fromDate} onChange={(e) => update({ fromDate: e.target.value })} className="h-11" data-testid="absence-from" />}
+          {(props) => <Input {...props} type="date" value={form.fromDate} onChange={(e) => update({ fromDate: e.target.value })} data-testid="absence-from" />}
         </FormField>
         <FormField label={t("to")} error={message(errors.toDate) ?? apiErrors.toDate}>
-          {(props) => <Input {...props} type="date" value={form.toDate} min={form.fromDate || undefined} onChange={(e) => update({ toDate: e.target.value })} className="h-11" data-testid="absence-to" />}
+          {(props) => <Input {...props} type="date" value={form.toDate} min={form.fromDate || undefined} onChange={(e) => update({ toDate: e.target.value })} data-testid="absence-to" />}
         </FormField>
       </div>
       <SelectField

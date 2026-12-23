@@ -13,8 +13,8 @@ export default function TimetableStack() {
   const header = useStackHeader();
   return (
     <Stack screenOptions={{ ...header, title: '', headerLeft: () => <HeaderBack /> }}>
-      <Stack.Screen name="index" options={{ title: t('mobile.timetable.title') }} />
-      <Stack.Screen name="classes/[classId]" options={{ title: t('mobile.timetable.classTitle') }} />
+      <Stack.Screen name="index" options={{ headerTitle: '', title: t('mobile.timetable.title') }} />
+      <Stack.Screen name="classes/[classId]" options={{ headerTitle: '', title: t('mobile.timetable.classTitle') }} />
     </Stack>
   );
 }

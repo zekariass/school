@@ -127,17 +127,17 @@ export function SidebarNav({
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center gap-3 rounded-full px-4 text-base font-semibold transition-colors",
-                  active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  "flex min-h-11 items-center gap-3 rounded-md px-4 text-base transition-colors",
+                  active ? "bg-primary-soft font-semibold text-brand" : "font-medium text-muted-foreground hover:bg-raised hover:text-foreground",
                 )}
               >
-                <Icon className={cn("size-5", active && "text-primary")} aria-hidden />
+                <Icon className={cn("size-5", active && "text-brand")} aria-hidden />
                 {t(id)}
                 {id === "messages" && messagesBadge ? (
                   <span
                     data-testid="nav-messages-badge"
                     aria-label={tMessages("unread", { count: unreadMessages })}
-                    className="ms-auto grid min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-xs leading-5 font-bold text-white"
+                    className="ms-auto grid min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-xs leading-5 font-bold text-destructive-foreground"
                   >
                     {messagesBadge}
                   </span>

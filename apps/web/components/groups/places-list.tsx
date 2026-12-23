@@ -38,8 +38,8 @@ export function PlacesList({ scope }: { scope: EnrolmentScope }) {
   if (query.isError && items.length === 0) return <ErrorNotice message={problemText(query.error, t("loadFailed"))} onRetry={() => void query.refetch()} />;
   return (
     <section aria-labelledby="home-places" className="flex flex-col gap-3" data-testid="places-section">
-      <h2 id="home-places" className="flex items-center gap-2 text-lg font-semibold">
-        <HouseIcon className="size-5 text-primary" aria-hidden />
+      <h2 id="home-places" className="flex items-center gap-2 text-heading">
+        <HouseIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
       </h2>
       <ul className="flex flex-col gap-3" data-testid="places-list">
@@ -57,7 +57,7 @@ export function PlaceRow({ place }: { place: GroupPlace }) {
   const when = useWhen();
   const first = [...(place.sessions ?? [])].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0))[0];
   return (
-    <li className="flex flex-col gap-1 rounded-2xl border bg-card p-4" data-testid="place-list-row" data-status={place.status}>
+    <li className="flex flex-col gap-1 rounded-lg border bg-card p-4" data-testid="place-list-row" data-status={place.status}>
       <Link href={placeHref(place.id ?? "")} className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="font-semibold break-words">{place.classTitle}</p>

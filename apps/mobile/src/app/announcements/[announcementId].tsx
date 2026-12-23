@@ -11,7 +11,7 @@ import { TypeBadge } from '@/components/announcements/type-badge';
 import { WithdrawSheet } from '@/components/announcements/withdraw-sheet';
 import { ReportSheet } from '@/components/moderation/report-sheet';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
+import { Button, Card, EmptyState, Notice, Screen, Tag, Text } from '@/components/ui';
 import { ackState, canAcknowledge } from '@/lib/announcements/ack';
 import { AUDIENCE_LINE, MANAGE_STATUS, ROLE_LABEL } from '@/lib/announcements/labels';
 import { showNewBadge } from '@/lib/announcements/inbox';
@@ -86,7 +86,7 @@ export default function AnnouncementScreen() {
 
 function Detail({ view, refresh }: { view: AnnouncementView; refresh: () => Promise<unknown> }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
   const { locale, calendar } = usePreferences();
   const format = useFormatInstant();
   const queryClient = useQueryClient();
@@ -153,15 +153,10 @@ function Detail({ view, refresh }: { view: AnnouncementView; refresh: () => Prom
     <Screen scroll edges={['bottom']} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={colors.primary} />} contentStyle={{ gap: spacing[4] }}>
       <ScreenBand title={t('mobile.announcements.detail.title')} icon={{ ios: 'megaphone.fill', android: 'campaign' }} />
       <View style={{ gap: spacing[3] }}>
-        <TypeBadge type={view.type} />
-        {showNewBadge(view) ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <SymbolView name={{ ios: 'circle.fill', android: 'fiber_manual_record', web: 'fiber_manual_record' }} size={12} tintColor={colors.primary} />
-            <Text variant="caption" style={{ color: colors.primary }}>
-              {t('mobile.announcements.status.new')}
-            </Text>
-          </View>
-        ) : null}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
+          <TypeBadge type={view.type} />
+          {showNewBadge(view) ? <Tag label={t('mobile.announcements.status.new')} tone="primary" /> : null}
+        </View>
         <Text variant="title" style={withdrawn ? { textDecorationLine: 'line-through' } : undefined} accessibilityRole="header">
           {shown.title}
         </Text>
@@ -178,12 +173,9 @@ function Detail({ view, refresh }: { view: AnnouncementView; refresh: () => Prom
       </View>
 
       {urgent && !withdrawn ? (
-        <View
-          accessibilityRole="alert"
-          style={{ flexDirection: 'row', gap: spacing[3], padding: spacing[4], borderRadius: radii.xl, borderWidth: 2, borderColor: colors.destructive, backgroundColor: colors.card }}>
-          <SymbolView name={{ ios: 'exclamationmark.triangle.fill', android: 'warning', web: 'warning' }} size={24} tintColor={colors.destructive} />
-          <Text style={{ flex: 1 }}>{view.type === 'SAFETY' ? t('mobile.announcements.detail.safetyNote') : t('mobile.announcements.detail.urgentNote')}</Text>
-        </View>
+        <Notice tone="danger" accessibilityRole="alert">
+          {view.type === 'SAFETY' ? t('mobile.announcements.detail.safetyNote') : t('mobile.announcements.detail.urgentNote')}
+        </Notice>
       ) : null}
 
       {withdrawn ? (
@@ -263,7 +255,7 @@ function Detail({ view, refresh }: { view: AnnouncementView; refresh: () => Prom
           {manageProblem ? <ProblemBanner error={manageProblem} fallbackTitle={t('mobile.announcements.manage.failedTitle')} fallbackBody={t('mobile.announcements.manage.failedBody')} /> : null}
           {view.can.edit ? <Button variant="secondary" label={view.status === 'PUBLISHED' ? t('mobile.announcements.manage.editPublished') : t('mobile.announcements.manage.edit')} onPress={() => router.push(editHref)} /> : null}
           {view.can.viewReport ? (
-            <Button variant="ghost" label={t('mobile.announcements.manage.report')} onPress={() => router.push({ pathname: '/announcements/report', params: { schoolId: view.schoolId, announcementId: view.id } })} />
+            <Button fullWidth={false} variant="ghost" label={t('mobile.announcements.manage.report')} onPress={() => router.push({ pathname: '/announcements/report', params: { schoolId: view.schoolId, announcementId: view.id } })} />
           ) : null}
           {view.status === 'SCHEDULED' && view.can.schedule ? (
             <Button
@@ -303,7 +295,7 @@ function Detail({ view, refresh }: { view: AnnouncementView; refresh: () => Prom
           ) : null}
         </Card>
       ) : null}
-      {canReportAnnouncement(view) ? <Button variant="ghost" label={t('mobile.moderation.action')} onPress={() => setReporting(true)} /> : null}
+      {canReportAnnouncement(view) ? <Button fullWidth={false} variant="ghost" label={t('mobile.moderation.action')} onPress={() => setReporting(true)} /> : null}
       {view.can.withdraw ? <WithdrawSheet view={view} visible={withdrawing} onClose={() => setWithdrawing(false)} /> : null}
       <ReportSheet target={reporting ? { type: 'ANNOUNCEMENT', id: view.id, schoolId: view.schoolId } : null} onClose={() => setReporting(false)} />
     </Screen>

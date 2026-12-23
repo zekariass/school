@@ -17,6 +17,7 @@ import { canDecide, inboxStatusParam, isReason, isReportStatus, reportDays, type
 import { ak, decideAbsence, fetchClassAbsences, type AbsenceReport, type Decision } from "@/lib/attendance/queries";
 import { errorMessage, hasProblemCode } from "@/lib/console/errors";
 import type { ClassView } from "@/lib/school/queries";
+import { Notice } from "@/components/ui/notice";
 
 const FILTERS: InboxFilter[] = ["PENDING", "ACKNOWLEDGED", "DECLINED"];
 
@@ -66,7 +67,7 @@ export function ClassAbsencesTab({ cls }: { cls: ClassView }) {
   return (
     <div className="flex flex-col gap-4" data-testid="absence-inbox">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-bold">{t("title")}</h2>
+        <h2 className="text-heading">{t("title")}</h2>
         <p className="text-sm text-muted-foreground">{t("intro")}</p>
         <p className="text-sm text-muted-foreground">{t("privacy")}</p>
       </div>
@@ -122,7 +123,7 @@ function ReportCard({ report, canDecide: decidable, onDecide }: { report: Absenc
   const dates = useDates();
   const status = isReportStatus(report.status) ? report.status : null;
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid={`absence-${report.id}`} data-status={report.status}>
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid={`absence-${report.id}`} data-status={report.status}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="flex items-center gap-2 font-semibold">
@@ -134,7 +135,7 @@ function ReportCard({ report, canDecide: decidable, onDecide }: { report: Absenc
           </p>
           <p className="text-xs text-muted-foreground">{t("reportedOn", { when: formatInstant(report.createdAt) })}</p>
         </div>
-        {status ? <Badge variant={status === "SUBMITTED" ? "default" : "secondary"}>{t(`status.${status}`)}</Badge> : null}
+        {status ? <Badge variant={status === "SUBMITTED" ? "warning" : status === "ACKNOWLEDGED" ? "success" : "secondary"}>{t(`status.${status}`)}</Badge> : null}
       </div>
       {report.reasonCode && isReason(report.reasonCode) ? (
         <p className="text-sm">
@@ -145,18 +146,18 @@ function ReportCard({ report, canDecide: decidable, onDecide }: { report: Absenc
         <p className="text-sm text-muted-foreground">{t("detailsHidden")}</p>
       )}
       {report.note ? (
-        <p className="rounded-xl bg-muted p-3 text-sm break-words">
+        <Notice tone="neutral">
           <span className="font-semibold">{t("noteLabel")}: </span>
           {report.note}
-        </p>
+        </Notice>
       ) : null}
       {decidable ? (
         <div className="flex flex-wrap gap-2">
-          <Button className="min-h-11" onClick={() => onDecide("acknowledge")} data-testid={`acknowledge-${report.id}`}>
+          <Button onClick={() => onDecide("acknowledge")} data-testid={`acknowledge-${report.id}`}>
             <CheckIcon className="size-4" aria-hidden />
             {t("acknowledge")}
           </Button>
-          <Button variant="outline" className="min-h-11" onClick={() => onDecide("decline")} data-testid={`decline-${report.id}`}>
+          <Button variant="outline" onClick={() => onDecide("decline")} data-testid={`decline-${report.id}`}>
             <XIcon className="size-4" aria-hidden />
             {t("decline")}
           </Button>

@@ -8,7 +8,7 @@ import { useFormatInstant } from '@/lib/calendar/use-format-instant';
 import { usePlaceOfSchool } from '@/lib/country/place';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Text } from '../ui';
+import { Card, SectionLabel, Text } from '../ui';
 
 import { FilesView } from './files-view';
 
@@ -29,36 +29,42 @@ export function AssignmentInfo({
   const t = useTranslations();
   const { spacing } = useAppTheme();
   const formatInstant = useFormatInstant(usePlaceOfSchool(assignment.schoolId)?.timeZone);
+  const hasDetails =
+    !!deadline || !!assignment.groupWork || (assignment.maxAttempts ?? 0) > 1 || !!assignment.instructions || assignment.status === 'CLOSED' || (assignment.status === 'PUBLISHED' && assignment.acceptingSubmissions === false);
   return (
     <View style={{ gap: spacing[2] }}>
       <Text variant="title">{assignment.title}</Text>
       <Text variant="caption">
         {[assignment.className, t(TYPE_LABEL[assignment.assignmentType]), assignment.subjectName, showStatus ? t(STATUS_LABEL[assignment.status]) : null].filter(Boolean).join(' · ')}
       </Text>
-      {deadline ? <Text>{deadline.dueAt ? t('mobile.assignments.dueOn', { when: formatInstant(deadline.dueAt) }) : t('mobile.assignments.noDue')}</Text> : null}
-      {deadline?.extended ? (
-        <Text variant="label" tone="primary">
-          {t('mobile.assignments.moreTime')}
-        </Text>
-      ) : null}
-      {deadline?.dueAt ? (
-        <Text variant="caption">
-          {!assignment.allowLate
-            ? t('mobile.assignments.late.off')
-            : deadline.lateUntil
-              ? t('mobile.assignments.late.until', { when: formatInstant(deadline.lateUntil) })
-              : t('mobile.assignments.late.on')}
-        </Text>
-      ) : null}
-      {assignment.groupWork ? <Text variant="caption">{t('mobile.assignments.team.work')}</Text> : null}
-      {assignment.maxAttempts && assignment.maxAttempts > 1 ? <Text variant="caption">{t('mobile.assignments.attemptsAllowed', { max: assignment.maxAttempts })}</Text> : null}
-      {assignment.status === 'PUBLISHED' && assignment.acceptingSubmissions === false ? <Text variant="caption">{t('mobile.assignments.notAccepting')}</Text> : null}
-      {assignment.status === 'CLOSED' ? <Text variant="caption">{t('mobile.assignments.closedNote')}</Text> : null}
-      {assignment.instructions ? (
-        <View style={{ gap: 2, marginTop: spacing[2] }}>
-          <Text variant="label">{t('mobile.assignments.instructions')}</Text>
-          <Text>{assignment.instructions}</Text>
-        </View>
+      {hasDetails ? (
+        <Card>
+          {deadline ? <Text variant="heading">{deadline.dueAt ? t('mobile.assignments.dueOn', { when: formatInstant(deadline.dueAt) }) : t('mobile.assignments.noDue')}</Text> : null}
+          {deadline?.extended ? (
+            <Text variant="label" tone="primary">
+              {t('mobile.assignments.moreTime')}
+            </Text>
+          ) : null}
+          {deadline?.dueAt ? (
+            <Text variant="caption">
+              {!assignment.allowLate
+                ? t('mobile.assignments.late.off')
+                : deadline.lateUntil
+                  ? t('mobile.assignments.late.until', { when: formatInstant(deadline.lateUntil) })
+                  : t('mobile.assignments.late.on')}
+            </Text>
+          ) : null}
+          {assignment.groupWork ? <Text variant="caption">{t('mobile.assignments.team.work')}</Text> : null}
+          {assignment.maxAttempts && assignment.maxAttempts > 1 ? <Text variant="caption">{t('mobile.assignments.attemptsAllowed', { max: assignment.maxAttempts })}</Text> : null}
+          {assignment.status === 'PUBLISHED' && assignment.acceptingSubmissions === false ? <Text variant="caption">{t('mobile.assignments.notAccepting')}</Text> : null}
+          {assignment.status === 'CLOSED' ? <Text variant="caption">{t('mobile.assignments.closedNote')}</Text> : null}
+          {assignment.instructions ? (
+            <View style={{ gap: spacing[2], marginTop: spacing[2] }}>
+              <SectionLabel label={t('mobile.assignments.instructions')} />
+              <Text>{assignment.instructions}</Text>
+            </View>
+          ) : null}
+        </Card>
       ) : null}
       <FilesView files={assignment.files} title={assignment.title} />
     </View>

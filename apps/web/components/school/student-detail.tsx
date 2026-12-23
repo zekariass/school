@@ -37,6 +37,7 @@ import { StudentAvatar } from "./student-avatar";
 import { StudentFormDialog } from "./student-form";
 import { useIssueCodes } from "./use-issue-codes";
 import { useSchoolSetting } from "./use-setting";
+import { Notice } from "@/components/ui/notice";
 
 /** One student: details (FULL) or just name and picture (BASIC), plus the actions their role allows. */
 export function StudentDetail({ studentId }: { studentId: string }) {
@@ -59,7 +60,7 @@ export function StudentDetail({ studentId }: { studentId: string }) {
   const data = student.data;
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <Link href={back} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">
+      <Link href={back} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>
@@ -113,7 +114,7 @@ export function StudentCard({ student, compact = false }: { student: StudentView
             <h1 className={compact ? "truncate text-xl font-bold" : "truncate text-2xl font-bold"}>{student.displayName}</h1>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               {student.status ? (
-                <Badge variant={withdrawn ? "outline" : transferred ? "secondary" : "default"} data-testid={transferred ? "transferred-badge" : undefined}>
+                <Badge variant={withdrawn ? "outline" : transferred ? "info" : "default"} data-testid={transferred ? "transferred-badge" : undefined}>
                   {transferred ? <ArrowRightLeftIcon aria-hidden /> : null}
                   {tStatus(student.status)}
                 </Badge>
@@ -160,9 +161,9 @@ export function StudentCard({ student, compact = false }: { student: StudentView
         </div>
 
         {transferred ? (
-          <p role="note" className="rounded-xl bg-muted p-3 text-sm font-medium" data-testid="transferred-note">
+          <Notice tone="neutral" role="note" data-testid="transferred-note">
             {student.leftOn ? t("transferredNoteOn", { date: format(student.leftOn) }) : t("transferredNote")}
-          </p>
+          </Notice>
         ) : null}
 
         {full ? (
@@ -175,7 +176,7 @@ export function StudentCard({ student, compact = false }: { student: StudentView
             {student.leftOn ? <Field label={t("left")} value={format(student.leftOn)} /> : null}
           </dl>
         ) : (
-          <p className="rounded-xl bg-muted/60 p-3 text-sm text-muted-foreground">{t("basicNote")}</p>
+          <Notice tone="neutral">{t("basicNote")}</Notice>
         )}
       </CardContent>
 
@@ -336,7 +337,7 @@ function LoginCodesCard({ student }: { student: StudentView }) {
         ) : (
           <ul className="flex flex-col gap-2">
             {codes.data.map((c) => (
-              <li key={c.id} className="flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-sm">
+              <li key={c.id} className="flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-sm">
                 <Badge variant="secondary">{tKind(c.type)}</Badge>
                 <span className="text-muted-foreground">{t("created", { date: formatInstant(c.createdAt) })}</span>
                 {c.expiresAt ? (
@@ -353,7 +354,7 @@ function LoginCodesCard({ student }: { student: StudentView }) {
         )}
 
         {withdrawn ? null : classes.length === 0 ? (
-          <p className="rounded-xl bg-muted/60 p-3 text-sm text-muted-foreground">{t("needsClass")}</p>
+          <Notice tone="neutral">{t("needsClass")}</Notice>
         ) : (
           <div className="flex flex-wrap items-end gap-3">
             {classes.length > 1 ? (

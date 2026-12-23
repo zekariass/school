@@ -1,10 +1,9 @@
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Avatar } from '@/components/avatar';
-import { Button, Sheet, Text, TextField } from '@/components/ui';
+import { Button, ChoiceChip, Sheet, Text, TextField } from '@/components/ui';
 import type { EffectiveStudent } from '@/lib/attendance/roll-model';
 import { ATTENDANCE_STATUSES, type AttendanceStatus } from '@/lib/sync/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -28,7 +27,7 @@ export function StudentSheet({ student, onClose, onSave }: StudentSheetProps) {
 
 function StudentSheetBody({ student, onClose, onSave }: StudentSheetProps & { student: EffectiveStudent }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { spacing } = useAppTheme();
   const [status, setStatus] = useState<AttendanceStatus>(student.status ?? student.suggestedStatus ?? 'PRESENT');
   const [minutes, setMinutes] = useState(student.minutesLate ? String(student.minutesLate) : '');
   // A note is never read back from the phone: it starts empty.
@@ -55,33 +54,9 @@ function StudentSheetBody({ student, onClose, onSave }: StudentSheetProps & { st
       </View>
 
       <View accessibilityRole="radiogroup" accessibilityLabel={t('mobile.attendance.sheet.status')} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
-        {ATTENDANCE_STATUSES.map((value) => {
-          const look = styleOf(value);
-          const accent = look.accent(colors);
-          const selected = value === status;
-          return (
-            <Pressable
-              key={value}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              accessibilityLabel={t(look.labelKey)}
-              onPress={() => setStatus(value)}
-              style={{
-                minHeight: minTouchTarget,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: spacing[2],
-                paddingHorizontal: spacing[4],
-                borderRadius: radii.full,
-                borderWidth: 2,
-                borderColor: selected ? accent : colors.border,
-                backgroundColor: selected ? colors.muted : colors.card,
-              }}>
-              <SymbolView name={{ ...look.symbol, web: look.symbol.android } as SymbolViewProps['name']} size={22} tintColor={accent} />
-              <Text variant="label">{t(look.labelKey)}</Text>
-            </Pressable>
-          );
-        })}
+        {ATTENDANCE_STATUSES.map((value) => (
+          <ChoiceChip key={value} selected={value === status} label={t(styleOf(value).labelKey)} onPress={() => setStatus(value)} />
+        ))}
       </View>
 
       {status === 'LATE' ? (
@@ -89,25 +64,14 @@ function StudentSheetBody({ student, onClose, onSave }: StudentSheetProps & { st
           <Text variant="label">{t('mobile.attendance.sheet.minutesLate')}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
             {QUICK_MINUTES.map((value) => (
-              <Pressable
+              <ChoiceChip
                 key={value}
-                accessibilityRole="button"
-                accessibilityState={{ selected: minutes === String(value) }}
+                role="button"
+                selected={minutes === String(value)}
+                label={String(value)}
                 accessibilityLabel={t('mobile.attendance.sheet.minutesOption', { minutes: value })}
                 onPress={() => setMinutes(String(value))}
-                style={{
-                  minHeight: minTouchTarget,
-                  minWidth: minTouchTarget + 8,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  paddingHorizontal: spacing[3],
-                  borderRadius: radii.full,
-                  borderWidth: 2,
-                  borderColor: minutes === String(value) ? colors.warning : colors.border,
-                  backgroundColor: colors.card,
-                }}>
-                <Text variant="label">{value}</Text>
-              </Pressable>
+              />
             ))}
           </View>
           <TextField

@@ -25,11 +25,11 @@ export function MessagesLink() {
       aria-label={count > 0 ? t("unread", { count }) : t("label")}
       title={t("label")}
       data-testid="messages-link"
-      className="relative hidden size-10 shrink-0 items-center justify-center rounded-xl sm:inline-flex text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:size-11"
+      className="relative hidden size-10 shrink-0 items-center justify-center rounded-full sm:inline-flex text-foreground transition-colors hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:size-11"
     >
       <MessageCircleIcon className="size-5" aria-hidden />
       {badge ? (
-        <span data-testid="messages-badge" className="absolute end-1 top-1 grid min-w-5 place-items-center rounded-full bg-destructive px-1 text-[0.7rem] leading-5 font-bold text-white">
+        <span data-testid="messages-badge" className="absolute end-1 top-1 grid min-w-5 place-items-center rounded-full bg-destructive px-1 text-[0.7rem] leading-5 font-bold text-destructive-foreground">
           {badge}
         </span>
       ) : null}

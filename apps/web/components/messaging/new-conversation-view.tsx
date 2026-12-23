@@ -42,7 +42,7 @@ export function NewConversationView() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">{t("title")}</h1>
+        <h1 className="text-title1">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </header>
       {loading ? <LoadingRows rows={3} /> : null}
@@ -65,8 +65,8 @@ function GuardianStart({ kids }: { kids: MyChild[] }) {
   const parents = useContacts(school?.schoolId, child?.studentId, "PARENTS", !!capabilities.data?.canStartParentParent);
 
   return (
-    <section aria-labelledby="start-guardian" className="flex flex-col gap-4 rounded-2xl border bg-card p-4">
-      <h2 id="start-guardian" className="text-xl font-bold">
+    <section aria-labelledby="start-guardian" className="flex flex-col gap-4 rounded-lg border bg-card p-4">
+      <h2 id="start-guardian" className="text-title2">
         {t("guardianTitle")}
       </h2>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -124,8 +124,8 @@ function TeacherStart({ classes }: { classes: MyClassItem[] }) {
   });
 
   return (
-    <section aria-labelledby="start-teacher" className="flex flex-col gap-4 rounded-2xl border bg-card p-4">
-      <h2 id="start-teacher" className="text-xl font-bold">
+    <section aria-labelledby="start-teacher" className="flex flex-col gap-4 rounded-lg border bg-card p-4">
+      <h2 id="start-teacher" className="text-title2">
         {t("teacherTitle")}
       </h2>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -145,9 +145,9 @@ function TeacherStart({ classes }: { classes: MyClassItem[] }) {
         <>
           <ContactList title={t("guardiansOf", { student: student.displayName })} query={guardians} schoolId={klass.schoolId} studentId={student.studentId} />
           {capabilities.data?.canStartTeacherStudent ? (
-            <div className="flex flex-col gap-2 rounded-xl border border-primary/40 bg-primary/5 p-3">
+            <div className="flex flex-col gap-2 rounded-lg border border-primary/40 bg-primary/5 p-3">
               <p className="flex items-start gap-2 text-sm">
-                <ShieldAlertIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <ShieldAlertIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
                 {t("studentNotice")}
               </p>
               <div>
@@ -213,7 +213,7 @@ function ContactList({
           const name = contactName(c.label);
           const detail = [c.label?.subjectName, c.label?.className].filter(Boolean).join(" · ");
           return (
-            <li key={c.userId} className="flex items-center gap-3 rounded-xl border p-2" data-testid="contact">
+            <li key={c.userId} className="flex items-center gap-3 rounded-lg border p-2" data-testid="contact">
               <PersonBadge name={name} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{contact(c.label)}</p>

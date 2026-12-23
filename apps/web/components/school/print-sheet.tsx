@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, PrinterIcon, RefreshCwIcon, TriangleAlertIcon } from "lucide-react";
+import { ArrowLeftIcon, PrinterIcon, RefreshCwIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { SUPPORTED_LOCALES, type Locale } from "@school/i18n/locales";
@@ -15,6 +15,7 @@ import { useIssuedCodes } from "./issued-codes-context";
 import { QrCode } from "./qr-code";
 import { useSchool } from "./school-context";
 import { StudentAvatar } from "./student-avatar";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The printable login-code sheet: one cut-out card per student (name, QR code, text code,
@@ -36,10 +37,10 @@ export function PrintSheetView({ classId }: { classId: string }) {
     return (
       <Card className="mx-auto max-w-lg">
         <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
-          <span className="grid size-14 place-items-center rounded-2xl bg-muted text-muted-foreground">
+          <span className="grid size-14 place-items-center rounded-lg bg-muted text-muted-foreground">
             <RefreshCwIcon className="size-7" aria-hidden />
           </span>
-          <h1 className="text-xl font-bold">{t("lostTitle")}</h1>
+          <h1 className="text-title2">{t("lostTitle")}</h1>
           <p className="max-w-sm text-muted-foreground">{t("lostBody")}</p>
           <Button asChild>
             <Link href={back}>{t("issueAgain")}</Link>
@@ -60,13 +61,13 @@ export function PrintSheetView({ classId }: { classId: string }) {
       <style>{`@page { size: A4; margin: 8mm; } @media print { html, body { background: #fff !important; } }`}</style>
 
       <div className="flex flex-col gap-4 print:hidden">
-        <Link href={back} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline">
+        <Link href={back} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline">
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back", { class: sheet.className })}
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold">{t("heading", { class: sheet.className })}</h1>
+            <h1 className="text-title1">{t("heading", { class: sheet.className })}</h1>
             <p className="text-muted-foreground">
               {t("summary", { count: printable.length, pages: pages.length })}
               {expiry ? ` · ${t("validUntil", { date: formatInstant(expiry) })}` : ""}
@@ -89,14 +90,11 @@ export function PrintSheetView({ classId }: { classId: string }) {
             </Button>
           </div>
         </div>
-        <p role="note" className="flex items-start gap-2 rounded-xl bg-warning/15 p-3 text-sm font-medium">
-          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {t("warning")}
-        </p>
+        <Notice tone="warning" role="note">{t("warning")}</Notice>
         {missing.length > 0 ? (
-          <p role="status" className="rounded-xl bg-muted p-3 text-sm">
+          <Notice tone="neutral" role="status">
             {t("missing", { names: missing.map((m) => m.displayName).join(", ") })}
-          </p>
+          </Notice>
         ) : null}
       </div>
 
@@ -204,10 +202,10 @@ export function BulkPrintView() {
     return (
       <Card className="mx-auto max-w-lg">
         <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
-          <span className="grid size-14 place-items-center rounded-2xl bg-muted text-muted-foreground">
+          <span className="grid size-14 place-items-center rounded-lg bg-muted text-muted-foreground">
             <RefreshCwIcon className="size-7" aria-hidden />
           </span>
-          <h1 className="text-xl font-bold">{t("lostTitle")}</h1>
+          <h1 className="text-title2">{t("lostTitle")}</h1>
           <p className="max-w-sm text-muted-foreground">{tb("lostBody")}</p>
           <Button asChild>
             <Link href={back}>{tb("issueAgain")}</Link>
@@ -231,13 +229,13 @@ export function BulkPrintView() {
       <style>{`@page { size: A4; margin: 8mm; } @media print { html, body { background: #fff !important; } }`}</style>
 
       <div className="flex flex-col gap-4 print:hidden">
-        <Link href={back} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline">
+        <Link href={back} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline">
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {tb("back")}
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold">{tb("heading", { classes: classes.length })}</h1>
+            <h1 className="text-title1">{tb("heading", { classes: classes.length })}</h1>
             <p className="text-muted-foreground">{t("summary", { count: cardCount, pages: pageCount })}</p>
           </div>
           <div className="flex flex-wrap items-end gap-3">
@@ -257,14 +255,11 @@ export function BulkPrintView() {
             </Button>
           </div>
         </div>
-        <p role="note" className="flex items-start gap-2 rounded-xl bg-warning/15 p-3 text-sm font-medium">
-          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {t("warning")}
-        </p>
+        <Notice tone="warning" role="note">{t("warning")}</Notice>
         {missing.length > 0 ? (
-          <p role="status" className="rounded-xl bg-muted p-3 text-sm">
+          <Notice tone="neutral" role="status">
             {t("missing", { names: missing.map((m) => m.displayName).join(", ") })}
-          </p>
+          </Notice>
         ) : null}
       </div>
 

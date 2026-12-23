@@ -53,7 +53,7 @@ export function ListingSettingsTab() {
       <ScopePicker allowed={allowed} onChange={setScope} />
       {scope ? <SettingsList scope={scope} /> : <p className="text-muted-foreground">{t("settings.pickCountry")}</p>}
       {canAudit ? (
-        <Link href="/platform/audit-log?action=setting." className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+        <Link href="/platform/audit-log?action=setting." className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-brand underline-offset-4 hover:underline">
           <ScrollTextIcon className="size-4" aria-hidden />
           {t("settings.auditLink")}
         </Link>
@@ -195,10 +195,10 @@ function SettingCard({
   const serverError = save.isError ? save.error : reset.isError ? reset.error : null;
 
   return (
-    <li className="flex flex-col gap-3 rounded-3xl border bg-card p-4" data-testid="billing-setting" data-key={definition.key}>
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="billing-setting" data-key={definition.key}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <label htmlFor={inputId} className="text-base font-extrabold">
+          <label htmlFor={inputId} className="font-heading text-heading">
             {nameKey ? t(nameKey) : definition.key}
           </label>
           <p className="font-mono text-xs break-all text-muted-foreground">{definition.key}</p>
@@ -223,12 +223,12 @@ function SettingCard({
         </div>
         <div className="flex gap-2">
           {dirty ? (
-            <Button className="min-h-11" onClick={submit} disabled={save.isPending}>
+            <Button onClick={submit} disabled={save.isPending}>
               {save.isPending ? t("saving") : t("save")}
             </Button>
           ) : null}
           {overridden ? (
-            <Button variant="outline" className="min-h-11" onClick={() => reset.mutate(undefined)} disabled={reset.isPending}>
+            <Button variant="outline" onClick={() => reset.mutate(undefined)} disabled={reset.isPending}>
               {t("settings.reset")}
             </Button>
           ) : null}

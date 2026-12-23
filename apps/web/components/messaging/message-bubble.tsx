@@ -61,7 +61,7 @@ export function MessageBubble({ conversationId, message, replyTarget, showSender
 
   if (system) {
     return (
-      <p className="self-center rounded-full bg-muted px-3 py-1 text-center text-xs text-muted-foreground" data-testid="system-message">
+      <p className="self-center rounded-md bg-muted px-3 py-1 text-center text-xs text-muted-foreground" data-testid="system-message">
         {t(`system.${message.systemCode === "MEMBER_REMOVED" ? "MEMBER_REMOVED" : "generic"}`)}
       </p>
     );
@@ -84,7 +84,7 @@ export function MessageBubble({ conversationId, message, replyTarget, showSender
       <div className={cn("flex max-w-[92%] items-end gap-1 sm:max-w-[80%]", mine && "flex-row-reverse")}>
         <div
           className={cn(
-            "min-w-0 rounded-2xl px-3.5 py-2 shadow-xs",
+            "min-w-0 rounded-lg px-3.5 py-2",
             tomb ? "border border-dashed bg-transparent text-muted-foreground italic" : mine ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
             message.status === "SCHEDULED" && "opacity-80",
           )}
@@ -121,7 +121,7 @@ export function MessageBubble({ conversationId, message, replyTarget, showSender
                 <ul className={cn("flex flex-wrap gap-2", segments.length > 0 && "mt-2")} aria-label={t("message.photos")}>
                   {message.attachments.map((a) => (
                     <li key={a.mediaId}>
-                      <MediaImage mediaId={a.mediaId} variant="SMALL" alt={t("message.photoAlt")} width={240} height={240} className="max-h-60 w-60 max-w-full rounded-xl object-cover" />
+                      <MediaImage mediaId={a.mediaId} variant="SMALL" alt={t("message.photoAlt")} width={240} height={240} className="max-h-60 w-60 max-w-full rounded-lg object-cover" />
                     </li>
                   ))}
                 </ul>
@@ -244,7 +244,7 @@ export function MessageBubble({ conversationId, message, replyTarget, showSender
                 aria-label={t("message.reactionCount", { emoji: r.emoji, count: r.count })}
                 data-testid="reaction"
                 onClick={() => actions.react.mutate({ message, emoji: r.emoji })}
-                className={cn("inline-flex h-7 items-center gap-1 rounded-full border px-2 text-sm", r.mine ? "border-primary bg-primary/10" : "bg-background", canReact && "hover:bg-accent")}
+                className={cn("inline-flex h-7 items-center gap-1 rounded-md border px-2 text-sm", r.mine ? "border-primary bg-primary/10" : "bg-background", canReact && "hover:bg-accent")}
               >
                 <span aria-hidden>{r.emoji}</span>
                 <span className="text-xs font-semibold">{r.count}</span>

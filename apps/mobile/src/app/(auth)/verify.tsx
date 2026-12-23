@@ -6,7 +6,8 @@ import { TextInput, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { CodeSlots } from '@/components/auth/code-slots';
-import { Button, Screen, Text } from '@/components/ui';
+import { ScreenBand } from '@/components/band';
+import { Button, Notice, Screen, Text } from '@/components/ui';
 import { authMessageFor, retryAfterOf, type AuthMessage } from '@/lib/auth/auth-problems';
 import { requestOtp, verifyOtp } from '@/lib/auth/auth-requests';
 import { holdChallenge } from '@/lib/auth/second-factor';
@@ -33,7 +34,7 @@ interface Failure {
 
 export default function VerifyScreen() {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const { completeSignIn } = useSession();
   const params = useLocalSearchParams<{ phone?: string; codeLength?: string; expiresIn?: string; sentAt?: string }>();
   const phone = typeof params.phone === 'string' ? params.phone : '';
@@ -123,21 +124,33 @@ export default function VerifyScreen() {
 
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[5] }}>
-      <View style={{ alignItems: 'center', gap: spacing[3], paddingTop: spacing[2] }}>
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={{ width: 64, height: 64, borderRadius: radii.xl, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent }}>
-          <SymbolView name={{ ios: 'message.fill', android: 'sms', web: 'sms' }} size={32} tintColor={colors.primary} />
+      <View style={{ gap: spacing[4] }}>
+        <ScreenBand title={t('mobile.verify.title')} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={{ width: 40, height: 40, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft }}>
+            <SymbolView name={{ ios: 'message.fill', android: 'sms', web: 'sms' }} size={22} tintColor={colors.brand} />
+          </View>
+          <Text variant="callout" tone="muted" style={{ flex: 1 }}>
+            {t('auth.enterCode', { length: codeLength, destination: phone })}
+          </Text>
         </View>
-        <Text style={{ textAlign: 'center' }}>{t('auth.enterCode', { length: codeLength, destination: phone })}</Text>
       </View>
+
+      {resent ? (
+        <Notice tone="success" accessibilityLiveRegion="polite">
+          {t('mobile.verify.resent')}
+        </Notice>
+      ) : null}
 
       <CodeSlots
         ref={input}
         label={t('mobile.verify.codeLabel')}
         length={codeLength}
-        error={failureText}
+        error={failureText ?? (expired ? t('mobile.verify.expired') : undefined)}
+        errorTone={failure?.until ? 'warning' : 'danger'}
         value={code}
         onChangeText={onChange}
         keyboardType="number-pad"
@@ -151,31 +164,30 @@ export default function VerifyScreen() {
         editable={!busy}
       />
 
-      <View style={{ gap: spacing[1], alignItems: 'center' }} accessibilityLiveRegion="polite">
-        {resent ? <Text tone="muted">{t('mobile.verify.resent')}</Text> : null}
-        <Text tone="muted" variant="caption" style={{ textAlign: 'center' }}>
-          {expired
-            ? t('mobile.verify.expired')
-            : t('mobile.verify.expiresIn', { time: formatCountdown(secondsLeft(expiresAt, now)) })}
-        </Text>
-      </View>
-
-      <Button
-        label={t('auth.signIn')}
-        onPress={() => submit(code)}
-        loading={verify.isPending}
-        disabled={code.length !== codeLength || expired || blockedFor > 0 || resend.isPending}
-      />
+      {expired ? null : (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }} accessibilityLiveRegion="polite">
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <SymbolView name={{ ios: 'clock', android: 'schedule', web: 'schedule' }} size={14} tintColor={colors.mutedForeground} />
+          </View>
+          <Text variant="caption">{t('mobile.verify.expiresIn', { time: formatCountdown(secondsLeft(expiresAt, now)) })}</Text>
+        </View>
+      )}
 
       <View style={{ gap: spacing[3] }}>
         <Button
-          variant="ghost"
+          label={t('auth.signIn')}
+          onPress={() => submit(code)}
+          loading={verify.isPending}
+          disabled={code.length !== codeLength || expired || blockedFor > 0 || resend.isPending}
+        />
+        <Button
+          variant="secondary"
           label={resendIn > 0 ? t('mobile.verify.resendIn', { seconds: resendIn }) : t('mobile.verify.resend')}
           onPress={() => resend.mutate()}
           loading={resend.isPending}
           disabled={resendIn > 0 || verify.isPending}
         />
-        <Button variant="ghost" label={t('mobile.verify.changeNumber')} onPress={() => router.back()} disabled={busy} />
+        <Button fullWidth={false} variant="ghost" label={t('mobile.verify.changeNumber')} onPress={() => router.back()} disabled={busy} />
       </View>
     </Screen>
   );

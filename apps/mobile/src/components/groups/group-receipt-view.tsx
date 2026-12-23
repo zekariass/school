@@ -35,7 +35,7 @@ export function GroupReceiptView({ enrolmentId }: { enrolmentId: string }) {
     return (
       <View style={{ gap: spacing[4] }}>
         <Text accessibilityRole="summary">{t('mobile.groups.receipt.none')}</Text>
-        <Button variant="ghost" label={t('mobile.groups.receipt.back')} onPress={back} />
+        <Button variant="secondary" label={t('mobile.groups.receipt.back')} onPress={back} />
       </View>
     );
   }
@@ -47,7 +47,7 @@ export function GroupReceiptView({ enrolmentId }: { enrolmentId: string }) {
       <Body receipt={query.data} />
       <ShareGroupReceipt receipt={query.data} />
       <Text variant="caption">{t('mobile.groups.receipt.note')}</Text>
-      <Button variant="ghost" label={t('mobile.groups.receipt.back')} onPress={back} />
+      <Button variant="secondary" label={t('mobile.groups.receipt.back')} onPress={back} />
     </View>
   );
 }

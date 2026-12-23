@@ -55,8 +55,8 @@ function LibraryScreen({ audience, schools }: { audience: LibraryAudience; schoo
   return (
     <section className="flex flex-col gap-5" aria-labelledby="family-library-title" data-testid="family-library">
       <header className="flex flex-col gap-1">
-        <h1 id="family-library-title" className="flex items-center gap-3 text-3xl font-bold">
-          <LibraryBigIcon className="size-7 text-primary" aria-hidden />
+        <h1 id="family-library-title" className="flex items-center gap-3 text-title1">
+          <LibraryBigIcon className="size-7 text-brand" aria-hidden />
           {t("title")}
         </h1>
         <p className="text-muted-foreground">{t(audience === "student" ? "subtitleStudent" : "subtitleGuardian")}</p>
@@ -117,7 +117,7 @@ function Browse({ audience, schoolId }: { audience: LibraryAudience; schoolId: s
 
   return (
     <div className="flex flex-col gap-4" data-testid="family-library-browse">
-      <form role="search" aria-label={t("filters.label")} className="flex flex-col gap-3 rounded-2xl border bg-card p-4" onSubmit={(event) => event.preventDefault()}>
+      <form role="search" aria-label={t("filters.label")} className="flex flex-col gap-3 rounded-lg border bg-card p-4" onSubmit={(event) => event.preventDefault()}>
         <FormField label={t("filters.search")} hint={shortSearch ? t("filters.searchShort", { min: SEARCH_MIN }) : t("filters.searchHint", { min: SEARCH_MIN })}>
           {(props) => (
             <div className="relative">
@@ -203,18 +203,18 @@ export function FamilyResource({ audience, schoolId, resourceId }: { audience: L
 
   return (
     <article className="flex flex-col gap-4" data-testid="family-library-resource">
-      <Link href={familyLibraryBase(audience)} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-primary underline-offset-2 hover:underline">
+      <Link href={familyLibraryBase(audience)} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-brand underline-offset-2 hover:underline">
         <ArrowLeftIcon className="size-4" aria-hidden />
         {tf("back")}
       </Link>
-      <h1 className="flex items-center gap-3 text-3xl font-bold [overflow-wrap:anywhere]">
-        <LibraryBigIcon className="size-7 shrink-0 text-primary" aria-hidden />
+      <h1 className="flex items-center gap-3 text-title1 [overflow-wrap:anywhere]">
+        <LibraryBigIcon className="size-7 shrink-0 text-brand" aria-hidden />
         {resource.title}
       </h1>
       <div className="flex flex-wrap items-center gap-2">
         <LicenseBadge code={resource.licenseType} />
         {resource.capabilities.canReport ? (
-          <Button type="button" variant="ghost" onClick={() => setReporting(true)} data-testid="library-report">
+          <Button type="button" variant="ghost" className="w-fit" onClick={() => setReporting(true)} data-testid="library-report">
             <FlagIcon aria-hidden />
             {t("report")}
           </Button>
@@ -227,7 +227,7 @@ export function FamilyResource({ audience, schoolId, resourceId }: { audience: L
         </p>
       ) : null}
       <section aria-labelledby="library-about-title" className="flex flex-col gap-2">
-        <h2 id="library-about-title" className="text-lg font-bold">
+        <h2 id="library-about-title" className="text-heading">
           {t("about")}
         </h2>
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2" data-testid="library-facts">

@@ -65,7 +65,7 @@ export function PlacesCard({ profile }: { profile: TutorProfile }) {
         ) : (
           <ul className="flex flex-col gap-3" data-testid="tutor-places">
             {list.map((place) => (
-              <li key={place.areaId} className="flex flex-col gap-2 rounded-2xl border p-3">
+              <li key={place.areaId} className="flex flex-col gap-2 rounded-lg border p-3">
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-medium break-words">{place.label}</p>
                   <Button type="button" variant="ghost" size="icon" aria-label={t("remove", { name: place.label })} onClick={() => setList(removePlace(list, place.areaId))}>

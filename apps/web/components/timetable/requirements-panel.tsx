@@ -65,7 +65,7 @@ export function RequirementsPanel({ lookups }: { lookups: Lookups }) {
           {subjects.map((subject) => {
             const existing = rows.data.find((r) => r.subjectId === subject.id) ?? null;
             return (
-              <li key={subject.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-3">
+              <li key={subject.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3">
                 <div className="min-w-0">
                   <p className="font-bold">{subject.name}</p>
                   {existing ? (

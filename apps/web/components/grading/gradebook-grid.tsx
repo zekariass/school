@@ -33,6 +33,7 @@ import { AssessmentDialog } from "./assessment-dialog";
 import { StatusBadge } from "./badges";
 import { MarkDialog } from "./mark-dialog";
 import { useGradebook } from "./use-grading";
+import { Notice } from "@/components/ui/notice";
 
 const EMPTY: GridState = { stored: {}, drafts: {}, status: {} };
 
@@ -234,7 +235,7 @@ export function GradebookGrid({
         {t("legend")}
       </p>
 
-      <div className="overflow-x-auto rounded-2xl border">
+      <div className="overflow-x-auto rounded-lg border">
         <table className="w-full border-collapse text-sm" aria-describedby="grid-legend">
           <caption className="sr-only">{t("caption")}</caption>
           <thead>
@@ -248,7 +249,7 @@ export function GradebookGrid({
                     type="button"
                     onClick={() => setOpened(column.id)}
                     data-testid="grid-column"
-                    className="flex min-h-11 w-full flex-col items-start gap-1 rounded-xl px-2 py-1 text-start hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                    className="flex min-h-11 w-full flex-col items-start gap-1 rounded-md px-2 py-1 text-start hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                   >
                     <span className="line-clamp-2">{column.title}</span>
                     <span className="flex flex-wrap items-center gap-1 text-xs font-normal text-muted-foreground">
@@ -319,7 +320,7 @@ export function GradebookGrid({
                             aria-label={t("details", { student: student.displayName, assessment: column.title })}
                             onClick={() => setMarking({ row, col })}
                             className={cn(
-                              "grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+                              "grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
                               stored?.feedback || draft?.feedback ? "" : "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100",
                             )}
                           >
@@ -357,9 +358,9 @@ export function GradebookGrid({
 
       {failure ? <ErrorNotice message={failure} /> : null}
       {summary ? (
-        <p role="status" className="rounded-xl bg-muted p-3 text-sm font-medium" data-testid="grid-summary">
+        <Notice tone="neutral" role="status" data-testid="grid-summary">
           {t("summary", { saved: summary.saved, unchanged: summary.unchanged, conflicts: summary.conflicts, rejected: summary.rejected })}
-        </p>
+        </Notice>
       ) : null}
 
       {problems.length > 0 ? (
@@ -371,7 +372,7 @@ export function GradebookGrid({
             {problems.map(([key, status]) => {
               const [assessmentId, studentId] = key.split(":") as [string, string];
               return (
-                <li key={key} className="flex flex-col gap-2 rounded-2xl border border-destructive/40 bg-destructive/5 p-3" role="alert">
+                <li key={key} className="flex flex-col gap-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3" role="alert">
                   <p className="text-sm font-semibold">{t("settle.where", { student: nameOf(studentId), assessment: titleOf(assessmentId) })}</p>
                   <Settle status={status} mine={grid.drafts[key]?.text ?? ""} onKeepTheirs={() => setGrid((g) => keepTheirs(g, key))} onUseMine={() => setGrid((g) => keepMine(g, key))} />
                 </li>
@@ -404,7 +405,7 @@ export function GradebookGrid({
 
 const cellClass = (changed: boolean, bad: boolean) =>
   cn(
-    "h-11 w-24 min-w-0 rounded-xl border bg-background px-2 text-base tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+    "h-11 w-24 min-w-0 rounded-md border bg-background px-2 text-base tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     changed && "border-primary bg-accent/40",
     bad && "border-destructive",
   );
@@ -415,7 +416,7 @@ function CellMark({ status }: { status: CellStatus | undefined }) {
   if (!status) return null;
   if (status.kind === "saved" || status.kind === "unchanged")
     return (
-      <span className="text-meadow-700 dark:text-meadow-200">
+      <span className="text-success">
         <CheckIcon className="size-4" aria-hidden />
         <span className="sr-only">{t(status.kind)}</span>
       </span>

@@ -47,7 +47,7 @@ export function SelectField({
           onValueChange={(v) => onChange(v === NONE ? "" : v)}
           disabled={disabled}
         >
-          <SelectTrigger {...props} className="w-full data-[size=default]:h-11">
+          <SelectTrigger {...props} className="w-full">
             <SelectValue placeholder={placeholder} />
           </SelectTrigger>
           <SelectContent>
@@ -133,8 +133,8 @@ export function SwatchPicker({
               onClick={() => onChange(choice)}
               style={kind === "color" ? { backgroundColor: choice } : undefined}
               className={cn(
-                "grid size-11 place-items-center rounded-full border-2 text-xl transition-transform outline-none hover:scale-105 focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                kind === "emoji" && "rounded-xl bg-muted",
+                "grid size-11 place-items-center rounded-full border-2 text-xl transition-transform outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                kind === "emoji" && "rounded-lg bg-muted",
                 selected ? "border-foreground" : "border-transparent",
               )}
             >

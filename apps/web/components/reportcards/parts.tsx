@@ -8,7 +8,7 @@ import type { DocumentStatus, DocumentTemplate, DocumentType } from "@/lib/repor
 
 export function StatusBadge({ status }: { status: DocumentStatus }) {
   const t = useTranslations("school.reportcards.status");
-  const variant = status === "ISSUED" ? "default" : status === "REVOKED" ? "destructive" : status === "PENDING_SIGNATURE" ? "secondary" : "outline";
+  const variant = status === "ISSUED" ? "success" : status === "REVOKED" ? "destructive" : status === "PENDING_SIGNATURE" ? "warning" : "outline";
   return <Badge variant={variant}>{t(status)}</Badge>;
 }
 

@@ -87,7 +87,7 @@ export function SchoolSubscription({ school }: { school: School }) {
           ) : (
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-xl font-bold">
+                <span className="font-heading text-heading">
                   {plans.data?.find((p) => p.code === current)?.name ?? current}
                 </span>
                 {configuration.data.planIsFreeFallback ? (
@@ -185,7 +185,7 @@ export function SchoolSubscription({ school }: { school: School }) {
       {canBilling ? (
         <Link
           href={`/platform/billing/schools/${school.id}`}
-          className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline lg:col-span-2"
+          className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-brand underline-offset-4 hover:underline lg:col-span-2"
           data-testid="school-discounts-link"
         >
           <BadgePercentIcon className="size-4" aria-hidden />

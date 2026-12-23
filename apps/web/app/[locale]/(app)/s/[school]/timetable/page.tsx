@@ -12,7 +12,7 @@ export async function generateMetadata() {
 export default function TimetablePage({ searchParams }: PageProps<"/[locale]/s/[school]/timetable">) {
   // `?date=` comes from a notification ("a lesson changed"); it is runtime data, read inside Suspense (cacheComponents).
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-lg" />}>
       <Timetable searchParams={searchParams} />
     </Suspense>
   );

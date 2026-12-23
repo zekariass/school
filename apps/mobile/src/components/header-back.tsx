@@ -20,7 +20,7 @@ export function HeaderBack() {
       hitSlop={8}
       onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
       style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-      <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} size={22} tintColor={colors.primary} />
+      <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} size={22} tintColor={colors.foreground} />
     </Pressable>
   );
 }

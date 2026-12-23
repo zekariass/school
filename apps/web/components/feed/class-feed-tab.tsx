@@ -24,6 +24,7 @@ import { ClassInfoCard, RecentAchievementsCard, UpcomingCard } from "./rail";
 import { StoryStrip } from "./story-strip";
 import { useCapabilities } from "./use-feed";
 import { ApiRequestError } from "@/lib/api-error";
+import { ChipCheck } from "@/components/ui/chip";
 
 /**
  * The class feed: the tabs Feed | Photos | Activities | Achievements (server-side filters), the pinned announcement and
@@ -74,16 +75,17 @@ export function ClassFeedTab({ cls }: { cls: ClassView }) {
                 type="button"
                 aria-pressed={view === v}
                 onClick={() => setView(v)}
-                className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", view === v ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+                className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-4 text-sm font-medium", view === v ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
                 data-testid={`feed-view-${v}`}
               >
+                <ChipCheck selected={view === v} />
                 {t(v)}
               </button>
             ),
           )}
         </div>
         {approvals ? (
-          <Button asChild variant="outline" className="min-h-11 rounded-full">
+          <Button asChild variant="outline" className="rounded-md">
             <Link href={`/s/${encodeURIComponent(school.slug)}/feed/approvals`} data-testid="approvals-link">
               <ClipboardCheckIcon aria-hidden />
               {t("approvals")}
@@ -91,7 +93,7 @@ export function ClassFeedTab({ cls }: { cls: ClassView }) {
           </Button>
         ) : null}
         {canPost ? (
-          <Button onClick={() => setComposing(true)} data-testid="new-post" className="min-h-11 rounded-full">
+          <Button onClick={() => setComposing(true)} data-testid="new-post" className="rounded-md">
             <PlusIcon aria-hidden />
             {t("newPost")}
           </Button>

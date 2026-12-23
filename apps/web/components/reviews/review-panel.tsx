@@ -12,6 +12,7 @@ import { reviewControl } from "@/lib/reviews/rules";
 import type { OwnReview, ReviewSource, ReviewState } from "@/lib/reviews/types";
 import { RateDialog, useRefreshAfterReview } from "./rate-dialog";
 import { StarRow } from "./stars";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The review of a lesson or a class on the family's own page. Everything comes from the API's `review` state of the booking or the
@@ -28,15 +29,15 @@ export function ReviewPanel({ source, state }: { source: ReviewSource; state: Re
 
   if (control === "write") {
     return (
-      <section className="flex flex-col gap-3 rounded-3xl border bg-card p-5" aria-label={t("section")} data-testid="review-panel" data-control="write">
-        <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <StarIcon className="size-5 text-primary" aria-hidden />
+      <section className="flex flex-col gap-3 rounded-lg border bg-card p-5" aria-label={t("section")} data-testid="review-panel" data-control="write">
+        <h2 className="flex items-center gap-2 text-heading">
+          <StarIcon className="size-5 text-brand" aria-hidden />
           {t("rateTitle")}
         </h2>
         <p className="text-sm text-muted-foreground">{t("rateBody")}</p>
         {state?.reviewUntil ? <p className="text-sm text-muted-foreground">{t("until", { date: `${when.day(state.reviewUntil)}, ${when.clock(state.reviewUntil)}` })}</p> : null}
         <div>
-          <Button type="button" className="min-h-11" onClick={() => setRating(true)} data-testid="rate-button">
+          <Button type="button" onClick={() => setRating(true)} data-testid="rate-button">
             <StarIcon aria-hidden />
             {source.kind === "booking" ? t("rateLesson") : t("rateClass")}
           </Button>
@@ -65,9 +66,9 @@ function OwnReviewCard({ source, review }: { source: ReviewSource; review: OwnRe
   const status = review.status;
 
   return (
-    <section className="flex flex-col gap-3 rounded-3xl border bg-card p-5" aria-label={t("section")} data-testid="review-panel" data-control="own" data-status={status}>
-      <h2 className="flex items-center gap-2 text-lg font-semibold">
-        <MessageSquareQuoteIcon className="size-5 text-primary" aria-hidden />
+    <section className="flex flex-col gap-3 rounded-lg border bg-card p-5" aria-label={t("section")} data-testid="review-panel" data-control="own" data-status={status}>
+      <h2 className="flex items-center gap-2 text-heading">
+        <MessageSquareQuoteIcon className="size-5 text-brand" aria-hidden />
         {t("yours")}
       </h2>
       {status === "WITHDRAWN" ? (
@@ -82,13 +83,13 @@ function OwnReviewCard({ source, review }: { source: ReviewSource; review: OwnRe
           </p>
           {review.text ? <p className="break-words whitespace-pre-wrap" data-testid="own-review-text">{review.text}</p> : null}
           {status === "HIDDEN_BY_MODERATION" ? (
-            <p role="status" className="rounded-xl border border-warning/50 bg-warning/10 p-3 text-sm" data-testid="review-hidden">
+            <Notice tone="warning" role="status" data-testid="review-hidden">
               {t("hidden")}
-            </p>
+            </Notice>
           ) : null}
           {review.editedAt ? <p className="text-sm text-muted-foreground">{t("edited")}</p> : null}
           {review.reply?.body ? (
-            <blockquote className="flex flex-col gap-1 rounded-2xl bg-muted/50 p-3 text-sm" data-testid="own-review-reply">
+            <blockquote className="flex flex-col gap-1 rounded-lg bg-muted/50 p-3 text-sm" data-testid="own-review-reply">
               <span className="font-semibold">{t("reply")}</span>
               <span className="break-words whitespace-pre-wrap">{review.reply.body}</span>
             </blockquote>
@@ -96,13 +97,13 @@ function OwnReviewCard({ source, review }: { source: ReviewSource; review: OwnRe
           {review.canEdit && review.editableUntil ? <p className="text-sm text-muted-foreground">{t("editUntil", { date: `${when.day(review.editableUntil)}, ${when.clock(review.editableUntil)}` })}</p> : null}
           <div className="flex flex-wrap items-center gap-2">
             {review.canEdit ? (
-              <Button type="button" variant="outline" className="min-h-11" onClick={() => setEditing(true)} data-testid="edit-review">
+              <Button type="button" variant="outline" onClick={() => setEditing(true)} data-testid="edit-review">
                 <PencilIcon aria-hidden />
                 {t("edit")}
               </Button>
             ) : null}
             {review.canWithdraw ? (
-              <Button type="button" variant="ghost" className="min-h-11" onClick={() => setWithdrawing(true)} data-testid="withdraw-review">
+              <Button type="button" variant="ghost" onClick={() => setWithdrawing(true)} data-testid="withdraw-review">
                 <Trash2Icon aria-hidden />
                 {t("withdraw")}
               </Button>

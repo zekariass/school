@@ -1,16 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
-import { Link, router } from 'expo-router';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { router } from 'expo-router';
+import type { SymbolViewProps } from 'expo-symbols';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { CommunicationChannelsCard } from '@/components/announcements/channels-card';
 import { AvatarSection } from '@/components/avatar-section';
 import { DataSaverCard } from '@/components/data-saver-card';
-import { Tint } from '@/components/feed/tint';
 import { NotificationSettings } from '@/components/notification-settings';
-import { Button, Card, Screen, SegmentedControl, Text } from '@/components/ui';
+import { SettingsSection } from '@/components/account/settings-section';
+import { Button, ListGroup, ListRow, Screen, SegmentedControl, Text } from '@/components/ui';
 import { SUPPORTED_LOCALES, isSupportedLocale } from '@school/i18n';
 import { useMe } from '@/lib/auth/use-me';
 import { metaQuery } from '@/lib/meta';
@@ -96,19 +96,17 @@ export default function SettingsScreen() {
       ) : null}
 
       <Section title={t('mobile.settings.about')} icon={{ ios: 'info.circle', android: 'info' }}>
-        <Row label={t('mobile.settings.appVersion')} value={Constants.expoConfig?.version ?? '-'} />
-        <Row label={t('status.apiVersion')} value={meta.data?.meta.apiVersion ?? t('mobile.settings.unknown')} />
-        <Link href="/status" accessibilityRole="link" style={{ paddingVertical: spacing[2] }}>
-          <Text tone="primary" variant="label">
-            {t('marketing.statusLink')}
-          </Text>
-        </Link>
+        <ListGroup>
+          <Row label={t('mobile.settings.appVersion')} value={Constants.expoConfig?.version ?? '-'} />
+          <Row label={t('status.apiVersion')} value={meta.data?.meta.apiVersion ?? t('mobile.settings.unknown')} />
+          <ListRow title={t('marketing.statusLink')} onPress={() => router.push('/status')} />
+        </ListGroup>
       </Section>
 
       {status === 'signedIn' ? (
         <View style={{ gap: spacing[2] }}>
           {preview ? <Text variant="caption">{t('mobile.settings.previewNote')}</Text> : null}
-          <Button variant="ghost" label={t('auth.signOut')} onPress={onSignOut} />
+          <Button variant="secondary" label={t('auth.signOut')} onPress={onSignOut} />
         </View>
       ) : null}
     </Screen>
@@ -134,40 +132,14 @@ function PasswordSection() {
   );
 }
 
-function Section({ title, hint, icon, children }: { title: string; hint?: string; icon?: SymbolViewProps['name']; children: React.ReactNode }) {
-  const { colors, radii, spacing } = useAppTheme();
+function Section({ title, hint, children }: { title: string; hint?: string; icon?: SymbolViewProps['name']; children: React.ReactNode }) {
   return (
-    <Card>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-        {icon ? (
-          <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={{ width: 40, height: 40, borderRadius: radii.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-            <Tint color={colors.primary} opacity={0.14} />
-            <SymbolView name={icon} size={22} tintColor={colors.primary} />
-          </View>
-        ) : null}
-        <View style={{ flex: 1 }}>
-          <Text variant="heading">{title}</Text>
-          {hint ? <Text variant="caption">{hint}</Text> : null}
-        </View>
-      </View>
+    <SettingsSection title={title} hint={hint}>
       {children}
-    </Card>
+    </SettingsSection>
   );
 }
 
 function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <View
-      accessible
-      accessibilityLabel={`${label}: ${value}`}
-      style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-      <Text tone="muted">{label}</Text>
-      <Text variant="label" selectable>
-        {value}
-      </Text>
-    </View>
-  );
+  return <ListRow title={label} trailing={<Text variant="label" selectable>{value}</Text>} />;
 }

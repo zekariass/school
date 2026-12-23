@@ -14,7 +14,7 @@ import { PageHeader, pageContainerClass } from "@/components/school/page-header"
 import { AccountStatusBadge, PayoutStatusBadge } from "@/components/settlements/school-payouts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { errorMessage } from "@/lib/console/errors";
 import { P } from "@/lib/console/permissions";
@@ -122,46 +122,44 @@ function Balances() {
       </div>
       <ListBody list={list} loadFailed={t("loadFailed")} empty={t("empty")} emptyIcon={WalletIcon}>
         {(rows: Balance[]) => (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("school")}</TableHead>
-                  <TableHead className="text-end">{t("pending")}</TableHead>
-                  <TableHead className="text-end">{t("available")}</TableHead>
-                  <TableHead className="text-end">{t("payable")}</TableHead>
-                  <TableHead>{t("account")}</TableHead>
-                  <TableHead>{t("payout")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("school")}</TableHead>
+                <TableHead className="text-end">{t("pending")}</TableHead>
+                <TableHead className="text-end">{t("available")}</TableHead>
+                <TableHead className="text-end">{t("payable")}</TableHead>
+                <TableHead>{t("account")}</TableHead>
+                <TableHead>{t("payout")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((b) => (
+                <TableRow key={`${b.schoolId}-${b.currencyCode}`}>
+                  <TableCell className="whitespace-normal font-semibold">{b.schoolName}</TableCell>
+                  <TableNumberCell>
+                    <Money minor={b.pendingMinor} currency={b.currencyCode} />
+                  </TableNumberCell>
+                  <TableNumberCell>
+                    <Money minor={b.availableMinor} currency={b.currencyCode} />
+                  </TableNumberCell>
+                  <TableNumberCell className="font-semibold">
+                    <Money minor={b.payableNowMinor} currency={b.currencyCode} />
+                  </TableNumberCell>
+                  <TableCell>{b.accountStatus ? <AccountStatusBadge status={b.accountStatus as AccountStatus} /> : t("noAccount")}</TableCell>
+                  <TableCell>
+                    {b.openPayoutStatus ? (
+                      <PayoutStatusBadge status={b.openPayoutStatus as PayoutStatus} />
+                    ) : b.payableNowMinor > 0 && b.accountStatus === "VERIFIED" ? (
+                      <PrepareButton schoolId={b.schoolId} />
+                    ) : (
+                      "—"
+                    )}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((b) => (
-                  <TableRow key={`${b.schoolId}-${b.currencyCode}`}>
-                    <TableCell className="whitespace-normal font-semibold">{b.schoolName}</TableCell>
-                    <TableCell className="text-end">
-                      <Money minor={b.pendingMinor} currency={b.currencyCode} />
-                    </TableCell>
-                    <TableCell className="text-end">
-                      <Money minor={b.availableMinor} currency={b.currencyCode} />
-                    </TableCell>
-                    <TableCell className="text-end font-semibold">
-                      <Money minor={b.payableNowMinor} currency={b.currencyCode} />
-                    </TableCell>
-                    <TableCell>{b.accountStatus ? <AccountStatusBadge status={b.accountStatus as AccountStatus} /> : t("noAccount")}</TableCell>
-                    <TableCell>
-                      {b.openPayoutStatus ? (
-                        <PayoutStatusBadge status={b.openPayoutStatus as PayoutStatus} />
-                      ) : b.payableNowMinor > 0 && b.accountStatus === "VERIFIED" ? (
-                        <PrepareButton schoolId={b.schoolId} />
-                      ) : (
-                        "—"
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
     </div>
@@ -179,7 +177,7 @@ function PrepareButton({ schoolId }: { schoolId: string }) {
     gcTime: 0,
   });
   return (
-    <Button size="sm" className="min-h-11" disabled={create.isPending} onClick={() => create.mutate(schoolId)}>
+    <Button size="sm" disabled={create.isPending} onClick={() => create.mutate(schoolId)}>
       <SendIcon className="size-4" aria-hidden />
       {t("prepare")}
     </Button>
@@ -226,7 +224,7 @@ function PayoutRow({ payout }: { payout: Payout }) {
   );
   const busy = approve.isPending || second.isPending;
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border p-4">
+    <li className="flex flex-col gap-3 rounded-lg border p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col">
           <span className="font-semibold">{payout.schoolName}</span>
@@ -253,7 +251,6 @@ function PayoutRow({ payout }: { payout: Payout }) {
             <Button
               key={a}
               variant={a === "reject" || a === "failed" ? "outline" : "default"}
-              className="min-h-11"
               disabled={busy}
               onClick={() => {
                 if (a === "approve") approve.mutate(payout.id);
@@ -316,7 +313,7 @@ function PaidDialog({ payout, onClose }: { payout: Payout; onClose: () => void }
       }}
     >
       <FormField label={t("reference")} error={tried && problem ? t(`referenceProblems.${problem}`) : null}>
-        {(props) => <Input {...props} className="h-11 rounded-xl" autoComplete="off" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} />}
+        {(props) => <Input {...props} autoComplete="off" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} />}
       </FormField>
     </FormDialog>
   );
@@ -379,7 +376,7 @@ function AccountRow({ account }: { account: Account }) {
   const verify = useAct(() => verifyAccount(account.id), t("done.verify"));
   const status = account.status as AccountStatus;
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border p-4">
+    <li className="flex flex-col gap-3 rounded-lg border p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col">
           <span className="font-semibold">{account.schoolName}</span>
@@ -390,7 +387,7 @@ function AccountRow({ account }: { account: Account }) {
         <AccountStatusBadge status={status} />
       </div>
       {shown ? (
-        <p className="rounded-xl bg-muted p-3 font-mono text-lg tabular-nums" aria-live="polite">
+        <p className="rounded-lg bg-muted p-3 font-mono text-lg tabular-nums" aria-live="polite">
           {shown}
         </p>
       ) : null}
@@ -402,14 +399,13 @@ function AccountRow({ account }: { account: Account }) {
       <div className="flex flex-wrap gap-2">
         {canRevealNumber(status) ? (
           shown ? (
-            <Button variant="outline" className="min-h-11" onClick={() => setShown(null)}>
+            <Button variant="outline" onClick={() => setShown(null)}>
               <EyeOffIcon className="size-4" aria-hidden />
               {t("hide")}
             </Button>
           ) : (
             <Button
               variant="outline"
-              className="min-h-11"
               disabled={reveal.isPending}
               onClick={() =>
                 reveal.mutate(undefined, {
@@ -427,7 +423,6 @@ function AccountRow({ account }: { account: Account }) {
         ) : null}
         {status === "UNVERIFIED" ? (
           <Button
-            className="min-h-11"
             disabled={verify.isPending}
             onClick={() => verify.mutate(undefined, { onSuccess: () => setShown(null) })}
           >
@@ -435,7 +430,7 @@ function AccountRow({ account }: { account: Account }) {
           </Button>
         ) : null}
         {status !== "REJECTED" ? (
-          <Button variant="outline" className="min-h-11" onClick={() => setRejecting(true)}>
+          <Button variant="outline" onClick={() => setRejecting(true)}>
             {t("reject")}
           </Button>
         ) : null}

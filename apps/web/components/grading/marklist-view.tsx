@@ -22,6 +22,7 @@ import { Amendments } from "./amendments";
 import { ReasonDialog } from "./reason-dialog";
 import { UnpublishDialog } from "./unpublish-dialog";
 import { useMarklists, useMarklistSheet, usePlans, useStatistics } from "./use-grading";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The marklist of one subject in one period: where it stands, the steps the API says the caller may take (`can`), the sheet the
@@ -217,8 +218,8 @@ function OpenMarklist({ schoolId, classId, marklist, assessments }: { schoolId: 
         </span>
       </div>
       <p className="text-sm text-muted-foreground">{t(`help.${status}`)}</p>
-      {marklist.approvalRequired && status !== "PUBLISHED" ? <p className="rounded-xl bg-muted p-3 text-sm">{t("approvalRequired")}</p> : null}
-      {status === "REOPENED" && marklist.reopenReasonCode ? <p className="rounded-xl bg-muted p-3 text-sm">{t("reopenedBecause", { reason: tr(marklist.reopenReasonCode) })}</p> : null}
+      {marklist.approvalRequired && status !== "PUBLISHED" ? <Notice tone="neutral" role="status">{t("approvalRequired")}</Notice> : null}
+      {status === "REOPENED" && marklist.reopenReasonCode ? <Notice tone="neutral" role="status">{t("reopenedBecause", { reason: tr(marklist.reopenReasonCode) })}</Notice> : null}
 
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" aria-expanded={statistics} onClick={() => setStatistics((v) => !v)} data-testid="marklist-statistics-toggle">
@@ -311,7 +312,7 @@ function Sheet({ sheet }: { sheet: MarklistSheet }) {
   const lines = sheetLines(sheet.students, sheet.rows);
   if (lines.length === 0) return <EmptyNotice>{t("noStudents")}</EmptyNotice>;
   return (
-    <div className="overflow-x-auto rounded-2xl border" data-testid="marklist-sheet">
+    <div className="overflow-x-auto rounded-lg border" data-testid="marklist-sheet">
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{t("caption")}</caption>
         <thead>
@@ -389,7 +390,7 @@ function Statistics({ schoolId, classId, marklistId }: { schoolId: string; class
     [t("passRate", { percent: s.passPercent }), s.passRate === undefined || s.passRate === null ? "–" : t("percent", { percent: formatScore(s.passRate) })],
   ];
   return (
-    <section aria-label={t("title")} className="flex flex-col gap-3 rounded-2xl border p-4" data-testid="marklist-statistics">
+    <section aria-label={t("title")} className="flex flex-col gap-3 rounded-lg border p-4" data-testid="marklist-statistics">
       <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
         {facts.map(([label, value]) => (
           <div key={label} className="flex flex-col">

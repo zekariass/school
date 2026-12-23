@@ -15,6 +15,7 @@ import { CLASS_REVIEW_REASONS, type ClassReviewItem, type ClassReviewReason } fr
 import { classDecisionBody, knownOr } from "@/lib/tutors/view";
 import { ErrorNotice, EmptyNotice, LoadMore, LoadingRows } from "./states";
 import { ReasonDialog } from "./tutor-dialogs";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The group classes waiting for review (D67): a class is reviewed on its own, so the tutor's listing is not part of it. Every card
@@ -54,7 +55,7 @@ function ClassPicture({ mediaId, label }: { mediaId: string | undefined; label: 
   const t = useTranslations("console.tutors.classes");
   return (
     <figure className="flex w-40 shrink-0 flex-col gap-1">
-      <span className="grid aspect-video w-full place-items-center overflow-hidden rounded-xl bg-muted">
+      <span className="grid aspect-video w-full place-items-center overflow-hidden rounded-lg bg-muted">
         {mediaId ? (
           <MediaImage
             mediaId={mediaId}
@@ -109,7 +110,7 @@ export function ClassReviewCard({ item }: { item: ClassReviewItem }) {
   const imageChanged = !!approvedImage && approvedImage !== newImage;
 
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="tutor-class-review" data-rev={item.contentRev}>
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="tutor-class-review" data-rev={item.contentRev}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold">{item.tutorName}</p>
@@ -138,9 +139,9 @@ export function ClassReviewCard({ item }: { item: ClassReviewItem }) {
         </div>
       </div>
       {changed ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {t("classes.changed")}
-        </p>
+        </Notice>
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" size="sm" onClick={() => setDialog("approve")} data-testid="tutor-class-approve">

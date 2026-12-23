@@ -27,7 +27,7 @@ export function StudentExams({ userId, schools }: { userId: string; schools: rea
   return (
     <div className="flex flex-col gap-6" data-testid="student-exams">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">{t("title")}</h1>
+        <h1 className="text-title1">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </header>
       {schools.length > 1 ? (
@@ -80,14 +80,14 @@ function Card({ schoolId, card }: { schoolId: string; card: ExamCard }) {
   const formatInstant = useFormatInstant(card.timeZone);
   const actions = examActions(card);
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm" data-testid="exam-card">
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="exam-card">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-lg font-bold break-words">{card.title}</h2>
+          <h2 className="text-heading break-words">{card.title}</h2>
           {card.subjectName ? <p className="text-sm text-muted-foreground">{card.subjectName}</p> : null}
         </div>
         <span className="flex flex-wrap gap-2">
-          <Badge variant={card.state === "OPEN" ? "default" : "outline"}>{t(`state.${card.state}`)}</Badge>
+          <Badge variant={card.state === "OPEN" ? "success" : "outline"}>{t(`state.${card.state}`)}</Badge>
           {card.attempt === "NOT_STARTED" ? null : <Badge variant="secondary">{t(`attempt.${card.attempt}`)}</Badge>}
         </span>
       </div>
@@ -103,8 +103,8 @@ function Card({ schoolId, card }: { schoolId: string; card: ExamCard }) {
           data-testid={actions.open ? "exam-open" : "exam-details"}
           className={
             actions.open
-              ? "inline-flex min-h-11 items-center rounded-full border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
-              : "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold hover:bg-accent"
+              ? "inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-button text-primary-foreground hover:bg-primary-pressed"
+              : "inline-flex min-h-11 items-center rounded-full bg-secondary px-5 font-heading text-button font-bold text-secondary-foreground hover:bg-pressed"
           }
         >
           {t(actions.resume ? "continue" : actions.open ? "start" : "details")}

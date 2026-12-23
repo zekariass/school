@@ -44,7 +44,7 @@ export function TimelineList({
         <Row key={item.id} item={item} />
       ))}
       {timeline.hasNextPage ? (
-        <Button
+        <Button fullWidth={false}
           variant="ghost"
           label={t('mobile.points.timeline.more')}
           loading={timeline.isFetchingNextPage}

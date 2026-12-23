@@ -19,7 +19,7 @@ export function ReceiptPdfButton({ schoolId, receiptId, number }: { schoolId?: s
 
   return (
     <div className="flex flex-col items-start gap-2">
-      <Button className="min-h-11" disabled={download.isPending} onClick={() => download.mutate()}>
+      <Button disabled={download.isPending} onClick={() => download.mutate()}>
         <DownloadIcon className="size-4" aria-hidden />
         {download.isPending ? t("preparingPdf") : t("downloadPdf")}
       </Button>

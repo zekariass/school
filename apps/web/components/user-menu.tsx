@@ -37,8 +37,8 @@ export function UserMenu({ name, detail }: { name: string; detail?: string }) {
     <>
       <DropdownMenu open={open && dialog === null} onOpenChange={setOpen}>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-12 max-w-60 gap-2.5 rounded-full px-1.5 sm:ps-1.5 sm:pe-3" aria-label={t("accountMenu")}>
-            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-sm font-extrabold text-accent-foreground ring-2 ring-primary/20">
+          <Button variant="ghost" className="h-12 max-w-60 gap-2.5 rounded-md px-1.5 text-foreground sm:ps-1.5 sm:pe-3" aria-label={t("accountMenu")}>
+            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-soft text-sm font-bold text-brand">
               {initialOf(name)}
             </span>
             <span className="hidden min-w-0 flex-col items-start text-start leading-tight md:flex">
@@ -48,26 +48,26 @@ export function UserMenu({ name, detail }: { name: string; detail?: string }) {
             <ChevronDownIcon className="hidden size-4 shrink-0 opacity-60 md:block" aria-hidden />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-56 rounded-xl p-1.5">
+        <DropdownMenuContent align="end" className="min-w-56 rounded-lg p-1.5">
           <DropdownMenuLabel className="flex flex-col gap-0.5">
             <span className="truncate font-semibold">{name}</span>
             {detail ? <span className="truncate text-xs font-normal text-muted-foreground">{detail}</span> : null}
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild className="min-h-10 gap-2 rounded-lg">
+          <DropdownMenuItem asChild className="min-h-10 gap-2 rounded-md">
             <Link href="/calendar" data-testid="calendar-link">
               <CalendarClockIcon className="size-4" aria-hidden />
               {tNav("calendar")}
             </Link>
           </DropdownMenuItem>
           <TutorsMenuItem />
-          <DropdownMenuItem asChild className="min-h-10 gap-2 rounded-lg">
+          <DropdownMenuItem asChild className="min-h-10 gap-2 rounded-md">
             <Link href="/account">
               <UserRoundPenIcon className="size-4" aria-hidden />
               {tAccount("link")}
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem asChild className="min-h-10 gap-2 rounded-lg">
+          <DropdownMenuItem asChild className="min-h-10 gap-2 rounded-md">
             <Link href="/safety" data-testid="safety-link">
               <LifeBuoyIcon className="size-4" aria-hidden />
               {tNav("safety")}
@@ -77,7 +77,7 @@ export function UserMenu({ name, detail }: { name: string; detail?: string }) {
           <PreferenceMenu />
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            className="min-h-10 gap-2 rounded-lg"
+            className="min-h-10 gap-2 rounded-md"
             disabled={pending}
             onSelect={(event) => {
               event.preventDefault();
@@ -105,7 +105,7 @@ function TutorsMenuItem() {
   const capabilities = useDirectoryCapabilities();
   if (!showsDirectoryEntry(capabilities.data)) return null;
   return (
-    <DropdownMenuItem asChild className="min-h-10 gap-2 rounded-lg">
+    <DropdownMenuItem asChild className="min-h-10 gap-2 rounded-md">
       <Link href="/tutor-directory" data-testid="tutors-link">
         <GraduationCapIcon className="size-4" aria-hidden />
         {t("nav")}

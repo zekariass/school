@@ -1,8 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { StudentScanEntry } from '@/components/attendance-qr/entries';
@@ -18,7 +16,8 @@ import { MyResultsEntry } from '@/components/grading/entries';
 import { MyExamsEntry } from '@/components/exams/entries';
 import { MyQuizzesEntry } from '@/components/quizzes/entries';
 import { MyLessonsEntry } from '@/components/timetable/entries';
-import { EmptyState, Screen, Text } from '@/components/ui';
+import { EmptyState, ListGroup, Screen, SectionLabel } from '@/components/ui';
+import { EntryCard, EntryDoors } from '@/components/grading/entry-card';
 import { useMe } from '@/lib/auth/use-me';
 import { teacherNames } from '@/lib/people/classes';
 import { useClassTeachers, useMyClasses } from '@/lib/people/queries';
@@ -64,14 +63,16 @@ function StudentHome() {
       <TabHeader title={name ? t('mobile.student.greeting', { name }) : t('mobile.student.greetingNoName')} icon={{ ios: 'house.fill', android: 'home' }} />
       <PushPromptCard />
       <StudentScanEntry />
-      <CalendarEntry />
-      <PortfolioEntry />
-      <LibraryEntry />
-      <MyWorkEntry />
-      <MyQuizzesEntry />
-      <MyExamsEntry />
-      <MyResultsEntry />
-      <MyProgressEntry />
+      <EntryDoors>
+        <CalendarEntry />
+        <PortfolioEntry />
+        <LibraryEntry />
+        <MyWorkEntry />
+        <MyQuizzesEntry />
+        <MyExamsEntry />
+        <MyResultsEntry />
+        <MyProgressEntry />
+      </EntryDoors>
       <MyLessonsEntry />
 
       {classes.isPending ? (
@@ -93,10 +94,12 @@ function StudentHome() {
         />
       ) : (
         <View style={{ gap: spacing[3] }}>
-          <Text variant="heading">{t('mobile.student.myClasses')}</Text>
-          {mine.map((cls) => (
-            <StudentClassCard key={cls.id} cls={cls} />
-          ))}
+          <SectionLabel label={t('mobile.student.myClasses')} />
+          <ListGroup>
+            {mine.map((cls) => (
+              <StudentClassCard key={cls.id} cls={cls} />
+            ))}
+          </ListGroup>
         </View>
       )}
     </Screen>
@@ -110,6 +113,7 @@ function StudentClassCard({ cls }: { cls: MyClass }) {
   const lines = [names ? t('mobile.student.withTeachers', { names }) : null, cls.gradeLevelName, cls.schoolName];
   return (
     <ClassCard
+      layout="row"
       cls={cls}
       lines={lines}
       accessibilityLabel={[cls.name, names ? t('mobile.student.withTeachers', { names }) : null].filter(Boolean).join(', ')}
@@ -117,52 +121,28 @@ function StudentClassCard({ cls }: { cls: MyClass }) {
   );
 }
 
-/** A student has five tabs already (Android shows at most five), so the calendar is a prominent card on the home screen. */
+/** A student has five tabs already (Android shows at most five), so the calendar is a door on the home screen. */
 function CalendarEntry() {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('mobile.calendar.entry.title')}
-      accessibilityHint={t('mobile.calendar.entry.body')}
-      onPress={() => router.push('/events')}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: minTouchTarget + 16, padding: spacing[4], borderRadius: radii['2xl'], backgroundColor: colors.accent }}>
-      <SymbolView name={{ ios: 'calendar', android: 'calendar_month', web: 'calendar_month' } as SymbolViewProps['name']} size={32} tintColor={colors.accentForeground} />
-      <View style={{ flex: 1 }}>
-        <Text variant="heading" style={{ color: colors.accentForeground }}>
-          {t('mobile.calendar.entry.title')}
-        </Text>
-        <Text variant="caption" style={{ color: colors.accentForeground }}>
-          {t('mobile.calendar.entry.body')}
-        </Text>
-      </View>
-      <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' } as SymbolViewProps['name']} size={18} tintColor={colors.accentForeground} />
-    </Pressable>
+    <EntryCard
+      title={t('mobile.calendar.entry.title')}
+      body={t('mobile.calendar.entry.body')}
+      icon={{ ios: 'calendar', android: 'calendar_month' }}
+      href="/events"
+    />
   );
 }
 
-/** The portfolio has no tab (five at most): a card on the home screen opens the student's own work. */
+/** The portfolio has no tab (five at most): a door on the home screen opens the student's own work. */
 function PortfolioEntry() {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('mobile.portfolio.entry.title')}
-      accessibilityHint={t('mobile.portfolio.entry.body')}
-      onPress={() => router.push('/portfolio/mine')}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: minTouchTarget + 16, padding: spacing[4], borderRadius: radii['2xl'], backgroundColor: colors.accent }}>
-      <SymbolView name={{ ios: 'photo.on.rectangle.angled', android: 'photo_library', web: 'photo_library' } as SymbolViewProps['name']} size={32} tintColor={colors.accentForeground} />
-      <View style={{ flex: 1 }}>
-        <Text variant="heading" style={{ color: colors.accentForeground }}>
-          {t('mobile.portfolio.entry.title')}
-        </Text>
-        <Text variant="caption" style={{ color: colors.accentForeground }}>
-          {t('mobile.portfolio.entry.body')}
-        </Text>
-      </View>
-      <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' } as SymbolViewProps['name']} size={18} tintColor={colors.accentForeground} />
-    </Pressable>
+    <EntryCard
+      title={t('mobile.portfolio.entry.title')}
+      body={t('mobile.portfolio.entry.body')}
+      icon={{ ios: 'photo.on.rectangle.angled', android: 'photo_library' }}
+      href="/portfolio/mine"
+    />
   );
 }

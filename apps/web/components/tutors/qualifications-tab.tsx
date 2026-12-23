@@ -59,7 +59,7 @@ export function QualificationsTab({ profile, userId }: { profile: TutorProfile; 
         ) : (
           <ul className="flex flex-col gap-3" data-testid="tutor-qualifications">
             {items.map((q) => (
-              <li key={q.id} className="flex flex-col gap-2 rounded-2xl border p-4" data-testid="tutor-qualification">
+              <li key={q.id} className="flex flex-col gap-2 rounded-lg border p-4" data-testid="tutor-qualification">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-semibold">{q.title}</p>

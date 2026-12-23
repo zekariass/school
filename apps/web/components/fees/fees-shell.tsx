@@ -77,13 +77,13 @@ export function FeesShell({ children }: { children: React.ReactNode }) {
                         href={slug ? `${base}/${slug}` : base}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "flex min-h-11 items-center rounded-full px-4 text-[0.95rem] font-semibold transition-colors",
-                          active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                          "flex min-h-11 items-center rounded-md px-4 text-[0.95rem] transition-colors",
+                          active ? "bg-primary-soft font-semibold text-brand" : "font-medium text-muted-foreground hover:bg-raised hover:text-foreground",
                         )}
                       >
                         {t(`tabs.${id}`)}
                         {id === "credit" && waiting > 0 ? (
-                          <span className="ms-2 rounded-full bg-muted px-2 text-xs tabular-nums text-foreground">
+                          <span className="ms-2 rounded-sm bg-muted px-2 text-xs tabular-nums text-foreground">
                             <span aria-hidden>{waiting}</span>
                             <span className="sr-only">{t("creditWaiting", { count: waiting })}</span>
                           </span>

@@ -51,7 +51,7 @@ export function CancelSheet({ bookingId, freeUntil, onClose }: { bookingId: stri
       />
       {cancel.isError ? <ProblemBanner error={cancel.error} fallbackTitle={t('mobile.lessons.cancel.failed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
       <Button variant="destructive" label={t('mobile.lessons.cancel.confirm')} disabled={!reason} loading={cancel.isPending} onPress={() => cancel.mutate()} />
-      <Button variant="ghost" label={t('mobile.lessons.cancel.keep')} onPress={onClose} />
+      <Button variant="secondary" label={t('mobile.lessons.cancel.keep')} onPress={onClose} />
     </Sheet>
   );
 }
@@ -85,7 +85,7 @@ export function TutorCancelSheet({ bookingId, onClose }: { bookingId: string; on
       />
       {cancel.isError ? <ProblemBanner error={cancel.error} fallbackTitle={t('mobile.lessons.cancel.failed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
       <Button variant="destructive" label={t('mobile.lessons.cancel.confirm')} disabled={!reason} loading={cancel.isPending} onPress={() => cancel.mutate()} />
-      <Button variant="ghost" label={t('mobile.lessons.cancel.keep')} onPress={onClose} />
+      <Button variant="secondary" label={t('mobile.lessons.cancel.keep')} onPress={onClose} />
     </Sheet>
   );
 }
@@ -139,7 +139,7 @@ export function DisputeSheet({ bookingId, onClose }: { bookingId: string; onClos
         />
       {dispute.isError ? <ProblemBanner error={dispute.error} fallbackTitle={t('mobile.lessons.dispute.failed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
       <Button label={t('mobile.lessons.dispute.send')} disabled={!reason} loading={dispute.isPending} onPress={() => dispute.mutate()} />
-      <Button variant="ghost" label={t('common.cancel')} onPress={onClose} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={onClose} />
     </Sheet>
   );
 }

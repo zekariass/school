@@ -1,5 +1,4 @@
-import { useIsFocused, router } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
+import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -11,7 +10,6 @@ import { isSwitchable } from '@/lib/feed/header';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Avatar } from '../avatar';
-import { BandShapes } from '../band';
 import { NotificationBell } from '../notification-bell';
 import { Sheet, Text } from '../ui';
 import { SCREEN_INSET } from '@/lib/theme/layout';
@@ -39,52 +37,41 @@ export interface FeedHeaderProps {
 }
 
 /**
- * The band at the top of a feed: the school's round logo, the school above the class (or child), a dropdown to switch, the
- * notification bell and the user's picture, on the primary colour with soft round shapes and a curved bottom edge. Every
- * colour comes from the theme, so it follows light and dark and a change of the brand colour.
+ * The top of a feed: the school's logo tile, the school above the class (or child), a dropdown to switch, the notification bell
+ * and the user's picture, on the page colour (no band). Every colour comes from the theme.
  */
 export function FeedHeader({ eyebrow, title, schoolName, switcher, insetTop = false, withAccount = true }: FeedHeaderProps) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget, scheme } = useAppTheme();
+  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const focused = useIsFocused();
   const me = useMe();
   const [open, setOpen] = useState(false);
   const switchable = !!switcher && isSwitchable(switcher.options);
-  const onBand = colors.primaryForeground;
 
   const titleText = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
-      <Text variant="heading" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: onBand, flexShrink: 1, fontSize: 22, lineHeight: 28 }}>
+      <Text variant="title2" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ flexShrink: 1 }}>
         {title}
       </Text>
-      {switchable ? <SymbolView name={{ ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} size={18} tintColor={onBand} /> : null}
+      {switchable ? <SymbolView name={{ ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} size={18} tintColor={colors.foreground} /> : null}
     </View>
   );
 
   return (
     <View>
-      {/* Pulling the list down shows the band's colour, not a gap. */}
-      <View pointerEvents="none" style={{ position: 'absolute', top: -1000, left: 0, right: 0, height: 1000, backgroundColor: colors.primary }} />
-      {insetTop && focused ? <StatusBar style={scheme === 'dark' ? 'dark' : 'light'} /> : null}
       <View
         style={{
-          backgroundColor: colors.primary,
-          overflow: 'hidden',
           paddingTop: (insetTop ? insets.top : 0) + spacing[2],
-          paddingBottom: spacing[8],
+          paddingBottom: spacing[2],
           paddingHorizontal: SCREEN_INSET,
-          borderBottomLeftRadius: radii['2xl'],
-          borderBottomRightRadius: radii['2xl'],
         }}>
-        <BandShapes color={onBand} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ borderRadius: radii.lg, overflow: 'hidden' }}>
             <Avatar name={schoolName ?? title} seed={schoolName ?? title} size={40} maxInitials={2} />
           </View>
           <View style={{ flex: 1 }}>
             {eyebrow ? (
-              <Text variant="caption" numberOfLines={1} style={{ color: onBand }}>
+              <Text variant="caption" numberOfLines={1}>
                 {eyebrow}
               </Text>
             ) : null}
@@ -105,16 +92,14 @@ export function FeedHeader({ eyebrow, title, schoolName, switcher, insetTop = fa
           </View>
           {withAccount ? (
             <>
-              <NotificationBell onBand />
+              <NotificationBell />
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={t('mobile.feed.header.profile')}
                 onPress={() => router.push('/settings')}
                 hitSlop={4}
                 style={{ width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center' }}>
-                <View style={{ borderRadius: radii.full, borderWidth: 2, borderColor: onBand }}>
-                  <Avatar mediaId={me.data?.avatar?.id} name={me.data?.displayName ?? ''} seed={me.data?.id} size={36} maxInitials={1} memoryOnly />
-                </View>
+                <Avatar mediaId={me.data?.avatar?.id} name={me.data?.displayName ?? ''} seed={me.data?.id} size={40} maxInitials={2} memoryOnly />
               </Pressable>
             </>
           ) : null}
@@ -143,12 +128,12 @@ export function FeedHeader({ eyebrow, title, schoolName, switcher, insetTop = fa
                     gap: spacing[3],
                     paddingHorizontal: spacing[3],
                     borderRadius: radii.lg,
-                    backgroundColor: pressed ? colors.muted : 'transparent',
+                    backgroundColor: pressed ? colors.pressed : 'transparent',
                   })}>
                   <Text variant="label" style={{ flex: 1 }}>
                     {option.label}
                   </Text>
-                  {selected ? <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} size={18} tintColor={colors.primary} /> : null}
+                  {selected ? <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} size={18} tintColor={colors.brand} /> : null}
                 </Pressable>
               );
             })}

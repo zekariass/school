@@ -242,7 +242,7 @@ export function ServiceSheet({
         <ProblemBanner error={save.error} fallbackTitle={t('mobile.tutorServices.form.failed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} />
       ) : null}
       <Button label={t('common.save')} loading={save.isPending} onPress={submit} />
-      <Button variant="ghost" label={t('common.cancel')} onPress={onClose} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={onClose} />
     </Sheet>
   );
 }

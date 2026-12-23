@@ -5,7 +5,7 @@ export function useStackHeader() {
   const { colors, text } = useAppTheme();
   return {
     headerShown: true,
-    headerTintColor: colors.primary,
+    headerTintColor: colors.foreground,
     headerStyle: { backgroundColor: colors.background },
     headerTitleStyle: { color: colors.foreground, fontFamily: text('heading').fontFamily },
     headerBackButtonDisplayMode: 'minimal',

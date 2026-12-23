@@ -27,7 +27,7 @@ async function StudentApp() {
   return (
     <>
       <AppHeader me={me} />
-      <main id="main" className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-8">
+      <main id="main" className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-3 md:px-8 py-8">
         <StudentHome hasSchool={schools.length > 0} name={me.givenName || me.displayName} />
       </main>
     </>

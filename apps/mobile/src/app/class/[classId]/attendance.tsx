@@ -1,8 +1,7 @@
 import { useNetworkState } from 'expo-network';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Alert, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
@@ -14,7 +13,7 @@ import { StudentSheet } from '@/components/attendance/student-sheet';
 import { styleOf } from '@/components/attendance/status-style';
 import { ProblemBanner } from '@/components/problem-banner';
 import { QueueIndicator } from '@/components/sync/queue-indicator';
-import { Button, Card, EmptyState, Sheet, Text, TextField } from '@/components/ui';
+import { Button, Card, EmptyState, ListGroup, Notice, Sheet, Tag, Text, TextField, type TagProps } from '@/components/ui';
 import { ScreenBand } from '@/components/band';
 import { localDateIn } from '@/lib/attendance/dates';
 import {
@@ -48,7 +47,7 @@ import { SCREEN_INSET } from '@/lib/theme/layout';
  */
 export default function ClassAttendance() {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
   const insets = useSafeAreaInsets();
   const { locale, calendar } = usePreferences();
   const ageText = useAgeText();
@@ -210,8 +209,8 @@ export default function ClassAttendance() {
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
-        contentContainerStyle={{ paddingHorizontal: SCREEN_INSET, paddingTop: spacing[2], paddingBottom: (bottomBar ? 112 : spacing[6]) + insets.bottom, gap: spacing[3] }}>
-        <ScreenBand title={t('mobile.attendance.title')} subtitle={cls.name} icon={{ ios: 'checklist', android: 'checklist' }} />
+        contentContainerStyle={{ paddingHorizontal: SCREEN_INSET, paddingTop: spacing[2], paddingBottom: (bottomBar ? 96 : spacing[6]) + insets.bottom, gap: spacing[3] }}>
+        <ScreenBand title={t('mobile.attendance.title')} subtitle={cls.name} />
         {roll && today ? (
           <DateSwitcher
             date={roll.date}
@@ -248,33 +247,45 @@ export default function ClassAttendance() {
         />
 
         {roll && today && roll.date === today && !archived ? (
-          <View style={{ gap: spacing[2] }}>
-            <ClassQrButtons schoolId={roll.schoolId} classId={classId!} slot={roll.slot} subject={subject.subjectId} />
-          </View>
+          <ListGroup>
+            <ClassQrButtons asRows schoolId={roll.schoolId} classId={classId!} slot={roll.slot} subject={subject.subjectId} />
+          </ListGroup>
         ) : null}
 
         {issues > 0 ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('mobile.attendance.issues.banner', { count: issues })}
+          <Button
+            variant="destructive"
+            label={t('mobile.attendance.issues.banner', { count: issues })}
+            accessibilityHint={t('mobile.attendance.issues.bannerHint')}
             onPress={() => router.push({ pathname: '/class/[classId]/attendance-issues', params: { classId: classId! } })}
-            style={{ padding: spacing[4], borderRadius: radii.xl, borderWidth: 2, borderColor: colors.destructive, backgroundColor: colors.muted, gap: spacing[1] }}>
-            <Text variant="label" tone="destructive">
-              {t('mobile.attendance.issues.banner', { count: issues })}
-            </Text>
-            <Text variant="caption">{t('mobile.attendance.issues.bannerHint')}</Text>
-          </Pressable>
+          />
         ) : null}
 
-        {roll && mode.kind === 'locked' ? <Notice tone="warning" title={t('mobile.attendance.lock.lockedTitle')} body={t('mobile.attendance.lock.lockedBody', { time: lockTime(roll.locksAt, roll.timeZone, locale, calendar) })} /> : null}
-        {roll && mode.kind === 'override' ? <Notice tone="warning" title={t('mobile.attendance.lock.overrideTitle')} body={t('mobile.attendance.lock.overrideBody', { time: lockTime(roll.locksAt, roll.timeZone, locale, calendar) })} /> : null}
-        {roll && mode.kind === 'stale' ? <Notice tone="warning" title={t('mobile.attendance.stale.title')} body={t('mobile.attendance.stale.body', { age: ageText(query.fetchedAt ?? now, now) })} /> : null}
-        {roll?.synthetic && mode.kind !== 'stale' ? <Notice tone="info" title={t('mobile.attendance.synthetic.title')} body={t('mobile.attendance.synthetic.body', { age: ageText(query.fetchedAt ?? now, now) })} /> : null}
-        {archived ? <Text tone="muted">{t('mobile.classes.archivedNote')}</Text> : null}
+        {roll && mode.kind === 'locked' ? (
+          <Notice tone="warning" accessibilityRole="alert" title={t('mobile.attendance.lock.lockedTitle')}>
+            {t('mobile.attendance.lock.lockedBody', { time: lockTime(roll.locksAt, roll.timeZone, locale, calendar) })}
+          </Notice>
+        ) : null}
+        {roll && mode.kind === 'override' ? (
+          <Notice tone="warning" accessibilityRole="alert" title={t('mobile.attendance.lock.overrideTitle')}>
+            {t('mobile.attendance.lock.overrideBody', { time: lockTime(roll.locksAt, roll.timeZone, locale, calendar) })}
+          </Notice>
+        ) : null}
+        {roll && mode.kind === 'stale' ? (
+          <Notice tone="warning" accessibilityRole="alert" title={t('mobile.attendance.stale.title')}>
+            {t('mobile.attendance.stale.body', { age: ageText(query.fetchedAt ?? now, now) })}
+          </Notice>
+        ) : null}
+        {roll?.synthetic && mode.kind !== 'stale' ? (
+          <Notice tone="info" accessibilityRole="alert" title={t('mobile.attendance.synthetic.title')}>
+            {t('mobile.attendance.synthetic.body', { age: ageText(query.fetchedAt ?? now, now) })}
+          </Notice>
+        ) : null}
+        {archived ? <Notice tone="neutral">{t('mobile.classes.archivedNote')}</Notice> : null}
         {notice ? (
-          <View accessibilityRole="alert" style={{ padding: spacing[3], borderRadius: radii.lg, borderWidth: 1, borderColor: colors.destructive, backgroundColor: colors.muted }}>
-            <Text tone="destructive">{notice}</Text>
-          </View>
+          <Notice tone="danger" accessibilityRole="alert">
+            {notice}
+          </Notice>
         ) : null}
 
         {!roll && query.isPending ? <ActivityIndicator color={colors.primary} /> : null}
@@ -301,14 +312,16 @@ export default function ClassAttendance() {
             {counts.unmarked === counts.total && !readOnly ? (
               <Card>
                 <Text variant="heading">{t('mobile.attendance.start.title')}</Text>
-                <Text tone="muted">{t('mobile.attendance.start.body')}</Text>
+                <Text variant="callout" tone="muted">
+                  {t('mobile.attendance.start.body')}
+                </Text>
               </Card>
             ) : null}
-            <View style={{ gap: spacing[2] }}>
+            <ListGroup>
               {students.map((student) => (
                 <RollRow key={student.studentId} student={student} readOnly={readOnly} onTap={onTap} onDetails={onDetails} onChoose={onChoose} />
               ))}
-            </View>
+            </ListGroup>
             {counts.unmarked === 0 ? <Text tone="muted" style={{ textAlign: 'center' }}>{t('mobile.attendance.allMarked')}</Text> : null}
           </>
         ) : null}
@@ -318,9 +331,15 @@ export default function ClassAttendance() {
         <View
           style={{
             position: 'absolute',
-            left: spacing[4],
-            right: spacing[4],
-            bottom: Math.max(insets.bottom, spacing[3]) + spacing[2],
+            left: 0,
+            right: 0,
+            bottom: 0,
+            paddingHorizontal: SCREEN_INSET,
+            paddingTop: spacing[3],
+            paddingBottom: Math.max(insets.bottom, spacing[3]),
+            backgroundColor: colors.background,
+            borderTopWidth: 1,
+            borderTopColor: colors.border,
           }}>
           <Button label={t('mobile.attendance.markAll.button', { count: counts.unmarked })} onPress={confirmMarkAll} />
         </View>
@@ -390,7 +409,7 @@ function StatusLine({
   loading: boolean;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
   const ageText = useAgeText();
   const waiting = usePendingOperations().filter((op) => op.classId === classId).length;
   const age = fetchedAt !== undefined ? ageText(fetchedAt, now) : null;
@@ -398,61 +417,20 @@ function StatusLine({
   return (
     <View style={{ gap: spacing[2] }} accessibilityLiveRegion="polite">
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing[2] }}>
-        {offline ? <Chip symbol={{ ios: 'wifi.slash', android: 'wifi_off' }} label={t('mobile.sync.offline')} color={colors.warning} /> : null}
-        {waiting > 0 ? (
-          <QueueIndicator classId={classId} />
-        ) : (
-          <Chip symbol={{ ios: 'checkmark.circle.fill', android: 'check_circle' }} label={t('mobile.sync.allSent')} color={colors.success} />
-        )}
+        {offline ? <Tag tone="warning" label={t('mobile.sync.offline')} /> : null}
+        {waiting > 0 ? <QueueIndicator classId={classId} /> : <Tag tone="success" label={t('mobile.sync.allSent')} />}
         {loading ? <ActivityIndicator color={colors.primary} /> : null}
       </View>
-      {fromCache && age ? (
-        <Text variant="caption" style={{ borderRadius: radii.md }}>
-          {synthetic ? t('mobile.sync.classListUpdated', { age }) : t('mobile.sync.savedCopy', { age })}
-        </Text>
-      ) : null}
+      {fromCache && age ? <Text variant="caption">{synthetic ? t('mobile.sync.classListUpdated', { age }) : t('mobile.sync.savedCopy', { age })}</Text> : null}
     </View>
   );
 }
 
-function Chip({ symbol, label, color }: { symbol: { ios: string; android: string }; label: string; color: string }) {
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
-  return (
-    <View
-      accessible
-      accessibilityLabel={label}
-      style={{
-        minHeight: minTouchTarget,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing[2],
-        paddingHorizontal: spacing[4],
-        borderRadius: radii.full,
-        backgroundColor: colors.muted,
-        borderWidth: 1,
-        borderColor: color,
-      }}>
-      <SymbolView name={{ ...symbol, web: symbol.android } as SymbolViewProps['name']} size={18} tintColor={color} />
-      <Text variant="label">{label}</Text>
-    </View>
-  );
-}
-
-function Notice({ tone, title, body }: { tone: 'warning' | 'info'; title: string; body: string }) {
-  const { colors, radii, spacing } = useAppTheme();
-  return (
-    <View
-      accessibilityRole="alert"
-      style={{ gap: spacing[1], padding: spacing[4], borderRadius: radii.xl, borderWidth: 1, borderColor: tone === 'warning' ? colors.warning : colors.info, backgroundColor: colors.muted }}>
-      <Text variant="label">{title}</Text>
-      <Text>{body}</Text>
-    </View>
-  );
-}
+const COUNT_TONES: Record<string, NonNullable<TagProps['tone']>> = { PRESENT: 'success', ABSENT: 'danger', LATE: 'warning', EXCUSED: 'info', LEFT_EARLY: 'primary' };
 
 function Counts({ counts }: { counts: ReturnType<typeof countStatuses> }) {
   const t = useTranslations();
-  const { colors, spacing } = useAppTheme();
+  const { spacing } = useAppTheme();
   const items: { status: AttendanceStatus | null; value: number }[] = [
     { status: 'PRESENT', value: counts.present },
     { status: 'ABSENT', value: counts.absent },
@@ -472,18 +450,12 @@ function Counts({ counts }: { counts: ReturnType<typeof countStatuses> }) {
         leftEarly: counts.leftEarly,
         unmarked: counts.unmarked,
       })}
-      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[3] }}>
+      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
       {items
         .filter((item) => item.value > 0 || item.status === 'PRESENT' || item.status === 'ABSENT')
-        .map((item) => {
-          const look = styleOf(item.status);
-          return (
-            <View key={item.status ?? 'none'} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
-              <SymbolView name={{ ...look.symbol, web: look.symbol.android } as SymbolViewProps['name']} size={16} tintColor={look.accent(colors)} />
-              <Text variant="caption">{`${t(look.labelKey)} ${item.value}`}</Text>
-            </View>
-          );
-        })}
+        .map((item) => (
+          <Tag key={item.status ?? 'none'} tone={item.status ? COUNT_TONES[item.status]! : 'neutral'} label={`${t(styleOf(item.status).labelKey)} ${item.value}`} />
+        ))}
     </View>
   );
 }

@@ -1,28 +1,87 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
-import { fontFamilyFor, scriptForLocale, textStyleFor } from './typography';
+import { typeScale } from '@school/design-tokens';
+
+import { fontFamilyFor, scriptForLocale, textStyleFor, type TextVariant } from './typography';
+
+const VARIANTS: TextVariant[] = ['display', 'title', 'title2', 'heading', 'body', 'callout', 'label', 'caption', 'overline', 'button'];
 
 describe('typography', () => {
-  it('uses the Ethiopic face for Amharic and Nunito otherwise', () => {
+  it('uses the Ethiopic face for Amharic and Nunito or Inter otherwise', () => {
     expect(scriptForLocale('am')).toBe('ethiopic');
     expect(scriptForLocale('en')).toBe('latin');
     // chosen by the script of the language, so a language the app has no catalog for is Latin
     expect(scriptForLocale('am-ET')).toBe('ethiopic');
     expect(scriptForLocale('sw')).toBe('latin');
-    expect(textStyleFor('body', 'en', 'ios').fontFamily).toBe('Nunito-Regular');
+    expect(textStyleFor('body', 'en', 'ios').fontFamily).toBe('Inter-Regular');
     expect(textStyleFor('body', 'am', 'android').fontFamily).toBe('NotoSansEthiopic_400Regular');
+    expect(textStyleFor('title', 'en', 'ios').fontFamily).toBe('Nunito-Bold');
+    expect(textStyleFor('title', 'am', 'ios').fontFamily).toBe('NotoSansEthiopic-Bold');
+  });
+
+  it('sets buttons in the bold rounded face, and Amharic buttons in the Ethiopic face (the feed headline uses the button face)', () => {
+    expect(textStyleFor('button', 'en', 'ios').fontFamily).toBe('Nunito-Bold');
+    expect(textStyleFor('button', 'en', 'android').fontFamily).toBe('Nunito_700Bold');
+    expect(textStyleFor('button', 'am', 'ios').fontFamily).toBe('NotoSansEthiopic-Bold');
+    const post = readFileSync(join(__dirname, '..', '..', 'components', 'feed', 'post-card.tsx'), 'utf8');
+    expect(post).toContain("theme.text('button').fontFamily");
   });
 
   it('maps font names per platform', () => {
-    expect(fontFamilyFor('latin', 'bold', 'ios')).toBe('Nunito-Bold');
-    expect(fontFamilyFor('latin', 'bold', 'android')).toBe('Nunito_700Bold');
+    expect(fontFamilyFor('latin', 'bold', 'ios')).toBe('Inter-Bold');
+    expect(fontFamilyFor('latin', 'bold', 'android')).toBe('Inter_700Bold');
+    expect(fontFamilyFor('latin', 'bold', 'android', 'heading')).toBe('Nunito_700Bold');
+    expect(fontFamilyFor('latin', 'extrabold', 'ios', 'heading')).toBe('Nunito-ExtraBold');
+    expect(fontFamilyFor('latin', 'regular', 'ios', 'heading')).toBe('Nunito-SemiBold');
+    expect(fontFamilyFor('latin', 'medium', 'ios')).toBe('Inter-Medium');
+    expect(fontFamilyFor('ethiopic', 'medium', 'android')).toBe('NotoSansEthiopic_500Medium');
   });
 
-  it('gives Amharic taller lines than English at the same size', () => {
-    const en = textStyleFor('body', 'en', 'ios');
-    const am = textStyleFor('body', 'am', 'ios');
-    expect(am.fontSize).toBe(en.fontSize);
-    expect(am.lineHeight).toBeGreaterThan(en.lineHeight);
-    expect(en.lineHeight).toBe(26);
+  it('has the sizes and line heights of the new look for Latin text', () => {
+    const sized = Object.fromEntries(VARIANTS.map((v) => [v, textStyleFor(v, 'en', 'ios')]));
+    const pair = (v: TextVariant) => `${sized[v]!.fontSize}/${sized[v]!.lineHeight}`;
+    expect(pair('display')).toBe('38/42');
+    expect(pair('title')).toBe('30/36');
+    expect(pair('title2')).toBe('24/30');
+    expect(pair('heading')).toBe('20/26');
+    expect(pair('body')).toBe('17/26');
+    expect(pair('callout')).toBe('15/22');
+    expect(pair('label')).toBe('16/22');
+    expect(pair('caption')).toBe('13/18');
+    expect(pair('overline')).toBe('12/16');
+    expect(pair('button')).toBe('17/22');
+  });
+
+  it('sets titles, labels, buttons and overlines in Nunito and reading text in Inter', () => {
+    for (const v of ['display', 'title', 'title2', 'heading', 'label', 'overline', 'button'] as const) expect(textStyleFor(v, 'en', 'ios').fontFamily).toMatch(/^Nunito-/);
+    for (const v of ['body', 'callout', 'caption'] as const) expect(textStyleFor(v, 'en', 'ios').fontFamily).toMatch(/^Inter-/);
+    expect(textStyleFor('display', 'en', 'ios').fontFamily).toBe('Nunito-ExtraBold');
+    expect(textStyleFor('label', 'en', 'ios').fontFamily).toBe('Nunito-Bold');
+    expect(textStyleFor('label', 'am', 'ios').fontFamily).toBe('NotoSansEthiopic-SemiBold');
+    expect(textStyleFor('caption', 'en', 'ios').fontFamily).toBe('Inter-Medium');
+  });
+
+  it('only the overline is uppercase with +8% tracking', () => {
+    const overline = textStyleFor('overline', 'en', 'ios');
+    expect(overline.textTransform).toBe('uppercase');
+    expect(overline.letterSpacing).toBeCloseTo(0.96, 5);
+    for (const v of VARIANTS.filter((x) => x !== 'overline')) {
+      const style = textStyleFor(v, 'en', 'ios');
+      expect(style.textTransform).toBeUndefined();
+      expect(style.letterSpacing).toBeUndefined();
+    }
+  });
+
+  it('gives Amharic taller lines than English at the same size, for every style', () => {
+    for (const v of VARIANTS) {
+      const en = textStyleFor(v, 'en', 'ios');
+      const am = textStyleFor(v, 'am', 'ios');
+      expect(am.fontSize, v).toBe(en.fontSize);
+      expect(am.lineHeight, v).toBeGreaterThan(en.lineHeight);
+    }
+    expect(textStyleFor('body', 'en', 'ios').lineHeight).toBe(typeScale.body.lineHeight);
   });
 });

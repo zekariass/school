@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { PAYOUT_GC_MS, fetchPayoutAccounts, fetchPayoutTerms, pyk, requestPayout } from "@/lib/payouts/queries";
 import { parseAmount, requestState, termsOf, verifiedAccounts } from "@/lib/payouts/rules";
 import type { Payout, PayoutCreate } from "@/lib/payouts/types";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * Asks for a payout: an amount in the currency of the tutor's country (the only one payouts are made in), between the minimum
@@ -63,10 +64,8 @@ export function RequestCard({ open }: { open: Payout | undefined }) {
         {terms.isPending || accounts.isPending ? <LoadingRows rows={2} /> : null}
         {terms.isError ? <ErrorNotice message={problemText(terms.error, t("loadFailed"))} onRetry={() => void terms.refetch()} /> : null}
         {data && state && state !== "ready" ? (
-          <p role="note" className="flex items-start gap-2 rounded-2xl bg-muted p-3 text-sm" data-testid="payout-request-blocked" data-state={state}>
-            <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {t(`blocked.${state}`, { minimum: amountText(data.minimumMinor, data.currencyCode), available: amountText(data.availableMinor, data.currencyCode) })}
-          </p>
+          <Notice tone="neutral" icon={InfoIcon} role="note" data-testid="payout-request-blocked" data-state={state}>{t(`blocked.${state}`, { minimum: amountText(data.minimumMinor, data.currencyCode), available: amountText(data.availableMinor, data.currencyCode) })}
+          </Notice>
         ) : null}
         {data && state === "ready" ? (
           <form
@@ -131,7 +130,7 @@ export function RequestCard({ open }: { open: Payout | undefined }) {
                 {t("done")}
               </p>
             ) : null}
-            <Button type="submit" className="min-h-11 self-start" disabled={ask.isPending} data-testid="request-send">
+            <Button type="submit" className="self-start" disabled={ask.isPending} data-testid="request-send">
               <BanknoteArrowUpIcon aria-hidden />
               {ask.isPending ? t("sending") : t("submit")}
             </Button>
@@ -150,7 +149,7 @@ export function RequestCard({ open }: { open: Payout | undefined }) {
 
 function Fact({ label, value, testId }: { label: string; value: string; testId: string }) {
   return (
-    <div className="rounded-2xl border bg-card p-3" data-testid={testId}>
+    <div className="rounded-lg border bg-card p-3" data-testid={testId}>
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className="text-lg font-bold tabular-nums">{value}</dd>
     </div>

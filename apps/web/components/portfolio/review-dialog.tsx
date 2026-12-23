@@ -17,6 +17,7 @@ import { pfk, reviewItem, type PortfolioDecision, type PortfolioItem, type Portf
 import { reviewVisibilityChoices } from "@/lib/portfolio/view";
 import { cn } from "@/lib/utils";
 import { GateNotice } from "./gate-notice";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * A reviewing teacher's decision on a submitted item: approve (optionally for a narrower audience), ask for changes or
@@ -81,7 +82,7 @@ export function ReviewDialog({ schoolId, item, onClose }: { schoolId: string; it
               <label
                 key={value}
                 className={cn(
-                  "flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm",
+                  "flex min-h-12 cursor-pointer items-start gap-3 rounded-md border p-3 text-sm",
                   decision === value ? "border-primary bg-primary/5" : "hover:bg-accent/50",
                 )}
               >
@@ -135,9 +136,9 @@ export function ReviewDialog({ schoolId, item, onClose }: { schoolId: string; it
 
           {gate ? <GateNotice error={gate} audience="reviewer" /> : null}
           {error ? (
-            <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="portfolio-review-error">
+            <Notice tone="danger" role="alert" data-testid="portfolio-review-error">
               {error}
-            </p>
+            </Notice>
           ) : null}
 
           <DialogFooter>

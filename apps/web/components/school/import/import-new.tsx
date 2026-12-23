@@ -39,7 +39,7 @@ export function ImportNew() {
   return (
     <RequirePermission anyOf={[SP.importManage]}>
       <div className={pageContainerClass("narrow")}>
-        <Link href={base} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary hover:underline">
+        <Link href={base} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-brand hover:underline">
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("backToList")}
         </Link>
@@ -63,7 +63,7 @@ function KindPicker({ kind, onChange }: { kind: ImportKind; onChange: (kind: Imp
   const legend = useId();
   return (
     <div role="radiogroup" aria-labelledby={legend} className="flex flex-col gap-2">
-      <h2 id={legend} className="text-lg font-bold">
+      <h2 id={legend} className="text-heading">
         {t("new.kindLegend")}
       </h2>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -77,7 +77,7 @@ function KindPicker({ kind, onChange }: { kind: ImportKind; onChange: (kind: Imp
               aria-checked={selected}
               onClick={() => onChange(option)}
               className={cn(
-                "flex min-h-16 flex-col items-start gap-0.5 rounded-2xl border bg-card p-3 text-start transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                "flex min-h-16 flex-col items-start gap-0.5 rounded-lg border bg-card p-3 text-start transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 selected && "border-primary bg-primary/5 ring-2 ring-primary/40",
               )}
             >
@@ -247,7 +247,7 @@ function FileCard({
         {state.phase === "running" ? (
           <div className="flex flex-col gap-1" aria-live="polite">
             <progress
-              className="h-2 w-full max-w-xs overflow-hidden rounded-full accent-primary"
+              className="h-2 w-full max-w-xs overflow-hidden rounded-sm accent-primary"
               aria-label={tMedia("upload.progressLabel")}
               max={100}
               {...(state.stage === "uploading" ? { value: state.percent } : {})}

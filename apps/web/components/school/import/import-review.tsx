@@ -18,6 +18,7 @@ import { canCommit, commitPlan, needsNewCheck, type ImportJob } from "@/lib/scho
 import { CheckboxField } from "../fields";
 import { useSchool } from "../school-context";
 import { ImportRows } from "./import-rows";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * Step 4: what the check found. Decide the possible duplicates, look at the problems (or download them), then
@@ -69,12 +70,12 @@ export function ReviewStage({ job, onChangeColumns }: { job: ImportJob; onChange
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h2 className="text-xl font-bold">{t("title")}</h2>
+        <h2 className="text-title2">{t("title")}</h2>
         <p className="text-muted-foreground">{t("help")}</p>
       </div>
 
       {resume && job.failure ? (
-        <div role="alert" className="flex items-start gap-3 rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
+        <div role="alert" className="flex items-start gap-3 rounded-lg bg-destructive/10 p-4 text-sm text-destructive">
           <TriangleAlertIcon className="mt-0.5 size-5 shrink-0" aria-hidden />
           <div>
             <p className="font-semibold">{t("failedTitle")}</p>
@@ -93,13 +94,13 @@ export function ReviewStage({ job, onChangeColumns }: { job: ImportJob; onChange
             key={tile.key}
             className={
               tile.tone === "bad"
-                ? "rounded-2xl border border-destructive/40 bg-destructive/5 p-3"
+                ? "rounded-lg border border-destructive/40 bg-destructive/5 p-3"
                 : tile.tone === "attention"
-                  ? "rounded-2xl border border-primary/50 bg-primary/5 p-3"
-                  : "rounded-2xl border bg-card p-3"
+                  ? "rounded-lg border border-primary/50 bg-primary/5 p-3"
+                  : "rounded-lg border bg-card p-3"
             }
           >
-            <dd className="text-2xl font-bold tabular-nums">{tile.value}</dd>
+            <dd className="font-heading text-title2 tabular-nums">{tile.value}</dd>
             <dt className="text-sm text-muted-foreground">{t(`counts.${tile.key}`)}</dt>
           </div>
         ))}
@@ -157,7 +158,7 @@ export function ReviewStage({ job, onChangeColumns }: { job: ImportJob; onChange
       </Card>
 
       {purged ? (
-        <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">{t("purged")}</p>
+        <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">{t("purged")}</p>
       ) : (
         <ImportRows job={job} filter={filter} onFilter={setFilter} canDecide={canCommit(job)} />
       )}
@@ -242,10 +243,10 @@ function CommitDialog({
         ) : null}
         {job.importType === "STUDENTS" ? <p className="text-sm text-muted-foreground">{t("contactsNote")}</p> : null}
         {commit.isError ? (
-          <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+          <Notice tone="danger" role="alert">
             {errorMessage(commit.error, t("failed"))}
             {stale ? <span className="block pt-1 text-foreground">{t("checkAgainHelp")}</span> : null}
-          </p>
+          </Notice>
         ) : null}
         <DialogFooter>
           <Button variant="outline" onClick={close} disabled={commit.isPending}>

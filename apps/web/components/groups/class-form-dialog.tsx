@@ -21,6 +21,7 @@ import { localName } from "@/lib/tutor-directory/view";
 import { priceProblemOf } from "@/lib/tutoring/service-form";
 import type { ServicesView } from "@/lib/tutoring/types";
 import type { TutorProfile } from "@/lib/tutors/types";
+import { Notice } from "@/components/ui/notice";
 
 type Vars = { create: ClassCreate } | { update: ClassUpdate };
 
@@ -214,10 +215,10 @@ export function ClassFormDialog({ mine, view, profile, userId, onClose }: { mine
 
       <fieldset className="flex flex-col gap-2" data-testid="class-image">
         <legend className="text-sm font-medium">{t("image")}</legend>
-        <p className="rounded-xl bg-warning/10 p-3 text-sm font-medium" role="note" data-testid="class-image-note">
+        <Notice tone="warning" role="note" data-testid="class-image-note">
           {t("imageNote")}
-        </p>
-        <div className="aspect-video w-48 overflow-hidden rounded-xl bg-muted">
+        </Notice>
+        <div className="aspect-video w-48 overflow-hidden rounded-lg bg-muted">
           <MediaImage
             mediaId={draft.imageMediaId || undefined}
             variant="THUMB"

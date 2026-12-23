@@ -58,7 +58,7 @@ export function AssessmentObjectives({ schoolId, classId, assessmentId, canEdit 
       ) : (
         <ul className="flex flex-col gap-1.5">
           {tags.data.map((tag) => (
-            <li key={tag.objective.id} className="flex items-start gap-2 rounded-xl border p-2.5">
+            <li key={tag.objective.id} className="flex items-start gap-2 rounded-lg border p-2.5">
               <ObjectiveLine objective={tag.objective} locale={locale} />
             </li>
           ))}
@@ -133,7 +133,7 @@ function ObjectivesDialog({
           ) : (
             <ul className="flex flex-col gap-1.5">
               {chosen.map((objective) => (
-                <li key={objective.id} className="flex items-start gap-2 rounded-xl border p-2.5">
+                <li key={objective.id} className="flex items-start gap-2 rounded-lg border p-2.5">
                   <ObjectiveLine objective={objective} locale={locale} />
                   <Button type="button" variant="ghost" size="icon-sm" aria-label={t("remove")} onClick={() => setChosen(chosen.filter((o) => o.id !== objective.id))}>
                     <XIcon aria-hidden />
@@ -162,7 +162,7 @@ function ObjectivesDialog({
           ) : (
             <ul className="flex max-h-56 flex-col gap-1.5 overflow-y-auto" data-testid="assessment-objective-results">
               {search.data.items.map((objective) => (
-                <li key={objective.id} className="flex items-start gap-2 rounded-xl border p-2.5">
+                <li key={objective.id} className="flex items-start gap-2 rounded-lg border p-2.5">
                   <ObjectiveLine objective={objective} locale={locale} />
                   <Button type="button" variant="outline" size="sm" disabled={chosenIds.has(objective.id) || chosen.length >= MAX_TAGS} onClick={() => setChosen([...chosen, objective])}>
                     <PlusIcon aria-hidden />

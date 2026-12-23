@@ -28,9 +28,9 @@ async function SchoolPicker() {
   return (
     <>
       <SiteHeader user={{ name: me.displayName }} />
-      <main id="main" className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-10">
+      <main id="main" className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-3 md:px-8 py-10">
         <div>
-          <h1 className="text-2xl font-bold">{t("title")}</h1>
+          <h1 className="text-title1">{t("title")}</h1>
           {schools.length ? (
             <p className="text-muted-foreground">
               {schools.length === 1 && schools[0] ? t("subtitleOne", { name: schools[0].name }) : t("subtitle")}
@@ -43,9 +43,9 @@ async function SchoolPicker() {
               <li key={school.slug}>
                 <Link
                   href={`/s/${encodeURIComponent(school.slug)}`}
-                  className="flex min-h-16 items-center gap-4 rounded-2xl border bg-card p-4 font-semibold shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground"
+                  className="flex min-h-16 items-center gap-4 rounded-md border bg-card p-4 font-semibold transition-colors hover:bg-accent hover:text-accent-foreground"
                 >
-                  <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground">
+                  <span className="grid size-10 place-items-center rounded-md bg-primary text-primary-foreground">
                     <SchoolIcon className="size-5" aria-hidden />
                   </span>
                   {school.name}
@@ -59,7 +59,7 @@ async function SchoolPicker() {
           </Card>
         )}
         {hasConsoleAccess(me) ? (
-          <Link href="/platform" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
+          <Link href="/platform" className="text-sm font-semibold text-brand underline-offset-4 hover:underline">
             {t("openConsole")}
           </Link>
         ) : null}

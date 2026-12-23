@@ -12,7 +12,7 @@ import { moveItem } from "@/lib/quizzes/move";
 import { matchLeft, numericDraft, shownOrder, toggleOption, MAX_ESSAY, MAX_SHORT_TEXT, type AnswerDraft } from "@/lib/quizzes/student/answers";
 import type { PaperQuestion } from "@/lib/quizzes/student/types";
 
-const choiceClass = "flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 has-checked:border-primary has-checked:bg-accent";
+const choiceClass = "flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 has-checked:border-primary has-checked:bg-accent";
 
 /**
  * The control of one question, made of native inputs and buttons so the whole quiz works from the keyboard. The browser is
@@ -172,7 +172,7 @@ function OrderingInput({
       <p className="text-sm text-muted-foreground">{t("orderHelp")}</p>
       <ol className="flex flex-col gap-2">
         {order.map((id, index) => (
-          <li key={id} className="flex items-center gap-2 rounded-xl border px-3 py-1.5">
+          <li key={id} className="flex items-center gap-2 rounded-md border px-3 py-1.5">
             <span aria-hidden className="w-6 shrink-0 font-bold text-muted-foreground">
               {index + 1}
             </span>

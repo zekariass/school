@@ -11,7 +11,7 @@ export async function generateMetadata() {
 export default function ImportJobPage({ params }: PageProps<"/[locale]/s/[school]/import/[importId]">) {
   // `importId` is runtime data, so it is read inside Suspense (cacheComponents).
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 rounded-lg" />}>
       <Job params={params} />
     </Suspense>
   );

@@ -62,7 +62,7 @@ export function StudentPicker({
                 type="button"
                 aria-label={t("remove", { name: known[id]?.displayName ?? id })}
                 onClick={() => onChange(value.filter((v) => v !== id))}
-                className="grid size-7 place-items-center rounded-full hover:bg-primary/20"
+                className="grid size-7 place-items-center rounded-md hover:bg-primary/20"
               >
                 <XIcon className="size-3.5" aria-hidden />
               </button>
@@ -81,7 +81,7 @@ export function StudentPicker({
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
-      <div className="max-h-56 overflow-y-auto rounded-xl border">
+      <div className="max-h-56 overflow-y-auto rounded-lg border">
         {results.isPending ? (
           <p className="p-3 text-sm text-muted-foreground">{t("loading")}</p>
         ) : results.isError ? (
