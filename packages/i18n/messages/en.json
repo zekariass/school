@@ -23119,5 +23119,14 @@
         "EXPIRED": "Deleted"
       }
     }
+  },
+  "certificates": {
+    "defaults": {
+      "headline": "Certificate of Achievement",
+      "presented": "This certificate is proudly presented to",
+      "earned": "for earning the badge",
+      "awardedOn": "Awarded on {date}",
+      "documentTitle": "Certificate"
+    }
   }
 }

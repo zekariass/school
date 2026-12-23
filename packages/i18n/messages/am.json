@@ -23119,5 +23119,14 @@
         "EXPIRED": "ተሰርዟል (ጊዜው አልፏል)"
       }
     }
+  },
+  "certificates": {
+    "defaults": {
+      "headline": "የምስጋና የምስክር ወረቀት",
+      "presented": "ይህ የምስክር ወረቀት የተሰጠው ለ",
+      "earned": "ባጁን ስላገኙ",
+      "awardedOn": "የተሰጠበት ቀን፦ {date}",
+      "documentTitle": "የምስክር ወረቀት"
+    }
   }
 }
