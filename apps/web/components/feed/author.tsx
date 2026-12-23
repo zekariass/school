@@ -27,8 +27,10 @@ export function AuthorName({ author, className }: { author: FeedAuthor; classNam
 
 export function AuthorAvatar({ author, size = 40 }: { author: FeedAuthor; size?: number }) {
   const Icon = ROLE_ICON[author.role];
+  // A rounded square like every avatar: radius 8, 12 from 56 px.
+  const corners = size >= 56 ? "rounded-xl" : "rounded-lg";
   const fallback = (
-    <span aria-hidden style={{ width: size, height: size }} className="grid shrink-0 place-items-center rounded-full bg-primary/10 text-brand">
+    <span aria-hidden style={{ width: size, height: size }} className={cn("grid shrink-0 place-items-center bg-primary-soft text-brand", corners)}>
       <Icon style={{ width: size * 0.5, height: size * 0.5 }} />
     </span>
   );
@@ -40,7 +42,7 @@ export function AuthorAvatar({ author, size = 40 }: { author: FeedAuthor; size?:
       alt=""
       width={size}
       height={size}
-      className="shrink-0 rounded-full object-cover"
+      className={cn("shrink-0 object-cover", corners)}
       fallback={fallback}
     />
   );

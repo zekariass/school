@@ -151,10 +151,8 @@ export function DeadInvitation() {
   const t = useTranslations("invite");
   return (
     <Shell title={t("notFoundTitle")} description={t("notFoundBody")} icon={LinkIcon}>
-      <div className="flex items-center gap-3 rounded-lg bg-muted/60 p-4 text-muted-foreground">
-        <LinkIcon className="size-5 shrink-0" aria-hidden />
-        <span className="text-sm">{t("pageTitle")}</span>
-      </div>
+      <Notice tone="neutral" icon={LinkIcon}><span className="text-sm">{t("pageTitle")}</span>
+      </Notice>
     </Shell>
   );
 }
@@ -207,7 +205,7 @@ function Connect({ keyOf, preview, signedInAs }: { keyOf: InvitationKey; preview
           <span>{t("howItWorks")}</span>
         </p>
         <div className="flex items-center gap-3 rounded-lg bg-accent/60 p-3" data-testid="invite-child">
-          <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-xl font-extrabold text-primary-foreground">
+          <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-lg bg-primary text-xl font-extrabold text-primary-foreground">
             {Array.from(preview.childFirstName)[0]?.toLocaleUpperCase(locale) ?? ""}
           </span>
           <div className="min-w-0">

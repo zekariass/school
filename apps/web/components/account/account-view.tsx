@@ -83,9 +83,9 @@ export function AccountView({ initial }: { initial: Me }) {
             width={128}
             height={128}
             alt={tm("avatar.alt", { name: me.displayName })}
-            className="size-32 shrink-0 rounded-full border object-cover"
+            className="size-32 shrink-0 rounded-xl border object-cover"
             fallback={
-              <span className="grid size-32 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground">
+              <span className="grid size-32 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
                 <UserRoundIcon className="size-14" aria-hidden />
               </span>
             }

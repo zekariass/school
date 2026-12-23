@@ -27,7 +27,7 @@ export function StudentAvatar({
   const look = avatarLook(id, name, config);
   const box = { width: size, height: size };
   // Rounded squares: radius 8, and 12 from 56 px (a caller's own `rounded-*` class wins).
-  const corners = size >= 56 ? "rounded-lg" : "rounded-lg";
+  const corners = size >= 56 ? "rounded-xl" : "rounded-lg";
   const fallback = (
     <span
       aria-hidden
