@@ -307,7 +307,7 @@ export function HoldRows({
             {hold.note ? <p className="mt-1 whitespace-pre-wrap break-words text-sm">{hold.note}</p> : null}
           </div>
           {holdIsActive(hold) && canRelease(hold) ? (
-            <Button variant="outline" size="sm" className="min-h-11" onClick={() => onRelease(hold)}>
+            <Button variant="outline" size="sm" onClick={() => onRelease(hold)}>
               {t("lift")}
             </Button>
           ) : null}

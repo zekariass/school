@@ -32,6 +32,7 @@ import {
 import type { LegalHold, ReasonCode, SchoolDataRequest, SchoolRetentionPolicy } from "@/lib/governance/types";
 import { schoolCanDecide, shortId } from "@/lib/governance/view";
 import { SP } from "@/lib/school/access";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * "Data governance" of one school (`school.data_governance.manage`): its effective retention periods (read only: the
@@ -91,9 +92,9 @@ function RetentionTab() {
       {query.data ? (
         <>
           {!query.data.enabled ? (
-            <p role="status" className="rounded-xl bg-muted p-3 text-sm" data-testid="retention-off">
+            <Notice tone="neutral" role="status" data-testid="retention-off">
               {t("off")}
-            </p>
+            </Notice>
           ) : null}
           <PolicyList policies={query.data.policies} />
         </>
@@ -109,7 +110,7 @@ export function PolicyList({ policies }: { policies: readonly SchoolRetentionPol
   return (
     <ul className="flex flex-col gap-2" data-testid="school-policies">
       {policies.map((policy) => (
-        <li key={policy.category} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3" data-category={policy.category}>
+        <li key={policy.category} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3" data-category={policy.category}>
           <div className="min-w-0 flex-1">
             <p className="font-semibold">{category(policy.category)}</p>
             <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -124,7 +125,7 @@ export function PolicyList({ policies }: { policies: readonly SchoolRetentionPol
               )}
             </p>
           </div>
-          {policy.retentionDays !== undefined && !policy.legallyReviewed ? <Badge variant="secondary">{t("notReviewed")}</Badge> : null}
+          {policy.retentionDays !== undefined && !policy.legallyReviewed ? <Badge variant="warning">{t("notReviewed")}</Badge> : null}
         </li>
       ))}
     </ul>
@@ -174,7 +175,7 @@ function HoldsTab() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3">
         <ChipGroup
           label={t("filter")}
           testId="school-hold-filter"
@@ -239,7 +240,7 @@ function RequestsTab() {
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-2xl border bg-card p-3">
+      <div className="rounded-lg border bg-card p-3">
         <ChipGroup
           label={t("filter")}
           testId="school-request-filter"
@@ -286,7 +287,7 @@ export function SchoolRequestRow({ request, schoolId }: { request: SchoolDataReq
   });
 
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border bg-card p-3" data-testid="school-request" data-decision={request.decision}>
+    <li className="flex flex-col gap-2 rounded-lg border bg-card p-3" data-testid="school-request" data-decision={request.decision}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-semibold">{t("erasure")}</span>
         <code className="text-sm text-muted-foreground">{shortId(request.id)}</code>

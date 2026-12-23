@@ -95,7 +95,7 @@ function BankCard({ bank, countryName, onOpen }: { bank: Bank; countryName: stri
     <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm" data-testid="platform-bank-row">
       <button type="button" onClick={onOpen} className="flex min-h-11 flex-col gap-2 rounded-xl text-start focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
         <span className="flex flex-wrap items-center gap-2">
-          {bank.status === "ARCHIVED" ? <Badge variant="secondary">{s("archived")}</Badge> : <Badge>{t("offered")}</Badge>}
+          {bank.status === "ARCHIVED" ? <Badge variant="info">{s("archived")}</Badge> : <Badge>{t("offered")}</Badge>}
           <Badge variant="outline" className="gap-1">
             <GlobeIcon className="size-3" aria-hidden />
             {countryName ?? t("anyCountry")}

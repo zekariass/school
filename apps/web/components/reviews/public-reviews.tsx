@@ -144,7 +144,7 @@ export function ReviewItem({ review, reportable = false }: { review: Pick<Public
       ) : null}
       {reportable && review.id ? (
         <div>
-          <Button type="button" variant="ghost" size="sm" className="min-h-11 w-fit" onClick={() => setReporting(true)} data-testid="report-review">
+          <Button type="button" variant="ghost" size="sm" className="w-fit" onClick={() => setReporting(true)} data-testid="report-review">
             <FlagIcon aria-hidden />
             {t("report")}
           </Button>

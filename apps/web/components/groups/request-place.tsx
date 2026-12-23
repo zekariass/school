@@ -252,7 +252,7 @@ function ScheduleCard({ data, time, backHref }: { data: GroupClass; time: NonNul
       <CardHeader>
         <CardTitle className="flex items-center justify-between gap-2 text-lg">
           {t("schedule")}
-          <Button asChild variant="outline" size="sm" className="min-h-11">
+          <Button asChild variant="outline" size="sm">
             <Link href={backHref}>{t("change")}</Link>
           </Button>
         </CardTitle>

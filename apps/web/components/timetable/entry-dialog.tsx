@@ -210,7 +210,7 @@ export function EntryDialog({
           </div>
         ))}
         {form.teachers.length < MAX_TEACHERS ? (
-          <Button type="button" variant="outline" size="sm" className="min-h-11 self-start" onClick={() => set({ teachers: [...form.teachers, { teacherId: "", role: "CO" }] })}>
+          <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => set({ teachers: [...form.teachers, { teacherId: "", role: "CO" }] })}>
             <PlusIcon className="size-4" aria-hidden />
             {t("addTeacher")}
           </Button>

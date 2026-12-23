@@ -234,12 +234,12 @@ export function PolicyGroupCard({
                 {t("period", { days: policy.retentionDays })} {policy.legallyReviewed ? `· ${t("reviewed")}` : `· ${t("notReviewed")}`}
               </p>
             </div>
-            <Button variant="outline" size="sm" className="min-h-11" onClick={() => onEdit(policy)}>
+            <Button variant="outline" size="sm" onClick={() => onEdit(policy)}>
               <PencilIcon aria-hidden className="size-4" />
               {t("change")}
             </Button>
             {canRemovePolicy(policy) ? (
-              <Button variant="outline" size="sm" className="min-h-11" onClick={() => onRemove(policy)}>
+              <Button variant="outline" size="sm" onClick={() => onRemove(policy)}>
                 <Trash2Icon aria-hidden className="size-4" />
                 {t("remove")}
               </Button>
@@ -400,7 +400,7 @@ export function PlatformRequestRow({ request }: { request: PlatformDataRequest }
         <Button
           variant="ghost"
           size="sm"
-          className="ms-auto min-h-11"
+          className="ms-auto"
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((v) => !v)}

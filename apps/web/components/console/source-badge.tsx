@@ -8,7 +8,7 @@ export function SourceBadge({ source }: { source: string }) {
   const t = useTranslations("console.source");
   const known = ["SCHOOL", "ORGANIZATION", "COUNTRY", "PLATFORM", "DEFAULT"].includes(source);
   return (
-    <Badge variant={source === "DEFAULT" ? "outline" : "secondary"}>
+    <Badge variant={source === "DEFAULT" ? "secondary" : "default"}>
       {known ? t(source as "SCHOOL") : source}
     </Badge>
   );

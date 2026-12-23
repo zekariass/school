@@ -39,7 +39,7 @@ export function SchoolShell({
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur print:hidden">
-          <div className="flex h-16 items-center justify-between gap-3 px-4">
+          <div className="flex h-16 items-center justify-between gap-3 px-3 md:px-8">
             <div className="md:hidden">
               <Brand />
             </div>

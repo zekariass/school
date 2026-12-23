@@ -129,7 +129,7 @@ function QuizRow({ quiz, subjectName, timeZone, onOpen }: { quiz: QuizSummary; s
       >
         <span className="flex flex-wrap items-center gap-2">
           <Badge variant={quiz.status === "PUBLISHED" ? "default" : "outline"}>{t(`status.${quiz.status}`)}</Badge>
-          {quiz.closed ? <Badge variant="secondary">{t("status.closed")}</Badge> : null}
+          {quiz.closed ? <Badge variant="info">{t("status.closed")}</Badge> : null}
         </span>
         <span className="text-lg font-bold break-words">{quiz.title}</span>
         {subjectName ? <span className="text-sm text-muted-foreground">{subjectName}</span> : null}

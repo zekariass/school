@@ -249,7 +249,6 @@ function ResourcesDialog({ plan, onClose }: { plan: Plan; onClose: () => void })
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="min-h-11"
                     disabled={ids.has(resource.id) || full}
                     onClick={() => setChosen([...chosen, { resourceId: resource.id, title: resource.title, resourceType: resource.resourceType }])}
                   >

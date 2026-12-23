@@ -220,7 +220,7 @@ function EnrolmentLine({ enrolment, canCancel, onCancel }: { enrolment: Platform
       })}
       {canCancel ? (
         <div>
-          <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={onCancel} data-testid="ops-cancel-enrolment">
+          <Button type="button" variant="outline" size="sm" onClick={onCancel} data-testid="ops-cancel-enrolment">
             {t("cancelEnrolment")}
           </Button>
         </div>

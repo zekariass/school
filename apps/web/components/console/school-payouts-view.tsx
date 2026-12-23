@@ -177,7 +177,7 @@ function PrepareButton({ schoolId }: { schoolId: string }) {
     gcTime: 0,
   });
   return (
-    <Button size="sm" className="min-h-11" disabled={create.isPending} onClick={() => create.mutate(schoolId)}>
+    <Button size="sm" disabled={create.isPending} onClick={() => create.mutate(schoolId)}>
       <SendIcon className="size-4" aria-hidden />
       {t("prepare")}
     </Button>

@@ -150,7 +150,7 @@ function ItemCard({
           <Icon aria-hidden />
           {t(`state.${state}`)}
         </Badge>
-        {item.needsDecision && item.currentVersion ? <Badge variant="secondary">{t("needsDecision")}</Badge> : null}
+        {item.needsDecision && item.currentVersion ? <Badge variant="warning">{t("needsDecision")}</Badge> : null}
       </div>
       <p className="text-sm text-muted-foreground">
         {child ? t(`typeHelp.${item.consentType}`, { child: child.name }) : t(`typeHelp.${item.consentType}`, { child: "" })}

@@ -127,7 +127,7 @@ function ReportRow({ report, onWithdraw }: { report: AbsenceReport; onWithdraw: 
       {report.note ? <p className="rounded-xl bg-muted p-2 text-sm break-words">{report.note}</p> : null}
       {canCancel(report.status) ? (
         <div>
-          <Button variant="outline" size="sm" className="min-h-11" onClick={onWithdraw} data-testid={`withdraw-${report.id}`}>
+          <Button variant="outline" size="sm" onClick={onWithdraw} data-testid={`withdraw-${report.id}`}>
             {t("withdraw")}
           </Button>
         </div>

@@ -73,7 +73,7 @@ export function ObjectivePicker({ schoolId, selected, onChange, mode = "multiple
   const choiceButton = (objective: Objective) => {
     const picked = chosenIds.has(objective.id);
     return (
-      <Button type="button" variant="outline" size="sm" className="min-h-11" disabled={mode === "multiple" && (picked || full)} onClick={() => choose(objective)} data-testid="curriculum-picker-choose">
+      <Button type="button" variant="outline" size="sm" disabled={mode === "multiple" && (picked || full)} onClick={() => choose(objective)} data-testid="curriculum-picker-choose">
         <PlusIcon aria-hidden />
         {mode === "single" ? (picked ? t("chosenOne") : t("use")) : picked ? t("added") : t("add")}
       </Button>

@@ -40,7 +40,7 @@ export function PlanHistory({ plan }: { plan: Plan }) {
                     <span className="font-semibold">{t("revision", { number: revision.revision })}</span>{" "}
                     <span className="text-muted-foreground">{t("submittedAt", { time: formatInstant(revision.submittedAt) })}</span>
                   </p>
-                  <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => setOpen(revision.revision)} data-testid="lesson-plan-revision-open">
+                  <Button type="button" variant="outline" size="sm" onClick={() => setOpen(revision.revision)} data-testid="lesson-plan-revision-open">
                     {t("open", { number: revision.revision })}
                   </Button>
                 </div>

@@ -34,6 +34,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useIssuedCards } from "./issued-cards-context";
 import { useMethods, useQrProblemText } from "./hooks";
 import { LimitsNotice } from "./limits-notice";
+import { Notice } from "@/components/ui/notice";
 
 type Issued = { qrPayload: string; credential: CredentialView };
 
@@ -131,11 +132,11 @@ export function AttendanceCardPanel({ subject, name, backPath, inactive = false 
             </div>
           )
         ) : null}
-        {cards.isSuccess && inactive ? <p className="rounded-xl bg-muted/60 p-3 text-sm text-muted-foreground">{t("needsActive")}</p> : null}
+        {cards.isSuccess && inactive ? <p className="rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground">{t("needsActive")}</p> : null}
         {issue.isError ? (
-          <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+          <Notice tone="danger" role="alert">
             {problemText(issue.error, t("failed"))}
-          </p>
+          </Notice>
         ) : null}
         <LimitsNotice context="cards" methods={methods.data?.methods} />
       </CardContent>
@@ -183,12 +184,12 @@ export function CardState({ card, formatInstant }: { card: CredentialView; forma
   const [now] = useState(() => Date.now());
   const suspected = isSuspected(card);
   return (
-    <div className="flex flex-col gap-2 rounded-xl border px-3 py-2 text-sm" data-testid="card-state" data-state={card.state}>
+    <div className="flex flex-col gap-2 rounded-lg border px-3 py-2 text-sm" data-testid="card-state" data-state={card.state}>
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant={card.state === "LIVE" ? "default" : card.state === "REVOKED" ? "destructive" : "outline"}>{t(`state.${card.state as "LIVE"}`)}</Badge>
         <span className="text-muted-foreground">{t("issuedOn", { date: formatInstant(card.issuedAt) })}</span>
         {card.state === "LIVE" || card.state === "EXPIRED" ? <span className={card.state === "EXPIRED" ? "font-semibold text-destructive" : "text-muted-foreground"}>{t("validUntil", { date: formatInstant(card.expiresAt) })}</span> : null}
-        {expiresSoon(card, now) ? <Badge variant="secondary">{t("expiresSoon")}</Badge> : null}
+        {expiresSoon(card, now) ? <Badge variant="warning">{t("expiresSoon")}</Badge> : null}
         <span className="ms-auto text-muted-foreground">{card.lastUsedAt ? t("lastUsed", { date: formatInstant(card.lastUsedAt) }) : t("neverUsed")}</span>
       </div>
       {card.state === "REVOKED" && card.revokedAt ? (
@@ -286,11 +287,11 @@ function IssuedCardDialog({ issued, name, studentId, backPath, onClose }: { issu
           <DialogTitle>{t("title", { name })}</DialogTitle>
           <DialogDescription>{t("validUntil", { date: formatInstant(issued.credential.expiresAt) })}</DialogDescription>
         </DialogHeader>
-        <p className="flex items-start gap-2 rounded-xl bg-warning/15 p-3 text-sm font-medium" role="note">
+        <p className="flex items-start gap-2 rounded-lg bg-warning/15 p-3 text-sm font-medium" role="note">
           <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
           {t("warning")}
         </p>
-        <div className="flex justify-center rounded-2xl border p-4" data-testid="issued-card-qr">
+        <div className="flex justify-center rounded-lg border p-4" data-testid="issued-card-qr">
           <QrCode value={issued.qrPayload} size={200} label={t("qrLabel", { name })} />
         </div>
         <DialogFooter>

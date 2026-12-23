@@ -128,7 +128,7 @@ function FormatsCard({ formats }: { formats: readonly NumberFormat[] }) {
                   </p>
                   <p className="text-muted-foreground">{describeFormat(format, t)}</p>
                 </div>
-                <Button variant="outline" size="sm" className="min-h-11 text-destructive" onClick={() => setDeactivating(format)}>
+                <Button variant="outline" size="sm" className="text-destructive" onClick={() => setDeactivating(format)}>
                   {t("deactivate")}
                 </Button>
               </li>

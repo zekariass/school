@@ -108,7 +108,7 @@ export function BankPanel({ schoolId, bankId, bank, onOpenBank, languageCodes }:
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-xl font-bold break-words">{bank.name}</h2>
         {bank.platform ? <Badge>{t("platform")}</Badge> : <Badge variant="outline">{t(`visibility.${bank.visibility}`)}</Badge>}
-        {archived ? <Badge variant="secondary">{t("archived")}</Badge> : null}
+        {archived ? <Badge variant="info">{t("archived")}</Badge> : null}
       </div>
       <p className="text-sm text-muted-foreground">
         {platformScope ? c("detailHelp", { total: bank.questionCount, approved: bank.approvedCount }) : bank.platform ? t("platformHelp") : t("counts", { total: bank.questionCount, approved: bank.approvedCount })}

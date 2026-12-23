@@ -101,7 +101,7 @@ function TemplateRow({ template, onEdit }: { template: IdCardTemplate; onEdit: (
           {template.showsQr ? ` · ${t("withQr")}` : ""}
         </p>
       </div>
-      <Button variant="outline" size="sm" className="min-h-11" onClick={onEdit} aria-label={t("editFor", { name: template.name })}>
+      <Button variant="outline" size="sm" onClick={onEdit} aria-label={t("editFor", { name: template.name })}>
         <PencilIcon aria-hidden />
         {t("edit")}
       </Button>
