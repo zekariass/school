@@ -112,10 +112,11 @@ describe.each(['light', 'dark'] as const)('%s theme', (mode) => {
     expect(contrastRatio(c.mutedForeground, c[soft]), `muted on ${soft}`).toBeGreaterThanOrEqual(AA_TEXT);
   });
 
-  it('text on a pressed or hovered row stays readable (the third level is only used on the three surfaces above)', () => {
+  it('text on a pressed or hovered row stays readable (the third level too)', () => {
     expect(contrastRatio(c.foreground, c.pressed)).toBeGreaterThanOrEqual(AA_TEXT);
     expect(contrastRatio(c.mutedForeground, c.pressed)).toBeGreaterThanOrEqual(AA_TEXT);
     expect(contrastRatio(c.brand, c.pressed)).toBeGreaterThanOrEqual(AA_TEXT);
+    expect(contrastRatio(c.tertiaryForeground, c.pressed)).toBeGreaterThanOrEqual(AA_TEXT);
   });
 
   for (const { token, text, alphas, coloredText } of TINTS) {

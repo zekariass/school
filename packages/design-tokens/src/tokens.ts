@@ -154,7 +154,7 @@ export const colors: { light: SemanticColors; dark: SemanticColors } = {
     dangerSoft: '#FDE8E8',
     infoSoft: '#E3F0FD',
     borderStrong: '#C5CBD5',
-    tertiaryForeground: '#626A78',
+    tertiaryForeground: '#5D6573',
     highlight: '#FFC53D',
     highlightForeground: '#1A1405',
     successFill: '#1F9D5C',
