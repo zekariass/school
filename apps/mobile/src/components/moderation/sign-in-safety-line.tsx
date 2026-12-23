@@ -1,3 +1,4 @@
+import { SymbolView } from 'expo-symbols';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -14,7 +15,7 @@ import { Text } from '../ui';
  */
 export function SignInSafetyLine() {
   const t = useTranslations();
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, borderWidths, spacing } = useAppTheme();
   const line = useSignInSafetyLine();
   if (line.kind === 'loading') return null;
   return (
@@ -22,15 +23,23 @@ export function SignInSafetyLine() {
       accessibilityRole="summary"
       accessibilityLabel={t('mobile.safety.title')}
       style={{
-        gap: spacing[1],
+        flexDirection: 'row',
+        gap: spacing[3],
         padding: spacing[4],
-        borderRadius: radii.xl,
-        borderWidth: 1,
+        borderRadius: radiusRoles.card,
+        borderWidth: borderWidths.hairline,
         borderColor: colors.border,
-        backgroundColor: colors.muted,
+        backgroundColor: colors.card,
       }}>
-      <Text variant="label">{t('mobile.safety.title')}</Text>
-      <Text>{line.kind === 'text' ? line.text : t('mobile.safety.fallback')}</Text>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <SymbolView name={{ ios: 'shield.fill', android: 'shield', web: 'shield' }} size={20} tintColor={colors.mutedForeground} />
+      </View>
+      <View style={{ flex: 1, gap: spacing[1] }}>
+        <Text variant="label">{t('mobile.safety.title')}</Text>
+        <Text variant="callout" tone="muted">
+          {line.kind === 'text' ? line.text : t('mobile.safety.fallback')}
+        </Text>
+      </View>
     </View>
   );
 }

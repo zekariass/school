@@ -5,7 +5,7 @@ import { INPUT_FONT_SCALE_CAP } from '@/lib/a11y/font-scale';
 import { useAnnounce } from '@/lib/a11y/use-announce';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Text } from '../ui';
+import { Notice, Text } from '../ui';
 
 export interface CodeSlotsProps extends Omit<TextInputProps, 'style' | 'value' | 'onChangeText'> {
   label: string;
@@ -13,8 +13,10 @@ export interface CodeSlotsProps extends Omit<TextInputProps, 'style' | 'value' |
   length: number;
   value: string;
   onChangeText: (value: string) => void;
-  /** Already-translated error message. */
+  /** Already-translated message under the boxes (a refusal, a wait, an expired code). */
   error?: string | undefined;
+  /** `danger` (default) also turns the boxes red; `warning` (a rate limit) leaves them as they are. */
+  errorTone?: 'danger' | 'warning';
   /** Ref of the one real input (React 19 passes `ref` as a prop). */
   ref?: Ref<ComponentRef<typeof TextInput>>;
 }
@@ -24,10 +26,11 @@ export interface CodeSlotsProps extends Omit<TextInputProps, 'style' | 'value' |
  * keyboard, paste, the one-time-code suggestion and screen readers all work on a single labelled field, and the boxes are only
  * the picture of it (hidden from screen readers). The code never leaves component state.
  */
-export function CodeSlots({ label, length, value, onChangeText, error, editable = true, ref, ...props }: CodeSlotsProps) {
+export function CodeSlots({ label, length, value, onChangeText, error, errorTone = 'danger', editable = true, ref, ...props }: CodeSlotsProps) {
   const { colors, radiusRoles, borderWidths, spacing, minTouchTarget, text } = useAppTheme();
   const [focused, setFocused] = useState(false);
   useAnnounce(error);
+  const red = error !== undefined && errorTone === 'danger';
   const active = focused && editable ? Math.min(value.length, length - 1) : -1;
 
   return (
@@ -45,8 +48,8 @@ export function CodeSlots({ label, length, value, onChangeText, error, editable 
                   alignItems: 'center',
                   justifyContent: 'center',
                   borderRadius: radiusRoles.control,
-                  borderWidth: error || index === active ? borderWidths.focus : borderWidths.control,
-                  borderColor: error ? colors.destructive : index === active ? colors.ring : colors.input,
+                  borderWidth: red || index === active ? borderWidths.focus : borderWidths.control,
+                  borderColor: red ? colors.destructive : index === active ? colors.ring : colors.input,
                   backgroundColor: colors.raised,
                   opacity: editable ? 1 : 0.55,
                 }}>
@@ -80,9 +83,9 @@ export function CodeSlots({ label, length, value, onChangeText, error, editable 
         />
       </View>
       {error ? (
-        <Text variant="caption" tone="destructive" accessibilityLiveRegion="polite">
+        <Notice tone={errorTone} accessibilityRole="alert" accessibilityLiveRegion="polite">
           {error}
-        </Text>
+        </Notice>
       ) : null}
     </View>
   );
