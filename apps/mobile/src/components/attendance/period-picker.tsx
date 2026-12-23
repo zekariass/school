@@ -1,7 +1,7 @@
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { Text } from '@/components/ui';
+import { ChoiceChip, Text } from '@/components/ui';
 import type { SubjectChoice } from '@/lib/attendance/period';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
@@ -70,32 +70,14 @@ function Chips({
   selected: string | null;
   onSelect: (id: string | null) => void;
 }) {
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { spacing } = useAppTheme();
   return (
     <View style={{ gap: spacing[1] }}>
       <Text variant="caption">{label}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing[2] }} accessibilityRole="radiogroup" accessibilityLabel={label} accessibilityHint={hint}>
-        {options.map((option) => {
-          const on = option.id === selected;
-          return (
-            <Pressable
-              key={option.id ?? 'none'}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
-              onPress={() => onSelect(option.id)}
-              style={{
-                minHeight: minTouchTarget,
-                justifyContent: 'center',
-                paddingHorizontal: spacing[4],
-                borderRadius: radii.full,
-                backgroundColor: on ? colors.primary : colors.muted,
-              }}>
-              <Text dense variant="label" style={{ color: on ? colors.primaryForeground : colors.foreground }}>
-                {option.name}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {options.map((option) => (
+          <ChoiceChip key={option.id ?? 'none'} selected={option.id === selected} label={option.name} onPress={() => onSelect(option.id)} />
+        ))}
       </ScrollView>
     </View>
   );

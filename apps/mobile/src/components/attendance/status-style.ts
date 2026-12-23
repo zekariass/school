@@ -14,7 +14,7 @@ export const STATUS_STYLE: Readonly<Record<AttendanceStatus | 'NONE', StatusStyl
   ABSENT: { symbol: { ios: 'xmark.circle.fill', android: 'cancel' }, labelKey: 'mobile.attendance.status.ABSENT', accent: (c) => c.destructive },
   LATE: { symbol: { ios: 'clock.fill', android: 'schedule' }, labelKey: 'mobile.attendance.status.LATE', accent: (c) => c.warning },
   EXCUSED: { symbol: { ios: 'envelope.circle.fill', android: 'mark_email_read' }, labelKey: 'mobile.attendance.status.EXCUSED', accent: (c) => c.info },
-  LEFT_EARLY: { symbol: { ios: 'figure.walk.circle.fill', android: 'directions_walk' }, labelKey: 'mobile.attendance.status.LEFT_EARLY', accent: (c) => c.accentForeground },
+  LEFT_EARLY: { symbol: { ios: 'figure.walk.circle.fill', android: 'directions_walk' }, labelKey: 'mobile.attendance.status.LEFT_EARLY', accent: (c) => c.brand },
   NONE: { symbol: { ios: 'circle.dashed', android: 'radio_button_unchecked' }, labelKey: 'mobile.attendance.status.NONE', accent: (c) => c.mutedForeground },
 };
 

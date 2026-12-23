@@ -41,11 +41,20 @@ export function SchoolAnnouncementsButton({
 }
 
 /** "New announcement" for one class, on the class screen: shown when the capabilities list the class (or the person is a manager). */
-export function ClassAnnouncementButton({ schoolId, classId }: { schoolId: string; classId: string }) {
+export function ClassAnnouncementButton({ schoolId, classId, asRow = false }: { schoolId: string; classId: string; asRow?: boolean }) {
   const t = useTranslations();
   const caps = useAnnouncementCapabilities(schoolId);
   const data = caps.data;
   if (!data?.canCompose || !(data.schoolWide || data.classes.some((cls) => cls.id === classId))) return null;
+  if (asRow) {
+    return (
+      <ListRow
+        icon={{ ios: 'megaphone.fill', android: 'campaign', web: 'campaign' }}
+        title={t('mobile.announcements.newForClass')}
+        onPress={() => router.push({ pathname: '/announcements/compose', params: { schoolId, classId } })}
+      />
+    );
+  }
   return (
     <Button
       variant="secondary"

@@ -15,17 +15,40 @@ import { useQrMethods } from '@/lib/attendance-qr/queries';
  */
 
 /** In a class (the teacher's quick roll or class screen): "Show class code" and "Scan student cards". */
-export function ClassQrButtons({ schoolId, classId, slot, subject }: { schoolId: string; classId: string; slot?: string | undefined; subject?: string | null | undefined }) {
+export function ClassQrButtons({
+  schoolId,
+  classId,
+  slot,
+  subject,
+  asRows = false,
+}: {
+  schoolId: string;
+  classId: string;
+  slot?: string | undefined;
+  subject?: string | null | undefined;
+  /** Rows of a grouped list (icon tile, chevron) instead of secondary buttons. */
+  asRows?: boolean;
+}) {
   const t = useTranslations();
   const methods = useQrMethods(schoolId);
   const params = { classId, ...(slot ? { slot } : {}), ...(subject ? { subject } : {}) };
+  const showCode = () => router.push({ pathname: '/class/[classId]/class-code', params });
+  const scanCards = () => router.push({ pathname: '/class/[classId]/scan-cards', params });
   return (
     <>
       {canShowClassCode(methods) ? (
-        <Button variant="secondary" label={t('mobile.attendanceQr.classCode.open')} onPress={() => router.push({ pathname: '/class/[classId]/class-code', params })} />
+        asRows ? (
+          <ListRow icon={{ ios: 'qrcode', android: 'qr_code_2', web: 'qr_code_2' }} title={t('mobile.attendanceQr.classCode.open')} onPress={showCode} />
+        ) : (
+          <Button variant="secondary" label={t('mobile.attendanceQr.classCode.open')} onPress={showCode} />
+        )
       ) : null}
       {canScanStudentCards(methods) ? (
-        <Button variant="secondary" label={t('mobile.attendanceQr.scanner.open')} onPress={() => router.push({ pathname: '/class/[classId]/scan-cards', params })} />
+        asRows ? (
+          <ListRow icon={{ ios: 'qrcode.viewfinder', android: 'qr_code_scanner', web: 'qr_code_scanner' }} title={t('mobile.attendanceQr.scanner.open')} onPress={scanCards} />
+        ) : (
+          <Button variant="secondary" label={t('mobile.attendanceQr.scanner.open')} onPress={scanCards} />
+        )
       ) : null}
     </>
   );
