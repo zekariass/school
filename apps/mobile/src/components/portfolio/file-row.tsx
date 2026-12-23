@@ -28,7 +28,7 @@ export function FileRow({
   onMove: (direction: -1 | 1) => void;
 }) {
   const t = useTranslations();
-  const { colors, radii, spacing, radiusRoles } = useAppTheme();
+  const { colors, spacing, radiusRoles } = useAppTheme();
   const busy = attachment.status === 'preparing' || attachment.status === 'uploading';
   const label = t('mobile.portfolio.file.label', { n: index + 1, total });
   const status =
@@ -49,17 +49,17 @@ export function FileRow({
             cachePolicy="none"
             contentFit="cover"
             accessibilityLabel={label}
-            style={{ width: 88, height: 88, borderRadius: radii.lg, backgroundColor: colors.muted }}
+            style={{ width: 88, height: 88, borderRadius: radiusRoles.control, backgroundColor: colors.raised }}
           />
         ) : attachment.mediaId ? (
-          <FeedImage mediaId={attachment.mediaId} available={['THUMB', 'SMALL']} variant="THUMB" label={label} style={{ width: 88, height: 88, borderRadius: radii.lg }} />
+          <FeedImage mediaId={attachment.mediaId} available={['THUMB', 'SMALL']} variant="THUMB" label={label} style={{ width: 88, height: 88, borderRadius: radiusRoles.control }} />
         ) : null}
         <View style={{ flex: 1, gap: spacing[2], justifyContent: 'center' }}>
           <View
             accessibilityRole="progressbar"
             accessibilityLabel={t('media.upload.progressLabel')}
             accessibilityValue={attachment.status === 'uploading' ? { min: 0, max: 100, now: attachment.percent } : {}}
-            style={{ height: 8, borderRadius: 4, backgroundColor: colors.muted, overflow: 'hidden' }}>
+            style={{ height: 8, borderRadius: 4, backgroundColor: colors.raised, overflow: 'hidden' }}>
             <View
               style={{
                 height: 8,

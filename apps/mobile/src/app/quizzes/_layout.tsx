@@ -13,7 +13,7 @@ export default function QuizzesStack() {
       <Stack.Screen name="child/[studentId]" options={{ headerTitle: '', title: t('family.quizzes.title') }} />
       <Stack.Screen name="mine" options={{ headerTitle: '', title: t('family.quizzes.title') }} />
       <Stack.Screen name="attempt/[attemptId]" options={{ title: t('family.quizzes.title') }} />
-      <Stack.Screen name="review/[quizId]" options={{ title: t('family.quizzes.title') }} />
+      <Stack.Screen name="review/[quizId]" options={{ headerTitle: '', title: t('family.quizzes.title') }} />
     </Stack>
   );
 }

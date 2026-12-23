@@ -53,6 +53,8 @@ export interface ListRowProps {
   hint?: string | undefined;
   /** A decorative icon in a soft tile before the text. */
   icon?: SymbolViewProps['name'] | undefined;
+  /** Instead of the icon: the person's initials in the soft tile (decoration: the title names the person). */
+  initials?: string | undefined;
   /** Something between the text and the chevron (a count, a tag). */
   trailing?: ReactNode;
   /** What a screen reader says where the row shows two short lines. */
@@ -69,6 +71,7 @@ export function ListRow({
   title,
   hint,
   icon,
+  initials,
   trailing,
   accessibilityLabel,
   accessibilityHint,
@@ -80,7 +83,7 @@ export function ListRow({
   const showChevron = chevron ?? onPress !== undefined;
   const body = (
     <>
-      {icon ? (
+      {icon || initials ? (
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
@@ -92,7 +95,13 @@ export function ListRow({
             justifyContent: 'center',
             backgroundColor: colors.primarySoft,
           }}>
-          <SymbolView name={icon} size={22} tintColor={colors.brand} />
+          {icon ? (
+            <SymbolView name={icon} size={22} tintColor={colors.brand} />
+          ) : (
+            <Text variant="label" dense style={{ color: colors.brand }}>
+              {initials}
+            </Text>
+          )}
         </View>
       ) : null}
       <View style={{ flex: 1, gap: 2 }}>
@@ -125,7 +134,7 @@ export function ListRow({
       importantForAccessibility="no-hide-descendants"
       style={{
         height: borderWidths.hairline,
-        marginStart: icon ? ROW_PADDING + TILE + TILE_GAP : ROW_PADDING,
+        marginStart: icon || initials ? ROW_PADDING + TILE + TILE_GAP : ROW_PADDING,
         backgroundColor: colors.border,
       }}
     />

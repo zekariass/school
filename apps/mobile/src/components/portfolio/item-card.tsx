@@ -29,7 +29,7 @@ const TYPE_ICON = {
  */
 export function ItemCard({ item, showStudent = false, onPress }: { item: PortfolioItem; showStudent?: boolean; onPress: (item: PortfolioItem) => void }) {
   const t = useTranslations();
-  const { colors, radii, spacing, radiusRoles } = useAppTheme();
+  const { colors, spacing, radiusRoles } = useAppTheme();
   const formatDate = useFormatCivilDate();
   const first = item.media.find((file) => file.kind === 'IMAGE');
   const notice = withheldNotice(item);
@@ -53,7 +53,7 @@ export function ItemCard({ item, showStudent = false, onPress }: { item: Portfol
         borderColor: colors.border,
         backgroundColor: pressed ? colors.pressed : colors.card,
       })}>
-      <View style={{ width: 84, height: 84, borderRadius: radii.lg, overflow: 'hidden', backgroundColor: colors.muted, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 84, height: 84, borderRadius: radiusRoles.control, overflow: 'hidden', backgroundColor: colors.raised, alignItems: 'center', justifyContent: 'center' }}>
         {first ? (
           <FeedImage mediaId={first.mediaId} available={first.variants} variant="THUMB" label={title} style={{ width: 84, height: 84 }} />
         ) : (

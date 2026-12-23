@@ -288,7 +288,7 @@ function Composer({
           {photoType ? (
             <View style={{ gap: spacing[3] }}>
               <SectionLabel label={t('mobile.portfolio.compose.photos')} />
-              <Text variant="caption">{state.itemType === 'SCAN' ? t('mobile.portfolio.compose.scanTip') : t('mobile.portfolio.compose.photosHint', { max: MAX_FILES })}</Text>
+              <Text variant="callout" tone="muted">{state.itemType === 'SCAN' ? t('mobile.portfolio.compose.scanTip') : t('mobile.portfolio.compose.photosHint', { max: MAX_FILES })}</Text>
               {state.attachments.map((attachment, index) => (
                 <FileRow
                   key={attachment.key}
@@ -303,10 +303,10 @@ function Composer({
               {state.attachments.length < MAX_FILES ? (
                 <View style={{ flexDirection: 'row', gap: spacing[2] }}>
                   <View style={{ flex: 1 }}>
-                    <Button variant="ghost" label={state.itemType === 'SCAN' ? t('mobile.portfolio.compose.scanPage') : t('media.picker.takePhoto')} onPress={() => void photos.add('camera').then(setPickerMessage)} />
+                    <Button variant="secondary" label={state.itemType === 'SCAN' ? t('mobile.portfolio.compose.scanPage') : t('media.picker.takePhoto')} onPress={() => void photos.add('camera').then(setPickerMessage)} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Button variant="ghost" label={t('media.picker.chooseFromLibrary')} onPress={() => void photos.add('library').then(setPickerMessage)} />
+                    <Button variant="secondary" label={t('media.picker.chooseFromLibrary')} onPress={() => void photos.add('library').then(setPickerMessage)} />
                   </View>
                 </View>
               ) : null}
@@ -406,10 +406,9 @@ function Composer({
           {confirmShown ? <ConfirmPanel checked={state.confirm} onChange={(value) => dispatch({ type: 'confirm', value })} highlight={confirmAsked} /> : null}
 
           {offline ? (
-            <View accessibilityRole="alert" style={{ padding: spacing[4], borderRadius: 16, borderWidth: 1, borderColor: colors.warning, gap: spacing[1] }}>
-              <Text variant="label">{t('mobile.portfolio.compose.offlineTitle')}</Text>
-              <Text>{t('mobile.portfolio.compose.offlineBody')}</Text>
-            </View>
+            <Notice tone="warning" accessibilityRole="alert" title={t('mobile.portfolio.compose.offlineTitle')}>
+              {t('mobile.portfolio.compose.offlineBody')}
+            </Notice>
           ) : problem ? (
             <ProblemBanner error={problem} fallbackTitle={t('mobile.portfolio.compose.failedTitle')} fallbackBody={t('mobile.portfolio.compose.failedBody')} />
           ) : null}
