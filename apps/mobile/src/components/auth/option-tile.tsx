@@ -40,7 +40,7 @@ export function OptionTile({ icon, title, hint, accessibilityLabel, onPress, dis
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         style={{ width: 40, height: 40, borderRadius: radii.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent }}>
-        <SymbolView name={icon} size={22} tintColor={colors.primary} />
+        <SymbolView name={icon} size={22} tintColor={colors.brand} />
       </View>
       <View style={{ gap: 2 }}>
         <Text variant="label">{title}</Text>

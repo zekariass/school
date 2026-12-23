@@ -23,7 +23,7 @@ export interface ActionTile {
 export function ActionTiles({ tiles }: { tiles: readonly ActionTile[] }) {
   const { colors, radii, spacing, minTouchTarget, cardShadow, scheme } = useAppTheme();
   const toneColor: Record<TileTone, string> = {
-    primary: colors.primary,
+    primary: colors.brand,
     success: colors.success,
     info: colors.info,
     warning: colors.warning,

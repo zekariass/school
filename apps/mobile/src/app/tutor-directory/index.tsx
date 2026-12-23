@@ -95,13 +95,13 @@ function Ordering({ ordering }: { ordering: SearchOrdering | undefined }) {
         onPress={() => setOpen((value) => !value)}
         style={{ minHeight: minTouchTarget, flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name={{ ios: 'info.circle', android: 'info', web: 'info' } as SymbolViewProps['name']} size={18} tintColor={colors.primary} />
+          <SymbolView name={{ ios: 'info.circle', android: 'info', web: 'info' } as SymbolViewProps['name']} size={18} tintColor={colors.brand} />
         </View>
         <Text variant="label" tone="primary" style={{ flex: 1 }}>
           {t('tutorDirectory.ordering.title')}
         </Text>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name={{ ios: open ? 'chevron.up' : 'chevron.down', android: open ? 'expand_less' : 'expand_more', web: 'expand_more' } as SymbolViewProps['name']} size={14} tintColor={colors.primary} />
+          <SymbolView name={{ ios: open ? 'chevron.up' : 'chevron.down', android: open ? 'expand_less' : 'expand_more', web: 'expand_more' } as SymbolViewProps['name']} size={14} tintColor={colors.brand} />
         </View>
       </Pressable>
       {open ? (

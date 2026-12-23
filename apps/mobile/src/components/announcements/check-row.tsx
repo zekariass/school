@@ -45,7 +45,7 @@ export function CheckRow({
         backgroundColor: pressed ? colors.muted : 'transparent',
         opacity: disabled ? 0.5 : 1,
       })}>
-      <SymbolView name={{ ios: icon.ios, android: icon.android, web: icon.android } as never} size={24} tintColor={checked ? colors.primary : colors.mutedForeground} />
+      <SymbolView name={{ ios: icon.ios, android: icon.android, web: icon.android } as never} size={24} tintColor={checked ? colors.brand : colors.mutedForeground} />
       <View style={{ flex: 1 }}>
         <Text>{label}</Text>
         {hint ? <Text variant="caption">{hint}</Text> : null}

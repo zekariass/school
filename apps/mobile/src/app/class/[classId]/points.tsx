@@ -375,7 +375,7 @@ function HeaderIcon({
       hitSlop={4}
       onPress={onPress}
       style={{ width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center' }}>
-      <SymbolView name={{ ios: symbol.ios, android: symbol.android, web: symbol.android } as never} size={22} tintColor={colors.primary} />
+      <SymbolView name={{ ios: symbol.ios, android: symbol.android, web: symbol.android } as never} size={22} tintColor={colors.brand} />
     </Pressable>
   );
 }

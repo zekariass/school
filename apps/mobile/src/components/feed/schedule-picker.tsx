@@ -99,7 +99,7 @@ function StepButton({ label, ios, android, disabled, onPress }: { label: string;
       disabled={disabled}
       onPress={onPress}
       style={{ width: minTouchTarget, height: minTouchTarget, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.muted, opacity: disabled ? 0.4 : 1 }}>
-      <SymbolView name={{ ios, android, web: android } as never} size={20} tintColor={colors.primary} />
+      <SymbolView name={{ ios, android, web: android } as never} size={20} tintColor={colors.brand} />
     </Pressable>
   );
 }

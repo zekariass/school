@@ -102,7 +102,7 @@ export function FeedList({ query, posts, band, statusStrip, header, empty, trans
           <RefreshControl
             refreshing={query.isRefetching && !query.isFetchingNextPage}
             onRefresh={() => void refresh()}
-            tintColor={band ? colors.primaryForeground : colors.primary}
+            tintColor={band ? colors.primaryForeground : colors.brand}
           />
         }
         onEndReachedThreshold={0.6}

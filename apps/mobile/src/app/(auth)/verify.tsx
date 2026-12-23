@@ -117,7 +117,7 @@ export default function VerifyScreen() {
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           style={{ width: 64, height: 64, borderRadius: radii.xl, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent }}>
-          <SymbolView name={{ ios: 'message.fill', android: 'sms', web: 'sms' }} size={32} tintColor={colors.primary} />
+          <SymbolView name={{ ios: 'message.fill', android: 'sms', web: 'sms' }} size={32} tintColor={colors.brand} />
         </View>
         <Text style={{ textAlign: 'center' }}>{t('auth.enterCode', { length: codeLength, destination: phone })}</Text>
       </View>

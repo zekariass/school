@@ -69,7 +69,7 @@ export function FeedAnnouncementCard({ schoolId }: { schoolId: string | null }) 
       </View>
       {unread ? <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.destructive }} /> : null}
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={14} tintColor={colors.primary} />
+        <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={14} tintColor={colors.brand} />
       </View>
     </Pressable>
   );

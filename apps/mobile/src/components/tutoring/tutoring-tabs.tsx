@@ -59,7 +59,7 @@ export function TutoringTabs({ active }: { active: TutoringTab }) {
               borderRadius: radii.full,
               backgroundColor: on ? colors.accent : colors.muted,
             }}>
-            <SymbolView name={{ ios: tab.ios, android: tab.android, web: tab.android } as SymbolViewProps['name']} size={18} tintColor={on ? colors.primary : colors.mutedForeground} />
+            <SymbolView name={{ ios: tab.ios, android: tab.android, web: tab.android } as SymbolViewProps['name']} size={18} tintColor={on ? colors.brand : colors.mutedForeground} />
             <Text dense variant="label" style={{ color: on ? colors.accentForeground : colors.foreground }}>
               {t(tab.label)}
             </Text>

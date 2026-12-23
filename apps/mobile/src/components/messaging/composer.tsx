@@ -193,7 +193,7 @@ function RoundButton({ label, ios, android, onPress, disabled, primary }: { labe
       disabled={disabled}
       onPress={onPress}
       style={{ width: minTouchTarget + 4, height: minTouchTarget + 4, borderRadius: (minTouchTarget + 4) / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: primary ? colors.primary : colors.muted, opacity: disabled ? 0.45 : 1 }}>
-      <SymbolView name={{ ios, android, web: android } as never} size={22} tintColor={primary ? colors.primaryForeground : colors.primary} />
+      <SymbolView name={{ ios, android, web: android } as never} size={22} tintColor={primary ? colors.primaryForeground : colors.brand} />
     </Pressable>
   );
 }

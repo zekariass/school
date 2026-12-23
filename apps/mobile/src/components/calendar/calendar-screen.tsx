@@ -226,7 +226,7 @@ function ArrowButton({ direction, label, onPress }: { direction: 'previous' | 'n
       onPress={onPress}
       hitSlop={6}
       style={{ width: minTouchTarget, height: minTouchTarget, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.muted }}>
-      <SymbolView name={{ ios: previous ? 'chevron.left' : 'chevron.right', android: previous ? 'chevron_left' : 'chevron_right', web: previous ? 'chevron_left' : 'chevron_right' } as SymbolViewProps['name']} size={22} tintColor={colors.primary} />
+      <SymbolView name={{ ios: previous ? 'chevron.left' : 'chevron.right', android: previous ? 'chevron_left' : 'chevron_right', web: previous ? 'chevron_left' : 'chevron_right' } as SymbolViewProps['name']} size={22} tintColor={colors.brand} />
     </Pressable>
   );
 }

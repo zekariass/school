@@ -71,7 +71,7 @@ export function AddressReveal({ requestId, role, shown: initial }: { requestId: 
   return (
     <Card accessibilityLabel={t('mobile.home.address.title')}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-        <SymbolView name={{ ios: 'mappin.circle.fill', android: 'location_on', web: 'location_on' } as SymbolViewProps['name']} size={22} tintColor={colors.primary} />
+        <SymbolView name={{ ios: 'mappin.circle.fill', android: 'location_on', web: 'location_on' } as SymbolViewProps['name']} size={22} tintColor={colors.brand} />
         <Text variant="heading">{t('mobile.home.address.title')}</Text>
       </View>
       {shown ? (

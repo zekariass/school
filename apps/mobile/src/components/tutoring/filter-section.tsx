@@ -47,7 +47,7 @@ export function FilterSection({
           </View>
         ) : null}
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name={{ ios: shown ? 'chevron.up' : 'chevron.down', android: shown ? 'expand_less' : 'expand_more', web: 'expand_more' } as SymbolViewProps['name']} size={14} tintColor={colors.primary} />
+          <SymbolView name={{ ios: shown ? 'chevron.up' : 'chevron.down', android: shown ? 'expand_less' : 'expand_more', web: 'expand_more' } as SymbolViewProps['name']} size={14} tintColor={colors.brand} />
         </View>
       </Pressable>
       {shown ? <View style={{ padding: spacing[4], gap: spacing[4] }}>{children}</View> : null}

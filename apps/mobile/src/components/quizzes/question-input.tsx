@@ -50,7 +50,7 @@ function Choice({ label, selected, multiple, disabled, onPress }: { label: strin
         backgroundColor: selected ? colors.accent : colors.card,
         opacity: disabled ? 0.55 : 1,
       }}>
-      <SymbolView name={{ ios: name.ios, android: name.android, web: name.android } as SymbolViewProps['name']} size={22} tintColor={selected ? colors.primary : colors.mutedForeground} />
+      <SymbolView name={{ ios: name.ios, android: name.android, web: name.android } as SymbolViewProps['name']} size={22} tintColor={selected ? colors.brand : colors.mutedForeground} />
       <Text style={{ flex: 1, color: selected ? colors.accentForeground : colors.foreground }}>{label}</Text>
     </Pressable>
   );

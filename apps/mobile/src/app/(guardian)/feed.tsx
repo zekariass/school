@@ -158,7 +158,7 @@ function ShareButton({ targets }: { targets: Target[] }) {
           backgroundColor: pressed ? colors.muted : colors.card,
         })}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name={{ ios: 'square.and.pencil', android: 'edit', web: 'edit' }} size={18} tintColor={colors.primary} />
+          <SymbolView name={{ ios: 'square.and.pencil', android: 'edit', web: 'edit' }} size={18} tintColor={colors.brand} />
         </View>
         <Text variant="caption" numberOfLines={1} style={{ flex: 1 }}>
           {t('mobile.feed.contribute.action')}

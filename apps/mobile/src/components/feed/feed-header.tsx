@@ -148,7 +148,7 @@ export function FeedHeader({ eyebrow, title, schoolName, switcher, insetTop = fa
                   <Text variant="label" style={{ flex: 1 }}>
                     {option.label}
                   </Text>
-                  {selected ? <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} size={18} tintColor={colors.primary} /> : null}
+                  {selected ? <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} size={18} tintColor={colors.brand} /> : null}
                 </Pressable>
               );
             })}

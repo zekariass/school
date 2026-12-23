@@ -10,9 +10,9 @@ describe('tabBarStyle', () => {
     const style = tabBarStyle(c, 'Font');
 
     it(`uses the brand colour for the active tab in ${scheme}`, () => {
-      expect(style.tintColor).toBe(c.primary);
-      expect(style.iconColor.selected).toBe(c.primary);
-      expect(style.labelStyle.selected.color).toBe(c.primary);
+      expect(style.tintColor).toBe(c.brand);
+      expect(style.iconColor.selected).toBe(c.brand);
+      expect(style.labelStyle.selected.color).toBe(c.brand);
       expect(style.indicatorColor).toBe(c.accent);
     });
 

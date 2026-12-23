@@ -128,7 +128,7 @@ export function SearchFilters({ currency, lengths, onSearch }: { currency: Curre
             onPress={search}
             hitSlop={4}
             style={{ width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center' }}>
-            <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={20} tintColor={colors.primary} />
+            <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={20} tintColor={colors.brand} />
           </Pressable>
         </View>
         <Pressable
@@ -150,7 +150,7 @@ export function SearchFilters({ currency, lengths, onSearch }: { currency: Curre
           <SymbolView
             name={{ ios: 'slider.horizontal.3', android: 'tune', web: 'tune' }}
             size={22}
-            tintColor={count > 0 ? colors.accentForeground : colors.primary}
+            tintColor={count > 0 ? colors.accentForeground : colors.brand}
           />
           {count > 0 ? (
             <View

@@ -99,7 +99,7 @@ export function ChoiceField({
                 <SymbolView
                   name={(on ? { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' } : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }) as SymbolViewProps['name']}
                   size={24}
-                  tintColor={on ? colors.primary : colors.mutedForeground}
+                  tintColor={on ? colors.brand : colors.mutedForeground}
                 />
                 <Text style={{ flex: 1 }}>{choice.label}</Text>
               </Pressable>

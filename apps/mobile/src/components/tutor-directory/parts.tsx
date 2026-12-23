@@ -31,7 +31,7 @@ export function VerifiedSeal() {
   const { colors } = useAppTheme();
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={t('tutorDirectory.verified')}>
-      <SymbolView name={{ ios: 'checkmark.seal.fill', android: 'verified', web: 'verified' }} size={18} tintColor={colors.primary} />
+      <SymbolView name={{ ios: 'checkmark.seal.fill', android: 'verified', web: 'verified' }} size={18} tintColor={colors.brand} />
     </View>
   );
 }

@@ -164,7 +164,7 @@ export default function AddStudents() {
                     web: checked ? 'check_circle' : 'circle',
                   }}
                   size={26}
-                  tintColor={checked ? colors.primary : colors.mutedForeground}
+                  tintColor={checked ? colors.brand : colors.mutedForeground}
                 />
               </Pressable>
             );

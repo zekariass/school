@@ -119,7 +119,7 @@ function Form({ schoolId, existing }: { schoolId: string; existing: PortfolioCol
               <SymbolView
                 name={position >= 0 ? { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' } : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }}
                 size={22}
-                tintColor={position >= 0 ? colors.primary : colors.mutedForeground}
+                tintColor={position >= 0 ? colors.brand : colors.mutedForeground}
               />
               <Text style={{ flex: 1 }}>{position >= 0 ? `${position + 1}. ${title}` : title}</Text>
             </Pressable>

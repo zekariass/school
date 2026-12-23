@@ -119,7 +119,7 @@ function Arrow({ label, symbol, material, enabled, onPress }: { label: string; s
       hitSlop={4}
       onPress={onPress}
       style={{ width: minTouchTarget + 8, height: minTouchTarget + 8, alignItems: 'center', justifyContent: 'center', opacity: enabled ? 1 : 0.3 }}>
-      <SymbolView name={{ ios: symbol, android: material, web: material } as SymbolViewProps['name']} size={26} tintColor={colors.primary} />
+      <SymbolView name={{ ios: symbol, android: material, web: material } as SymbolViewProps['name']} size={26} tintColor={colors.brand} />
     </Pressable>
   );
 }

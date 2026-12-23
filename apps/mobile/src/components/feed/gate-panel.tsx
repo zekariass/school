@@ -73,7 +73,7 @@ export function ConfirmNoUnconsented({
         <SymbolView
           name={checked ? { ios: 'checkmark.square.fill', android: 'check_box', web: 'check_box' } : { ios: 'square', android: 'check_box_outline_blank', web: 'check_box_outline_blank' }}
           size={28}
-          tintColor={checked ? colors.primary : colors.mutedForeground}
+          tintColor={checked ? colors.brand : colors.mutedForeground}
         />
         <Text style={{ flex: 1 }}>{statement ?? t('mobile.feed.confirm.statement')}</Text>
       </Pressable>

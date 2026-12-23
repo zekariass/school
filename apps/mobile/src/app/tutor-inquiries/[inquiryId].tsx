@@ -201,7 +201,7 @@ function Conversation({ view, inquiryId }: { view: InquiryView; inquiryId: strin
               hitSlop={8}
               onPress={() => setMenu(true)}
               style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-              <SymbolView name={{ ios: 'ellipsis.circle', android: 'more_vert', web: 'more_vert' }} size={22} tintColor={colors.primary} />
+              <SymbolView name={{ ios: 'ellipsis.circle', android: 'more_vert', web: 'more_vert' }} size={22} tintColor={colors.brand} />
             </Pressable>
           ),
         }}

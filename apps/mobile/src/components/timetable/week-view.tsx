@@ -102,7 +102,7 @@ export function WeekNav({ anchor, today, onShift, onToday }: { anchor: string; t
         onPress={() => onShift(previous ? -1 : 1)}
         hitSlop={6}
         style={{ width: minTouchTarget, height: minTouchTarget, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.muted }}>
-        <SymbolView name={icon(previous ? 'chevron.left' : 'chevron.right', previous ? 'chevron_left' : 'chevron_right')} size={22} tintColor={colors.primary} />
+        <SymbolView name={icon(previous ? 'chevron.left' : 'chevron.right', previous ? 'chevron_left' : 'chevron_right')} size={22} tintColor={colors.brand} />
       </Pressable>
     );
   };

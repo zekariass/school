@@ -25,7 +25,7 @@ export function Banner({
 }) {
   const t = useTranslations();
   const { colors, radii, spacing } = useAppTheme();
-  const accent = tone === 'warning' ? colors.warning : tone === 'safety' ? colors.primary : colors.info;
+  const accent = tone === 'warning' ? colors.warning : tone === 'safety' ? colors.brand : colors.info;
   return (
     <View
       accessible

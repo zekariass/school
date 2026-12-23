@@ -37,7 +37,7 @@ export function NoticeBar({ notice }: { notice: InquiryNotice }) {
           borderWidth: 1,
           borderColor: colors.primary,
         }}>
-        <SymbolView name={{ ios: 'shield.fill', android: 'shield', web: 'shield' }} size={20} tintColor={colors.primary} />
+        <SymbolView name={{ ios: 'shield.fill', android: 'shield', web: 'shield' }} size={20} tintColor={colors.brand} />
         <View style={{ flex: 1 }}>
           <Text variant="label" numberOfLines={2} accessibilityLanguage={notice.languageCode}>
             {notice.title}

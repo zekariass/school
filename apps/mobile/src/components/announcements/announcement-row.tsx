@@ -48,7 +48,7 @@ export function AnnouncementRow({ card, showSchool, authorView, onPress }: { car
     .filter(Boolean)
     .join('. ');
 
-  const tone = (value: 'primary' | 'warning' | 'muted' | 'success') => (value === 'primary' ? colors.primary : value === 'warning' ? colors.warning : value === 'success' ? colors.success : colors.mutedForeground);
+  const tone = (value: 'primary' | 'warning' | 'muted' | 'success') => (value === 'primary' ? colors.brand : value === 'warning' ? colors.warning : value === 'success' ? colors.success : colors.mutedForeground);
 
   return (
     <Pressable

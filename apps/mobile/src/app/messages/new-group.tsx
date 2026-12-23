@@ -128,7 +128,7 @@ function StudentCheck({ name, selected, onToggle }: { name: string; selected: bo
       accessibilityLabel={name}
       onPress={onToggle}
       style={{ minHeight: minTouchTarget + 4, flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radii.xl, borderWidth: 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.accent : colors.card }}>
-      <SymbolView name={{ ios: selected ? 'checkmark.circle.fill' : 'circle', android: selected ? 'check_circle' : 'radio_button_unchecked', web: 'circle' } as never} size={24} tintColor={selected ? colors.primary : colors.mutedForeground} />
+      <SymbolView name={{ ios: selected ? 'checkmark.circle.fill' : 'circle', android: selected ? 'check_circle' : 'radio_button_unchecked', web: 'circle' } as never} size={24} tintColor={selected ? colors.brand : colors.mutedForeground} />
       <Text variant="label" style={{ flex: 1 }}>
         {name}
       </Text>

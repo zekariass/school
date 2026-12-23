@@ -91,7 +91,7 @@ export function VenueReveal({ target, shown: initial }: { target: VenueTarget; s
     <Card accessibilityLabel={t('mobile.groups.home.venue.title')}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name={{ ios: 'mappin.circle.fill', android: 'location_on', web: 'location_on' } as SymbolViewProps['name']} size={22} tintColor={colors.primary} />
+          <SymbolView name={{ ios: 'mappin.circle.fill', android: 'location_on', web: 'location_on' } as SymbolViewProps['name']} size={22} tintColor={colors.brand} />
         </View>
         <Text variant="heading">{t('mobile.groups.home.venue.title')}</Text>
       </View>

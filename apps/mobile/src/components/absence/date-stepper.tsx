@@ -33,7 +33,7 @@ export function DateStepper({ label, value, min, max, onChange }: DateStepperPro
         disabled={!enabled}
         onPress={() => onChange(target)}
         style={{ width: minTouchTarget + 8, height: minTouchTarget + 8, alignItems: 'center', justifyContent: 'center', opacity: enabled ? 1 : 0.3 }}>
-        <SymbolView name={{ ios: symbol, android: material, web: material } as SymbolViewProps['name']} size={24} tintColor={colors.primary} />
+        <SymbolView name={{ ios: symbol, android: material, web: material } as SymbolViewProps['name']} size={24} tintColor={colors.brand} />
       </Pressable>
     );
   };

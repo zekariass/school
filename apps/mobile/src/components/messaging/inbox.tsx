@@ -96,7 +96,7 @@ function Inbox({ role }: { role: Role }) {
           <RefreshControl
             refreshing={inbox.query.isRefetching && !inbox.query.isFetchingNextPage}
             onRefresh={() => void Promise.all([inbox.query.refetch(), unread.refetch(), children.refetch()])}
-            tintColor={colors.primary}
+            tintColor={colors.brand}
           />
         }
         onEndReachedThreshold={0.6}

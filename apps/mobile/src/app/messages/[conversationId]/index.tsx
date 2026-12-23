@@ -260,7 +260,7 @@ function Conversation({ detail, conversationId }: { detail: ConversationDetail; 
               hitSlop={8}
               onPress={() => router.push({ pathname: '/messages/[conversationId]/people', params: { conversationId } })}
               style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-              <SymbolView name={{ ios: 'info.circle', android: 'info', web: 'info' }} size={22} tintColor={colors.primary} />
+              <SymbolView name={{ ios: 'info.circle', android: 'info', web: 'info' }} size={22} tintColor={colors.brand} />
             </Pressable>
           ),
         }}

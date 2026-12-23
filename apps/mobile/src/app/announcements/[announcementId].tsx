@@ -156,8 +156,8 @@ function Detail({ view, refresh }: { view: AnnouncementView; refresh: () => Prom
         <TypeBadge type={view.type} />
         {showNewBadge(view) ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <SymbolView name={{ ios: 'circle.fill', android: 'fiber_manual_record', web: 'fiber_manual_record' }} size={12} tintColor={colors.primary} />
-            <Text variant="caption" style={{ color: colors.primary }}>
+            <SymbolView name={{ ios: 'circle.fill', android: 'fiber_manual_record', web: 'fiber_manual_record' }} size={12} tintColor={colors.brand} />
+            <Text variant="caption" style={{ color: colors.brand }}>
               {t('mobile.announcements.status.new')}
             </Text>
           </View>

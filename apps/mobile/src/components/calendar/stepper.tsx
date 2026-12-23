@@ -65,7 +65,7 @@ function Step({ label, ios, android, disabled, onPress }: { label: string; ios: 
       disabled={disabled}
       onPress={onPress}
       style={{ width: minTouchTarget, height: minTouchTarget, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.muted, opacity: disabled ? 0.4 : 1 }}>
-      <SymbolView name={{ ios, android, web: android } as SymbolViewProps['name']} size={18} tintColor={colors.primary} />
+      <SymbolView name={{ ios, android, web: android } as SymbolViewProps['name']} size={18} tintColor={colors.brand} />
     </Pressable>
   );
 }

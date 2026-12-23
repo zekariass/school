@@ -56,7 +56,7 @@ export function TutorAreaTabs({ active }: { active: TutorAreaTab }) {
               if (!on) router.replace(tab.href);
             }}
             style={{ minHeight: minTouchTarget, paddingHorizontal: spacing[4], flexDirection: 'row', alignItems: 'center', gap: spacing[2], borderRadius: radii.full, backgroundColor: on ? colors.accent : colors.muted }}>
-            <SymbolView name={{ ios: tab.ios, android: tab.android, web: tab.android } as SymbolViewProps['name']} size={18} tintColor={on ? colors.primary : colors.mutedForeground} />
+            <SymbolView name={{ ios: tab.ios, android: tab.android, web: tab.android } as SymbolViewProps['name']} size={18} tintColor={on ? colors.brand : colors.mutedForeground} />
             <Text dense variant="label" style={{ color: on ? colors.accentForeground : colors.foreground }}>
               {t(tab.label)}
             </Text>

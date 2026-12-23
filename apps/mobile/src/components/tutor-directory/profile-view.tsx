@@ -267,7 +267,7 @@ function Expandable({ title, children, startOpen = false }: { title: string; chi
         onPress={() => setOpen((current) => !current)}
         style={{ minHeight: minTouchTarget, flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingHorizontal: spacing[4], backgroundColor: colors.muted }}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name={{ ios: open ? 'minus' : 'plus', android: open ? 'remove' : 'add', web: open ? 'remove' : 'add' } as SymbolViewProps['name']} size={16} tintColor={colors.primary} />
+          <SymbolView name={{ ios: open ? 'minus' : 'plus', android: open ? 'remove' : 'add', web: open ? 'remove' : 'add' } as SymbolViewProps['name']} size={16} tintColor={colors.brand} />
         </View>
         <Text variant="label" style={{ flex: 1 }}>
           {title}

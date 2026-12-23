@@ -112,7 +112,7 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
             importantForAccessibility="no-hide-descendants"
             style={{ width: 44, height: 44, borderRadius: radii.full, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
             <Tint color={colors.primary} opacity={0.16} />
-            <SymbolView name={{ ios: 'trophy.fill', android: 'emoji_events', web: 'emoji_events' }} size={24} tintColor={colors.primary} />
+            <SymbolView name={{ ios: 'trophy.fill', android: 'emoji_events', web: 'emoji_events' }} size={24} tintColor={colors.brand} />
           </View>
         ) : (
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -128,7 +128,7 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
         )}
         <View style={{ flex: 1, gap: 2 }}>
           {variant.achievement ? (
-            <Text variant="heading" numberOfLines={1} style={{ color: colors.primary }}>
+            <Text variant="heading" numberOfLines={1} style={{ color: colors.brand }}>
               {t('mobile.feed.type.ACHIEVEMENT')}
             </Text>
           ) : (
@@ -144,7 +144,7 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
             {marks.map((mark) => (
               <View key={mark.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
                 <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                  <SymbolView name={{ ios: mark.icon.ios, android: mark.icon.android, web: mark.icon.android } as never} size={12} tintColor={colors.primary} />
+                  <SymbolView name={{ ios: mark.icon.ios, android: mark.icon.android, web: mark.icon.android } as never} size={12} tintColor={colors.brand} />
                 </View>
                 <Text variant="caption" tone="primary" numberOfLines={1}>
                   {mark.text}
@@ -357,7 +357,7 @@ function Badges({ post }: { post: PostView }) {
               backgroundColor: item.warn ? colors.destructive : colors.card,
             }}>
             {item.warn ? null : <Tint color={colors.primary} opacity={0.16} />}
-            {item.icon ? <SymbolView name={{ ios: item.icon.ios, android: item.icon.android, web: item.icon.android } as never} size={13} tintColor={colors.primary} /> : null}
+            {item.icon ? <SymbolView name={{ ios: item.icon.ios, android: item.icon.android, web: item.icon.android } as never} size={13} tintColor={colors.brand} /> : null}
             <Text variant="caption" style={{ color }}>
               {item.text}
             </Text>

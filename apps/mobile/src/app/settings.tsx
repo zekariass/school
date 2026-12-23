@@ -145,7 +145,7 @@ function Section({ title, hint, icon, children }: { title: string; hint?: string
             importantForAccessibility="no-hide-descendants"
             style={{ width: 40, height: 40, borderRadius: radii.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
             <Tint color={colors.primary} opacity={0.14} />
-            <SymbolView name={icon} size={22} tintColor={colors.primary} />
+            <SymbolView name={icon} size={22} tintColor={colors.brand} />
           </View>
         ) : null}
         <View style={{ flex: 1 }}>

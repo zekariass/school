@@ -53,7 +53,7 @@ export function AnnouncementList({
           <RefreshControl
             refreshing={query.isRefetching && !query.isFetchingNextPage}
             onRefresh={() => void Promise.all([query.refetch(), onRefresh?.()])}
-            tintColor={colors.primary}
+            tintColor={colors.brand}
           />
         }
         onEndReachedThreshold={0.6}

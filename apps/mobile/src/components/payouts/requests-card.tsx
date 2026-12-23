@@ -99,7 +99,7 @@ function Timeline({ steps }: { steps: Step[] }) {
       {steps.map((step) => {
         const label = t(`mobile.payouts.timeline.${step.key}`);
         const when = step.at ? formatInstant(step.at) : '';
-        const color = step.state === 'stopped' ? colors.destructive : step.state === 'done' ? colors.primary : colors.mutedForeground;
+        const color = step.state === 'stopped' ? colors.destructive : step.state === 'done' ? colors.brand : colors.mutedForeground;
         return (
           <View key={step.key} accessible accessibilityLabel={[label, t(`mobile.payouts.timeline.state.${step.state}`), when].filter(Boolean).join(', ')} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], minHeight: 28 }}>
             <SymbolView name={STEP_ICON[step.state] as SymbolViewProps['name']} size={18} tintColor={color} accessible={false} />

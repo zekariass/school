@@ -18,7 +18,7 @@ export function PaymentNote() {
   const { colors, radii, spacing } = useAppTheme();
   return (
     <View accessibilityRole="summary" style={{ flexDirection: 'row', gap: spacing[2], alignItems: 'flex-start', padding: spacing[3], borderRadius: radii.xl, backgroundColor: colors.accent }}>
-      <SymbolView name={{ ios: 'info.circle', android: 'info', web: 'info' } as SymbolViewProps['name']} size={18} tintColor={colors.primary} />
+      <SymbolView name={{ ios: 'info.circle', android: 'info', web: 'info' } as SymbolViewProps['name']} size={18} tintColor={colors.brand} />
       <Text variant="caption" style={{ flex: 1, color: colors.accentForeground }}>
         {t('mobile.home.payment.note')}
       </Text>

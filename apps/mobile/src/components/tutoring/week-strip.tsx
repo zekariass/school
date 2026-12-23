@@ -49,7 +49,7 @@ export function WeekStrip({
       onPress={onPress}
       hitSlop={4}
       style={{ width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center', opacity: enabled ? 1 : 0.3 }}>
-      <SymbolView name={{ ios, android, web: android } as SymbolViewProps['name']} size={20} tintColor={colors.primary} />
+      <SymbolView name={{ ios, android, web: android } as SymbolViewProps['name']} size={20} tintColor={colors.brand} />
     </Pressable>
   );
 
