@@ -25,7 +25,7 @@ type Params = PageProps<"/[locale]/assignments/[schoolId]/[assignmentId]">["para
  */
 export default function AssignmentPage({ params }: { params: Params }) {
   return (
-    <Suspense fallback={<Skeleton className="m-4 h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="m-4 h-96 rounded-md" />}>
       <Page params={params} />
     </Suspense>
   );

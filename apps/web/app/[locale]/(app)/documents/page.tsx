@@ -16,7 +16,7 @@ export async function generateMetadata() {
 /** A student's own report cards and transcripts. The notification `SCHOOL_DOCUMENT_ISSUED` leads here. */
 export default function DocumentsPage() {
   return (
-    <Suspense fallback={<Skeleton className="m-4 h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="m-4 h-96 rounded-md" />}>
       <Page />
     </Suspense>
   );

@@ -19,7 +19,7 @@ type Params = PageProps<"/[locale]/documents/[schoolId]">["params"];
 /** The documents of one school (the school comes from the notification). Only the school's id is in the path. */
 export default function SchoolDocumentsPage({ params }: { params: Params }) {
   return (
-    <Suspense fallback={<Skeleton className="m-4 h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="m-4 h-96 rounded-md" />}>
       <Page params={params} />
     </Suspense>
   );

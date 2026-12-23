@@ -9,7 +9,7 @@ export default async function NotFound() {
       <p className="text-6xl font-extrabold text-brand" aria-hidden>
         404
       </p>
-      <h1 className="text-2xl font-bold">{t("notFoundTitle")}</h1>
+      <h1 className="text-title1">{t("notFoundTitle")}</h1>
       <p className="text-muted-foreground">{t("notFoundBody")}</p>
       <Button asChild size="lg">
         <Link href="/">{t("goHome")}</Link>

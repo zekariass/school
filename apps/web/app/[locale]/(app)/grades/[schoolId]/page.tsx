@@ -23,7 +23,7 @@ type Params = PageProps<"/[locale]/grades/[schoolId]">["params"];
  */
 export default function SchoolGradesPage({ params }: { params: Params }) {
   return (
-    <Suspense fallback={<Skeleton className="m-4 h-96 rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="m-4 h-96 rounded-md" />}>
       <Page params={params} />
     </Suspense>
   );

@@ -14,7 +14,7 @@ export default function ErrorPage({ error, retry }: { error: Error & { digest?: 
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
-      <h1 className="text-2xl font-bold">{t("errors.title")}</h1>
+      <h1 className="text-title1">{t("errors.title")}</h1>
       <p className="text-muted-foreground">{t("errors.body")}</p>
       <div className="flex flex-wrap justify-center gap-3">
         <Button size="lg" onClick={() => retry()}>

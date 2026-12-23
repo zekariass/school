@@ -39,5 +39,5 @@ async function Shell() {
 
 async function Heading() {
   const t = await getTranslations("family.fees.paymentReturn");
-  return <h1 className="text-3xl font-bold">{t("pageTitle")}</h1>;
+  return <h1 className="text-title1">{t("pageTitle")}</h1>;
 }
