@@ -5,7 +5,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  * app when `SCHOOL_UNIVERSAL_LINK_HOST` names the web host that serves them (the host of
  * `SCHOOL_GUARDIANS_INVITE_BASE_URL` on the backend). It is opt-in because associated domains need a paid
  * Apple developer team and the host must serve `apple-app-site-association` and `assetlinks.json`
- * (see the README). Without it, the app still opens `school://invite/{token}` and the web page works for
+ * (the web serves both from `SCHOOL_WEB_IOS_APP_IDS` and `SCHOOL_WEB_ANDROID_*`: `apps/web/lib/server/app-links.ts`). Without it, the app still opens `school://invite/{token}` and the web page works for
  * everyone else.
  */
 export default ({ config }: ConfigContext): ExpoConfig => {
