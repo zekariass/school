@@ -14,7 +14,8 @@
     "./country": "./src/country.ts",
     "./safety": "./src/safety.ts",
     "./school-labels": "./src/school-labels.ts",
-    "./password": "./src/password.ts"
+    "./password": "./src/password.ts",
+    "./second-factor": "./src/second-factor.ts"
   },
   "scripts": {
     "lint": "eslint .",

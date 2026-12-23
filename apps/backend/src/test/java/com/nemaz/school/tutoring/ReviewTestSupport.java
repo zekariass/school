@@ -36,9 +36,8 @@ abstract class ReviewTestSupport extends GroupTestSupport {
 	@AfterEach
 	void reviewsOff() {
 		// the subclass's after-each methods run before the superclasses': the reviews go before the bookings they point at
-		this.tx.executeWithoutResult((status) -> {
-			this.jdbc.execute("set local session_replication_role = replica");
-			this.jdbc.update("delete from tutor_reviews");
+		this.databaseAdmin.withoutTriggers((admin) -> {
+			admin.update("delete from tutor_reviews");
 		});
 		resetReviewSettings();
 	}
@@ -57,9 +56,8 @@ abstract class ReviewTestSupport extends GroupTestSupport {
 	/** A paid lesson that was held: COMPLETED at {@code completedAt} (the settlement has its own tests). */
 	protected UUID completedLesson(Persona family, UUID learner, Tutor tutor, Instant start, Instant completedAt) throws Exception {
 		UUID booking = booked(family, learner, tutor, start);
-		this.tx.executeWithoutResult((status) -> {
-			this.jdbc.execute("set local session_replication_role = replica");
-			this.jdbc.update("update tutoring_bookings set status = 'COMPLETED', started_at = ?, completed_at = ?, settlement = 'TUTOR_PRESENT' where id = ?",
+		this.databaseAdmin.withoutTriggers((admin) -> {
+			admin.update("update tutoring_bookings set status = 'COMPLETED', started_at = ?, completed_at = ?, settlement = 'TUTOR_PRESENT' where id = ?",
 					Timestamp.from(start), Timestamp.from(completedAt), booking);
 		});
 		return booking;
@@ -75,14 +73,13 @@ abstract class ReviewTestSupport extends GroupTestSupport {
 		UUID section = publishedSection(tutor, classId, 3, 11 + this.slot++, 2, null);
 		UUID enrolment = enrolled(family, learner, section);
 		List<UUID> sessions = sessionsOf(section);
-		this.tx.executeWithoutResult((status) -> {
-			this.jdbc.execute("set local session_replication_role = replica");
+		this.databaseAdmin.withoutTriggers((admin) -> {
 			for (int i = 0; i < sessions.size(); i++) {
-				this.jdbc.update("update tutoring_group_sessions set status = ?, settled_at = ? where id = ?", (i < heldSessions) ? "COMPLETED" : "TUTOR_ABSENT",
+				admin.update("update tutoring_group_sessions set status = ?, settled_at = ? where id = ?", (i < heldSessions) ? "COMPLETED" : "TUTOR_ABSENT",
 						Timestamp.from(completedAt), sessions.get(i));
 			}
-			this.jdbc.update("update tutoring_group_sections set status = 'COMPLETED', completed_at = ? where id = ?", Timestamp.from(completedAt), section);
-			this.jdbc.update("update tutoring_group_enrolments set status = 'COMPLETED', completed_at = ? where id = ?", Timestamp.from(completedAt), enrolment);
+			admin.update("update tutoring_group_sections set status = 'COMPLETED', completed_at = ? where id = ?", Timestamp.from(completedAt), section);
+			admin.update("update tutoring_group_enrolments set status = 'COMPLETED', completed_at = ? where id = ?", Timestamp.from(completedAt), enrolment);
 		});
 		return enrolment;
 	}

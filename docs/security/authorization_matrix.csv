@@ -618,6 +618,7 @@ identity,GET,/api/v1/me,main,GET /me,200,200,200,200,200,200,200,200,401,200,200
 identity,PATCH,/api/v1/me,main,PATCH /me (own profile),200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,,,401
 identity,DELETE,/api/v1/me/avatar,main,DELETE my avatar,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,,,401
 identity,PUT,/api/v1/me/avatar,main,PUT my avatar (unknown media),404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,,,401
+identity,GET,/api/v1/me/mfa,main,GET /me/mfa (own second factor),200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,,,401
 identity,PUT,/api/v1/me/password,main,PUT /me/password (weak password: refused for every signed-in persona),400,400,400,400,400,400,400,400,401,400,400,400,400,400,400,400,400,400,400,400,400,400,,,,,,,,,,401
 identity,POST,/api/v1/platform/users,main,POST user,201,201,201,201,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
 identity,POST,/api/v1/platform/users/lookup,main,POST user lookup,200,404,404,404,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
@@ -627,6 +628,7 @@ identity,GET,/api/v1/platform/users/{id},main,GET user by id,200,404,404,404,403
 identity,GET,/api/v1/platform/users/{id},main,GET user by id (a person of school A),200,200,404,200,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,,,401
 identity,POST,/api/v1/platform/users/{userId}/lock,moderation,POST lock an account,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,200,403,403,403,403,403,403,401
 identity,GET,/api/v1/platform/users/{userId}/lock-history,moderation,GET an account's lock history,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,200,403,403,403,403,403,403,401
+identity,POST,/api/v1/platform/users/{userId}/mfa/reset,moderation,POST reset an account's second factor,409,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,401
 identity,POST,/api/v1/platform/users/{userId}/unlock,moderation,POST unlock an account,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,200,403,403,403,403,403,403,401
 imports,GET,/api/v1/schools/{schoolId}/imports,main,GET imports,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401
 imports,POST,/api/v1/schools/{schoolId}/imports,main,POST import,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401

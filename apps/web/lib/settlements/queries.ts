@@ -8,6 +8,7 @@ import { isProblemDetail, type components } from "@school/api-client";
 import { getBrowserApi } from "@/lib/api-client";
 import { ApiRequestError, retryAfterOf, unwrap } from "@/lib/api-error";
 import type { AccountRejectReason, AccountStatus, PayoutFailReason, PayoutRejectReason, PayoutStatus } from "./core";
+import { stepUpFetch } from "@/lib/step-up";
 
 type S = components["schemas"];
 
@@ -90,7 +91,7 @@ export const registerAccount = async (schoolId: string, body: AccountRequest) =>
 
 /** A CSV through the BFF as a Blob, never cached. A refusal throws with the API's problem (and `Retry-After` for 429). */
 async function downloadCsv(path: string): Promise<Blob> {
-  const response = await fetch(`${window.location.origin}/api/bff${path}`, {
+  const response = await stepUpFetch(`${window.location.origin}/api/bff${path}`, {
     cache: "no-store",
     headers: { Accept: "text/csv, application/problem+json", "Accept-Language": document.documentElement.lang || "en" },
   });

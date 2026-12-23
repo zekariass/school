@@ -37,8 +37,13 @@ public abstract class AuthTestSupport {
 	@Autowired
 	protected JsonMapper json;
 
+	/** The application's own login (the runtime role, U-52): rows only. */
 	@Autowired
 	protected JdbcTemplate jdbc;
+
+	/** The migration role, for clean-ups and DDL the runtime role may not run (U-52). */
+	@Autowired
+	protected DatabaseAdmin databaseAdmin;
 
 	@Autowired
 	protected RecordingMessages messages;

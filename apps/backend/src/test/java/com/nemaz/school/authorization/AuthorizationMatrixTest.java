@@ -111,6 +111,9 @@ class AuthorizationMatrixTest {
 	JdbcTemplate jdbc;
 
 	@Autowired
+	com.nemaz.school.support.DatabaseAdmin databaseAdmin;
+
+	@Autowired
 	Personas personas;
 
 	@Autowired
@@ -143,27 +146,26 @@ class AuthorizationMatrixTest {
 		this.jdbc.update("delete from verification_requirements where code like 'MX\\_%'");
 		this.jdbc.update("update verification_requirements set active = true, retired_at = null, validity_months = null where not active or validity_months is not null");
 		// t4 tutors (M27 part B): the accounting rows of the billing cases (they refuse deletes, so in a test's own transaction without triggers)
-		this.tx.executeWithoutResult((status) -> {
-			this.jdbc.execute("set local session_replication_role = replica");
-			this.jdbc.update("delete from platform_invoice_payments");
-			this.jdbc.update("delete from platform_invoices");
+		this.databaseAdmin.withoutTriggers((admin) -> {
+			admin.update("delete from platform_invoice_payments");
+			admin.update("delete from platform_invoices");
 			// t5 school billing (M31): the discounts of the platform cases
-			this.jdbc.update("delete from school_billing_discounts");
-			this.jdbc.update("delete from subscriptions where subscriber_type = 'TUTOR'");
-			this.jdbc.update("delete from plan_prices where plan_id = (select id from subscription_plans where code = 'TUTOR_PRO')");
-			this.jdbc.update("update subscription_plans set billing_period = 'MONTHLY', is_active = true where code = 'TUTOR_PRO'");
+			admin.update("delete from school_billing_discounts");
+			admin.update("delete from subscriptions where subscriber_type = 'TUTOR'");
+			admin.update("delete from plan_prices where plan_id = (select id from subscription_plans where code = 'TUTOR_PRO')");
+			admin.update("update subscription_plans set billing_period = 'MONTHLY', is_active = true where code = 'TUTOR_PRO'");
 			// t4 tutor marketplace (M46): the lessons of the booking cases and what hangs off them
-			this.jdbc.update("delete from tutor_wallet_entries");
-			this.jdbc.update("delete from tutoring_refunds");
-			this.jdbc.update("delete from tutoring_disputes");
-			this.jdbc.update("delete from payments where payable_type = 'TUTORING_BOOKING'");
-			this.jdbc.update("delete from tutor_time_blocks");
-			this.jdbc.update("delete from tutoring_bookings");
+			admin.update("delete from tutor_wallet_entries");
+			admin.update("delete from tutoring_refunds");
+			admin.update("delete from tutoring_disputes");
+			admin.update("delete from payments where payable_type = 'TUTORING_BOOKING'");
+			admin.update("delete from tutor_time_blocks");
+			admin.update("delete from tutoring_bookings");
 			String rooms = "select id from classroom_rooms where owner_type = 'TUTORING_BOOKING'";
-			this.jdbc.update("delete from classroom_presence where seat_id in (select id from classroom_seats where room_id in (" + rooms + "))");
-			this.jdbc.update("delete from classroom_usage where room_id in (" + rooms + ")");
-			this.jdbc.update("delete from classroom_seats where room_id in (" + rooms + ")");
-			this.jdbc.update("delete from classroom_rooms where owner_type = 'TUTORING_BOOKING'");
+			admin.update("delete from classroom_presence where seat_id in (select id from classroom_seats where room_id in (" + rooms + "))");
+			admin.update("delete from classroom_usage where room_id in (" + rooms + ")");
+			admin.update("delete from classroom_seats where room_id in (" + rooms + ")");
+			admin.update("delete from classroom_rooms where owner_type = 'TUTORING_BOOKING'");
 		});
 		this.caches.getCache("school-configuration").clear();
 	}
@@ -221,6 +223,8 @@ class AuthorizationMatrixTest {
 		// a too-short new password is refused with 400 for everybody who is signed in; setting a real one would change the shared personas
 		cases.add(new Case("PUT /me/password (weak password: refused for every signed-in persona)", HttpMethod.PUT,
 				(f) -> "/api/v1/me/password", (f) -> Map.of("newPassword", "short"), allow(400, EVERY_ACTIVE_PERSONA)));
+		// u51: one's own second factor (no id in the path: never somebody else's); the changes are in MatrixAllowList (SecondFactorTest)
+		cases.add(new Case("GET /me/mfa (own second factor)", HttpMethod.GET, (f) -> "/api/v1/me/mfa", null, allow(200, EVERY_ACTIVE_PERSONA)));
 
 		// --- organizations: platform.organizations.manage (platform, country)
 		cases.add(new Case("GET organizations", HttpMethod.GET, (f) -> PLATFORM + "/organizations", null,
@@ -3189,6 +3193,10 @@ class AuthorizationMatrixTest {
 				(f) -> Map.of("reasonCode", "OTHER"), m13(200, lockers), 403));
 		cases.add(new M13Case("GET an account's lock history", HttpMethod.GET,
 				(f) -> "/api/v1/platform/users/" + this.personas.createUser("m13d-history", "ACTIVE") + "/lock-history", null, m13(200, lockers), 403));
+		// u51: only platform administrators reset another account's second factor (this account has none: 409 mfa.not_enrolled)
+		cases.add(new M13Case("POST reset an account's second factor", HttpMethod.POST,
+				(f) -> "/api/v1/platform/users/" + this.personas.createUser("u51-reset", "ACTIVE") + "/mfa/reset",
+				(f) -> Map.of("reasonCode", "LOST_DEVICE"), m13(409, "PLATFORM_ADMIN"), 403));
 		cases.add(new M13Case("POST open a support session", HttpMethod.POST, (f) -> "/api/v1/platform/support/sessions",
 				(f) -> Map.of("userId", this.personas.createUser("m13d-support-target", "ACTIVE"), "reasonCode", "SIGN_IN_PROBLEM",
 						"reason", "The matrix checks who may open a support view"),

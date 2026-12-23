@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 1198 |
-| Endpoints with at least one matrix case | 1185 |
-| Endpoints outside the matrix on the justified allow-list | 13 |
-| Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 34 |
-| Matrix cases | 1279 (1015 in the main suite, 264 in the moderation and safeguarding suite) |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 1206 |
+| Endpoints with at least one matrix case | 1187 |
+| Endpoints outside the matrix on the justified allow-list | 19 |
+| Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 35 |
+| Matrix cases | 1281 (1016 in the main suite, 265 in the moderation and safeguarding suite) |
 | Personas | 31 (22 fixture personas, 9 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -813,7 +813,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### identity
 
-12 of 21 endpoints have a matrix case; 14 cases.
+14 of 29 endpoints have a matrix case; 16 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -821,6 +821,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `PATCH /api/v1/me` | PATCH /me (own profile) | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
 | `DELETE /api/v1/me/avatar` | DELETE my avatar | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
 | `PUT /api/v1/me/avatar` | PUT my avatar (unknown media) | **401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/me/mfa` | GET /me/mfa (own second factor) | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
 | `PUT /api/v1/me/password` | PUT /me/password (weak password: refused for every signed-in persona) | **401**: `SUSPENDED_USER`<br>**400**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/users` | POST user | **201**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `COUNTRY_ADMIN_KE`, `ORG_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/users/lookup` | POST user lookup | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**404**: `COUNTRY_ADMIN_ET`, `COUNTRY_ADMIN_KE`, `ORG_ADMIN`<br>**403**: all others<br>anonymous **401** |
@@ -830,6 +831,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 | ″ | GET user by id (a person of school A) | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**404**: `COUNTRY_ADMIN_KE`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/users/{userId}/lock` | POST lock an account | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/platform/users/{userId}/lock-history` | GET an account's lock history | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/users/{userId}/mfa/reset` | POST reset an account's second factor | **401**: `SUSPENDED_USER`<br>**409**: `PLATFORM_ADMIN`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/users/{userId}/unlock` | POST unlock an account | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 
 ### imports
@@ -1667,6 +1669,7 @@ Allow-listed in `MatrixAllowList` with the reason; the coverage guard fails for 
 | `POST /api/v1/auth/login-code` | public by design (SecurityConfig.PUBLIC_AUTH_ENDPOINTS): it is how a person gets a token, so there is no persona to deny; refused input, lockout and rate limits are tested in LoginCodeSignInTest |
 | `POST /api/v1/auth/logout` | public by design (SecurityConfig.PUBLIC_AUTH_ENDPOINTS): it is how a person gets a token, so there is no persona to deny; refused input, lockout and rate limits are tested in TokenLifecycleTest (the refresh token is the credential, not a bearer token) |
 | `POST /api/v1/auth/logout-all` | needs a sign-in but acts only on the caller's own sessions and revokes them, which would invalidate the shared persona tokens for the other cases: tested separately by AuthorizationMatrixTest#logoutAllNeedsASignInAndEndsOnlyTheCallersSessions and TokenLifecycleTest |
+| `POST /api/v1/auth/mfa/verify` | public by design (SecurityConfig.PUBLIC_AUTH_ENDPOINTS): it is how a person gets a token, so there is no persona to deny; refused input, lockout and rate limits are tested in SecondFactorTest (the challenge token of the first step is the credential: single use, five answers, five minutes; replay, limits) and SecondFactorNoSecretLeakTest |
 | `POST /api/v1/auth/otp/request` | public by design (SecurityConfig.PUBLIC_AUTH_ENDPOINTS): it is how a person gets a token, so there is no persona to deny; refused input, lockout and rate limits are tested in OtpSignInTest |
 | `POST /api/v1/auth/otp/verify` | public by design (SecurityConfig.PUBLIC_AUTH_ENDPOINTS): it is how a person gets a token, so there is no persona to deny; refused input, lockout and rate limits are tested in OtpSignInTest |
 | `POST /api/v1/auth/password` | public by design (SecurityConfig.PUBLIC_AUTH_ENDPOINTS): it is how a person gets a token, so there is no persona to deny; refused input, lockout and rate limits are tested in PasswordSignInTest |
@@ -1674,6 +1677,11 @@ Allow-listed in `MatrixAllowList` with the reason; the coverage guard fails for 
 | `POST /api/v1/classroom/webhooks/realtimekit` | public by design (SecurityConfig.PUBLIC_WEBHOOK_ENDPOINTS): the video provider calls it server to server and its RSA signature over the raw body is the credential (bearer headers are ignored), so there is no persona to allow or deny; forged, tampered, re-serialized, unsigned, replayed, oversized and unknown-meeting notices and the fail-closed rate limit are tested in ClassroomWebhookTest, leaks in ClassroomNoSecretLeakTest |
 | `POST /api/v1/invitations/accept` | public by design (SecurityConfig): accepts an invitation with its token and a one-time code; tested in GuardianInvitationFlowTest and InvitationAccountSafetyTest |
 | `POST /api/v1/invitations/otp` | public by design (SecurityConfig): a guardian invited by a school proves a phone or e-mail before having an account; the invitation token is the credential; tested in GuardianInvitationFlowTest and InvitationAccountSafetyTest |
+| `POST /api/v1/me/mfa/disable` | needs a sign-in but acts only on the caller's own second factor (no id in the path), and would switch the shared personas' second factor on or off for the other cases: tested by SecondFactorTest#switchingOffNeedsAFreshCodeAndEndsTheOtherSessions |
+| `POST /api/v1/me/mfa/recovery-codes` | needs a sign-in but acts only on the caller's own second factor (no id in the path), and would switch the shared personas' second factor on or off for the other cases: tested by SecondFactorTest#recoveryCodesWorkOnceAndCanBeReplaced |
+| `POST /api/v1/me/mfa/totp` | needs a sign-in but acts only on the caller's own second factor (no id in the path), and would switch the shared personas' second factor on or off for the other cases: tested by SecondFactorTest#enrolmentShowsTheSecretOnceAndNeedsAFirstCode and #anAccountManagedByASchoolCannotEnrol |
+| `POST /api/v1/me/mfa/totp/confirm` | needs a sign-in but acts only on the caller's own second factor (no id in the path), and would switch the shared personas' second factor on or off for the other cases: tested by SecondFactorTest#enrolmentShowsTheSecretOnceAndNeedsAFirstCode and #aShownSecretWaitsFifteenMinutesForItsFirstCode |
+| `POST /api/v1/me/mfa/verify` | needs a sign-in but acts only on the caller's own second factor (no id in the path), and would switch the shared personas' second factor on or off for the other cases: tested by SecondFactorTest#everySessionOfAnEnrolledAccountMustProveTheFactor, #aCodeIsNeverAcceptedTwice and #codeChecksAreLimitedPerAccount |
 | `POST /api/v1/payments/webhooks/{provider}` | public by design (SecurityConfig.PUBLIC_WEBHOOK_ENDPOINTS): a payment provider calls it server to server and its signature is the credential (bearer headers are ignored), so there is no persona to allow or deny; forged, replayed, stale, oversized and unknown-provider webhooks, the rate limit and a provider outage are tested in PaymentWebhookTest, leaks in PaymentNoSecretLeakTest |
 | `POST /api/v1/sms/receipts/{providerId}` | public by design (SecurityConfig.PUBLIC_WEBHOOK_ENDPOINTS): an SMS provider calls it server to server and its HMAC signature or shared token is the credential (bearer headers are ignored), so there is no persona to allow or deny; forged, replayed, oversized, unknown-provider and unsigned receipts and the rate limit are tested in SmsReceiptTest |
 
@@ -1696,6 +1704,7 @@ covered, the successful path is not part of the matrix.
 | `POST /api/v1/notifications/{id}/read` |
 | `POST /api/v1/platform/sms/alerts/{id}/acknowledge` |
 | `POST /api/v1/platform/tutoring/bookings/{bookingId}/reschedule` |
+| `POST /api/v1/platform/users/{userId}/mfa/reset` |
 | `POST /api/v1/safeguarding/incidents/{incidentId}/assign` |
 | `POST /api/v1/schools/{schoolId}/billing/invoices` |
 | `POST /api/v1/schools/{schoolId}/billing/trial` |

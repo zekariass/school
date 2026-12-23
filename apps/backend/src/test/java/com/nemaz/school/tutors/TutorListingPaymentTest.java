@@ -163,10 +163,10 @@ class TutorListingPaymentTest extends TutorListingTestSupport {
 		this.clock.advance(Duration.ofSeconds(5));
 		// the open invoice stays at the price it was issued at, in the database as well
 		assertThat(call(HttpMethod.GET, SUBSCRIPTION + "/invoices/" + first, tutor, null, 200).get("amountMinor").asLong()).isEqualTo(100_000);
-		assertThatThrownBy(() -> this.jdbc.update("update platform_invoices set amount_minor = 180000 where id = ?", first)).hasMessageContaining("append-only");
-		assertThatThrownBy(() -> this.jdbc.update("update platform_invoices set price_id = (select id from plan_prices where amount_minor = 180000) where id = ?",
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update platform_invoices set amount_minor = 180000 where id = ?", first)).hasMessageContaining("append-only");
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update platform_invoices set price_id = (select id from plan_prices where amount_minor = 180000) where id = ?",
 				first)).hasMessageContaining("append-only");
-		assertThatThrownBy(() -> this.jdbc.update("delete from platform_invoices where id = ?", first)).hasMessageContaining("append-only");
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("delete from platform_invoices where id = ?", first)).hasMessageContaining("append-only");
 		UUID payment = id(startPayment(tutor, first, 201), "id");
 		assertThat(this.jdbc.queryForObject("select amount_minor from payments where id = ?", Long.class, payment)).isEqualTo(100_000);
 		this.provider.succeed(reference(payment));

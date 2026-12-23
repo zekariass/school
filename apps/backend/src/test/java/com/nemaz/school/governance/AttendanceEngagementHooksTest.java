@@ -87,7 +87,7 @@ class AttendanceEngagementHooksTest extends HookTestSupport {
 		assertThat(teacher).contains("rollsTaken").doesNotContain(w.abel().toString(), "Fever");
 
 		// an ordinary transaction can never delete the ledger, only the erasure's own transaction opens the hatch
-		assertThatThrownBy(() -> this.tx.executeWithoutResult((s) -> this.jdbc.update("delete from attendance_checkins where id = ?", w.abelCheckin())))
+		assertThatThrownBy(() -> this.tx.executeWithoutResult((s) -> this.databaseAdmin.jdbc().update("delete from attendance_checkins where id = ?", w.abelCheckin())))
 			.hasMessageContaining("attendance_checkins is append-only");
 
 		assertThat(erase("attendance", w.abel()).outcome()).isEqualTo(ErasureResult.Outcome.ERASED);
@@ -103,7 +103,7 @@ class AttendanceEngagementHooksTest extends HookTestSupport {
 		assertThat(count("select count(*) from absence_reports where student_id = ?", w.bethlehem())).isEqualTo(1);
 		assertThat(count("select count(*) from attendance_sessions where id = ?", w.session())).isEqualTo(1);
 		// the hatch closed with the transaction: the ledger is guarded again
-		assertThatThrownBy(() -> this.jdbc.update("delete from attendance_checkins where id = ?", w.bethCheckin()))
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("delete from attendance_checkins where id = ?", w.bethCheckin()))
 			.hasMessageContaining("attendance_checkins is append-only");
 		assertThat(erase("attendance", w.abel()).outcome()).isEqualTo(ErasureResult.Outcome.NOTHING_HELD);
 
@@ -201,7 +201,7 @@ class AttendanceEngagementHooksTest extends HookTestSupport {
 		assertThat(count("select count(*) from point_balances where student_id = ?", w.abel())).isZero();
 		assertThat(count("select count(*) from student_badges where student_id = ?", w.abel())).isZero();
 		assertThat(count("select count(*) from point_transactions where student_id = ?", w.bethlehem())).isEqualTo(1);
-		assertThatThrownBy(() -> this.jdbc.update("delete from point_transactions where student_id = ?", w.bethlehem()))
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("delete from point_transactions where student_id = ?", w.bethlehem()))
 			.hasMessageContaining("point_transactions is append-only");
 		assertThat(erase("engagement", w.abel()).outcome()).isEqualTo(ErasureResult.Outcome.NOTHING_HELD);
 

@@ -11,8 +11,9 @@ import java.util.Map;
  * and nothing for a category without a policy;</li>
  * <li>works in short transactions, each of which first calls {@link LegalHolds#inForce()} (the shared hold lock) and skips
  * every row of a held person or school, and media under {@code media.legal_hold};</li>
- * <li>is idempotent (a second run finds nothing), logs counts only, and deletes from an append-only table only through the
- * transaction-local retention escape hatch of those tables (the class must be listed in {@code AppendOnlyTablesTest}).</li>
+ * <li>is idempotent (a second run finds nothing), logs counts only, and deletes from an append-only table only through that
+ * table's SECURITY DEFINER purge function in the database ({@code purge_*}, U-52: the runtime role may not delete from it; the
+ * class must be listed in {@code AppendOnlyTablesTest}).</li>
  * </ul>
  */
 public interface RetentionPurge {

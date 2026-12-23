@@ -338,9 +338,8 @@ class TutorReviewsTest extends ReviewTestSupport {
 			assertThat(this.jdbc.queryForObject("select count(*) from tutor_reviews where grade::text like '%SCHOOL-OWN-NAME%'", Integer.class)).isZero();
 		}
 		finally {
-			this.tx.executeWithoutResult((status) -> {
-				this.jdbc.execute("set local session_replication_role = replica");
-				this.jdbc.update("delete from tutor_reviews");
+			this.databaseAdmin.withoutTriggers((admin) -> {
+				admin.update("delete from tutor_reviews");
 			});
 			dropLevels();
 		}

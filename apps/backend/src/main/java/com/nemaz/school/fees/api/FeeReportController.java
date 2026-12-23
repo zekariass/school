@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.fees.application.FeeReportModels.AccessView;
 import com.nemaz.school.fees.application.FeeReportModels.ArrearsReport;
@@ -67,6 +68,7 @@ public class FeeReportController {
 	}
 
 	@GetMapping(BASE + "/arrears.csv")
+	@RequiresStepUp
 	@Operation(operationId = "exportFeeArrearsReport", summary = "Arrears and ageing as a CSV download." + CSV_RULES,
 			responses = @ApiResponse(responseCode = "200", content = @Content(mediaType = "text/csv", schema = @Schema(type = "string"))))
 	public ResponseEntity<byte[]> exportArrears(@PathVariable UUID schoolId) {
@@ -82,6 +84,7 @@ public class FeeReportController {
 	}
 
 	@GetMapping(BASE + "/collections.csv")
+	@RequiresStepUp
 	@Operation(operationId = "exportFeeCollectionReport", summary = "The collection summary as a CSV download." + CSV_RULES,
 			responses = @ApiResponse(responseCode = "200", content = @Content(mediaType = "text/csv", schema = @Schema(type = "string"))))
 	public ResponseEntity<byte[]> exportCollections(@PathVariable UUID schoolId,
@@ -101,6 +104,7 @@ public class FeeReportController {
 	}
 
 	@GetMapping(BASE + "/cash-book.csv")
+	@RequiresStepUp
 	@Operation(operationId = "exportFeeCashBook", summary = "The cash book's entries as a CSV download." + CSV_RULES,
 			responses = @ApiResponse(responseCode = "200", content = @Content(mediaType = "text/csv", schema = @Schema(type = "string"))))
 	public ResponseEntity<byte[]> exportCashBook(@PathVariable UUID schoolId,
@@ -118,6 +122,7 @@ public class FeeReportController {
 	}
 
 	@GetMapping(BASE + "/receipt-register.csv")
+	@RequiresStepUp
 	@Operation(operationId = "exportFeeReceiptRegister", summary = "The receipts register of a year as a CSV download." + CSV_RULES,
 			responses = @ApiResponse(responseCode = "200", content = @Content(mediaType = "text/csv", schema = @Schema(type = "string"))))
 	public ResponseEntity<byte[]> exportRegister(@PathVariable UUID schoolId, @RequestParam(required = false) Integer year) {
@@ -131,6 +136,7 @@ public class FeeReportController {
 	}
 
 	@GetMapping(BASE + "/students/{studentId}/statement.csv")
+	@RequiresStepUp
 	@Operation(operationId = "exportFeeStudentStatement", summary = "The student's statement as a CSV download." + CSV_RULES,
 			responses = @ApiResponse(responseCode = "200", content = @Content(mediaType = "text/csv", schema = @Schema(type = "string"))))
 	public ResponseEntity<byte[]> exportStatement(@PathVariable UUID schoolId, @PathVariable UUID studentId) {

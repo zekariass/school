@@ -237,9 +237,9 @@ class PaymentFlowApiTest extends PaymentTestSupport {
 		Persona payer = payer("ledger-payer");
 		UUID id = open(payer, 800);
 		UUID tx = this.jdbc.queryForObject("select id from payment_transactions where payment_id = ?", UUID.class, id);
-		assertThatThrownBy(() -> this.jdbc.update("update payment_transactions set amount_minor = 1 where id = ?", tx))
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update payment_transactions set amount_minor = 1 where id = ?", tx))
 			.hasMessageContaining("payment_transactions is append-only");
-		assertThatThrownBy(() -> this.jdbc.update("delete from payment_transactions where id = ?", tx))
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("delete from payment_transactions where id = ?", tx))
 			.hasMessageContaining("payment_transactions is append-only");
 		assertThat(count("select count(*) from payment_transactions where id = ?", tx)).isEqualTo(1);
 	}
@@ -248,7 +248,7 @@ class PaymentFlowApiTest extends PaymentTestSupport {
 	void theDatabaseRefusesASuccessWithoutVerification() throws Exception {
 		Persona payer = payer("check-payer");
 		UUID id = open(payer, 600);
-		assertThatThrownBy(() -> this.jdbc.update("update payments set status = 'SUCCEEDED', completed_at = now() where id = ?", id))
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update payments set status = 'SUCCEEDED', completed_at = now() where id = ?", id))
 			.hasMessageContaining("ck_payments_success_verified");
 		assertThat(status(id)).isEqualTo("PENDING");
 	}

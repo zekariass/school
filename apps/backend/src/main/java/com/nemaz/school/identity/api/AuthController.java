@@ -7,13 +7,17 @@ import com.nemaz.school.identity.application.Destination.Channel;
 import com.nemaz.school.identity.application.Emails;
 import com.nemaz.school.identity.application.IdentityProperties;
 import com.nemaz.school.identity.application.LoginCodeSignInService;
+import com.nemaz.school.identity.application.MfaService;
 import com.nemaz.school.identity.application.OtpSignInService;
 import com.nemaz.school.identity.application.PasswordSignInService;
 import com.nemaz.school.identity.application.PhoneInputs;
+import com.nemaz.school.identity.application.SignInResult;
 import com.nemaz.school.identity.application.TokenService;
 import com.nemaz.school.identity.application.TokenService.TokenPair;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -53,8 +57,11 @@ public class AuthController {
 
 	private final PhoneInputs phones;
 
+	private final MfaService mfa;
+
 	AuthController(OtpSignInService otp, PasswordSignInService passwords, LoginCodeSignInService loginCodes,
-			TokenService tokens, IdentityProperties props, PhoneInputs phones) {
+			TokenService tokens, IdentityProperties props, PhoneInputs phones, MfaService mfa) {
+		this.mfa = mfa;
 		this.phones = phones;
 		this.otp = otp;
 		this.passwords = passwords;
@@ -75,17 +82,37 @@ public class AuthController {
 	}
 
 	@PostMapping("/otp/verify")
-	@Operation(operationId = "verifyOtp", summary = "Exchange a one-time code for tokens")
-	public ResponseEntity<TokenResponse> verifyOtp(@Valid @RequestBody OtpVerifyRequest r) {
+	@Operation(operationId = "verifyOtp", summary = """
+			Exchange a one-time code for tokens (200). An account with a second factor (U-51) gets 202 with a challenge instead: \
+			answer it at POST /auth/mfa/verify""")
+	@ApiResponse(responseCode = "200", description = "Signed in", content = @Content(schema = @Schema(implementation = TokenResponse.class)))
+	@ApiResponse(responseCode = "202", description = "The second factor is needed",
+			content = @Content(schema = @Schema(implementation = SecondFactorChallengeResponse.class)))
+	public ResponseEntity<Object> verifyOtp(@Valid @RequestBody OtpVerifyRequest r) {
 		Destination destination = destination(r.phone(), r.email(), r.country())
 			.orElseThrow(() -> ApiException.badRequest("auth.invalid_code"));
-		return tokenResponse(this.otp.verify(destination, r.code()));
+		return signInResponse(this.otp.verify(destination, r.code()));
 	}
 
 	@PostMapping("/password")
-	@Operation(operationId = "signInWithPassword", summary = "Sign in with email, phone or username and a password")
-	public ResponseEntity<TokenResponse> password(@Valid @RequestBody PasswordSignInRequest r) {
-		return tokenResponse(this.passwords.signIn(r.identifier(), r.country(), r.password()));
+	@Operation(operationId = "signInWithPassword", summary = """
+			Sign in with email, phone or username and a password (200). An account with a second factor (U-51) gets 202 with a \
+			challenge instead: answer it at POST /auth/mfa/verify""")
+	@ApiResponse(responseCode = "200", description = "Signed in", content = @Content(schema = @Schema(implementation = TokenResponse.class)))
+	@ApiResponse(responseCode = "202", description = "The second factor is needed",
+			content = @Content(schema = @Schema(implementation = SecondFactorChallengeResponse.class)))
+	public ResponseEntity<Object> password(@Valid @RequestBody PasswordSignInRequest r) {
+		return signInResponse(this.passwords.signIn(r.identifier(), r.country(), r.password()));
+	}
+
+	@PostMapping("/mfa/verify")
+	@Operation(operationId = "verifySecondFactor", summary = """
+			Finish a sign-in with the second factor (U-51): the challenge token of the 202 answer and a code of the authenticator app \
+			(6 digits) or an unused recovery code. 400 mfa.invalid_code while attempts are left; 400 mfa.challenge_invalid when the \
+			challenge is unknown, used, expired or out of attempts (sign in again). Rate limited per address and per account (429 \
+			with Retry-After; 503 rate_limit.unavailable without Redis)""")
+	public ResponseEntity<TokenResponse> verifySecondFactor(@Valid @RequestBody SecondFactorVerifyRequest r) {
+		return tokenResponse(this.mfa.completeChallenge(r.challengeToken(), r.code()));
 	}
 
 	@PostMapping("/login-code")
@@ -128,6 +155,20 @@ public class AuthController {
 			return this.phones.toE164(phone, country).map((p) -> new Destination(Channel.SMS, p));
 		}
 		return Emails.normalize(email).map((e) -> new Destination(Channel.EMAIL, e));
+	}
+
+	private static ResponseEntity<Object> signInResponse(SignInResult result) {
+		return switch (result) {
+			case SignInResult.Tokens t -> ResponseEntity.ok()
+				.cacheControl(CacheControl.noStore())
+				.header("Pragma", "no-cache")
+				.body(TokenResponse.of(t.tokens()));
+			case SignInResult.SecondFactorNeeded c -> ResponseEntity.status(HttpStatus.ACCEPTED)
+				.cacheControl(CacheControl.noStore())
+				.header("Pragma", "no-cache")
+				.body(new SecondFactorChallengeResponse(c.challenge().token(), c.challenge().expiresIn(),
+						java.util.List.of("TOTP", "RECOVERY_CODE")));
+		};
 	}
 
 	private static ResponseEntity<TokenResponse> tokenResponse(TokenPair pair) {
@@ -199,9 +240,39 @@ public class AuthController {
 			@NotNull @Schema(description = "Seconds until the refresh token expires if unused") long refreshTokenExpiresIn,
 			@NotNull @Schema(allowableValues = "Bearer") String tokenType) {
 
+		static TokenResponse of(TokenPair pair) {
+			return new TokenResponse(pair.accessToken(), pair.accessTokenExpiresIn(), pair.refreshToken(), pair.refreshTokenExpiresIn(),
+					"Bearer");
+		}
+
 		@Override
 		public String toString() {
 			return "TokenResponse[redacted]";
+		}
+
+	}
+
+	@Schema(description = "U-51: the first factor was right and the account has a second factor. Keep the challenge token out of URLs, "
+			+ "storage and logs; it works once, for expiresIn seconds")
+	public record SecondFactorChallengeResponse(@NotNull String challengeToken,
+			@NotNull @Schema(description = "Seconds the challenge stays valid") long expiresIn,
+			@NotNull @Schema(description = "What may answer it: TOTP (a code of the authenticator app) and RECOVERY_CODE") java.util.List<String> methods) {
+
+		@Override
+		public String toString() {
+			return "SecondFactorChallengeResponse[redacted]";
+		}
+
+	}
+
+	public record SecondFactorVerifyRequest(
+			@NotBlank(message = "validation.required") @Size(max = 64, message = "validation.tooLong") String challengeToken,
+			@NotBlank(message = "validation.required") @Size(max = 32,
+					message = "validation.tooLong") @Schema(description = "6 digits of the authenticator app, or a recovery code such as abcde-fghjk") String code) {
+
+		@Override
+		public String toString() {
+			return "SecondFactorVerifyRequest[redacted]";
 		}
 
 	}

@@ -1,6 +1,7 @@
 import { isProblemDetail, type components } from "@school/api-client";
 import { getBrowserApi } from "@/lib/api-client";
 import { ApiRequestError, retryAfterOf, unwrap } from "@/lib/api-error";
+import { stepUpFetch } from "@/lib/step-up";
 
 /**
  * The fee reports (M31d). Every figure is the API's: nothing is added, split or filtered here. Addresses carry ids, dates
@@ -99,7 +100,7 @@ export async function fetchStatementReport(schoolId: string, studentId: string) 
 /** A CSV as a Blob through the BFF, never cached. A refusal throws with the API's problem (and `Retry-After` for 429). */
 async function downloadCsv(schoolId: string, file: string, query: Record<string, string> = {}): Promise<Blob> {
   const search = new URLSearchParams(query).toString();
-  const response = await fetch(
+  const response = await stepUpFetch(
     `${window.location.origin}/api/bff/api/v1/schools/${encodeURIComponent(schoolId)}/fees/reports/${file}${search ? `?${search}` : ""}`,
     { cache: "no-store", headers: { Accept: "text/csv, application/problem+json", "Accept-Language": document.documentElement.lang || "en" } },
   );

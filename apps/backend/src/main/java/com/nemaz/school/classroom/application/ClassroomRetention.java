@@ -19,8 +19,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * The retention job of the classroom ({@code classroom.retention}): the first names on seats are cleared
  * {@code display-name-retention} (30 days) after the room ended (or was created); the normalized webhook events (the replay guard)
  * go after {@code webhook-event-retention} (30 days); rooms with their seats, presence and usage go after {@code room-retention}
- * (400 days), in batches, each batch in its own transaction that opens the append-only escape hatch of {@code classroom_presence}
- * for that transaction only (never a session setting, never on a request path). Idempotent, safe on several instances (ShedLock),
+ * (400 days), in batches, each batch in its own transaction; the append-only {@code classroom_presence} is deleted by the database
+ * function {@code purge_classroom_presence} (SECURITY DEFINER, U-52; never on a request path). Idempotent, safe on several instances (ShedLock),
  * logs counts only. Returns {@code Integer}: ShedLock refuses primitive return types.
  */
 @Component
@@ -77,11 +77,8 @@ public class ClassroomRetention {
 					return 0;
 				}
 				UUID[] batch = ids.toArray(UUID[]::new);
-				this.jdbc.sql("select set_config('school.retention_purge', 'on', true)").query().listOfRows();
-				this.jdbc.sql("""
-						delete from classroom_presence where seat_id in (select id from classroom_seats where room_id = any(:ids))""")
-					.param("ids", batch)
-					.update();
+				// the append-only classroom_presence of the rooms' seats, through the SECURITY DEFINER purge (U-52)
+				this.jdbc.sql("select purge_classroom_presence(:ids)").param("ids", batch).query(Integer.class).single();
 				this.jdbc.sql("delete from classroom_usage where room_id = any(:ids)").param("ids", batch).update();
 				this.jdbc.sql("delete from classroom_seats where room_id = any(:ids)").param("ids", batch).update();
 				return this.jdbc.sql("delete from classroom_rooms where id = any(:ids)").param("ids", batch).update();

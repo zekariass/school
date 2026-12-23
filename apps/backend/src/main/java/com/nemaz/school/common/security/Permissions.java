@@ -322,6 +322,13 @@ public final class Permissions {
 	 */
 	public static final String PLATFORM_PAYMENTS_RECONCILE = "platform.payments.reconcile";
 
+	// u51 second factor
+	/**
+	 * Remove the second factor of another account (U-51: a lost phone): every session of the account ends, its owner is told, the
+	 * reset is audited with a reason code and needs the administrator's own fresh second factor. Platform administrators only.
+	 */
+	public static final String PLATFORM_USERS_MFA_RESET = "platform.users.mfa_reset";
+
 	// --- t3 fees (M31a, Database_Design 4.36) ---
 
 	/** Read the school's fee set-up, invoice runs, invoices and student statements. */
@@ -426,7 +433,9 @@ public final class Permissions {
 			// d46 school payouts
 			PLATFORM_SCHOOL_PAYOUTS_MANAGE,
 			// m29 payment reconciliation
-			PLATFORM_PAYMENTS_RECONCILE);
+			PLATFORM_PAYMENTS_RECONCILE,
+			// u51 second factor
+			PLATFORM_USERS_MFA_RESET);
 
 	private Permissions() {
 	}
