@@ -3,6 +3,7 @@ package com.nemaz.school.engagement.api;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.engagement.application.PointReports;
@@ -50,6 +51,7 @@ public class PointReportController {
 	}
 
 	@GetMapping("/api/v1/schools/{schoolId}/points/report.csv")
+	@RequiresStepUp
 	@Operation(operationId = "exportPointsReport",
 			summary = "The same report as a CSV download: UTF-8 with a byte order mark, CRLF line ends, headers in the caller's language, spreadsheet formulas neutralized, sorted by student name. Audited, rate limited (10 per 10 minutes, 429 points.export_rate_limited), at most 50000 rows",
 			responses = @ApiResponse(responseCode = "200", content = @Content(mediaType = "text/csv", schema = @Schema(type = "string"))))

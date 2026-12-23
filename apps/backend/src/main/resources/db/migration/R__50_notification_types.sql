@@ -422,3 +422,17 @@ on conflict (code) do update
       description = excluded.description,
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+-- u51 second factor: a sign-in on a device the account had not used before (to the owner; one generic text, never the device, the
+-- address, the place or the time). Not switchable, like SIGN_IN_CHANGED (which also carries the second-factor changes).
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('SIGN_IN_NEW_DEVICE', 'ACCOUNT', '{IN_APP,PUSH}', false, false, 'The account was signed in to on a device it had not used before (to the owner; generic text, never the device or where)', false, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;

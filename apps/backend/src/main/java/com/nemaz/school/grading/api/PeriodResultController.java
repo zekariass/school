@@ -2,6 +2,7 @@ package com.nemaz.school.grading.api;
 
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.grading.application.MarklistModels.PeriodResultUpdateRequest;
 import com.nemaz.school.grading.application.MarklistModels.PeriodResultView;
@@ -82,6 +83,7 @@ public class PeriodResultController {
 	}
 
 	@GetMapping("/period-results/report.csv")
+	@RequiresStepUp
 	@Operation(operationId = "exportPeriodResults",
 			summary = "The class's period results as a CSV download (name order; rank columns only where staff may see ranks). Audited, rate limited (10 per 10 minutes, 429 grading.export_rate_limited)",
 			responses = @ApiResponse(responseCode = "200", content = @Content(mediaType = "text/csv", schema = @Schema(type = "string"))))

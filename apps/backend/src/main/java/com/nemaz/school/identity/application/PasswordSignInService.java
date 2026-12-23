@@ -64,10 +64,16 @@ public class PasswordSignInService {
 
 	private final PhoneInputs phones;
 
+	private final MfaService mfa;
+
+	private final SignInDevices devices;
+
 	PasswordSignInService(UserRepository users, PasswordCredentialRepository credentials, PasswordEncoder encoder,
 			TokenService tokens, java.util.List<com.nemaz.school.identity.ManagedAccountPolicy> managedPolicies,
 			AuthRateLimits limits, AuditLog audit, IdentityProperties props, Clock clock, TransactionTemplate tx,
-			PhoneInputs phones) {
+			PhoneInputs phones, MfaService mfa, SignInDevices devices) {
+		this.mfa = mfa;
+		this.devices = devices;
 		this.phones = phones;
 		this.users = users;
 		this.credentials = credentials;
@@ -84,18 +90,19 @@ public class PasswordSignInService {
 		this.dummyHash = encoder.encode(Base64.getEncoder().encodeToString(random));
 	}
 
-	public TokenPair signIn(String identifier, String country, String password) {
+	/** Tokens, or (U-51) a second-factor challenge when the account has a second factor. */
+	public SignInResult signIn(String identifier, String country, String password) {
 		String normalized = normalizeIdentifier(identifier, country);
 		this.limits.password(normalized, ClientRequests.ip());
 		String checked = (password != null && password.length() <= MAX_PASSWORD_LENGTH) ? password : "";
-		TokenPair result = this.tx.execute((status) -> attempt(normalized, checked).orElse(null));
+		SignInResult result = this.tx.execute((status) -> attempt(normalized, checked).orElse(null));
 		if (result == null) {
 			throw ApiException.badRequest("auth.invalid_credentials");
 		}
 		return result;
 	}
 
-	private Optional<TokenPair> attempt(String identifier, String password) {
+	private Optional<SignInResult> attempt(String identifier, String password) {
 		User user = lookup(identifier).orElse(null);
 		if (user != null && user.getAccountType() == AccountType.MANAGED
 				&& !this.managedPolicies.stream().allMatch((p) -> p.mayUsePassword(user.getId()))) {
@@ -135,17 +142,24 @@ public class PasswordSignInService {
 			credential.rehash(this.encoder.encode(password));
 		}
 		this.credentials.save(credential);
-		user.signedIn(now);
-		this.users.save(user);
-		TokenPair pair = this.tokens.startSession(user.getId(), AuthMethod.PASSWORD);
 		this.audit.record(AuditEntry.of("auth.password.sign_in", AuditOutcome.SUCCESS)
 			.actor(user.getId())
 			.target("user", user.getId())
 			.metadata("identifier", Masking.identifier(identifier)));
-		return Optional.of(pair);
+		// U-51: an account with a second factor gets a challenge, not tokens (the sign-in finishes at POST /auth/mfa/verify)
+		Optional<MfaService.IssuedChallenge> second = this.mfa.issueChallenge(user.getId(), AuthMethod.PASSWORD);
+		if (second.isPresent()) {
+			return Optional.of(new SignInResult.SecondFactorNeeded(second.get()));
+		}
+		boolean signedInBefore = user.getLastLoginAt() != null;
+		user.signedIn(now);
+		this.users.save(user);
+		TokenPair pair = this.tokens.startSession(user.getId(), AuthMethod.PASSWORD);
+		this.devices.signedIn(user.getId(), signedInBefore);
+		return Optional.of(new SignInResult.Tokens(pair));
 	}
 
-	private Optional<TokenPair> fail(String identifier, User user, AuditOutcome outcome, String reason) {
+	private <T> Optional<T> fail(String identifier, User user, AuditOutcome outcome, String reason) {
 		AuditEntry entry = AuditEntry.of("auth.password.sign_in", outcome)
 			.actor(null)
 			.metadata("identifier", Masking.identifier(identifier))

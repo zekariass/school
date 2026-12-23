@@ -3,6 +3,7 @@ package com.nemaz.school.safeguarding.api;
 import java.util.List;
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.safeguarding.application.LeadService;
 import com.nemaz.school.safeguarding.application.SafeguardingModels.CapabilityView;
@@ -47,6 +48,7 @@ public class LeadController {
 	}
 
 	@PostMapping("/api/v1/schools/{schoolId}/safeguarding/leads")
+	@RequiresStepUp
 	@ResponseStatus(HttpStatus.CREATED)
 	@Operation(operationId = "designateSafeguardingLead", summary = """
 			Designate an ACTIVE staff member (the principal may be one) as safeguarding lead (school.staff.manage). Grants the \
@@ -56,6 +58,7 @@ public class LeadController {
 	}
 
 	@DeleteMapping("/api/v1/schools/{schoolId}/safeguarding/leads/{userId}")
+	@RequiresStepUp
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Operation(operationId = "removeSafeguardingLead", summary = "Remove a lead (school.staff.manage). The last lead cannot be removed while the school has student messaging or contributions on (409 safeguarding.last_lead_required)")
 	public void remove(@PathVariable UUID schoolId, @PathVariable UUID userId) {

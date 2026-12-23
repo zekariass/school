@@ -21,6 +21,7 @@ import com.nemaz.school.identity.domain.UserStatus;
 import com.nemaz.school.identity.infrastructure.AccessTokenKeys;
 import com.nemaz.school.identity.infrastructure.AuthSessionStore;
 import com.nemaz.school.identity.infrastructure.AuthSessionStore.Session;
+import com.nemaz.school.identity.infrastructure.MfaStore;
 import com.nemaz.school.identity.infrastructure.SessionDenyList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -82,9 +83,12 @@ public class TokenService {
 
 	private final ApplicationEventPublisher events;
 
+	private final MfaStore mfa;
+
 	TokenService(JwtEncoder encoder, AccessTokenKeys keys, AuthSessionStore sessions, SessionDenyList denyList,
 			UserSnapshotCache users, AuditLog audit, IdentityProperties props, Clock clock, TransactionTemplate tx,
-			ApplicationEventPublisher events) {
+			ApplicationEventPublisher events, MfaStore mfa) {
+		this.mfa = mfa;
 		this.encoder = encoder;
 		this.keys = keys;
 		this.sessions = sessions;
@@ -100,6 +104,15 @@ public class TokenService {
 	/** Starts a new session family for a user who just signed in (joins the caller's transaction). */
 	@Transactional
 	public TokenPair startSession(UUID userId, AuthMethod method) {
+		return startSession(userId, method, false);
+	}
+
+	/**
+	 * Starts a new session family; {@code secondFactorProved} records that the sign-in passed the second factor (U-51), so the new
+	 * family counts as verified ({@code auth_session_mfa}) and may take step-up actions for the step-up window.
+	 */
+	@Transactional
+	public TokenPair startSession(UUID userId, AuthMethod method, boolean secondFactorProved) {
 		Instant now = this.clock.instant();
 		UUID familyId = Ids.newId();
 		String refreshToken = newRefreshToken();
@@ -107,6 +120,9 @@ public class TokenService {
 				: this.props.sessions().absoluteTtl());
 		this.sessions.insert(Ids.newId(), userId, Hashes.sha256Hex(refreshToken), familyId, method.name(),
 				ClientRequests.userAgent(), ClientRequests.ip(), now, expiresAt);
+		if (secondFactorProved) {
+			this.mfa.markVerified(familyId, userId, now);
+		}
 		return pair(userId, familyId, refreshToken, now, expiresAt, method.name());
 	}
 

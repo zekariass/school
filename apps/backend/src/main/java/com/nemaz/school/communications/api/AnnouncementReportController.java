@@ -2,6 +2,7 @@ package com.nemaz.school.communications.api;
 
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.communications.application.AnnouncementModels.AnnouncementRecipientView;
@@ -62,6 +63,7 @@ public class AnnouncementReportController {
 	}
 
 	@GetMapping(BASE + "/report.csv")
+	@RequiresStepUp
 	@Operation(operationId = "exportAnnouncementReport",
 			summary = "The recipient list as a CSV download: UTF-8 with a byte order mark, CRLF line ends, headers in the caller's language, spreadsheet formulas neutralized, no contact details, sorted by name. Audited, rate limited (10 per 10 minutes, 429 announcement.export_rate_limited), at most 20000 rows (422 announcement.export_too_large)",
 			responses = @ApiResponse(responseCode = "200", content = @Content(mediaType = "text/csv", schema = @Schema(type = "string"))))

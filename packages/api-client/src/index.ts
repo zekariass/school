@@ -4,6 +4,7 @@ import type { components, paths } from './generated/schema';
 
 export type { components, paths };
 export type ProblemDetail = components['schemas']['ProblemDetail'];
+export { stepUpReasonOf, withStepUp, type StepUpPrompt, type StepUpReason } from './step-up';
 
 export interface ApiClientOptions {
   /** Backend origin, e.g. "http://localhost:8080". */
