@@ -93,20 +93,20 @@ class TutorListingGuardsTest extends TutorListingTestSupport {
 		// a paid invoice keeps its payment, its time and its period, and is not marked void without being voided
 		for (String change : new String[] { "paid_at = now()", "period_end = period_end + 1", "period_start = period_start + 1", "paid_payment_id = null",
 				"void_reason_code = 'EXPIRED', voided_at = now()" }) {
-			assertThatThrownBy(() -> this.jdbc.update("update platform_invoices set " + change + " where id = ?", paid)).as(change).hasMessageContaining("append-only");
+			assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update platform_invoices set " + change + " where id = ?", paid)).as(change).hasMessageContaining("append-only");
 		}
 		// an invoice the platform voided (not an expiry) is never paid again; one that expired can be
 		UUID open = id(invoice(tutor, 201), "id");
 		call(HttpMethod.POST, BILLING + "/invoices/" + open + "/void", admin(), map("reasonCode", "OTHER"), 200);
-		assertThatThrownBy(() -> this.jdbc.update("update platform_invoices set status = 'PAID', paid_at = now(), paid_payment_id = ? where id = ?", payment, open))
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update platform_invoices set status = 'PAID', paid_at = now(), paid_payment_id = ? where id = ?", payment, open))
 			.hasMessageContaining("cannot become");
 		// and a paid one can only be voided
-		assertThatThrownBy(() -> this.jdbc.update("update platform_invoices set status = 'ISSUED' where id = ?", paid)).hasMessageContaining("cannot become");
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update platform_invoices set status = 'ISSUED' where id = ?", paid)).hasMessageContaining("cannot become");
 		call(HttpMethod.POST, BILLING + "/invoices/" + paid + "/void", admin(), map("reasonCode", "REFUNDED"), 200);
 		assertThat(this.jdbc.queryForObject("select paid_payment_id from platform_invoices where id = ?", UUID.class, paid)).isEqualTo(payment);
 		// the settlement ledger refuses edits and deletes
-		assertThatThrownBy(() -> this.jdbc.update("update platform_invoice_payments set outcome = 'SURPLUS' where payment_id = ?", payment)).hasMessageContaining("append-only");
-		assertThatThrownBy(() -> this.jdbc.update("delete from platform_invoice_payments where payment_id = ?", payment)).hasMessageContaining("append-only");
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update platform_invoice_payments set outcome = 'SURPLUS' where payment_id = ?", payment)).hasMessageContaining("append-only");
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("delete from platform_invoice_payments where payment_id = ?", payment)).hasMessageContaining("append-only");
 	}
 
 	@Test

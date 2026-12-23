@@ -198,11 +198,14 @@ public final class TimetableModels {
 			A lesson of a DRAFT version: a class has a subject in a period (a LESSON period of the version's bell schedule) on a weekday (1 = Monday to 7), \
 			optionally in a room and with up to four teachers (at most one LEAD; the first is the LEAD when no role is given). A class, a teacher and a \
 			room can each be in one place per weekday and period: a clash is 409 timetable.clash_class, timetable.clash_teacher or timetable.clash_room, \
-			with the clashes in the problem's 'clashes' member. PUT replaces the lesson (this is how a lesson is moved).""")
+			with the clashes in the problem's 'clashes' member. A teacher the school marked unavailable in that period (teacher availability, M38) \
+			is a 409 timetable.teacher_unavailable with the slots in the problem's 'unavailable' member, unless acknowledgeUnavailable is true \
+			(the school knows better: the lesson is then placed). PUT replaces the lesson (this is how a lesson is moved).""")
 	public record EntryRequest(@NotNull(message = "validation.required") UUID classId,
 			@NotNull(message = "validation.required") UUID subjectId, UUID roomId,
 			@NotNull(message = "validation.required") @Min(1) @Max(7) Integer weekday,
-			@NotNull(message = "validation.required") UUID periodId, @Size(max = 4) List<@Valid EntryTeacherRequest> teachers) {
+			@NotNull(message = "validation.required") UUID periodId, @Size(max = 4) List<@Valid EntryTeacherRequest> teachers,
+			@Schema(description = "True places the lesson although a teacher is marked unavailable in that period; absent or false refuses it with 409 timetable.teacher_unavailable") Boolean acknowledgeUnavailable) {
 	}
 
 	@Schema(name = "TimetableEntryCheckRequest", description = "The same as a lesson, plus the id of the lesson being moved (it does not clash with itself). Writes nothing")
@@ -233,9 +236,15 @@ public final class TimetableModels {
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID entryId, UUID teacherId) {
 	}
 
-	@Schema(name = "TimetableEntryCheck")
+	@Schema(name = "TimetableUnavailableTeacher", description = "A teacher the school marked unavailable in the lesson's weekday and period (periodNo is absent when the whole day is marked)")
+	public record UnavailableTeacher(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID teacherId,
+			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) int weekday, Integer periodNo) {
+	}
+
+	@Schema(name = "TimetableEntryCheck", description = "ok is true when nothing clashes (a teacher's unavailability is a warning: see 'unavailable', it does not change ok)")
 	public record EntryCheckView(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean ok,
-			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<Clash> clashes) {
+			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<Clash> clashes,
+			@Schema(description = "Teachers of the lesson that are marked unavailable in that period; placing the lesson needs acknowledgeUnavailable", requiredMode = Schema.RequiredMode.REQUIRED) List<UnavailableTeacher> unavailable) {
 	}
 
 	// --- coverage -----------------------------------------------------------------------------------

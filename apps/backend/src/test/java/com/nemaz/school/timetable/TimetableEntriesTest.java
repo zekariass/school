@@ -153,6 +153,59 @@ class TimetableEntriesTest extends TimetableTestSupport {
 	}
 
 	@Test
+	void aTeacherMarkedUnavailableIsRefusedUnlessTheSchoolAcknowledgesIt() throws Exception {
+		Tt t = tt("entries-unavailable");
+		UUID version = draft(t, "Term 1");
+		String url = entries(t, version);
+		// t1 cannot teach on Monday P2 and not at all on Tuesday; t2 is free
+		call(HttpMethod.PUT, t.base() + "/teacher-availability/" + t.t1(), t.admin(),
+				Map.of("unavailable", List.of(Map.of("weekday", 1, "periodNo", 2), Map.of("weekday", 2))), 200);
+		// the check reports it as a warning: nothing clashes, ok stays true
+		Map<String, Object> probe = lessonBody(t.class1A(), t.maths(), 1, t.p(2), t.room1(), t.t1());
+		JsonNode checked = call(HttpMethod.POST, url + "/check", t.admin(), probe, 200);
+		assertThat(checked.get("ok").asBoolean()).isTrue();
+		assertThat(checked.get("clashes")).isEmpty();
+		assertThat(checked.get("unavailable")).hasSize(1);
+		assertThat(checked.get("unavailable").get(0).get("teacherId").asString()).isEqualTo(t.t1().toString());
+		assertThat(checked.get("unavailable").get(0).get("weekday").asInt()).isEqualTo(1);
+		assertThat(checked.get("unavailable").get(0).get("periodNo").asInt()).isEqualTo(2);
+		// another period of the same day, another teacher, and a lesson without a teacher are fine
+		assertThat(call(HttpMethod.POST, url + "/check", t.admin(), with(probe, "periodId", t.p(1)), 200).get("unavailable")).isEmpty();
+		assertThat(call(HttpMethod.POST, url + "/check", t.admin(), lessonBody(t.class1A(), t.maths(), 1, t.p(2), null, t.t2()), 200).get("unavailable")).isEmpty();
+		assertThat(call(HttpMethod.POST, url + "/check", t.admin(), lessonBody(t.class1A(), t.maths(), 1, t.p(2), null), 200).get("unavailable")).isEmpty();
+		// placing it is refused with the slots listed, and nothing is written
+		JsonNode refused = call(HttpMethod.POST, url, t.admin(), probe, 409);
+		assertThat(refused.get("code").asString()).isEqualTo("timetable.teacher_unavailable");
+		assertThat(refused.get("unavailable")).hasSize(1);
+		assertThat(get(url, t.admin())).isEmpty();
+		// a whole unavailable day has no period number
+		JsonNode wholeDay = call(HttpMethod.POST, url + "/check", t.admin(), with(probe, "weekday", 2), 200);
+		assertThat(wholeDay.get("unavailable")).hasSize(1);
+		JsonNode dayPeriod = wholeDay.get("unavailable").get(0).get("periodNo");
+		assertThat(dayPeriod == null || dayPeriod.isNull()).isTrue();
+		// an explicit acknowledgement places it
+		UUID placed = id(call(HttpMethod.POST, url, t.admin(), with(probe, "acknowledgeUnavailable", true), 201));
+		assertThat(get(url, t.admin())).hasSize(1);
+		// a false flag is the same as none
+		assertThat(failure(HttpMethod.POST, url, t.admin(), with(lessonBody(t.class1B(), t.maths(), 2, t.p(1), null, t.t1()), "acknowledgeUnavailable", false), 409))
+			.isEqualTo("timetable.teacher_unavailable");
+		// changing the room of the lesson that was acknowledged stays quiet (the teacher is already there)
+		call(HttpMethod.PUT, url + "/" + placed, t.admin(), with(probe, "roomId", t.room2()), 200);
+		assertThat(call(HttpMethod.POST, url + "/check", t.admin(), with(with(probe, "roomId", t.room2()), "entryId", placed), 200).get("unavailable")).isEmpty();
+		// moving a lesson onto an unavailable slot is refused, and moving it with the acknowledgement works
+		UUID free = lesson(t, version, t.class1B(), t.english(), 3, t.p(1), null, t.t1());
+		Map<String, Object> move = lessonBody(t.class1B(), t.english(), 2, t.p(3), null, t.t1());
+		assertThat(failure(HttpMethod.PUT, url + "/" + free, t.admin(), move, 409)).isEqualTo("timetable.teacher_unavailable");
+		assertThat(call(HttpMethod.PUT, url + "/" + free, t.admin(), with(move, "acknowledgeUnavailable", true), 200).get("weekday").asInt()).isEqualTo(2);
+		// a clash still wins over the warning
+		assertThat(failure(HttpMethod.POST, url, t.admin(), with(lessonBody(t.class1A(), t.maths(), 1, t.p(2), null, t.t2()), "acknowledgeUnavailable", true), 409))
+			.isEqualTo("timetable.clash_class");
+		// access: another school's administrator cannot see the version, a teacher cannot manage it
+		assertThat(statusOf(HttpMethod.POST, url + "/check", t.otherAdmin(), probe)).isEqualTo(404);
+		assertThat(statusOf(HttpMethod.POST, url, t.teacher1(), probe)).isEqualTo(403);
+	}
+
+	@Test
 	void aPublishedVersionIsNotBuiltOnAndACopyStartsTheNextDraft() throws Exception {
 		Tt t = tt("entries-copy");
 		clockAt(MONDAY);

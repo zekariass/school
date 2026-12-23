@@ -26,6 +26,7 @@ import { wipeOfflineData } from '@/lib/sync/runtime';
 
 import { resolveSessionFromMe, type MeSummary } from './me-roles';
 import { OFFLINE_IDENTITY_KEY, parseOfflineIdentity, toOfflineIdentity, type OfflineIdentity } from './offline-identity';
+import { offlineIdentityStorage } from './offline-identity-storage';
 import { ROLES, isRole, type Role } from './roles';
 import {
   ACTIVE_ROLE_STORAGE_KEY,
@@ -74,7 +75,7 @@ async function readRemembered(): Promise<{ method: SignInMethod | null; role: Ro
 
 async function readOfflineIdentity(): Promise<OfflineIdentity | null> {
   try {
-    return parseOfflineIdentity(await kv.getItem(OFFLINE_IDENTITY_KEY), Date.now());
+    return parseOfflineIdentity(await offlineIdentityStorage.getItem(OFFLINE_IDENTITY_KEY), Date.now());
   } catch {
     return null;
   }
@@ -106,8 +107,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       queryClient.setQueryData(['me'], me);
       // A teacher may open the app offline next time: remember who they are (see offline-identity.ts).
       const offline = toOfflineIdentity(me, Date.now());
-      if (offline) saveQuietly(OFFLINE_IDENTITY_KEY, JSON.stringify(offline));
-      else void kv.removeItem(OFFLINE_IDENTITY_KEY).catch(() => {});
+      if (offline) {
+        // Sealed on the disk (U-55). A failure only means the next offline start asks for a connection.
+        offlineIdentityStorage.setItem(OFFLINE_IDENTITY_KEY, JSON.stringify(offline)).catch((error: unknown) => {
+          if (__DEV__) console.warn('[session] could not remember the profile for offline use', error);
+        });
+      } else void kv.removeItem(OFFLINE_IDENTITY_KEY).catch(() => {});
       dispatch({
         type,
         roles: identity.roles,

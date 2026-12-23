@@ -199,7 +199,7 @@ class GroupSessionsTest extends GroupTestSupport {
 		assertThat(wallet.get("pendingMinor").asLong()).isZero();
 		assertThat(notices(tutor.id(), "TUTORING_EARNINGS_RELEASED")).isEqualTo(2);
 		// the ledger refuses edits
-		org.assertj.core.api.Assertions.assertThatThrownBy(() -> this.jdbc.update("update tutor_wallet_entries set amount_minor = 1 where group_enrolment_id = ?", a))
+		org.assertj.core.api.Assertions.assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update tutor_wallet_entries set amount_minor = 1 where group_enrolment_id = ?", a))
 			.hasMessageContaining("tutor_wallet_entries is append-only");
 		// the refunds go through the lessons' finance steps
 		Persona finance = admin("group-settle-finance");

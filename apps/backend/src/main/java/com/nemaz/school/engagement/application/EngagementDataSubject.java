@@ -27,7 +27,7 @@ import org.springframework.stereotype.Component;
  * earned; as an awarder, only counts of what they gave (the children are not named); as a teacher, the activity templates they
  * own (title, type, instructions, items).</li>
  * <li><b>Erasure of a student:</b> the whole ledger of their points, their balances and their badges are deleted (the ledger
- * through the transaction-local hatch of {@link EngagementLedgerErasure}); rows of a school under a legal hold stay
+ * through the database purge function that {@link EngagementLedgerErasure} calls); rows of a school under a legal hold stay
  * ({@code LEGAL_HOLD}). The class totals recompute from the ledger, so a deleted child leaves the totals.</li>
  * <li><b>Erasure of an awarder or author:</b> the points they gave stay in the child's ledger with an awarder id whose account is
  * anonymized (the ledger is the child's: {@link RetainedReason#LEGAL_RECORD}); their private templates are deleted, templates

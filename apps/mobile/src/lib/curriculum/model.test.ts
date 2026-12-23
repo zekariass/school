@@ -97,14 +97,18 @@ describe('who is offered what', () => {
     expect(classOffersProgress({ role: 'TEACHER', status: 'ARCHIVED' }, { enabled: true, canBrowse: true })).toBe(false);
     expect(classOffersProgress(undefined, { enabled: true, canBrowse: true })).toBe(false);
   });
-  it('offers recording to every teacher role but the assistant', () => {
-    expect(canOfferMastery({ role: 'TEACHER', teacherRole: 'LEAD' })).toBe(true);
-    expect(canOfferMastery({ role: 'TEACHER', teacherRole: 'CO_TEACHER' })).toBe(true);
-    expect(canOfferMastery({ role: 'TEACHER', teacherRole: 'SUBJECT_TEACHER' })).toBe(true);
-    expect(canOfferMastery({ role: 'TEACHER', teacherRole: 'ASSISTANT' })).toBe(false);
-    expect(canOfferMastery({ role: 'TEACHER' })).toBe(false);
-    expect(canOfferMastery({ role: 'STUDENT', teacherRole: 'LEAD' })).toBe(false);
-    expect(canOfferMastery(undefined)).toBe(false);
+  it('offers recording only for a class the API lists with a subject the person may decide for', () => {
+    const caps = { canRecordMastery: true, masteryScopes: [{ classId: 'c1', subjectIds: ['math'] }, { classId: 'c2', subjectIds: [] }] };
+    expect(canOfferMastery(caps, 'c1')).toBe(true);
+    // another class, a class with no subject, an unknown class
+    expect(canOfferMastery(caps, 'c3')).toBe(false);
+    expect(canOfferMastery(caps, 'c2')).toBe(false);
+    expect(canOfferMastery(caps, undefined)).toBe(false);
+    // the flag decides first: a person the API says may not record is offered nothing
+    expect(canOfferMastery({ canRecordMastery: false, masteryScopes: caps.masteryScopes }, 'c1')).toBe(false);
+    expect(canOfferMastery({ canRecordMastery: true, masteryScopes: [] }, 'c1')).toBe(false);
+    // nothing is offered before the answer is there
+    expect(canOfferMastery(undefined, 'c1')).toBe(false);
   });
   it('offers a student the entry only when the school says the curriculum is on', () => {
     expect(offersStudent({ enabled: true })).toBe(true);

@@ -537,9 +537,9 @@ class CaseWorkflowTest extends ModerationTestSupport {
 		Msg m = school("wf-append");
 		UUID caseId = caseOf("POST", reportedPost(m, "SPAM", m.g1()));
 		decide(m.admin(), caseId, "NO_ACTION", REASON, 200);
-		assertThatThrownBy(() -> this.jdbc.update("update moderation_actions set notes = 'edited' where case_id = ?", caseId))
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update moderation_actions set notes = 'edited' where case_id = ?", caseId))
 			.hasMessageContaining("append-only");
-		assertThatThrownBy(() -> this.jdbc.update("delete from moderation_actions where case_id = ?", caseId)).hasMessageContaining("append-only");
+		assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("delete from moderation_actions where case_id = ?", caseId)).hasMessageContaining("append-only");
 	}
 
 	// --- S2.2 priority by leads, S3 the case-bound read ---------------------------------------------------------------

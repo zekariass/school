@@ -188,7 +188,7 @@ class PersonalDataHooksGuardTest {
 				where c.contype = 'f' and c.connamespace = 'public'::regnamespace and t.relname = any(?)
 				  and c.conrelid::regclass::text not like '%\\_default' order by 1""", String.class,
 				(Object) PERSON_TABLES.toArray(String[]::new));
-		Pattern governed = Pattern.compile("PersonalDataHook|RetentionPurge|ErasureContext|ErasureResult|school\\.retention_purge|\\berase\\(|\\bpurge[A-Z]\\w*\\(");
+		Pattern governed = Pattern.compile("PersonalDataHook|RetentionPurge|ErasureContext|ErasureResult|select purge_\\w+\\(|\\berase\\(|\\bpurge[A-Z]\\w*\\(");
 		StringBuilder governanceSource = new StringBuilder();
 		try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
 			for (Path file : files.filter((f) -> f.toString().endsWith(".java")).toList()) {

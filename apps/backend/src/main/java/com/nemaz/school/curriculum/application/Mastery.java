@@ -16,6 +16,7 @@ import com.nemaz.school.common.pagination.Cursors;
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.curriculum.application.CurriculumSchools.SchoolInfo;
+import com.nemaz.school.curriculum.application.CurriculumModels.MasteryScope;
 import com.nemaz.school.curriculum.application.SchoolModels.EvidenceView;
 import com.nemaz.school.curriculum.application.SchoolModels.MasteryView;
 import com.nemaz.school.curriculum.application.SchoolModels.ProgressAvailability;
@@ -136,16 +137,14 @@ public class Mastery {
 	/**
 	 * True when the user is an ACTIVE teacher (never an assistant) of an active class the student is an ACTIVE member of, in a
 	 * school where both are ACTIVE; with {@code subjectIds} also only for those school subjects (a LEAD or CO_TEACHER for every
-	 * subject the class has, a SUBJECT_TEACHER for their own).
+	 * subject the class has, a SUBJECT_TEACHER for their own). Built from the same fragments as {@link #masteryScopes}, so the
+	 * capability the clients read cannot disagree with this write rule.
 	 */
 	private boolean teachesStudent(UUID userId, UUID schoolId, UUID studentId, List<UUID> subjectIds) {
-		String subjects = (subjectIds == null) ? ""
-				: " join class_subjects csub on csub.class_id = ct.class_id and csub.school_id = ct.school_id ";
-		String subjectRule = (subjectIds == null) ? ""
-				: " and csub.subject_id = any(:subjects) and (ct.role in ('LEAD', 'CO_TEACHER') or ct.subject_id = csub.subject_id)";
-		JdbcClient.StatementSpec spec = this.jdbc.sql(TEACHER_FROM_WITH.replace("{subjects}", subjects)
-				+ " where ct.school_id = :school and ct.teacher_id = :user and ct.status = 'ACTIVE' and ct.role <> 'ASSISTANT'"
-				+ " and cs.student_id = :student" + subjectRule + ")")
+		String subjects = (subjectIds == null) ? "" : SUBJECT_JOIN;
+		String subjectRule = (subjectIds == null) ? "" : " and csub.subject_id = any(:subjects)" + SUBJECT_RULE;
+		JdbcClient.StatementSpec spec = this.jdbc.sql("select exists (select 1 " + TEACHER_FROM + STUDENT_JOIN + subjects
+				+ " where " + WRITER_RULE + " and cs.student_id = :student" + subjectRule + ")")
 			.param("school", schoolId)
 			.param("user", userId)
 			.param("student", studentId);
@@ -155,13 +154,50 @@ public class Mastery {
 		return spec.query(Boolean.class).single();
 	}
 
-	private static final String TEACHER_FROM_WITH = """
-			select exists (select 1 from class_teachers ct
+	/**
+	 * Where the user may record mastery (the {@code canRecordMastery} capability, U-69): per ACTIVE class of the school, the school
+	 * subjects of the class the user may decide for. It is the rule of {@link #record} without the student and the objective: an
+	 * ACTIVE, non-assistant teacher of an ACTIVE class, a LEAD or CO_TEACHER for every subject the class has, a SUBJECT_TEACHER for
+	 * their own (the same SQL fragments as {@link #teachesStudent}). Whether the objective's subject is mapped to a school subject,
+	 * and that the student is in the class, are still decided per write ({@code curriculum.subject_not_mapped},
+	 * {@code curriculum.mastery_denied}). Empty for everybody who is not such a teacher.
+	 */
+	public List<MasteryScope> masteryScopes(UUID userId, UUID schoolId) {
+		java.util.Map<UUID, List<UUID>> byClass = new java.util.LinkedHashMap<>();
+		this.jdbc.sql("select ct.class_id, csub.subject_id " + TEACHER_FROM + SUBJECT_JOIN + " where " + WRITER_RULE + SUBJECT_RULE
+				+ " order by ct.class_id, csub.subject_id")
+			.param("school", schoolId)
+			.param("user", userId)
+			.query((rs) -> {
+				byClass.computeIfAbsent(Rows.uuid(rs, "class_id"), (k) -> new java.util.ArrayList<>()).add(Rows.uuid(rs, "subject_id"));
+			});
+		return byClass.entrySet().stream().map((e) -> new MasteryScope(e.getKey(), e.getValue())).toList();
+	}
+
+	/** An ACTIVE teacher of an ACTIVE class of the school: who is a teacher, in which class, and that both are active. */
+	private static final String TEACHER_FROM = """
+			from class_teachers ct
 			 join school_staff st on st.school_id = ct.school_id and st.user_id = ct.teacher_id and st.status = 'ACTIVE'
 			 join classes c on c.id = ct.class_id and c.school_id = ct.school_id and c.status = 'ACTIVE'
+			""";
+
+	/** The student is an ACTIVE member of the class and of the school. */
+	private static final String STUDENT_JOIN = """
 			 join class_students cs on cs.class_id = ct.class_id and cs.school_id = ct.school_id and cs.status = 'ACTIVE'
 			 join school_students ss on ss.school_id = cs.school_id and ss.student_id = cs.student_id and ss.status = 'ACTIVE'
-			{subjects}""";
+			""";
+
+	/** The subjects the class has. */
+	private static final String SUBJECT_JOIN = " join class_subjects csub on csub.class_id = ct.class_id and csub.school_id = ct.school_id ";
+
+	/** The teacher is the user, ACTIVE in the class, and never an assistant. */
+	private static final String WRITER_RULE = "ct.school_id = :school and ct.teacher_id = :user and ct.status = 'ACTIVE' and ct.role <> 'ASSISTANT'";
+
+	/** A LEAD or CO_TEACHER decides for every subject of the class, a SUBJECT_TEACHER for their own. */
+	private static final String SUBJECT_RULE = " and (ct.role in ('LEAD', 'CO_TEACHER') or ct.subject_id = csub.subject_id)";
+
+	/** Readers: any ACTIVE teacher of the student's class (assistants included), see {@link #viewerOf}. */
+	private static final String TEACHER_FROM_WITH = "select exists (select 1 " + TEACHER_FROM + STUDENT_JOIN + "{subjects}";
 
 	// ---- read ------------------------------------------------------------------------------------------------------
 

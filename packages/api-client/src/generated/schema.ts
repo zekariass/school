@@ -14631,7 +14631,7 @@ export interface paths {
         /** The lessons of a version (any status), by weekday and period, optionally of one class, teacher, room or weekday */
         get: operations["listTimetableEntries"];
         put?: never;
-        /** Place a lesson in a DRAFT version. 409 timetable.clash_class / clash_teacher / clash_room (the clashes are in the problem's 'clashes' member), timetable.version_not_draft; 400 timetable.class_invalid / subject_invalid / period_invalid / room_invalid / teacher_invalid / teachers_invalid */
+        /** Place a lesson in a DRAFT version. 409 timetable.clash_class / clash_teacher / clash_room (the clashes are in the problem's 'clashes' member), timetable.teacher_unavailable (a teacher is marked unavailable in that period, listed in the problem's 'unavailable' member; send acknowledgeUnavailable=true to place it anyway), timetable.version_not_draft; 400 timetable.class_invalid / subject_invalid / period_invalid / room_invalid / teacher_invalid / teachers_invalid */
         post: operations["createTimetableEntry"];
         delete?: never;
         options?: never;
@@ -14648,7 +14648,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Ask what a lesson would collide with (the class, a teacher or the room in the same weekday and period) without writing anything; entryId names the lesson being moved. Same validation errors as placing a lesson, but a clash is the answer (ok=false), not an error */
+        /** Ask what a lesson would collide with (the class, a teacher or the room in the same weekday and period) without writing anything; entryId names the lesson being moved. Same validation errors as placing a lesson, but a clash is the answer (ok=false), not an error; a teacher marked unavailable in that period is listed in 'unavailable' (ok stays true) */
         post: operations["checkTimetableEntry"];
         delete?: never;
         options?: never;
@@ -14665,7 +14665,7 @@ export interface paths {
         };
         /** One lesson with its teachers */
         get: operations["getTimetableEntry"];
-        /** Replace a lesson of a DRAFT version: move it to another weekday or period, change its subject, room or teachers (same rules and clashes as placing one) */
+        /** Replace a lesson of a DRAFT version: move it to another weekday or period, change its subject, room or teachers (same rules, clashes and 409 timetable.teacher_unavailable as placing one) */
         put: operations["replaceTimetableEntry"];
         post?: never;
         /** Remove a lesson from a DRAFT version */
@@ -19637,7 +19637,11 @@ export interface components {
         CurriculumCapabilities: {
             canBrowse: boolean;
             canManage: boolean;
+            /** @description True when the caller may record mastery for students of at least one class: an active, non-assistant teacher (the list below is not empty) */
+            canRecordMastery: boolean;
             enabled: boolean;
+            /** @description Per active class, the school subjects the caller may record mastery for: all of the class's subjects for a lead or co-teacher, their own for a subject teacher; never an assistant, an administrator, a student or a guardian. Whether the student is in the class and the objective's subject is mapped is still decided per record */
+            masteryScopes: components["schemas"]["CurriculumMasteryScope"][];
         };
         CurriculumContentCreated: {
             /** Format: uuid */
@@ -19779,6 +19783,12 @@ export interface components {
             id: string;
             level: string;
             objective: components["schemas"]["CurriculumObjective"];
+        };
+        /** @description A class the caller may record mastery in, and for which of the class's subjects */
+        CurriculumMasteryScope: {
+            /** Format: uuid */
+            classId: string;
+            subjectIds: string[];
         };
         CurriculumObjective: {
             code?: string;
@@ -29637,9 +29647,12 @@ export interface components {
             /** Format: int32 */
             weekday: number;
         };
+        /** @description ok is true when nothing clashes (a teacher's unavailability is a warning: see 'unavailable', it does not change ok) */
         TimetableEntryCheck: {
             clashes: components["schemas"]["TimetableClash"][];
             ok: boolean;
+            /** @description Teachers of the lesson that are marked unavailable in that period; placing the lesson needs acknowledgeUnavailable */
+            unavailable: components["schemas"]["TimetableUnavailableTeacher"][];
         };
         /** @description The same as a lesson, plus the id of the lesson being moved (it does not clash with itself). Writes nothing */
         TimetableEntryCheckRequest: {
@@ -29657,8 +29670,10 @@ export interface components {
             /** Format: int32 */
             weekday: number;
         };
-        /** @description A lesson of a DRAFT version: a class has a subject in a period (a LESSON period of the version's bell schedule) on a weekday (1 = Monday to 7), optionally in a room and with up to four teachers (at most one LEAD; the first is the LEAD when no role is given). A class, a teacher and a room can each be in one place per weekday and period: a clash is 409 timetable.clash_class, timetable.clash_teacher or timetable.clash_room, with the clashes in the problem's 'clashes' member. PUT replaces the lesson (this is how a lesson is moved). */
+        /** @description A lesson of a DRAFT version: a class has a subject in a period (a LESSON period of the version's bell schedule) on a weekday (1 = Monday to 7), optionally in a room and with up to four teachers (at most one LEAD; the first is the LEAD when no role is given). A class, a teacher and a room can each be in one place per weekday and period: a clash is 409 timetable.clash_class, timetable.clash_teacher or timetable.clash_room, with the clashes in the problem's 'clashes' member. A teacher the school marked unavailable in that period (teacher availability, M38) is a 409 timetable.teacher_unavailable with the slots in the problem's 'unavailable' member, unless acknowledgeUnavailable is true (the school knows better: the lesson is then placed). PUT replaces the lesson (this is how a lesson is moved). */
         TimetableEntryRequest: {
+            /** @description True places the lesson although a teacher is marked unavailable in that period; absent or false refuses it with 409 timetable.teacher_unavailable */
+            acknowledgeUnavailable?: boolean;
             /** Format: uuid */
             classId: string;
             /** Format: uuid */
@@ -29975,6 +29990,15 @@ export interface components {
         TimetableUnavailableSlotRequest: {
             /** Format: int32 */
             periodNo?: number;
+            /** Format: int32 */
+            weekday: number;
+        };
+        /** @description A teacher the school marked unavailable in the lesson's weekday and period (periodNo is absent when the whole day is marked) */
+        TimetableUnavailableTeacher: {
+            /** Format: int32 */
+            periodNo?: number;
+            /** Format: uuid */
+            teacherId: string;
             /** Format: int32 */
             weekday: number;
         };
