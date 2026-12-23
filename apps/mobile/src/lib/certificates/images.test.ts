@@ -23,13 +23,12 @@ function deps(options: { failLarge?: boolean; failIds?: string[]; notAnImage?: s
 
 describe('variantsFor', () => {
   it('asks the print rendition of the art, the medium one for the logo (it has no LARGE)', () => {
-    expect(variantsFor('logo', { dataSaver: false, count: 1 })).toEqual(['MEDIUM']);
-    for (const kind of ['background', 'emblem', 'signature'] as const) expect(variantsFor(kind, { dataSaver: false, count: 1 })).toEqual(['LARGE', 'MEDIUM']);
+    expect(variantsFor('logo', { dataSaver: false })).toEqual(['MEDIUM']);
+    for (const kind of ['background', 'emblem', 'signature'] as const) expect(variantsFor(kind, { dataSaver: false })).toEqual(['LARGE', 'MEDIUM']);
   });
-  it('asks MEDIUM art with the data saver on and on a long sheet', () => {
-    expect(variantsFor('background', { dataSaver: true, count: 1 })).toEqual(['MEDIUM']);
-    // a long class sheet keeps LARGE: the printed document carries each picture once
-    expect(variantsFor('background', { dataSaver: false, count: 200 })).toEqual(['LARGE', 'MEDIUM']);
+  it('asks MEDIUM art only with the data saver on', () => {
+    expect(variantsFor('background', { dataSaver: true })).toEqual(['MEDIUM']);
+    // a long class sheet keeps LARGE (the printed document carries each picture once): the size of a sheet is not an input
   });
 });
 

@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { CERTIFICATE_CSS, certificateStyleVars, medal, signatureSlots, type CertificateModel } from "@school/certificates";
 import { MediaImage } from "@/components/media/media-image";
+import { CERTIFICATE_FONT_CSS } from "./fonts";
 import { SvgTree } from "./svg-node";
 
 /** The image of a certificate that is a school's own (logo, background, emblem, signature art). */
@@ -155,5 +156,5 @@ export function CertificateFace({
 
 /** The shared stylesheet of the certificate, as an inline `<style>` (the CSP allows inline styles). Render it once per page. */
 export function CertificateStyles({ extraCss }: { extraCss?: string }) {
-  return <style>{`${CERTIFICATE_CSS}${extraCss ?? ""}`}</style>;
+  return <style>{`${CERTIFICATE_CSS}${CERTIFICATE_FONT_CSS}${extraCss ?? ""}`}</style>;
 }
