@@ -4,6 +4,7 @@ const ENGAGEMENT_SETTING_IDS = {
   "engagement.badges.enabled": "badges",
   "engagement.leaderboard.enabled": "leaderboard",
   "engagement.points.undo_window_seconds": "undoWindow",
+  "engagement.certificates.families_enabled": "certificatesFamilies",
 } as const;
 
 export type EngagementSettingId = (typeof ENGAGEMENT_SETTING_IDS)[keyof typeof ENGAGEMENT_SETTING_IDS];

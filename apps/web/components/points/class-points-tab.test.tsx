@@ -11,6 +11,7 @@ vi.mock("@/components/school/school-context", () => ({
   useSchool: () => ({ school: { id: "s1", slug: "riverside" }, permissions: new Set<string>() }),
 }));
 vi.mock("./points-provider", () => ({ usePointsFeedback: () => ({ muted: false, setMuted: () => undefined, reducedMotion: false }) }));
+vi.mock("@/i18n/navigation", () => ({ Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 vi.mock("@/components/school/student-avatar", () => ({ StudentAvatar: ({ name }: { name: string }) => <span data-testid="avatar">{name[0]}</span> }));
 
 const cls = (over: Partial<ClassView> = {}) =>
@@ -18,7 +19,7 @@ const cls = (over: Partial<ClassView> = {}) =>
 
 const student = (id: string, displayName: string, total: number) => ({ studentId: id, displayName, total, accessLevel: "BASIC" });
 
-function render(c: ClassView, students = [student("a", "Abel Tadesse", 7), student("b", "Samuel Alem", -2), student("c", "Hana Negese", 0)]) {
+function render(c: ClassView, students = [student("a", "Abel Tadesse", 7), student("b", "Samuel Alem", -2), student("c", "Hana Negese", 0)], canPrintCertificates = false) {
   const client = new QueryClient();
   client.setQueryData(pk.overview("s1", "c1"), {
     academicYearId: "y1",
@@ -26,6 +27,7 @@ function render(c: ClassView, students = [student("a", "Abel Tadesse", 7), stude
     settings: { badgesEnabled: true, leaderboardEnabled: false, needsWorkEnabled: true, undoWindowSeconds: 120 },
     students,
     total: 5,
+    canPrintCertificates,
   });
   return renderToStaticMarkup(
     <NextIntlClientProvider locale="en" messages={messages.en}>
@@ -76,5 +78,12 @@ describe("the class wall", () => {
     const html = render(cls({ myMembership: undefined, myTeacherRole: undefined }));
     expect(html).not.toContain("student-card");
     expect(html).toContain(messages.en.school.points.notForYou);
+  });
+
+  it("offers 'Print certificates' only when the API says the class may print them, as a link with ids only", () => {
+    const on = render(cls(), undefined, true);
+    expect(on).toContain('data-testid="print-certificates"');
+    expect(on).toContain('href="/s/riverside/classes/c1/certificates"');
+    expect(render(cls(), undefined, false)).not.toContain("print-certificates");
   });
 });

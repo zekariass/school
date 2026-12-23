@@ -16,6 +16,7 @@
     "@cloudflare/realtimekit-react-ui": "2.1.0",
     "@school/api-client": "*",
     "@school/calendar": "*",
+    "@school/certificates": "*",
     "@school/classroom-toolkit": "*",
     "@school/design-tokens": "*",
     "@school/i18n": "*",
