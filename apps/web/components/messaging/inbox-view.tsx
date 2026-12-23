@@ -26,7 +26,7 @@ export function InboxView() {
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-3xl font-bold">{t("inbox.title")}</h1>
+          <h1 className="text-title1">{t("inbox.title")}</h1>
           <p className="text-muted-foreground">{school ? t("inbox.subtitleSchool", { school: school.name }) : t("inbox.subtitle")}</p>
         </div>
         {canStart ? (

@@ -42,6 +42,7 @@ import { GateNotice } from "./gate-notice";
 import { PhotoField } from "./photo-field";
 import { StudentTags } from "./student-tags";
 import { useCapabilities, useRefreshFeed } from "./use-feed";
+import { Notice } from "@/components/ui/notice";
 
 interface ComposerProps {
   schoolId: string;
@@ -205,7 +206,7 @@ function ComposerForm({ schoolId, classId, post, onClose, caps }: ComposerProps 
       )}
 
       {photoTagged && state.studentIds.length === 0 ? (
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border bg-muted/40 p-3 text-sm" htmlFor="post-confirm">
+        <label className="flex cursor-pointer items-start gap-3 rounded-lg border bg-muted/40 p-3 text-sm" htmlFor="post-confirm">
           <input
             id="post-confirm"
             type="checkbox"
@@ -244,7 +245,7 @@ function ComposerForm({ schoolId, classId, post, onClose, caps }: ComposerProps 
               aria-pressed={state.postType === kind}
               onClick={() => setState({ ...state, postType: kind })}
               className={cn(
-                "min-h-10 rounded-full border px-4 text-sm font-medium",
+                "min-h-10 rounded-md border px-4 text-sm font-medium",
                 state.postType === kind ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
               )}
             >
@@ -254,7 +255,7 @@ function ComposerForm({ schoolId, classId, post, onClose, caps }: ComposerProps 
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 rounded-xl border p-3">
+      <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
         <label htmlFor="post-comments" className="min-w-0 text-sm font-medium">
           {t("comments")}
           <span className="block text-xs font-normal text-muted-foreground">{t("commentsHelp")}</span>
@@ -270,7 +271,7 @@ function ComposerForm({ schoolId, classId, post, onClose, caps }: ComposerProps 
               <label
                 key={timing}
                 className={cn(
-                  "flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium",
+                  "flex min-h-10 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-medium",
                   state.timing === timing ? "border-primary bg-primary/10" : "hover:bg-accent",
                 )}
               >
@@ -287,7 +288,7 @@ function ComposerForm({ schoolId, classId, post, onClose, caps }: ComposerProps 
             ))}
           </div>
           {state.timing === "schedule" ? (
-            <div className="flex flex-col gap-2 rounded-xl bg-muted/50 p-3">
+            <div className="flex flex-col gap-2 rounded-lg bg-muted/50 p-3">
               <label htmlFor="post-schedule" className="text-sm font-medium">
                 {t("scheduleAt", { zone })}
               </label>
@@ -310,21 +311,21 @@ function ComposerForm({ schoolId, classId, post, onClose, caps }: ComposerProps 
       ) : null}
 
       {showProblems && blocking.length > 0 ? (
-        <ul role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <ul role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-medium text-destructive">
           {blocking.map((problem) => (
             <li key={problem}>{tp(problem)}</li>
           ))}
         </ul>
       ) : null}
       {showProblems && confirmNeeded && blocking.length === 0 ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {tp("confirmRequired")}
-        </p>
+        </Notice>
       ) : null}
       {error ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="composer-error">
+        <Notice tone="danger" role="alert" data-testid="composer-error">
           {error}
-        </p>
+        </Notice>
       ) : null}
 
       <DialogFooter>

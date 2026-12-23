@@ -49,7 +49,7 @@ export function ScheduledView() {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">{t("title")}</h1>
+        <h1 className="text-title1">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </header>
       {scheduled.isPending ? <LoadingRows rows={3} /> : null}
@@ -60,7 +60,7 @@ export function ScheduledView() {
           const c = byId.get(m.conversationId);
           const text = m.body ? previewLine(messageSegments(m.body).map((s) => s.text).join(""), 160) : null;
           return (
-            <li key={m.id} className="flex flex-wrap items-start gap-3 rounded-2xl border bg-card p-3" data-testid="scheduled-row">
+            <li key={m.id} className="flex flex-wrap items-start gap-3 rounded-lg border bg-card p-3" data-testid="scheduled-row">
               <CalendarClockIcon className="mt-1 size-5 shrink-0 text-brand" aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{c ? t("to", { name: title(c) }) : t("toUnknown")}</p>

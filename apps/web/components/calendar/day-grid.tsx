@@ -87,7 +87,7 @@ export function DayGrid({
   }
 
   return (
-    <div ref={gridRef} role="grid" aria-label={label} className="overflow-hidden rounded-2xl border" data-testid="calendar-grid">
+    <div ref={gridRef} role="grid" aria-label={label} className="overflow-hidden rounded-lg border" data-testid="calendar-grid">
       <div role="row" className="grid grid-cols-7 border-b bg-muted/50">
         {header.map((cell) => (
           <div key={cell.iso} role="columnheader" aria-label={weekdayName(cell.weekday, locale, "long")} className="px-1 py-2 text-center text-xs font-semibold text-muted-foreground sm:text-sm">
@@ -143,7 +143,7 @@ export function DayGrid({
                     onFocusDay(next);
                   }}
                   className={cn(
-                    "flex min-h-8 items-center gap-1 self-start rounded-full px-2 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60",
+                    "flex min-h-8 items-center gap-1 self-start rounded-md px-2 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                     cell.isToday ? "bg-primary text-primary-foreground" : "hover:bg-accent hover:text-accent-foreground",
                   )}
                 >

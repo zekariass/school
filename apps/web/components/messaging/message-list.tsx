@@ -111,7 +111,7 @@ export function MessageList({ conversationId, messages, hasOlder, loadingOlder, 
         aria-label={t("thread.label")}
         tabIndex={0}
         data-testid="message-log"
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain rounded-2xl border bg-background p-3 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain rounded-md border bg-background p-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
       >
         <div ref={content} className="flex min-h-full flex-col gap-1.5">
         {hasOlder ? (
@@ -125,7 +125,7 @@ export function MessageList({ conversationId, messages, hasOlder, loadingOlder, 
         {messages.length === 0 ? <p className="m-auto text-center text-muted-foreground">{t("thread.empty")}</p> : null}
         {rows.map((row) =>
           row.kind === "day" ? (
-            <p key={row.key} className="self-center rounded-full bg-muted px-3 py-0.5 text-xs font-medium text-muted-foreground">
+            <p key={row.key} className="self-center rounded-sm bg-muted px-3 py-0.5 text-xs font-medium text-muted-foreground">
               {time.day(row.instant)}
             </p>
           ) : (
@@ -150,7 +150,7 @@ export function MessageList({ conversationId, messages, hasOlder, loadingOlder, 
         </div>
       </div>
       {hasNew ? (
-        <Button type="button" size="sm" className="absolute start-1/2 bottom-3 -translate-x-1/2 shadow-md rtl:translate-x-1/2" onClick={jumpToNewest} data-testid="jump-newest">
+        <Button type="button" size="sm" className="absolute start-1/2 bottom-3 -translate-x-1/2 rtl:translate-x-1/2" onClick={jumpToNewest} data-testid="jump-newest">
           <ArrowDownIcon aria-hidden />
           {t("thread.newMessages")}
         </Button>

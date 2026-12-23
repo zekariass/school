@@ -42,7 +42,7 @@ function History({ queryKey, load }: { queryKey: QueryKey; load: () => Promise<P
           {history.data.map((entry) => {
             const scope = featureScopeOfNote(entry.action, entry.note);
             return (
-              <li key={entry.id} className="rounded-xl border p-3 text-sm" data-testid="portfolio-history-entry" data-action={entry.action}>
+              <li key={entry.id} className="rounded-lg border p-3 text-sm" data-testid="portfolio-history-entry" data-action={entry.action}>
                 <p className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-bold">{isHistoryAction(entry.action) ? t(`actions.${entry.action}`) : entry.action}</span>
                   <time dateTime={entry.createdAt} className="text-xs text-muted-foreground">

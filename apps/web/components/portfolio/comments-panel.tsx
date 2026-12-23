@@ -97,7 +97,7 @@ function CommentRow({ comment, onHide, onDelete }: { comment: PortfolioComment; 
   // Guardians and students appear by role only; teachers by name.
   const who = comment.mine ? t("you") : comment.authorName || t(`roles.${comment.authorRole}`);
   return (
-    <li className="rounded-xl border p-3 text-sm" data-testid="portfolio-comment" data-mine={comment.mine ? "true" : "false"}>
+    <li className="rounded-lg border p-3 text-sm" data-testid="portfolio-comment" data-mine={comment.mine ? "true" : "false"}>
       <p className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="font-bold">{who}</span>
         <time dateTime={comment.createdAt} className="text-xs text-muted-foreground">

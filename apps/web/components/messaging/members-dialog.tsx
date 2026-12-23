@@ -68,7 +68,7 @@ export function MembersDialog({ conversation, canModerate, onClose }: { conversa
           <>
             <ul className="flex flex-col gap-2" data-testid="member-list">
               {members.data.members.map((p) => (
-                <li key={p.memberId} className="flex items-center gap-3 rounded-xl border p-2" data-testid="member">
+                <li key={p.memberId} className="flex items-center gap-3 rounded-lg border p-2" data-testid="member">
                   <PersonBadge name={personName(p)} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">
@@ -95,7 +95,7 @@ export function MembersDialog({ conversation, canModerate, onClose }: { conversa
 
         {canAdd && conversation.groupKind ? (
           adding ? (
-            <div className="flex flex-col gap-3 rounded-xl border p-3">
+            <div className="flex flex-col gap-3 rounded-lg border p-3">
               <MemberPicker
                 schoolId={conversation.schoolId}
                 kind={conversation.groupKind}

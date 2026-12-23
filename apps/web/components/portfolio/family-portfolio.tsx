@@ -34,7 +34,7 @@ export function FamilyPortfolio({ initialStudentId }: { initialStudentId?: strin
   return (
     <section aria-labelledby="family-portfolio-title" className="flex flex-col gap-4" data-testid="family-portfolio">
       <header className="flex flex-col gap-1">
-        <h1 id="family-portfolio-title" className="text-3xl font-bold">
+        <h1 id="family-portfolio-title" className="text-title1">
           {t("title")}
         </h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
@@ -75,7 +75,7 @@ function Chip({ active, onClick, children, testId }: { active: boolean; onClick:
       aria-pressed={active}
       onClick={onClick}
       data-testid={testId}
-      className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", active ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+      className={cn("min-h-10 rounded-md border px-4 text-sm font-medium", active ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
     >
       {children}
     </button>

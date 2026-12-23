@@ -46,6 +46,7 @@ import { cn } from "@/lib/utils";
 import { FileField } from "./file-field";
 import { GateNotice } from "./gate-notice";
 import { usePortfolioCapabilities } from "./use-portfolio";
+import { Notice } from "@/components/ui/notice";
 
 export type ItemFormMode =
   /** A student adds an item about their own work. */
@@ -239,7 +240,7 @@ function FormBody({
                   setGate(null);
                 }}
                 className={cn(
-                  "min-h-10 rounded-full border px-4 text-sm font-medium",
+                  "min-h-10 rounded-md border px-4 text-sm font-medium",
                   state.itemType === type ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
                 )}
                 data-testid={`portfolio-type-${type}`}
@@ -374,7 +375,7 @@ function FormBody({
             )
           ) : null}
           {confirmShown ? (
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border bg-muted/40 p-3 text-sm" htmlFor="portfolio-confirm">
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border bg-muted/40 p-3 text-sm" htmlFor="portfolio-confirm">
               <input
                 id="portfolio-confirm"
                 type="checkbox"
@@ -408,16 +409,16 @@ function FormBody({
       ) : null}
 
       {otherProblems.length > 0 ? (
-        <ul role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="portfolio-problems">
+        <ul role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="portfolio-problems">
           {otherProblems.map((problem) => (
             <li key={problem}>{tp(problem)}</li>
           ))}
         </ul>
       ) : null}
       {error ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="portfolio-form-error">
+        <Notice tone="danger" role="alert" data-testid="portfolio-form-error">
           {error}
-        </p>
+        </Notice>
       ) : null}
 
       <DialogFooter className="flex-wrap">

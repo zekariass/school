@@ -26,7 +26,7 @@ export function ItemMedia({ item }: { item: PortfolioItem }) {
   return (
     <div className="flex flex-col gap-3">
       {withheld ? (
-        <p role="note" className="flex items-start gap-3 rounded-xl border border-dashed bg-muted/50 p-4 text-sm" data-testid="portfolio-withheld">
+        <p role="note" className="flex items-start gap-3 rounded-lg border border-dashed bg-muted/50 p-4 text-sm" data-testid="portfolio-withheld">
           <EyeOffIcon className="mt-0.5 size-5 shrink-0" aria-hidden />
           <span>
             <span className="block font-bold">{t("withheldTitle")}</span>
@@ -35,7 +35,7 @@ export function ItemMedia({ item }: { item: PortfolioItem }) {
         </p>
       ) : null}
       {item.mediaWithheld && item.media.length > 0 ? (
-        <p role="note" className="flex items-start gap-3 rounded-xl border border-warning/50 bg-warning/10 p-4 text-sm" data-testid="portfolio-withheld-warning">
+        <p role="note" className="flex items-start gap-3 rounded-lg border border-warning/50 bg-warning/10 p-4 text-sm" data-testid="portfolio-withheld-warning">
           <EyeOffIcon className="mt-0.5 size-5 shrink-0" aria-hidden />
           <span>
             <span className="block font-bold">{t("warningTitle")}</span>
@@ -51,7 +51,7 @@ export function ItemMedia({ item }: { item: PortfolioItem }) {
                 type="button"
                 onClick={() => setOpen(index)}
                 aria-label={t("open", { number: index + 1, total: images.length })}
-                className="block aspect-square w-full overflow-hidden rounded-xl bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="block aspect-square w-full overflow-hidden rounded-lg bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                 data-testid="portfolio-picture"
               >
                 <MediaImage mediaId={file.mediaId} variant="SMALL" alt={t("alt", { number: index + 1, total: images.length })} width={file.width ?? 400} height={file.height ?? 400} className="size-full object-cover" />
@@ -107,7 +107,7 @@ function DocumentRow({ file, number, total }: { file: PortfolioMedia; number: nu
 
   return (
     <li className="flex flex-col gap-1" data-testid="portfolio-document">
-      <div className="flex items-center gap-3 rounded-xl border p-3">
+      <div className="flex items-center gap-3 rounded-lg border p-3">
         <FileTextIcon className="size-8 shrink-0 text-muted-foreground" aria-hidden />
         <span className="min-w-0 flex-1 text-sm font-medium">{t("document", { number, total })}</span>
         <Button type="button" variant="outline" size="sm" onClick={() => void openDocument()} disabled={busy} data-testid="portfolio-document-open">

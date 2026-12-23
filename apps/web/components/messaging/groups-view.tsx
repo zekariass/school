@@ -39,7 +39,7 @@ export function GroupsView() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">{t("title")}</h1>
+        <h1 className="text-title1">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </header>
       {schools.length === 0 ? <EmptyNotice>{t("noSchools")}</EmptyNotice> : null}
@@ -90,11 +90,11 @@ function SchoolGroups({ school, showName }: { school: SchoolRef; showName: boole
       {capabilities.isSuccess && !caps?.featureEnabled ? <EmptyNotice>{t("disabled")}</EmptyNotice> : null}
 
       {waiting.length > 0 ? (
-        <div className="flex flex-col gap-2 rounded-2xl border border-primary/40 bg-primary/5 p-3" data-testid="approvals">
+        <div className="flex flex-col gap-2 rounded-lg border border-primary/40 bg-primary/5 p-3" data-testid="approvals">
           <h3 className="font-semibold">{t("approvalsTitle")}</h3>
           <ul className="flex flex-col gap-2">
             {waiting.map((g) => (
-              <li key={g.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-background p-2">
+              <li key={g.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background p-2">
                 <p className="min-w-0 font-medium">{g.title || tKind(g.groupKind)}</p>
                 <div className="flex gap-2">
                   <Button type="button" size="sm" disabled={decide.isPending} onClick={() => decide.mutate({ id: g.id, approve: true })} data-testid="approve">
@@ -117,7 +117,7 @@ function SchoolGroups({ school, showName }: { school: SchoolRef; showName: boole
       {groups.isSuccess && groups.data.length === 0 ? <EmptyNotice>{t("empty")}</EmptyNotice> : null}
       <ul className="flex flex-col gap-2">
         {(groups.data ?? []).map((g) => (
-          <li key={g.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3" data-testid="group-row">
+          <li key={g.id} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3" data-testid="group-row">
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{g.title || tKind(g.groupKind)}</p>
               <p className="text-sm text-muted-foreground">
@@ -210,7 +210,7 @@ function CreateGroupDialog({ school, kinds, onClose }: { school: SchoolRef; kind
         <MemberPicker schoolId={school.id} kind={kind} classId={classId || null} value={memberIds} onChange={(ids) => setMemberIds(ids)} label={kind === "STUDENT_GROUP" ? t("studentsLabel") : t("membersLabel")} />
       ) : null}
       {kind === "STUDENT_GROUP" ? (
-        <p className="rounded-xl bg-primary/5 p-3 text-sm" data-testid="student-group-rule">
+        <p className="rounded-lg bg-primary/5 p-3 text-sm" data-testid="student-group-rule">
           {t("studentRule", { min: MIN_STUDENTS })}
         </p>
       ) : null}

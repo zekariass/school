@@ -33,6 +33,7 @@ import { CollectionFormDialog } from "./collection-form";
 import { CollectionReviewDialog } from "./collection-review-dialog";
 import { CollectionHistoryPanel } from "./history-panel";
 import { ItemCard } from "./item-card";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * One collection with the pieces the viewer may see in it (the API lists them, each as the item itself would be shown)
@@ -112,7 +113,7 @@ export function CollectionBody({ collection, selfStudentId, workspaceSlug }: { c
           <StatusBadge status={collection.status} />
           <VisibilityBadge visibility={collection.effectiveVisibility} />
         </div>
-        <h1 className="text-3xl font-bold break-words" data-testid="portfolio-collection-title">
+        <h1 className="text-title1 break-words" data-testid="portfolio-collection-title">
           {collection.title?.trim() || tc("untitled")}
         </h1>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
@@ -131,7 +132,7 @@ export function CollectionBody({ collection, selfStudentId, workspaceSlug }: { c
       </header>
 
       {note ? (
-        <section aria-labelledby="portfolio-collection-note" className="flex flex-col gap-1 rounded-xl border border-warning/50 bg-warning/10 p-4 text-sm">
+        <section aria-labelledby="portfolio-collection-note" className="flex flex-col gap-1 rounded-lg border border-warning/50 bg-warning/10 p-4 text-sm">
           <h2 id="portfolio-collection-note" className="font-bold">
             {ti(`note.${collection.status as "CHANGES_REQUESTED" | "REJECTED" | "APPROVED"}`)}
           </h2>
@@ -234,9 +235,9 @@ function CollectionActionBar({ collection }: { collection: PortfolioCollection }
         ) : null}
       </div>
       {failure ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="portfolio-collection-action-error">
+        <Notice tone="danger" role="alert" data-testid="portfolio-collection-action-error">
           {failure}
-        </p>
+        </Notice>
       ) : null}
       {editing ? <CollectionFormDialog schoolId={schoolId} studentId={collection.student.studentId} collection={collection} onClose={() => setEditing(false)} /> : null}
       {reviewing ? <CollectionReviewDialog schoolId={schoolId} collection={collection} onClose={() => setReviewing(false)} /> : null}

@@ -37,7 +37,7 @@ export function StoryStrip({
   if (!create && (stories.isPending || stories.isError || list.length === 0)) return null;
 
   return (
-    <section aria-label={t("title")} data-testid="story-strip" className="rounded-2xl border bg-card p-3 shadow-sm">
+    <section aria-label={t("title")} data-testid="story-strip" className="rounded-lg border bg-card p-3">
       <ul className="flex gap-3 overflow-x-auto pb-1">
         {create ? (
           <li className="shrink-0">

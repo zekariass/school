@@ -92,7 +92,7 @@ export function FeedbackCard({ feedback, onEdit, onRetract }: { feedback: Portfo
   const t = useTranslations("school.portfolio.feedback");
   const format = useFormatInstant();
   return (
-    <li className="flex flex-col gap-2 rounded-xl border p-3 text-sm" data-testid="portfolio-feedback-entry">
+    <li className="flex flex-col gap-2 rounded-lg border p-3 text-sm" data-testid="portfolio-feedback-entry">
       <p className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="font-bold">{feedback.mine ? t("you") : (feedback.authorName ?? t("teacher"))}</span>
         <time dateTime={feedback.createdAt} className="text-xs text-muted-foreground">
@@ -102,7 +102,7 @@ export function FeedbackCard({ feedback, onEdit, onRetract }: { feedback: Portfo
       {feedback.editedAt ? <p className="text-xs text-muted-foreground">{t("edited", { when: format(feedback.editedAt) })}</p> : null}
       {feedback.body ? <p className="break-words whitespace-pre-wrap">{feedback.body}</p> : null}
       {feedback.scores.length > 0 ? (
-        <div className="flex flex-col gap-2 rounded-xl bg-muted/40 p-3" data-testid="portfolio-feedback-rubric">
+        <div className="flex flex-col gap-2 rounded-lg bg-muted/40 p-3" data-testid="portfolio-feedback-rubric">
           {feedback.rubricTitle ? <p className="font-semibold break-words">{feedback.rubricTitle}</p> : null}
           <dl className="flex flex-col gap-2">
             {feedback.scores.map((line) => (

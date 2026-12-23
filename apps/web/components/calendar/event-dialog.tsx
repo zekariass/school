@@ -53,7 +53,7 @@ export function EventPage({ eventId, userTimeZone }: { eventId: string; userTime
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("backToCalendar")}
       </Link>
-      <div className="rounded-2xl border p-5">
+      <div className="rounded-lg border p-5">
         <EventDetail eventId={eventId} occurrenceId={null} viewerZone={viewerZone} userTimeZone={userTimeZone} onGone={() => router.push("/calendar")} />
       </div>
     </div>

@@ -24,9 +24,9 @@ import { AuthorAvatar, AuthorName } from "./author";
 export function RailCard({ title, icon, action, children, testId }: { title: string; icon: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; testId: string }) {
   const id = `${testId}-title`;
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-3 rounded-2xl border bg-card p-4 text-card-foreground shadow-sm" data-testid={testId}>
+    <section aria-labelledby={id} className="flex flex-col gap-3 rounded-lg border bg-card p-4 text-card-foreground" data-testid={testId}>
       <header className="flex items-center gap-3">
-        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-brand">
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-md bg-primary/10 text-brand">
           {icon}
         </span>
         <h2 id={id} className="min-w-0 flex-1 truncate text-base font-bold">
@@ -40,7 +40,7 @@ export function RailCard({ title, icon, action, children, testId }: { title: str
 }
 
 function RailSkeleton() {
-  return <Skeleton className="h-40 rounded-2xl" aria-hidden />;
+  return <Skeleton className="h-40 rounded-md" aria-hidden />;
 }
 
 // --- class info ----------------------------------------------------------------------------------------
@@ -98,7 +98,7 @@ export function ClassInfoCard({
                   href="/messages/new"
                   aria-label={t("messageLabel", { name: teacher.name })}
                   title={t("message")}
-                  className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-brand hover:bg-primary/20 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                  className="grid size-11 shrink-0 place-items-center rounded-md bg-primary/10 text-brand hover:bg-primary/20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                   data-testid="rail-message"
                 >
                   <MailIcon className="size-5" aria-hidden />
@@ -171,7 +171,7 @@ export function UpcomingCard({
       icon={<CalendarDaysIcon className="size-5" />}
       testId="rail-upcoming"
       action={
-        <Link href={calendarHref} className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-brand hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none" data-testid="rail-upcoming-all">
+        <Link href={calendarHref} className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-brand hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none" data-testid="rail-upcoming-all">
           {t("viewAll")}
         </Link>
       }
@@ -195,7 +195,7 @@ function UpcomingRow({ item, system, locale }: { item: CalendarItem; system: "gr
   const line = `${weekday} · ${item.allDay ? t("allDay") : timeOfDay(item.startAt, item.timeZone, locale)}`;
   const body = (
     <>
-      <span aria-hidden className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-primary/10 text-brand">
+      <span aria-hidden className="flex size-12 shrink-0 flex-col items-center justify-center rounded-md bg-primary/10 text-brand">
         <span className="text-[0.65rem] leading-none font-bold uppercase">{badge.month}</span>
         <span className="text-lg leading-tight font-bold">{badge.day}</span>
       </span>
@@ -205,7 +205,7 @@ function UpcomingRow({ item, system, locale }: { item: CalendarItem; system: "gr
       </span>
     </>
   );
-  const cls = "flex min-h-12 items-center gap-3 rounded-xl focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none";
+  const cls = "flex min-h-12 items-center gap-3 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none";
   return item.eventId ? (
     <Link href={`/calendar/events/${item.eventId}`} className={cn(cls, "hover:bg-accent")} data-testid="rail-event">
       {body}
@@ -252,7 +252,7 @@ export function RecentAchievementsCard({
           <button
             type="button"
             onClick={onViewAll}
-            className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-brand hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-brand hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
             data-testid="rail-recent-all"
           >
             {viewAllLabel ?? t("viewAll")}
@@ -278,7 +278,7 @@ function RecentRow({ post }: { post: Post }) {
   return (
     <Link
       href={`/feed/posts/${post.schoolId}/${post.id}`}
-      className="flex min-h-14 items-center gap-3 rounded-xl border bg-background/50 p-2 pe-3 hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="flex min-h-14 items-center gap-3 rounded-md border bg-background/50 p-2 pe-3 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
       data-testid="rail-achievement"
     >
       {tagged ? <StudentAvatar id={tagged.studentId} name={tagged.displayName} mediaId={tagged.avatar?.id} size={40} /> : <AuthorAvatar author={post.author} size={40} />}

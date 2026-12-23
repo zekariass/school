@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { ItemFormDialog } from "./item-form";
 import { ItemList } from "./item-list";
 import { usePortfolioCapabilities } from "./use-portfolio";
+import { Notice } from "@/components/ui/notice";
 
 // Collections and showcases (M20) are loaded only where the school has the full portfolio and the tab is opened.
 const StudentCollections = lazy(() => import("./student-collections").then((m) => ({ default: m.StudentCollections })));
@@ -47,7 +48,7 @@ export function StudentPortfolio({ schools }: { schools: readonly StudentSchool[
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">{t("title")}</h1>
+        <h1 className="text-title1">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </header>
       {schools.length > 1 ? (
@@ -82,9 +83,9 @@ function SchoolPortfolio({ school }: { school: StudentSchool }) {
           {t("new")}
         </Button>
       ) : caps.data ? (
-        <p role="note" className="rounded-xl bg-muted p-3 text-sm" data-testid="portfolio-create-off">
+        <Notice tone="neutral" role="note" data-testid="portfolio-create-off">
           {t("createOff")}
-        </p>
+        </Notice>
       ) : null}
       <Tabs defaultValue="mine">
         <TabsList className="w-full justify-start overflow-x-auto group-data-[orientation=horizontal]/tabs:h-11">
@@ -155,7 +156,7 @@ function MyWork({ school, itemHref }: { school: StudentSchool; itemHref: (item: 
             type="button"
             aria-pressed={status === value}
             onClick={() => setStatus(value)}
-            className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", status === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("min-h-10 rounded-md border px-4 text-sm font-medium", status === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
             data-testid={`portfolio-filter-${value}`}
           >
             {value === "ALL" ? t("all") : ts(value)}

@@ -30,10 +30,10 @@ export function PinnedAnnouncement({ schoolId, hrefFor }: { schoolId: string | n
   return (
     <section
       aria-label={t("label")}
-      className={cn("flex flex-wrap items-center gap-4 rounded-2xl border p-4 shadow-sm sm:p-5", urgent ? "border-destructive bg-destructive/5" : "border-primary/20 bg-primary/5")}
+      className={cn("flex flex-wrap items-center gap-4 rounded-lg border p-4 sm:p-5", urgent ? "border-destructive bg-destructive/5" : "border-primary/20 bg-primary/5")}
       data-testid="pinned-announcement"
     >
-      <span aria-hidden className="hidden size-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-brand sm:grid">
+      <span aria-hidden className="hidden size-14 shrink-0 place-items-center rounded-md bg-primary/10 text-brand sm:grid">
         <MegaphoneIcon className="size-7" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -41,7 +41,7 @@ export function PinnedAnnouncement({ schoolId, hrefFor }: { schoolId: string | n
           <PinIcon className="size-4" aria-hidden />
           {t("label")}
           <TypeBadge type={card.type} />
-          {isNew ? <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">{t("new")}</span> : null}
+          {isNew ? <span className="rounded-sm bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">{t("new")}</span> : null}
         </p>
         <PlainText text={card.title} className="text-lg leading-snug font-bold" />
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -49,7 +49,7 @@ export function PinnedAnnouncement({ schoolId, hrefFor }: { schoolId: string | n
           {t("published", { when: format(when) })}
         </p>
       </div>
-      <Button asChild variant="outline" className="w-full rounded-full bg-card sm:w-auto">
+      <Button asChild variant="outline" className="w-full rounded-md bg-card sm:w-auto">
         <Link href={hrefFor(card)} aria-label={t("viewLabel")} data-testid="pinned-announcement-link">
           {t("view")}
         </Link>

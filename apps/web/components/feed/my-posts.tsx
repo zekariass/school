@@ -20,7 +20,7 @@ export function MyPosts({ schoolId, classId, initialStatus = "DRAFT", canEdit = 
             type="button"
             aria-pressed={status === tab}
             onClick={() => setStatus(tab)}
-            className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", status === tab ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("min-h-10 rounded-md border px-4 text-sm font-medium", status === tab ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
             data-testid={`mine-${tab}`}
           >
             {t(`tabs.${tab}`)}

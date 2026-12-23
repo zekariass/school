@@ -35,7 +35,7 @@ export function ConversationRow({ conversation: c, showChild = true }: { convers
         href={`${base}/${c.id}`}
         data-testid="conversation-row"
         className={cn(
-          "flex min-h-16 items-center gap-3 rounded-2xl border bg-card p-3 transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+          "flex min-h-16 items-center gap-3 rounded-md border bg-card p-3 transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
           unread && "border-primary/40",
         )}
       >
@@ -65,7 +65,7 @@ export function ConversationRow({ conversation: c, showChild = true }: { convers
               ) : null}
             </p>
             {observing ? (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-sm bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
                 <EyeIcon className="size-3" aria-hidden />
                 {t("row.observing")}
               </span>

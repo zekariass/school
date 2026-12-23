@@ -61,6 +61,7 @@ import { GateNotice } from "./gate-notice";
 import { MediaGrid, WithheldPlaceholder } from "./media-grid";
 import { RelativeTime } from "./relative-time";
 import { useCapabilities, useRefreshFeed } from "./use-feed";
+import { Notice } from "@/components/ui/notice";
 
 export const REACTION_EMOJI: Record<ReactionName, string> = { LIKE: "👍", HEART: "❤️", CLAP: "👏", STAR: "⭐" };
 
@@ -153,12 +154,12 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
   const warn = isWithheldWarning(post);
 
   return (
-    <Card className={cn("gap-0 py-5 shadow-sm", variant === "achievement" && "border-primary/30")} data-testid="post-card" data-status={post.status} data-variant={variant}>
+    <Card className={cn("gap-0 py-5", variant === "achievement" && "border-primary/30")} data-testid="post-card" data-status={post.status} data-variant={variant}>
       <article ref={ref} aria-label={t("articleLabel")}>
         <CardContent className="flex flex-col gap-4 px-5">
           <header className="flex items-start gap-3">
             {variant === "achievement" ? (
-              <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-brand" data-testid="achievement-badge">
+              <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-md bg-primary/10 text-brand" data-testid="achievement-badge">
                 <TrophyIcon className="size-6" />
               </span>
             ) : (
@@ -174,7 +175,7 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
                 <AuthorName author={post.author} />
                 <span
                   className={cn(
-                    "rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                    "rounded-sm px-2.5 py-0.5 text-xs font-semibold",
                     roleChipTone(post.author.role) === "accent" ? "bg-primary/10 text-brand" : "bg-muted text-muted-foreground",
                   )}
                   data-testid="role-chip"
@@ -182,7 +183,7 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
                   {t(`roleOn.${post.author.role}`)}
                 </span>
                 {variant === "activity" ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground" data-testid="activity-chip">
+                  <span className="inline-flex items-center gap-1 rounded-sm bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground" data-testid="activity-chip">
                     <PaletteIcon className="size-3.5" aria-hidden />
                     {tr("activity")}
                   </span>
@@ -287,7 +288,7 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
 
           {withheld ? <WithheldPlaceholder /> : <MediaGrid items={post.media} />}
           {warn ? (
-            <p role="note" className="flex items-start gap-2 rounded-xl bg-warning/10 p-3 text-sm" data-testid="media-withheld-warning">
+            <p role="note" className="flex items-start gap-2 rounded-lg bg-warning/10 p-3 text-sm" data-testid="media-withheld-warning">
               <EyeOffIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
               {t("withheldWarning")}
             </p>
@@ -298,7 +299,7 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
               {post.tags.map((tag) => (
                 <li key={tag.studentId} className="flex flex-col items-center gap-1.5">
                   <StudentAvatar id={tag.studentId} name={tag.displayName} mediaId={tag.avatar?.id} size={56} className="ring-2 ring-primary/40 ring-offset-2 ring-offset-card" />
-                  <span className="max-w-28 truncate rounded-full bg-primary/10 px-3 py-0.5 text-sm font-semibold text-brand" data-testid="post-tag">
+                  <span className="max-w-28 truncate rounded-sm bg-primary/10 px-3 py-0.5 text-sm font-semibold text-brand" data-testid="post-tag">
                     {tag.displayName}
                   </span>
                 </li>
@@ -320,7 +321,7 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
                   aria-expanded={commentsOpen}
                   onClick={() => setCommentsOpen((open) => !open)}
                   data-testid="comments-toggle"
-                  className="rounded-full bg-card px-4"
+                  className="rounded-md bg-card px-4"
                 >
                   <MessageCircleIcon aria-hidden />
                   {t("comments", { count: post.commentCount ?? 0 })}
@@ -392,28 +393,28 @@ function PostNotes({ post }: { post: Post }) {
   return (
     <>
       {post.status === "SCHEDULED" && post.scheduledFor ? (
-        <p className="rounded-xl bg-muted/60 p-3 text-sm" data-testid="scheduled-note">
+        <Notice tone="neutral" data-testid="scheduled-note" role="status">
           <span className="font-medium">
             {t("scheduledFor", { when: formatIn(post.scheduledFor, caps.data?.timeZone ?? "UTC"), zone: caps.data?.timeZone ?? "UTC" })}
           </span>{" "}
           {t("scheduledWarning")}
-        </p>
+        </Notice>
       ) : null}
       {post.publishErrorCode ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="publish-blocked">
+        <Notice tone="danger" role="alert" data-testid="publish-blocked">
           {t("blocked")}
-        </p>
+        </Notice>
       ) : null}
-      {post.status === "PENDING_APPROVAL" ? <p className="rounded-xl bg-muted/60 p-3 text-sm">{t("waiting")}</p> : null}
+      {post.status === "PENDING_APPROVAL" ? <Notice tone="neutral" role="status">{t("waiting")}</Notice> : null}
       {post.status === "REJECTED" ? (
-        <p role="note" className="rounded-xl bg-destructive/10 p-3 text-sm" data-testid="rejection">
+        <Notice tone="danger" role="note" data-testid="rejection">
           <span className="font-medium">{t("rejected")}</span> {post.rejectionReason}
-        </p>
+        </Notice>
       ) : null}
       {post.status === "HIDDEN" && post.rejectionReason ? (
-        <p role="note" className="rounded-xl bg-destructive/10 p-3 text-sm">
+        <Notice tone="danger" role="note">
           <span className="font-medium">{t("hiddenWhy")}</span> {post.rejectionReason}
-        </p>
+        </Notice>
       ) : null}
     </>
   );
@@ -491,7 +492,7 @@ function ReactionBar({
             disabled={disabled}
             onClick={() => onReact(reaction)}
             data-testid={`react-${reaction}`}
-            className={cn("min-h-11 min-w-11 rounded-full bg-card px-3.5", mine === reaction && "border-primary bg-primary/10 text-brand hover:bg-primary/15")}
+            className={cn("min-h-11 min-w-11 rounded-md bg-card px-3.5", mine === reaction && "border-primary bg-primary/10 text-brand hover:bg-primary/15")}
           >
             <span aria-hidden>{REACTION_EMOJI[reaction]}</span>
             {count > 0 ? <span data-testid={`react-count-${reaction}`}>{count}</span> : null}

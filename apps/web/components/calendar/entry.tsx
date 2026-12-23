@@ -182,7 +182,7 @@ export function EntryButton({
       data-source={item.source}
       data-cancelled={cancelled ? "true" : undefined}
       className={cn(
-        "flex w-full min-w-0 rounded-md border-s-4 text-start text-foreground outline-none hover:brightness-95 focus-visible:ring-[3px] focus-visible:ring-ring/60",
+        "flex w-full min-w-0 rounded-md border-s-4 text-start text-foreground outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         stacked ? "flex-col gap-0 px-1.5 py-0.5 text-xs" : "items-center gap-1.5",
         compact && !stacked && "min-h-6 px-1.5 py-0.5 text-xs",
         !compact && "min-h-11 px-3 py-2 text-sm",
@@ -206,7 +206,7 @@ export function EntryButton({
           <span className={cn("min-w-0 flex-1 truncate font-medium", cancelled && "line-through")}>{text(item)}</span>
           {schoolName && !compact ? <span className="max-w-[40%] shrink-0 truncate text-xs text-muted-foreground" data-testid="entry-school">{schoolName}</span> : null}
           {marks}
-          {cancelled && !compact ? <span className="shrink-0 rounded-full bg-destructive/15 px-2 py-0.5 text-xs font-bold text-destructive">{t("cancelled")}</span> : null}
+          {cancelled && !compact ? <span className="shrink-0 rounded-sm bg-destructive/15 px-2 py-0.5 text-xs font-bold text-destructive">{t("cancelled")}</span> : null}
         </>
       )}
     </button>

@@ -30,7 +30,7 @@ export function BlockedView() {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">{t("title")}</h1>
+        <h1 className="text-title1">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </header>
       {blocks.isPending ? <LoadingRows rows={2} /> : null}
@@ -38,7 +38,7 @@ export function BlockedView() {
       {blocks.isSuccess && blocks.data.length === 0 ? <EmptyNotice>{t("empty")}</EmptyNotice> : null}
       <ul className="flex flex-col gap-2">
         {(blocks.data ?? []).map((b) => (
-          <li key={b.id} className="flex items-center gap-3 rounded-2xl border bg-card p-3" data-testid="blocked-row">
+          <li key={b.id} className="flex items-center gap-3 rounded-lg border bg-card p-3" data-testid="blocked-row">
             <PersonBadge name={personName(b.person)} />
             <p className="min-w-0 flex-1 truncate font-semibold">{participant(b.person)}</p>
             <Button type="button" variant="outline" size="sm" disabled={unblock.isPending} onClick={() => unblock.mutate(b.id)} data-testid="unblock">

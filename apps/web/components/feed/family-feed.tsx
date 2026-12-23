@@ -106,7 +106,7 @@ export function FamilyFeed({ kids }: { kids: readonly MyChild[] }) {
               </div>
             ) : null}
             {canContribute ? (
-              <Button onClick={() => setContributing(true)} data-testid="contribute" className="rounded-full">
+              <Button onClick={() => setContributing(true)} data-testid="contribute" className="rounded-md">
                 <HandHeartIcon aria-hidden />
                 {t("contributeButton")}
               </Button>
@@ -150,7 +150,7 @@ function FilterChip({ active, onClick, children, testId }: { active: boolean; on
       aria-pressed={active}
       onClick={onClick}
       data-testid={testId}
-      className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", active ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+      className={cn("min-h-11 rounded-md border px-4 text-sm font-medium", active ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
     >
       {children}
     </button>

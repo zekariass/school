@@ -222,7 +222,7 @@ function Loaded({
                 onClick={() => toggleFilter(id)}
                 data-testid={`calendar-filter-${id}`}
                 className={cn(
-                  "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60",
+                  "inline-flex min-h-11 items-center gap-2 rounded-md border px-4 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                   on ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
                 )}
               >
@@ -256,12 +256,12 @@ function Loaded({
 
       {query.isError ? <ErrorNotice message={errorMessage(query.error, t("loadFailed"))} onRetry={() => void query.refetch()} /> : null}
       {query.data?.truncated ? (
-        <p role="status" className="flex items-start gap-2 rounded-xl bg-warning/15 p-3 text-sm font-medium" data-testid="calendar-truncated">
+        <p role="status" className="flex items-start gap-2 rounded-lg bg-warning/15 p-3 text-sm font-medium" data-testid="calendar-truncated">
           <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
           {t("truncated")}
         </p>
       ) : null}
-      {sources === "" ? <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">{t("noSources")}</p> : null}
+      {sources === "" ? <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">{t("noSources")}</p> : null}
 
       {sources !== "" && query.isPending ? <LoadingRows rows={6} /> : null}
 
@@ -286,7 +286,7 @@ function Loaded({
                 limit={view === "week" ? Number.POSITIVE_INFINITY : 3}
               />
               {selectedDay ? (
-                <section aria-labelledby={`agenda-${selectedDay}`} className="mt-4 rounded-2xl border p-4" data-testid="calendar-day-panel">
+                <section aria-labelledby={`agenda-${selectedDay}`} className="mt-4 rounded-lg border p-4" data-testid="calendar-day-panel">
                   <AgendaList
                     days={[selectedDay]}
                     buckets={buckets}
@@ -355,7 +355,7 @@ function Segmented<T extends string>({
   testId: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex overflow-hidden rounded-xl border" data-testid={testId}>
+    <div role="group" aria-label={label} className="inline-flex overflow-hidden rounded-lg border" data-testid={testId}>
       {options.map((option) => (
         <button
           key={option.value}
@@ -364,7 +364,7 @@ function Segmented<T extends string>({
           onClick={() => onChange(option.value)}
           data-testid={`${testId}-${option.value}`}
           className={cn(
-            "min-h-11 px-3 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/60",
+            "min-h-11 px-3 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
             value === option.value ? "bg-primary text-primary-foreground" : "hover:bg-accent",
           )}
         >

@@ -18,7 +18,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
     <>
       <SiteHeader user={{ name: me.displayName }} />
       <main id="main" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-3 md:px-8 py-6">
-        <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>{children}</Suspense>
+        <Suspense fallback={<Skeleton className="h-64 rounded-md" />}>{children}</Suspense>
       </main>
     </>
   );

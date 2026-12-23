@@ -43,6 +43,7 @@ import type { SchoolRef } from "./calendar-view";
 import { RecurrenceFields } from "./recurrence-fields";
 import { ScopeSelect, ScopeTargets, TypeSelect } from "./scope-fields";
 import { useCalendarCapabilities } from "./use-calendar";
+import { Notice } from "@/components/ui/notice";
 
 const PERSONAL = "personal";
 
@@ -107,7 +108,7 @@ function CreateForm(props: Extract<Props, { mode: "create" }>) {
       ) : null}
       {schoolId && caps.isPending ? <LoadingRows rows={2} /> : null}
       {schoolId && caps.isError ? <ErrorNotice message={errorMessage(caps.error, t("form.capsFailed"))} onRetry={() => void caps.refetch()} /> : null}
-      {schoolId && caps.data && offered.length === 0 ? <p className="rounded-xl bg-muted p-3 text-sm" data-testid="form-no-access">{t("form.noAccess")}</p> : null}
+      {schoolId && caps.data && offered.length === 0 ? <Notice tone="neutral" data-testid="form-no-access" role="status">{t("form.noAccess")}</Notice> : null}
       {(schoolId === null || (caps.data && offered.length > 0)) ? (
         // Remounted when the place or the time zone behind it changes, so the form starts from the right defaults.
         <FormBody
@@ -227,7 +228,7 @@ function FormBody({ mode, schoolId, caps, scopes, initial, original, viewerZone,
       {!editing ? <TypeSelect scope={state.scope} value={state.eventType} onChange={(type) => set({ eventType: type as EventFormState["eventType"] })} /> : null}
 
       {meeting && !editing ? (
-        <div className="flex items-start gap-2 rounded-xl bg-info/10 p-3 text-sm" data-testid="meeting-privacy">
+        <div className="flex items-start gap-2 rounded-lg bg-info/10 p-3 text-sm" data-testid="meeting-privacy">
           <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
           <div className="flex flex-col gap-1">
             <p>{t("form.meetingWho")}</p>
@@ -302,14 +303,14 @@ function FormBody({ mode, schoolId, caps, scopes, initial, original, viewerZone,
       ) : null}
       {message("rsvp") ? <p role="alert" className="text-sm font-medium text-destructive">{message("rsvp")}</p> : null}
 
-      {warnings?.clearsExceptions ? <p className="rounded-xl bg-warning/15 p-3 text-sm font-medium" data-testid="warn-clears">{t("form.warnClears")}</p> : null}
-      {warnings?.resetsAnswers ? <p className="rounded-xl bg-warning/15 p-3 text-sm font-medium" data-testid="warn-resets">{meeting ? t("form.warnResetsMeeting") : t("form.warnResets")}</p> : null}
+      {warnings?.clearsExceptions ? <Notice tone="warning" data-testid="warn-clears" role="status">{t("form.warnClears")}</Notice> : null}
+      {warnings?.resetsAnswers ? <Notice tone="warning" data-testid="warn-resets" role="status">{meeting ? t("form.warnResetsMeeting") : t("form.warnResets")}</Notice> : null}
       {editing && !meeting && state.scope !== "PERSONAL" ? <p className="text-sm text-muted-foreground">{t("form.editNotice")}</p> : null}
 
       {save.isError ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="event-form-error">
+        <Notice tone="danger" role="alert" data-testid="event-form-error">
           {errorMessage(save.error, t("saveFailed"))}
-        </p>
+        </Notice>
       ) : null}
       {showProblems && problems.length > 0 ? <p className="text-sm font-medium text-destructive" role="status">{t("form.fixProblems")}</p> : null}
 
