@@ -47,10 +47,10 @@ export function DateSlotBar({
   return (
     <div className="flex flex-wrap items-end gap-3" data-testid="date-slot-bar">
       <div className="flex items-end gap-1">
-        <Button variant="outline" size="icon" className="size-11" aria-label={t("date.prev")} disabled={busy} onClick={() => onDate(addDays(date, -1))} data-testid="prev-day">
+        <Button variant="outline" size="icon" aria-label={t("date.prev")} disabled={busy} onClick={() => onDate(addDays(date, -1))} data-testid="prev-day">
           <ChevronLeftIcon className="size-5 rtl:rotate-180" aria-hidden />
         </Button>
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
+        <label className="flex flex-col gap-2 text-label">
           {t("date.label")}
           <Input
             type="date"
@@ -64,7 +64,7 @@ export function DateSlotBar({
             data-testid="roll-date"
           />
         </label>
-        <Button variant="outline" size="icon" className="size-11" aria-label={t("date.next")} disabled={busy || atToday} onClick={() => onDate(addDays(date, 1))} data-testid="next-day">
+        <Button variant="outline" size="icon" aria-label={t("date.next")} disabled={busy || atToday} onClick={() => onDate(addDays(date, 1))} data-testid="next-day">
           <ChevronRightIcon className="size-5 rtl:rotate-180" aria-hidden />
         </Button>
       </div>
@@ -93,7 +93,7 @@ export function DateSlotBar({
           disabled={busy}
         />
       ) : null}
-      <p className="basis-full text-sm text-muted-foreground">
+      <p className="basis-full text-callout text-muted-foreground">
         {formatDate(date)} · {t("date.zone", { zone: timeZone })}
       </p>
     </div>
