@@ -17,7 +17,7 @@ export function ReportLesson({ bookingId }: { bookingId: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button type="button" variant="ghost" onClick={() => setOpen(true)} data-testid="report-lesson">
+      <Button type="button" variant="ghost" className="w-fit" onClick={() => setOpen(true)} data-testid="report-lesson">
         <FlagIcon aria-hidden />
         {t("button")}
       </Button>

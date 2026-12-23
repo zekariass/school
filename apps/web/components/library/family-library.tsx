@@ -214,7 +214,7 @@ export function FamilyResource({ audience, schoolId, resourceId }: { audience: L
       <div className="flex flex-wrap items-center gap-2">
         <LicenseBadge code={resource.licenseType} />
         {resource.capabilities.canReport ? (
-          <Button type="button" variant="ghost" onClick={() => setReporting(true)} data-testid="library-report">
+          <Button type="button" variant="ghost" className="w-fit" onClick={() => setReporting(true)} data-testid="library-report">
             <FlagIcon aria-hidden />
             {t("report")}
           </Button>

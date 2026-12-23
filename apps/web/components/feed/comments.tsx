@@ -161,7 +161,7 @@ function CommentRow({
           </Button>
         ) : null}
         {canReport ? (
-          <Button type="button" variant="ghost" size="sm" onClick={() => setReporting(true)} data-testid="comment-report">
+          <Button type="button" variant="ghost" className="w-fit" size="sm" onClick={() => setReporting(true)} data-testid="comment-report">
             <FlagIcon aria-hidden />
             {t("report")}
           </Button>

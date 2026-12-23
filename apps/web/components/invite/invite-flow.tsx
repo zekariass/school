@@ -531,10 +531,10 @@ function CodeStep({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button type="button" variant="ghost" disabled={resendIn > 0 || resending || pending} onClick={() => void resend()}>
+        <Button type="button" variant="ghost" className="w-fit" disabled={resendIn > 0 || resending || pending} onClick={() => void resend()}>
           {resendIn > 0 ? t("resendIn", { seconds: resendIn }) : t("resend")}
         </Button>
-        <Button type="button" variant="ghost" disabled={pending} onClick={onChangeContact}>
+        <Button type="button" variant="ghost" className="w-fit" disabled={pending} onClick={onChangeContact}>
           {t("changeContact")}
         </Button>
       </div>
@@ -608,7 +608,7 @@ function SignedInConnect({
       <Button size="lg" onClick={() => connect.mutate()} disabled={connect.isPending}>
         {connect.isPending ? t("accepting") : t("connectSignedIn")}
       </Button>
-      <Button variant="ghost" onClick={onUseAnother} disabled={connect.isPending}>
+      <Button variant="ghost" className="w-fit" onClick={onUseAnother} disabled={connect.isPending}>
         {t("changeContact")}
       </Button>
       <div aria-live="polite" className="empty:hidden">

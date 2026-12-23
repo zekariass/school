@@ -550,13 +550,13 @@ function CodeStep({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Button
               type="button"
-              variant="ghost"
+              variant="ghost" className="w-fit"
               disabled={resendIn > 0 || resending || pending}
               onClick={() => void resend()}
             >
               {resendIn > 0 ? t("auth.resendIn", { seconds: resendIn }) : t("auth.resendCode")}
             </Button>
-            <Button type="button" variant="ghost" disabled={pending} onClick={onChangeNumber}>
+            <Button type="button" variant="ghost" className="w-fit" disabled={pending} onClick={onChangeNumber}>
               {t("auth.changeNumber")}
             </Button>
           </div>

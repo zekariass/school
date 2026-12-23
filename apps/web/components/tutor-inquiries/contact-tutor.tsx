@@ -44,7 +44,7 @@ export function ProfileActions({ tutorId, profile, hideContact = false }: { tuto
             <Link href="/tutor-inquiries">{t("myInquiries")}</Link>
           </Button>
         ) : null}
-        <Button type="button" variant="ghost" onClick={() => setDialog("report")} data-testid="report-tutor">
+        <Button type="button" variant="ghost" className="w-fit" onClick={() => setDialog("report")} data-testid="report-tutor">
           <FlagIcon aria-hidden />
           {t("report")}
         </Button>

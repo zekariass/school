@@ -133,7 +133,7 @@ export function EnrolmentBody({ enrolment, now }: { enrolment: GroupEnrolment; n
           </Button>
         ) : null}
         {paid && enrolment.tutor?.id ? (
-          <Button type="button" variant="ghost" onClick={() => setReporting(true)} data-testid="report-group">
+          <Button type="button" variant="ghost" className="w-fit" onClick={() => setReporting(true)} data-testid="report-group">
             <FlagIcon aria-hidden />
             {t("report")}
           </Button>

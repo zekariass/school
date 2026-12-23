@@ -196,7 +196,7 @@ function ResourceBody({ resource, capabilities }: { resource: LibraryResource; c
           </Button>
         ) : null}
         {actions.report ? (
-          <Button type="button" variant="ghost" onClick={() => setDialog("report")} data-testid="library-report">
+          <Button type="button" variant="ghost" className="w-fit" onClick={() => setDialog("report")} data-testid="library-report">
             <FlagIcon aria-hidden />
             {t("report")}
           </Button>

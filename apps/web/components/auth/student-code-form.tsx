@@ -188,7 +188,7 @@ export function StudentCodeView({
           </div>
         </form>
 
-        <Button asChild variant="ghost">
+        <Button asChild variant="ghost" className="w-fit">
           <Link href="/sign-in">{t("teacherLink")}</Link>
         </Button>
       </CardContent>

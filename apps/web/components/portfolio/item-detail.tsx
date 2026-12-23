@@ -170,7 +170,7 @@ function ItemBody({ item, selfStudentId }: { item: PortfolioItem; selfStudentId?
 
       {actions.report ? (
         <div>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setReporting(true)} data-testid="portfolio-action-report">
+          <Button type="button" variant="ghost" className="w-fit" size="sm" onClick={() => setReporting(true)} data-testid="portfolio-action-report">
             <FlagIcon aria-hidden />
             {tActions("report")}
           </Button>

@@ -186,7 +186,7 @@ function DetailBody({
 
       {a.can.canReport ? (
         <div>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setReporting(true)} data-testid="announcement-report">
+          <Button type="button" variant="ghost" className="w-fit" size="sm" onClick={() => setReporting(true)} data-testid="announcement-report">
             <FlagIcon aria-hidden />
             {t("detail.report")}
           </Button>
