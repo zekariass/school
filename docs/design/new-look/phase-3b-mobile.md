@@ -113,3 +113,58 @@ Not run: the simulator or a device (no screenshots of the result); the work was 
 5. **Sticky "Close the code" / "Mark all present"**: the roll has its sticky bar; the class/staff code screens do not. Add one?
 6. **Emojis/icons**: the design uses a different icon for several rows (e.g. "My announcements"); SF Symbols were chosen by meaning.
 7. **No visual check** on a simulator or device: needed at 390 pt and at the largest font size, light and dark, before merging (especially the `ListGroup` empty detection, the roll rows and the points wall).
+
+---
+
+# Part 2 (learning, feed, portfolio, communication)
+
+Same branch (`design/new-look-screens-mobile`). Source: Figma sections ASG, GRD, PRG, QUIZ, EXAM, TT, PLAN, LIB, FEED, PTS, PORT, MSG, ANN, NOTIF, CAL (the dark frames; the principal frames of each family were compared, the rest follow from them). Only `apps/mobile` changed. No behaviour, privacy rule, i18n key, capability check or test changed; no catalog key was added or removed; no new copy.
+
+## Shared changes
+
+| Piece | Change |
+|---|---|
+| `feed/chips.tsx` (`Chips`, 34 call sites) | The horizontal, scrolling single-choice row now renders `ChoiceChip` (40 pt, raised, 1.5 px border; chosen: soft fill, 2 px primary, check). It still scrolls and is still a `radiogroup`. |
+| `calendar/toggle-chips.tsx` | Same: `ChoiceChip` with `role="checkbox"` (the source chips), still scrolling. |
+| Status pills | `assignments/state-badge`, `lesson-plans/status-badge`, `portfolio/status-badge`, announcement `TypeBadge`, quiz/exam state, lesson status: all `Tag` with a status tone (soft fill, dot, the word). |
+| Section titles | `SectionLabel` (overline and rule) replaces the `heading` line over a group: work groups, subjects, attempts, roster, history, comments, photos, instructions, RSVP, announcement filters ("Show"/"Order", the existing `filter.label`/`sort.label` words). |
+| Notices | Banners, inline errors and gates are `Notice`s: pending hand-ins, offline, time up, publish error, messaging safeguarding/observer banners (`Banner` keeps its custom icon over the notice look), calendar offline and truncated, post notices, composer picker errors. |
+| Radii | About 60 `radii.xl` (12) card surfaces became `radiusRoles.card` (8), pills and circles that were controls `radiusRoles.control` (6); circles kept only for counters, progress bars and the exam timer. |
+| Native header | Pushed screens that carry their own page title (`ScreenBand`) set `headerTitle: ''` in their stack (assignments, grading, progress, quizzes, exams, family exams, timetable, lesson plans index, messages lists, announcements, feed approvals and my posts, portfolio lists, notifications); `title` stays for screen readers, the back button stays. Screens without an in-page title (attempt, exam sitting, conversation, post, story, compose modals, library, events) keep the native title. |
+
+## Per family
+
+**Learning.** *Assignments (ASG-01..04):* work cards are cards with the subject/type line and a state `Tag` on the first line, a bold title, the deadline (red when overdue), "more time" and the chevron; groups are section labels; the hand-in outbox is a card with a warning border (danger when refused) and Send now / Give up side by side; the pending banner is a warning `Notice`; the assignment page shows title and meta, then the deadline, late rule, attempts and instructions in one card. *Results (GRD):* the overall period result has a primary border, period grades and results use a caption label over the value, subjects are section labels; the mark entry is a header (type · status overline, title, "Out of … · n of m marked"), a result `Notice` and one grouped list of students with the mark at the end (chevron only when the API lets the person write), the publish button and its message as `Notice`s; the class assessment cards carry a status tag. *Progress (PRG):* help text is an info `Notice`, level counts are tone tags, level meter steps are 24x6, evidence cards read "Source · code". *Quizzes (QUIZ):* state tag on the card, the paper's title is Title 1 with the attempt line under it, answers are choice rows (raised, 1.5 px, chosen: soft fill, 2 px primary, brand text), time-up and submit errors are danger `Notice`s; the top bar stays the stack (time, answered, saved). *Exams (EXAM):* state tag, intro with heading, offline/other-device/time-up as `Notice`s. *Timetable (TT):* the week is a frame per day with rows divided by hairlines, a 3 px bar per lesson (status colour when changed), status `Tag`s, a "Today" tag, a framed week switcher, changes as a warning `Notice`, the empty week as an `EmptyState`. *Lesson plans (PLAN):* scope is a `SegmentedControl`, plan rows have a 4 px start edge in the status colour and a chevron. *Library (LIB):* the Resources/Collections switch is a `SegmentedControl`; resource and collection rows are 8 px cards.
+
+**Feed and points.** The feed header has no coloured band any more: the school tile, eyebrow, title with the switch, the bell and the person's picture on the page colour; the tabs are one raised bar of four equal tabs (selected solid primary); posts are separate cards (hairline, radius 8, 12 pt between them) instead of full-width rows; author and meta stay on one line with ellipsis; the role is a neutral `Tag`; family contribution and status are tags; notices are `Notice`s; reactions are 6 px chips (chosen: soft fill, 2 px primary); stories are rounded squares; the announcement banner and student rows follow. The composer: contribution info `Notice`, "Photos" section label, take-photo / choose side by side, offline as a warning `Notice`. Points: badges are the amber highlight tiles with dark text; the home-points amount picker is `ChoiceChip`s.
+
+**Portfolio.** Item cards use the status `Tag`; the item page puts status, hint, audience and dates in one card, the teacher's note in a primary-bordered card, withheld pictures and confirmation as warning `Notice`s, section labels for description, reflection, kind words, history; the student's list has collections and featured work side by side; the capture note is an info `Notice`; own comments are soft brand.
+
+**Communication.** Messages: New message and More are two equal buttons, child groups are section labels, More is a `ListGroup` of rows with icons, conversation rows are cards (unread: 1.5 px primary border), own bubbles are solid primary with white text, others the raised surface, an unsent message is a primary bubble with its status and Try again / Delete under it. Announcements: type and state are tags above the title, urgent and safety keep a coloured border (1.5 px), the urgent note is a danger `Notice`. Notifications: a page title (`ScreenBand`), unread rows with a primary border, the urgent tag. Calendar: the nav arrows are raised 6 px buttons, source chips are `ChoiceChip`s, the offline note is a warning `Notice` with Try again, the RSVP answers are 6 px choices, day circles of the repeat builder are 6 px squares.
+
+## Differences left (code kept, or no copy to draw)
+
+- Feed header: the school logo is initials (as before; the API has no logo), the design's "school switcher" chevron is the child/class switcher only when there are several.
+- Notification rows have no per-type icon tile: the design has one per type and the code has no type-to-icon table (a catalogue of type codes would be needed).
+- Library: the page has no title in the page body (the native header keeps "Library"); the design has none either way, only a search and chips.
+- Messages: the design's emoji row in the message options sheet and the "Report a problem" radio list are the existing sheets (restyled only by the shared `Sheet`); the conversation title stays in the native header.
+- Quiz review, announcement compose, event form, message start/new-group and the portfolio compose form: only the shared pieces (`Chips`, `Notice`, tags, radii) changed; their section layout follows the code.
+- Exam runner: top bar, progress and timer pill unchanged apart from the close button (6 px) and notices; the design's "Leave the exam?" dialog is the native `Alert`.
+- Calendar: the Month/Week/List switch is above the chips as before; the design pairs it with "Today" on one row (it already is) and puts the title in a nav bar (here a heading between the arrows).
+- Points tab: donut, legend and timeline are as before (no design change needed beyond the badges).
+- Part 1's open question 7 applies again: nothing was seen on a simulator or device.
+
+## Checks
+
+| Command | Result |
+|---|---|
+| `npm run lint -w school-mobile` | pass, no warnings |
+| `npm run typecheck -w school-mobile` | pass |
+| `npm run test -w school-mobile` | pass, 301 files (2 skipped), 3,143 tests (20 skipped): no new tests (no logic changed); source scans (a11y, low data, privacy), catalog and persistence tests pass |
+
+## Open questions
+
+1. **Header titles:** `headerTitle: ''` on about 30 routes hides the native title where the page has its own; the design's back-only header matches. Confirm, or keep the native title on the stacks where the page title is Title 1.
+2. **Feed post cards** are now separate cards (as in the design) instead of full-width rows with a divider: a longer scroll for the same number of posts.
+3. **Notification icons per type** need a product decision on the type list.
+4. **Visual check** at 390 pt, largest font size, light and dark: especially the timetable day frames, the feed tabs, the messages bubbles (white text on the primary fill) and the stacked chips rows.

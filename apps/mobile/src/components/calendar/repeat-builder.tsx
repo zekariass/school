@@ -33,7 +33,7 @@ import { ToggleChips } from './toggle-chips';
 export function RepeatBuilder({ value, onChange, startDate, context, disabledReason }: { value: RepeatState; onChange: (next: RepeatState) => void; startDate: IsoDate; context: LabelContext; disabledReason?: string | undefined }) {
   const t = useTranslations();
   const tx = useLooseT();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radii, spacing, minTouchTarget, radiusRoles } = useAppTheme();
   const [days, setDays] = useState(false);
   const problems = repeatProblems(value, startDate);
   const summary = describeRepeat(value, {
@@ -142,12 +142,12 @@ export function RepeatBuilder({ value, onChange, startDate, context, disabledRea
                 style={{
                   width: minTouchTarget,
                   height: minTouchTarget,
-                  borderRadius: radii.full,
+                  borderRadius: radiusRoles.control,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  borderWidth: 1,
-                  borderColor: on ? colors.primary : colors.border,
-                  backgroundColor: on ? colors.primary : colors.card,
+                  borderWidth: on ? 2 : 1.5,
+                  borderColor: on ? colors.primary : colors.input,
+                  backgroundColor: on ? colors.primary : colors.raised,
                 }}>
                 <Text variant="label" style={{ color: on ? colors.primaryForeground : colors.foreground }}>
                   {day}
