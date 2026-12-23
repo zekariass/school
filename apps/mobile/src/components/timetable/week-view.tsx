@@ -8,7 +8,7 @@ import { changedCount, dayColumns, type TimetableWeek } from '@/lib/timetable/le
 import { isSameWeek, weekWindow } from '@/lib/timetable/week';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Card, Text } from '../ui';
+import { EmptyState, Notice, Tag, Text } from '../ui';
 import { LessonRow } from './lesson-row';
 
 const icon = (ios: string, android: string) => ({ ios, android, web: android }) as SymbolViewProps['name'];
@@ -33,7 +33,7 @@ export function WeekView({
   emptyTitle: string;
 }) {
   const t = useTranslations();
-  const { colors, spacing } = useAppTheme();
+  const { colors, radiusRoles, borderWidths, spacing } = useAppTheme();
   const { calendar, locale } = usePreferences();
   const { from, to } = weekWindow(anchor);
   const days = dayColumns(from, to, week.lessons);
@@ -42,41 +42,35 @@ export function WeekView({
   return (
     <View style={{ gap: spacing[4] }}>
       {changes > 0 ? (
-        <Card accessibilityRole="summary">
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <SymbolView name={icon('exclamationmark.circle.fill', 'error')} size={20} tintColor={colors.warning} />
-            </View>
-            <Text variant="label" style={{ flex: 1 }}>
-              {t('mobile.timetable.changes', { count: changes })}
-            </Text>
-          </View>
-        </Card>
+        <Notice tone="warning" accessibilityRole="summary">
+          {t('mobile.timetable.changes', { count: changes })}
+        </Notice>
       ) : null}
       {week.truncated ? (
-        <Card>
-          <Text>{t('mobile.timetable.truncated')}</Text>
-        </Card>
+        <Notice tone="info">{t('mobile.timetable.truncated')}</Notice>
       ) : null}
       {week.lessons.length === 0 ? (
-        <Card accessibilityRole="summary">
-          <Text variant="heading">{emptyTitle}</Text>
-          <Text tone="muted">{t('mobile.timetable.empty.body')}</Text>
-        </Card>
+        <EmptyState icon={{ ios: 'calendar', android: 'calendar_month' }} title={emptyTitle} body={t('mobile.timetable.empty.body')} />
       ) : (
         days.map((day) => {
           const heading = dateHeading(day.date, calendar, locale);
           const isToday = day.date === today;
           return (
             <View key={day.date} style={{ gap: spacing[2] }}>
-              <Text variant="heading" style={{ fontSize: 17, lineHeight: 24 }} accessibilityLabel={isToday ? `${heading}. ${t('mobile.timetable.today')}` : heading}>
-                {heading}
-                {isToday ? ` · ${t('mobile.timetable.today')}` : ''}
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }} accessible accessibilityRole="header" accessibilityLabel={isToday ? `${heading}. ${t('mobile.timetable.today')}` : heading}>
+                <Text variant="heading" style={{ flexShrink: 1 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  {heading}
+                </Text>
+                {isToday ? <Tag label={t('mobile.timetable.today')} tone="primary" /> : null}
+              </View>
               {day.lessons.length === 0 ? (
                 <Text variant="caption">{t('mobile.timetable.noLessonsDay')}</Text>
               ) : (
-                day.lessons.map((lesson) => <LessonRow key={lesson.id} lesson={lesson} showClass={showClass} displayZone={displayZone} />)
+                <View style={{ backgroundColor: colors.card, borderRadius: radiusRoles.card, borderWidth: borderWidths.hairline, borderColor: colors.border, overflow: 'hidden' }}>
+                  {day.lessons.map((lesson, index) => (
+                    <LessonRow key={lesson.id} lesson={lesson} showClass={showClass} displayZone={displayZone} first={index === 0} />
+                  ))}
+                </View>
               )}
             </View>
           );
@@ -89,7 +83,7 @@ export function WeekView({
 /** The week's arrows and range, with a shortcut back to this week. The range is written in the person's calendar. */
 export function WeekNav({ anchor, today, onShift, onToday }: { anchor: string; today: string; onShift: (weeks: number) => void; onToday: () => void }) {
   const t = useTranslations();
-  const { colors, minTouchTarget, radii, spacing } = useAppTheme();
+  const { colors, minTouchTarget, radiusRoles, borderWidths, spacing } = useAppTheme();
   const { calendar, locale } = usePreferences();
   const { from, to } = weekWindow(anchor);
   const range = t('mobile.timetable.range', { from: dateText(from, calendar, locale), to: dateText(to, calendar, locale) });
@@ -101,14 +95,17 @@ export function WeekNav({ anchor, today, onShift, onToday }: { anchor: string; t
         accessibilityLabel={previous ? t('mobile.timetable.nav.previous') : t('mobile.timetable.nav.next')}
         onPress={() => onShift(previous ? -1 : 1)}
         hitSlop={6}
-        style={{ width: minTouchTarget, height: minTouchTarget, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.muted }}>
+        style={{ width: 40, height: 40, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.raised }}>
         <SymbolView name={icon(previous ? 'chevron.left' : 'chevron.right', previous ? 'chevron_left' : 'chevron_right')} size={22} tintColor={colors.brand} />
       </Pressable>
     );
   };
   return (
     <View style={{ gap: spacing[2] }}>
-      <View accessibilityRole="toolbar" accessibilityLabel={t('mobile.timetable.nav.label')} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
+      <View
+        accessibilityRole="toolbar"
+        accessibilityLabel={t('mobile.timetable.nav.label')}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], padding: spacing[1], borderRadius: radiusRoles.card, borderWidth: borderWidths.hairline, borderColor: colors.border, backgroundColor: colors.card }}>
         {arrow('previous')}
         <Text variant="label" style={{ flex: 1, textAlign: 'center' }}>
           {range}

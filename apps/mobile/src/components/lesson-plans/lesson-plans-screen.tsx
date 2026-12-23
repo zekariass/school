@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -6,7 +7,7 @@ import { useTranslations } from 'use-intl';
 import { ScreenBand } from '@/components/band';
 import { Chips } from '@/components/feed/chips';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, EmptyState, Screen, Text } from '@/components/ui';
+import { Button, EmptyState, Screen, SegmentedControl, Text } from '@/components/ui';
 import { isTransportFailure } from '@/lib/api-error';
 import { useFormatCivilDate, useFormatInstant } from '@/lib/calendar/use-format-instant';
 import { EMPTY_LABEL, LEVEL_LABEL, SCOPE_LABEL } from '@/lib/lesson-plans/labels';
@@ -75,9 +76,9 @@ export function LessonPlansScreen() {
             />
           ) : null}
           {scopes.length > 1 ? (
-            <Chips<PlansScope>
+            <SegmentedControl<PlansScope>
               accessibilityLabel={t('mobile.lessonPlans.scope.label')}
-              chips={scopes.map((value) => ({ value, label: t(SCOPE_LABEL[value]) }))}
+              options={scopes.map((value) => ({ value, label: t(SCOPE_LABEL[value]) }))}
               value={scope}
               onChange={setPickedScope}
             />
@@ -138,7 +139,8 @@ function PlanList({ scope, schoolId, plans, query }: { scope: PlansScope; school
 
 function PlanRow({ plan, schoolId, showOwner }: { plan: LessonPlanSummary; schoolId: string; showOwner: boolean }) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
+  const edge = plan.status === 'APPROVED' ? colors.success : plan.status === 'CHANGES_REQUESTED' ? colors.destructive : plan.status === 'SUBMITTED' ? colors.warning : 'transparent';
   const formatDate = useFormatCivilDate();
   const formatInstant = useFormatInstant();
   const when = planWhen(plan);
@@ -154,13 +156,28 @@ function PlanRow({ plan, schoolId, showOwner }: { plan: LessonPlanSummary; schoo
       accessibilityRole="button"
       accessibilityLabel={[plan.title, ...facts].join(', ')}
       onPress={() => router.push({ pathname: '/lesson-plans/[planId]', params: { planId: plan.id, schoolId } })}
-      style={{ minHeight: minTouchTarget + 16, gap: spacing[2], padding: spacing[4], borderRadius: radii['2xl'], backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}>
-      <Text variant="heading">{plan.title}</Text>
-      <Text variant="caption">{facts.join(' · ')}</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing[2] }}>
-        <PlanStatusBadge status={plan.status} />
-        {plan.revision > 1 ? <Text variant="caption">{t('mobile.lessonPlans.revision', { number: plan.revision })}</Text> : null}
-        <Text variant="caption">{t('mobile.lessonPlans.updated', { time: formatInstant(plan.updatedAt) })}</Text>
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        minHeight: minTouchTarget + 16,
+        overflow: 'hidden',
+        borderRadius: radiusRoles.card,
+        backgroundColor: pressed ? colors.pressed : colors.card,
+        borderWidth: 1,
+        borderColor: colors.border,
+      })}>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ alignSelf: 'stretch', width: 4, backgroundColor: edge }} />
+      <View style={{ flex: 1, gap: spacing[2], padding: spacing[4] }}>
+        <Text variant="heading">{plan.title}</Text>
+        <Text variant="caption">{facts.join(' · ')}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing[2] }}>
+          <PlanStatusBadge status={plan.status} />
+          {plan.revision > 1 ? <Text variant="caption">{t('mobile.lessonPlans.revision', { number: plan.revision })}</Text> : null}
+          <Text variant="caption">{t('mobile.lessonPlans.updated', { time: formatInstant(plan.updatedAt) })}</Text>
+        </View>
+      </View>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ paddingEnd: spacing[3] }}>
+        <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={14} tintColor={colors.tertiaryForeground} />
       </View>
     </Pressable>
   );
