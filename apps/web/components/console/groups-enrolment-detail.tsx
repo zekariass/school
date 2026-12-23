@@ -100,7 +100,7 @@ function Detail({ enrolment, canRefund }: { enrolment: PlatformEnrolment; canRef
       <div className="flex flex-wrap items-center gap-3">
         <EnrolmentChip status={enrolment.status} />
       </div>
-      <dl className="grid gap-x-6 gap-y-3 rounded-3xl border bg-card p-5 text-sm sm:grid-cols-[12rem_1fr]" data-testid="ops-enrolment-detail">
+      <dl className="grid gap-x-6 gap-y-3 rounded-lg border bg-card p-5 text-sm sm:grid-cols-[12rem_1fr]" data-testid="ops-enrolment-detail">
         {reference ? (
           <>
             <dt className="text-muted-foreground">{t("reference")}</dt>
@@ -119,7 +119,7 @@ function Detail({ enrolment, canRefund }: { enrolment: PlatformEnrolment; canRef
       </dl>
 
       {(enrolment.refunds ?? []).length > 0 ? (
-        <section className="flex flex-col gap-1 rounded-3xl border bg-card p-5 text-sm" aria-label={tr("title")} data-testid="ops-enrolment-refunds">
+        <section className="flex flex-col gap-1 rounded-lg border bg-card p-5 text-sm" aria-label={tr("title")} data-testid="ops-enrolment-refunds">
           <h2 className="text-lg font-semibold">{tr("title")}</h2>
           {(enrolment.refunds ?? []).map((r) => {
             const line = refundLineOf(r);
@@ -142,7 +142,7 @@ function Detail({ enrolment, canRefund }: { enrolment: PlatformEnrolment; canRef
             const sid = s.sessionId ?? "";
             const selectable = canRefund && s.refundable === true;
             return (
-              <li key={sid} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-3 text-sm" data-testid="ops-enrolment-session" data-refundable={s.refundable ? "true" : "false"}>
+              <li key={sid} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3 text-sm" data-testid="ops-enrolment-session" data-refundable={s.refundable ? "true" : "false"}>
                 <span className="flex items-center gap-3">
                   {selectable ? (
                     <input
@@ -164,7 +164,7 @@ function Detail({ enrolment, canRefund }: { enrolment: PlatformEnrolment; canRef
                   <span className="font-semibold tabular-nums">{amount(s.shareMinor, enrolment.currencyCode)}</span>
                   {s.refunded ? <span className="text-xs font-semibold text-muted-foreground">{t("refunded")}</span> : null}
                   {s.released ? <span className="text-xs font-semibold text-muted-foreground">{t("released")}</span> : null}
-                  {s.disputeStatus === "OPEN" ? <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">{t("disputed")}</span> : null}
+                  {s.disputeStatus === "OPEN" ? <span className="rounded-sm bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">{t("disputed")}</span> : null}
                   <SessionChip status={s.status} />
                 </span>
               </li>

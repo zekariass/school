@@ -92,8 +92,8 @@ function BankCard({ bank, countryName, onOpen }: { bank: Bank; countryName: stri
   const t = useTranslations("console.questionBanks");
   const s = useTranslations("school.questionBanks");
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm" data-testid="platform-bank-row">
-      <button type="button" onClick={onOpen} className="flex min-h-11 flex-col gap-2 rounded-xl text-start focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="platform-bank-row">
+      <button type="button" onClick={onOpen} className="flex min-h-11 flex-col gap-2 rounded-md text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none">
         <span className="flex flex-wrap items-center gap-2">
           {bank.status === "ARCHIVED" ? <Badge variant="info">{s("archived")}</Badge> : <Badge>{t("offered")}</Badge>}
           <Badge variant="outline" className="gap-1">

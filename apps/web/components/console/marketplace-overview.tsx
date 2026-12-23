@@ -74,14 +74,14 @@ function Tile({ href, icon: Icon, title, body, testId }: { href: string; icon: L
       <Link
         href={href}
         data-testid={testId}
-        className="group flex h-full items-start gap-4 rounded-3xl border bg-card p-4 shadow-xs transition-all outline-none hover:border-primary/40 hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-safe:hover:-translate-y-0.5"
+        className="group flex h-full items-start gap-4 rounded-lg border bg-card p-4 transition-all outline-none hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
-        <span aria-hidden className={cn("grid size-12 shrink-0 place-items-center rounded-2xl", SECTION_TONES.marketplace)}>
-          <Icon className="size-6" />
+        <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-md", SECTION_TONES.marketplace)}>
+          <Icon className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-lg font-extrabold">{title}</span>
-          <span className="block text-sm text-muted-foreground">{body}</span>
+          <span className="block font-heading text-heading">{title}</span>
+          <span className="block text-callout text-muted-foreground">{body}</span>
         </span>
         <ArrowRightIcon aria-hidden className="mt-1 size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
       </Link>

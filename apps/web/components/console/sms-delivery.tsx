@@ -8,7 +8,7 @@ import { useFormatInstant } from "@/components/calendar-preference";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   SMS_GC_MS,
   SUMMARY_HOURS,
@@ -78,7 +78,7 @@ export function Totals({
           <Card key={name} data-testid={`sms-total-${name}`}>
             <CardHeader>
               <CardDescription>{t(`delivery.status.${name}`)}</CardDescription>
-              <CardTitle className="text-3xl tabular-nums">{value}</CardTitle>
+              <CardTitle className="text-numeral tabular-nums">{value}</CardTitle>
             </CardHeader>
           </Card>
         ))}
@@ -108,12 +108,12 @@ export function Totals({
                 <TableRow key={`${r.providerId}|${r.countryCode}`}>
                   <TableCell className="font-mono text-sm">{r.providerId || "—"}</TableCell>
                   <TableCell className="font-mono text-sm">{r.countryCode || "—"}</TableCell>
-                  <TableCell className="text-end tabular-nums">{r.accepted}</TableCell>
-                  <TableCell className="text-end tabular-nums">{r.delivered}</TableCell>
-                  <TableCell className="text-end tabular-nums">{r.undelivered}</TableCell>
-                  <TableCell className="text-end tabular-nums">{r.rejected}</TableCell>
-                  <TableCell className="text-end tabular-nums">{r.failed}</TableCell>
-                  <TableCell className="text-end tabular-nums">{r.refused}</TableCell>
+                  <TableNumberCell>{r.accepted}</TableNumberCell>
+                  <TableNumberCell>{r.delivered}</TableNumberCell>
+                  <TableNumberCell>{r.undelivered}</TableNumberCell>
+                  <TableNumberCell>{r.rejected}</TableNumberCell>
+                  <TableNumberCell>{r.failed}</TableNumberCell>
+                  <TableNumberCell>{r.refused}</TableNumberCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -138,7 +138,7 @@ export function Totals({
                   <TableCell className="font-mono text-sm">{e.providerId || "—"}</TableCell>
                   <TableCell className="font-mono text-sm">{e.countryCode || "—"}</TableCell>
                   <TableCell className="font-mono text-sm">{e.errorCode}</TableCell>
-                  <TableCell className="text-end tabular-nums">{e.count}</TableCell>
+                  <TableNumberCell>{e.count}</TableNumberCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -174,7 +174,7 @@ function Alerts({ alerts, canManage }: { alerts: SmsAlert[]; canManage: boolean 
       </h2>
       <ul className="flex flex-col gap-2" data-testid="sms-alerts">
         {alerts.map((a) => (
-          <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-destructive/5 p-3">
+          <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3">
             <div className="min-w-0">
               <p className="font-medium">
                 {t(`alerts.kind.${alertKind(a.kind)}`)}

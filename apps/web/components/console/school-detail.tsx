@@ -40,10 +40,10 @@ export function SchoolDetail({ schoolId }: { schoolId: string }) {
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-3">
-            <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent">
+            <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-md bg-accent">
               <SchoolIcon className="size-5 text-brand" />
             </span>
-            <h1 className="text-2xl font-bold">{school.data.name}</h1>
+            <h1 className="text-title1">{school.data.name}</h1>
             <StatusBadge status={school.data.status} />
             <span className="font-mono text-sm text-muted-foreground">{school.data.slug}</span>
           </div>

@@ -34,6 +34,7 @@ import { FormField } from "./form-field";
 import { CountrySelect, MarketplaceFrame } from "./marketplace-parts";
 import { ProblemNotice } from "./problem-notice";
 import { EmptyNotice, LoadingRows } from "./states";
+import { Notice } from "@/components/ui/notice";
 
 const HEADLINE_ICONS: Record<HeadlineId, typeof StoreIcon> = {
   tutorsRegistered: GraduationCapIcon,
@@ -74,7 +75,7 @@ export function MarketplaceReportsView() {
     <MarketplaceFrame page="reports" title={t("title")} description={t("subtitle")}>
       <form
         noValidate
-        className="flex flex-col gap-4 rounded-2xl border bg-card p-3"
+        className="flex flex-col gap-4 rounded-lg border bg-card p-3"
         onSubmit={(event) => {
           event.preventDefault();
           setShown(true);
@@ -173,7 +174,7 @@ export function ReportBody({ report }: { report: TutoringReport }) {
           {summary.runsByStatus.map((row) => {
             const known = knownOr<RunStatus | "">(row.status, RUN_STATUSES, "");
             return (
-              <li key={row.status} className="rounded-full border bg-card px-3 py-1 text-sm">
+              <li key={row.status} className="rounded-md border bg-card px-3 py-1 text-sm">
                 {known ? ts(known) : row.status}: <span className="font-semibold tabular-nums">{row.count}</span>
               </li>
             );
@@ -191,7 +192,7 @@ export function ReportBody({ report }: { report: TutoringReport }) {
           {summary.classroom.map((row) => {
             const known = knownOr<ClassroomDimension | "">(row.dimension, CLASSROOM_DIMENSIONS, "");
             return (
-              <li key={row.dimension} className="rounded-2xl border bg-card p-3 text-sm">
+              <li key={row.dimension} className="rounded-lg border bg-card p-3 text-sm">
                 <span className="font-semibold">{known ? t(`classroom.${known}`) : row.dimension}</span>
                 <span className="block text-muted-foreground">{t("seatsMinutes", { seats: row.seats, minutes: row.minutes })}</span>
               </li>
@@ -245,8 +246,8 @@ function MoneyCard({ money }: { money: MoneySummary }) {
   const { line, currencyCode } = money;
   const m = (minor: number | undefined) => formatMoney(minor ?? 0, currencyCode, locale);
   return (
-    <div className="flex flex-col gap-2 rounded-3xl border bg-card p-4" data-testid="report-money" data-currency={currencyCode}>
-      <h3 className="text-base font-extrabold">{currencyCode}</h3>
+    <div className="flex flex-col gap-2 rounded-lg border bg-card p-4" data-testid="report-money" data-currency={currencyCode}>
+      <h3 className="font-heading text-heading">{currencyCode}</h3>
       <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
         <Row label={t("familyPayments", { count: line.familyPaymentsCount ?? 0 })}>{m(line.familyPaymentsMinor)}</Row>
         <Row label={t("commission")}>{m(line.commissionMinor)}</Row>
@@ -268,9 +269,9 @@ function MoneyCard({ money }: { money: MoneySummary }) {
         )}
       </dl>
       {money.rateMissing ? (
-        <p className="rounded-xl bg-muted p-3 text-sm" data-testid="report-rate-missing">
+        <Notice tone="neutral" data-testid="report-rate-missing" role="status">
           {t("rateMissing", { currency: currencyCode })}
-        </p>
+        </Notice>
       ) : null}
     </div>
   );

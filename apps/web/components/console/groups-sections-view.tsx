@@ -53,7 +53,7 @@ function Sections() {
         {t("toMarketplace")}
       </Link>
       <PageHeader icon={SECTION_ICONS.marketplace} title={t("title")} description={t("subtitle")} />
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-3">
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-3">
         <ChipGroup<string>
           label={t("filters.status")}
           testId="ops-group-status"
@@ -82,7 +82,7 @@ export function SectionRow({ section }: { section: PlatformSection }) {
   const when = useWhen();
   return (
     <li data-testid="ops-group-row" data-status={section.status}>
-      <Link href={opsSectionHref(section.id ?? "")} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 hover:bg-accent/40">
+      <Link href={opsSectionHref(section.id ?? "")} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 hover:bg-accent/40">
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{when.range(firstInstantOf(section), undefined) || (section.firstSessionOn ?? "")}</p>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -93,7 +93,7 @@ export function SectionRow({ section }: { section: PlatformSection }) {
         </div>
         <div className="flex items-center gap-3 text-sm">
           <span className="font-semibold tabular-nums">{amount(section.pricePerSessionMinor, section.currencyCode)}</span>
-          {(section.tutorCancellations ?? 0) > 0 ? <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">{t("row.tutorCancellations", { count: section.tutorCancellations ?? 0 })}</span> : null}
+          {(section.tutorCancellations ?? 0) > 0 ? <span className="rounded-sm bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">{t("row.tutorCancellations", { count: section.tutorCancellations ?? 0 })}</span> : null}
           <SectionChip status={section.status} />
           <ChevronRightIcon className="size-5 text-muted-foreground rtl:rotate-180" aria-hidden />
         </div>

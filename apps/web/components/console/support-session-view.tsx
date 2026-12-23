@@ -142,7 +142,7 @@ export function SupportSessionView({ sessionId }: { sessionId: string }) {
 
 export function SupportEnded({ message }: { message: string }) {
   return (
-    <p role="status" className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">
+    <p role="status" className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
       {message}
     </p>
   );
@@ -184,7 +184,7 @@ export function SupportAccountPanel({
       <div
         role="timer"
         aria-live="off"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-4"
       >
         <div>
           <div className="text-sm text-muted-foreground">{t("support.view.timeLeft")}</div>
@@ -216,7 +216,7 @@ export function SupportAccountPanel({
         <CardHeader>
           <CardTitle className="flex flex-wrap items-center gap-3">
             <span>{account.displayName}</span>
-            <Badge variant={account.status === "LOCKED" ? "destructive" : account.status === "ACTIVE" ? "default" : "outline"}>
+            <Badge variant={account.status === "LOCKED" ? "destructive" : account.status === "ACTIVE" ? "success" : "outline"}>
               {t(`users.status.${account.status}`)}
             </Badge>
           </CardTitle>
@@ -294,7 +294,7 @@ export function SupportAccountPanel({
                 <TableCell className="whitespace-nowrap">{when(e.occurredAt)}</TableCell>
                 <TableCell className="font-mono text-sm">{e.action}</TableCell>
                 <TableCell>
-                  <Badge variant={e.outcome === "SUCCESS" ? "default" : "destructive"}>{e.outcome}</Badge>
+                  <Badge variant={e.outcome === "SUCCESS" ? "success" : "destructive"}>{e.outcome}</Badge>
                 </TableCell>
                 <TableCell>{t(`support.view.relationValue.${e.relation}`)}</TableCell>
                 <TableCell className="font-mono text-xs" title={e.schoolId}>
@@ -353,7 +353,7 @@ function Memberships({ view }: { view: SupportAccountView }) {
       <CardContent className="flex flex-col gap-4">
         {empty ? <p className="text-muted-foreground">{t("support.view.noMemberships")}</p> : null}
         {view.memberships.map((m, i) => (
-          <div key={i} className="rounded-xl border p-3">
+          <div key={i} className="rounded-lg border p-3">
             <div className="font-semibold">{m.schoolName ?? "—"}</div>
             <div className="mt-1 flex flex-wrap gap-1">
               {m.roleCodes.map((role) => (
@@ -403,7 +403,7 @@ function Block({ title, empty, emptyText, children }: { title: string; empty: bo
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold">{title}</h2>
-      {empty ? <p className="text-muted-foreground">{emptyText}</p> : <div className="rounded-2xl border">{children}</div>}
+      {empty ? <p className="text-muted-foreground">{emptyText}</p> : <div className="rounded-lg border">{children}</div>}
     </section>
   );
 }

@@ -85,7 +85,7 @@ function Detail({ dispute }: { dispute: PlatformGroupDispute }) {
 
   return (
     <>
-      <dl className="grid gap-x-6 gap-y-3 rounded-3xl border bg-card p-5 text-sm sm:grid-cols-[12rem_1fr]" data-testid="group-dispute-detail">
+      <dl className="grid gap-x-6 gap-y-3 rounded-lg border bg-card p-5 text-sm sm:grid-cols-[12rem_1fr]" data-testid="group-dispute-detail">
         {reference ? (
           <>
             <dt className="text-muted-foreground">{t("reference")}</dt>
@@ -113,7 +113,7 @@ function Detail({ dispute }: { dispute: PlatformGroupDispute }) {
         <dd data-testid="group-dispute-released">{dispute.released ? t("released") : t("pending")}</dd>
       </dl>
 
-      <section className="flex flex-col gap-2 rounded-3xl border bg-card p-5 text-sm" aria-label={t("dispute")} data-testid="group-dispute">
+      <section className="flex flex-col gap-2 rounded-lg border bg-card p-5 text-sm" aria-label={t("dispute")} data-testid="group-dispute">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           <FlagIcon className="size-5 text-brand" aria-hidden />
           {t("dispute")}
@@ -121,7 +121,7 @@ function Detail({ dispute }: { dispute: PlatformGroupDispute }) {
         <p>{open ? t("open") : dispute.outcome === "REFUNDED" ? t("decidedRefunded") : t("decidedCompleted")}</p>
         {dispute.reasonCode ? <p className="text-muted-foreground">{td(dispute.reasonCode)}</p> : null}
         {dispute.note ? (
-          <p className="rounded-2xl bg-muted/60 p-3 whitespace-pre-wrap break-words" data-testid="group-dispute-note">
+          <p className="rounded-lg bg-muted/60 p-3 whitespace-pre-wrap break-words" data-testid="group-dispute-note">
             {dispute.note}
           </p>
         ) : null}

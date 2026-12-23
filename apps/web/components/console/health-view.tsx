@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { alertKind } from "@/lib/console/sms";
 import { HEALTH_POLL_MS, formatDuration, jobHealth, needsAttention, sortJobs } from "@/lib/console/health";
 import { PLATFORM_GC_MS, fetchHealth, pak, type HealthOverview } from "@/lib/console/platform-admin";
@@ -73,7 +73,7 @@ export function HealthPanel({ health }: { health: HealthOverview }) {
             <CardHeader>
               <CardDescription>{t(`health.component.${name}`)}</CardDescription>
               <CardTitle>
-                <Badge variant={state === "UP" ? "default" : "destructive"}>{t(`health.state.${state}`)}</Badge>
+                <Badge variant={state === "UP" ? "success" : "destructive"}>{t(`health.state.${state}`)}</Badge>
               </CardTitle>
             </CardHeader>
           </Card>
@@ -84,7 +84,7 @@ export function HealthPanel({ health }: { health: HealthOverview }) {
         <Card>
           <CardHeader>
             <CardDescription>{t("health.publications")}</CardDescription>
-            <CardTitle className="text-3xl tabular-nums">{health.eventPublications.incomplete}</CardTitle>
+            <CardTitle className="text-numeral tabular-nums">{health.eventPublications.incomplete}</CardTitle>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
             {health.eventPublications.oldestIncompleteAt
@@ -95,7 +95,7 @@ export function HealthPanel({ health }: { health: HealthOverview }) {
         <Card>
           <CardHeader>
             <CardDescription>{t("health.importsFailed")}</CardDescription>
-            <CardTitle className="text-3xl tabular-nums">{health.imports.failedLast7Days}</CardTitle>
+            <CardTitle className="text-numeral tabular-nums">{health.imports.failedLast7Days}</CardTitle>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">{t("health.last7Days")}</CardContent>
         </Card>
@@ -115,8 +115,8 @@ export function HealthPanel({ health }: { health: HealthOverview }) {
             {health.failedDeliveries.map((d) => (
               <TableRow key={d.channel}>
                 <TableCell>{d.channel}</TableCell>
-                <TableCell className="text-end tabular-nums">{d.last24Hours}</TableCell>
-                <TableCell className="text-end tabular-nums">{d.last7Days}</TableCell>
+                <TableNumberCell>{d.last24Hours}</TableNumberCell>
+                <TableNumberCell>{d.last7Days}</TableNumberCell>
               </TableRow>
             ))}
           </TableBody>
@@ -133,7 +133,7 @@ export function HealthPanel({ health }: { health: HealthOverview }) {
         {health.sms.openAlerts.length > 0 ? (
           <ul className="flex flex-col gap-2" aria-label={t("health.sms.alerts")}>
             {health.sms.openAlerts.map((a) => (
-              <li key={a.kind} className="flex flex-wrap items-center gap-2 rounded-2xl border border-destructive/40 bg-destructive/5 p-3 text-sm">
+              <li key={a.kind} className="flex flex-wrap items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
                 <Badge variant="destructive">{a.count}</Badge>
                 <span className="font-medium">{t(`sms.alerts.kind.${alertKind(a.kind)}`)}</span>
                 <span className="text-muted-foreground">{when(a.lastSeenAt)}</span>
@@ -159,7 +159,7 @@ export function HealthPanel({ health }: { health: HealthOverview }) {
                   <TableCell className="font-mono text-sm">{c.providerId || "—"}</TableCell>
                   <TableCell className="font-mono text-sm">{c.countryCode || "—"}</TableCell>
                   <TableCell className="font-mono text-xs">{c.status}</TableCell>
-                  <TableCell className="text-end tabular-nums">{c.count}</TableCell>
+                  <TableNumberCell>{c.count}</TableNumberCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -189,7 +189,7 @@ export function HealthPanel({ health }: { health: HealthOverview }) {
                 <TableRow key={job.name}>
                   <TableCell className="font-mono text-sm">{job.name}</TableCell>
                   <TableCell>
-                    <Badge variant={state === "failing" ? "destructive" : state === "ok" ? "default" : "outline"}>
+                    <Badge variant={state === "failing" ? "destructive" : state === "ok" ? "success" : "outline"}>
                       {t(`health.jobStateValue.${state}`)}
                     </Badge>
                   </TableCell>
@@ -197,8 +197,8 @@ export function HealthPanel({ health }: { health: HealthOverview }) {
                   <TableCell className="whitespace-nowrap">{when(job.lastFinishedAt)}</TableCell>
                   <TableCell className="whitespace-nowrap">{formatDuration(job.lastDurationMs)}</TableCell>
                   <TableCell className="font-mono text-xs">{job.lastErrorClass ?? "—"}</TableCell>
-                  <TableCell className="text-end tabular-nums">{job.runsTotal}</TableCell>
-                  <TableCell className="text-end tabular-nums">{job.failuresTotal}</TableCell>
+                  <TableNumberCell>{job.runsTotal}</TableNumberCell>
+                  <TableNumberCell>{job.failuresTotal}</TableNumberCell>
                 </TableRow>
               );
             })}

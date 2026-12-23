@@ -45,6 +45,7 @@ import { useCan } from "./console-context";
 import { ErrorNotice, EmptyNotice, LoadMore, LoadingRows } from "./states";
 import { SECTION_ICONS } from "./section-icons";
 import { useSubmit } from "./use-submit";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * `/platform/data-governance` (`platform.data_governance.manage`): retention policies at every scope, legal holds on any
@@ -142,9 +143,9 @@ function RetentionTab() {
       {query.isPending ? <LoadingRows rows={4} /> : null}
       {query.isError ? <ErrorNotice message={errorMessage(query.error, t("loadFailed"))} onRetry={() => void query.refetch()} /> : null}
       {query.data && !query.data.platformEnabled ? (
-        <p role="status" className="rounded-xl bg-muted p-3 text-sm" data-testid="retention-off">
+        <Notice tone="neutral" role="status" data-testid="retention-off">
           {t("off")}
-        </p>
+        </Notice>
       ) : null}
       <ul className="flex flex-col gap-3" data-testid="policy-groups">
         {groups.map((group) => (
@@ -218,7 +219,7 @@ export function PolicyGroupCard({
     ...group.schools.map((policy) => ({ key: policy.id, scope: t("scopeSchool", { school: schoolName(policy.schoolId) }), policy })),
   ];
   return (
-    <li className="rounded-2xl border bg-card p-3" data-category={group.category}>
+    <li className="rounded-lg border bg-card p-3" data-category={group.category}>
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-base font-bold">{category(group.category)}</h3>
         {group.module ? <span className="text-sm text-muted-foreground">{moduleName(group.module)}</span> : null}
@@ -293,7 +294,7 @@ function HoldsTab() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3">
         <ChipGroup
           label={t("filter")}
           testId="platform-hold-filter"
@@ -358,7 +359,7 @@ function RequestsTab() {
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-2xl border bg-card p-3">
+      <div className="rounded-lg border bg-card p-3">
         <ChipGroup
           label={t("filter")}
           testId="platform-request-filter"
@@ -391,7 +392,7 @@ export function PlatformRequestRow({ request }: { request: PlatformDataRequest }
   const [open, setOpen] = useState(false);
   const panelId = `request-${request.id}`;
   return (
-    <li className="rounded-2xl border bg-card p-3" data-testid="platform-request" data-status={request.status}>
+    <li className="rounded-lg border bg-card p-3" data-testid="platform-request" data-status={request.status}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-semibold">{t(`type.${request.type}`)}</span>
         <code className="text-sm text-muted-foreground">{shortId(request.id)}</code>
@@ -472,7 +473,7 @@ function RequestDetail({ requestId }: { requestId: string }) {
             {request.approvals.map((approval, i) => (
               <li key={approval.schoolId ?? `platform-${i}`} className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{approval.schoolId ? schoolName(approval.schoolId) : t("platform")}</span>
-                <Badge variant={approval.decision === "REFUSED" ? "destructive" : approval.decision === "APPROVED" ? "default" : "secondary"}>
+                <Badge variant={approval.decision === "REFUSED" ? "destructive" : approval.decision === "APPROVED" ? "success" : "secondary"}>
                   {t(`decision.${approval.decision}`)}
                 </Badge>
                 {approval.reasonCode ? <span className="text-muted-foreground">{tr(approval.reasonCode)}</span> : null}
@@ -493,7 +494,7 @@ function RequestDetail({ requestId }: { requestId: string }) {
                 <span className="font-medium">{moduleLabel(outcome.module)}</span>
                 <Badge variant={outcome.outcome === "FAILED" ? "destructive" : "secondary"}>{to(outcome.outcome)}</Badge>
                 {orderedReasons(outcome.retainedReasons).map((reason) => (
-                  <span key={reason} className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">
+                  <span key={reason} className="rounded-sm bg-muted px-2 py-0.5 text-xs font-semibold">
                     {tk(reason)}
                   </span>
                 ))}

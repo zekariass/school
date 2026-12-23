@@ -16,7 +16,7 @@ export function NothingHere({ homeHref = "/" }: { homeHref?: string }) {
   return (
     <Card data-testid="nothing-here">
       <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-        <span className="grid size-14 place-items-center rounded-2xl bg-muted text-muted-foreground">
+        <span className="grid size-14 place-items-center rounded-md bg-muted text-muted-foreground">
           <SearchXIcon className="size-7" aria-hidden />
         </span>
         <h1 className="text-xl font-bold">{t("notFoundTitle")}</h1>

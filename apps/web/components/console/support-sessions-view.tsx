@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
 import { P } from "@/lib/console/permissions";
@@ -66,7 +66,7 @@ function MySessions() {
         ) : (
           <ul className="flex flex-col gap-2">
             {mine.data.map((session) => (
-              <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3">
+              <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
                 <div>
                   <div className="font-semibold">{t(`support.reasonCode.${session.reasonCode}`)}</div>
                   <div className="text-sm text-muted-foreground">
@@ -215,9 +215,9 @@ function OversightRow({ row, zone }: { row: SupportOversight; zone: string }) {
         <p className="max-w-md whitespace-pre-wrap break-words text-sm">{row.reason}</p>
       </TableCell>
       <TableCell className="align-top">
-        <Badge variant={row.state === "OPEN" ? "default" : "outline"}>{t(`support.state.${row.state}`)}</Badge>
+        <Badge variant={row.state === "OPEN" ? "success" : "outline"}>{t(`support.state.${row.state}`)}</Badge>
       </TableCell>
-      <TableCell className="text-end align-top">{row.readCount}</TableCell>
+      <TableNumberCell className="align-top">{row.readCount}</TableNumberCell>
     </TableRow>
   );
 }

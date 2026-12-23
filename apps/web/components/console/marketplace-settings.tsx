@@ -153,7 +153,7 @@ export function SettingGroups({ scope }: { scope: ScopeRef }) {
             <p className="text-sm text-muted-foreground">{t(`settings.groups.${group.id}.body`)}</p>
           </div>
           {group.id === "listing" ? (
-            <div className="flex flex-col gap-2 rounded-2xl border bg-accent/40 p-4" data-testid="market-renewal-statement">
+            <div className="flex flex-col gap-2 rounded-lg border bg-accent/40 p-4" data-testid="market-renewal-statement">
               <p className="font-semibold">{t("settings.renewalStatement")}</p>
               <p className="text-sm text-muted-foreground">{t("settings.renewalBody")}</p>
               {canBilling ? (
@@ -280,10 +280,10 @@ function MarketSettingCard({ scope, row, group, value, from }: { scope: ScopeRef
   const defaultText = valueToText(spec, definition.defaultValue);
 
   return (
-    <li className="flex flex-col gap-3 rounded-3xl border bg-card p-4" data-testid="market-setting" data-key={definition.key} data-group={group}>
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="market-setting" data-key={definition.key} data-group={group}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <label htmlFor={inputId} className="text-base font-extrabold">
+          <label htmlFor={inputId} className="font-heading text-heading">
             {title}
           </label>
           <p className="font-mono text-xs break-all text-muted-foreground">{definition.key}</p>
@@ -388,7 +388,7 @@ export function PriceFloorSample({ scope, durations, maxLearners }: { scope: Sco
   const sample = useMutation({ gcTime: 0, mutationFn: (query: PriceFloorQuery) => fetchPriceFloor(query) });
 
   return (
-    <div className="flex flex-col gap-4 rounded-3xl border border-dashed bg-card p-4" data-testid="price-floor">
+    <div className="flex flex-col gap-4 rounded-lg border border-dashed bg-card p-4" data-testid="price-floor">
       <div>
         <h3 className="text-lg font-bold">{t("title")}</h3>
         <p className="text-sm text-muted-foreground">{t("intro")}</p>

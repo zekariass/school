@@ -52,7 +52,7 @@ function Disputes() {
   return (
     <div className={pageContainerClass("wide")}>
       <PageHeader icon={SECTION_ICONS.tutoringGroupDisputes} title={t("title")} description={t("subtitle")} />
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-3">
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-3">
         <ChipGroup<string>
           label={t("filters.status")}
           testId="group-disputes-filter"
@@ -82,7 +82,7 @@ function OldestOpen({ openedAt }: { openedAt: string }) {
   const now = useNow(60_000, true);
   const days = oldestOpenDays(openedAt, now);
   return (
-    <p className="rounded-2xl border bg-card p-3 text-sm" role="status" data-testid="group-disputes-oldest" data-days={days}>
+    <p className="rounded-lg border bg-card p-3 text-sm" role="status" data-testid="group-disputes-oldest" data-days={days}>
       {t("oldest", { days, when: `${when.day(openedAt)}, ${when.clock(openedAt)}` })}
     </p>
   );
@@ -98,7 +98,7 @@ export function DisputeRow({ dispute }: { dispute: PlatformGroupDispute }) {
   const open = dispute.status !== "DECIDED";
   return (
     <li data-testid="group-dispute-row" data-status={dispute.status}>
-      <Link href={opsGroupDisputeHref(dispute.id ?? "")} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 hover:bg-accent/40">
+      <Link href={opsGroupDisputeHref(dispute.id ?? "")} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 hover:bg-accent/40">
         <div className="min-w-0 flex-1">
           <p className="font-semibold">
             {t("row.session", { number: dispute.sessionSeq ?? 0 })}
@@ -112,7 +112,7 @@ export function DisputeRow({ dispute }: { dispute: PlatformGroupDispute }) {
         </div>
         <div className="flex items-center gap-3 text-sm">
           <span className="font-semibold tabular-nums">{amount(dispute.shareMinor, dispute.currencyCode)}</span>
-          <span className={open ? "rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive" : "rounded-full bg-muted px-2 py-0.5 text-xs font-semibold"}>
+          <span className={open ? "rounded-sm bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive" : "rounded-sm bg-muted px-2 py-0.5 text-xs font-semibold"}>
             {t(`status.${open ? "OPEN" : "DECIDED"}`)}
           </span>
           <ChevronRightIcon className="size-5 text-muted-foreground rtl:rotate-180" aria-hidden />

@@ -14,7 +14,7 @@ import { PageHeader, pageContainerClass } from "@/components/school/page-header"
 import { AccountStatusBadge, PayoutStatusBadge } from "@/components/settlements/school-payouts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { errorMessage } from "@/lib/console/errors";
 import { P } from "@/lib/console/permissions";
@@ -137,15 +137,15 @@ function Balances() {
               {rows.map((b) => (
                 <TableRow key={`${b.schoolId}-${b.currencyCode}`}>
                   <TableCell className="whitespace-normal font-semibold">{b.schoolName}</TableCell>
-                  <TableCell className="text-end">
+                  <TableNumberCell>
                     <Money minor={b.pendingMinor} currency={b.currencyCode} />
-                  </TableCell>
-                  <TableCell className="text-end">
+                  </TableNumberCell>
+                  <TableNumberCell>
                     <Money minor={b.availableMinor} currency={b.currencyCode} />
-                  </TableCell>
-                  <TableCell className="text-end font-semibold">
+                  </TableNumberCell>
+                  <TableNumberCell className="font-semibold">
                     <Money minor={b.payableNowMinor} currency={b.currencyCode} />
-                  </TableCell>
+                  </TableNumberCell>
                   <TableCell>{b.accountStatus ? <AccountStatusBadge status={b.accountStatus as AccountStatus} /> : t("noAccount")}</TableCell>
                   <TableCell>
                     {b.openPayoutStatus ? (
@@ -224,7 +224,7 @@ function PayoutRow({ payout }: { payout: Payout }) {
   );
   const busy = approve.isPending || second.isPending;
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border p-4">
+    <li className="flex flex-col gap-3 rounded-lg border p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col">
           <span className="font-semibold">{payout.schoolName}</span>
@@ -376,7 +376,7 @@ function AccountRow({ account }: { account: Account }) {
   const verify = useAct(() => verifyAccount(account.id), t("done.verify"));
   const status = account.status as AccountStatus;
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border p-4">
+    <li className="flex flex-col gap-3 rounded-lg border p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col">
           <span className="font-semibold">{account.schoolName}</span>
@@ -387,7 +387,7 @@ function AccountRow({ account }: { account: Account }) {
         <AccountStatusBadge status={status} />
       </div>
       {shown ? (
-        <p className="rounded-xl bg-muted p-3 font-mono text-lg tabular-nums" aria-live="polite">
+        <p className="rounded-lg bg-muted p-3 font-mono text-lg tabular-nums" aria-live="polite">
           {shown}
         </p>
       ) : null}

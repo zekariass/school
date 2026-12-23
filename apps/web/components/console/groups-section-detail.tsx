@@ -90,7 +90,7 @@ function Detail({ section, canManage }: { section: PlatformSection; canManage: b
 
   return (
     <>
-      <dl className="grid gap-x-6 gap-y-3 rounded-3xl border bg-card p-5 text-sm sm:grid-cols-[11rem_1fr]" data-testid="ops-group-detail">
+      <dl className="grid gap-x-6 gap-y-3 rounded-lg border bg-card p-5 text-sm sm:grid-cols-[11rem_1fr]" data-testid="ops-group-detail">
         <dt className="text-muted-foreground">{t("section")}</dt>
         <dd className="font-mono text-xs font-semibold">{shortId(section.id)}</dd>
         <dt className="text-muted-foreground">{t("tutor")}</dt>
@@ -146,7 +146,7 @@ function Detail({ section, canManage }: { section: PlatformSection; canManage: b
             {[...(section.sessions ?? [])]
               .sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0))
               .map((session) => (
-                <li key={session.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-3 text-sm">
+                <li key={session.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3 text-sm">
                   <span>
                     {t("sessionNumber", { number: session.seq ?? 0 })} · {when.range(session.startsAt, session.endsAt)}
                   </span>
@@ -199,7 +199,7 @@ function EnrolmentLine({ enrolment, canCancel, onCancel }: { enrolment: Platform
   const tr = useTranslations("lessons.refund");
   const amount = useAmount();
   return (
-    <li className="flex flex-col gap-2 rounded-xl border bg-card p-3 text-sm" data-testid="ops-group-enrolment" data-status={enrolment.status}>
+    <li className="flex flex-col gap-2 rounded-lg border bg-card p-3 text-sm" data-testid="ops-group-enrolment" data-status={enrolment.status}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link href={opsEnrolmentHref(enrolment.id ?? "")} className="font-mono text-xs font-semibold underline underline-offset-2" data-testid="ops-enrolment-link">
           {shortId(enrolment.id)}

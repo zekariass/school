@@ -74,7 +74,7 @@ export function TutorRequirementsView() {
 function EffectNotice() {
   const t = useTranslations("console.tutorRequirements");
   return (
-    <section aria-labelledby="effect-title" className="flex flex-col gap-2 rounded-2xl bg-accent/60 p-4 text-sm">
+    <section aria-labelledby="effect-title" className="flex flex-col gap-2 rounded-lg bg-accent/60 p-4 text-sm">
       <h2 id="effect-title" className="flex items-center gap-2 font-semibold text-accent-foreground">
         <InfoIcon className="size-4 text-brand" aria-hidden />
         {t("effect.title")}
@@ -246,7 +246,7 @@ export function RequirementRow({
   const mandatoryId = `requirement-${row.code}-mandatory`;
   const minorsId = `requirement-${row.code}-minors`;
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid={`requirement-${row.code}`}>
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid={`requirement-${row.code}`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -329,7 +329,7 @@ function RetiredRow({ row, busy, onRestore }: { row: Requirement; busy: boolean;
   const t = useTranslations("console.tutorRequirements");
   const formatInstant = useFormatInstant();
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed bg-muted/40 p-4" data-testid={`requirement-${row.code}`}>
+    <li className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed bg-muted/40 p-4" data-testid={`requirement-${row.code}`}>
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="font-semibold text-muted-foreground">{row.name}</h3>

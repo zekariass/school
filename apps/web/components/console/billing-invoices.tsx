@@ -45,6 +45,7 @@ import { shortId } from "@/lib/short-id";
 import { useCan } from "./console-context";
 import { FormField } from "./form-field";
 import { EmptyNotice, ErrorNotice, LoadMore, LoadingRows } from "./states";
+import { Notice } from "@/components/ui/notice";
 
 const ANY = "ANY";
 
@@ -97,7 +98,7 @@ export function InvoicesTab() {
   return (
     <div className="flex flex-col gap-4">
       <form
-        className="flex flex-col gap-4 rounded-2xl border bg-card p-3"
+        className="flex flex-col gap-4 rounded-lg border bg-card p-3"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
@@ -167,7 +168,7 @@ export function InvoiceRow({ invoice, digits, onOpen }: { invoice: PlatformInvoi
   const formatDate = useFormatDate();
   return (
     <li data-testid="billing-invoice" data-status={invoice.status}>
-      <button type="button" onClick={onOpen} className="flex min-h-11 w-full flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 text-start hover:bg-accent/40">
+      <button type="button" onClick={onOpen} className="flex min-h-11 w-full flex-wrap items-center gap-3 rounded-md border bg-card p-3 text-start hover:bg-accent/40">
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2">
             <span className="font-semibold">{invoice.invoiceNo}</span>
@@ -179,7 +180,7 @@ export function InvoiceRow({ invoice, digits, onOpen }: { invoice: PlatformInvoi
           </p>
         </div>
         <div className="text-end">
-          <p className="text-lg font-extrabold" data-testid="billing-invoice-amount">
+          <p className="font-heading text-heading" data-testid="billing-invoice-amount">
             {money(invoice, digits, locale)}
           </p>
           <p className="text-sm text-muted-foreground">{t("invoices.due", { date: formatDate(invoice.dueDate) })}</p>
@@ -319,7 +320,7 @@ export function VoidDialog({ invoice, amount, onClose, onDone }: { invoice: Plat
           </Select>
         )}
       </FormField>
-      {reversal ? <p className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">{t("void.reverseWarning")}</p> : null}
+      {reversal ? <Notice tone="danger" role="alert">{t("void.reverseWarning")}</Notice> : null}
     </FormDialog>
   );
 }

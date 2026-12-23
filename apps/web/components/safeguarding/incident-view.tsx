@@ -28,6 +28,7 @@ import {
 import { knownOr } from "@/lib/moderation/view";
 import { IncidentActions } from "./incident-actions";
 import { IncidentTimeline } from "./incident-timeline";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * One incident. The metadata comes first (leads only; the API audits that read); the narrative and the notes are read
@@ -117,7 +118,7 @@ function IncidentBody({ incidentId, initial }: { incidentId: string; initial: In
   return (
     <>
       <header className="flex flex-col gap-2">
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
+        <h1 className="flex items-center gap-2 text-title1">
           <ShieldCheckIcon className="size-6 text-brand" aria-hidden />
           {ti(`category.${knownOr(summary.category, INCIDENT_CATEGORIES, "OTHER")}`)}
         </h1>
@@ -146,18 +147,18 @@ function IncidentBody({ incidentId, initial }: { incidentId: string; initial: In
             </Button>
           </p>
         ) : null}
-        <p className="rounded-xl bg-muted p-3 text-sm text-muted-foreground" data-testid="incident-nobody-told">
+        <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground" data-testid="incident-nobody-told">
           {t("nobodyTold")}
         </p>
       </header>
 
       {error ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="incident-error">
+        <Notice tone="danger" role="alert" data-testid="incident-error">
           {error}
-        </p>
+        </Notice>
       ) : null}
 
-      <section aria-label={t("controls")} className="flex flex-wrap items-center gap-2 rounded-2xl border bg-card p-3" data-testid="incident-controls">
+      <section aria-label={t("controls")} className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-3" data-testid="incident-controls">
         {canAssignIncidentToMe(summary, scope.viewer) ? (
           <Button type="button" size="sm" variant="outline" disabled={assign.isPending} onClick={() => assign.mutate()} data-testid="incident-assign">
             {t("assignToMe")}
@@ -170,7 +171,7 @@ function IncidentBody({ incidentId, initial }: { incidentId: string; initial: In
 
       {detail ? (
         <>
-          <section aria-label={t("narrative")} className="flex flex-col gap-2 rounded-2xl border bg-card p-4" data-testid="incident-narrative">
+          <section aria-label={t("narrative")} className="flex flex-col gap-2 rounded-lg border bg-card p-4" data-testid="incident-narrative">
             <h2 className="text-lg font-bold">{t("narrative")}</h2>
             <p dir="auto" className="whitespace-pre-wrap [overflow-wrap:anywhere]">
               {detail.narrative}
@@ -186,13 +187,13 @@ function IncidentBody({ incidentId, initial }: { incidentId: string; initial: In
           <IncidentTimeline notes={detail.notes ?? []} userId={scope.viewer.userId} />
         </>
       ) : (
-        <section aria-label={t("open.title")} className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="incident-open">
+        <section aria-label={t("open.title")} className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="incident-open">
           <h2 className="text-lg font-bold">{t("open.title")}</h2>
           <p className="text-sm text-muted-foreground">{t("open.help")}</p>
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-sm font-medium">{t("open.reasonLabel")}</legend>
             {INCIDENT_OPEN_REASONS.map((value) => (
-              <label key={value} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-xl border px-3">
+              <label key={value} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-md border px-3">
                 <input type="radio" name="open-reason" className="size-4 accent-primary" checked={reason === value} onChange={() => setReason(value)} data-testid={`open-reason-${value}`} />
                 <span>{t(`open.reasons.${value}`)}</span>
               </label>

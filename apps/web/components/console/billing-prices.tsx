@@ -43,6 +43,7 @@ import { formatMoney, parseMoney } from "@/lib/fees/money";
 import { FormField } from "./form-field";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "./states";
 import { useSubmit } from "./use-submit";
+import { Notice } from "@/components/ui/notice";
 
 /** Where the time of a price starts being read when the place is unknown (never the browser's zone). */
 const FALLBACK_ZONE = "UTC";
@@ -94,7 +95,7 @@ function PlanSection({ plan, countries }: { plan: BillingPlan; countries: Countr
   return (
     <section aria-labelledby={`plan-${plan.code}`} className="flex flex-col gap-4" data-testid="billing-plan">
       <PlanCard plan={plan} />
-      <h3 id={`plan-${plan.code}`} className="text-lg font-extrabold">
+      <h3 id={`plan-${plan.code}`} className="font-heading text-heading">
         {t("prices.title")}
       </h3>
       <p className="text-sm text-muted-foreground">{t("prices.intro")}</p>
@@ -130,13 +131,13 @@ function PlanCard({ plan }: { plan: BillingPlan }) {
     gcTime: 0,
   });
   return (
-    <div className="flex flex-col gap-4 rounded-3xl border bg-card p-4" data-testid="billing-plan-card">
+    <div className="flex flex-col gap-4 rounded-lg border bg-card p-4" data-testid="billing-plan-card">
       <div className="flex flex-wrap items-center gap-3">
-        <span aria-hidden className="grid size-11 place-items-center rounded-2xl bg-accent">
+        <span aria-hidden className="grid size-11 place-items-center rounded-md bg-accent">
           <CircleDollarSignIcon className="size-6 text-brand" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-extrabold">{plan.name}</h2>
+          <h2 className="font-heading text-title2">{plan.name}</h2>
           <p className="font-mono text-xs text-muted-foreground">{plan.code}</p>
         </div>
         <ToneBadge tone={plan.active ? "good" : "neutral"}>{plan.active ? t("plans.active") : t("plans.inactive")}</ToneBadge>
@@ -172,9 +173,9 @@ function PlanCard({ plan }: { plan: BillingPlan }) {
       </div>
       <p className="text-sm text-muted-foreground">{active ? t("plans.activeHint") : t("plans.inactiveHint")}</p>
       {save.isError ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <Notice tone="danger" role="alert">
           {errorMessage(save.error, t("saveFailed"))}
-        </p>
+        </Notice>
       ) : null}
     </div>
   );
@@ -192,10 +193,10 @@ function CountryCard({ planCode, group, countries, digits }: { planCode: string;
   const name = countryName(country, group.countryCode);
 
   return (
-    <li className="flex flex-col gap-3 rounded-3xl border bg-card p-4" data-testid="billing-country" data-country={group.countryCode} data-can-subscribe={group.canSubscribe}>
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="billing-country" data-country={group.countryCode} data-can-subscribe={group.canSubscribe}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <h4 className="text-base font-extrabold">{name}</h4>
+          <h4 className="font-heading text-heading">{name}</h4>
           <p className="text-sm text-muted-foreground">
             {group.countryCode}
             {country ? ` · ${country.currency.code}` : ""}
@@ -300,10 +301,10 @@ function PriceRow({
 }) {
   const t = useTranslations("console.billing");
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-muted/50 p-3" data-testid="billing-price" data-state={price.state} data-kind={price.kind}>
+    <div className="flex flex-wrap items-center gap-3 rounded-lg bg-muted/50 p-3" data-testid="billing-price" data-state={price.state} data-kind={price.kind}>
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-2">
-          <span className="text-lg font-extrabold" data-testid="billing-price-amount">
+          <span className="font-heading text-heading" data-testid="billing-price-amount">
             {money}
           </span>
           <ToneBadge tone={displayState(price) === "CURRENT" ? "good" : displayState(price) === "RETIRED" ? "bad" : "neutral"}>{t(`state.${displayState(price)}`)}</ToneBadge>

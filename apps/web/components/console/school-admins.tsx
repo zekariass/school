@@ -292,7 +292,7 @@ function AddAdminDialog({ school, onClose }: { school: School; onClose: () => vo
         </form>
 
         {person ? (
-          <div className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-4">
+          <div className="flex flex-col gap-3 rounded-lg border bg-muted/40 p-4">
             <div>
               <p className="font-semibold">{person.displayName}</p>
               <p className="text-sm text-muted-foreground">{person.maskedDestination}</p>
@@ -311,7 +311,7 @@ function AddAdminDialog({ school, onClose }: { school: School; onClose: () => vo
         {notFound ? (
           <form
             noValidate
-            className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-4"
+            className="flex flex-col gap-3 rounded-lg border bg-muted/40 p-4"
             onSubmit={(event) => {
               event.preventDefault();
               if (!givenName.trim()) {

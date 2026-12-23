@@ -54,7 +54,7 @@ export function ReportFields({
         {reasonsFor(target).map((value: ReasonCode) => (
           <label
             key={value}
-            className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3", draft.reason === value && "border-primary bg-primary/5")}
+            className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3", draft.reason === value && "border-primary bg-primary/5")}
           >
             <input
               type="radio"

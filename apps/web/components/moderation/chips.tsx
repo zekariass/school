@@ -27,7 +27,7 @@ export function ChipGroup<T extends string>({
           onClick={() => onChange(option.value)}
           data-testid={testId ? `${testId}-${option.value || "any"}` : undefined}
           className={cn(
-            "min-h-9 rounded-full border px-3 text-sm font-semibold",
+            "min-h-9 rounded-md border px-3 text-sm font-semibold",
             value === option.value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
           )}
         >
@@ -44,7 +44,7 @@ export function Pill({ tone = "muted", children, testId }: { tone?: "muted" | "u
     <span
       data-testid={testId}
       className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold",
+        "inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-semibold",
         tone === "urgent" && "bg-destructive/10 text-destructive",
         tone === "primary" && "bg-primary/10 text-brand",
         tone === "muted" && "bg-secondary text-secondary-foreground",

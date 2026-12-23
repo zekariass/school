@@ -14,7 +14,7 @@ import { PageHeader, pageContainerClass } from "@/components/school/page-header"
 import { StatTile } from "@/components/school/stat-tile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { errorMessage } from "@/lib/console/errors";
 import { P } from "@/lib/console/permissions";
@@ -107,7 +107,7 @@ function OverviewTiles() {
   return (
     <div className="flex flex-col gap-3">
       {!data.enabled ? (
-        <p role="status" className="max-w-3xl rounded-2xl border p-3 text-sm text-muted-foreground">
+        <p role="status" className="max-w-3xl rounded-lg border p-3 text-sm text-muted-foreground">
           {t("offNote")}
         </p>
       ) : null}
@@ -202,7 +202,7 @@ function DiscrepancyRow({ discrepancy: d, onOpen }: { discrepancy: Discrepancy; 
   const t = useTranslations("console.reconciliation");
   const format = useFormatInstant();
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border p-4">
+    <li className="flex flex-col gap-3 rounded-lg border p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col">
           <span className="font-semibold">{t(`kind.${d.kind}`)}</span>
@@ -403,7 +403,7 @@ function PaymentCard({ payment }: { payment: Payment }) {
     rows.push([t("payment.reversed"), `${format(payment.reversal.reversedAt)} · ${payment.reversal.providerReference ?? ""}`]);
   }
   return (
-    <section aria-label={t("payment.title")} className="rounded-2xl border p-4">
+    <section aria-label={t("payment.title")} className="rounded-lg border p-4">
       <dl className="grid gap-2 text-sm sm:grid-cols-2">
         {rows.map(([label, value]) => (
           <div key={label} className="flex flex-col">
@@ -457,7 +457,7 @@ function ReversalDialog({ payment, discrepancyId, onClose }: { payment: Payment;
         </p>
       ) : null}
       {preview.data && !preview.data.allowed ? (
-        <div role="alert" className="rounded-2xl border border-destructive/40 p-3 text-sm">
+        <div role="alert" className="rounded-lg border border-destructive/40 p-3 text-sm">
           <p className="font-semibold">{t("reversal.refusedTitle")}</p>
           {/* the API's own sentence for the owner's reason, in the viewer's language */}
           <p>{preview.data.refusalMessage ?? preview.data.refusalCode}</p>
@@ -469,7 +469,7 @@ function ReversalDialog({ payment, discrepancyId, onClose }: { payment: Payment;
             <h3 className="text-sm font-semibold">{t("reversal.effectsTitle")}</h3>
             {preview.data && preview.data.effects.length > 0 ? (
               effectsByOwner(preview.data.effects).map((group) => (
-                <div key={group.owner} className="rounded-xl border p-3">
+                <div key={group.owner} className="rounded-lg border p-3">
                   <p className="text-sm font-semibold">{t(`owner.${group.owner}`)}</p>
                   <ul className="list-disc ps-5 text-sm">
                     {group.effects.map((e) => (
@@ -548,11 +548,11 @@ function Runs() {
                     </span>
                   </TableCell>
                   <TableCell className="font-mono text-sm">{r.failureCode ?? "—"}</TableCell>
-                  <TableCell className="text-end tabular-nums">{r.checked}</TableCell>
-                  <TableCell className="text-end tabular-nums">{r.applied}</TableCell>
-                  <TableCell className="text-end tabular-nums">{r.discrepancies}</TableCell>
-                  <TableCell className="text-end tabular-nums">{r.providerErrors}</TableCell>
-                  <TableCell className="text-end tabular-nums">{r.deferred}</TableCell>
+                  <TableNumberCell>{r.checked}</TableNumberCell>
+                  <TableNumberCell>{r.applied}</TableNumberCell>
+                  <TableNumberCell>{r.discrepancies}</TableNumberCell>
+                  <TableNumberCell>{r.providerErrors}</TableNumberCell>
+                  <TableNumberCell>{r.deferred}</TableNumberCell>
                 </TableRow>
               ))}
             </TableBody>

@@ -72,9 +72,9 @@ export function SchoolBranding({ school }: { school: School }) {
             width={112}
             height={112}
             alt={`${t("logo")}: ${school.name}`}
-            className="size-28 rounded-2xl border bg-card object-contain"
+            className="size-28 rounded-md border bg-card object-contain"
             fallback={
-              <span className="grid size-28 place-items-center rounded-2xl bg-muted text-muted-foreground">
+              <span className="grid size-28 place-items-center rounded-md bg-muted text-muted-foreground">
                 <SchoolIcon className="size-10" aria-hidden />
               </span>
             }
@@ -104,9 +104,9 @@ export function SchoolBranding({ school }: { school: School }) {
             width={448}
             height={160}
             alt={`${t("cover")}: ${school.name}`}
-            className="h-40 w-full max-w-md rounded-2xl border object-cover"
+            className="h-40 w-full max-w-md rounded-md border object-cover"
             fallback={
-              <span className="grid h-40 w-full max-w-md place-items-center rounded-2xl bg-muted text-sm text-muted-foreground">
+              <span className="grid h-40 w-full max-w-md place-items-center rounded-md bg-muted text-sm text-muted-foreground">
                 {tm("image.none")}
               </span>
             }

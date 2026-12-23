@@ -101,7 +101,7 @@ export function MarketplaceSubscriptionsView() {
 
   return (
     <MarketplaceFrame page="subscriptions" title={t("subscriptions.title")} description={t("subscriptions.subtitle")}>
-      <div className="flex flex-col gap-4 rounded-2xl border bg-card p-3">
+      <div className="flex flex-col gap-4 rounded-lg border bg-card p-3">
         <ChipGroup<string>
           label={t("filters.status")}
           testId="run-filter-status"
@@ -142,7 +142,7 @@ export function RunRow({ run, linkToHistory = true }: { run: ListingRun; linkToH
   const acts = runActions(run.status, canManage);
   const verification = knownOr<(typeof VERIFICATION_STATUSES)[number] | "">(run.verificationStatus, VERIFICATION_STATUSES, "");
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="listing-run" data-status={run.status}>
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="listing-run" data-status={run.status}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-semibold">
@@ -182,7 +182,7 @@ export function RunRow({ run, linkToHistory = true }: { run: ListingRun; linkToH
         {linkToHistory && run.tutorId ? (
           <Link
             href={`/platform/marketplace/subscriptions/${run.tutorId}`}
-            className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-semibold text-brand underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center gap-1 rounded-md px-3 text-sm font-semibold text-brand underline-offset-4 hover:underline"
             data-testid="run-history-link"
           >
             {t("actions.history")}
@@ -389,7 +389,7 @@ function ActionEntry({ entry }: { entry: ListingActionEntry }) {
     return known ? ts(known) : (code ?? "");
   };
   return (
-    <li className="flex flex-col gap-1 rounded-2xl border bg-card p-3" data-testid="history-action" data-action={entry.action}>
+    <li className="flex flex-col gap-1 rounded-lg border bg-card p-3" data-testid="history-action" data-action={entry.action}>
       <p className="font-semibold">
         {action ? t(`action.${action}`) : entry.action} · {reason ? tr(reason) : entry.reasonCode}
         {entry.days ? ` · ${t("days", { days: entry.days })}` : ""}
@@ -420,7 +420,7 @@ function InvoiceLine({ invoice }: { invoice: PlatformInvoice }) {
   const formatDate = useFormatDate();
   const status = invoiceStatusCode(invoice.status);
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-card p-3" data-testid="history-invoice">
+    <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3" data-testid="history-invoice">
       <div className="min-w-0">
         <p className="font-mono text-sm font-semibold">{invoice.invoiceNo}</p>
         <p className="text-sm text-muted-foreground">{t("invoicePeriod", { from: formatDate(invoice.periodStart), to: formatDate(invoice.periodEnd) })}</p>

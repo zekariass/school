@@ -78,7 +78,7 @@ function DiscountRow({ discount, onRevoke, onOpen }: { discount: SchoolDiscount;
   const t = useTranslations("console.schoolBilling.discounts");
   const formatDate = useFormatDate();
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-card px-4 py-3" data-testid="school-discount">
+    <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card px-4 py-3" data-testid="school-discount">
       <div className="flex flex-col">
         <span className="font-semibold">
           {discount.schoolName ?? discount.schoolId} · {t("percent", { percent: percentText(discount.percentBasisPoints ?? 0) })}
@@ -122,7 +122,7 @@ function SchoolDiscounts({ schoolId }: { schoolId: string }) {
   return (
     <section aria-labelledby="school-discounts-one" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="school-discounts-one" className="text-lg font-extrabold">
+        <h3 id="school-discounts-one" className="font-heading text-heading">
           {t("ofSchool")}
         </h3>
         <Button onClick={() => setAdding(true)} disabled={!list.isSuccess}>
@@ -238,7 +238,7 @@ function CurrentDiscounts({ onOpen }: { onOpen: (schoolId: string) => void }) {
   const items = list.data?.pages.flatMap((p) => p.items) ?? [];
   return (
     <section aria-labelledby="school-discounts-current" className="flex flex-col gap-3">
-      <h3 id="school-discounts-current" className="text-lg font-extrabold">
+      <h3 id="school-discounts-current" className="font-heading text-heading">
         {t("current")}
       </h3>
       {list.isPending ? <LoadingRows rows={2} /> : null}

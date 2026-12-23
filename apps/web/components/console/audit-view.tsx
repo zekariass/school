@@ -10,7 +10,7 @@ import { useDisplayPlace } from "@/components/display-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableNumberCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import {
   ACTION_CHIPS,
@@ -122,10 +122,10 @@ export function AuditCounts({ filters }: { filters: AuditFilterValues }) {
             {counts.data.map((row) => (
               <TableRow key={row.action}>
                 <TableCell className="font-mono text-sm">{row.action}</TableCell>
-                <TableCell className="text-end tabular-nums">{row.success}</TableCell>
-                <TableCell className="text-end tabular-nums">{row.denied}</TableCell>
-                <TableCell className="text-end tabular-nums">{row.failure}</TableCell>
-                <TableCell className="text-end font-semibold tabular-nums">{row.total}</TableCell>
+                <TableNumberCell>{row.success}</TableNumberCell>
+                <TableNumberCell>{row.denied}</TableNumberCell>
+                <TableNumberCell>{row.failure}</TableNumberCell>
+                <TableNumberCell className="font-semibold">{row.total}</TableNumberCell>
               </TableRow>
             ))}
           </TableBody>
@@ -333,14 +333,14 @@ function AuditRow({
         {details ? (
           <details className="mt-1">
             <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">{t("audit.details")}</summary>
-            <pre className="mt-2 max-h-80 max-w-md overflow-auto rounded-xl bg-muted p-3 font-mono text-xs" dir="ltr">
+            <pre className="mt-2 max-h-80 max-w-md overflow-auto rounded-lg bg-muted p-3 font-mono text-xs" dir="ltr">
               {JSON.stringify(details, null, 2)}
             </pre>
           </details>
         ) : null}
       </TableCell>
       <TableCell className="align-top">
-        <Badge variant={entry.outcome === "SUCCESS" ? "default" : "destructive"}>{entry.outcome}</Badge>
+        <Badge variant={entry.outcome === "SUCCESS" ? "success" : "destructive"}>{entry.outcome}</Badge>
       </TableCell>
       <TableCell className="align-top">
         {actorUserId ? (

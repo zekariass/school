@@ -24,7 +24,7 @@ export function IncidentTimeline({ notes, userId }: { notes: readonly IncidentNo
         {sorted.map((n, index) => {
           const kind = knownOr(n.kind, NOTE_KINDS, "NOTE");
           return (
-            <li key={n.id ?? index} className="flex flex-col gap-1 rounded-xl border bg-card p-3" data-testid="incident-note" data-kind={kind}>
+            <li key={n.id ?? index} className="flex flex-col gap-1 rounded-lg border bg-card p-3" data-testid="incident-note" data-kind={kind}>
               <p className="flex flex-wrap items-center gap-x-2 text-sm">
                 <span className="font-semibold">{t(`kind.${kind}`)}</span>
                 {n.statusTo ? (

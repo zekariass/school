@@ -36,7 +36,7 @@ export function IncidentActions({
   const [dialog, setDialog] = useState<Dialog>(null);
   const statuses = nextIncidentStatuses(summary.status);
   return (
-    <section aria-label={t("title")} className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="incident-actions">
+    <section aria-label={t("title")} className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="incident-actions">
       <h2 className="text-lg font-bold">{t("title")}</h2>
       <NoteForm incidentId={incidentId} onChanged={onChanged} />
       <div className="flex flex-wrap gap-2">
@@ -189,7 +189,7 @@ function StatusDialog({
       <fieldset className="flex flex-col gap-2" data-testid="status-choices">
         <legend className="mb-1 text-sm font-medium">{t("choose")}</legend>
         {options.map((value) => (
-          <label key={value} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-xl border px-3">
+          <label key={value} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-md border px-3">
             <input type="radio" name="status" className="size-4 accent-primary" checked={to === value} onChange={() => setTo(value)} data-testid={`status-${value}`} />
             <span>{ts(value)}</span>
           </label>
