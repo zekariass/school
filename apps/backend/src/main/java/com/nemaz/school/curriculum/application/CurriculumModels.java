@@ -2,6 +2,7 @@ package com.nemaz.school.curriculum.application;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -48,7 +49,13 @@ public final class CurriculumModels {
 	@Schema(name = "CurriculumCapabilities", description = """
 			What the signed-in person may do with the curriculum of a school: enabled is false while the school has the feature off \
 			(then nothing else is true); canBrowse for school staff and school.curriculum.manage holders""")
-	public record Capabilities(@NotNull boolean enabled, @NotNull boolean canBrowse, @NotNull boolean canManage) {
+	public record Capabilities(@NotNull boolean enabled, @NotNull boolean canBrowse, @NotNull boolean canManage,
+			@NotNull @Schema(description = "True when the caller may record mastery for students of at least one class: an active, non-assistant teacher (the list below is not empty)") boolean canRecordMastery,
+			@NotNull @Schema(description = "Per active class, the school subjects the caller may record mastery for: all of the class's subjects for a lead or co-teacher, their own for a subject teacher; never an assistant, an administrator, a student or a guardian. Whether the student is in the class and the objective's subject is mapped is still decided per record") List<MasteryScope> masteryScopes) {
+	}
+
+	@Schema(name = "CurriculumMasteryScope", description = "A class the caller may record mastery in, and for which of the class's subjects")
+	public record MasteryScope(@NotNull UUID classId, @NotNull List<UUID> subjectIds) {
 	}
 
 	@Schema(name = "CurriculumPlatformVersion", description = "A version as the platform administrator sees it, whatever its status")

@@ -8,10 +8,13 @@ import { P } from "@/lib/console/permissions";
 import { queryKeys } from "@/lib/console/queries";
 import { InvoiceRow, InvoicesTab } from "./billing-invoices";
 import { PricesTab } from "./billing-prices";
+import { SchoolPricesTab } from "./billing-school-prices";
+import { SchoolSubscription } from "./school-subscription";
 import { ListingSettingsTab } from "./billing-settings";
 import { BillingView } from "./billing-view";
 import { ConsoleProvider } from "./console-context";
 
+vi.mock("@/components/display-context", () => ({ useDisplayPlace: () => ({ timeZone: "Africa/Nairobi" }) }));
 vi.mock("@/components/calendar-preference", () => ({
   useFormatInstant: () => (instant: string) => `at ${instant}`,
   useFormatDate: () => (date: string) => `on ${date}`,
@@ -158,6 +161,50 @@ describe("the plans and prices tab", () => {
       client.setQueryData(queryKeys.countries, COUNTRIES);
     });
     expect(html).toContain("could not load this");
+  });
+});
+
+describe("the school plan prices tab", () => {
+  const schoolPrice = (over: Partial<PlanPrice>): PlanPrice =>
+    price({ id: "s", planCode: "SCHOOL_BASIC", pricingMode: "FLAT", amountMinor: 500000, tiers: [], ...over } as Partial<PlanPrice>);
+  const seed = (prices: PlanPrice[]) => (client: QueryClient) => {
+    client.setQueryData(bk.plans, [{ code: "SCHOOL_BASIC", audience: "SCHOOL", name: "School basic", billingPeriod: "YEARLY", active: true }]);
+    client.setQueryData(queryKeys.countries, COUNTRIES);
+    client.setQueryData(bk.prices("SCHOOL_BASIC"), { planCode: "SCHOOL_BASIC", prices });
+  };
+
+  it("offers a retire button for a version in force and for one that starts later, with its start shown", () => {
+    const html = render(
+      <SchoolPricesTab />,
+      seed([
+        schoolPrice({ id: "now", state: "CURRENT" }),
+        schoolPrice({ id: "later", state: "SCHEDULED", amountMinor: 650000, effectiveFrom: "2027-09-01T00:00:00Z" }),
+      ]),
+    );
+    expect(html.split(`>${en.console.schoolBilling.prices.retire}<`).length - 1).toBe(2);
+    // the later version says when it starts (in the display zone, through the place's formatter)
+    expect(html).toContain("Starts at 2027-09-01T00:00:00Z");
+    expect(html).toContain("$6,500.00");
+  });
+
+  it("offers no retire button for a version that already has a retirement, and shows when it retires", () => {
+    const html = render(<SchoolPricesTab />, seed([schoolPrice({ id: "r", state: "CURRENT", retiredAt: "2027-06-30T00:00:00Z" })]));
+    expect(html).not.toContain(`>${en.console.schoolBilling.prices.retire}<`);
+    expect(html).toContain("Retires at 2027-06-30T00:00:00Z");
+  });
+});
+
+describe("the link from a school to its discounts", () => {
+  it("is in the school's subscription tab for a billing person only", () => {
+    const school = { id: "0195f3a0-1b2c-7d3e-8f40-5a6b7c8d9e0f", name: "Sunrise" };
+    const seed = (client: QueryClient) => {
+      client.setQueryData(queryKeys.configuration(school.id), { planCode: "FREE", planIsFreeFallback: true, features: [] });
+    };
+    const withRight = render(<SchoolSubscription school={school as never} />, seed, [P.billingManage]);
+    expect(withRight).toContain(`href="/platform/billing/schools/${school.id}"`);
+    expect(withRight).toContain(en.console.subscription.discountsLink);
+    const without = render(<SchoolSubscription school={school as never} />, seed, [P.subscriptionsManage]);
+    expect(without).not.toContain("/platform/billing/schools/");
   });
 });
 

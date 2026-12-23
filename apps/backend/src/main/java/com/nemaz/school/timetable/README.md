@@ -118,8 +118,19 @@ What `attendance` does with it (slots, the roll's subject, "my lessons"): `docs/
 
 ## Not here (yet)
 
-A home room for a class, preferred (not just unavailable) periods and "no consecutive" rules, the hand-made
-builder checking teacher unavailability, and phone screens (timetable editing is web only).
+A home room for a class, preferred (not just unavailable) periods and "no consecutive" rules, and phone screens (timetable
+editing is web only).
+
+## The hand-made builder and unavailable teachers (U-66)
+
+`EntryService` also checks `teacher_unavailability` (the periods `AvailabilityService` stores) when a lesson is placed or moved:
+a teacher of the lesson whose weekday matches and whose `period_no` equals the lesson's bell period number (or is empty: the whole
+day) is **unavailable**. It is a warning, not a database invariant, so it is handled like a clash with one extra step:
+`POST .../entries/check` lists the teachers in `unavailable` (and `ok` stays the clash answer), `POST` and `PUT .../entries` answer
+409 `timetable.teacher_unavailable` with the slots in the problem's `unavailable` member, and the request's
+`acknowledgeUnavailable: true` places the lesson anyway (the school agreed with the teacher). A clash is always checked first and
+is never overridden. A teacher who already teaches the lesson being changed in the same weekday and period is not reported again
+(changing a room of an acknowledged lesson stays quiet); the generator ignores the flag (it never places such a lesson).
 
 ## Data governance (M21b)
 

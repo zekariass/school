@@ -1,5 +1,6 @@
 package com.nemaz.school.curriculum.application;
 
+import java.util.List;
 import java.util.UUID;
 
 import com.nemaz.school.common.error.ApiException;
@@ -7,6 +8,7 @@ import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
 import com.nemaz.school.common.security.SchoolGate;
 import com.nemaz.school.curriculum.application.CurriculumModels.Capabilities;
+import com.nemaz.school.curriculum.application.CurriculumModels.MasteryScope;
 import com.nemaz.school.curriculum.application.CurriculumSchools.SchoolInfo;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -29,7 +31,10 @@ public class CurriculumAccess {
 
 	private final JdbcClient jdbc;
 
-	CurriculumAccess(SchoolGate gate, CurriculumSettings settings, CurriculumSchools schools, JdbcClient jdbc) {
+	private final Mastery mastery;
+
+	CurriculumAccess(SchoolGate gate, CurriculumSettings settings, CurriculumSchools schools, JdbcClient jdbc, Mastery mastery) {
+		this.mastery = mastery;
 		this.gate = gate;
 		this.settings = settings;
 		this.schools = schools;
@@ -67,9 +72,11 @@ public class CurriculumAccess {
 	public Capabilities capabilities(CurrentUser user, UUID schoolId) {
 		this.gate.requireVisible(user, schoolId);
 		if (!this.settings.featureEnabled(schoolId)) {
-			return new Capabilities(false, false, false);
+			return new Capabilities(false, false, false, false, List.of());
 		}
-		return new Capabilities(true, canBrowse(user, schoolId), this.gate.can(user, schoolId, Permissions.SCHOOL_CURRICULUM_MANAGE));
+		List<MasteryScope> scopes = this.mastery.masteryScopes(user.userId(), schoolId);
+		return new Capabilities(true, canBrowse(user, schoolId), this.gate.can(user, schoolId, Permissions.SCHOOL_CURRICULUM_MANAGE),
+				!scopes.isEmpty(), scopes);
 	}
 
 	private boolean canBrowse(CurrentUser user, UUID schoolId) {
