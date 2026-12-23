@@ -6,12 +6,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useSubmit } from "@/components/console/use-submit";
 import { ConfirmDialog } from "@/components/school/confirm-dialog";
-import { SelectField } from "@/components/school/fields";
+import { CheckboxField, SelectField } from "@/components/school/fields";
 import { FormDialog } from "@/components/school/form-dialog";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/console/errors";
-import { clashesOfError } from "@/lib/timetable/clash";
+import { acknowledgementKey, clashesOfError, unavailableOfError } from "@/lib/timetable/clash";
 import { canCheck, entryRequest, MAX_TEACHERS, validateTeachers, type EntryForm, type TeacherRow } from "@/lib/timetable/forms";
 import { sortedPeriods } from "@/lib/timetable/grid";
 import { hhmm, periodLabel } from "@/lib/timetable/lessons";
@@ -19,6 +19,7 @@ import { subjectsOfClass, type Lookups, type NameIndex } from "@/lib/timetable/l
 import { checkEntry, createEntry, deleteEntry, refreshAfterLessonChange, replaceEntry, tk, type BellPeriod, type Entry, type Version } from "@/lib/timetable/queries";
 import { weekdayName } from "@/lib/timetable/week";
 import { ClashNotice } from "./clash-notice";
+import { UnavailableNotice } from "./unavailable-notice";
 
 /** Where a new lesson starts: the class and the cell that was chosen. */
 export interface EntryPreset {
@@ -30,7 +31,9 @@ export interface EntryPreset {
 /**
  * Places a lesson in a DRAFT, or changes, moves or removes one. While the form names a slot and a subject it asks the API
  * what the lesson would clash with (`entries/check`) and shows the answer under the fields; a write that clashes anyway is
- * refused with a 409 and the same list.
+ * refused with a 409 and the same list. A teacher the school marked unavailable in that period is a warning with the same two
+ * sources (the check's `unavailable`, a 409 `timetable.teacher_unavailable`): the lesson is placed only after the person
+ * ticks "place it anyway", which is sent as `acknowledgeUnavailable` and holds for that day, period and set of teachers only.
  */
 export function EntryDialog({
   version,
@@ -65,7 +68,10 @@ export function EntryDialog({
     teachers: entry?.teachers.length ? entry.teachers.map((x) => ({ teacherId: x.teacherId, role: x.role })) : [{ teacherId: "", role: "LEAD" as const }],
   }));
   const [removing, setRemoving] = useState(false);
-  const set = (patch: Partial<EntryForm>) => setForm((f) => ({ ...f, ...patch }));
+  // What the person agreed to place anyway: the day, period and teachers it was given for (a change asks again).
+  const [acknowledgedFor, setAcknowledgedFor] = useState<string | null>(null);
+  const acknowledged = acknowledgedFor === acknowledgementKey(form);
+  const set =(patch: Partial<EntryForm>) => setForm((f) => ({ ...f, ...patch }));
 
   const cls = lookups.classes.find((c) => c.id === form.classId);
   const subjects = subjectsOfClass(cls, lookups.subjects);
@@ -88,7 +94,10 @@ export function EntryDialog({
     onClose();
   };
   const save = useSubmit({
-    mutationFn: (_: void, key) => (entry ? replaceEntry(school.id, version.id, entry.id, entryRequest(form)) : createEntry(school.id, version.id, entryRequest(form), key)),
+    mutationFn: (_: void, key) => {
+      const request = { ...entryRequest(form), ...(acknowledged ? { acknowledgeUnavailable: true } : {}) };
+      return entry ? replaceEntry(school.id, version.id, entry.id, request) : createEntry(school.id, version.id, request, key);
+    },
     successMessage: entry ? t("changed") : t("placed"),
     errorFallback: t("saveFailed"),
     toastOnError: false,
@@ -132,6 +141,9 @@ export function EntryDialog({
 
   const writeClashes = clashesOfError(save.error);
   const checkClashes = check.data && !check.data.ok ? check.data.clashes : [];
+  // The API's warning about unavailable teachers: from the live check, else from a refused write (it listed them).
+  const writeUnavailable = unavailableOfError(save.error);
+  const unavailable = check.data?.unavailable?.length ? check.data.unavailable : writeUnavailable;
 
   return (
     <FormDialog
@@ -140,7 +152,7 @@ export function EntryDialog({
       icon={PresentationIcon}
       submitLabel={entry ? t("save") : t("place")}
       pending={save.isPending}
-      error={save.isError ? errorMessage(save.error, t("saveFailed")) : null}
+      error={save.isError && writeUnavailable.length === 0 ? errorMessage(save.error, t("saveFailed")) : null}
       onSubmit={submit}
       onClose={onClose}
       className="sm:max-w-xl"
@@ -226,10 +238,15 @@ export function EntryDialog({
         <ClashNotice clashes={writeClashes} entries={entries} periods={periods} names={names} title={t("clashTitle")} />
       ) : checkClashes.length > 0 ? (
         <ClashNotice clashes={checkClashes} entries={entries} periods={periods} names={names} title={t("clashTitle")} />
-      ) : check.data?.ok ? (
+      ) : check.data?.ok && unavailable.length === 0 ? (
         <p role="status" className="text-sm font-medium text-brand">
           {t("noClash")}
         </p>
+      ) : null}
+      {writeClashes.length === 0 && checkClashes.length === 0 ? (
+        <UnavailableNotice unavailable={unavailable} periods={periods} names={names}>
+          <CheckboxField label={t("placeAnyway")} checked={acknowledged} onChange={(on) => setAcknowledgedFor(on ? acknowledgementKey(form) : null)} />
+        </UnavailableNotice>
       ) : null}
 
       {entry ? (

@@ -97,6 +97,13 @@ done
 log "preflight"
 printf 'BACKEND_IMAGE_REF=%s\nWEB_IMAGE_REF=%s\n' "$backend_ref" "$web_ref" >"$STATE_DIR/images.next.env"
 render() { docker compose --env-file .env --env-file "$STATE_DIR/images.next.env" "$@"; }
+# U-52: two database roles. The migrate job connects as the owner of the schema, the API as its own runtime login.
+if [ -z "$(env_value DB_MIGRATION_USERNAME)" ] || [ -z "$(env_value DB_MIGRATION_PASSWORD)" ]; then
+  die "DB_MIGRATION_USERNAME and DB_MIGRATION_PASSWORD are not set in .env: the migrate job now connects as the owner of the schema and the API as its own login (docs/ops/Runbook.md section 6.1; on an existing server put the CURRENT DB_USERNAME/DB_PASSWORD there and choose a new DB_USERNAME/DB_PASSWORD for the API)"
+fi
+if [ "$(env_value DB_MIGRATION_USERNAME)" = "$(env_value DB_USERNAME)" ]; then
+  die "DB_USERNAME (the API's login) must differ from DB_MIGRATION_USERNAME (the owner of the schema): docs/ops/Runbook.md section 6.1"
+fi
 render config --quiet || die "docker-compose.yml does not render: a required variable in .env is missing (see .env.example)"
 
 app_host="$(env_value APP_HOST)"

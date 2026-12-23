@@ -19,6 +19,7 @@
     },
     "android": {
       "package": "com.nemaz.school",
+      "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -69,7 +70,13 @@
           ]
         }
       ],
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": false
+        }
+      ],
+      "./plugins/with-data-protection",
       [
         "expo-notifications",
         {

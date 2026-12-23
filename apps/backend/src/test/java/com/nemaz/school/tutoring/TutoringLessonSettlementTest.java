@@ -135,7 +135,7 @@ class TutoringLessonSettlementTest extends BookingTestSupport {
 		JsonNode rest = call(HttpMethod.GET, WALLET + "/entries?cursor=" + entries.get("nextCursor").asString(), tutor.persona(), null, 200);
 		assertThat(rest.get("items")).hasSize(1);
 		// the ledger refuses edits
-		org.assertj.core.api.Assertions.assertThatThrownBy(() -> this.jdbc.update("update tutor_wallet_entries set amount_minor = 1 where booking_id = ?", booking))
+		org.assertj.core.api.Assertions.assertThatThrownBy(() -> this.databaseAdmin.jdbc().update("update tutor_wallet_entries set amount_minor = 1 where booking_id = ?", booking))
 			.hasMessageContaining("tutor_wallet_entries is append-only");
 		// the wallet is the tutor's only
 		call(HttpMethod.GET, WALLET, family, null, 404);

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { RangeBar } from "@/components/analytics/range-bar";
+import { SummaryTiles } from "@/components/analytics/summary-tiles";
 import { ReleaseGateTables } from "@/components/analytics/report-tables";
 import { useDisplayPlace } from "@/components/display-context";
 import { ProblemNotice } from "@/components/console/problem-notice";
@@ -70,6 +71,7 @@ export function SchoolNumbersScreen({
       {summary.isError ? <ProblemNotice error={summary.error} fallback={t("loadFailed")} /> : null}
       {summary.data ? (
         <div className="flex flex-col gap-3">
+          <SummaryTiles report={summary.data} />
           <ReleaseGateTables report={summary.data} showSchools={false} />
           <p className="text-sm text-muted-foreground">{t("notes")}</p>
         </div>

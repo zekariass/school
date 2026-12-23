@@ -28,7 +28,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * The portfolio module's retention (M21a, category {@code PORTFOLIO_DELETED_ITEMS}) and the only code that removes portfolio rows
- * for good: the one portfolio class that opens the escape hatch of the append-only {@code portfolio_approvals} (listed in
+ * for good: the one portfolio class that calls the database purge functions of the append-only {@code portfolio_approvals} (listed in
  * {@code AppendOnlyTablesTest}). Two passes, both off while {@code governance.retention.enabled} is off for the item's school, both
  * skipping items of a school or student under a legal hold:
  * <ol>
@@ -301,16 +301,16 @@ public class PortfolioRetention implements RetentionPurge {
 		return total;
 	}
 
-	/** Removes a collection for good: its history (through the transaction-local escape hatch of the append-only table), its places and the row. The caller checked the holds. */
+	/** Removes a collection for good: its history (through the database purge function of the append-only table), its places and the row. The caller checked the holds. */
 	void removeCollection(UUID collectionId) {
-		this.jdbc.sql("select set_config('school.retention_purge', 'on', true)").query().listOfRows();
-		this.jdbc.sql("delete from portfolio_collection_approvals where collection_id = :id").param("id", collectionId).update();
+		// the append-only portfolio_collection_approvals go through the SECURITY DEFINER purge (U-52)
+		this.jdbc.sql("select purge_portfolio_collection_approvals(:id)").param("id", collectionId).query(Integer.class).single();
 		this.jdbc.sql("delete from portfolio_collection_items where collection_id = :id").param("id", collectionId).update();
 		this.jdbc.sql("delete from portfolio_collections where id = :id").param("id", collectionId).update();
 	}
 
 	/**
-	 * Removes an item for good: its history (through the transaction-local escape hatch of the append-only table), comments,
+	 * Removes an item for good: its history (through the database purge function of the append-only table), comments,
 	 * tags, attachments (the files are discarded) and the row. Only for an item that no moderation case holds; the caller holds
 	 * the shared hold lock and checked the holds. Also the erasure of a data-subject request.
 	 */
@@ -319,8 +319,8 @@ public class PortfolioRetention implements RetentionPurge {
 			.param("id", itemId)
 			.query(UUID.class)
 			.list());
-		this.jdbc.sql("select set_config('school.retention_purge', 'on', true)").query().listOfRows();
-		this.jdbc.sql("delete from portfolio_approvals where item_id = :id").param("id", itemId).update();
+		// the append-only portfolio_approvals go through the SECURITY DEFINER purge (U-52)
+		this.jdbc.sql("select purge_portfolio_approvals(:id)").param("id", itemId).query(Integer.class).single();
 		this.jdbc.sql("delete from portfolio_comments where item_id = :id").param("id", itemId).update();
 		this.jdbc.sql("delete from portfolio_item_tags where item_id = :id").param("id", itemId).update();
 		this.jdbc.sql("delete from portfolio_attachments where item_id = :id").param("id", itemId).update();

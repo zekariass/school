@@ -51,14 +51,13 @@ abstract class GroupHomeTestSupport extends HomeRequestTestSupport {
 
 	@AfterEach
 	void wipeGroupHome() {
-		this.txn.executeWithoutResult((status) -> {
-			this.jdbc.execute("set local session_replication_role = replica");
-			this.jdbc.update("delete from tutoring_group_places");
-			this.jdbc.update("delete from tutoring_learner_blocks where source_type = 'GROUP_PLACE'");
-			this.jdbc.update("delete from tutor_time_blocks where source_type = 'GROUP_SESSION'");
-			this.jdbc.update("delete from tutoring_group_sessions");
-			this.jdbc.update("delete from tutoring_group_sections");
-			this.jdbc.update("delete from tutoring_group_classes");
+		this.databaseAdmin.withoutTriggers((admin) -> {
+			admin.update("delete from tutoring_group_places");
+			admin.update("delete from tutoring_learner_blocks where source_type = 'GROUP_PLACE'");
+			admin.update("delete from tutor_time_blocks where source_type = 'GROUP_SESSION'");
+			admin.update("delete from tutoring_group_sessions");
+			admin.update("delete from tutoring_group_sections");
+			admin.update("delete from tutoring_group_classes");
 		});
 	}
 

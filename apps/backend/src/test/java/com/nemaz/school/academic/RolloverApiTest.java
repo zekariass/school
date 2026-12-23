@@ -326,15 +326,15 @@ class RolloverApiTest extends SchoolApiTestSupport {
 		UUID job = uuid(preview, "jobId");
 		JsonNode totals = preview.get("plan").get("totals");
 		// the graduation of the nine (the last class to run) fails once: 7A and 8A are done, 9A is not
-		this.jdbc.execute("create or replace function u13_boom() returns trigger as $$ begin raise exception 'u13 boom'; end $$ language plpgsql");
-		this.jdbc.execute("create trigger u13_boom before update on school_students for each row when (new.student_id = '" + s.s91
+		this.databaseAdmin.jdbc().execute("create or replace function u13_boom() returns trigger as $$ begin raise exception 'u13 boom'; end $$ language plpgsql");
+		this.databaseAdmin.jdbc().execute("create trigger u13_boom before update on school_students for each row when (new.student_id = '" + s.s91
 				+ "' and new.status = 'GRADUATED') execute function u13_boom()");
 		try {
 			commit(s, job, 500);
 		}
 		finally {
-			this.jdbc.execute("drop trigger u13_boom on school_students");
-			this.jdbc.execute("drop function u13_boom()");
+			this.databaseAdmin.jdbc().execute("drop trigger u13_boom on school_students");
+			this.databaseAdmin.jdbc().execute("drop function u13_boom()");
 		}
 		JsonNode partial = get(s.base() + "/rollovers/" + job, s.admin);
 		assertThat(partial.get("status").asString()).isEqualTo("COMMITTING");
