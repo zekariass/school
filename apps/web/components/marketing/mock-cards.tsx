@@ -13,21 +13,21 @@ import { cn } from "@/lib/utils";
 /**
  * Illustrations for the landing page: small mock-ups of the real screens, built from theme colours and icons. They are
  * decoration (hidden from assistive technology, the sections carry the meaning) and contain no real people or photos:
- * the people are colour tiles with an icon and the "photos" are flat tiles.
+ * the people are soft-tone tiles with an icon and the "photos" are flat tiles (the theme's soft status tones, no palette scales).
  */
 
 const AVATAR_TONES = [
-  "bg-coral-200 text-coral-800",
-  "bg-sky-200 text-sky-800",
-  "bg-sunshine-200 text-sunshine-800",
-  "bg-meadow-200 text-meadow-800",
-  "bg-grape-200 text-grape-800",
-  "bg-coral-100 text-coral-700",
+  "bg-primary-soft text-brand",
+  "bg-info-soft text-info",
+  "bg-warning-soft text-warning",
+  "bg-success-soft text-success",
+  "bg-highlight text-highlight-foreground",
+  "bg-danger-soft text-destructive",
 ] as const;
 
 export function MockAvatar({ index = 0, className }: { index?: number; className?: string }) {
   return (
-    <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-full", AVATAR_TONES[index % AVATAR_TONES.length], className)}>
+    <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-lg", AVATAR_TONES[index % AVATAR_TONES.length], className)}>
       <UserRoundIcon className="size-5" />
     </span>
   );
@@ -55,13 +55,13 @@ export function StoryMock({ className }: { className?: string }) {
       <p className="mt-3 font-bold">{t("mock.storyTitle")}</p>
       <p className="mt-1 text-sm text-muted-foreground">{t("mock.storyBody")}</p>
       <div className="mt-3 grid h-40 grid-cols-[1.4fr_1fr] grid-rows-2 gap-2 sm:h-48">
-        <PhotoTile tone="row-span-2 bg-meadow-200 text-meadow-700">
+        <PhotoTile tone="row-span-2 bg-success-soft text-success">
           <SproutIcon className="size-16 sm:size-20" />
         </PhotoTile>
-        <PhotoTile tone="bg-sky-200 text-sky-700">
+        <PhotoTile tone="bg-info-soft text-info">
           <MicroscopeIcon className="size-9" />
         </PhotoTile>
-        <PhotoTile tone="bg-sunshine-200 text-sunshine-700">
+        <PhotoTile tone="bg-warning-soft text-warning">
           <BookOpenIcon className="size-9" />
         </PhotoTile>
       </div>
@@ -95,7 +95,7 @@ export function PointsBubble({ className }: { className?: string }) {
   const t = useTranslations("marketing");
   return (
     <div aria-hidden className={cn("flex items-center gap-2 rounded-md border bg-card py-1.5 pe-4 ps-1.5 text-card-foreground", className)}>
-      <span className="grid size-9 place-items-center rounded-full bg-meadow-500 text-sm font-extrabold text-white">+1</span>
+      <span className="grid size-9 place-items-center rounded-full bg-points-positive text-sm font-extrabold text-slate-950">+1</span>
       <span className="text-sm font-bold">{t("mock.pointLabel")}</span>
     </div>
   );
@@ -129,8 +129,8 @@ export function CalendarMock({ className }: { className?: string }) {
   const t = useTranslations("marketing");
   const rows = [
     { day: "1", title: t("mock.eventTitle"), when: t("mock.eventWhen"), tone: "bg-accent text-accent-foreground" },
-    { day: "5", title: t("mock.event2Title"), when: t("mock.event2When"), tone: "bg-sky-100 text-sky-800" },
-    { day: "12", title: t("mock.event3Title"), when: t("mock.event3When"), tone: "bg-sunshine-100 text-sunshine-800" },
+    { day: "5", title: t("mock.event2Title"), when: t("mock.event2When"), tone: "bg-info-soft text-info" },
+    { day: "12", title: t("mock.event3Title"), when: t("mock.event3When"), tone: "bg-warning-soft text-warning" },
   ];
   return (
     <div aria-hidden className={cn("rounded-lg border bg-card p-4 text-start text-card-foreground sm:p-5", className)}>
@@ -167,7 +167,7 @@ export function PointsMock({ className }: { className?: string }) {
           <div key={index} className="relative flex flex-col items-center gap-2 rounded-lg bg-muted/60 p-3">
             <MockAvatar index={index} className="size-12" />
             <span className="h-2 w-12 rounded-sm bg-muted-foreground/25" />
-            <span className="absolute -end-1 -top-1 grid size-7 place-items-center rounded-full bg-meadow-500 text-xs font-extrabold text-white">
+            <span className="absolute -end-1 -top-1 grid size-7 place-items-center rounded-full bg-points-positive text-xs font-extrabold text-slate-950">
               {value}
             </span>
           </div>
@@ -194,7 +194,7 @@ export function AttendanceMock({ className }: { className?: string }) {
             <span
               className={cn(
                 "ms-auto inline-flex items-center gap-1 rounded-md px-3 py-1 text-xs font-bold",
-                present ? "bg-meadow-100 text-meadow-800" : "bg-coral-100 text-coral-800",
+                present ? "bg-success-soft text-success" : "bg-danger-soft text-destructive",
               )}
             >
               {present ? <CheckIcon className="size-3.5" /> : <XIcon className="size-3.5" />}
