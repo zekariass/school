@@ -19,7 +19,7 @@ export interface UndoSnackbarProps {
 /** The bar at the bottom after an award: what happened, and one tap to take it back while that is allowed. */
 export function UndoSnackbar({ message, status, onUndo, undoBusy, onDismiss }: UndoSnackbarProps) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const insets = useSafeAreaInsets();
 
   // Screen readers get the award announced once (the live region alone is not reliable on iOS).
@@ -40,18 +40,20 @@ export function UndoSnackbar({ message, status, onUndo, undoBusy, onDismiss }: U
         gap: spacing[3],
         padding: spacing[3],
         paddingLeft: spacing[4],
-        borderRadius: radii.xl,
-        backgroundColor: colors.foreground,
+        borderRadius: radiusRoles.card,
+        borderWidth: 1,
+        borderColor: colors.borderStrong,
+        backgroundColor: colors.card,
       }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('mobile.points.snackbar.dismiss')}
         onPress={onDismiss}
         style={{ flex: 1, gap: 2, minHeight: minTouchTarget, justifyContent: 'center' }}>
-        <Text variant="label" numberOfLines={2} style={{ color: colors.background }}>
+        <Text variant="label" numberOfLines={2}>
           {message}
         </Text>
-        <Text variant="caption" numberOfLines={1} style={{ color: colors.background, opacity: 0.8 }}>
+        <Text variant="caption" numberOfLines={1}>
           {status}
         </Text>
       </Pressable>
@@ -66,13 +68,15 @@ export function UndoSnackbar({ message, status, onUndo, undoBusy, onDismiss }: U
             minHeight: minTouchTarget,
             minWidth: minTouchTarget + 16,
             paddingHorizontal: spacing[4],
-            borderRadius: radii.full,
+            borderRadius: radiusRoles.control,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: colors.secondary,
+            borderWidth: 1.5,
+            borderColor: colors.input,
+            backgroundColor: colors.raised,
             opacity: undoBusy ? 0.6 : 1,
           }}>
-          <Text variant="label" style={{ color: colors.secondaryForeground }}>
+          <Text variant="label">
             {t('mobile.points.snackbar.undo')}
           </Text>
         </Pressable>

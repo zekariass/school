@@ -13,7 +13,8 @@ import { OfflineNote } from '@/components/sync/offline-note';
 import { QueueIndicator } from '@/components/sync/queue-indicator';
 import { UndoSnackbar } from '@/components/points/undo-snackbar';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, EmptyState, Text } from '@/components/ui';
+import { ScreenBand } from '@/components/band';
+import { Button, EmptyState, Notice, Text } from '@/components/ui';
 import { useMe } from '@/lib/auth/use-me';
 import { useMyClass, useRoster } from '@/lib/people/queries';
 import type { RosterEntry } from '@/lib/people/roster';
@@ -31,7 +32,7 @@ import { SCREEN_INSET } from '@/lib/theme/layout';
  */
 export default function ClassPoints() {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const insets = useSafeAreaInsets();
   const { classId } = useLocalSearchParams<{ classId: string }>();
   const { cls } = useMyClass(classId);
@@ -124,27 +125,7 @@ export default function ClassPoints() {
     if (target.kind === 'students' && target.ids.length > 1) stopSelecting();
   }
 
-  const header = (
-    <Stack.Screen
-      options={{
-        title: cls?.name ?? t('mobile.classes.classTitle'),
-        headerRight: () => (
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <HeaderIcon
-              label={muted ? t('mobile.points.header.unmute') : t('mobile.points.header.mute')}
-              symbol={muted ? { ios: 'speaker.slash.fill', android: 'volume_off' } : { ios: 'speaker.wave.2.fill', android: 'volume_up' }}
-              onPress={() => setMuted(!muted)}
-            />
-            <HeaderIcon
-              label={t('mobile.points.header.toolkit')}
-              symbol={{ ios: 'timer', android: 'timer' }}
-              onPress={() => router.push({ pathname: '/class/[classId]/toolkit', params: { classId: classId! } })}
-            />
-          </View>
-        ),
-      }}
-    />
-  );
+  const header = <Stack.Screen options={{ title: cls?.name ?? t('mobile.classes.classTitle') }} />;
 
   if (!cls) {
     return (
@@ -171,7 +152,7 @@ export default function ClassPoints() {
         : t('mobile.points.sheet.titleMany', { count: sheetTarget?.kind === 'students' ? sheetTarget.ids.length : 0 });
 
   const archived = cls.status === 'ARCHIVED';
-  const bottomPad = awards.last ? 120 : selecting ? 96 : spacing[6];
+  const bottomPad = awards.last ? 120 : selecting ? 168 : spacing[6];
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -180,6 +161,23 @@ export default function ClassPoints() {
         contentInsetAdjustmentBehavior="automatic"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
         contentContainerStyle={{ paddingHorizontal: SCREEN_INSET, paddingTop: spacing[2], paddingBottom: bottomPad + insets.bottom, gap: spacing[4] }}>
+        <ScreenBand
+          title={cls.name}
+          trailing={
+            <>
+              <HeaderIcon
+                label={muted ? t('mobile.points.header.unmute') : t('mobile.points.header.mute')}
+                symbol={muted ? { ios: 'speaker.slash.fill', android: 'volume_off' } : { ios: 'speaker.wave.2.fill', android: 'volume_up' }}
+                onPress={() => setMuted(!muted)}
+              />
+              <HeaderIcon
+                label={t('mobile.points.header.toolkit')}
+                symbol={{ ios: 'timer', android: 'timer' }}
+                onPress={() => router.push({ pathname: '/class/[classId]/toolkit', params: { classId: classId! } })}
+              />
+            </>
+          }
+        />
         <View style={{ flexDirection: 'row', gap: spacing[3], alignItems: 'stretch' }}>
           <Pressable
             accessibilityRole="button"
@@ -194,8 +192,8 @@ export default function ClassPoints() {
               alignItems: 'center',
               gap: spacing[3],
               paddingHorizontal: spacing[4],
-              borderRadius: radii.xl,
-              backgroundColor: pressed ? colors.ring : colors.primary,
+              borderRadius: radiusRoles.control,
+              backgroundColor: pressed ? colors.primaryPressed : colors.primary,
               opacity: archived || students.length === 0 ? 0.5 : 1,
             })}>
             <SymbolView name={{ ios: 'person.3.fill', android: 'groups', web: 'groups' }} size={24} tintColor={colors.primaryForeground} />
@@ -216,17 +214,19 @@ export default function ClassPoints() {
             style={{
               minHeight: minTouchTarget + 12,
               paddingHorizontal: spacing[4],
-              borderRadius: radii.xl,
+              borderRadius: radiusRoles.control,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: selecting ? colors.secondary : colors.muted,
+              borderWidth: 1.5,
+              borderColor: selecting ? colors.primary : colors.input,
+              backgroundColor: selecting ? colors.primarySoft : colors.raised,
             }}>
             <SymbolView
               name={{ ios: 'checkmark.circle', android: 'check_circle', web: 'check_circle' }}
               size={22}
-              tintColor={selecting ? colors.secondaryForeground : colors.foreground}
+              tintColor={selecting ? colors.brand : colors.foreground}
             />
-            <Text variant="caption" style={{ color: selecting ? colors.secondaryForeground : colors.foreground }}>
+            <Text variant="caption" style={{ color: selecting ? colors.brand : colors.foreground }}>
               {selecting ? t('mobile.points.select.done') : t('mobile.points.select.start')}
             </Text>
           </Pressable>
@@ -236,9 +236,9 @@ export default function ClassPoints() {
         <OfflineNote fromCache={roster.fromCache || overview.fromCache} fetchedAt={overview.fetchedAt ?? roster.fetchedAt} />
         <FailureBanners classId={classId!} students={students} categories={skills} />
         {awards.problem ? (
-          <View accessibilityRole="alert" style={{ padding: spacing[3], borderRadius: radii.lg, borderWidth: 1, borderColor: colors.destructive, backgroundColor: colors.muted }}>
-            <Text tone="destructive">{awards.problem}</Text>
-          </View>
+          <Notice tone="danger" accessibilityRole="alert">
+            {awards.problem}
+          </Notice>
         ) : null}
         {categories.isError && !categories.data ? (
           <ProblemBanner
@@ -248,7 +248,7 @@ export default function ClassPoints() {
             onRetry={() => void categories.refetch()}
           />
         ) : null}
-        {archived ? <Text tone="muted">{t('mobile.classes.archivedNote')}</Text> : null}
+        {archived ? <Notice tone="neutral">{t('mobile.classes.archivedNote')}</Notice> : null}
 
         {roster.isPending ? (
           <ActivityIndicator color={colors.primary} />
@@ -289,20 +289,23 @@ export default function ClassPoints() {
         <View
           style={{
             position: 'absolute',
-            left: spacing[4],
-            right: spacing[4],
-            bottom: Math.max(insets.bottom, spacing[3]) + spacing[2],
-            flexDirection: 'row',
-            gap: spacing[3],
+            left: 0,
+            right: 0,
+            bottom: 0,
+            gap: spacing[2],
+            paddingHorizontal: SCREEN_INSET,
+            paddingTop: spacing[3],
+            paddingBottom: Math.max(insets.bottom, spacing[3]),
+            backgroundColor: colors.background,
+            borderTopWidth: 1,
+            borderTopColor: colors.border,
           }}>
-          <View style={{ flex: 1 }}>
-            <Button
-              label={t('mobile.points.select.award', { count: selected.size })}
-              disabled={selected.size === 0}
-              onPress={() => setSheetTarget({ kind: 'students', ids: [...selected] })}
-            />
-          </View>
-          <Button variant="ghost" fullWidth={false} label={t('common.cancel')} onPress={stopSelecting} />
+          <Button
+            label={t('mobile.points.select.award', { count: selected.size })}
+            disabled={selected.size === 0}
+            onPress={() => setSheetTarget({ kind: 'students', ids: [...selected] })}
+          />
+          <Button variant="secondary" label={t('common.cancel')} onPress={stopSelecting} />
         </View>
       ) : null}
 
@@ -339,8 +342,7 @@ export default function ClassPoints() {
                 name={sheetStudent.name}
                 seed={sheetStudent.id}
                 config={sheetStudent.avatarConfig}
-                size={56}
-                maxInitials={1}
+                size={40}
               />
               <Text tone="muted" numberOfLines={1} style={{ flex: 1 }}>
                 {sheetStudent.name}
@@ -367,15 +369,23 @@ function HeaderIcon({
   symbol: { ios: string; android: string };
   onPress: () => void;
 }) {
-  const { colors, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, controlHeights } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      hitSlop={4}
       onPress={onPress}
-      style={{ width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center' }}>
-      <SymbolView name={{ ios: symbol.ios, android: symbol.android, web: symbol.android } as never} size={22} tintColor={colors.brand} />
+      style={{
+        width: controlHeights.default,
+        height: controlHeights.default,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: radiusRoles.control,
+        borderWidth: 1.5,
+        borderColor: colors.input,
+        backgroundColor: colors.raised,
+      }}>
+      <SymbolView name={{ ios: symbol.ios, android: symbol.android, web: symbol.android } as never} size={22} tintColor={colors.foreground} />
     </Pressable>
   );
 }

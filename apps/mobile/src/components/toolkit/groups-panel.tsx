@@ -6,7 +6,7 @@ import { makeGroups } from '@school/classroom-toolkit';
 
 import { Avatar } from '@/components/avatar';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, Card, SegmentedControl, Text } from '@/components/ui';
+import { Button, Card, Notice, SegmentedControl, Text } from '@/components/ui';
 import type { RosterEntry } from '@/lib/people/roster';
 import { useSaveGroupSet } from '@/lib/points/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -68,7 +68,7 @@ export function GroupsPanel({
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[5] }}>
         <StepButton label={t('mobile.toolkit.groups.less')} symbol="−" disabled={amount <= 1} onPress={() => setValue(amount - 1)} />
         <View style={{ alignItems: 'center', minWidth: 120 }}>
-          <Text variant="title" accessibilityLabel={by === 'count' ? t('mobile.toolkit.groups.countValue', { value: amount }) : t('mobile.toolkit.groups.sizeValue', { value: amount })}>
+          <Text variant="title2" accessibilityLabel={by === 'count' ? t('mobile.toolkit.groups.countValue', { value: amount }) : t('mobile.toolkit.groups.sizeValue', { value: amount })}>
             {amount}
           </Text>
           <Text tone="muted" variant="caption">
@@ -78,6 +78,7 @@ export function GroupsPanel({
         <StepButton label={t('mobile.toolkit.groups.more')} symbol="+" disabled={amount >= max} onPress={() => setValue(amount + 1)} />
       </View>
       <Button
+        variant={groups.length > 0 ? 'secondary' : 'primary'}
         label={groups.length > 0 ? t('mobile.toolkit.groups.again') : t('mobile.toolkit.groups.make')}
         disabled={students.length === 0}
         onPress={make}
@@ -92,7 +93,7 @@ export function GroupsPanel({
               if (!student) return null;
               return (
                 <View key={id} style={{ alignItems: 'center', width: 72, gap: 4 }}>
-                  <Avatar mediaId={student.avatarMediaId} name={student.name} seed={student.id} config={student.avatarConfig} size={48} maxInitials={1} />
+                  <Avatar mediaId={student.avatarMediaId} name={student.name} seed={student.id} config={student.avatarConfig} size={32} />
                   <Text variant="caption" numberOfLines={1} style={{ textAlign: 'center' }}>
                     {student.firstName}
                   </Text>
@@ -113,11 +114,11 @@ export function GroupsPanel({
             />
           ) : null}
           {saved ? (
-            <Text tone="primary" accessibilityLiveRegion="polite">
+            <Notice tone="success" accessibilityLiveRegion="polite">
               {t('mobile.toolkit.groups.saved')}
-            </Text>
+            </Notice>
           ) : null}
-          <Button variant="secondary" label={t('mobile.toolkit.groups.save')} loading={save.isPending} disabled={saved} onPress={() => void saveSet()} />
+          <Button label={t('mobile.toolkit.groups.save')} loading={save.isPending} disabled={saved} onPress={() => void saveSet()} />
           <Text variant="caption" tone="muted">
             {t('mobile.toolkit.groups.saveHint')}
           </Text>
@@ -128,7 +129,7 @@ export function GroupsPanel({
 }
 
 function StepButton({ label, symbol, disabled, onPress }: { label: string; symbol: string; disabled: boolean; onPress: () => void }) {
-  const { colors, spacing } = useAppTheme();
+  const { colors, radiusRoles, controlHeights } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -137,16 +138,17 @@ function StepButton({ label, symbol, disabled, onPress }: { label: string; symbo
       disabled={disabled}
       onPress={onPress}
       style={{
-        width: 56,
-        height: 56,
-        borderRadius: 28,
+        width: controlHeights.primary,
+        height: controlHeights.primary,
+        borderRadius: radiusRoles.control,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: colors.muted,
+        borderWidth: 1.5,
+        borderColor: colors.input,
+        backgroundColor: colors.raised,
         opacity: disabled ? 0.4 : 1,
-        marginHorizontal: spacing[1],
       }}>
-      <Text variant="title" allowFontScaling={false}>
+      <Text variant="title2" allowFontScaling={false}>
         {symbol}
       </Text>
     </Pressable>

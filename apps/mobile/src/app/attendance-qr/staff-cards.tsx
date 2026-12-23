@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl';
 import { ResultBanner } from '@/components/attendance-qr/result-banner';
 import { ScannerCamera } from '@/components/attendance-qr/lazy';
 import { TONE_STYLE } from '@/components/attendance-qr/tone-style';
+import { ScreenBand } from '@/components/band';
 import { Button, EmptyState, Screen, Text } from '@/components/ui';
 import { ApiRequestError } from '@/lib/api-error';
 import { useMe } from '@/lib/auth/use-me';
@@ -121,7 +122,7 @@ export default function StaffCardsScreen() {
       <Screen edges={['bottom']}>
         {header}
         <EmptyState icon={{ ios: 'qrcode.viewfinder', android: 'qr_code_scanner' }} title={t('mobile.attendanceQr.staffCards.offTitle')} body={t('mobile.attendanceQr.staffCards.offBody')}>
-          <Button label={t('common.back')} onPress={() => router.back()} />
+          <Button variant="secondary" label={t('common.back')} onPress={() => router.back()} />
         </EmptyState>
       </Screen>
     );
@@ -131,7 +132,7 @@ export default function StaffCardsScreen() {
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[4] }}>
       {header}
-      <Text tone="muted">{t('mobile.attendanceQr.staffCards.onlineNote')}</Text>
+      <ScreenBand title={t('mobile.attendanceQr.staffCards.title')} subtitle={t('mobile.attendanceQr.staffCards.onlineNote')} />
       <ScannerCamera
         onRead={(data) => void onRead(data)}
         label={t('mobile.attendanceQr.scanner.cameraLabel')}

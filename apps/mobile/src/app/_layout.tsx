@@ -171,7 +171,7 @@ function RootNavigator() {
           {/* QR check-in outside a class (M7e): a student or staff member scanning the code, a manager's staff code and staff cards. */}
           <Stack.Screen name="attendance-qr" />
           {/* The manager's staff roll (M7d): online only; who sees an entry point comes from /me, the API checks again. */}
-          <Stack.Screen name="staff-attendance" options={{ ...header, title: t('mobile.attendance.staff.title'), headerLeft: () => <HeaderBack /> }} />
+          <Stack.Screen name="staff-attendance" options={{ ...header, headerTitle: '', title: t('mobile.attendance.staff.title'), headerLeft: () => <HeaderBack /> }} />
           <Stack.Screen name="notifications" options={{ ...header, title: t('mobile.notifications.title') }} />
           {/* Guardians decide on consent requests. */}
           <Stack.Screen name="consent" options={{ ...header, title: t('consent.title') }} />

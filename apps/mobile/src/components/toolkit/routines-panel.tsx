@@ -4,8 +4,8 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, Card, EmptyState, Text } from '@/components/ui';
-import { useRoutineTemplates, type ActivityTemplate } from '@/lib/points/queries';
+import { Button, Card, EmptyState, ListGroup, ListRow, Text } from '@/components/ui';
+import { useRoutineTemplates } from '@/lib/points/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 /** Routines and checklists of the school as a tick list for the class. Ticks live on the screen only. */
@@ -47,11 +47,14 @@ export function RoutinesPanel({ schoolId, classId }: { schoolId: string | undefi
       <View style={{ gap: spacing[4] }}>
         <Button variant="ghost" fullWidth={false} label={t('mobile.toolkit.routines.back')} onPress={() => setOpenId(null)} />
         <View style={{ gap: spacing[1] }}>
-          <Text variant="title">{open.title}</Text>
-          {open.instructions ? <Text tone="muted">{open.instructions}</Text> : null}
-          <Text variant="label" accessibilityLiveRegion="polite">
+          <Text variant="title2">{open.title}</Text>
+          {open.instructions ? <Text variant="callout" tone="muted">{open.instructions}</Text> : null}
+          <Text variant="caption" accessibilityLiveRegion="polite">
             {t('mobile.toolkit.routines.progress', { done: done.size, total: items.length })}
           </Text>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ height: 6, borderRadius: 3, backgroundColor: colors.raised, overflow: 'hidden', marginTop: spacing[1] }}>
+            <View style={{ height: 6, width: `${items.length === 0 ? 0 : Math.round((done.size / items.length) * 100)}%`, backgroundColor: colors.primary }} />
+          </View>
         </View>
         <Card style={{ gap: 0, padding: spacing[2] }}>
           {items.map((item, index) => (
@@ -71,7 +74,7 @@ export function RoutinesPanel({ schoolId, classId }: { schoolId: string | undefi
           ))}
         </Card>
         <Button
-          variant="ghost"
+          variant="secondary"
           label={t('mobile.toolkit.routines.clear')}
           disabled={done.size === 0}
           onPress={() => setTicks((current) => ({ ...current, [open.id]: new Set() }))}
@@ -81,33 +84,18 @@ export function RoutinesPanel({ schoolId, classId }: { schoolId: string | undefi
   }
 
   return (
-    <View style={{ gap: spacing[3] }}>
+    <ListGroup>
       {list.map((template) => (
-        <TemplateRow key={template.id} template={template} onPress={() => setOpenId(template.id)} />
+        <ListRow
+          key={template.id}
+          icon={{ ios: 'checklist', android: 'checklist', web: 'checklist' }}
+          title={template.title}
+          hint={t('mobile.toolkit.routines.itemCount', { count: template.items.length })}
+          accessibilityLabel={`${template.title}, ${t('mobile.toolkit.routines.itemCount', { count: template.items.length })}`}
+          onPress={() => setOpenId(template.id)}
+        />
       ))}
-    </View>
-  );
-}
-
-function TemplateRow({ template, onPress }: { template: ActivityTemplate; onPress: () => void }) {
-  const t = useTranslations();
-  const { colors, spacing } = useAppTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${template.title}, ${t('mobile.toolkit.routines.itemCount', { count: template.items.length })}`}
-      onPress={onPress}
-      style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
-      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text variant="heading" numberOfLines={2}>
-            {template.title}
-          </Text>
-          <Text variant="caption">{t('mobile.toolkit.routines.itemCount', { count: template.items.length })}</Text>
-        </View>
-        <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={18} tintColor={colors.mutedForeground} />
-      </Card>
-    </Pressable>
+    </ListGroup>
   );
 }
 
@@ -123,9 +111,9 @@ function TickRow({ text, minutes, checked, onToggle }: { text: string; minutes: 
       style={{ minHeight: minTouchTarget + 8, flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3] }}>
       <View
         style={{
-          width: 30,
-          height: 30,
-          borderRadius: 15,
+          width: 28,
+          height: 28,
+          borderRadius: 6,
           borderWidth: 2,
           borderColor: checked ? colors.primary : colors.input,
           backgroundColor: checked ? colors.primary : 'transparent',

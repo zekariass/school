@@ -1,6 +1,6 @@
-import { Pressable, ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Text } from '@/components/ui';
+import { ChoiceChip, Text } from '@/components/ui';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 export interface Choice<T extends string | number | null> {
@@ -8,7 +8,7 @@ export interface Choice<T extends string | number | null> {
   readonly label: string;
 }
 
-/** A row of big, one-tap choices (one selected): a radio group with VoiceOver/TalkBack roles. */
+/** A group of one-tap choices (one selected), wrapped over lines: a radio group with VoiceOver/TalkBack roles. */
 export function ChoiceChips<T extends string | number | null>({
   label,
   hint,
@@ -22,42 +22,20 @@ export function ChoiceChips<T extends string | number | null>({
   value: T;
   onChange: (value: T) => void;
 }) {
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { spacing } = useAppTheme();
   return (
-    <View style={{ gap: spacing[1] }}>
-      <Text variant="caption">{label}</Text>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: spacing[2] }}
+    <View style={{ gap: spacing[2] }}>
+      <Text variant="label">{label}</Text>
+      <View
         accessibilityRole="radiogroup"
         accessibilityLabel={label}
-        {...(hint ? { accessibilityHint: hint } : {})}>
-        {options.map((option) => {
-          const on = option.value === value;
-          return (
-            <Pressable
-              key={String(option.value)}
-              accessibilityRole="radio"
-              accessibilityLabel={option.label}
-              accessibilityState={{ selected: on }}
-              onPress={() => onChange(option.value)}
-              style={{
-                minHeight: minTouchTarget,
-                minWidth: minTouchTarget,
-                alignItems: 'center',
-                justifyContent: 'center',
-                paddingHorizontal: spacing[4],
-                borderRadius: radii.full,
-                backgroundColor: on ? colors.primary : colors.muted,
-              }}>
-              <Text dense variant="label" style={{ color: on ? colors.primaryForeground : colors.foreground }}>
-                {option.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+        {...(hint ? { accessibilityHint: hint } : {})}
+        style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
+        {options.map((option) => (
+          <ChoiceChip key={String(option.value)} selected={option.value === value} label={option.label} onPress={() => onChange(option.value)} />
+        ))}
+      </View>
+      {hint ? <Text variant="caption">{hint}</Text> : null}
     </View>
   );
 }

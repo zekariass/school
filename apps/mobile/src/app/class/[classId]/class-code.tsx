@@ -9,7 +9,8 @@ import { ChoiceChips } from '@/components/attendance-qr/choice-chips';
 import { CodeDisplay } from '@/components/attendance-qr/lazy';
 import { LiveList } from '@/components/attendance-qr/live-list';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
+import { ScreenBand } from '@/components/band';
+import { Button, Card, EmptyState, Notice, Screen, Text } from '@/components/ui';
 import { ApiRequestError, problemOf } from '@/lib/api-error';
 import { isPeriodSlot } from '@/lib/attendance/period';
 import { useClassSubjects } from '@/lib/attendance/use-class-lists';
@@ -59,7 +60,7 @@ export default function ClassCodeScreen() {
           <ActivityIndicator color={colors.primary} />
         ) : (
           <EmptyState icon={{ ios: 'questionmark.circle', android: 'help' }} title={t('mobile.classes.notFoundTitle')} body={t('mobile.classes.notFoundBody')}>
-            <Button label={t('common.back')} onPress={() => router.back()} />
+            <Button variant="secondary" label={t('common.back')} onPress={() => router.back()} />
           </EmptyState>
         )}
       </Screen>
@@ -71,7 +72,7 @@ export default function ClassCodeScreen() {
       <Screen edges={['bottom']}>
         {header}
         <EmptyState icon={{ ios: 'qrcode', android: 'qr_code_2' }} title={t('mobile.attendanceQr.classCode.offTitle')} body={t('mobile.attendanceQr.classCode.offBody')}>
-          <Button label={t('common.back')} onPress={() => router.back()} />
+          <Button variant="secondary" label={t('common.back')} onPress={() => router.back()} />
         </EmptyState>
       </Screen>
     );
@@ -80,6 +81,7 @@ export default function ClassCodeScreen() {
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[5] }}>
       {header}
+      <ScreenBand title={t('mobile.attendanceQr.classCode.title')} />
       {session && schoolId ? (
         <Shown schoolId={schoolId} className={cls.name} session={session} onClosed={() => router.back()} />
       ) : (
@@ -135,7 +137,9 @@ function Setup({ schoolId, classId, initialSlot, initialSubject, onOpened }: { s
     <View style={{ gap: spacing[4] }}>
       <Card>
         <Text variant="heading">{t('mobile.attendanceQr.classCode.setupTitle')}</Text>
-        <Text tone="muted">{t('mobile.attendanceQr.classCode.setupBody')}</Text>
+        <Text variant="callout" tone="muted">
+          {t('mobile.attendanceQr.classCode.setupBody')}
+        </Text>
       </Card>
 
       {slots.length > 1 ? (
@@ -166,11 +170,9 @@ function Setup({ schoolId, classId, initialSlot, initialSubject, onOpened }: { s
       />
 
       {failureKey ? (
-        <View accessibilityRole="alert" style={{ gap: spacing[1] }}>
-          <Text variant="label" tone="destructive">
-            {t(`mobile.attendanceQr.classCode.failure.${failureKey}`)}
-          </Text>
-        </View>
+        <Notice tone="danger" accessibilityRole="alert">
+          {t(`mobile.attendanceQr.classCode.failure.${failureKey}`)}
+        </Notice>
       ) : error ? (
         <ProblemBanner error={error} fallbackTitle={t('mobile.attendanceQr.classCode.failure.title')} fallbackBody={t('mobile.attendanceQr.classCode.failure.body')} />
       ) : null}
@@ -214,10 +216,10 @@ function Shown({ schoolId, className, session, onClosed }: { schoolId: string; c
   return (
     <View style={{ gap: spacing[4] }}>
       <View style={{ gap: spacing[1], alignItems: 'center' }}>
-        <Text variant="title" style={{ textAlign: 'center' }}>
+        <Text variant="title2" style={{ textAlign: 'center' }}>
           {className}
         </Text>
-        <Text tone="muted" style={{ textAlign: 'center' }}>
+        <Text variant="callout" tone="muted" style={{ textAlign: 'center' }}>
           {t('mobile.attendanceQr.classCode.shownFor', { slot: slotLabel(session.slot ?? 'DAY'), until: formatClock(session.closesAt, locale, session.timeZone) })}
         </Text>
       </View>

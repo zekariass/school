@@ -44,9 +44,12 @@ export interface CategoryTileProps {
   accessibilityVerb: string;
 }
 
-/** A skill tile of the award sheet: big, colourful, one tap to award. */
+/**
+ * A skill tile of the award sheet: the name and the points on a flat raised tile (the points in the success colour, or the needs-work
+ * colour, never red), one tap to award. The skill's icon is not drawn here (the design has none); `CategoryIcon` is used elsewhere.
+ */
 export function CategoryTile({ category, pointsOverride, onPress, disabled, accessibilityVerb }: CategoryTileProps) {
-  const { colors, radii, spacing } = useAppTheme();
+  const { colors, radiusRoles, spacing } = useAppTheme();
   const points = signedPoints({ polarity: category.polarity, defaultPoints: category.defaultPoints }, pointsOverride);
   const needsWork = category.polarity === 'NEEDS_WORK';
   const label = `${accessibilityVerb} ${category.name} ${formatSigned(points)}`;
@@ -59,23 +62,22 @@ export function CategoryTile({ category, pointsOverride, onPress, disabled, acce
       onPress={onPress}
       style={({ pressed }) => ({
         width: '48%',
-        minHeight: 112,
-        borderRadius: radii.xl,
-        padding: spacing[3],
-        gap: spacing[2],
+        minHeight: 64,
+        borderRadius: radiusRoles.card,
+        paddingHorizontal: spacing[3],
+        paddingVertical: spacing[3],
+        flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: colors.card,
-        borderWidth: 2,
-        borderColor: pressed ? colors.primary : colors.border,
+        gap: spacing[2],
+        backgroundColor: pressed ? colors.pressed : colors.raised,
+        borderWidth: 1,
+        borderColor: colors.border,
         opacity: disabled ? 0.5 : 1,
-        transform: [{ scale: pressed ? 0.97 : 1 }],
       })}>
-      <CategoryIcon category={category} size={52} />
-      <Text dense variant="label" numberOfLines={2} style={{ textAlign: 'center' }}>
+      <Text variant="label" numberOfLines={3} style={{ flex: 1 }}>
         {category.name}
       </Text>
-      <Text dense variant="caption" style={{ color: needsWork ? colors.pointsNeedsWork : colors.success }}>
+      <Text dense variant="label" style={{ color: needsWork ? colors.warning : colors.success }}>
         {formatSigned(points)}
       </Text>
     </Pressable>
