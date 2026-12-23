@@ -3,6 +3,7 @@ package com.nemaz.school.settlements.api;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.settlements.application.SchoolPayoutAccounts;
@@ -106,6 +107,7 @@ public class SchoolPayoutController {
 	}
 
 	@GetMapping(BASE + "/{payoutId}/statement.csv")
+	@RequiresStepUp
 	@Operation(operationId = "exportSchoolPayoutStatement", summary = """
 			The statement of one payout as a CSV download: UTF-8 with a byte order mark, CRLF, headers in the caller's language, formulas \\
 			neutralized. Audited (settlements.statement.export), rate limited (20 an hour, 429 settlement.rate_limited)""",

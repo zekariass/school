@@ -22,6 +22,8 @@ export interface MeSummary {
   displayName: string;
   /** An administrator chose the password and the owner has not changed it yet (U-13). */
   mustChangePassword?: boolean;
+  /** U-51: the second factor; set up on the web while `required && !enrolled`. */
+  secondFactor?: { enrolled: boolean; required: boolean; sessionVerified: boolean };
   roleAssignments: readonly { roleCode: string }[];
   memberships?: readonly { type: string }[];
 }

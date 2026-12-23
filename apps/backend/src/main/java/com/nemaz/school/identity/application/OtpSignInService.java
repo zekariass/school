@@ -80,10 +80,16 @@ public class OtpSignInService {
 
 	private final TransactionTemplate tx;
 
+	private final MfaService mfa;
+
+	private final SignInDevices devices;
+
 	OtpSignInService(UserRepository users, OtpChallengeStore challenges, OtpCodes codes, TokenService tokens,
 			AuthRateLimits limits, AuditLog audit, SmsSender sms, EmailSender email, MessageSource messages,
 			@Qualifier("applicationTaskExecutor") TaskExecutor executor, IdentityProperties props, Clock clock,
-			TransactionTemplate tx) {
+			TransactionTemplate tx, MfaService mfa, SignInDevices devices) {
+		this.mfa = mfa;
+		this.devices = devices;
 		this.users = users;
 		this.challenges = challenges;
 		this.codes = codes;
@@ -130,16 +136,17 @@ public class OtpSignInService {
 		});
 	}
 
-	public TokenPair verify(Destination destination, String code) {
+	/** Tokens, or (U-51) a second-factor challenge when the account has a second factor. */
+	public SignInResult verify(Destination destination, String code) {
 		this.limits.otpVerify(destination.value());
-		TokenPair result = this.tx.execute((status) -> check(destination, code).orElse(null));
+		SignInResult result = this.tx.execute((status) -> check(destination, code).orElse(null));
 		if (result == null) {
 			throw ApiException.badRequest("auth.invalid_code");
 		}
 		return result;
 	}
 
-	private Optional<TokenPair> check(Destination destination, String code) {
+	private Optional<SignInResult> check(Destination destination, String code) {
 		Instant now = this.clock.instant();
 		User user = find(destination).orElse(null);
 		if (user == null) {
@@ -163,18 +170,25 @@ public class OtpSignInService {
 			return fail(destination, user.getId(), "wrong_code", challenge.attempts() + 1);
 		}
 		this.challenges.consume(challenge.id(), now);
-		user.signedIn(now);
-		this.users.save(user);
-		TokenPair pair = this.tokens.startSession(user.getId(), AuthMethod.OTP);
 		this.audit.record(AuditEntry.of("auth.otp.verify", AuditOutcome.SUCCESS)
 			.actor(user.getId())
 			.target("user", user.getId())
 			.metadata("channel", destination.channel().name())
 			.metadata("destination", destination.masked()));
-		return Optional.of(pair);
+		// U-51: an account with a second factor gets a challenge, not tokens (the sign-in finishes at POST /auth/mfa/verify)
+		Optional<MfaService.IssuedChallenge> second = this.mfa.issueChallenge(user.getId(), AuthMethod.OTP);
+		if (second.isPresent()) {
+			return Optional.of(new SignInResult.SecondFactorNeeded(second.get()));
+		}
+		boolean signedInBefore = user.getLastLoginAt() != null;
+		user.signedIn(now);
+		this.users.save(user);
+		TokenPair pair = this.tokens.startSession(user.getId(), AuthMethod.OTP);
+		this.devices.signedIn(user.getId(), signedInBefore);
+		return Optional.of(new SignInResult.Tokens(pair));
 	}
 
-	private Optional<TokenPair> fail(Destination destination, UUID userId, String reason, Integer attempts) {
+	private <T> Optional<T> fail(Destination destination, UUID userId, String reason, Integer attempts) {
 		AuditEntry entry = AuditEntry.of("auth.otp.verify", AuditOutcome.FAILURE)
 			.actor(null)
 			.metadata("channel", destination.channel().name())

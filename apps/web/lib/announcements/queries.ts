@@ -2,6 +2,7 @@ import { isProblemDetail, type components } from "@school/api-client";
 import { getBrowserApi } from "@/lib/api-client";
 import { ApiRequestError, ensureOk, retryAfterOf, unwrap } from "@/lib/api-error";
 import type { InboxFilter, InboxSort, RecipientFilter } from "./view";
+import { stepUpFetch } from "@/lib/step-up";
 
 type S = components["schemas"];
 
@@ -169,7 +170,7 @@ export const updateChannels = async (body: { email?: boolean; sms?: boolean }) =
  * failure (403 no access, 429 `announcement.export_rate_limited`, 422 `announcement.export_too_large`).
  */
 export async function downloadReportCsv(schoolId: string, announcementId: string): Promise<Blob> {
-  const response = await fetch(
+  const response = await stepUpFetch(
     `${window.location.origin}/api/bff/api/v1/schools/${encodeURIComponent(schoolId)}/announcements/${encodeURIComponent(announcementId)}/report.csv`,
     {
       cache: "no-store",

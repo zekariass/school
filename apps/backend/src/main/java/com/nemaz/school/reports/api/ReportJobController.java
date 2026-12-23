@@ -3,6 +3,7 @@ package com.nemaz.school.reports.api;
 import java.util.List;
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.web.Idempotent;
@@ -48,6 +49,7 @@ public class ReportJobController {
 	}
 
 	@PostMapping(SCHOOL)
+	@RequiresStepUp
 	@ResponseStatus(HttpStatus.ACCEPTED)
 	@Idempotent
 	@Operation(operationId = "startReportJob",

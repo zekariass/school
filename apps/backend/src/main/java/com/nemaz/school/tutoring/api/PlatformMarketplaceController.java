@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
@@ -62,6 +63,7 @@ public class PlatformMarketplaceController {
 	}
 
 	@GetMapping(value = "/reports.csv", produces = "text/csv")
+	@RequiresStepUp
 	@PreAuthorize(FINANCE)
 	@Operation(operationId = "exportPlatformTutoringReport", summary = "The same report as CSV (section, metric, dimension, currency, value). Audited, rate limited")
 	public ResponseEntity<byte[]> csv(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,

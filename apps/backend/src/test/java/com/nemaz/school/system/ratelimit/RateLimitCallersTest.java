@@ -47,6 +47,8 @@ class RateLimitCallersTest {
 
 	/** Buckets that must fail closed (sign-in, guessing, privileged reads of children's data). */
 	private static final Set<String> MUST_BE_CLOSED = Set.of("otp-request-destination", "otp-request-ip", "otp-verify-destination",
+			// u51 second factor: code checks per account, challenge answers per address, enrolments, resets
+			"mfa-verify-user", "mfa-verify-user-day", "mfa-challenge-ip", "mfa-enrol-user", "mfa-reset-actor",
 			"invite-otp-destination", "invite-otp-ip", "invite-otp-verify-destination", "user-lookup-actor", "login-code-ip-total",
 			"login-code-ip-failed", "login-code-prefix-failed", "password-identifier", "password-ip", "password-change-user",
 			"invite-key-ip-total", "invite-key-ip-failed", "invite-key-prefix-failed", "attendance-checkin",

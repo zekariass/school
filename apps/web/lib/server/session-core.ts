@@ -69,6 +69,54 @@ export function buildExpiredSessionCookieOptions(secure: boolean): Omit<SessionC
   return { ...buildSessionCookieOptions(1, secure), maxAge: 0 };
 }
 
+/**
+ * U-51 cookies, named like the session cookies: the pending second-factor challenge (`sch_mfa`, httpOnly, minutes; the token is the
+ * credential of the second sign-in step and never reaches JavaScript) and this browser's device id (`sch_dev`, httpOnly, 400 days;
+ * a random value the API stores only as a hash, so it can tell the owner about a sign-in on a new device: no fingerprint).
+ */
+export function secondFactorCookieNames(secure: boolean): { challenge: string; device: string } {
+  const prefix = secure ? "__Host-" : "";
+  return { challenge: `${prefix}sch_mfa`, device: `${prefix}sch_dev` };
+}
+
+const SECOND_FACTOR_NAMES = secondFactorCookieNames(isSecureEnvironment());
+export const CHALLENGE_COOKIE = SECOND_FACTOR_NAMES.challenge;
+export const DEVICE_COOKIE = SECOND_FACTOR_NAMES.device;
+
+/** The longest a browser keeps a cookie (400 days). */
+export const DEVICE_COOKIE_MAX_AGE = 400 * 24 * 3600;
+
+/** The API's header for the device id (identity `SignInDevices.HEADER`). */
+export const DEVICE_HEADER = "x-school-device";
+
+const DEVICE_ID = /^[A-Za-z0-9_-]{22,64}$/;
+
+/** True for a device id this server made (base64url, 22 to 64 characters); anything else is replaced. */
+export function isDeviceId(value: string | null | undefined): value is string {
+  return typeof value === "string" && DEVICE_ID.test(value);
+}
+
+/** A new device id: 128 random bits, base64url. */
+export function newDeviceId(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export interface SecondFactorChallenge {
+  token: string;
+  /** Seconds. */
+  expiresIn: number;
+}
+
+/** The API's 202 answer to a first factor of an account with a second factor (`SecondFactorChallengeResponse`), or null. */
+export function challengeFromResponse(body: unknown): SecondFactorChallenge | null {
+  if (typeof body !== "object" || body === null) return null;
+  const { challengeToken, expiresIn } = body as Record<string, unknown>;
+  if (typeof challengeToken !== "string" || !/^[A-Za-z0-9_-]{20,64}$/.test(challengeToken)) return null;
+  if (typeof expiresIn !== "number" || !Number.isFinite(expiresIn) || expiresIn <= 0) return null;
+  return { token: challengeToken, expiresIn: Math.min(expiresIn, 900) };
+}
+
 /** Maps the API's token response onto cookie lifetimes. */
 export function tokensFromResponse(body: unknown): SessionTokens | null {
   if (typeof body !== "object" || body === null) return null;
