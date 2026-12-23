@@ -29,7 +29,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 import { ChipSelect } from '../tutoring/chips';
 import { FilterSection } from '../tutoring/filter-section';
 import { ActiveFilters, RemovableChip } from '../tutoring/removable-chip';
-import { Button, SectionLabel, Sheet, Text, TextField } from '../ui';
+import { Button, ButtonRow, SectionLabel, Sheet, Text, TextField } from '../ui';
 
 import { ChoiceField } from './choice-field';
 
@@ -185,14 +185,10 @@ export function SearchFilters({ currency, lengths, onSearch }: { currency: Curre
           title={t('mobile.tutoring.filters.title')}
           onClose={() => setOpen(false)}
           footer={
-            <View style={{ flexDirection: 'row', gap: spacing[3] }}>
-              <View style={{ flex: 1 }}>
-                <Button variant="secondary" label={t('mobile.tutoring.filters.reset')} onPress={reset} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Button label={t('mobile.tutoring.filters.apply')} onPress={search} />
-              </View>
-            </View>
+            <ButtonRow gap={spacing[3]}>
+              <Button variant="secondary" label={t('mobile.tutoring.filters.reset')} onPress={reset} />
+              <Button label={t('mobile.tutoring.filters.apply')} onPress={search} />
+            </ButtonRow>
           }>
           <FilterFields draft={draft} set={set} areaPath={areaPath} onArea={setAreaPath} currency={currency} lengths={lengths} problems={tried ? problems : {}} counts={sectionCounts(draft, areaPath.length > 0)} />
         </Sheet>

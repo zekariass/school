@@ -1,5 +1,7 @@
 export { Button, type ButtonProps } from './button';
+export { ButtonRow } from './button-row';
 export { Card } from './card';
+export { CountBadge, type CountBadgeTone } from './count-badge';
 export { ChoiceChip, type ChoiceChipProps } from './choice-chip';
 export { DividedFrame } from './divided-frame';
 export { EmptyState, type EmptyStateProps } from './empty-state';
@@ -13,3 +15,4 @@ export { Text, type TextProps } from './text';
 export { TextField, type TextFieldProps } from './text-field';
 export { Sheet, type SheetProps } from './sheet';
 export { Tag, TagRow, type TagProps } from './tag';
+export { useLargeText } from './use-large-text';

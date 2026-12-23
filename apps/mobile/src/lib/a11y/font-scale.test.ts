@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { TextVariant } from '@/lib/theme/typography';
 
-import { DENSE_FONT_SCALE_CAP, FONT_SCALE_CAP, INPUT_FONT_SCALE_CAP, effectiveFontScale, fontScaleCap } from './font-scale';
+import { DENSE_FONT_SCALE_CAP, FONT_SCALE_CAP, INPUT_FONT_SCALE_CAP, effectiveFontScale, fontScaleCap, isLargeText } from './font-scale';
 
 const VARIANTS: TextVariant[] = ['display', 'title', 'title2', 'heading', 'body', 'callout', 'caption', 'label', 'overline', 'button'];
 
@@ -50,5 +50,16 @@ describe('effectiveFontScale', () => {
 
   it('an input is capped at twice the size too', () => {
     expect(INPUT_FONT_SCALE_CAP).toBe(2);
+  });
+});
+
+describe('isLargeText', () => {
+  it('stacks from the last standard step on, never for the default or smaller sizes', () => {
+    expect(isLargeText(1)).toBe(false);
+    expect(isLargeText(0.82)).toBe(false);
+    expect(isLargeText(1.235)).toBe(false);
+    expect(isLargeText(1.353)).toBe(true);
+    expect(isLargeText(3.12)).toBe(true);
+    expect(isLargeText(Number.NaN)).toBe(false);
   });
 });

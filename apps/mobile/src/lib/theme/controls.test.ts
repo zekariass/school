@@ -4,7 +4,7 @@ import { borderWidths, colors, controlHeights, minTouchTarget, radiusRoles } fro
 
 import { AA_LARGE_OR_UI, AA_TEXT, contrastRatio } from '@/lib/a11y/contrast';
 
-import { avatarRadius, buttonLook, fieldLook, hitSlopFor, noticeLook, tagLook, SCRIM_OPACITY, type ButtonVariant, type NoticeTone, type TagTone } from './controls';
+import { avatarRadius, buttonLook, buttonPaddingX, buttonSideSlop, fieldLook, hitSlopFor, noticeLook, tagLook, SCRIM_OPACITY, type ButtonVariant, type NoticeTone, type TagTone } from './controls';
 
 const modes = ['light', 'dark'] as const;
 
@@ -76,5 +76,17 @@ describe('sizes and shapes', () => {
 
   it('the scrim is 60 percent', () => {
     expect(SCRIM_OPACITY).toBe(0.6);
+  });
+});
+
+describe('button padding', () => {
+  it('a hugging text-only button has no side padding but keeps touch area, the others keep 20', () => {
+    expect(buttonPaddingX('ghost', false)).toBe(0);
+    expect(buttonSideSlop('ghost', false)).toBeGreaterThanOrEqual(12);
+    for (const v of ['primary', 'secondary', 'destructive'] as const) {
+      expect(buttonPaddingX(v, false)).toBe(20);
+      expect(buttonPaddingX(v, true)).toBe(20);
+    }
+    expect(buttonPaddingX('ghost', true)).toBe(20);
   });
 });

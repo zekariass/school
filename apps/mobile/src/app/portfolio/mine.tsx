@@ -7,7 +7,7 @@ import { Chips } from '@/components/feed/chips';
 import { ItemList } from '@/components/portfolio/item-list';
 import { NeedsConnection } from '@/components/portfolio/needs-connection';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, EmptyState, Screen, Text } from '@/components/ui';
+import { Button, ButtonRow, EmptyState, Screen, Text } from '@/components/ui';
 import { ScreenBand } from '@/components/band';
 import { useMe } from '@/lib/auth/use-me';
 import { STATUS_LABEL } from '@/lib/portfolio/labels';
@@ -63,14 +63,10 @@ function Items({ schoolId, schools, onSchool }: { schoolId: string; schools: { i
       {schools.length > 1 ? <Chips accessibilityLabel={t('mobile.portfolio.mine.school')} value={schoolId} onChange={onSchool} chips={schools.map((school) => ({ value: school.id, label: school.name }))} /> : null}
       {canCreate ? <Button label={t('mobile.portfolio.mine.add')} onPress={() => router.push({ pathname: '/portfolio/compose', params: { schoolId } })} /> : null}
       {caps.data?.fullEnabled ? (
-        <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-          <View style={{ flex: 1 }}>
-            <Button size="medium" variant="secondary" label={t('mobile.portfolio.collections.open')} onPress={() => router.push({ pathname: '/portfolio/collections', params: { schoolId } })} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Button size="medium" variant="secondary" label={t('mobile.portfolio.showcase.open')} onPress={() => router.push({ pathname: '/portfolio/showcase', params: { schoolId } })} />
-          </View>
-        </View>
+        <ButtonRow gap={spacing[2]}>
+          <Button size="medium" variant="secondary" label={t('mobile.portfolio.collections.open')} onPress={() => router.push({ pathname: '/portfolio/collections', params: { schoolId } })} />
+          <Button size="medium" variant="secondary" label={t('mobile.portfolio.showcase.open')} onPress={() => router.push({ pathname: '/portfolio/showcase', params: { schoolId } })} />
+        </ButtonRow>
       ) : null}
       {caps.data && !canCreate ? <Text variant="caption">{t('mobile.portfolio.mine.createOff')}</Text> : null}
       <Chips<StatusFilter>

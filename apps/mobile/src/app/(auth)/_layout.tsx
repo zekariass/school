@@ -9,7 +9,7 @@ export default function AuthLayout() {
   const header = {
     headerShown: true,
     headerBackButtonDisplayMode: 'minimal',
-    headerTintColor: colors.brand,
+    headerTintColor: colors.foreground,
     headerStyle: { backgroundColor: colors.background },
     headerTitleStyle: { color: colors.foreground, fontFamily: text('label').fontFamily },
     headerShadowVisible: false,

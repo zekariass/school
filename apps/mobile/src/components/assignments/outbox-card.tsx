@@ -6,7 +6,7 @@ import { handInOutbox } from '@/lib/assignments/runtime';
 import type { HandInEntry } from '@/lib/assignments/outbox';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Button, Card, Text } from '../ui';
+import { Button, ButtonRow, Card, Text } from '../ui';
 
 /**
  * A hand-in that is on its way or did not arrive. It lives in the app's memory only (never on the phone's disk): it is sent when
@@ -63,20 +63,14 @@ export function OutboxCard({ entry, onEdit }: { entry: HandInEntry; onEdit: (ent
       )}
       <Text variant="caption">{t('mobile.assignments.outbox.memoryNote')}</Text>
       {!working ? (
-        <View style={{ flexDirection: 'row', gap: spacing[2] }}>
+        <ButtonRow gap={spacing[2]}>
           {failure ? (
-            <View style={{ flex: 1 }}>
-              <Button size="medium" label={t('mobile.assignments.outbox.change')} onPress={() => onEdit(entry)} />
-            </View>
+            <Button size="medium" label={t('mobile.assignments.outbox.change')} onPress={() => onEdit(entry)} />
           ) : (
-            <View style={{ flex: 1 }}>
-              <Button size="medium" label={t('mobile.assignments.outbox.sendNow')} onPress={() => handInOutbox.retryNow(entry.clientOpId)} />
-            </View>
+            <Button size="medium" label={t('mobile.assignments.outbox.sendNow')} onPress={() => handInOutbox.retryNow(entry.clientOpId)} />
           )}
-          <View style={{ flex: 1 }}>
-            <Button size="medium" variant="secondary" label={t('mobile.assignments.outbox.giveUp')} onPress={giveUp} />
-          </View>
-        </View>
+          <Button size="medium" variant="secondary" label={t('mobile.assignments.outbox.giveUp')} onPress={giveUp} />
+        </ButtonRow>
       ) : null}
     </Card>
   );

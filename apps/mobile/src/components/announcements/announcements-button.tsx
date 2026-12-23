@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { Pressable, View } from 'react-native';
+import { Pressable } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { badgeCount } from '@/lib/announcements/inbox';
@@ -8,7 +8,7 @@ import { useAnnouncementSummary } from '@/lib/announcements/queries';
 import { badgeLabel } from '@/lib/notifications/cache';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Text } from '../ui';
+import { CountBadge } from '../ui';
 
 /**
  * The entry to the announcements inbox, next to the notification bell on every tab: a megaphone with the count of unread
@@ -39,25 +39,7 @@ export function AnnouncementsButton({ onBand = false }: { onBand?: boolean } = {
         backgroundColor: onBand ? 'transparent' : pressed ? colors.pressed : colors.raised,
       })}>
       <SymbolView name={{ ios: 'megaphone.fill', android: 'campaign', web: 'campaign' }} size={24} tintColor={onBand ? colors.primaryForeground : colors.brand} />
-      {label ? (
-        <View
-          style={{
-            position: 'absolute',
-            top: 2,
-            end: 0,
-            minWidth: 20,
-            height: 20,
-            paddingHorizontal: 5,
-            borderRadius: 10,
-            backgroundColor: colors.destructive,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}>
-          <Text variant="caption" style={{ color: colors.destructiveForeground, fontSize: 12, lineHeight: 16 }}>
-            {label}
-          </Text>
-        </View>
-      ) : null}
+      {label ? <CountBadge label={label} style={{ position: 'absolute', top: -4, end: -4 }} /> : null}
     </Pressable>
   );
 }

@@ -14,7 +14,7 @@ import type { Assignment, Submission } from '@/lib/assignments/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { FeedImage } from '../feed/feed-image';
-import { Button, Card, SectionLabel, Text, TextField } from '../ui';
+import { Button, ButtonRow, Card, SectionLabel, Text, TextField } from '../ui';
 
 import { OutboxCard } from './outbox-card';
 import { useHandInPhotos } from './use-handin-photos';
@@ -244,14 +244,10 @@ function HandInForm({
             </View>
           ))}
           {count < MAX_FILES ? (
-            <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-              <View style={{ flex: 1 }}>
-                <Button variant="ghost" label={t('media.picker.takePhoto')} onPress={() => void photos.add('camera').then(setPickerMessage)} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Button variant="ghost" label={t('media.picker.chooseFromLibrary')} onPress={() => void photos.add('library').then(setPickerMessage)} />
-              </View>
-            </View>
+            <ButtonRow gap={spacing[2]}>
+              <Button variant="ghost" label={t('media.picker.takePhoto')} onPress={() => void photos.add('camera').then(setPickerMessage)} />
+              <Button variant="ghost" label={t('media.picker.chooseFromLibrary')} onPress={() => void photos.add('library').then(setPickerMessage)} />
+            </ButtonRow>
           ) : null}
           {pickerMessage ? (
             <Text variant="caption" tone="destructive" accessibilityLiveRegion="polite">

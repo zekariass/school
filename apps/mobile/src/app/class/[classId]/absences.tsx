@@ -6,7 +6,7 @@ import { useTranslations } from 'use-intl';
 import { AbsenceReportCard } from '@/components/absence/report-card';
 import { ProblemBanner } from '@/components/problem-banner';
 import { ScreenBand } from '@/components/band';
-import { Button, EmptyState, Screen, Sheet, Text, TextField } from '@/components/ui';
+import { Button, ButtonRow, EmptyState, Screen, Sheet, Text, TextField } from '@/components/ui';
 import { MAX_DECISION_NOTE_LENGTH, canDecide } from '@/lib/absence/form';
 import { useClassAbsenceReports, useDecideAbsence, type AbsenceReport } from '@/lib/absence/queries';
 import { useMyClass } from '@/lib/people/queries';
@@ -71,14 +71,10 @@ export default function ClassAbsences() {
               showStudent
               actions={
                 mayDecide && canDecide(report.status) ? (
-                  <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-                    <View style={{ flex: 1 }}>
-                      <Button label={t('mobile.absence.inbox.acknowledge')} loading={busyId === report.id} disabled={busyId !== null} onPress={() => void run(report, 'acknowledge')} />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Button variant="secondary" label={t('mobile.absence.inbox.decline')} disabled={busyId !== null} onPress={() => { setNote(''); setDeclining(report); }} />
-                    </View>
-                  </View>
+                  <ButtonRow gap={spacing[2]}>
+                    <Button label={t('mobile.absence.inbox.acknowledge')} loading={busyId === report.id} disabled={busyId !== null} onPress={() => void run(report, 'acknowledge')} />
+                    <Button variant="secondary" label={t('mobile.absence.inbox.decline')} disabled={busyId !== null} onPress={() => { setNote(''); setDeclining(report); }} />
+                  </ButtonRow>
                 ) : null
               }
             />

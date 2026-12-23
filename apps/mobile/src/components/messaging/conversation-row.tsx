@@ -12,7 +12,8 @@ import { messageTimeText } from '@/lib/messaging/time';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Text } from '../ui';
+import { RowMeta } from '../row-meta';
+import { Text, useLargeText } from '../ui';
 
 import { useParticipantText } from './use-participant-text';
 
@@ -56,6 +57,7 @@ function Row({ item, now }: { item: ConversationSummary; now: number }) {
   const unread = unreadText(item.unreadCount);
   const when = messageTimeText(item.lastMessage?.sentAt ?? item.activityAt, now, locale, zone);
   const pending = item.status === 'PENDING_APPROVAL';
+  const large = useLargeText();
 
   const a11y = [
     titleText,
@@ -75,14 +77,15 @@ function Row({ item, now }: { item: ConversationSummary; now: number }) {
       onPress={() => goToConversation(item.id)}
       style={({ pressed }) => ({
         flexDirection: 'row',
+        flexWrap: large ? 'wrap' : 'nowrap',
         alignItems: 'center',
         gap: spacing[3],
         minHeight: minTouchTarget + 16,
         padding: spacing[3],
         borderRadius: radiusRoles.card,
         backgroundColor: pressed ? colors.pressed : colors.card,
-        borderWidth: unread ? 1.5 : 1,
-        borderColor: unread ? colors.primary : colors.border,
+        borderWidth: 1,
+        borderColor: colors.border,
       })}>
       <View
         accessibilityElementsHidden
@@ -99,7 +102,7 @@ function Row({ item, now }: { item: ConversationSummary; now: number }) {
         />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="label" numberOfLines={1} style={{ fontWeight: unread ? '700' : '500' }}>
+        <Text variant="label" numberOfLines={large ? 2 : 1} style={{ fontWeight: unread ? '700' : '500' }}>
           {titleText}
         </Text>
         {observing ? (
@@ -111,25 +114,11 @@ function Row({ item, now }: { item: ConversationSummary; now: number }) {
             {t('mobile.messaging.conversation.pendingShort')}
           </Text>
         ) : null}
-        <Text variant="caption" numberOfLines={1} style={preview.kind === 'tombstone' ? { fontStyle: 'italic' } : undefined}>
+        <Text variant="caption" numberOfLines={large ? 2 : 1} style={preview.kind === 'tombstone' ? { fontStyle: 'italic' } : undefined}>
           {previewText}
         </Text>
       </View>
-      <View style={{ alignItems: 'flex-end', gap: 6 }}>
-        <Text variant="caption" numberOfLines={1}>
-          {when}
-        </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          {item.muted ? <SymbolView name={{ ios: 'bell.slash.fill', android: 'notifications_off', web: 'notifications_off' }} size={14} tintColor={colors.mutedForeground} /> : null}
-          {unread ? (
-            <View style={{ minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: item.muted ? colors.mutedForeground : colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-              <Text variant="caption" tone="onPrimary" style={{ fontWeight: '700' }}>
-                {unread}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-      </View>
+      <RowMeta when={when} unread={unread} muted={item.muted} large={large} />
     </Pressable>
   );
 }

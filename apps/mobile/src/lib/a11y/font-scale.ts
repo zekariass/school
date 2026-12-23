@@ -38,3 +38,14 @@ export function effectiveFontScale(systemScale: number, cap: number): number {
 
 /** Cap of a text input (it is one tall line the person types in): reading size, never more than twice. */
 export const INPUT_FONT_SCALE_CAP = 2;
+
+/**
+ * From this system font scale on (iOS "Larger Text" at its last standard step and every accessibility size), side-by-side
+ * layouts that would squeeze words (two buttons in a row, two columns of tiles, a time beside a name) stack instead.
+ */
+export const LARGE_TEXT_SCALE = 1.3;
+
+/** Whether the person's text size asks for stacked layouts (`LARGE_TEXT_SCALE`). */
+export function isLargeText(systemScale: number): boolean {
+  return Number.isFinite(systemScale) && systemScale >= LARGE_TEXT_SCALE;
+}

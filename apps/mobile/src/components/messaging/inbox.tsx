@@ -15,7 +15,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 import { Chips } from '../feed/chips';
 import { ProblemBanner } from '../problem-banner';
 import { TabHeader } from '../tab-header';
-import { Button, EmptyState, ListGroup, ListRow, SectionLabel, Sheet, Text } from '../ui';
+import { Button, ButtonRow, EmptyState, ListGroup, ListRow, SectionLabel, Sheet, Text } from '../ui';
 
 import { ConversationRow } from './conversation-row';
 import { SCREEN_INSET } from '@/lib/theme/layout';
@@ -55,16 +55,12 @@ function Inbox({ role }: { role: Role }) {
   const header = (
     <View style={{ gap: spacing[3], paddingBottom: spacing[2] }}>
       <TabHeader title={t('nav.messages')} icon={{ ios: 'bubble.left.and.bubble.right.fill', android: 'forum' }} />
-      <View style={{ flexDirection: 'row', gap: spacing[2] }}>
+      <ButtonRow gap={spacing[2]}>
         {canStart ? (
-          <View style={{ flex: 1 }}>
-            <Button size="medium" label={t('mobile.messaging.inbox.new')} onPress={() => router.push('/messages/new')} />
-          </View>
+          <Button size="medium" label={t('mobile.messaging.inbox.new')} onPress={() => router.push('/messages/new')} />
         ) : null}
-        <View style={{ flex: 1 }}>
-          <Button size="medium" variant="secondary" label={t('mobile.messaging.inbox.more')} onPress={() => setMenu(true)} />
-        </View>
-      </View>
+        <Button size="medium" variant="secondary" label={t('mobile.messaging.inbox.more')} onPress={() => setMenu(true)} />
+      </ButtonRow>
       {role === 'guardian' && kids.length > 1 ? (
         <Chips
           accessibilityLabel={t('mobile.messaging.inbox.childFilter')}

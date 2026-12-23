@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, type PressableProps } from 'react-native';
 
-import { buttonLook, hitSlopFor, type ButtonSize, type ButtonVariant } from '@/lib/theme/controls';
+import { buttonLook, buttonPaddingX, buttonSideSlop, hitSlopFor, type ButtonSize, type ButtonVariant } from '@/lib/theme/controls';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Text } from './text';
@@ -40,12 +40,13 @@ export function Button({
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: !!inactive, busy: loading }}
       disabled={inactive}
-      hitSlop={hitSlopFor(height, minTouchTarget)}
+      hitSlop={{ top: hitSlopFor(height, minTouchTarget), bottom: hitSlopFor(height, minTouchTarget), left: buttonSideSlop(variant, fullWidth), right: buttonSideSlop(variant, fullWidth) }}
       {...props}
       style={({ pressed }) => [
         styles.base,
         {
           minHeight: height,
+          paddingHorizontal: buttonPaddingX(variant, fullWidth),
           borderRadius: radiusRoles.control,
           backgroundColor: pressed ? look.pressed : look.background,
           borderColor: look.border,
@@ -68,7 +69,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingHorizontal: 20,
     paddingVertical: 10,
   },
 });

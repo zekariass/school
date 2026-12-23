@@ -13,7 +13,7 @@ import { ConfirmPanel, ConsentPanel } from '@/components/portfolio/consent-panel
 import { FileRow } from '@/components/portfolio/file-row';
 import { NeedsConnection } from '@/components/portfolio/needs-connection';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, EmptyState, Notice, SectionLabel, Text, TextField } from '@/components/ui';
+import { Button, ButtonRow, EmptyState, Notice, SectionLabel, Text, TextField } from '@/components/ui';
 import { ApiRequestError } from '@/lib/api-error';
 import { readyAttachments } from '@/lib/media/attachments';
 import { useMyClasses, useRoster } from '@/lib/people/queries';
@@ -301,14 +301,10 @@ function Composer({
                 />
               ))}
               {state.attachments.length < MAX_FILES ? (
-                <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-                  <View style={{ flex: 1 }}>
-                    <Button variant="secondary" label={state.itemType === 'SCAN' ? t('mobile.portfolio.compose.scanPage') : t('media.picker.takePhoto')} onPress={() => void photos.add('camera').then(setPickerMessage)} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Button variant="secondary" label={t('media.picker.chooseFromLibrary')} onPress={() => void photos.add('library').then(setPickerMessage)} />
-                  </View>
-                </View>
+                <ButtonRow gap={spacing[2]}>
+                  <Button variant="secondary" label={state.itemType === 'SCAN' ? t('mobile.portfolio.compose.scanPage') : t('media.picker.takePhoto')} onPress={() => void photos.add('camera').then(setPickerMessage)} />
+                  <Button variant="secondary" label={t('media.picker.chooseFromLibrary')} onPress={() => void photos.add('library').then(setPickerMessage)} />
+                </ButtonRow>
               ) : null}
               {pickerMessage ? (
                 <Notice tone="danger" accessibilityLiveRegion="polite">

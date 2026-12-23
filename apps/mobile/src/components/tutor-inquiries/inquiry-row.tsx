@@ -13,7 +13,8 @@ import { AGE_LABEL, ROLE_LABEL, STATE_LABEL } from '@/lib/tutor-inquiries/labels
 import type { InquirySummary } from '@/lib/tutor-inquiries/types';
 import { unreadText } from '@/lib/messaging/derive';
 
-import { Text } from '../ui';
+import { RowMeta } from '../row-meta';
+import { Text, useLargeText } from '../ui';
 
 export function goToInquiry(id: string) {
   router.push({ pathname: '/tutor-inquiries/[inquiryId]', params: { inquiryId: id } });
@@ -34,6 +35,7 @@ function Row({ item, now }: { item: InquirySummary; now: number }) {
   const detail = [t(AGE_LABEL[item.ageBand]), item.subjectName].filter(Boolean).join(' · ');
   const state = rowState(item);
   const unread = unreadText(item.unread);
+  const large = useLargeText();
   const when = messageTimeText(item.lastMessageAt ?? item.createdAt, now, locale, zone);
 
   const a11y = [
@@ -53,6 +55,7 @@ function Row({ item, now }: { item: InquirySummary; now: number }) {
       onPress={() => goToInquiry(item.id)}
       style={({ pressed }) => ({
         flexDirection: 'row',
+        flexWrap: large ? 'wrap' : 'nowrap',
         alignItems: 'center',
         gap: spacing[3],
         minHeight: minTouchTarget + 16,
@@ -69,7 +72,7 @@ function Row({ item, now }: { item: InquirySummary; now: number }) {
         <SymbolView name={{ ios: 'graduationcap.fill', android: 'school', web: 'school' }} size={22} tintColor={colors.brand} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="label" numberOfLines={1} style={{ fontWeight: unread ? '700' : '500' }}>
+        <Text variant="label" numberOfLines={large ? 2 : 1} style={{ fontWeight: unread ? '700' : '500' }}>
           {title}
         </Text>
         <Text variant="caption" numberOfLines={1}>
@@ -79,18 +82,7 @@ function Row({ item, now }: { item: InquirySummary; now: number }) {
           {t(STATE_LABEL[state])}
         </Text>
       </View>
-      <View style={{ alignItems: 'flex-end', gap: 6 }}>
-        <Text variant="caption" numberOfLines={1}>
-          {when}
-        </Text>
-        {unread ? (
-          <View style={{ minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-            <Text variant="caption" tone="onPrimary" style={{ fontWeight: '700' }}>
-              {unread}
-            </Text>
-          </View>
-        ) : null}
-      </View>
+      <RowMeta when={when} unread={unread} large={large} />
     </Pressable>
   );
 }

@@ -19,7 +19,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 import { ProblemBanner } from '../problem-banner';
 import { Failure, NeedsConnection } from '../tutor-directory/states';
 import { KindLine } from '../tutoring/service-kind';
-import { Button, Card, DividedFrame, Notice, Text } from '../ui';
+import { Button, ButtonRow, Card, DividedFrame, Notice, Text } from '../ui';
 
 import { ServiceSheet } from './service-sheet';
 
@@ -176,14 +176,10 @@ function ServiceCard({ service, digits, onEdit }: { service: ServiceView; digits
         ].join(' · ')}
       </Text>
       {failure ? <ProblemBanner error={failure} fallbackTitle={t('mobile.tutorServices.actionFailed')} fallbackBody={t('mobile.tutorDirectory.tryAgain')} /> : null}
-      <View style={{ flexDirection: 'row', gap: spacing[3] }}>
-        <View style={{ flex: 1 }}>
-          <Button variant="secondary" size="medium" label={t('common.edit')} onPress={onEdit} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Button variant="secondary" size="medium" label={t(paused ? 'mobile.tutorServices.resume' : 'mobile.tutorServices.pause')} loading={toggle.isPending} onPress={() => toggle.mutate()} />
-        </View>
-      </View>
+      <ButtonRow gap={spacing[3]}>
+        <Button variant="secondary" size="medium" label={t('common.edit')} onPress={onEdit} />
+        <Button variant="secondary" size="medium" label={t(paused ? 'mobile.tutorServices.resume' : 'mobile.tutorServices.pause')} loading={toggle.isPending} onPress={() => toggle.mutate()} />
+      </ButtonRow>
       <Button variant="destructive" label={t('common.delete')} loading={remove.isPending} onPress={confirmDelete} />
     </Card>
   );

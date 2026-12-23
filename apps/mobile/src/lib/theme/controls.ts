@@ -40,6 +40,19 @@ export function hitSlopFor(height: number, min: number): number {
   return Math.max(4, Math.ceil((min - height) / 2));
 }
 
+/**
+ * Side padding of a button. A text-only (ghost) button that hugs its label has none, so its words line up with the text and
+ * fields above it (a link, not a box); it gets the same amount back as touch area (`buttonSideSlop`). Every other button keeps 20.
+ */
+export function buttonPaddingX(variant: ButtonVariant, fullWidth: boolean): number {
+  return variant === 'ghost' && !fullWidth ? 0 : 20;
+}
+
+/** Extra horizontal touch area of a button: the padding a hugging ghost button gave up, else the usual 4. */
+export function buttonSideSlop(variant: ButtonVariant, fullWidth: boolean): number {
+  return variant === 'ghost' && !fullWidth ? 12 : 4;
+}
+
 export type FieldState = 'rest' | 'focus' | 'error';
 
 /** Text field: the raised fill and a 1.5 px control border at rest, a 2 px ring border when focused, a 2 px danger border on error. */

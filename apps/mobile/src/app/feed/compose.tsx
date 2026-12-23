@@ -12,7 +12,7 @@ import { SchedulePicker } from '@/components/feed/schedule-picker';
 import { StudentTagger, type StudentOption } from '@/components/feed/student-picker';
 import { usePhotoUploads } from '@/components/media/use-photo-uploads';
 import { ProblemBanner } from '@/components/problem-banner';
-import { Button, EmptyState, Notice, SectionLabel, SegmentedControl, Text, TextField } from '@/components/ui';
+import { Button, ButtonRow, EmptyState, Notice, SectionLabel, SegmentedControl, Text, TextField } from '@/components/ui';
 import { ApiRequestError } from '@/lib/api-error';
 import {
   MAX_PHOTOS,
@@ -305,14 +305,10 @@ function Composer({ kind, schoolId, classId, caps, existing }: { kind: ComposerK
               />
             ))}
             {state.attachments.length < (kind === 'story' ? 1 : MAX_PHOTOS) ? (
-              <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-                <View style={{ flex: 1 }}>
-                  <Button size="medium" variant="secondary" label={t('media.picker.takePhoto')} onPress={() => void photos.add('camera').then(setPickerMessage)} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Button size="medium" variant="secondary" label={t('media.picker.chooseFromLibrary')} onPress={() => void photos.add('library').then(setPickerMessage)} />
-                </View>
-              </View>
+              <ButtonRow gap={spacing[2]}>
+                <Button size="medium" variant="secondary" label={t('media.picker.takePhoto')} onPress={() => void photos.add('camera').then(setPickerMessage)} />
+                <Button size="medium" variant="secondary" label={t('media.picker.chooseFromLibrary')} onPress={() => void photos.add('library').then(setPickerMessage)} />
+              </ButtonRow>
             ) : null}
             {pickerMessage ? (
               <Notice tone="danger" accessibilityLiveRegion="polite">

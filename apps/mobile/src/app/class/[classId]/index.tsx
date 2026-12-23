@@ -14,7 +14,7 @@ import { ProblemBanner } from '@/components/problem-banner';
 import { RosterGrid } from '@/components/roster-grid';
 import { OfflineNote } from '@/components/sync/offline-note';
 import { QueueIndicator } from '@/components/sync/queue-indicator';
-import { Button, Card, EmptyState, ListGroup, Notice, Screen, SectionLabel, Text } from '@/components/ui';
+import { Button, ButtonRow, Card, EmptyState, ListGroup, Notice, Screen, SectionLabel, Text } from '@/components/ui';
 import { canEditRoster, teacherNames } from '@/lib/people/classes';
 import { useClassDetail, useClassTeachers, useMyClass, useRoster } from '@/lib/people/queries';
 import { useAttentionOperations } from '@/lib/sync/runtime';
@@ -203,24 +203,20 @@ export default function ClassDetail() {
           ) : null}
 
           {editable ? (
-            <View style={{ flexDirection: 'row', gap: spacing[3] }}>
-              <View style={{ flex: 1 }}>
-                <Button
-                  variant="secondary"
-                  size="medium"
-                  label={t('mobile.classes.addStudents')}
-                  onPress={() => router.push({ pathname: '/class/[classId]/add-students', params: { classId: cls.id } })}
-                />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Button
-                  variant="secondary"
-                  size="medium"
-                  label={t('mobile.classes.newStudent.action')}
-                  onPress={() => router.push({ pathname: '/class/[classId]/new-student', params: { classId: cls.id } })}
-                />
-              </View>
-            </View>
+            <ButtonRow gap={spacing[3]}>
+              <Button
+                variant="secondary"
+                size="medium"
+                label={t('mobile.classes.addStudents')}
+                onPress={() => router.push({ pathname: '/class/[classId]/add-students', params: { classId: cls.id } })}
+              />
+              <Button
+                variant="secondary"
+                size="medium"
+                label={t('mobile.classes.newStudent.action')}
+                onPress={() => router.push({ pathname: '/class/[classId]/new-student', params: { classId: cls.id } })}
+              />
+            </ButtonRow>
           ) : null}
 
           <View style={{ gap: spacing[3] }}>

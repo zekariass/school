@@ -6,7 +6,7 @@ import { useTranslations } from 'use-intl';
 import { styleOf } from '@/components/attendance/status-style';
 import { useSlotLabel } from '@/components/attendance/date-switcher';
 import { ScreenBand } from '@/components/band';
-import { Button, Card, EmptyState, Notice, Screen, Text } from '@/components/ui';
+import { Button, ButtonRow, Card, EmptyState, Notice, Screen, Text } from '@/components/ui';
 import { resolveConflict } from '@/lib/attendance/conflicts';
 import { checkinAsAttendance } from '@/lib/attendance-qr/conflict';
 import type { ScanKey } from '@/lib/attendance-qr/labels';
@@ -128,14 +128,10 @@ function IssueCard({ op, studentNames, teacherNames, className }: { op: QueuedAt
           <ConflictEntryView key={entry.studentId} entry={entry} student={who(entry.studentId)} teacher={(entry.stored.recordedBy && teacherNames.get(entry.stored.recordedBy)) || t('mobile.attendance.issues.unknownTeacher')} onSettle={(choice) => void settle([entry.studentId], choice)} />
         ))}
         {entries.length > 1 ? (
-          <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-            <View style={{ flex: 1 }}>
-              <Button variant="secondary" size="medium" label={t('mobile.attendance.issues.keepAllTheirs')} onPress={() => void settle(allIds, 'keep-theirs')} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Button variant="secondary" size="medium" label={t('mobile.attendance.issues.useAllMine')} onPress={() => void settle(allIds, 'use-mine')} />
-            </View>
-          </View>
+          <ButtonRow gap={spacing[2]}>
+            <Button variant="secondary" size="medium" label={t('mobile.attendance.issues.keepAllTheirs')} onPress={() => void settle(allIds, 'keep-theirs')} />
+            <Button variant="secondary" size="medium" label={t('mobile.attendance.issues.useAllMine')} onPress={() => void settle(allIds, 'use-mine')} />
+          </ButtonRow>
         ) : null}
         {notice ? <Notice tone="danger">{notice}</Notice> : null}
       </Card>
@@ -184,14 +180,10 @@ function ConflictEntryView({ entry, student, teacher, onSettle }: { entry: Confl
       style={{ gap: spacing[2], padding: spacing[3], borderRadius: radiusRoles.tag, backgroundColor: colors.raised }}>
       <Text variant="label">{t('mobile.attendance.issues.theirs', { teacher, student, status: theirsText })}</Text>
       <Text>{t('mobile.attendance.issues.mine', { status: mineText })}</Text>
-      <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-        <View style={{ flex: 1 }}>
-          <Button variant="secondary" size="medium" label={t('mobile.attendance.issues.keepTheirs')} accessibilityLabel={t('mobile.attendance.issues.keepTheirsFor', { student })} onPress={() => onSettle('keep-theirs')} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Button size="medium" label={t('mobile.attendance.issues.useMine')} accessibilityLabel={t('mobile.attendance.issues.useMineFor', { student })} onPress={() => onSettle('use-mine')} />
-        </View>
-      </View>
+      <ButtonRow gap={spacing[2]}>
+        <Button variant="secondary" size="medium" label={t('mobile.attendance.issues.keepTheirs')} accessibilityLabel={t('mobile.attendance.issues.keepTheirsFor', { student })} onPress={() => onSettle('keep-theirs')} />
+        <Button size="medium" label={t('mobile.attendance.issues.useMine')} accessibilityLabel={t('mobile.attendance.issues.useMineFor', { student })} onPress={() => onSettle('use-mine')} />
+      </ButtonRow>
     </View>
   );
 }

@@ -88,7 +88,7 @@ function RootNavigator() {
   };
   const header = {
     headerShown: true,
-    headerTintColor: colors.brand,
+    headerTintColor: colors.foreground,
     headerStyle: { backgroundColor: colors.background },
     headerTitleStyle: { color: colors.foreground, fontFamily: text('heading').fontFamily },
     headerBackButtonDisplayMode: 'minimal',

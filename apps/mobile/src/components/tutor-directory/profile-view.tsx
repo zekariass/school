@@ -20,7 +20,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 import { ProfileReviews } from '../reviews/profile-reviews';
 import { RatingSummary } from '../reviews/rating-summary';
 import { KindLine } from '../tutoring/service-kind';
-import { Button, Card, Text } from '../ui';
+import { Button, ButtonRow, Card, Text } from '../ui';
 
 import { TutorPhoto, VerifiedMark } from './parts';
 
@@ -139,24 +139,20 @@ function HeaderActions({ tutorId, name, saved: initial }: { tutorId: string | un
   const url = tutorShareUrl(WEB_URL, locale, tutorId);
   return (
     <>
-    <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-      <View style={{ flex: 1 }}>
-        <Button
-          variant="secondary"
-          size="medium"
-          label={t(saved ? 'mobile.tutoring.profile.saved' : 'mobile.tutoring.profile.save')}
-          accessibilityLabel={t(saved ? 'mobile.tutoring.save.remove' : 'mobile.tutoring.save.add', { name })}
-          accessibilityState={{ selected: saved, disabled: busy, busy }}
-          disabled={busy}
-          onPress={toggle}
-        />
-      </View>
+    <ButtonRow gap={spacing[2]}>
+      <Button
+        variant="secondary"
+        size="medium"
+        label={t(saved ? 'mobile.tutoring.profile.saved' : 'mobile.tutoring.profile.save')}
+        accessibilityLabel={t(saved ? 'mobile.tutoring.save.remove' : 'mobile.tutoring.save.add', { name })}
+        accessibilityState={{ selected: saved, disabled: busy, busy }}
+        disabled={busy}
+        onPress={toggle}
+      />
       {url ? (
-        <View style={{ flex: 1 }}>
-          <Button variant="secondary" size="medium" label={t('mobile.tutoring.profile.share')} onPress={() => void Share.share({ message: url }).catch(() => undefined)} />
-        </View>
+        <Button variant="secondary" size="medium" label={t('mobile.tutoring.profile.share')} onPress={() => void Share.share({ message: url }).catch(() => undefined)} />
       ) : null}
-    </View>
+    </ButtonRow>
     {error ? (
       <Text variant="caption" tone="destructive" accessibilityRole="alert">
         {problem?.detail ?? t('mobile.tutoring.save.failed')}

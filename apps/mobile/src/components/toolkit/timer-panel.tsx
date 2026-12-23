@@ -19,7 +19,7 @@ import {
   type TimerState,
 } from '@school/classroom-toolkit';
 
-import { Button, ChoiceChip, Text } from '@/components/ui';
+import { Button, ButtonRow, ChoiceChip, Text } from '@/components/ui';
 import { playFeedback } from '@/lib/points/feedback';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
@@ -124,32 +124,26 @@ export function TimerPanel() {
       ) : null}
 
       <View style={{ gap: spacing[3] }}>
-        <View style={{ flexDirection: 'row', gap: spacing[3] }}>
-          <View style={{ flex: 1 }}>
-            <Button
-              size="medium"
-              label={running ? t('mobile.toolkit.timer.pause') : finished ? t('mobile.toolkit.timer.reset') : t('mobile.toolkit.timer.start')}
-              onPress={finished ? () => setState((current) => reset(current)) : toggle}
-            />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Button variant="secondary" size="medium" label={t('mobile.toolkit.timer.reset')} onPress={() => setState((current) => reset(current))} />
-          </View>
+        <ButtonRow gap={spacing[3]}>
+          <Button
+            size="medium"
+            label={running ? t('mobile.toolkit.timer.pause') : finished ? t('mobile.toolkit.timer.reset') : t('mobile.toolkit.timer.start')}
+            onPress={finished ? () => setState((current) => reset(current)) : toggle}
+          />
+          <Button variant="secondary" size="medium" label={t('mobile.toolkit.timer.reset')} onPress={() => setState((current) => reset(current))} />
           {mode === 'timer' ? (
-            <View style={{ flex: 1 }}>
-              <Button
-                variant="secondary"
-                size="medium"
-                label={t('mobile.toolkit.timer.addMinute')}
-                onPress={() => {
-                  const at = Date.now();
-                  setNow(at);
-                  setState((current) => addTime(current, 60_000, at));
-                }}
-              />
-            </View>
+            <Button
+              variant="secondary"
+              size="medium"
+              label={t('mobile.toolkit.timer.addMinute')}
+              onPress={() => {
+                const at = Date.now();
+                setNow(at);
+                setState((current) => addTime(current, 60_000, at));
+              }}
+            />
           ) : null}
-        </View>
+        </ButtonRow>
         <Button variant="secondary" label={t('mobile.toolkit.timer.bigClock')} onPress={() => setBig(true)} />
       </View>
 
@@ -259,17 +253,13 @@ function BigClock({
             {text}
           </Text>
         </Pressable>
-        <View style={{ flexDirection: 'row', gap: spacing[3] }}>
-          <View style={{ flex: 1 }}>
-            <Button
-              label={running ? t('mobile.toolkit.timer.pause') : finished ? t('mobile.toolkit.timer.reset') : t('mobile.toolkit.timer.start')}
-              onPress={onToggle}
-            />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Button variant="ghost" label={t('common.done')} onPress={onClose} />
-          </View>
-        </View>
+        <ButtonRow gap={spacing[3]}>
+          <Button
+            label={running ? t('mobile.toolkit.timer.pause') : finished ? t('mobile.toolkit.timer.reset') : t('mobile.toolkit.timer.start')}
+            onPress={onToggle}
+          />
+          <Button variant="ghost" label={t('common.done')} onPress={onClose} />
+        </ButtonRow>
       </View>
     </Modal>
   );

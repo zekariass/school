@@ -1,9 +1,10 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Text } from './ui';
+import { Text, useLargeText } from './ui';
 
 export type TileTone = 'primary' | 'success' | 'info' | 'warning' | 'destructive';
 
@@ -17,13 +18,19 @@ export interface ActionTile {
 }
 
 /**
- * Doors in two columns (the class page's actions). Each is one button on the card surface with a soft brand tile; the label alone
- * names it for screen readers, the icon is decoration.
+ * Doors in two columns (the class page's actions), one column at large text sizes so a label is never cut. Each is one button on
+ * the card surface with a soft brand tile; the label alone names it for screen readers, the icon is decoration. The tile width
+ * comes from the measured row, so the two columns end exactly on the screen's side margin.
  */
 export function ActionTiles({ tiles }: { tiles: readonly ActionTile[] }) {
   const { colors, radiusRoles, borderWidths, spacing, minTouchTarget } = useAppTheme();
+  const large = useLargeText();
+  const [rowWidth, setRowWidth] = useState(0);
+  const columns = large ? 1 : 2;
+  const gap = spacing[3];
+  const width = rowWidth > 0 ? (rowWidth - gap * (columns - 1)) / columns - 0.01 : large ? '100%' : '48%';
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[3] }}>
+    <View onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
       {tiles.map((tile) => (
         <Pressable
           key={tile.key}
@@ -31,7 +38,7 @@ export function ActionTiles({ tiles }: { tiles: readonly ActionTile[] }) {
           accessibilityLabel={tile.label}
           onPress={tile.onPress}
           style={({ pressed }) => ({
-            width: '48%',
+            width,
             minHeight: minTouchTarget * 2,
             borderRadius: radiusRoles.card,
             padding: spacing[3],
@@ -47,7 +54,7 @@ export function ActionTiles({ tiles }: { tiles: readonly ActionTile[] }) {
             style={{ width: 40, height: 40, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft }}>
             <SymbolView name={tile.icon} size={22} tintColor={colors.brand} />
           </View>
-          <Text variant="label" numberOfLines={2}>
+          <Text variant="label">
             {tile.label}
           </Text>
         </Pressable>

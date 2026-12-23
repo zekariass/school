@@ -38,7 +38,8 @@ export interface ScreenBandProps {
 
 /**
  * The header of a screen: the title (Title 1, bold, left-aligned) with an optional overline above and one line of help below,
- * and the account buttons at its end. It has no band: the page colour shows through. Only a caller that passes its own `background`
+ * and the account buttons at its end (with a `leading` picture as well, the picture and the buttons share the top line and the
+ * title takes the full width below). It has no band: the page colour shows through. Only a caller that passes its own `background`
  * gets a filled header (text in `foreground`).
  */
 export function ScreenBand({ title, subtitle, overline, icon, leading, trailing, background, foreground }: ScreenBandProps) {
@@ -46,6 +47,36 @@ export function ScreenBand({ title, subtitle, overline, icon, leading, trailing,
   const filled = background !== undefined;
   const ink = filled ? (foreground ?? colors.primaryForeground) : colors.foreground;
   const quiet = filled ? ink : colors.mutedForeground;
+  const words = (
+    <View style={{ flex: 1, gap: 2 }}>
+      {overline ? (
+        <Text variant="overline" numberOfLines={1} style={{ color: quiet }}>
+          {overline}
+        </Text>
+      ) : null}
+      <Text variant="title" numberOfLines={2} style={{ color: ink }}>
+        {title}
+      </Text>
+      {subtitle ? (
+        <Text variant="callout" numberOfLines={3} style={{ color: quiet }}>
+          {subtitle}
+        </Text>
+      ) : null}
+    </View>
+  );
+  const end = trailing ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>{trailing}</View> : null;
+  if (leading && trailing && !filled) {
+    // A picture and the buttons share the top line and the name gets the whole width below, so a name never wraps beside them.
+    return (
+      <View style={{ gap: spacing[3], paddingVertical: spacing[2] }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing[3] }}>
+          <View>{leading}</View>
+          {end}
+        </View>
+        <View style={{ flexDirection: 'row' }}>{words}</View>
+      </View>
+    );
+  }
   return (
     <View
       style={{
@@ -66,22 +97,8 @@ export function ScreenBand({ title, subtitle, overline, icon, leading, trailing,
           <SymbolView name={icon} size={22} tintColor={filled ? ink : colors.brand} />
         </View>
       ) : null}
-      <View style={{ flex: 1, gap: 2 }}>
-        {overline ? (
-          <Text variant="overline" numberOfLines={1} style={{ color: quiet }}>
-            {overline}
-          </Text>
-        ) : null}
-        <Text variant="title" numberOfLines={2} style={{ color: ink }}>
-          {title}
-        </Text>
-        {subtitle ? (
-          <Text variant="callout" numberOfLines={3} style={{ color: quiet }}>
-            {subtitle}
-          </Text>
-        ) : null}
-      </View>
-      {trailing ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>{trailing}</View> : null}
+      {words}
+      {end}
     </View>
   );
 }

@@ -112,6 +112,7 @@ export function AvatarSection() {
         <Avatar
           mediaId={profile?.avatar?.id}
           name={profile?.displayName ?? '?'}
+          seed={profile?.id}
           size={72}
           accessibilityLabel={t('media.avatar.alt', { name: profile?.displayName ?? '' })}
         />
