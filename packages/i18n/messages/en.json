@@ -8576,6 +8576,31 @@
       "PARENT_CODE": "Parent code",
       "ADMIN": "Added by an administrator",
       "OTHER": "Other"
+    },
+    "gates": {
+      "title": "Gates at a glance",
+      "tally": "{meets} of {judged} measured rates meet their proposed target in their newest week.",
+      "tallyNone": "No rate has a value to judge yet.",
+      "proposed": "Section 133 of the specification names these measures but sets no numbers. The targets shown are proposals for the owner to confirm.",
+      "latest": "Newest week with a value: {week}",
+      "noValue": "No week has a value yet",
+      "trend": "Weekly trend line (weeks with a value: {count})",
+      "target": {
+        "atLeast": "proposed target: at least {value}",
+        "atMost": "proposed target: at most {value}"
+      },
+      "status": {
+        "meets": "Meets target",
+        "below": "Below target",
+        "none": "Nothing to measure",
+        "untargeted": "No target set"
+      }
+    },
+    "summary": {
+      "title": "This week at a glance",
+      "week": "Week {code}, {start} to {end}",
+      "ratesValue": "{meets} of {judged}",
+      "ratesLabel": "Rates meeting their proposed target"
     }
   },
   "media": {
