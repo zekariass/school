@@ -63,3 +63,12 @@ paths = ['''(^|/)apps/web/lib/server/verify-document\.test\.ts$''']
 description = "Prose, not a value: the M22b as-built note lists test cases (\"missing/forged/other payment's/other key's token\") and the rule reads the words after \"key\" as a key."
 targetRules = ["generic-api-key"]
 paths = ['''(^|/)docs/as-built/M22b\.md$''']
+
+[[allowlists]]
+description = "Not a credential: the design ledgers record the Figma file's id (\"fileKey\", the id in the file's own URL, also in docs/design/mobile/concept-2.md). It opens nothing on its own; access needs a Figma account the owner invited. The rule reads the word \"key\" in the field name."
+targetRules = ["generic-api-key"]
+paths = [
+  '''(^|/)docs/design/mobile/figma-state\.json$''',
+  '''(^|/)docs/design/mobile/figma-state-c2\.json$''',
+  '''(^|/)docs/design/web/figma-state-web\.json$''',
+]
