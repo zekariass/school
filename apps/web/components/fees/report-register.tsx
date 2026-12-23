@@ -52,42 +52,40 @@ export function RegisterReportView({ campusOnly }: { campusOnly: boolean }) {
       ) : null}
       <ListBody list={list} loadFailed={t("loadFailed")} empty={t("empty")} emptyIcon={ReceiptTextIcon}>
         {(rows: ReceiptRegister["items"]) => (
-          <div className="overflow-x-auto rounded-2xl border">
-            <Table>
-              <caption className="sr-only">{t("caption")}</caption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("columns.number")}</TableHead>
-                  <TableHead scope="col">{t("columns.issued")}</TableHead>
-                  <TableHead scope="col">{t("columns.student")}</TableHead>
-                  <TableHead scope="col">{t("columns.method")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("columns.amount")}</TableHead>
-                  <TableHead scope="col">{t("columns.status")}</TableHead>
+          <Table>
+            <caption className="sr-only">{t("caption")}</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("columns.number")}</TableHead>
+                <TableHead scope="col">{t("columns.issued")}</TableHead>
+                <TableHead scope="col">{t("columns.student")}</TableHead>
+                <TableHead scope="col">{t("columns.method")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("columns.amount")}</TableHead>
+                <TableHead scope="col">{t("columns.status")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={row.receiptId}>
+                  <TableCell>{row.number}</TableCell>
+                  <TableCell>{formatInstant(row.issuedAt)}</TableCell>
+                  <TableCell className="whitespace-normal">
+                    <Link href={`${base}/reports/students/${row.studentId}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
+                      {row.studentName}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="whitespace-normal">{tMethod(row.method)}</TableCell>
+                  <TableCell className="text-end font-semibold">
+                    <Money minor={row.amountMinor} currency={row.currencyCode} />
+                  </TableCell>
+                  <TableCell className="whitespace-normal">
+                    <ReceiptStatusBadge status={row.status} />
+                    {row.voidReasonCode ? <span className="block text-sm text-muted-foreground">{tVoid(row.voidReasonCode)}</span> : null}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={row.receiptId}>
-                    <TableCell>{row.number}</TableCell>
-                    <TableCell>{formatInstant(row.issuedAt)}</TableCell>
-                    <TableCell className="whitespace-normal">
-                      <Link href={`${base}/reports/students/${row.studentId}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
-                        {row.studentName}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="whitespace-normal">{tMethod(row.method)}</TableCell>
-                    <TableCell className="text-end font-semibold">
-                      <Money minor={row.amountMinor} currency={row.currencyCode} />
-                    </TableCell>
-                    <TableCell className="whitespace-normal">
-                      <ReceiptStatusBadge status={row.status} />
-                      {row.voidReasonCode ? <span className="block text-sm text-muted-foreground">{tVoid(row.voidReasonCode)}</span> : null}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
     </div>

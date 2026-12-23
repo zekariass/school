@@ -77,46 +77,44 @@ export function InvoicesView() {
 
       <ListBody list={list} loadFailed={t("loadFailed")} empty={filtered ? t("emptyFiltered") : t("empty")} emptyIcon={ReceiptTextIcon}>
         {(rows: InvoiceSummary[]) => (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("columns.number")}</TableHead>
-                  <TableHead>{t("columns.student")}</TableHead>
-                  <TableHead>{t("columns.due")}</TableHead>
-                  <TableHead className="text-end">{t("columns.total")}</TableHead>
-                  <TableHead className="text-end">{t("columns.balance")}</TableHead>
-                  <TableHead>{t("columns.status")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("columns.number")}</TableHead>
+                <TableHead>{t("columns.student")}</TableHead>
+                <TableHead>{t("columns.due")}</TableHead>
+                <TableHead className="text-end">{t("columns.total")}</TableHead>
+                <TableHead className="text-end">{t("columns.balance")}</TableHead>
+                <TableHead>{t("columns.status")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((invoice) => (
+                <TableRow key={invoice.id}>
+                  <TableCell>
+                    <Link href={`${base}/invoices/${invoice.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
+                      {invoice.number}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="whitespace-normal">
+                    <Link href={`${base}/students/${invoice.studentId}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
+                      {invoice.studentName}
+                    </Link>
+                  </TableCell>
+                  <TableCell>{format(invoice.dueDate)}</TableCell>
+                  <TableCell className="text-end">
+                    <Money minor={invoice.totalMinor} currency={invoice.currencyCode} />
+                  </TableCell>
+                  <TableCell className="text-end font-semibold">
+                    <Money minor={invoice.balanceMinor} currency={invoice.currencyCode} />
+                  </TableCell>
+                  <TableCell>
+                    <InvoiceStatusBadge status={invoice.status} />
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((invoice) => (
-                  <TableRow key={invoice.id}>
-                    <TableCell>
-                      <Link href={`${base}/invoices/${invoice.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
-                        {invoice.number}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="whitespace-normal">
-                      <Link href={`${base}/students/${invoice.studentId}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
-                        {invoice.studentName}
-                      </Link>
-                    </TableCell>
-                    <TableCell>{format(invoice.dueDate)}</TableCell>
-                    <TableCell className="text-end">
-                      <Money minor={invoice.totalMinor} currency={invoice.currencyCode} />
-                    </TableCell>
-                    <TableCell className="text-end font-semibold">
-                      <Money minor={invoice.balanceMinor} currency={invoice.currencyCode} />
-                    </TableCell>
-                    <TableCell>
-                      <InvoiceStatusBadge status={invoice.status} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
     </div>

@@ -129,43 +129,41 @@ export function PeriodReport() {
         <EmptyNotice>{t("empty")}</EmptyNotice>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border">
-            <Table data-testid="period-report-table">
-              <caption className="sr-only">{t("caption")}</caption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("classColumn")}</TableHead>
-                  <TableHead scope="col">{t("slot")}</TableHead>
-                  <TableHead scope="col">{t("subject")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("rolls")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("marked")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("present")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("absent")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("late")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("excused")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("leftEarly")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("minutesLate")}</TableHead>
+          <Table data-testid="period-report-table">
+            <caption className="sr-only">{t("caption")}</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("classColumn")}</TableHead>
+                <TableHead scope="col">{t("slot")}</TableHead>
+                <TableHead scope="col">{t("subject")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("rolls")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("marked")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("present")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("absent")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("late")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("excused")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("leftEarly")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("minutesLate")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={`${row.classId}:${row.slot}:${row.subjectId ?? "none"}`}>
+                  <TableCell className="font-medium">{row.className}</TableCell>
+                  <TableCell>{slotLabel(row.slot)}</TableCell>
+                  <TableCell>{subjectLabel(row) ?? t("noSubject")}</TableCell>
+                  <TableCell className="text-end tabular-nums">{row.rolls ?? 0}</TableCell>
+                  <TableCell className="text-end tabular-nums">{row.marked ?? 0}</TableCell>
+                  <TableCell className="text-end tabular-nums">{row.present ?? 0}</TableCell>
+                  <TableCell className="text-end font-bold tabular-nums">{row.absent ?? 0}</TableCell>
+                  <TableCell className="text-end tabular-nums">{row.late ?? 0}</TableCell>
+                  <TableCell className="text-end tabular-nums">{row.excused ?? 0}</TableCell>
+                  <TableCell className="text-end tabular-nums">{row.leftEarly ?? 0}</TableCell>
+                  <TableCell className="text-end tabular-nums">{row.minutesLate ?? 0}</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={`${row.classId}:${row.slot}:${row.subjectId ?? "none"}`}>
-                    <TableCell className="font-medium">{row.className}</TableCell>
-                    <TableCell>{slotLabel(row.slot)}</TableCell>
-                    <TableCell>{subjectLabel(row) ?? t("noSubject")}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.rolls ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.marked ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.present ?? 0}</TableCell>
-                    <TableCell className="text-end font-bold tabular-nums">{row.absent ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.late ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.excused ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.leftEarly ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.minutesLate ?? 0}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
           <LoadMore hasMore={!!report.hasNextPage} loading={report.isFetchingNextPage} onClick={() => void report.fetchNextPage()} />
         </>
       )}

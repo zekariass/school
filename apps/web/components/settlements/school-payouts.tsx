@@ -115,36 +115,34 @@ export function SchoolPayoutsView() {
         </h2>
         <ListBody list={payouts} loadFailed={t("loadFailed")} empty={t("payouts.empty")} emptyIcon={SendIcon}>
           {(rows: Payout[]) => (
-            <div className="rounded-2xl border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t("payouts.created")}</TableHead>
-                    <TableHead className="text-end">{t("payouts.amount")}</TableHead>
-                    <TableHead>{t("payouts.status")}</TableHead>
-                    <TableHead>{t("payouts.paid")}</TableHead>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("payouts.created")}</TableHead>
+                  <TableHead className="text-end">{t("payouts.amount")}</TableHead>
+                  <TableHead>{t("payouts.status")}</TableHead>
+                  <TableHead>{t("payouts.paid")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((p) => (
+                  <TableRow key={p.id}>
+                    <TableCell>
+                      <Link href={`${base}/${p.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
+                        {formatInstant(p.createdAt)}
+                      </Link>
+                    </TableCell>
+                    <TableCell className="text-end font-semibold">
+                      <Money minor={p.amountMinor} currency={p.currencyCode} />
+                    </TableCell>
+                    <TableCell>
+                      <PayoutStatusBadge status={p.status} />
+                    </TableCell>
+                    <TableCell>{p.paidAt ? formatInstant(p.paidAt) : "—"}</TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((p) => (
-                    <TableRow key={p.id}>
-                      <TableCell>
-                        <Link href={`${base}/${p.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
-                          {formatInstant(p.createdAt)}
-                        </Link>
-                      </TableCell>
-                      <TableCell className="text-end font-semibold">
-                        <Money minor={p.amountMinor} currency={p.currencyCode} />
-                      </TableCell>
-                      <TableCell>
-                        <PayoutStatusBadge status={p.status} />
-                      </TableCell>
-                      <TableCell>{p.paidAt ? formatInstant(p.paidAt) : "—"}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                ))}
+              </TableBody>
+            </Table>
           )}
         </ListBody>
       </section>
@@ -155,32 +153,30 @@ export function SchoolPayoutsView() {
         </h2>
         <ListBody list={entries} loadFailed={t("loadFailed")} empty={t("ledger.empty")} emptyIcon={WalletIcon}>
           {(rows: Entry[]) => (
-            <div className="rounded-2xl border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t("ledger.date")}</TableHead>
-                    <TableHead>{t("ledger.type")}</TableHead>
-                    <TableHead>{t("ledger.receipt")}</TableHead>
-                    <TableHead>{t("ledger.availableFrom")}</TableHead>
-                    <TableHead className="text-end">{t("ledger.amount")}</TableHead>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("ledger.date")}</TableHead>
+                  <TableHead>{t("ledger.type")}</TableHead>
+                  <TableHead>{t("ledger.receipt")}</TableHead>
+                  <TableHead>{t("ledger.availableFrom")}</TableHead>
+                  <TableHead className="text-end">{t("ledger.amount")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((e) => (
+                  <TableRow key={e.id}>
+                    <TableCell>{formatInstant(e.occurredAt)}</TableCell>
+                    <TableCell className="whitespace-normal">{te(e.entryType as EntryType)}</TableCell>
+                    <TableCell className="tabular-nums">{e.receiptNumber ?? "—"}</TableCell>
+                    <TableCell>{formatInstant(e.availableAt)}</TableCell>
+                    <TableCell className="text-end font-semibold">
+                      <Money minor={e.amountMinor} currency={e.currencyCode} />
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((e) => (
-                    <TableRow key={e.id}>
-                      <TableCell>{formatInstant(e.occurredAt)}</TableCell>
-                      <TableCell className="whitespace-normal">{te(e.entryType as EntryType)}</TableCell>
-                      <TableCell className="tabular-nums">{e.receiptNumber ?? "—"}</TableCell>
-                      <TableCell>{formatInstant(e.availableAt)}</TableCell>
-                      <TableCell className="text-end font-semibold">
-                        <Money minor={e.amountMinor} currency={e.currencyCode} />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                ))}
+              </TableBody>
+            </Table>
           )}
         </ListBody>
       </section>
@@ -324,30 +320,28 @@ export function SchoolPayoutDetail({ payoutId }: { payoutId: string }) {
         </h3>
         <ListBody list={lines} loadFailed={t("loadFailed")} empty={t("detail.noLines")}>
           {(rows: Line[]) => (
-            <div className="rounded-2xl border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t("ledger.date")}</TableHead>
-                    <TableHead>{t("ledger.type")}</TableHead>
-                    <TableHead>{t("ledger.receipt")}</TableHead>
-                    <TableHead className="text-end">{t("ledger.amount")}</TableHead>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("ledger.date")}</TableHead>
+                  <TableHead>{t("ledger.type")}</TableHead>
+                  <TableHead>{t("ledger.receipt")}</TableHead>
+                  <TableHead className="text-end">{t("ledger.amount")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((l) => (
+                  <TableRow key={l.entryId}>
+                    <TableCell>{formatInstant(l.occurredAt)}</TableCell>
+                    <TableCell className="whitespace-normal">{te(l.entryType as EntryType)}</TableCell>
+                    <TableCell className="tabular-nums">{l.receiptNumber ?? "—"}</TableCell>
+                    <TableCell className="text-end font-semibold">
+                      <Money minor={l.amountMinor} currency={l.currencyCode} />
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((l) => (
-                    <TableRow key={l.entryId}>
-                      <TableCell>{formatInstant(l.occurredAt)}</TableCell>
-                      <TableCell className="whitespace-normal">{te(l.entryType as EntryType)}</TableCell>
-                      <TableCell className="tabular-nums">{l.receiptNumber ?? "—"}</TableCell>
-                      <TableCell className="text-end font-semibold">
-                        <Money minor={l.amountMinor} currency={l.currencyCode} />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                ))}
+              </TableBody>
+            </Table>
           )}
         </ListBody>
       </section>

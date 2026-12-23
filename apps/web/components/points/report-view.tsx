@@ -123,40 +123,38 @@ export function PointsReport() {
       ) : (
         <>
           <ReportSummary rows={rows} />
-          <div className="overflow-x-auto rounded-2xl border bg-card">
-            <Table data-testid="report-table">
-              <caption className="sr-only">{t("caption")}</caption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("student")}</TableHead>
-                  <TableHead scope="col">{t("categoryColumn")}</TableHead>
-                  <TableHead scope="col" className="text-end">
-                    {t("points")}
-                  </TableHead>
-                  <TableHead scope="col" className="text-end">
-                    {t("awards")}
-                  </TableHead>
-                  <TableHead scope="col" className="text-end">
-                    {t("reversals")}
-                  </TableHead>
+          <Table data-testid="report-table">
+            <caption className="sr-only">{t("caption")}</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("student")}</TableHead>
+                <TableHead scope="col">{t("categoryColumn")}</TableHead>
+                <TableHead scope="col" className="text-end">
+                  {t("points")}
+                </TableHead>
+                <TableHead scope="col" className="text-end">
+                  {t("awards")}
+                </TableHead>
+                <TableHead scope="col" className="text-end">
+                  {t("reversals")}
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={`${row.studentId}:${row.categoryId}`}>
+                  <TableCell className="font-medium">{row.studentName}</TableCell>
+                  <TableCell>
+                    {row.categoryName}{" "}
+                    {row.polarity === "NEEDS_WORK" ? <Badge variant="outline">{t("needsWork")}</Badge> : null}
+                  </TableCell>
+                  <TableCell className="text-end font-bold tabular-nums">{row.points ?? 0}</TableCell>
+                  <TableCell className="text-end tabular-nums">{row.awards ?? 0}</TableCell>
+                  <TableCell className="text-end tabular-nums">{row.reversals ?? 0}</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={`${row.studentId}:${row.categoryId}`}>
-                    <TableCell className="font-medium">{row.studentName}</TableCell>
-                    <TableCell>
-                      {row.categoryName}{" "}
-                      {row.polarity === "NEEDS_WORK" ? <Badge variant="outline">{t("needsWork")}</Badge> : null}
-                    </TableCell>
-                    <TableCell className="text-end font-bold tabular-nums">{row.points ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.awards ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.reversals ?? 0}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
           <p className="text-sm text-muted-foreground" data-testid="report-sum">
             {t("sum", { rows: rows.length, points: sumPoints(rows) })}
           </p>

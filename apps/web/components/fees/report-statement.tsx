@@ -60,41 +60,39 @@ export function StatementReportView({ studentId }: { studentId: string }) {
         {invoices.length === 0 ? (
           <EmptyNotice icon={ReceiptTextIcon}>{t("noInvoices")}</EmptyNotice>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border">
-            <Table>
-              <caption className="sr-only">{t("invoicesTitle")}</caption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("columns.number")}</TableHead>
-                  <TableHead scope="col">{t("columns.date")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("columns.amount")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("columns.paid")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("columns.open")}</TableHead>
-                  <TableHead scope="col">{t("columns.status")}</TableHead>
+          <Table>
+            <caption className="sr-only">{t("invoicesTitle")}</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("columns.number")}</TableHead>
+                <TableHead scope="col">{t("columns.date")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("columns.amount")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("columns.paid")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("columns.open")}</TableHead>
+                <TableHead scope="col">{t("columns.status")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {invoices.map((invoice) => (
+                <TableRow key={invoice.invoiceId}>
+                  <TableCell>{invoice.number}</TableCell>
+                  <TableCell>{format(invoice.issueDate)}</TableCell>
+                  <TableCell className="text-end">
+                    <Money minor={invoice.totalMinor} currency={invoice.currencyCode} />
+                  </TableCell>
+                  <TableCell className="text-end">
+                    <Money minor={invoice.paidMinor} currency={invoice.currencyCode} />
+                  </TableCell>
+                  <TableCell className="text-end font-semibold">
+                    <Money minor={invoice.openMinor} currency={invoice.currencyCode} />
+                  </TableCell>
+                  <TableCell>
+                    <InvoiceStatusBadge status={invoice.status} />
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {invoices.map((invoice) => (
-                  <TableRow key={invoice.invoiceId}>
-                    <TableCell>{invoice.number}</TableCell>
-                    <TableCell>{format(invoice.issueDate)}</TableCell>
-                    <TableCell className="text-end">
-                      <Money minor={invoice.totalMinor} currency={invoice.currencyCode} />
-                    </TableCell>
-                    <TableCell className="text-end">
-                      <Money minor={invoice.paidMinor} currency={invoice.currencyCode} />
-                    </TableCell>
-                    <TableCell className="text-end font-semibold">
-                      <Money minor={invoice.openMinor} currency={invoice.currencyCode} />
-                    </TableCell>
-                    <TableCell>
-                      <InvoiceStatusBadge status={invoice.status} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </section>
       <section className="flex flex-col gap-2">
@@ -102,37 +100,35 @@ export function StatementReportView({ studentId }: { studentId: string }) {
         {movements.length === 0 ? (
           <EmptyNotice icon={BanknoteIcon}>{t("noMovements")}</EmptyNotice>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border">
-            <Table>
-              <caption className="sr-only">{t("movementsTitle")}</caption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("columns.date")}</TableHead>
-                  <TableHead scope="col">{t("columns.type")}</TableHead>
-                  <TableHead scope="col">{t("columns.number")}</TableHead>
-                  <TableHead scope="col">{t("columns.method")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("columns.amount")}</TableHead>
-                  <TableHead scope="col">{t("columns.status")}</TableHead>
+          <Table>
+            <caption className="sr-only">{t("movementsTitle")}</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("columns.date")}</TableHead>
+                <TableHead scope="col">{t("columns.type")}</TableHead>
+                <TableHead scope="col">{t("columns.number")}</TableHead>
+                <TableHead scope="col">{t("columns.method")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("columns.amount")}</TableHead>
+                <TableHead scope="col">{t("columns.status")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {movements.map((movement, index) => (
+                <TableRow key={`${movement.date}:${movement.kind}:${movement.number ?? index}`}>
+                  <TableCell>{format(movement.date)}</TableCell>
+                  <TableCell className="whitespace-normal">{t(`kinds.${movement.kind}`)}</TableCell>
+                  <TableCell>{movement.number ?? ""}</TableCell>
+                  <TableCell className="whitespace-normal">
+                    {movement.method ? tMethod(movement.method) : movement.returnMethod ? tReturn(movement.returnMethod) : ""}
+                  </TableCell>
+                  <TableCell className="text-end font-semibold">
+                    <Money minor={movement.amountMinor} currency={movement.currencyCode} />
+                  </TableCell>
+                  <TableCell>{movement.voided ? t("voided") : ""}</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {movements.map((movement, index) => (
-                  <TableRow key={`${movement.date}:${movement.kind}:${movement.number ?? index}`}>
-                    <TableCell>{format(movement.date)}</TableCell>
-                    <TableCell className="whitespace-normal">{t(`kinds.${movement.kind}`)}</TableCell>
-                    <TableCell>{movement.number ?? ""}</TableCell>
-                    <TableCell className="whitespace-normal">
-                      {movement.method ? tMethod(movement.method) : movement.returnMethod ? tReturn(movement.returnMethod) : ""}
-                    </TableCell>
-                    <TableCell className="text-end font-semibold">
-                      <Money minor={movement.amountMinor} currency={movement.currencyCode} />
-                    </TableCell>
-                    <TableCell>{movement.voided ? t("voided") : ""}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </section>
     </div>

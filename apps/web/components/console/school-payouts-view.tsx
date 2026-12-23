@@ -122,46 +122,44 @@ function Balances() {
       </div>
       <ListBody list={list} loadFailed={t("loadFailed")} empty={t("empty")} emptyIcon={WalletIcon}>
         {(rows: Balance[]) => (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("school")}</TableHead>
-                  <TableHead className="text-end">{t("pending")}</TableHead>
-                  <TableHead className="text-end">{t("available")}</TableHead>
-                  <TableHead className="text-end">{t("payable")}</TableHead>
-                  <TableHead>{t("account")}</TableHead>
-                  <TableHead>{t("payout")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("school")}</TableHead>
+                <TableHead className="text-end">{t("pending")}</TableHead>
+                <TableHead className="text-end">{t("available")}</TableHead>
+                <TableHead className="text-end">{t("payable")}</TableHead>
+                <TableHead>{t("account")}</TableHead>
+                <TableHead>{t("payout")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((b) => (
+                <TableRow key={`${b.schoolId}-${b.currencyCode}`}>
+                  <TableCell className="whitespace-normal font-semibold">{b.schoolName}</TableCell>
+                  <TableCell className="text-end">
+                    <Money minor={b.pendingMinor} currency={b.currencyCode} />
+                  </TableCell>
+                  <TableCell className="text-end">
+                    <Money minor={b.availableMinor} currency={b.currencyCode} />
+                  </TableCell>
+                  <TableCell className="text-end font-semibold">
+                    <Money minor={b.payableNowMinor} currency={b.currencyCode} />
+                  </TableCell>
+                  <TableCell>{b.accountStatus ? <AccountStatusBadge status={b.accountStatus as AccountStatus} /> : t("noAccount")}</TableCell>
+                  <TableCell>
+                    {b.openPayoutStatus ? (
+                      <PayoutStatusBadge status={b.openPayoutStatus as PayoutStatus} />
+                    ) : b.payableNowMinor > 0 && b.accountStatus === "VERIFIED" ? (
+                      <PrepareButton schoolId={b.schoolId} />
+                    ) : (
+                      "—"
+                    )}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((b) => (
-                  <TableRow key={`${b.schoolId}-${b.currencyCode}`}>
-                    <TableCell className="whitespace-normal font-semibold">{b.schoolName}</TableCell>
-                    <TableCell className="text-end">
-                      <Money minor={b.pendingMinor} currency={b.currencyCode} />
-                    </TableCell>
-                    <TableCell className="text-end">
-                      <Money minor={b.availableMinor} currency={b.currencyCode} />
-                    </TableCell>
-                    <TableCell className="text-end font-semibold">
-                      <Money minor={b.payableNowMinor} currency={b.currencyCode} />
-                    </TableCell>
-                    <TableCell>{b.accountStatus ? <AccountStatusBadge status={b.accountStatus as AccountStatus} /> : t("noAccount")}</TableCell>
-                    <TableCell>
-                      {b.openPayoutStatus ? (
-                        <PayoutStatusBadge status={b.openPayoutStatus as PayoutStatus} />
-                      ) : b.payableNowMinor > 0 && b.accountStatus === "VERIFIED" ? (
-                        <PrepareButton schoolId={b.schoolId} />
-                      ) : (
-                        "—"
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
     </div>

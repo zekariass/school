@@ -103,26 +103,24 @@ export function HealthPanel({ health }: { health: HealthOverview }) {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">{t("health.deliveries")}</h2>
-        <div className="rounded-2xl border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("support.view.channel")}</TableHead>
-                <TableHead className="text-end">{t("health.last24Hours")}</TableHead>
-                <TableHead className="text-end">{t("health.last7Days")}</TableHead>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("support.view.channel")}</TableHead>
+              <TableHead className="text-end">{t("health.last24Hours")}</TableHead>
+              <TableHead className="text-end">{t("health.last7Days")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {health.failedDeliveries.map((d) => (
+              <TableRow key={d.channel}>
+                <TableCell>{d.channel}</TableCell>
+                <TableCell className="text-end tabular-nums">{d.last24Hours}</TableCell>
+                <TableCell className="text-end tabular-nums">{d.last7Days}</TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {health.failedDeliveries.map((d) => (
-                <TableRow key={d.channel}>
-                  <TableCell>{d.channel}</TableCell>
-                  <TableCell className="text-end tabular-nums">{d.last24Hours}</TableCell>
-                  <TableCell className="text-end tabular-nums">{d.last7Days}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+        </Table>
       </section>
 
       <section className="flex flex-col gap-3" aria-label={t("health.sms.title")} data-testid="health-sms">
@@ -146,70 +144,66 @@ export function HealthPanel({ health }: { health: HealthOverview }) {
         {health.sms.last24Hours.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("health.sms.empty")}</p>
         ) : (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("health.sms.provider")}</TableHead>
-                  <TableHead>{t("health.sms.country")}</TableHead>
-                  <TableHead>{t("health.sms.status")}</TableHead>
-                  <TableHead className="text-end">{t("health.sms.count")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("health.sms.provider")}</TableHead>
+                <TableHead>{t("health.sms.country")}</TableHead>
+                <TableHead>{t("health.sms.status")}</TableHead>
+                <TableHead className="text-end">{t("health.sms.count")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {health.sms.last24Hours.map((c) => (
+                <TableRow key={`${c.providerId}|${c.countryCode}|${c.status}`}>
+                  <TableCell className="font-mono text-sm">{c.providerId || "—"}</TableCell>
+                  <TableCell className="font-mono text-sm">{c.countryCode || "—"}</TableCell>
+                  <TableCell className="font-mono text-xs">{c.status}</TableCell>
+                  <TableCell className="text-end tabular-nums">{c.count}</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {health.sms.last24Hours.map((c) => (
-                  <TableRow key={`${c.providerId}|${c.countryCode}|${c.status}`}>
-                    <TableCell className="font-mono text-sm">{c.providerId || "—"}</TableCell>
-                    <TableCell className="font-mono text-sm">{c.countryCode || "—"}</TableCell>
-                    <TableCell className="font-mono text-xs">{c.status}</TableCell>
-                    <TableCell className="text-end tabular-nums">{c.count}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </section>
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">{t("health.jobs")}</h2>
-        <div className="rounded-2xl border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("health.job")}</TableHead>
-                <TableHead>{t("health.jobState")}</TableHead>
-                <TableHead>{t("health.lastStarted")}</TableHead>
-                <TableHead>{t("health.lastFinished")}</TableHead>
-                <TableHead>{t("health.duration")}</TableHead>
-                <TableHead>{t("health.exception")}</TableHead>
-                <TableHead className="text-end">{t("health.runs")}</TableHead>
-                <TableHead className="text-end">{t("health.failures")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {sortJobs(health.jobs).map((job) => {
-                const state = jobHealth(job);
-                return (
-                  <TableRow key={job.name}>
-                    <TableCell className="font-mono text-sm">{job.name}</TableCell>
-                    <TableCell>
-                      <Badge variant={state === "failing" ? "destructive" : state === "ok" ? "default" : "outline"}>
-                        {t(`health.jobStateValue.${state}`)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">{when(job.lastStartedAt)}</TableCell>
-                    <TableCell className="whitespace-nowrap">{when(job.lastFinishedAt)}</TableCell>
-                    <TableCell className="whitespace-nowrap">{formatDuration(job.lastDurationMs)}</TableCell>
-                    <TableCell className="font-mono text-xs">{job.lastErrorClass ?? "—"}</TableCell>
-                    <TableCell className="text-end tabular-nums">{job.runsTotal}</TableCell>
-                    <TableCell className="text-end tabular-nums">{job.failuresTotal}</TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("health.job")}</TableHead>
+              <TableHead>{t("health.jobState")}</TableHead>
+              <TableHead>{t("health.lastStarted")}</TableHead>
+              <TableHead>{t("health.lastFinished")}</TableHead>
+              <TableHead>{t("health.duration")}</TableHead>
+              <TableHead>{t("health.exception")}</TableHead>
+              <TableHead className="text-end">{t("health.runs")}</TableHead>
+              <TableHead className="text-end">{t("health.failures")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {sortJobs(health.jobs).map((job) => {
+              const state = jobHealth(job);
+              return (
+                <TableRow key={job.name}>
+                  <TableCell className="font-mono text-sm">{job.name}</TableCell>
+                  <TableCell>
+                    <Badge variant={state === "failing" ? "destructive" : state === "ok" ? "default" : "outline"}>
+                      {t(`health.jobStateValue.${state}`)}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">{when(job.lastStartedAt)}</TableCell>
+                  <TableCell className="whitespace-nowrap">{when(job.lastFinishedAt)}</TableCell>
+                  <TableCell className="whitespace-nowrap">{formatDuration(job.lastDurationMs)}</TableCell>
+                  <TableCell className="font-mono text-xs">{job.lastErrorClass ?? "—"}</TableCell>
+                  <TableCell className="text-end tabular-nums">{job.runsTotal}</TableCell>
+                  <TableCell className="text-end tabular-nums">{job.failuresTotal}</TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
       </section>
     </div>
   );

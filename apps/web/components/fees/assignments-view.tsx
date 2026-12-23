@@ -99,51 +99,49 @@ export function AssignmentsView() {
       </div>
       <ListBody list={list} loadFailed={t("loadFailed")} empty={t("empty")} emptyIcon={UserCheckIcon} emptyAction={actions}>
         {(rows: Assignment[]) => (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("columns.student")}</TableHead>
-                  <TableHead>{t("columns.structure")}</TableHead>
-                  <TableHead>{t("columns.plan")}</TableHead>
-                  <TableHead>{t("columns.since")}</TableHead>
-                  <TableHead>{t("columns.status")}</TableHead>
-                  {manage ? <TableHead className="text-end">{t("columns.actions")}</TableHead> : null}
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("columns.student")}</TableHead>
+                <TableHead>{t("columns.structure")}</TableHead>
+                <TableHead>{t("columns.plan")}</TableHead>
+                <TableHead>{t("columns.since")}</TableHead>
+                <TableHead>{t("columns.status")}</TableHead>
+                {manage ? <TableHead className="text-end">{t("columns.actions")}</TableHead> : null}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((assignment) => (
+                <TableRow key={assignment.id}>
+                  <TableCell className="font-semibold whitespace-normal">{assignment.studentName}</TableCell>
+                  <TableCell className="whitespace-normal">
+                    {structureName(assignment.feeStructureId)}
+                    {assignment.optionalItemIds.length > 0 ? <span className="text-muted-foreground"> · {t("withOptional", { count: assignment.optionalItemIds.length })}</span> : null}
+                  </TableCell>
+                  <TableCell>{planName(assignment.paymentPlanId) ?? t("noPlan")}</TableCell>
+                  <TableCell>{format(assignment.effectiveOn)}</TableCell>
+                  <TableCell>
+                    <Badge variant={assignment.status === "ACTIVE" ? "secondary" : "outline"}>{t(`status.${assignment.status}`)}</Badge>
+                  </TableCell>
+                  {manage ? (
+                    <TableCell className="text-end">
+                      {assignment.status === "ACTIVE" ? (
+                        <div className="flex justify-end gap-1">
+                          <Button size="sm" variant="outline" onClick={() => setOptionalFor(assignment)}>
+                            <SlidersHorizontalIcon className="size-4" aria-hidden />
+                            {t("optionalItems")}
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => setEnding(assignment)}>
+                            {t("end")}
+                          </Button>
+                        </div>
+                      ) : null}
+                    </TableCell>
+                  ) : null}
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((assignment) => (
-                  <TableRow key={assignment.id}>
-                    <TableCell className="font-semibold whitespace-normal">{assignment.studentName}</TableCell>
-                    <TableCell className="whitespace-normal">
-                      {structureName(assignment.feeStructureId)}
-                      {assignment.optionalItemIds.length > 0 ? <span className="text-muted-foreground"> · {t("withOptional", { count: assignment.optionalItemIds.length })}</span> : null}
-                    </TableCell>
-                    <TableCell>{planName(assignment.paymentPlanId) ?? t("noPlan")}</TableCell>
-                    <TableCell>{format(assignment.effectiveOn)}</TableCell>
-                    <TableCell>
-                      <Badge variant={assignment.status === "ACTIVE" ? "secondary" : "outline"}>{t(`status.${assignment.status}`)}</Badge>
-                    </TableCell>
-                    {manage ? (
-                      <TableCell className="text-end">
-                        {assignment.status === "ACTIVE" ? (
-                          <div className="flex justify-end gap-1">
-                            <Button size="sm" variant="outline" onClick={() => setOptionalFor(assignment)}>
-                              <SlidersHorizontalIcon className="size-4" aria-hidden />
-                              {t("optionalItems")}
-                            </Button>
-                            <Button size="sm" variant="outline" onClick={() => setEnding(assignment)}>
-                              {t("end")}
-                            </Button>
-                          </div>
-                        ) : null}
-                      </TableCell>
-                    ) : null}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
       {dialog === "one" ? <AssignOneDialog onClose={() => setDialog(null)} /> : null}

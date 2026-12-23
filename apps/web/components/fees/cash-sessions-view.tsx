@@ -58,43 +58,41 @@ export function CashSessionsView() {
       />
       <ListBody list={list} loadFailed={t("loadFailed")} empty={status === "CLOSED" ? t("emptyWaiting") : t("empty")} emptyIcon={BanknoteIcon}>
         {(rows: CashSession[]) => (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("columns.opened")}</TableHead>
-                  <TableHead>{t("columns.cashier")}</TableHead>
-                  <TableHead className="text-end">{t("columns.expected")}</TableHead>
-                  <TableHead>{t("columns.status")}</TableHead>
-                  <TableHead className="text-end">{t("columns.actions")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("columns.opened")}</TableHead>
+                <TableHead>{t("columns.cashier")}</TableHead>
+                <TableHead className="text-end">{t("columns.expected")}</TableHead>
+                <TableHead>{t("columns.status")}</TableHead>
+                <TableHead className="text-end">{t("columns.actions")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((session) => (
+                <TableRow key={session.id}>
+                  <TableCell>{formatInstant(session.openedAt)}</TableCell>
+                  <TableCell className="font-semibold whitespace-normal">
+                    {session.cashierName}
+                    {session.campusName ? <span className="block text-sm font-normal text-muted-foreground">{session.campusName}</span> : null}
+                  </TableCell>
+                  <TableCell className="text-end font-semibold">
+                    <Money minor={session.expectedMinor} currency={session.currencyCode} />
+                  </TableCell>
+                  <TableCell>
+                    <CashStatusBadge status={session.status} />
+                  </TableCell>
+                  <TableCell className="text-end">
+                    <Button asChild size="sm" variant="outline">
+                      <Link href={`${base}/cash/${session.id}`} aria-label={t("openNamed", { name: session.cashierName })}>
+                        {t("open")}
+                      </Link>
+                    </Button>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((session) => (
-                  <TableRow key={session.id}>
-                    <TableCell>{formatInstant(session.openedAt)}</TableCell>
-                    <TableCell className="font-semibold whitespace-normal">
-                      {session.cashierName}
-                      {session.campusName ? <span className="block text-sm font-normal text-muted-foreground">{session.campusName}</span> : null}
-                    </TableCell>
-                    <TableCell className="text-end font-semibold">
-                      <Money minor={session.expectedMinor} currency={session.currencyCode} />
-                    </TableCell>
-                    <TableCell>
-                      <CashStatusBadge status={session.status} />
-                    </TableCell>
-                    <TableCell className="text-end">
-                      <Button asChild size="sm" variant="outline">
-                        <Link href={`${base}/cash/${session.id}`} aria-label={t("openNamed", { name: session.cashierName })}>
-                          {t("open")}
-                        </Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
     </div>

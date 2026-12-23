@@ -109,39 +109,37 @@ export function AttendanceReport() {
         <EmptyNotice>{t("empty")}</EmptyNotice>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border">
-            <Table data-testid="attendance-report-table">
-              <caption className="sr-only">{t("caption")}</caption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("studentColumn")}</TableHead>
-                  <TableHead scope="col">{t("classColumn")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("marked")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("present")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("absent")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("late")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("excused")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("leftEarly")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("minutesLate")}</TableHead>
+          <Table data-testid="attendance-report-table">
+            <caption className="sr-only">{t("caption")}</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("studentColumn")}</TableHead>
+                <TableHead scope="col">{t("classColumn")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("marked")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("present")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("absent")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("late")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("excused")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("leftEarly")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("minutesLate")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={`${row.studentId}:${row.classId}`}>
+                  <TableCell className="font-medium">{row.studentName}</TableCell>
+                  <TableCell>{row.className}</TableCell>
+                  <TableCell className="text-end tabular-nums">{row.marked ?? 0}</TableCell>
+                  <TableCell className="text-end tabular-nums">{row.present ?? 0}</TableCell>
+                  <TableCell className="text-end font-bold tabular-nums">{row.absent ?? 0}</TableCell>
+                  <TableCell className="text-end tabular-nums">{row.late ?? 0}</TableCell>
+                  <TableCell className="text-end tabular-nums">{row.excused ?? 0}</TableCell>
+                  <TableCell className="text-end tabular-nums">{row.leftEarly ?? 0}</TableCell>
+                  <TableCell className="text-end tabular-nums">{row.minutesLate ?? 0}</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={`${row.studentId}:${row.classId}`}>
-                    <TableCell className="font-medium">{row.studentName}</TableCell>
-                    <TableCell>{row.className}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.marked ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.present ?? 0}</TableCell>
-                    <TableCell className="text-end font-bold tabular-nums">{row.absent ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.late ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.excused ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.leftEarly ?? 0}</TableCell>
-                    <TableCell className="text-end tabular-nums">{row.minutesLate ?? 0}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
           <p className="text-sm text-muted-foreground" data-testid="report-sum">
             {t("sum", { rows: rows.length })} · {t("marked")} {totals.marked} · {t("absent")} {totals.absent} · {t("late")} {totals.late}
           </p>

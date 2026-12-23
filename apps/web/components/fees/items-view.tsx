@@ -59,45 +59,43 @@ export function ItemsView() {
       <CheckboxField label={t("showRetired")} checked={showRetired} onChange={setShowRetired} />
       <ListBody list={list} loadFailed={t("loadFailed")} empty={t("empty")} emptyIcon={TagIcon} emptyAction={add}>
         {(rows: FeeItem[]) => (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("columns.name")}</TableHead>
-                  <TableHead>{t("columns.category")}</TableHead>
-                  <TableHead className="text-end">{t("columns.amount")}</TableHead>
-                  <TableHead>{t("columns.status")}</TableHead>
-                  {manage ? <TableHead className="text-end">{t("columns.actions")}</TableHead> : null}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell className="font-semibold whitespace-normal">{item.name}</TableCell>
-                    <TableCell>{t(`categories.${item.category}`)}</TableCell>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("columns.name")}</TableHead>
+                <TableHead>{t("columns.category")}</TableHead>
+                <TableHead className="text-end">{t("columns.amount")}</TableHead>
+                <TableHead>{t("columns.status")}</TableHead>
+                {manage ? <TableHead className="text-end">{t("columns.actions")}</TableHead> : null}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell className="font-semibold whitespace-normal">{item.name}</TableCell>
+                  <TableCell>{t(`categories.${item.category}`)}</TableCell>
+                  <TableCell className="text-end">
+                    <Money minor={item.amountMinor} currency={item.currencyCode} />
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={item.active ? "secondary" : "outline"}>{item.active ? t("active") : t("retired")}</Badge>
+                  </TableCell>
+                  {manage ? (
                     <TableCell className="text-end">
-                      <Money minor={item.amountMinor} currency={item.currencyCode} />
+                      <div className="flex justify-end gap-1">
+                        <Button size="icon-sm" variant="ghost" aria-label={t("edit", { name: item.name })} onClick={() => setEditing(item)}>
+                          <PencilIcon className="size-4" aria-hidden />
+                        </Button>
+                        <Button size="sm" variant="outline" disabled={retire.isPending} onClick={() => retire.mutate(item)}>
+                          {item.active ? t("retire") : t("restore")}
+                        </Button>
+                      </div>
                     </TableCell>
-                    <TableCell>
-                      <Badge variant={item.active ? "secondary" : "outline"}>{item.active ? t("active") : t("retired")}</Badge>
-                    </TableCell>
-                    {manage ? (
-                      <TableCell className="text-end">
-                        <div className="flex justify-end gap-1">
-                          <Button size="icon-sm" variant="ghost" aria-label={t("edit", { name: item.name })} onClick={() => setEditing(item)}>
-                            <PencilIcon className="size-4" aria-hidden />
-                          </Button>
-                          <Button size="sm" variant="outline" disabled={retire.isPending} onClick={() => retire.mutate(item)}>
-                            {item.active ? t("retire") : t("restore")}
-                          </Button>
-                        </div>
-                      </TableCell>
-                    ) : null}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                  ) : null}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
       {editing !== null ? <ItemDialog item={editing === "new" ? null : editing} onClose={() => setEditing(null)} currency={school.country.currencyCode} /> : null}

@@ -69,46 +69,44 @@ export function StatementView({ studentId }: { studentId: string }) {
       {invoices.length === 0 ? (
         <EmptyNotice icon={BanknoteIcon}>{t("empty")}</EmptyNotice>
       ) : (
-        <div className="rounded-2xl border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("columns.number")}</TableHead>
-                <TableHead>{t("columns.issued")}</TableHead>
-                <TableHead>{t("columns.due")}</TableHead>
-                <TableHead className="text-end">{t("columns.total")}</TableHead>
-                <TableHead className="text-end">{t("columns.paid")}</TableHead>
-                <TableHead className="text-end">{t("columns.balance")}</TableHead>
-                <TableHead>{t("columns.status")}</TableHead>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("columns.number")}</TableHead>
+              <TableHead>{t("columns.issued")}</TableHead>
+              <TableHead>{t("columns.due")}</TableHead>
+              <TableHead className="text-end">{t("columns.total")}</TableHead>
+              <TableHead className="text-end">{t("columns.paid")}</TableHead>
+              <TableHead className="text-end">{t("columns.balance")}</TableHead>
+              <TableHead>{t("columns.status")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {invoices.map((invoice) => (
+              <TableRow key={invoice.id}>
+                <TableCell>
+                  <Link href={`${base}/invoices/${invoice.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
+                    {invoice.number}
+                  </Link>
+                </TableCell>
+                <TableCell>{format(invoice.issueDate)}</TableCell>
+                <TableCell>{format(invoice.dueDate)}</TableCell>
+                <TableCell className="text-end">
+                  <Money minor={invoice.totalMinor} currency={invoice.currencyCode} />
+                </TableCell>
+                <TableCell className="text-end">
+                  <Money minor={invoice.paidMinor} currency={invoice.currencyCode} />
+                </TableCell>
+                <TableCell className="text-end font-semibold">
+                  <Money minor={invoice.balanceMinor} currency={invoice.currencyCode} />
+                </TableCell>
+                <TableCell>
+                  <InvoiceStatusBadge status={invoice.status} />
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {invoices.map((invoice) => (
-                <TableRow key={invoice.id}>
-                  <TableCell>
-                    <Link href={`${base}/invoices/${invoice.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
-                      {invoice.number}
-                    </Link>
-                  </TableCell>
-                  <TableCell>{format(invoice.issueDate)}</TableCell>
-                  <TableCell>{format(invoice.dueDate)}</TableCell>
-                  <TableCell className="text-end">
-                    <Money minor={invoice.totalMinor} currency={invoice.currencyCode} />
-                  </TableCell>
-                  <TableCell className="text-end">
-                    <Money minor={invoice.paidMinor} currency={invoice.currencyCode} />
-                  </TableCell>
-                  <TableCell className="text-end font-semibold">
-                    <Money minor={invoice.balanceMinor} currency={invoice.currencyCode} />
-                  </TableCell>
-                  <TableCell>
-                    <InvoiceStatusBadge status={invoice.status} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+        </Table>
       )}
       <CreditPanel studentId={studentId} />
     </div>

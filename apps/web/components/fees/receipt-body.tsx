@@ -30,36 +30,34 @@ export function ReceiptBody({
   const t = useTranslations("school.fees.receipt");
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-2xl border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("line")}</TableHead>
-              <TableHead className="text-end">{t("amount")}</TableHead>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t("line")}</TableHead>
+            <TableHead className="text-end">{t("amount")}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {lines.map((line, index) => (
+            <TableRow key={index}>
+              <TableCell className="font-medium whitespace-normal">
+                {line.type === "CREDIT" ? (
+                  t("creditLine")
+                ) : (
+                  <Link href={invoiceHref(line.invoiceId ?? "")} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
+                    {line.installmentNo
+                      ? t("installmentLine", { number: line.invoiceNumber ?? "", installment: line.installmentNo })
+                      : t("invoiceLine", { number: line.invoiceNumber ?? "" })}
+                  </Link>
+                )}
+              </TableCell>
+              <TableCell className="text-end font-semibold">
+                <Money minor={line.amountMinor} currency={currency} />
+              </TableCell>
             </TableRow>
-          </TableHeader>
-          <TableBody>
-            {lines.map((line, index) => (
-              <TableRow key={index}>
-                <TableCell className="font-medium whitespace-normal">
-                  {line.type === "CREDIT" ? (
-                    t("creditLine")
-                  ) : (
-                    <Link href={invoiceHref(line.invoiceId ?? "")} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
-                      {line.installmentNo
-                        ? t("installmentLine", { number: line.invoiceNumber ?? "", installment: line.installmentNo })
-                        : t("invoiceLine", { number: line.invoiceNumber ?? "" })}
-                    </Link>
-                  )}
-                </TableCell>
-                <TableCell className="text-end font-semibold">
-                  <Money minor={line.amountMinor} currency={currency} />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+          ))}
+        </TableBody>
+      </Table>
       <Card className="shadow-none">
         <CardContent>
           <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 text-sm sm:text-base">

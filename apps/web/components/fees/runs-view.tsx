@@ -83,41 +83,39 @@ export function RunsView() {
       </div>
       <ListBody list={list} loadFailed={t("loadFailed")} empty={t("empty")} emptyIcon={WorkflowIcon} emptyAction={add}>
         {(rows: Run[]) => (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("columns.date")}</TableHead>
-                  <TableHead>{t("columns.structure")}</TableHead>
-                  <TableHead>{t("columns.kind")}</TableHead>
-                  <TableHead className="text-end">{t("columns.billed")}</TableHead>
-                  <TableHead className="text-end">{t("columns.skipped")}</TableHead>
-                  <TableHead>{t("columns.status")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("columns.date")}</TableHead>
+                <TableHead>{t("columns.structure")}</TableHead>
+                <TableHead>{t("columns.kind")}</TableHead>
+                <TableHead className="text-end">{t("columns.billed")}</TableHead>
+                <TableHead className="text-end">{t("columns.skipped")}</TableHead>
+                <TableHead>{t("columns.status")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((run) => (
+                <TableRow key={run.id}>
+                  <TableCell>
+                    <Link href={`${base}/runs/${run.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
+                      {format(run.issueDate)}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="whitespace-normal">
+                    {structureName(run.feeStructureId)}
+                    <span className="text-muted-foreground"> · {t(`cycles.${run.billingCycle}`)}</span>
+                  </TableCell>
+                  <TableCell>{run.dryRun ? t("kind.DRY") : t(`kind.${run.trigger}`)}</TableCell>
+                  <TableCell className="text-end tabular-nums">{run.invoicesCreated}</TableCell>
+                  <TableCell className="text-end tabular-nums">{run.invoicesSkipped}</TableCell>
+                  <TableCell>
+                    <RunStageBadge run={run} />
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((run) => (
-                  <TableRow key={run.id}>
-                    <TableCell>
-                      <Link href={`${base}/runs/${run.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
-                        {format(run.issueDate)}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="whitespace-normal">
-                      {structureName(run.feeStructureId)}
-                      <span className="text-muted-foreground"> · {t(`cycles.${run.billingCycle}`)}</span>
-                    </TableCell>
-                    <TableCell>{run.dryRun ? t("kind.DRY") : t(`kind.${run.trigger}`)}</TableCell>
-                    <TableCell className="text-end tabular-nums">{run.invoicesCreated}</TableCell>
-                    <TableCell className="text-end tabular-nums">{run.invoicesSkipped}</TableCell>
-                    <TableCell>
-                      <RunStageBadge run={run} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
       {creating ? <RunDialog onClose={() => setCreating(false)} /> : null}

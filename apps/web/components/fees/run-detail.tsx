@@ -185,28 +185,26 @@ function Exceptions({ runId }: { runId: string }) {
       <p className="text-sm text-muted-foreground">{te("intro")}</p>
       <ListBody list={list} loadFailed={te("loadFailed")} empty={te("empty")} emptyIcon={AlertTriangleIcon}>
         {(rows: RunException[]) => (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{te("student")}</TableHead>
-                  <TableHead>{te("reason")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{te("student")}</TableHead>
+                <TableHead>{te("reason")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={row.studentId}>
+                  <TableCell className="font-semibold whitespace-normal">
+                    <Link href={`/s/${school.slug}/fees/students/${row.studentId}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
+                      {row.studentName}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="whitespace-normal">{row.reasonCode === "NO_ASSIGNMENT" ? te("reasons.NO_ASSIGNMENT") : te("reasons.OTHER")}</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={row.studentId}>
-                    <TableCell className="font-semibold whitespace-normal">
-                      <Link href={`/s/${school.slug}/fees/students/${row.studentId}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
-                        {row.studentName}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="whitespace-normal">{row.reasonCode === "NO_ASSIGNMENT" ? te("reasons.NO_ASSIGNMENT") : te("reasons.OTHER")}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
     </section>

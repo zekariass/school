@@ -49,83 +49,79 @@ export function CashBookView() {
       {first && first.days.length > 0 ? (
         <section className="flex flex-col gap-2">
           <h3 className="text-lg font-bold">{t("daysTitle")}</h3>
-          <div className="overflow-x-auto rounded-2xl border">
-            <Table>
-              <caption className="sr-only">{t("daysTitle")}</caption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("columns.date")}</TableHead>
-                  <TableHead scope="col">{t("columns.recorder")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("columns.received")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("columns.voided")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("columns.returned")}</TableHead>
+          <Table>
+            <caption className="sr-only">{t("daysTitle")}</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("columns.date")}</TableHead>
+                <TableHead scope="col">{t("columns.recorder")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("columns.received")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("columns.voided")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("columns.returned")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {first.days.map((day) => (
+                <TableRow key={`${day.date}:${day.recorderId}:${day.currencyCode}`}>
+                  <TableCell>{format(day.date)}</TableCell>
+                  <TableCell className="whitespace-normal">
+                    {day.recorderName}
+                    {day.singlePersonCount > 0 ? <span className="block text-sm text-muted-foreground">{t("singlePerson")}</span> : null}
+                  </TableCell>
+                  <TableCell className="text-end font-semibold">
+                    <Money minor={day.receivedMinor} currency={day.currencyCode} />
+                  </TableCell>
+                  <TableCell className="text-end">
+                    <Money minor={day.voidedMinor} currency={day.currencyCode} />
+                  </TableCell>
+                  <TableCell className="text-end">
+                    <Money minor={day.returnedMinor} currency={day.currencyCode} />
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {first.days.map((day) => (
-                  <TableRow key={`${day.date}:${day.recorderId}:${day.currencyCode}`}>
-                    <TableCell>{format(day.date)}</TableCell>
-                    <TableCell className="whitespace-normal">
-                      {day.recorderName}
-                      {day.singlePersonCount > 0 ? <span className="block text-sm text-muted-foreground">{t("singlePerson")}</span> : null}
-                    </TableCell>
-                    <TableCell className="text-end font-semibold">
-                      <Money minor={day.receivedMinor} currency={day.currencyCode} />
-                    </TableCell>
-                    <TableCell className="text-end">
-                      <Money minor={day.voidedMinor} currency={day.currencyCode} />
-                    </TableCell>
-                    <TableCell className="text-end">
-                      <Money minor={day.returnedMinor} currency={day.currencyCode} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         </section>
       ) : null}
       <h3 className="text-lg font-bold">{t("entriesTitle")}</h3>
       <ListBody list={list} loadFailed={t("loadFailed")} empty={t("empty")} emptyIcon={BanknoteIcon}>
         {(rows: CashBook["items"]) => (
-          <div className="overflow-x-auto rounded-2xl border">
-            <Table>
-              <caption className="sr-only">{t("entriesTitle")}</caption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("columns.date")}</TableHead>
-                  <TableHead scope="col">{t("columns.recorder")}</TableHead>
-                  <TableHead scope="col">{t("columns.type")}</TableHead>
-                  <TableHead scope="col">{t("columns.student")}</TableHead>
-                  <TableHead scope="col">{t("columns.receipt")}</TableHead>
-                  <TableHead scope="col" className="text-end">{t("columns.amount")}</TableHead>
-                  <TableHead scope="col">{t("columns.status")}</TableHead>
-                  <TableHead scope="col">{t("session.column")}</TableHead>
+          <Table>
+            <caption className="sr-only">{t("entriesTitle")}</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("columns.date")}</TableHead>
+                <TableHead scope="col">{t("columns.recorder")}</TableHead>
+                <TableHead scope="col">{t("columns.type")}</TableHead>
+                <TableHead scope="col">{t("columns.student")}</TableHead>
+                <TableHead scope="col">{t("columns.receipt")}</TableHead>
+                <TableHead scope="col" className="text-end">{t("columns.amount")}</TableHead>
+                <TableHead scope="col">{t("columns.status")}</TableHead>
+                <TableHead scope="col">{t("session.column")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((entry) => (
+                <TableRow key={entry.id}>
+                  <TableCell>{format(entry.date)}</TableCell>
+                  <TableCell className="whitespace-normal">{entry.recorderName}</TableCell>
+                  <TableCell className="whitespace-normal">{t(`entryKinds.${entry.kind}`)}</TableCell>
+                  <TableCell className="whitespace-normal">{entry.studentName}</TableCell>
+                  <TableCell>{entry.receiptNumber ?? ""}</TableCell>
+                  <TableCell className="text-end font-semibold">
+                    <Money minor={entry.amountMinor} currency={entry.currencyCode} />
+                  </TableCell>
+                  <TableCell className="whitespace-normal">
+                    {t(`entryStatus.${entry.status}`)}
+                    {entry.singlePerson ? <span className="block text-sm text-muted-foreground">{t("singlePerson")}</span> : null}
+                  </TableCell>
+                  <TableCell className="whitespace-normal">
+                    {entry.session ? <SessionCell session={entry.session} currency={entry.currencyCode} /> : null}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((entry) => (
-                  <TableRow key={entry.id}>
-                    <TableCell>{format(entry.date)}</TableCell>
-                    <TableCell className="whitespace-normal">{entry.recorderName}</TableCell>
-                    <TableCell className="whitespace-normal">{t(`entryKinds.${entry.kind}`)}</TableCell>
-                    <TableCell className="whitespace-normal">{entry.studentName}</TableCell>
-                    <TableCell>{entry.receiptNumber ?? ""}</TableCell>
-                    <TableCell className="text-end font-semibold">
-                      <Money minor={entry.amountMinor} currency={entry.currencyCode} />
-                    </TableCell>
-                    <TableCell className="whitespace-normal">
-                      {t(`entryStatus.${entry.status}`)}
-                      {entry.singlePerson ? <span className="block text-sm text-muted-foreground">{t("singlePerson")}</span> : null}
-                    </TableCell>
-                    <TableCell className="whitespace-normal">
-                      {entry.session ? <SessionCell session={entry.session} currency={entry.currencyCode} /> : null}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
     </div>

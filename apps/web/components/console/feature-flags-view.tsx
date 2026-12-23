@@ -60,29 +60,27 @@ function FeatureTable({ scope }: { scope: ScopeRef }) {
   const byKey = new Map(overrides.data.map((o) => [o.featureKey, o]));
 
   return (
-    <div className="rounded-2xl border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t("featureFlags.feature")}</TableHead>
-            <TableHead>{t("featureFlags.default")}</TableHead>
-            <TableHead className="w-48">{t("featureFlags.override")}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {definitions.data.features.map((feature) => (
-            <FeatureRow
-              key={feature.key}
-              scope={scope}
-              featureKey={feature.key}
-              description={feature.description}
-              defaultEnabled={feature.defaultEnabled}
-              current={byKey.get(feature.key)?.enabled}
-            />
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>{t("featureFlags.feature")}</TableHead>
+          <TableHead>{t("featureFlags.default")}</TableHead>
+          <TableHead className="w-48">{t("featureFlags.override")}</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {definitions.data.features.map((feature) => (
+          <FeatureRow
+            key={feature.key}
+            scope={scope}
+            featureKey={feature.key}
+            description={feature.description}
+            defaultEnabled={feature.defaultEnabled}
+            current={byKey.get(feature.key)?.enabled}
+          />
+        ))}
+      </TableBody>
+    </Table>
   );
 }
 

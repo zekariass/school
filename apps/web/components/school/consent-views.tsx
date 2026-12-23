@@ -59,15 +59,13 @@ export function ClassConsentTab({ cls }: { cls: ClassView }) {
   });
 
   return (
-    <Card className="shadow-none">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <ShieldCheckIcon className="size-5" aria-hidden />
-          {t("title")}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <p className="text-sm text-muted-foreground">{t("intro")}</p>
+    <section className="flex flex-col gap-4">
+      <h2 className="flex items-center gap-2 font-heading text-heading font-bold">
+        <ShieldCheckIcon className="size-5 text-brand" aria-hidden />
+        {t("title")}
+      </h2>
+      <p className="text-callout text-muted-foreground">{t("intro")}</p>
+      <div className="flex flex-col gap-4">
         {rows.isPending ? (
           <LoadingRows rows={4} />
         ) : rows.isError ? (
@@ -98,8 +96,8 @@ export function ClassConsentTab({ cls }: { cls: ClassView }) {
             </TableBody>
           </Table>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 

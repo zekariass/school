@@ -91,62 +91,58 @@ export function Totals({
       ) : (
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-semibold">{t("delivery.perProvider")}</h2>
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("delivery.provider")}</TableHead>
-                  <TableHead>{t("delivery.country")}</TableHead>
-                  {(["accepted", "delivered", "undelivered", "rejected", "failed", "refused"] as const).map((s) => (
-                    <TableHead key={s} className="text-end">
-                      {t(`delivery.status.${s}`)}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {totals.rows.map((r) => (
-                  <TableRow key={`${r.providerId}|${r.countryCode}`}>
-                    <TableCell className="font-mono text-sm">{r.providerId || "—"}</TableCell>
-                    <TableCell className="font-mono text-sm">{r.countryCode || "—"}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.accepted}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.delivered}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.undelivered}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.rejected}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.failed}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.refused}</TableCell>
-                  </TableRow>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("delivery.provider")}</TableHead>
+                <TableHead>{t("delivery.country")}</TableHead>
+                {(["accepted", "delivered", "undelivered", "rejected", "failed", "refused"] as const).map((s) => (
+                  <TableHead key={s} className="text-end">
+                    {t(`delivery.status.${s}`)}
+                  </TableHead>
                 ))}
-              </TableBody>
-            </Table>
-          </div>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {totals.rows.map((r) => (
+                <TableRow key={`${r.providerId}|${r.countryCode}`}>
+                  <TableCell className="font-mono text-sm">{r.providerId || "—"}</TableCell>
+                  <TableCell className="font-mono text-sm">{r.countryCode || "—"}</TableCell>
+                  <TableCell className="text-end tabular-nums">{r.accepted}</TableCell>
+                  <TableCell className="text-end tabular-nums">{r.delivered}</TableCell>
+                  <TableCell className="text-end tabular-nums">{r.undelivered}</TableCell>
+                  <TableCell className="text-end tabular-nums">{r.rejected}</TableCell>
+                  <TableCell className="text-end tabular-nums">{r.failed}</TableCell>
+                  <TableCell className="text-end tabular-nums">{r.refused}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </section>
       )}
       {errors.length > 0 ? (
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-semibold">{t("delivery.reasons")}</h2>
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("delivery.provider")}</TableHead>
-                  <TableHead>{t("delivery.country")}</TableHead>
-                  <TableHead>{t("delivery.reason")}</TableHead>
-                  <TableHead className="text-end">{t("delivery.count")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("delivery.provider")}</TableHead>
+                <TableHead>{t("delivery.country")}</TableHead>
+                <TableHead>{t("delivery.reason")}</TableHead>
+                <TableHead className="text-end">{t("delivery.count")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {errors.map((e) => (
+                <TableRow key={`${e.providerId}|${e.countryCode}|${e.errorCode}`}>
+                  <TableCell className="font-mono text-sm">{e.providerId || "—"}</TableCell>
+                  <TableCell className="font-mono text-sm">{e.countryCode || "—"}</TableCell>
+                  <TableCell className="font-mono text-sm">{e.errorCode}</TableCell>
+                  <TableCell className="text-end tabular-nums">{e.count}</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {errors.map((e) => (
-                  <TableRow key={`${e.providerId}|${e.countryCode}|${e.errorCode}`}>
-                    <TableCell className="font-mono text-sm">{e.providerId || "—"}</TableCell>
-                    <TableCell className="font-mono text-sm">{e.countryCode || "—"}</TableCell>
-                    <TableCell className="font-mono text-sm">{e.errorCode}</TableCell>
-                    <TableCell className="text-end tabular-nums">{e.count}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         </section>
       ) : null}
     </div>

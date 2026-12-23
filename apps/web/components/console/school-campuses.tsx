@@ -56,43 +56,41 @@ export function SchoolCampuses({ school }: { school: School }) {
       ) : rows.length === 0 ? (
         <EmptyNotice>{t("campuses.empty")}</EmptyNotice>
       ) : (
-        <div className="rounded-2xl border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("fields.name")}</TableHead>
-                <TableHead>{t("fields.code")}</TableHead>
-                <TableHead>{t("fields.timezone")}</TableHead>
-                <TableHead>{t("fields.status")}</TableHead>
-                <TableHead className="w-12" />
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("fields.name")}</TableHead>
+              <TableHead>{t("fields.code")}</TableHead>
+              <TableHead>{t("fields.timezone")}</TableHead>
+              <TableHead>{t("fields.status")}</TableHead>
+              <TableHead className="w-12" />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((campus) => (
+              <TableRow key={campus.id}>
+                <TableCell className="font-semibold">{campus.name}</TableCell>
+                <TableCell className="font-mono text-sm">{campus.code ?? "—"}</TableCell>
+                <TableCell>{campus.timezone ?? school.timezone}</TableCell>
+                <TableCell>
+                  <StatusBadge status={campus.status} />
+                </TableCell>
+                <TableCell>
+                  {canManage ? (
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label={t("campuses.edit", { name: campus.name })}
+                      onClick={() => setEditing(campus)}
+                    >
+                      <PencilIcon className="size-4" aria-hidden />
+                    </Button>
+                  ) : null}
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((campus) => (
-                <TableRow key={campus.id}>
-                  <TableCell className="font-semibold">{campus.name}</TableCell>
-                  <TableCell className="font-mono text-sm">{campus.code ?? "—"}</TableCell>
-                  <TableCell>{campus.timezone ?? school.timezone}</TableCell>
-                  <TableCell>
-                    <StatusBadge status={campus.status} />
-                  </TableCell>
-                  <TableCell>
-                    {canManage ? (
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        aria-label={t("campuses.edit", { name: campus.name })}
-                        onClick={() => setEditing(campus)}
-                      >
-                        <PencilIcon className="size-4" aria-hidden />
-                      </Button>
-                    ) : null}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+        </Table>
       )}
 
       {editing !== null ? (

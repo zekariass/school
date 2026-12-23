@@ -99,27 +99,25 @@ function Monthly() {
         <EmptyNotice>{t("empty")}</EmptyNotice>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border">
-            <Table data-testid="staff-monthly-table">
-              <caption className="sr-only">{t("monthlyCaption")}</caption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("name")}</TableHead>
-                  <TableHead scope="col">{t("role")}</TableHead>
-                  <Counters head />
+          <Table data-testid="staff-monthly-table">
+            <caption className="sr-only">{t("monthlyCaption")}</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("name")}</TableHead>
+                <TableHead scope="col">{t("role")}</TableHead>
+                <Counters head />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={row.staffId}>
+                  <TableCell className="font-medium">{row.displayName}</TableCell>
+                  <TableCell>{[typeLabel(row.staffType), row.jobTitle].filter(Boolean).join(" · ")}</TableCell>
+                  <Counters row={row} />
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={row.staffId}>
-                    <TableCell className="font-medium">{row.displayName}</TableCell>
-                    <TableCell>{[typeLabel(row.staffType), row.jobTitle].filter(Boolean).join(" · ")}</TableCell>
-                    <Counters row={row} />
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
           <LoadMore hasMore={!!report.hasNextPage} loading={report.isFetchingNextPage} onClick={() => void report.fetchNextPage()} />
         </>
       )}
@@ -176,25 +174,23 @@ function Daily() {
       ) : rows.length === 0 ? (
         <EmptyNotice>{t("empty")}</EmptyNotice>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border">
-          <Table data-testid="staff-daily-table">
-            <caption className="sr-only">{t("dailyCaption")}</caption>
-            <TableHeader>
-              <TableRow>
-                <TableHead scope="col">{t("date")}</TableHead>
-                <Counters head />
+        <Table data-testid="staff-daily-table">
+          <caption className="sr-only">{t("dailyCaption")}</caption>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">{t("date")}</TableHead>
+              <Counters head />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((row) => (
+              <TableRow key={row.date}>
+                <TableCell className="font-medium tabular-nums">{row.date}</TableCell>
+                <Counters row={row} />
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((row) => (
-                <TableRow key={row.date}>
-                  <TableCell className="font-medium tabular-nums">{row.date}</TableCell>
-                  <Counters row={row} />
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+        </Table>
       )}
     </div>
   );

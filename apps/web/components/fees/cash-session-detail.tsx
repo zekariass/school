@@ -219,36 +219,34 @@ function SessionPayments({ sessionId }: { sessionId: string }) {
       </h3>
       <ListBody list={list} loadFailed={t("loadFailed")} empty={t("noPayments")} emptyIcon={CalculatorIcon}>
         {(rows: ManualPayment[]) => (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("columns.received")}</TableHead>
-                  <TableHead>{t("columns.student")}</TableHead>
-                  <TableHead className="text-end">{t("columns.amount")}</TableHead>
-                  <TableHead>{t("columns.status")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("columns.received")}</TableHead>
+                <TableHead>{t("columns.student")}</TableHead>
+                <TableHead className="text-end">{t("columns.amount")}</TableHead>
+                <TableHead>{t("columns.status")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((payment) => (
+                <TableRow key={payment.id}>
+                  <TableCell>{format(payment.receivedOn)}</TableCell>
+                  <TableCell className="whitespace-normal">
+                    <Link href={`${base}/payments/${payment.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
+                      {payment.studentName}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="text-end font-semibold">
+                    <Money minor={payment.amountMinor} currency={payment.currencyCode} />
+                  </TableCell>
+                  <TableCell>
+                    <PaymentStatusBadge status={payment.status} />
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((payment) => (
-                  <TableRow key={payment.id}>
-                    <TableCell>{format(payment.receivedOn)}</TableCell>
-                    <TableCell className="whitespace-normal">
-                      <Link href={`${base}/payments/${payment.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
-                        {payment.studentName}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="text-end font-semibold">
-                      <Money minor={payment.amountMinor} currency={payment.currencyCode} />
-                    </TableCell>
-                    <TableCell>
-                      <PaymentStatusBadge status={payment.status} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
     </section>

@@ -108,30 +108,28 @@ export function AuditCounts({ filters }: { filters: AuditFilterValues }) {
       ) : counts.data.length === 0 ? (
         <EmptyNotice>{t("audit.counts.empty")}</EmptyNotice>
       ) : (
-        <div className="rounded-2xl border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("audit.action")}</TableHead>
-                <TableHead className="text-end">{t("audit.counts.success")}</TableHead>
-                <TableHead className="text-end">{t("audit.counts.denied")}</TableHead>
-                <TableHead className="text-end">{t("audit.counts.failure")}</TableHead>
-                <TableHead className="text-end">{t("audit.counts.total")}</TableHead>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("audit.action")}</TableHead>
+              <TableHead className="text-end">{t("audit.counts.success")}</TableHead>
+              <TableHead className="text-end">{t("audit.counts.denied")}</TableHead>
+              <TableHead className="text-end">{t("audit.counts.failure")}</TableHead>
+              <TableHead className="text-end">{t("audit.counts.total")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {counts.data.map((row) => (
+              <TableRow key={row.action}>
+                <TableCell className="font-mono text-sm">{row.action}</TableCell>
+                <TableCell className="text-end tabular-nums">{row.success}</TableCell>
+                <TableCell className="text-end tabular-nums">{row.denied}</TableCell>
+                <TableCell className="text-end tabular-nums">{row.failure}</TableCell>
+                <TableCell className="text-end font-semibold tabular-nums">{row.total}</TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {counts.data.map((row) => (
-                <TableRow key={row.action}>
-                  <TableCell className="font-mono text-sm">{row.action}</TableCell>
-                  <TableCell className="text-end tabular-nums">{row.success}</TableCell>
-                  <TableCell className="text-end tabular-nums">{row.denied}</TableCell>
-                  <TableCell className="text-end tabular-nums">{row.failure}</TableCell>
-                  <TableCell className="text-end font-semibold tabular-nums">{row.total}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+        </Table>
       )}
     </section>
   );
@@ -274,25 +272,23 @@ function AuditList({
 
   return (
     <>
-      <div className="rounded-2xl border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("audit.when")}</TableHead>
-              <TableHead>{t("audit.action")}</TableHead>
-              <TableHead>{t("audit.outcome")}</TableHead>
-              <TableHead>{t("audit.actor")}</TableHead>
-              <TableHead>{t("audit.school")}</TableHead>
-              <TableHead>{t("audit.target")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((entry) => (
-              <AuditRow key={entry.id} entry={entry} filters={filters} timeZone={timeZone} onApply={onApply} />
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t("audit.when")}</TableHead>
+            <TableHead>{t("audit.action")}</TableHead>
+            <TableHead>{t("audit.outcome")}</TableHead>
+            <TableHead>{t("audit.actor")}</TableHead>
+            <TableHead>{t("audit.school")}</TableHead>
+            <TableHead>{t("audit.target")}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((entry) => (
+            <AuditRow key={entry.id} entry={entry} filters={filters} timeZone={timeZone} onApply={onApply} />
+          ))}
+        </TableBody>
+      </Table>
       <LoadMore
         hasMore={!!audit.hasNextPage}
         loading={audit.isFetchingNextPage}

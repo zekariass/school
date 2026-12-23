@@ -149,30 +149,28 @@ function ChannelTable({ report }: { report: ReportSummary }) {
   return (
     <section className="flex flex-col gap-2" aria-label={t("channelsTitle")}>
       <h2 className="text-lg font-bold">{t("channelsTitle")}</h2>
-      <div className="overflow-x-auto rounded-2xl border">
-        <Table data-testid="channel-table">
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col" />
-              <TableHead scope="col" className="text-end">{t("sent")}</TableHead>
-              <TableHead scope="col" className="text-end">{t("channelFailed")}</TableHead>
-              <TableHead scope="col" className="text-end">{t("skipped")}</TableHead>
-              <TableHead scope="col" className="text-end">{t("pending")}</TableHead>
+      <Table data-testid="channel-table">
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col" />
+            <TableHead scope="col" className="text-end">{t("sent")}</TableHead>
+            <TableHead scope="col" className="text-end">{t("channelFailed")}</TableHead>
+            <TableHead scope="col" className="text-end">{t("skipped")}</TableHead>
+            <TableHead scope="col" className="text-end">{t("pending")}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map(({ key, counts }) => (
+            <TableRow key={key} data-testid={`channel-${key}`}>
+              <TableHead scope="row" className="font-semibold">{t(`channel.${key}`)}</TableHead>
+              <TableCell className="text-end tabular-nums">{counts.sent}</TableCell>
+              <TableCell className={cn("text-end tabular-nums", counts.failed > 0 && "font-bold text-destructive")}>{counts.failed}</TableCell>
+              <TableCell className="text-end tabular-nums">{counts.skipped}</TableCell>
+              <TableCell className="text-end tabular-nums">{counts.pending}</TableCell>
             </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map(({ key, counts }) => (
-              <TableRow key={key} data-testid={`channel-${key}`}>
-                <TableHead scope="row" className="font-semibold">{t(`channel.${key}`)}</TableHead>
-                <TableCell className="text-end tabular-nums">{counts.sent}</TableCell>
-                <TableCell className={cn("text-end tabular-nums", counts.failed > 0 && "font-bold text-destructive")}>{counts.failed}</TableCell>
-                <TableCell className="text-end tabular-nums">{counts.skipped}</TableCell>
-                <TableCell className="text-end tabular-nums">{counts.pending}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+          ))}
+        </TableBody>
+      </Table>
     </section>
   );
 }
@@ -286,54 +284,52 @@ function RecipientTable({ schoolId, announcementId, requiresAcknowledgement }: {
         <EmptyNotice>{t("table.empty")}</EmptyNotice>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border">
-            <Table data-testid="recipient-table">
-              <caption className="sr-only">{t("table.caption")}</caption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("table.name")}</TableHead>
-                  <TableHead scope="col">{t("table.role")}</TableHead>
-                  <TableHead scope="col">{t("table.contact")}</TableHead>
-                  <TableHead scope="col">{t("table.push")}</TableHead>
-                  <TableHead scope="col">{t("table.email")}</TableHead>
-                  <TableHead scope="col">{t("table.sms")}</TableHead>
-                  <TableHead scope="col">{t("table.read")}</TableHead>
-                  {requiresAcknowledgement ? <TableHead scope="col">{t("table.acknowledged")}</TableHead> : null}
+          <Table data-testid="recipient-table">
+            <caption className="sr-only">{t("table.caption")}</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("table.name")}</TableHead>
+                <TableHead scope="col">{t("table.role")}</TableHead>
+                <TableHead scope="col">{t("table.contact")}</TableHead>
+                <TableHead scope="col">{t("table.push")}</TableHead>
+                <TableHead scope="col">{t("table.email")}</TableHead>
+                <TableHead scope="col">{t("table.sms")}</TableHead>
+                <TableHead scope="col">{t("table.read")}</TableHead>
+                {requiresAcknowledgement ? <TableHead scope="col">{t("table.acknowledged")}</TableHead> : null}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((r) => (
+                <TableRow key={r.userId} data-testid="recipient-row">
+                  <TableCell className="min-w-40 font-medium">
+                    {r.displayName}
+                    {r.viaStudentName ? <span className="block text-xs font-normal text-muted-foreground">{t("table.child")}: {r.viaStudentName}</span> : null}
+                  </TableCell>
+                  <TableCell>{t(`roles.${r.role}`)}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground">
+                    {r.maskedPhone ? <span className="block">{r.maskedPhone}</span> : null}
+                    {r.maskedEmail ? <span className="block">{r.maskedEmail}</span> : null}
+                  </TableCell>
+                  <StateCell state={r.push} />
+                  <StateCell state={r.email} />
+                  <StateCell state={r.sms} />
+                  <TableCell>{r.readAt ? format(r.readAt) : <span className="text-muted-foreground">{t("table.notYet")}</span>}</TableCell>
+                  {requiresAcknowledgement ? (
+                    <TableCell>
+                      {r.acknowledgedAt ? (
+                        <>
+                          {format(r.acknowledgedAt)}
+                          {typeof r.acknowledgedRevision === "number" ? <span className="block text-xs text-muted-foreground">{t("table.version", { revision: r.acknowledgedRevision })}</span> : null}
+                        </>
+                      ) : (
+                        <span className="text-muted-foreground">{t("table.notYet")}</span>
+                      )}
+                    </TableCell>
+                  ) : null}
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((r) => (
-                  <TableRow key={r.userId} data-testid="recipient-row">
-                    <TableCell className="min-w-40 font-medium">
-                      {r.displayName}
-                      {r.viaStudentName ? <span className="block text-xs font-normal text-muted-foreground">{t("table.child")}: {r.viaStudentName}</span> : null}
-                    </TableCell>
-                    <TableCell>{t(`roles.${r.role}`)}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {r.maskedPhone ? <span className="block">{r.maskedPhone}</span> : null}
-                      {r.maskedEmail ? <span className="block">{r.maskedEmail}</span> : null}
-                    </TableCell>
-                    <StateCell state={r.push} />
-                    <StateCell state={r.email} />
-                    <StateCell state={r.sms} />
-                    <TableCell>{r.readAt ? format(r.readAt) : <span className="text-muted-foreground">{t("table.notYet")}</span>}</TableCell>
-                    {requiresAcknowledgement ? (
-                      <TableCell>
-                        {r.acknowledgedAt ? (
-                          <>
-                            {format(r.acknowledgedAt)}
-                            {typeof r.acknowledgedRevision === "number" ? <span className="block text-xs text-muted-foreground">{t("table.version", { revision: r.acknowledgedRevision })}</span> : null}
-                          </>
-                        ) : (
-                          <span className="text-muted-foreground">{t("table.notYet")}</span>
-                        )}
-                      </TableCell>
-                    ) : null}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
           <LoadMore hasMore={!!query.hasNextPage} loading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()} />
         </>
       )}

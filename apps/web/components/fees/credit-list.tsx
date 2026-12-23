@@ -101,44 +101,42 @@ function Applications({ status, studentId }: { status: CreditApplicationStatus |
   return (
     <ListBody list={list} loadFailed={t("loadFailed")} empty={status === "PENDING" ? t("emptyPendingApplications") : t("empty")} emptyIcon={HandCoinsIcon}>
       {(rows: CreditApplication[]) => (
-        <div className="rounded-2xl border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("columns.requested")}</TableHead>
-                <TableHead>{t("columns.student")}</TableHead>
-                <TableHead>{t("columns.invoice")}</TableHead>
-                <TableHead className="text-end">{t("columns.amount")}</TableHead>
-                <TableHead>{t("columns.requestedBy")}</TableHead>
-                <TableHead>{t("columns.status")}</TableHead>
-                <TableHead className="text-end">{t("columns.actions")}</TableHead>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("columns.requested")}</TableHead>
+              <TableHead>{t("columns.student")}</TableHead>
+              <TableHead>{t("columns.invoice")}</TableHead>
+              <TableHead className="text-end">{t("columns.amount")}</TableHead>
+              <TableHead>{t("columns.requestedBy")}</TableHead>
+              <TableHead>{t("columns.status")}</TableHead>
+              <TableHead className="text-end">{t("columns.actions")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((row) => (
+              <TableRow key={row.id}>
+                <TableCell>{formatInstant(row.requestedAt)}</TableCell>
+                <TableCell className="font-semibold whitespace-normal">{row.studentName}</TableCell>
+                <TableCell>{row.invoiceNumber}</TableCell>
+                <TableCell className="text-end font-semibold">
+                  <Money minor={row.amountMinor} currency={row.currencyCode} />
+                </TableCell>
+                <TableCell className="whitespace-normal">{row.requestedByName}</TableCell>
+                <TableCell>
+                  <CreditStatusBadge status={row.status} />
+                </TableCell>
+                <TableCell className="text-end">
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={`${base}/credit/applications/${row.id}`} aria-label={t("openUseNamed", { name: row.studentName })}>
+                      {t("open")}
+                    </Link>
+                  </Button>
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((row) => (
-                <TableRow key={row.id}>
-                  <TableCell>{formatInstant(row.requestedAt)}</TableCell>
-                  <TableCell className="font-semibold whitespace-normal">{row.studentName}</TableCell>
-                  <TableCell>{row.invoiceNumber}</TableCell>
-                  <TableCell className="text-end font-semibold">
-                    <Money minor={row.amountMinor} currency={row.currencyCode} />
-                  </TableCell>
-                  <TableCell className="whitespace-normal">{row.requestedByName}</TableCell>
-                  <TableCell>
-                    <CreditStatusBadge status={row.status} />
-                  </TableCell>
-                  <TableCell className="text-end">
-                    <Button asChild size="sm" variant="outline">
-                      <Link href={`${base}/credit/applications/${row.id}`} aria-label={t("openUseNamed", { name: row.studentName })}>
-                        {t("open")}
-                      </Link>
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+        </Table>
       )}
     </ListBody>
   );
@@ -156,44 +154,42 @@ function Returns({ status, studentId }: { status: CreditReturnStatus | ""; stude
   return (
     <ListBody list={list} loadFailed={t("loadFailed")} empty={status === "PENDING" ? t("emptyPendingReturns") : t("empty")} emptyIcon={HandCoinsIcon}>
       {(rows: CreditReturn[]) => (
-        <div className="rounded-2xl border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("columns.returned")}</TableHead>
-                <TableHead>{t("columns.student")}</TableHead>
-                <TableHead>{t("columns.method")}</TableHead>
-                <TableHead className="text-end">{t("columns.amount")}</TableHead>
-                <TableHead>{t("columns.recordedBy")}</TableHead>
-                <TableHead>{t("columns.status")}</TableHead>
-                <TableHead className="text-end">{t("columns.actions")}</TableHead>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("columns.returned")}</TableHead>
+              <TableHead>{t("columns.student")}</TableHead>
+              <TableHead>{t("columns.method")}</TableHead>
+              <TableHead className="text-end">{t("columns.amount")}</TableHead>
+              <TableHead>{t("columns.recordedBy")}</TableHead>
+              <TableHead>{t("columns.status")}</TableHead>
+              <TableHead className="text-end">{t("columns.actions")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((row) => (
+              <TableRow key={row.id}>
+                <TableCell>{format(row.returnedOn)}</TableCell>
+                <TableCell className="font-semibold whitespace-normal">{row.studentName}</TableCell>
+                <TableCell className="whitespace-normal">{tm(row.method)}</TableCell>
+                <TableCell className="text-end font-semibold">
+                  <Money minor={row.amountMinor} currency={row.currencyCode} />
+                </TableCell>
+                <TableCell className="whitespace-normal">{row.recordedByName}</TableCell>
+                <TableCell>
+                  <CreditStatusBadge status={row.status} />
+                </TableCell>
+                <TableCell className="text-end">
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={`${base}/credit/returns/${row.id}`} aria-label={t("openReturnNamed", { name: row.studentName })}>
+                      {t("open")}
+                    </Link>
+                  </Button>
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((row) => (
-                <TableRow key={row.id}>
-                  <TableCell>{format(row.returnedOn)}</TableCell>
-                  <TableCell className="font-semibold whitespace-normal">{row.studentName}</TableCell>
-                  <TableCell className="whitespace-normal">{tm(row.method)}</TableCell>
-                  <TableCell className="text-end font-semibold">
-                    <Money minor={row.amountMinor} currency={row.currencyCode} />
-                  </TableCell>
-                  <TableCell className="whitespace-normal">{row.recordedByName}</TableCell>
-                  <TableCell>
-                    <CreditStatusBadge status={row.status} />
-                  </TableCell>
-                  <TableCell className="text-end">
-                    <Button asChild size="sm" variant="outline">
-                      <Link href={`${base}/credit/returns/${row.id}`} aria-label={t("openReturnNamed", { name: row.studentName })}>
-                        {t("open")}
-                      </Link>
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+        </Table>
       )}
     </ListBody>
   );

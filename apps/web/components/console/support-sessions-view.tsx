@@ -168,25 +168,23 @@ export function OversightTable({ filters, zone }: { filters: OversightFilters; z
   if (rows.length === 0) return <EmptyNotice>{t("support.oversight.empty")}</EmptyNotice>;
   return (
     <>
-      <div className="rounded-2xl border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("support.oversight.opened")}</TableHead>
-              <TableHead>{t("support.oversight.agent")}</TableHead>
-              <TableHead>{t("support.oversight.target")}</TableHead>
-              <TableHead>{t("support.oversight.reason")}</TableHead>
-              <TableHead>{t("support.oversight.state")}</TableHead>
-              <TableHead className="text-end">{t("support.oversight.reads")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((row) => (
-              <OversightRow key={row.id} row={row} zone={zone} />
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t("support.oversight.opened")}</TableHead>
+            <TableHead>{t("support.oversight.agent")}</TableHead>
+            <TableHead>{t("support.oversight.target")}</TableHead>
+            <TableHead>{t("support.oversight.reason")}</TableHead>
+            <TableHead>{t("support.oversight.state")}</TableHead>
+            <TableHead className="text-end">{t("support.oversight.reads")}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => (
+            <OversightRow key={row.id} row={row} zone={zone} />
+          ))}
+        </TableBody>
+      </Table>
       <LoadMore hasMore={!!list.hasNextPage} loading={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()} />
     </>
   );

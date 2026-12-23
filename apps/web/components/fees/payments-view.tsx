@@ -67,44 +67,42 @@ export function PaymentsView() {
 
       <ListBody list={list} loadFailed={t("loadFailed")} empty={status === "PENDING" ? t("emptyPending") : t("empty")} emptyIcon={BanknoteIcon}>
         {(rows: ManualPayment[]) => (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("columns.received")}</TableHead>
-                  <TableHead>{t("columns.student")}</TableHead>
-                  <TableHead>{t("columns.method")}</TableHead>
-                  <TableHead className="text-end">{t("columns.amount")}</TableHead>
-                  <TableHead>{t("columns.recordedBy")}</TableHead>
-                  <TableHead>{t("columns.status")}</TableHead>
-                  <TableHead className="text-end">{t("columns.actions")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("columns.received")}</TableHead>
+                <TableHead>{t("columns.student")}</TableHead>
+                <TableHead>{t("columns.method")}</TableHead>
+                <TableHead className="text-end">{t("columns.amount")}</TableHead>
+                <TableHead>{t("columns.recordedBy")}</TableHead>
+                <TableHead>{t("columns.status")}</TableHead>
+                <TableHead className="text-end">{t("columns.actions")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((payment) => (
+                <TableRow key={payment.id}>
+                  <TableCell>{format(payment.receivedOn)}</TableCell>
+                  <TableCell className="font-semibold whitespace-normal">{payment.studentName}</TableCell>
+                  <TableCell className="whitespace-normal">{tm(payment.method)}</TableCell>
+                  <TableCell className="text-end font-semibold">
+                    <Money minor={payment.amountMinor} currency={payment.currencyCode} />
+                  </TableCell>
+                  <TableCell className="whitespace-normal">{payment.recordedByName}</TableCell>
+                  <TableCell>
+                    <PaymentStatusBadge status={payment.status} />
+                  </TableCell>
+                  <TableCell className="text-end">
+                    <Button asChild size="sm" variant="outline">
+                      <Link href={`${base}/payments/${payment.id}`} aria-label={t("openNamed", { name: payment.studentName })}>
+                        {t("open")}
+                      </Link>
+                    </Button>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((payment) => (
-                  <TableRow key={payment.id}>
-                    <TableCell>{format(payment.receivedOn)}</TableCell>
-                    <TableCell className="font-semibold whitespace-normal">{payment.studentName}</TableCell>
-                    <TableCell className="whitespace-normal">{tm(payment.method)}</TableCell>
-                    <TableCell className="text-end font-semibold">
-                      <Money minor={payment.amountMinor} currency={payment.currencyCode} />
-                    </TableCell>
-                    <TableCell className="whitespace-normal">{payment.recordedByName}</TableCell>
-                    <TableCell>
-                      <PaymentStatusBadge status={payment.status} />
-                    </TableCell>
-                    <TableCell className="text-end">
-                      <Button asChild size="sm" variant="outline">
-                        <Link href={`${base}/payments/${payment.id}`} aria-label={t("openNamed", { name: payment.studentName })}>
-                          {t("open")}
-                        </Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
     </div>

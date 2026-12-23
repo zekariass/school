@@ -105,59 +105,57 @@ export function DailyDashboard() {
       {rows.length === 0 ? (
         <EmptyNotice>{onlyNotTaken && dashboard.data.pages.some((p) => p.classes.items.length > 0) ? t("dashboard.noneNotTaken") : t("dashboard.none")}</EmptyNotice>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border">
-          <Table data-testid="dashboard-table">
-            <caption className="sr-only">{t("dashboard.caption")}</caption>
-            <TableHeader>
-              <TableRow>
-                <TableHead scope="col">{t("dashboard.class")}</TableHead>
-                <TableHead scope="col">{t("dashboard.state")}</TableHead>
-                <TableHead scope="col" className="text-end">{t("dashboard.students")}</TableHead>
-                <TableHead scope="col" className="text-end">{t("dashboard.present")}</TableHead>
-                <TableHead scope="col" className="text-end">{t("dashboard.absent")}</TableHead>
-                <TableHead scope="col" className="text-end">{t("dashboard.late")}</TableHead>
-                <TableHead scope="col" className="text-end">{t("dashboard.excused")}</TableHead>
-                <TableHead scope="col" className="text-end">{t("dashboard.leftEarly")}</TableHead>
-                <TableHead scope="col" className="text-end">{t("dashboard.unmarked")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((row) => {
-                const state = dashboardState(row);
-                return (
-                  <TableRow key={row.classId} data-testid={`dashboard-row-${row.classId}`} data-state={state}>
-                    <TableCell className="font-medium">
-                      <Link
-                        href={`${base}/${row.classId}?${rollQuery}`}
-                        className="inline-flex min-h-11 min-w-6 items-center text-brand hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-                        aria-label={`${row.className}: ${t("dashboard.open")}`}
-                      >
-                        {row.className}
-                      </Link>
-                      {subjectLabel(row) ? (
-                        <span className="block text-sm font-normal text-muted-foreground" data-testid={`dashboard-subject-${row.classId}`}>
-                          {subjectLabel(row)}
-                        </span>
-                      ) : null}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={state === "taken" ? "secondary" : state === "notTaken" ? "outline" : "ghost"} className={cn(state === "notTaken" && "border-warning text-foreground")}>
-                        {t(state === "taken" ? "dashboard.taken" : state === "notTaken" ? "dashboard.notTaken" : "dashboard.empty")}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-end tabular-nums">{row.students ?? 0}</TableCell>
-                    <Count value={row.present} state={state} />
-                    <Count value={row.absent} state={state} />
-                    <Count value={row.late} state={state} />
-                    <Count value={row.excused} state={state} />
-                    <Count value={row.leftEarly} state={state} />
-                    <Count value={row.unmarked} state={state} />
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
+        <Table data-testid="dashboard-table">
+          <caption className="sr-only">{t("dashboard.caption")}</caption>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">{t("dashboard.class")}</TableHead>
+              <TableHead scope="col">{t("dashboard.state")}</TableHead>
+              <TableHead scope="col" className="text-end">{t("dashboard.students")}</TableHead>
+              <TableHead scope="col" className="text-end">{t("dashboard.present")}</TableHead>
+              <TableHead scope="col" className="text-end">{t("dashboard.absent")}</TableHead>
+              <TableHead scope="col" className="text-end">{t("dashboard.late")}</TableHead>
+              <TableHead scope="col" className="text-end">{t("dashboard.excused")}</TableHead>
+              <TableHead scope="col" className="text-end">{t("dashboard.leftEarly")}</TableHead>
+              <TableHead scope="col" className="text-end">{t("dashboard.unmarked")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((row) => {
+              const state = dashboardState(row);
+              return (
+                <TableRow key={row.classId} data-testid={`dashboard-row-${row.classId}`} data-state={state}>
+                  <TableCell className="font-medium">
+                    <Link
+                      href={`${base}/${row.classId}?${rollQuery}`}
+                      className="inline-flex min-h-11 min-w-6 items-center text-brand hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                      aria-label={`${row.className}: ${t("dashboard.open")}`}
+                    >
+                      {row.className}
+                    </Link>
+                    {subjectLabel(row) ? (
+                      <span className="block text-sm font-normal text-muted-foreground" data-testid={`dashboard-subject-${row.classId}`}>
+                        {subjectLabel(row)}
+                      </span>
+                    ) : null}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={state === "taken" ? "secondary" : state === "notTaken" ? "outline" : "ghost"} className={cn(state === "notTaken" && "border-warning text-foreground")}>
+                      {t(state === "taken" ? "dashboard.taken" : state === "notTaken" ? "dashboard.notTaken" : "dashboard.empty")}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-end tabular-nums">{row.students ?? 0}</TableCell>
+                  <Count value={row.present} state={state} />
+                  <Count value={row.absent} state={state} />
+                  <Count value={row.late} state={state} />
+                  <Count value={row.excused} state={state} />
+                  <Count value={row.leftEarly} state={state} />
+                  <Count value={row.unmarked} state={state} />
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
       )}
       <LoadMore hasMore={!!dashboard.hasNextPage} loading={dashboard.isFetchingNextPage} onClick={() => void dashboard.fetchNextPage()} />
     </div>

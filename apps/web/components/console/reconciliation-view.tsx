@@ -526,39 +526,37 @@ function Runs() {
       </div>
       <ListBody list={list} loadFailed={t("loadFailed")} empty={t("empty")} emptyIcon={ClockIcon}>
         {(rows: Run[]) => (
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("requested")}</TableHead>
-                  <TableHead>{t("failure")}</TableHead>
-                  <TableHead className="text-end">{t("checked")}</TableHead>
-                  <TableHead className="text-end">{t("applied")}</TableHead>
-                  <TableHead className="text-end">{t("found")}</TableHead>
-                  <TableHead className="text-end">{t("errors")}</TableHead>
-                  <TableHead className="text-end">{t("deferred")}</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("requested")}</TableHead>
+                <TableHead>{t("failure")}</TableHead>
+                <TableHead className="text-end">{t("checked")}</TableHead>
+                <TableHead className="text-end">{t("applied")}</TableHead>
+                <TableHead className="text-end">{t("found")}</TableHead>
+                <TableHead className="text-end">{t("errors")}</TableHead>
+                <TableHead className="text-end">{t("deferred")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((r) => (
+                <TableRow key={r.id}>
+                  <TableCell className="whitespace-normal">
+                    <span className="block font-semibold">{format(r.requestedAt)}</span>
+                    <span className="text-sm text-muted-foreground">
+                      {t(`trigger.${r.trigger}`)} · {t(`status.${r.status}`)}
+                    </span>
+                  </TableCell>
+                  <TableCell className="font-mono text-sm">{r.failureCode ?? "—"}</TableCell>
+                  <TableCell className="text-end tabular-nums">{r.checked}</TableCell>
+                  <TableCell className="text-end tabular-nums">{r.applied}</TableCell>
+                  <TableCell className="text-end tabular-nums">{r.discrepancies}</TableCell>
+                  <TableCell className="text-end tabular-nums">{r.providerErrors}</TableCell>
+                  <TableCell className="text-end tabular-nums">{r.deferred}</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((r) => (
-                  <TableRow key={r.id}>
-                    <TableCell className="whitespace-normal">
-                      <span className="block font-semibold">{format(r.requestedAt)}</span>
-                      <span className="text-sm text-muted-foreground">
-                        {t(`trigger.${r.trigger}`)} · {t(`status.${r.status}`)}
-                      </span>
-                    </TableCell>
-                    <TableCell className="font-mono text-sm">{r.failureCode ?? "—"}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.checked}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.applied}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.discrepancies}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.providerErrors}</TableCell>
-                    <TableCell className="text-end tabular-nums">{r.deferred}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </ListBody>
     </div>

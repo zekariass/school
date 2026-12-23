@@ -60,26 +60,54 @@ export function CollectionsReportView() {
           {report.data.rows.length === 0 ? (
             <EmptyNotice icon={BanknoteIcon}>{t("empty")}</EmptyNotice>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border">
+            <Table>
+              <caption className="sr-only">{t("caption")}</caption>
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">{t("columns.date")}</TableHead>
+                  <TableHead scope="col">{t("columns.method")}</TableHead>
+                  <TableHead scope="col">{t("columns.types")}</TableHead>
+                  <TableHead scope="col" className="text-end">{t("columns.collected")}</TableHead>
+                  <TableHead scope="col" className="text-end">{t("columns.voided")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {report.data.rows.map((row) => (
+                  <TableRow key={`${row.date}:${row.method}:${row.currencyCode}:${row.keptAsCredit}:${row.feeCategories.join("+")}`}>
+                    <TableCell>{format(row.date)}</TableCell>
+                    <TableCell className="whitespace-normal">{tMethod(row.method)}</TableCell>
+                    <TableCell className="whitespace-normal">{paidFor(row)}</TableCell>
+                    <TableCell className="text-end font-semibold">
+                      <Money minor={row.collectedMinor} currency={row.currencyCode} />
+                    </TableCell>
+                    <TableCell className="text-end">
+                      <Money minor={row.voidedMinor} currency={row.currencyCode} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+          {report.data.returns.length > 0 ? (
+            <section className="flex flex-col gap-2">
+              <h3 className="text-lg font-bold">{t("returnsTitle")}</h3>
               <Table>
-                <caption className="sr-only">{t("caption")}</caption>
+                <caption className="sr-only">{t("returnsTitle")}</caption>
                 <TableHeader>
                   <TableRow>
                     <TableHead scope="col">{t("columns.date")}</TableHead>
                     <TableHead scope="col">{t("columns.method")}</TableHead>
-                    <TableHead scope="col">{t("columns.types")}</TableHead>
-                    <TableHead scope="col" className="text-end">{t("columns.collected")}</TableHead>
+                    <TableHead scope="col" className="text-end">{t("columns.returned")}</TableHead>
                     <TableHead scope="col" className="text-end">{t("columns.voided")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {report.data.rows.map((row) => (
-                    <TableRow key={`${row.date}:${row.method}:${row.currencyCode}:${row.keptAsCredit}:${row.feeCategories.join("+")}`}>
+                  {report.data.returns.map((row) => (
+                    <TableRow key={`${row.date}:${row.method}:${row.currencyCode}`}>
                       <TableCell>{format(row.date)}</TableCell>
-                      <TableCell className="whitespace-normal">{tMethod(row.method)}</TableCell>
-                      <TableCell className="whitespace-normal">{paidFor(row)}</TableCell>
+                      <TableCell className="whitespace-normal">{tReturn(row.method)}</TableCell>
                       <TableCell className="text-end font-semibold">
-                        <Money minor={row.collectedMinor} currency={row.currencyCode} />
+                        <Money minor={row.returnedMinor} currency={row.currencyCode} />
                       </TableCell>
                       <TableCell className="text-end">
                         <Money minor={row.voidedMinor} currency={row.currencyCode} />
@@ -88,38 +116,6 @@ export function CollectionsReportView() {
                   ))}
                 </TableBody>
               </Table>
-            </div>
-          )}
-          {report.data.returns.length > 0 ? (
-            <section className="flex flex-col gap-2">
-              <h3 className="text-lg font-bold">{t("returnsTitle")}</h3>
-              <div className="overflow-x-auto rounded-2xl border">
-                <Table>
-                  <caption className="sr-only">{t("returnsTitle")}</caption>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead scope="col">{t("columns.date")}</TableHead>
-                      <TableHead scope="col">{t("columns.method")}</TableHead>
-                      <TableHead scope="col" className="text-end">{t("columns.returned")}</TableHead>
-                      <TableHead scope="col" className="text-end">{t("columns.voided")}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {report.data.returns.map((row) => (
-                      <TableRow key={`${row.date}:${row.method}:${row.currencyCode}`}>
-                        <TableCell>{format(row.date)}</TableCell>
-                        <TableCell className="whitespace-normal">{tReturn(row.method)}</TableCell>
-                        <TableCell className="text-end font-semibold">
-                          <Money minor={row.returnedMinor} currency={row.currencyCode} />
-                        </TableCell>
-                        <TableCell className="text-end">
-                          <Money minor={row.voidedMinor} currency={row.currencyCode} />
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
             </section>
           ) : null}
         </>

@@ -169,47 +169,45 @@ function Section({
           {section.categories.length === 0 ? (
             <EmptyNotice>{t("noPoints")}</EmptyNotice>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border">
-              <Table>
-                <caption className="sr-only">{t("tableCaption", { section: title })}</caption>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead scope="col">{t("skill")}</TableHead>
-                    <TableHead scope="col" className="text-end">
-                      {t("points")}
-                    </TableHead>
-                    <TableHead scope="col" className="text-end">
-                      {t("share")}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {section.categories.map((c) => {
-                    const share = c.polarity === "POSITIVE" && sum > 0 && (c.points ?? 0) > 0 ? Math.round(((c.points ?? 0) / sum) * 100) : null;
-                    const slice = slices.find((s) => s.categoryId === c.categoryId);
-                    return (
-                      <TableRow key={c.categoryId}>
-                        <TableCell className="font-medium">
-                          <span className="inline-flex items-center gap-2">
-                            <span
-                              aria-hidden
-                              style={{ backgroundColor: slice?.color ?? categoryColor(c), color: readableOn(slice?.color ?? categoryColor(c)) }}
-                              className="grid size-7 place-items-center rounded-lg text-sm"
-                            >
-                              <CategoryIcon icon={c.icon} className="size-4 text-sm" />
-                            </span>
-                            {c.name}
-                            {c.polarity === "NEEDS_WORK" ? <Badge variant="outline">{t("needsWorkTag")}</Badge> : null}
+            <Table>
+              <caption className="sr-only">{t("tableCaption", { section: title })}</caption>
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">{t("skill")}</TableHead>
+                  <TableHead scope="col" className="text-end">
+                    {t("points")}
+                  </TableHead>
+                  <TableHead scope="col" className="text-end">
+                    {t("share")}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {section.categories.map((c) => {
+                  const share = c.polarity === "POSITIVE" && sum > 0 && (c.points ?? 0) > 0 ? Math.round(((c.points ?? 0) / sum) * 100) : null;
+                  const slice = slices.find((s) => s.categoryId === c.categoryId);
+                  return (
+                    <TableRow key={c.categoryId}>
+                      <TableCell className="font-medium">
+                        <span className="inline-flex items-center gap-2">
+                          <span
+                            aria-hidden
+                            style={{ backgroundColor: slice?.color ?? categoryColor(c), color: readableOn(slice?.color ?? categoryColor(c)) }}
+                            className="grid size-7 place-items-center rounded-lg text-sm"
+                          >
+                            <CategoryIcon icon={c.icon} className="size-4 text-sm" />
                           </span>
-                        </TableCell>
-                        <TableCell className="text-end font-bold tabular-nums">{c.points ?? 0}</TableCell>
-                        <TableCell className="text-end tabular-nums">{share === null ? "–" : `${share}%`}</TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
+                          {c.name}
+                          {c.polarity === "NEEDS_WORK" ? <Badge variant="outline">{t("needsWorkTag")}</Badge> : null}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-end font-bold tabular-nums">{c.points ?? 0}</TableCell>
+                      <TableCell className="text-end tabular-nums">{share === null ? "–" : `${share}%`}</TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
           )}
 
           <Timeline schoolId={schoolId} studentId={studentId} kind={kind} />
