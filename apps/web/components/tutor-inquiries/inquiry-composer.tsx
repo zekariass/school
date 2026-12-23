@@ -50,7 +50,7 @@ export function InquiryComposer({ inquiryId }: { inquiryId: string }) {
     <form
       noValidate
       aria-label={t("label")}
-      className="flex flex-col gap-2 rounded-2xl border bg-card p-3"
+      className="flex flex-col gap-2 rounded-lg border bg-card p-3"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -68,7 +68,7 @@ export function InquiryComposer({ inquiryId }: { inquiryId: string }) {
         placeholder={t("placeholder")}
         dir="auto"
         data-testid="inquiry-text"
-        className="max-h-48 min-h-14 w-full resize-none rounded-xl border border-input bg-background px-3 py-2 text-base outline-none [field-sizing:content] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="max-h-48 min-h-14 w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-base outline-none [field-sizing:content] focus-visible:border-2 focus-visible:border-ring"
         onChange={(event) => setDraft({ ...draft, text: event.target.value })}
         onKeyDown={(event) => {
           if (shouldSendOnKey({ key: event.key, shiftKey: event.shiftKey, isComposing: event.nativeEvent.isComposing })) {

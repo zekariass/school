@@ -25,7 +25,7 @@ export function GroupClassCard({ model, onlyTutor }: { model: GroupClassCardMode
   return (
     <Card data-testid="group-class-card">
       <CardContent className="flex flex-col gap-3">
-        <div className="aspect-video overflow-hidden rounded-2xl bg-muted">
+        <div className="aspect-video overflow-hidden rounded-lg bg-muted">
           <MediaImage
             mediaId={model.imageMediaId}
             variant="THUMB"
@@ -90,7 +90,7 @@ export function GroupClassCard({ model, onlyTutor }: { model: GroupClassCardMode
               {model.nextTimes.map((time, index) => (
                 <li key={`${time.label}-${time.sectionId ?? index}`}>
                   {time.sectionId && !time.full ? (
-                    <Link href={enrolHref(model.id, time.sectionId)} className="inline-flex min-h-11 items-center rounded-full border px-3 py-1 text-sm hover:bg-muted" data-testid="time-chip-link">
+                    <Link href={enrolHref(model.id, time.sectionId)} className="inline-flex min-h-11 items-center rounded-md border px-3 py-1 text-sm hover:bg-muted" data-testid="time-chip-link">
                       {time.label}
                     </Link>
                   ) : (

@@ -20,6 +20,7 @@ import { TUTOR_GC_MS } from "@/lib/tutors/queries";
 import type { TutorProfile } from "@/lib/tutors/types";
 import { useProblemText, useRefreshProfile } from "./shared";
 import { ServiceDialog } from "./service-dialog";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The tutor's services: four switches (individual online, individual home, group online, group home), and under each individual
@@ -47,7 +48,7 @@ export function ServicesTab({ profile }: { profile: TutorProfile }) {
         </CardHeader>
         <CardContent className="flex flex-col gap-1">
           {view.bookingOpen === false ? (
-            <p role="status" className="mb-2 rounded-xl bg-muted p-3 text-sm" data-testid="services-not-open">
+            <p role="status" className="mb-2 rounded-lg bg-muted p-3 text-sm" data-testid="services-not-open">
               {t("notOpen")}
             </p>
           ) : null}
@@ -152,7 +153,7 @@ function ServiceCard({ service, view, onEdit, onDelete }: { service: ServiceView
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
           <ServiceKindLabel kind={serviceKind(service)} className="inline-flex items-center gap-1.5" />
-          <Badge variant={paused ? "secondary" : "default"}>{paused ? t("pausedBadge") : t("activeBadge")}</Badge>
+          <Badge variant={paused ? "secondary" : "success"}>{paused ? t("pausedBadge") : t("activeBadge")}</Badge>
         </CardTitle>
         {service.description ? <CardDescription className="break-words whitespace-pre-wrap">{service.description}</CardDescription> : null}
       </CardHeader>
@@ -163,7 +164,7 @@ function ServiceCard({ service, view, onEdit, onDelete }: { service: ServiceView
           <Detail label={t("prices")}>
             <ul className="flex flex-wrap gap-2">
               {prices.map((price) => (
-                <li key={price.durationMinutes} className="rounded-full border bg-muted/40 px-3 py-1">
+                <li key={price.durationMinutes} className="rounded-md border bg-muted/40 px-3 py-1">
                   {t("minutes", { minutes: price.durationMinutes ?? 0 })} · {money(price)}
                 </li>
               ))}
@@ -175,9 +176,9 @@ function ServiceCard({ service, view, onEdit, onDelete }: { service: ServiceView
         </dl>
         {view.currencyCode ? null : <p className="text-sm text-muted-foreground">{t("noCurrency")}</p>}
         {toggle.isError ? (
-          <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+          <Notice tone="danger" role="alert">
             {problemText(toggle.error, t("toggleFailed"))}
-          </p>
+          </Notice>
         ) : null}
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={onEdit}>

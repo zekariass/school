@@ -130,7 +130,7 @@ export function BookingPanel({
   const selection: BookingChoice | null = chosenSlot && service.id && duration !== undefined && chosenSlot.startsAt && chosenSlot.endsAt ? { serviceId: service.id, durationMinutes: duration, startsAt: chosenSlot.startsAt, endsAt: chosenSlot.endsAt } : null;
 
   return (
-    <section aria-label={t("title")} className="flex flex-col gap-4 rounded-3xl border bg-card p-4 shadow-sm" data-testid="booking-panel">
+    <section aria-label={t("title")} className="flex flex-col gap-4 rounded-lg border bg-card p-4" data-testid="booking-panel">
       <div className="flex flex-col gap-1">
         <h2 className="text-xl font-bold">{t("title")}</h2>
         <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
@@ -182,7 +182,7 @@ export function BookingPanel({
       ) : null}
 
       {canBook ? (
-        <div className="flex flex-col gap-3 rounded-2xl bg-muted/50 p-3">
+        <div className="flex flex-col gap-3 rounded-lg bg-muted/50 p-3">
           <WeekStrip
             days={strip}
             chosen={chosenDay}
@@ -222,7 +222,7 @@ export function BookingPanel({
                       aria-pressed={slot.startsAt === pickedSlot}
                       onClick={() => setPickedSlot(slot.startsAt ?? null)}
                       className={cn(
-                        "min-h-11 w-full rounded-xl border px-2 text-sm font-semibold transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+                        "min-h-11 w-full rounded-md border px-2 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
                         slot.startsAt === pickedSlot ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:bg-muted",
                       )}
                     >

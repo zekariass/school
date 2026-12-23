@@ -35,7 +35,7 @@ export function MessageList({
             <div className={cn("flex max-w-[92%] items-end gap-1 sm:max-w-[80%]", message.mine && "flex-row-reverse")}>
               <div
                 className={cn(
-                  "min-w-0 rounded-2xl px-3.5 py-2 shadow-xs",
+                  "min-w-0 rounded-lg px-3.5 py-2",
                   text === null ? "border border-dashed text-muted-foreground italic" : message.mine ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
                 )}
               >
@@ -57,7 +57,7 @@ export function MessageList({
               ) : null}
             </div>
             {message.safetyNotice && message.noticeText ? (
-              <p role="note" className="flex max-w-[92%] items-start gap-2 rounded-xl border border-warning/50 bg-warning/10 p-2.5 text-sm sm:max-w-[80%]" data-testid="inquiry-message-notice">
+              <p role="note" className="flex max-w-[92%] items-start gap-2 rounded-lg border border-warning/50 bg-warning/10 p-2.5 text-sm sm:max-w-[80%]" data-testid="inquiry-message-notice">
                 <InfoIcon className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
                 <span dir="auto" className="[overflow-wrap:anywhere]">
                   {message.noticeText}

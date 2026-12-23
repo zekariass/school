@@ -96,7 +96,7 @@ function ProfileArea({ userId, initialTab }: { userId: string; initialTab: strin
         }
       />
       {data.returnedToReview ? (
-        <p role="status" className="rounded-xl border border-warning/50 bg-warning/10 p-3 text-sm font-medium" data-testid="tutor-returned">
+        <p role="status" className="rounded-lg border border-warning/50 bg-warning/10 p-3 text-sm font-medium" data-testid="tutor-returned">
           {t("returnedToReview")}
         </p>
       ) : null}

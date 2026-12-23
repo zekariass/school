@@ -98,7 +98,7 @@ function Row({ summary }: { summary: InquirySummary }) {
   return (
     <Link
       href={`/tutor-inquiries/${summary.id}`}
-      className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border bg-card p-3 hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 rounded-md border bg-card p-3 hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
       data-testid="inquiry-row"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -130,7 +130,7 @@ function BlocksCard() {
   const items = blocks.data ?? [];
   if (items.length === 0 && !blocks.isError) return null;
   return (
-    <section aria-label={t("title")} className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="inquiry-blocks">
+    <section aria-label={t("title")} className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="inquiry-blocks">
       <h2 className="flex items-center gap-2 text-lg font-bold">
         <BanIcon className="size-5 text-brand" aria-hidden />
         {t("title")}
@@ -139,7 +139,7 @@ function BlocksCard() {
       {blocks.isError ? <ErrorNotice message={problemText(blocks.error, t("loadFailed"))} onRetry={() => void blocks.refetch()} /> : null}
       <ul className="flex flex-col gap-2">
         {items.map((block) => (
-          <li key={block.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3" data-testid="inquiry-block-row">
+          <li key={block.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3" data-testid="inquiry-block-row">
             <span className="flex flex-col">
               <span className="font-medium">{t(`role.${block.blockedRole === "PARENT" || block.blockedRole === "LEARNER" ? block.blockedRole : "TUTOR"}`)}</span>
               <RelativeTime instant={block.createdAt} className="text-xs text-muted-foreground" />

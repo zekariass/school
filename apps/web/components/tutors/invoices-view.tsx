@@ -65,7 +65,7 @@ export function InvoiceRow({ invoice }: { invoice: PlatformInvoice }) {
     <li>
       <Link
         href={invoicePath(invoice.id)}
-        className="flex min-h-11 flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-ring"
+        className="flex min-h-11 flex-wrap items-center justify-between gap-3 rounded-md border bg-card p-4 transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-ring"
         data-testid="tutor-invoice-row"
       >
         <span className="flex min-w-0 flex-col gap-0.5">

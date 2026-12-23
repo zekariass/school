@@ -32,6 +32,7 @@ import {
 import { PayInvoiceDialog } from "./pay-invoice-dialog";
 import { InlineProblem, ToneBadge, useTutorMutation } from "./shared";
 import { TermsGate } from "./terms-gate";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The tutor's listing subscription: what state it is in, in plain words, whether families can find the tutor now, the price of
@@ -123,15 +124,15 @@ export function SubscriptionBody({ subscription, listingStatus }: { subscription
         })}
       </p>
       {extra ? (
-        <p className="rounded-xl bg-muted p-3 text-sm" data-testid="tutor-subscription-extra" data-extra={extra}>
+        <Notice tone="neutral" data-testid="tutor-subscription-extra" data-extra={extra} role="status">
           {t(`extra.${extra}`)}
-        </p>
+        </Notice>
       ) : null}
 
       {price && typeof price.amountMinor === "number" ? (
-        <section aria-label={t("price.label")} className="flex flex-col gap-1 rounded-2xl border p-4" data-testid="tutor-subscription-price">
+        <section aria-label={t("price.label")} className="flex flex-col gap-1 rounded-lg border p-4" data-testid="tutor-subscription-price">
           <p className="text-sm text-muted-foreground">{t("price.label")}</p>
-          <p className="text-2xl font-bold tabular-nums">
+          <p className="font-heading text-title2 tabular-nums">
             {money(price.amountMinor, price.currencyCode)}
             {period ? (
               <>
@@ -195,7 +196,7 @@ function OpenInvoice({ invoice }: { invoice: PlatformInvoice }) {
   const money = useMoney();
   const formatDate = useFormatDate();
   return (
-    <section aria-label={t("open.label")} className="flex flex-col gap-1 rounded-2xl border border-primary/40 bg-accent/40 p-4" data-testid="tutor-subscription-open">
+    <section aria-label={t("open.label")} className="flex flex-col gap-1 rounded-lg border border-primary/40 bg-accent/40 p-4" data-testid="tutor-subscription-open">
       <p className="font-semibold">{t("open.title", { number: invoice.invoiceNo })}</p>
       <p className="text-sm">
         {t("open.line", {

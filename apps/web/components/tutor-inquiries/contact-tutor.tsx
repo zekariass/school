@@ -26,7 +26,7 @@ export function ProfileActions({ tutorId, profile, hideContact = false }: { tuto
   const paused = pausedListing(capabilities.data, profile);
 
   return (
-    <section aria-label={t("actions")} className="flex flex-col gap-3 rounded-2xl border bg-card p-4" data-testid="profile-actions">
+    <section aria-label={t("actions")} className="flex flex-col gap-3 rounded-lg border bg-card p-4" data-testid="profile-actions">
       {paused ? (
         <p role="status" className="text-sm font-medium" data-testid="profile-paused">
           {t("paused")}

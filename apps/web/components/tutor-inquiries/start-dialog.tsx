@@ -16,6 +16,7 @@ import { ageBandsFor, charsLeft, checkStart, newStartDraft, subjectChoices, with
 import { cn } from "@/lib/utils";
 import { NoticeCard } from "./notice-card";
 import { useStartInquiry } from "./use-inquiries";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * The first message to a tutor, from the tutor's public profile. The family notice comes from the API and is shown first; its
@@ -79,7 +80,7 @@ export function StartInquiryDialog({
       {notice ? (
         <>
           <NoticeCard title={notice.title} content={notice.content} versionLabel={notice.versionLabel} lang={notice.languageCode} scroll testId="start-notice" />
-          <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5" data-testid="start-notice-seen-label">
+          <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md border px-3 py-2.5" data-testid="start-notice-seen-label">
             <input
               type="checkbox"
               checked={draft.noticeSeenVersionId === notice.versionId}
@@ -97,15 +98,15 @@ export function StartInquiryDialog({
           ) : null}
         </>
       ) : (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="start-no-notice">
+        <Notice tone="danger" role="alert" data-testid="start-no-notice">
           {t("problems.noNotice")}
-        </p>
+        </Notice>
       )}
 
       <fieldset className="flex flex-col gap-2" data-testid="start-role">
         <legend className="mb-1 text-sm font-medium">{t("roleLabel")}</legend>
         {INQUIRER_ROLES.map((role: InquirerRole) => (
-          <label key={role} className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3", draft.role === role && "border-primary bg-primary/5")}>
+          <label key={role} className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3", draft.role === role && "border-primary bg-primary/5")}>
             <input
               type="radio"
               name="start-role"

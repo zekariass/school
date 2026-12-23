@@ -115,7 +115,7 @@ function PhotoCard({ profile }: { profile: TutorProfile }) {
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {profile.photoMediaId ? (
-          <span className="grid size-32 place-items-center overflow-hidden rounded-2xl bg-muted">
+          <span className="grid size-32 place-items-center overflow-hidden rounded-md bg-muted">
             <MediaImage mediaId={profile.photoMediaId} variant="SMALL" alt={t("alt")} width={128} height={128} className="size-full object-cover" />
           </span>
         ) : null}
@@ -173,9 +173,9 @@ function SubjectsCard({ profile }: { profile: TutorProfile }) {
         ) : (
           <ul className="flex flex-wrap gap-2" data-testid="tutor-subjects">
             {list.map((name) => (
-              <li key={name} className="flex items-center gap-1 rounded-full bg-secondary ps-3 text-sm font-medium text-secondary-foreground">
+              <li key={name} className="flex items-center gap-1 rounded-md bg-secondary ps-3 text-sm font-medium text-secondary-foreground">
                 {name}
-                <Button type="button" variant="ghost" size="icon" className="size-8 rounded-full" aria-label={t("subjects.remove", { name })} onClick={() => setList(removeSubject(list, name))}>
+                <Button type="button" variant="ghost" size="icon" className="size-8 rounded-md" aria-label={t("subjects.remove", { name })} onClick={() => setList(removeSubject(list, name))}>
                   <XIcon className="size-4" aria-hidden />
                 </Button>
               </li>
@@ -254,9 +254,9 @@ function LanguagesCard({ profile }: { profile: TutorProfile }) {
             {list.map((l) => {
               const name = languageLabel(l.languageCode, locale);
               return (
-                <li key={l.languageCode} className="flex items-center gap-1 rounded-full bg-secondary ps-3 text-sm font-medium text-secondary-foreground">
+                <li key={l.languageCode} className="flex items-center gap-1 rounded-md bg-secondary ps-3 text-sm font-medium text-secondary-foreground">
                   {name} · {t(`proficiency.${l.proficiency}`)}
-                  <Button type="button" variant="ghost" size="icon" className="size-8 rounded-full" aria-label={t("languages.remove", { name })} onClick={() => setList(removeLanguage(list, l.languageCode))}>
+                  <Button type="button" variant="ghost" size="icon" className="size-8 rounded-md" aria-label={t("languages.remove", { name })} onClick={() => setList(removeLanguage(list, l.languageCode))}>
                     <XIcon className="size-4" aria-hidden />
                   </Button>
                 </li>
