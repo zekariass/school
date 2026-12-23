@@ -17,7 +17,8 @@
   "C2 11 Tutors: families": "218:9",
   "C2 12 Tutors: tutor side and classroom": "254:1429",
   "C2 13 Profile and settings": "267:1524",
-  "C2 14 Sheets, dialogs and states": "267:1525"
+  "C2 14 Sheets, dialogs and states": "267:1525",
+  "C2 15 Flows": "292:9"
  },
  "collections": {
   "C2 Color": "VariableCollectionId:73:15",
@@ -306,7 +307,33 @@
   "ST-05": "270:1856",
   "ST-06": "270:1909",
   "ST-07": "270:2060",
-  "ST-08": "270:2198"
+  "ST-08": "270:2198",
+  "checks": {
+   "C2 03": "276:1524",
+   "C2 04": "278:3100",
+   "C2 05": "281:5336",
+   "C2 06": "282:4464",
+   "C2 07": "283:4262",
+   "C2 08": "284:6718",
+   "C2 09": "285:7770",
+   "C2 10": "286:6018",
+   "C2 11": "287:6016",
+   "C2 12": "288:5429",
+   "C2 13": "289:2696"
+  },
+  "journeys": {
+   "J1": "292:10",
+   "J2": "292:341",
+   "J3": "292:576",
+   "J4": "292:849",
+   "J5": "292:2888",
+   "J6": "292:3187",
+   "J7": "292:3556",
+   "J8": "292:3947",
+   "J9": "292:6694",
+   "J10": "292:7045",
+   "J11": "292:7234"
+  }
  },
  "gotchas": [
   "Concept 2 must never use Concept 1 variables (collections 2:76/2:103), styles (Latin/*) or components; build only from C2 ones.",
@@ -315,9 +342,53 @@
   "Concept 1 frames cloned onto a Concept 2 page render Light unless the clone gets setExplicitVariableModeForCollection(C1 Color, '2:2').",
   "Copy only from en.json: no section header or body line may be invented (checked: 'Children' and 'Tutoring' do not exist as headers; the consent prompt has no body)."
  ],
- "step": "Concept 2 complete (2026-12-23): 114 components, 461 frames on pages C2 03-14, audit clean (no Concept 1 styles, variables or components in C2 frames). Not done: Light/Amharic/200% checks, linked journeys.",
+ "step": "Mobile new look: complete in Dark and Light, checks (Light, Amharic, 200%, Android 360), 11 journeys, 200% reflow fixes. Next: website.",
  "boards": {
   "cover": "87:9",
   "foundations": "86:1685"
+ },
+ "lightPalette": {
+  "bg/canvas": "#F5F6F8",
+  "bg/surface": "#FFFFFF",
+  "bg/raised": "#EEF0F4",
+  "bg/pressed": "#E2E5EB",
+  "bg/primary": "#5B3BF0",
+  "bg/primary-pressed": "#4A2DD6",
+  "bg/primary-soft": "#ECE8FF",
+  "bg/success-soft": "#E2F6EA",
+  "bg/warning-soft": "#FFF1D6",
+  "bg/danger-soft": "#FDE8E8",
+  "bg/info-soft": "#E3F0FD",
+  "bg/accent": "#FFC53D",
+  "bg/scrim": "#000000",
+  "fill/success": "#1F9D5C",
+  "fill/warning": "#B87300",
+  "fill/danger": "#D93838",
+  "fill/info": "#1F7AD1",
+  "fill/neutral": "#6B7280",
+  "text/primary": "#0E1116",
+  "text/secondary": "#4A5160",
+  "text/tertiary": "#626A78",
+  "text/on-primary": "#FFFFFF",
+  "text/on-accent": "#1A1405",
+  "text/brand": "#4A2DD6",
+  "text/success": "#13703F",
+  "text/warning": "#8A5300",
+  "text/danger": "#B91C1C",
+  "text/info": "#155FA8",
+  "border/subtle": "#E1E4EA",
+  "border/strong": "#C5CBD5",
+  "border/input": "#7F8796",
+  "border/focus": "#5B3BF0",
+  "border/primary": "#5B3BF0",
+  "border/danger": "#B91C1C",
+  "border/success": "#1F9D5C",
+  "border/warning": "#B87300",
+  "border/info": "#1F7AD1"
+ },
+ "lightPaletteNote": "Light mode added to C2 Color (302:0) on 2026-12-23; values = lightPalette (AA checked). Light check frames added to every checks section (two per page).",
+ "colorModes": {
+  "Dark": "73:0",
+  "Light": "302:0"
  }
 }
