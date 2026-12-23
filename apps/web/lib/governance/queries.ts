@@ -7,6 +7,7 @@ import { getBrowserApi } from "@/lib/api-client";
 import { ApiRequestError, ensureOk, retryAfterOf, unwrap } from "@/lib/api-error";
 import { readProblem } from "@/lib/problem";
 import type { HoldReason, HoldTargetType, ReasonCode, StoredStatus } from "./types";
+import { stepUpFetch } from "@/lib/step-up";
 
 /** How long retention policies (codes and numbers, no person) stay in memory after the screen is left. */
 export const GOVERNANCE_GC_MS = 60_000;
@@ -60,7 +61,7 @@ export async function cancelRequest(requestId: string) {
  * kept: not in the cache, not in a URL and not in memory beyond the save (the browser's own copy is the person's).
  */
 export async function downloadExport(requestId: string, fileName: string): Promise<void> {
-  const response = await fetch(`${window.location.origin}/api/bff/api/v1/me/data-requests/${encodeURIComponent(requestId)}/export`, {
+  const response = await stepUpFetch(`${window.location.origin}/api/bff/api/v1/me/data-requests/${encodeURIComponent(requestId)}/export`, {
     method: "GET",
     cache: "no-store",
     headers: { Accept: "application/json, application/problem+json", "Accept-Language": document.documentElement.lang || "en" },

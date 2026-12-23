@@ -2,6 +2,8 @@
 
 > **Status note (1 December 2026):** this document was written in M15a, before M15c (web and edge hardening) and M15d (backend hardening) were merged. Findings about the Content-Security-Policy and security headers (T-01, T-09, U-49) and about rate limits failing open without Redis (T-50, U-50) were mitigated by those slices; re-check every row marked *Not met* or *Partly* against `main` before relying on it.
 
+> **U-51 (17 December 2026):** the second factor for privileged accounts changed rows 2.2.2, 2.2.3, 2.3.2, 2.5.5 to 2.5.7, 2.7.1, 2.8.1 to 2.8.5, 3.7.1, 4.3.1 and 8.3.1 and the counts below (docs/as-built/U-51.md).
+
 *Version 1, 1 December 2026 (M15a). Standard: OWASP Application Security Verification Standard 4.0.3, requirements of level 1 and level 2. Level 3 only requirements are left out. Companion documents: `docs/security/Threat_Model.md`, `docs/security/Pentest_Brief.md`.*
 
 This is a **self-assessment from the code and the tests**, made conservatively. A requirement is marked **Met** only when the control (or the test) was opened and found as described; the pointer is in the last column. Requirement texts are short paraphrases: chapter and number identify the original. Nothing here replaces the external penetration test (M15 step 1), which must confirm every **Met** that depends on authorization and every item marked **To verify**.
@@ -21,20 +23,20 @@ Pointer abbreviations: `BE/` = `apps/backend/src/main/java/com/nemaz/school/`, `
 | Chapter | Met | Partly | Not met | Not applicable | To verify | Total |
 |---|---:|---:|---:|---:|---:|---:|
 | V1 Architecture, design and threat modelling | 18 | 19 | 1 | 0 | 1 | 39 |
-| V2 Authentication | 17 | 7 | 9 | 18 | 1 | 52 |
-| V3 Session management | 13 | 3 | 1 | 1 | 0 | 18 |
-| V4 Access control | 5 | 3 | 1 | 0 | 0 | 9 |
+| V2 Authentication | 24 | 9 | 6 | 12 | 1 | 52 |
+| V3 Session management | 14 | 2 | 1 | 1 | 0 | 18 |
+| V4 Access control | 6 | 3 | 0 | 0 | 0 | 9 |
 | V5 Validation, sanitisation and encoding | 18 | 1 | 0 | 6 | 5 | 30 |
 | V6 Stored cryptography | 6 | 4 | 2 | 1 | 0 | 13 |
 | V7 Error handling and logging | 7 | 4 | 0 | 0 | 1 | 12 |
-| V8 Data protection | 2 | 12 | 2 | 0 | 1 | 17 |
+| V8 Data protection | 3 | 12 | 1 | 0 | 1 | 17 |
 | V9 Communications | 1 | 2 | 0 | 0 | 5 | 8 |
 | V10 Malicious code | 2 | 0 | 0 | 1 | 2 | 5 |
 | V11 Business logic | 4 | 3 | 1 | 0 | 0 | 8 |
 | V12 Files and resources | 9 | 4 | 0 | 1 | 1 | 15 |
 | V13 API and web service | 3 | 3 | 0 | 4 | 3 | 13 |
 | V14 Configuration | 11 | 6 | 3 | 2 | 2 | 24 |
-| **All** | **116** | **71** | **20** | **34** | **22** | **263** |
+| **All** | **126** | **72** | **15** | **28** | **22** | **263** |
 
 Of 229 applicable requirements, 116 are met (51 percent). The **Not met** rows are the ones to read first:
 
@@ -44,17 +46,12 @@ Of 229 applicable requirements, 116 are met (51 percent). The **Not met** rows a
 | 2.1.1 | Passwords at least 12 characters | U-54 |
 | 2.1.7 | New passwords are checked against breached or common passwords | U-54 |
 | 2.2.2 | SMS and e-mail only as a secondary factor, not the primary authenticator | U-08, U-51 |
-| 2.2.3 | Users are notified after changes to authentication details | U-51 |
 | 2.3.2 | Subscriber-provided authenticators (FIDO, U2F) are supported | U-51 |
 | 2.3.3 | Renewal instructions are sent before time-bound authenticators expire | see note |
 | 2.4.5 | An extra secret-salt (pepper) iteration is applied | U-54 |
-| 2.5.5 | The user is notified when an authentication factor changes | U-51 |
-| 2.7.1 | Clear-text out-of-band authenticators (SMS) are not offered by default | U-51 |
 | 3.4.4 | Cookies use the `__Host-` prefix | U-49 |
-| 4.3.1 | Administrative interfaces use multi-factor authentication | U-51 |
 | 6.4.1 | A secrets-management solution (vault) is used | U-58 |
 | 6.4.2 | Key material is not exposed to the application | U-58 |
-| 8.3.1 | Sensitive data is not sent in the query string | U-51 |
 | 8.3.2 | Users can remove or export their data | U-59 |
 | 11.1.8 | Alerting is configurable for automated attacks | U-45 |
 | 14.2.6 | Third-party libraries are sandboxed or encapsulated | U-57 |
@@ -130,10 +127,10 @@ Met 17, Partly 7, Not met 9, Not applicable 18, To verify 1.
 | 2.1.11 | Paste and password managers are allowed | Not applicable | No password screen in the web or phone app today |
 | 2.1.12 | A user can briefly view the masked password | Not applicable | No password screen in the web or phone app today |
 | 2.2.1 | Anti-automation against breached-credential testing, brute force and lockout abuse | Partly | `AuthRateLimits`, 5-failure lock in `PasswordSignInService`, uniform failure answers; limits **fail open** without Redis and the shared web bucket needs the forwarded-address secret (T-07, T-50, U-50) |
-| 2.2.2 | SMS and e-mail only as a secondary factor, not the primary authenticator | **Not met** | SMS or e-mail one-time codes are the only way parents, teachers and administrators sign in (`OtpSignInService`); the SMS provider is not built yet (U-08, U-51) |
-| 2.2.3 | Users are notified after changes to authentication details | **Not met** | No notification after a password or phone change or a new sign-in (T-26); the change is only audited (U-51) |
+| 2.2.2 | SMS and e-mail only as a secondary factor, not the primary authenticator | **Not met** (privileged: met) | SMS or e-mail one-time codes are how parents and teachers sign in (`OtpSignInService`); since U-51 a privileged account (platform and country roles, `platform.*`, safeguarding, conversation review, school administration) also needs its TOTP second factor (`MfaPolicy`, `MfaEnforcement`), and anyone may enrol. The SMS provider is U-08 |
+| 2.2.3 | Users are notified after changes to authentication details | Met | U-51: `SIGN_IN_CHANGED` after a password set, change or reset and after every change of the second factor (on, off, reset, new recovery codes, a recovery code used), `SIGN_IN_NEW_DEVICE` after a sign-in on a new device; both cannot be switched off (`NotificationEvents`, T-26). No endpoint changes a phone or e-mail yet; the event is ready for it |
 | 2.3.1 | Initial passwords and activation codes: random, short-lived, not the long-term secret | Partly | OTPs: `SecureRandom`, 5 minutes (`IdentityProperties.Otp`); invitation tokens 14 days, hashed; initial student passwords exist but the "must change" flag is not yet enforced (U-13) |
-| 2.3.2 | Subscriber-provided authenticators (FIDO, U2F) are supported | **Not met** | None (U-51) |
+| 2.3.2 | Subscriber-provided authenticators (FIDO, U2F) are supported | **Not met** | TOTP only (U-51); WebAuthn is a follow-up of U-51 |
 | 2.3.3 | Renewal instructions are sent before time-bound authenticators expire | **Not met** | Class codes expire (365 days default) without a notice; teachers reissue by hand (threat model, owner question 4) |
 | 2.4.1 | Passwords stored salted with an approved one-way function | Met | Argon2id, `Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8` (`IdentityConfig`); the memory cost is the Spring default (16 MiB), below OWASP's current 19 MiB minimum: raise it with U-54 |
 | 2.4.2 | Salt of at least 32 bits | Met | Argon2 encoder default salt (128 bits) |
@@ -144,23 +141,23 @@ Met 17, Partly 7, Not met 9, Not applicable 18, To verify 1.
 | 2.5.2 | No password hints or knowledge-based questions | Met | No such feature exists |
 | 2.5.3 | Recovery does not reveal the current password | Met | Passwords exist only as hashes; recovery issues a new code |
 | 2.5.4 | No shared or default accounts | Met | No seeded users; the first administrator comes from explicit configuration and the development one is refused (`BootstrapAdmin`, `DeploymentConfigValidator.bootstrapAdmin`) |
-| 2.5.5 | The user is notified when an authentication factor changes | **Not met** | As 2.2.3 (U-51) |
-| 2.5.6 | Recovery uses a secure mechanism such as TOTP or push | Partly | Recovery is a fresh one-time code to the registered phone or e-mail; no stronger path (U-51) |
-| 2.5.7 | Lost multi-factor devices are re-proofed as at enrollment | Not applicable | No second factor exists yet; define it with U-51 |
+| 2.5.5 | The user is notified when an authentication factor changes | Met | As 2.2.3 (U-51) |
+| 2.5.6 | Recovery uses a secure mechanism such as TOTP or push | Partly | A lost second factor: single-use recovery codes (keyed HMACs), else a platform administrator's audited reset after a call-back (Runbook 22). A lost first factor: a fresh one-time code to the registered phone or e-mail |
+| 2.5.7 | Lost multi-factor devices are re-proofed as at enrollment | Met | After a reset (or switching off) the person enrols again exactly as the first time: a new secret, a first code, new recovery codes (U-51, `MfaService`) |
 | 2.6.1 | Look-up secrets are single use | Not applicable | No recovery-code lists exist (class codes are a separate, documented design, D6) |
 | 2.6.2 | Look-up secrets have enough randomness or a salted hash | Not applicable | As 2.6.1 |
 | 2.6.3 | Look-up secrets resist offline attack | Not applicable | As 2.6.1 |
-| 2.7.1 | Clear-text out-of-band authenticators (SMS) are not offered by default | **Not met** | SMS is the default (and only phone) channel; stronger alternatives are not offered (U-51) |
+| 2.7.1 | Clear-text out-of-band authenticators (SMS) are not offered by default | Partly | SMS stays the default first factor for families and teachers; privileged accounts need TOTP on top (U-51) |
 | 2.7.2 | Out-of-band codes expire after 10 minutes | Met | 5 minutes (`IdentityProperties.Otp.ttl`) |
 | 2.7.3 | Codes are usable once, for the original request only | Met | `OtpChallengeStore.consume`, challenge bound to destination and purpose; `BT/identity/OtpSignInTest.java` |
 | 2.7.4 | The out-of-band channel is secure and independent | Partly | SMS and e-mail are independent but not secure channels |
 | 2.7.5 | Only a hash of the code is retained | Met | `HMAC-SHA256(pepper, challengeId:code)` in `OtpCodes` |
 | 2.7.6 | Codes come from a secure RNG with at least 20 bits | Met | 6 digits from `SecureRandom` (about 19.9 bits; ASVS accepts six digits) |
-| 2.8.1 | Time-based OTPs have a defined lifetime | Not applicable | No TOTP exists (U-51) |
-| 2.8.2 | Symmetric OTP keys are highly protected | Not applicable | No TOTP exists (U-51) |
-| 2.8.3 | Approved algorithms for OTP generation and verification | Not applicable | No TOTP exists (U-51) |
-| 2.8.4 | A time-based OTP can be used once in its window | Not applicable | No TOTP exists (U-51) |
-| 2.8.5 | Re-use of a time-based OTP is logged, rejected and notified | Not applicable | No TOTP exists (U-51) |
+| 2.8.1 | Time-based OTPs have a defined lifetime | Met | 30-second steps, one step either side (`Totp`, U-51) |
+| 2.8.2 | Symmetric OTP keys are highly protected | Met | AES-256-GCM sealed with configured keys, bound to the account, never logged; deployed profiles refuse to start without a key (`MfaSecretCipher`, `DeploymentConfigValidator`) |
+| 2.8.3 | Approved algorithms for OTP generation and verification | Met | RFC 6238 HMAC-SHA1 (the interoperable TOTP), tested against the RFC vectors (`TotpTest`) |
+| 2.8.4 | A time-based OTP can be used once in its window | Met | The newest accepted step is stored under a row lock; the same or an older step is refused (`MfaService`, `SecondFactorTest#aCodeIsNeverAcceptedTwice`) |
+| 2.8.5 | Re-use of a time-based OTP is logged, rejected and notified | Partly | Rejected and audited (`reason` `replayed_code`); the owner is not notified of a replay (follow-up) |
 | 2.8.6 | A physical OTP generator can be revoked | Not applicable | No such device exists |
 | 2.9.1 | Cryptographic verifier keys are stored securely | Not applicable | No cryptographic authenticators exist |
 | 2.9.2 | Challenge nonces are at least 64 bits | Not applicable | No cryptographic authenticators exist |
@@ -193,7 +190,7 @@ Met 13, Partly 3, Not met 1, Not applicable 1, To verify 0.
 | 3.5.1 | Users can revoke OAuth tokens of linked apps | Not applicable | No OAuth provider or linked apps |
 | 3.5.2 | Session tokens rather than static API keys | Met | Bearer JWTs with rotation; no API keys |
 | 3.5.3 | Stateless tokens resist tampering, replay, null cipher and key substitution | Met | ES256 only, `typ at+jwt`, issuer, audience, expiry, `sid` required, deny-list (`JwtConfig`, `SessionDenyList`) |
-| 3.7.1 | Full session or re-authentication before sensitive transactions | Partly | A first password needs a sign-in within the last minutes (`MeService`); support sessions need a reason; no step-up for role grants, locks, exports or consent changes (U-51) |
+| 3.7.1 | Full session or re-authentication before sensitive transactions | Met | U-51 step-up: role grants and revocations, locks and second-factor resets, staff consent changes, exports and CSV, report jobs, data-subject decisions, one's own export and support views need a second-factor proof within 10 minutes (`@RequiresStepUp`, `StepUpEndpointsTest`); a first password still needs a recent sign-in (`MeService`) |
 
 ## V4 Access control
 
@@ -207,7 +204,7 @@ Met 5, Partly 3, Not met 1, Not applicable 0, To verify 0.
 | 4.1.5 | Access controls fail securely, including on exceptions | Met | `GlobalExceptionHandler`, `ProblemSecurityHandlers`; `BT/system/api/ApiBehaviourTest.java` `accessDeniedInsideControllersIsForbidden`, `everythingElseRequiresAuthenticationWithProblemDetails` |
 | 4.2.1 | Protection against IDOR on create, read, update and delete | Partly | T-60: 404/403 rules, matrices (`AuthorizationMatrixTest`, `MessagingPolicyMatrixTest`, `PortfolioVisibilityMatrixTest`); the penetration test must confirm |
 | 4.2.2 | Anti-CSRF for authenticated functions | Met | T-02: bearer-only API, BFF Origin check, SameSite=Lax, `WEB/lib/origin.test.ts` |
-| 4.3.1 | Administrative interfaces use multi-factor authentication | **Not met** | Platform and school administrators sign in with a single factor (T-21, T-91, U-51) |
+| 4.3.1 | Administrative interfaces use multi-factor authentication | Met | U-51: every privileged role must have a TOTP second factor (enforced by default, production refuses it off) and the console and school administration answer nothing else until it is set up (`MfaEnforcement`) |
 | 4.3.2 | Directory browsing off; no `.git`, `.DS_Store` or similar exposed | Met | The web image copies only `.next/standalone`, `.next/static` and `public` (`apps/web/Dockerfile`); the API serves no static files |
 | 4.3.3 | Step-up or segregation of duties for high-value actions | Partly | Separate platform roles (support agent, moderator, administrator), safeguarding lead apart from administrators, reviewers apart from members; no step-up, no second approver |
 
@@ -302,7 +299,7 @@ Met 2, Partly 12, Not met 2, Not applicable 0, To verify 1.
 | 8.2.1 | Anti-caching headers for sensitive data | Partly | Spring Security's defaults for API responses (not tested), `cache-control: no-store` on BFF problems and sign-in answers, upstream `cache-control` relayed (`WEB/lib/bff.ts`) |
 | 8.2.2 | No sensitive data or PII in browser storage | Partly | Web storage holds only the calendar display choice and the sound mute flag (`CLAUDE.md`); the phone's SQLite cache holds children's names for offline work by design (T-31) |
 | 8.2.3 | Authenticated data is cleared when the session ends | Met | `wipeOfflineData`, `clearMessagingMemory`, query cache cleared at sign-out (`MOB/lib/sync/runtime.ts`, `MOB/lib/session`) |
-| 8.3.1 | Sensitive data is not sent in the query string | **Not met** | `GET /platform/users/search?phone=&email=` puts a person's phone or e-mail in the URL (`BE/identity/api/PlatformUserController.java`); everywhere else ids only (U-51) |
+| 8.3.1 | Sensitive data is not sent in the query string | Met | The platform user search and lookup take the phone, e-mail or id in a POST body (`POST /platform/users/search`, `/platform/users/lookup`); checked again in U-51: no endpoint takes a phone or e-mail as a query parameter; ids only elsewhere |
 | 8.3.2 | Users can remove or export their data | Partly | M21a: export and erasure requests (`/api/v1/me/data-requests`, `BE/governance`) with hooks in identity, guardians, consent, notifications, portfolio and governance; switched off until the legal review; the other modules follow in M21b and are handled by the manual procedure of Runbook 13 meanwhile (U-59) |
 | 8.3.3 | Clear language on collection and use; opt-in consent | Partly | Versioned policies and consent records (`BE/consent`, `R__60_policies.sql`); texts are drafts awaiting legal review (U-10) |
 | 8.3.4 | All sensitive data identified, with a handling policy | Partly | Threat model section 5, `CLAUDE.md`, rule books; counsel pending |

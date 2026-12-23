@@ -1,11 +1,13 @@
 import { guardOrigin, localeFromRequest, problemResponse } from "@/lib/server/responses";
-import { parseDestination, postAuth, relay } from "@/lib/server/auth-upstream";
-import { setSessionCookies } from "@/lib/server/session";
-import { tokensFromResponse } from "@/lib/server/session-core";
+import { parseDestination, postAuth } from "@/lib/server/auth-upstream";
+import { deviceIdForSignIn } from "@/lib/server/session";
+import { finishFirstFactor } from "@/lib/server/sign-in-result";
 
 /**
  * Exchanges a code for a session. The tokens go into httpOnly cookies and never
- * into the response body: the browser only learns `{ ok: true }`.
+ * into the response body: the browser only learns `{ ok: true }`. An account with a
+ * second factor (U-51) gets `{ secondFactor: true }` instead, with the challenge in an
+ * httpOnly cookie (`finishFirstFactor`), and finishes at `/api/auth/mfa/verify`.
  */
 export async function POST(request: Request) {
   const denied = guardOrigin(request);
@@ -24,12 +26,8 @@ export async function POST(request: Request) {
     { ...destination, code: code.trim() },
     localeFromRequest(request),
     request,
+    await deviceIdForSignIn(),
   );
   if (!upstream) return problemResponse(request, "bff_upstream_unavailable", 502);
-  if (!upstream.ok) return relay(upstream);
-
-  const tokens = tokensFromResponse(await upstream.json().catch(() => null));
-  if (!tokens) return problemResponse(request, "bff_upstream_unavailable", 502);
-  await setSessionCookies(tokens);
-  return Response.json({ ok: true }, { headers: { "cache-control": "no-store" } });
+  return finishFirstFactor(request, upstream);
 }

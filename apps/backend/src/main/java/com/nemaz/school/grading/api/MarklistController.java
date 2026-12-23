@@ -3,6 +3,7 @@ package com.nemaz.school.grading.api;
 import java.util.List;
 import java.util.UUID;
 
+import com.nemaz.school.common.security.RequiresStepUp;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.web.Idempotent;
 import com.nemaz.school.grading.application.AmendmentService;
@@ -91,6 +92,7 @@ public class MarklistController {
 	}
 
 	@GetMapping("/marklists/{marklistId}/report.csv")
+	@RequiresStepUp
 	@Operation(operationId = "exportMarklist",
 			summary = "The marklist as a CSV download: UTF-8 with a byte order mark, CRLF line ends, headers in the caller's language, spreadsheet formulas neutralized, in name order. Audited, rate limited (10 per 10 minutes, 429 grading.export_rate_limited)",
 			responses = @ApiResponse(responseCode = "200", content = @Content(mediaType = "text/csv", schema = @Schema(type = "string"))))

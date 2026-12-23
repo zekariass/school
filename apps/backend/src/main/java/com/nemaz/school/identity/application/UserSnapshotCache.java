@@ -5,6 +5,7 @@ import java.util.UUID;
 import com.nemaz.school.common.tx.AfterCommit;
 import com.nemaz.school.identity.domain.PasswordCredential;
 import com.nemaz.school.identity.domain.UserStatus;
+import com.nemaz.school.identity.infrastructure.MfaStore;
 import com.nemaz.school.identity.infrastructure.PasswordCredentialRepository;
 import com.nemaz.school.identity.infrastructure.UserRepository;
 import org.slf4j.Logger;
@@ -34,7 +35,10 @@ public class UserSnapshotCache {
 
 	private final CacheManager caches;
 
-	UserSnapshotCache(UserRepository users, PasswordCredentialRepository credentials, CacheManager caches) {
+	private final MfaStore mfa;
+
+	UserSnapshotCache(UserRepository users, PasswordCredentialRepository credentials, CacheManager caches, MfaStore mfa) {
+		this.mfa = mfa;
 		this.users = users;
 		this.credentials = credentials;
 		this.caches = caches;
@@ -47,7 +51,8 @@ public class UserSnapshotCache {
 		return this.users.findById(userId)
 			.map((u) -> new UserSnapshot((u.getDeletedAt() == null) ? u.getStatus() : UserStatus.DEACTIVATED,
 					u.getPreferredLanguageCode(),
-					this.credentials.findById(u.getId()).map(PasswordCredential::isMustChange).orElse(false)))
+					this.credentials.findById(u.getId()).map(PasswordCredential::isMustChange).orElse(false),
+					this.mfa.hasActiveFactor(u.getId())))
 			.orElse(null);
 	}
 
@@ -66,8 +71,17 @@ public class UserSnapshotCache {
 		});
 	}
 
-	/** {@code mustChangePassword}: the password was chosen by an administrator and not yet changed (U-13). */
-	public record UserSnapshot(UserStatus status, String preferredLanguageCode, boolean mustChangePassword) {
+	/**
+	 * {@code mustChangePassword}: the password was chosen by an administrator and not yet changed (U-13). {@code mfaEnrolled}: the
+	 * account has an ACTIVE second factor (U-51; a {@code Boolean} so that an entry cached before the field existed still reads, as
+	 * false).
+	 */
+	public record UserSnapshot(UserStatus status, String preferredLanguageCode, boolean mustChangePassword, Boolean mfaEnrolled) {
+
+		public boolean secondFactor() {
+			return Boolean.TRUE.equals(this.mfaEnrolled);
+		}
+
 	}
 
 }

@@ -13,6 +13,16 @@ school:
       allow-ephemeral-key: true
     otp:
       pepper: test-pepper-not-a-secret-0123456789abcdef
+    mfa:
+      # U-51: the privileged-account rule is off for the shared personas (they have no second factor); the second-factor tests switch it
+      # on in place (MfaEnforcement.enforce). An enrolled account is always asked for its factor and for step-up.
+      enforce: false
+      encryption:
+        # Test-only keys (two, so the tests can rotate): never used outside the test profile.
+        active-key-id: t1
+        keys:
+          t1: QbnSk3gsxUxdjDcmaG0FY4QSbIDb6jEWRtParbk8DBE=
+          t0: 3nCkpsiizIkW6qifIunEBkYjuQJ9uaLioJE7yE1Dw7o=
   safeguarding:
     encryption:
       # Test-only keys (two, so the tests can rotate): never used outside the test profile.

@@ -535,6 +535,26 @@ submitted code, never stored in clear. Windows are fixed 15-minute slots (`windo
 adds one to both rows (`insert ... on conflict do update`). Rows of slots that ended more than a day ago are deleted by the daily
 `identity.purge` job.
 
+*As built (U-51, `V83_01__second_factor.sql`): a second factor for privileged accounts.* Five new identity tables and one changed CHECK.
+**`user_mfa_factors`** (primary key `user_id`): one TOTP authenticator per account (`kind` TOTP; WebAuthn later), `status` PENDING (a
+secret was shown and waits for its first code) or ACTIVE (CHECK: ACTIVE exactly when `confirmed_at` is set), `secret_envelope` (CHECK
+`like 'v1.%'`: the AES-256-GCM envelope `v1.<keyId>.<nonce>.<ciphertext+tag>` of `identity.application.MfaSecretCipher`, keys
+`school.auth.mfa.encryption.*`, the account `mfa:<userId>:totp` as additional data; the secret is never stored in the clear),
+`last_used_step` (the newest 30-second step a code was accepted for; a code of that step or an older one is refused: replay),
+`created_at`, `confirmed_at`, `updated_at`. **`user_mfa_recovery_codes`** (`id`, `user_id`, `code_hash` CHECK `^[0-9a-f]{64}$` =
+`HMAC-SHA256(pepper, "mfa-recovery:<userId>:<code>")` through `identity.CodeHasher`, `created_at`, `used_at`; unique `(user_id,
+code_hash)`, partial index on the unused ones): a new set replaces the old one. **`mfa_challenges`** (`id`, `user_id`, `token_hash`
+unique, SHA-256 hex of the 256-bit challenge token, `auth_method` PASSWORD | OTP, `attempts`, `expires_at`, `consumed_at`,
+`created_at`): the single-use step between the first and the second factor of a sign-in; purged a day after expiry by `identity.purge`.
+**`auth_session_mfa`** (primary key `token_family_id`, `user_id`, `verified_at`): when a session family last proved the second factor
+(the sign-in challenge, the enrolment, `POST /me/mfa/verify`); no foreign key to `auth_sessions` (a family has many rows), orphans are
+purged daily. **`user_devices`** (primary key `(user_id, device_hash)`, `device_hash` CHECK `^[0-9a-f]{64}$` = SHA-256 of
+`userId:deviceId`, `first_seen_at`, `last_seen_at`): the devices an account signed in on, only to tell the owner about a new one; no
+fingerprint, address or user agent; rows unseen for 400 days are purged. `auth_sessions.revoked_reason` gains `MFA_CHANGED` (the
+constraint is dropped and recreated with the same name). Every table references `users` (no `school_id`: accounts are not
+school-owned); the identity data-subject hook erases all five and exports only the factor's status, its date, the number of recovery
+codes left and of known devices.
+
 ### 4.4 People & relationships (P1; tutor_profiles P4)
 
 ```sql
