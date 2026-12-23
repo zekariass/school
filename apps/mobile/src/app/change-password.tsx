@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useTranslations } from 'use-intl';
 
 import { ChangePasswordForm } from '@/components/account/change-password-form';
-import { Card, Screen, Text } from '@/components/ui';
+import { Screen, Text } from '@/components/ui';
 import { useMe } from '@/lib/auth/use-me';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
@@ -14,8 +14,7 @@ export default function ChangePasswordScreen() {
   const hasPassword = me.data?.hasPassword === true;
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[4] }}>
-      <Text>{hasPassword ? t('account.password.changeBody') : t('account.password.setBody')}</Text>
-      <Card>
+      <Text tone="muted">{hasPassword ? t('account.password.changeBody') : t('account.password.setBody')}</Text>
         {/* Keyed so the form starts over if the profile answers after it opened. */}
         <ChangePasswordForm
           key={hasPassword ? 'change' : 'set'}
@@ -26,7 +25,6 @@ export default function ChangePasswordScreen() {
             if (router.canGoBack()) router.back();
           }}
         />
-      </Card>
     </Screen>
   );
 }

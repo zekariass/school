@@ -13,7 +13,8 @@ import { useMediaPolicies } from '@/lib/media/use-media';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Avatar } from './avatar';
-import { Button, Card, Text } from './ui';
+import { SettingsSection } from './account/settings-section';
+import { Button, Card, Notice, Text } from './ui';
 
 const ME_KEY = ['me'] as const;
 
@@ -105,16 +106,18 @@ export function AvatarSection() {
 
   const profile = me.data;
   return (
+    <SettingsSection title={t('media.avatar.title')}>
     <Card>
-      <Text variant="heading">{t('media.avatar.title')}</Text>
-      <Text variant="caption">{t('media.avatar.hint')}</Text>
-      <View style={{ alignItems: 'center', gap: spacing[3] }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[4] }}>
         <Avatar
           mediaId={profile?.avatar?.id}
           name={profile?.displayName ?? '?'}
-          size={112}
+          size={72}
           accessibilityLabel={t('media.avatar.alt', { name: profile?.displayName ?? '' })}
         />
+        <Text variant="callout" tone="muted" style={{ flex: 1 }}>
+          {t('media.avatar.hint')}
+        </Text>
       </View>
       {status ? (
         <View accessibilityLiveRegion="polite" style={{ gap: spacing[2] }}>
@@ -122,7 +125,7 @@ export function AvatarSection() {
             accessibilityRole="progressbar"
             accessibilityLabel={t('media.upload.progressLabel')}
             accessibilityValue={state.phase === 'running' && state.stage === 'uploading' ? { min: 0, max: 100, now: state.percent } : {}}
-            style={{ height: 8, borderRadius: 4, backgroundColor: colors.muted, overflow: 'hidden' }}>
+            style={{ height: 8, borderRadius: 4, backgroundColor: colors.raised, overflow: 'hidden' }}>
             <View
               style={{
                 height: 8,
@@ -136,12 +139,12 @@ export function AvatarSection() {
         </View>
       ) : null}
       {problem ? (
-        <View accessibilityRole="alert" style={{ gap: spacing[2] }}>
-          <Text tone="destructive">{problem.message}</Text>
-          {problem.openSettings ? (
-            <Button variant="ghost" fullWidth={false} label={t('mobile.studentCode.openSettings')} onPress={() => void Linking.openSettings()} />
-          ) : null}
-        </View>
+        <Notice
+          tone="danger"
+          accessibilityRole="alert"
+          action={problem.openSettings ? <Button variant="secondary" size="dense" fullWidth={false} label={t('mobile.studentCode.openSettings')} onPress={() => void Linking.openSettings()} /> : undefined}>
+          {problem.message}
+        </Notice>
       ) : null}
       {policy ? (
         <Text variant="caption">
@@ -165,6 +168,7 @@ export function AvatarSection() {
         />
       ) : null}
     </Card>
+    </SettingsSection>
   );
 }
 
