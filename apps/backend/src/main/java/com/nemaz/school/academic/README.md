@@ -74,8 +74,8 @@ several named classes is on the first), earlier live codes are revoked, the plai
 
 ## `must_change`
 
-`GET /me` carries `mustChangePassword`. While `school.auth.password.enforce-must-change` is true (default **false**: the clients have no
-change-password screen yet), a signed-in request of such an account answers 403 `auth.password_change_required` except `GET /me`,
+`GET /me` carries `mustChangePassword`. While `school.auth.password.enforce-must-change` is true (default **true**; off in the local and test
+profiles, and production refuses it off), a signed-in request of such an account answers 403 `auth.password_change_required` except `GET /me`,
 `PUT /me/password` and `POST /auth/logout-all` (`identity.application.MustChangePasswordInterceptor`, reading the cached
 `UserSnapshotCache`, evicted when the password changes).
 

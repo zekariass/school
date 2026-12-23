@@ -89,6 +89,12 @@ school:
     otp:
       # HMAC key of stored one-time-code hashes, >= 32 characters. Required, no default.
       pepper: ${SCHOOL_AUTH_OTP_PEPPER}
+    password:
+      # U-13: while a password an administrator chose is still unchanged (must_change), every request but GET /me,
+      # PUT /me/password and POST /auth/logout-all answers 403 auth.password_change_required; the web and the phone show the
+      # change-password screen first. On by default (owner decision of 16 December 2026: on at launch); production refuses to
+      # start with it off (DeploymentConfigValidator), staging may switch it off for a trial.
+      enforce-must-change: ${SCHOOL_AUTH_PASSWORD_ENFORCE_MUST_CHANGE:true}
     mfa:
       # U-51 second factor (identity.application.MfaProperties). enforce: privileged accounts (platform and country roles, platform.*
       # permissions, safeguarding, conversation review, school administration) must enrol before they can do anything else. On by
