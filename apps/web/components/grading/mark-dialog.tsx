@@ -116,7 +116,7 @@ export function MarkDialog({
               aria-checked={status === value}
               onClick={() => setStatus(value)}
               data-testid={`mark-status-${value}`}
-              className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", status === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+              className={cn("min-h-11 rounded-md border px-4 text-sm font-medium", status === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
             >
               {t(`statuses.${value}`)}
             </button>

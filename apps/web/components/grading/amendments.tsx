@@ -93,7 +93,7 @@ export function Amendments({ schoolId, classId, sheet, assessments }: { schoolId
       ) : (
         <ul className="flex flex-col gap-2">
           {items.map((a) => (
-            <li key={a.id} className="flex flex-col gap-1 rounded-2xl border bg-card p-3 text-sm" data-testid="amendment">
+            <li key={a.id} className="flex flex-col gap-1 rounded-lg border bg-card p-3 text-sm" data-testid="amendment">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant={a.status === "PENDING" ? "secondary" : "outline"}>{ts(a.status)}</Badge>
                 <span className="font-semibold">{nameOf(a.studentId)}</span>

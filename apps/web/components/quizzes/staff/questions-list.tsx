@@ -12,7 +12,7 @@ export function QuestionsList({ questions }: { questions: readonly QuizQuestion[
   return (
     <ol className="flex flex-col gap-3" data-testid="questions-list">
       {questions.map((question, index) => (
-        <li key={question.id} className="flex flex-col gap-2 rounded-2xl border bg-card p-4">
+        <li key={question.id} className="flex flex-col gap-2 rounded-lg border bg-card p-4">
           <p className="text-sm font-bold text-muted-foreground">
             {t("number", { number: index + 1 })} · {t(`types.${question.type}`)} · {t("pointsValue", { points: question.points })}
           </p>

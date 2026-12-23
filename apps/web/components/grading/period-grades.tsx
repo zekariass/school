@@ -31,6 +31,7 @@ import type { OverrideReason, PeriodGrade, UnpublishReason } from "@/lib/grading
 import { MAX_COMMENT, OVERRIDE_REASONS } from "@/lib/grading/view";
 import { UnpublishDialog } from "./unpublish-dialog";
 import { useGradebook, usePeriodGrades, usePlans } from "./use-grading";
+import { Notice } from "@/components/ui/notice";
 
 type Dialog = { kind: "override" | "comment"; row: PeriodRow } | { kind: "publish" | "unpublish" } | null;
 
@@ -112,16 +113,16 @@ export function PeriodGradesView({ schoolId, classId, subjectId, periodId, canMa
       </div>
       <p className="text-sm text-muted-foreground">{t("help")}</p>
       {planned ? (
-        <p className="rounded-xl bg-muted p-3 text-sm" data-testid="period-planned">
+        <Notice tone="neutral" data-testid="period-planned" role="status">
           {t("planned")}
-        </p>
+        </Notice>
       ) : null}
       {error && !dialog ? <ErrorNotice message={error} /> : null}
 
       {rows.length === 0 ? (
         <EmptyNotice>{t("noStudents")}</EmptyNotice>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border">
+        <div className="overflow-x-auto rounded-lg border">
           <table className="w-full border-collapse text-sm">
             <caption className="sr-only">{t("caption")}</caption>
             <thead>
@@ -199,7 +200,7 @@ function PeriodLine({ row, onOverride, onComment }: { row: PeriodRow; onOverride
         <span className="font-semibold tabular-nums">{grade?.score === undefined || grade?.score === null ? "–" : formatScore(grade.score)}</span>
         {grade?.gradeLabel ? <Badge variant="secondary" className="ms-2">{grade.gradeLabel}</Badge> : null}
       </td>
-      <td className="p-2">{grade ? <Badge variant={grade.status === "PUBLISHED" ? "default" : "outline"}>{t(`lineStatus.${grade.status}`)}</Badge> : <span className="text-muted-foreground">{t("lineStatus.NONE")}</span>}</td>
+      <td className="p-2">{grade ? <Badge variant={grade.status === "PUBLISHED" ? "success" : "outline"}>{t(`lineStatus.${grade.status}`)}</Badge> : <span className="text-muted-foreground">{t("lineStatus.NONE")}</span>}</td>
       <td className="p-2">
         {editable ? (
           <span className="flex flex-wrap gap-1">

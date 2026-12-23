@@ -63,9 +63,9 @@ function HandedIn({ attempt }: { attempt: PaperAttempt }) {
   const t = useTranslations("family.quizzes.attempt");
   const formatInstant = useFormatInstant();
   return (
-    <div role="status" className="flex flex-col items-center gap-3 rounded-3xl border bg-card px-6 py-10 text-center" data-testid="quiz-handed-in">
+    <div role="status" className="flex flex-col items-center gap-3 rounded-lg border bg-card px-6 py-10 text-center" data-testid="quiz-handed-in">
       <CheckCircle2Icon aria-hidden className="size-10 text-brand" />
-      <h1 className="text-2xl font-bold break-words">{attempt.title}</h1>
+      <h1 className="text-title1 break-words">{attempt.title}</h1>
       <p className="font-semibold">{t("handedIn")}</p>
       {attempt.submittedAt ? <p className="text-sm text-muted-foreground">{t("handedInAt", { time: formatInstant(attempt.submittedAt) })}</p> : null}
       {attempt.autoSubmitted ? <p className="text-sm">{t("timeRanOut")}</p> : null}
@@ -194,12 +194,12 @@ export function Paper({ schoolId, quizId, attemptId, attempt, receivedAt }: Atte
   return (
     <div className="flex flex-col gap-4" data-testid="quiz-paper">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold break-words">{attempt.title}</h1>
+        <h1 className="text-title1 break-words">{attempt.title}</h1>
         <p className="text-sm text-muted-foreground">{t("attemptNumber", { number: attempt.attemptNumber })}</p>
         {attempt.instructions ? <p className="break-words whitespace-pre-wrap">{attempt.instructions}</p> : null}
       </header>
 
-      <div className="sticky top-0 z-10 flex flex-col gap-2 rounded-2xl border bg-card p-3 shadow-sm">
+      <div className="sticky top-0 z-10 flex flex-col gap-2 rounded-lg border bg-card p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className={cn("flex items-center gap-2 font-bold", left !== null && left <= 60_000 && "text-destructive")}>
             <ClockIcon aria-hidden className="size-5" />
@@ -242,7 +242,7 @@ export function Paper({ schoolId, quizId, attemptId, attempt, receivedAt }: Atte
         {warning ? t(`warning.${warning}`) : ""}
       </p>
       {timeUp ? (
-        <p role="status" className="flex items-center gap-2 rounded-2xl bg-muted p-3 font-medium">
+        <p role="status" className="flex items-center gap-2 rounded-lg bg-muted p-3 font-medium">
           <AlertTriangleIcon aria-hidden className="size-5 shrink-0" />
           {t("warning.up")}
         </p>
@@ -251,7 +251,7 @@ export function Paper({ schoolId, quizId, attemptId, attempt, receivedAt }: Atte
       <form autoComplete="off" onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-4">
         <ol className="flex flex-col gap-4">
           {attempt.questions.map((question, index) => (
-            <li key={question.id} className="rounded-2xl border bg-card p-4">
+            <li key={question.id} className="rounded-lg border bg-card p-4">
               <fieldset className="flex min-w-0 flex-col gap-3">
                 <legend className="contents">
                   <span

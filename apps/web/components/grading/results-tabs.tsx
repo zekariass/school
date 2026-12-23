@@ -151,7 +151,7 @@ function Chips({ label, items, selected, onPick, testId }: { label: string; item
           onClick={() => onPick(item.key)}
           data-testid={testId}
           className={cn(
-            "min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium whitespace-nowrap",
+            "min-h-11 shrink-0 rounded-md border px-4 text-sm font-medium whitespace-nowrap",
             selected === item.key ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
           )}
         >

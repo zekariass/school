@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Notice } from "@/components/ui/notice";
 
 const emptyForm = (timeZone: string): AbsenceForm => {
   // The school's calendar day is a good starting point; the API checks the school's window.
@@ -114,7 +115,7 @@ function ReportRow({ report, onWithdraw }: { report: AbsenceReport; onWithdraw: 
   const formatDate = useFormatDate();
   const status = isReportStatus(report.status) ? report.status : null;
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border p-3" data-testid={`absence-row-${report.id}`} data-status={report.status}>
+    <li className="flex flex-col gap-2 rounded-lg border p-3" data-testid={`absence-row-${report.id}`} data-status={report.status}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold">
@@ -122,9 +123,9 @@ function ReportRow({ report, onWithdraw }: { report: AbsenceReport; onWithdraw: 
           </p>
           {report.reasonCode && isReason(report.reasonCode) ? <p className="text-sm text-muted-foreground">{t(`reasonName.${report.reasonCode}`)}</p> : null}
         </div>
-        {status ? <Badge variant={status === "ACKNOWLEDGED" ? "default" : "secondary"}>{t(`status.${status}`)}</Badge> : null}
+        {status ? <Badge variant={status === "ACKNOWLEDGED" ? "success" : "secondary"}>{t(`status.${status}`)}</Badge> : null}
       </div>
-      {report.note ? <p className="rounded-xl bg-muted p-2 text-sm break-words">{report.note}</p> : null}
+      {report.note ? <p className="rounded-md bg-muted p-2 text-sm break-words">{report.note}</p> : null}
       {canCancel(report.status) ? (
         <div>
           <Button variant="outline" size="sm" onClick={onWithdraw} data-testid={`withdraw-${report.id}`}>
@@ -177,9 +178,9 @@ function AbsenceFormDialog({ schoolId, studentId, childName, onClose }: { school
       onSubmit={send}
       onClose={onClose}
     >
-      <p className="rounded-xl bg-muted p-3 text-sm" data-testid="absence-privacy">
+      <Notice tone="neutral" data-testid="absence-privacy" role="status">
         {t("privacy")}
-      </p>
+      </Notice>
       <div className="grid gap-3 sm:grid-cols-2">
         <FormField label={t("from")} error={message(errors.fromDate) ?? apiErrors.fromDate}>
           {(props) => <Input {...props} type="date" value={form.fromDate} onChange={(e) => update({ fromDate: e.target.value })} data-testid="absence-from" />}

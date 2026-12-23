@@ -54,7 +54,7 @@ export function AssessmentsList({
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
             data-testid={`assessment-filter-${value}`}
-            className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", filter === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("min-h-10 rounded-md border px-4 text-sm font-medium", filter === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
           >
             {value === "ALL" ? t("assessments.all") : t(`status.${value}`)}
           </button>
@@ -125,7 +125,7 @@ function AssessmentCard({
         type="button"
         onClick={onOpen}
         data-testid="assessment-card"
-        className="flex min-h-11 w-full flex-col gap-2 rounded-2xl border bg-card p-4 text-start shadow-sm transition-colors hover:bg-accent/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="flex min-h-11 w-full flex-col gap-2 rounded-md border bg-card p-4 text-start transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
       >
         <span className="flex flex-wrap items-center gap-2">
           <StatusBadge status={assessment.status} />

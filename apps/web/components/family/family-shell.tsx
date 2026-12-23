@@ -34,8 +34,8 @@ async function Shell({ children, wide }: { children: React.ReactNode; wide: bool
 function FamilySkeleton() {
   return (
     <div className="flex min-h-dvh flex-col gap-4 p-4" aria-hidden>
-      <Skeleton className="h-16 rounded-2xl" />
-      <Skeleton className="h-64 rounded-2xl" />
+      <Skeleton className="h-16 rounded-md" />
+      <Skeleton className="h-64 rounded-md" />
     </div>
   );
 }

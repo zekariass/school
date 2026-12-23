@@ -124,7 +124,7 @@ export function ChangePasswordForm({
 
       <div aria-live="polite" className="empty:hidden">
         {problemText && !problemField ? (
-          <div role="alert" className="flex flex-col items-start gap-2 rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+          <div role="alert" className="flex flex-col items-start gap-2 rounded-lg bg-destructive/10 p-3 text-sm font-medium text-destructive">
             <p>{problemText}</p>
             {needsSignIn ? (
               <Button

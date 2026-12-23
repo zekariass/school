@@ -59,7 +59,7 @@ export function ChildDetail({ studentId }: { studentId: string }) {
       {back}
       <header className="flex items-center gap-4">
         <StudentAvatar id={child.studentId} name={child.displayName} mediaId={child.avatar?.id} config={child.avatarConfig} size={64} />
-        <h1 className="min-w-0 truncate text-3xl font-bold">{child.displayName}</h1>
+        <h1 className="min-w-0 truncate text-title1">{child.displayName}</h1>
       </header>
       {transferred.map((school) => (
         <TransferredNotice key={school.schoolId} schoolName={school.schoolName} leftOn={school.leftOn} childName={child.givenName || child.displayName} />
@@ -67,7 +67,7 @@ export function ChildDetail({ studentId }: { studentId: string }) {
       {child.permissions.canViewAcademics && !(child.schools.length === 0 && transferred.length > 0) ? (
         <Link
           href={familyPortfolioPath(child.studentId)}
-          className="inline-flex min-h-11 items-center gap-2 self-start rounded-xl border px-4 text-sm font-semibold hover:bg-accent"
+          className="inline-flex min-h-11 items-center gap-2 self-start rounded-md border px-4 text-sm font-semibold hover:bg-accent"
           data-testid="child-portfolio-link"
         >
           <PaletteIcon className="size-4" aria-hidden />

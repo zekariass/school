@@ -58,7 +58,7 @@ export function QuestionEditor({
   const Wrapper = standalone ? "div" : "li";
 
   return (
-    <Wrapper className={standalone ? "flex flex-col gap-3" : "flex flex-col gap-3 rounded-2xl border bg-card p-4"} data-testid="question-editor">
+    <Wrapper className={standalone ? "flex flex-col gap-3" : "flex flex-col gap-3 rounded-lg border bg-card p-4"} data-testid="question-editor">
       <div className={standalone ? "hidden" : "flex flex-wrap items-center gap-2"}>
         <h4 className="me-auto font-bold">{t("number", { number })}</h4>
         <Button type="button" variant="outline" size="icon" className={iconButton} disabled={index === 0} aria-label={t("up", { number })} onClick={() => onMove(-1)}>
@@ -215,7 +215,7 @@ function KeyFields({ draft, onChange }: { draft: QuestionDraft; onChange: (draft
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-1 text-sm font-medium">{t("matchItems")}</legend>
             {draft.options.map((o, i) => (
-              <div key={o.id} className="flex flex-col gap-2 rounded-xl border p-2">
+              <div key={o.id} className="flex flex-col gap-2 rounded-lg border p-2">
                 <div className="flex items-center gap-2">
                   {option(o, t("item", { number: i + 1 }), (text) => set({ options: rename(draft.options, o.id, text) }))}
                   {removeButton(t("removeItem", { number: i + 1 }), () => onChange(removeOption(draft, o.id)))}

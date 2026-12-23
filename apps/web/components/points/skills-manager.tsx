@@ -280,7 +280,7 @@ function CategoryForm({ scope, category, onClose }: { scope: SkillsScope; catego
               aria-checked={icon === choice}
               aria-label={t("iconN", { n: index + 1 })}
               onClick={() => setIcon(choice)}
-              className={cn("grid size-11 place-items-center rounded-md border text-2xl focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none", icon === choice && "border-primary bg-primary/10 ring-2 ring-primary")}
+              className={cn("grid size-11 place-items-center rounded-md border text-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none", icon === choice && "border-primary bg-primary/10 ring-2 ring-primary")}
             >
               <CategoryIcon icon={choice} fallback="star" className="size-6" />
             </button>
@@ -300,7 +300,7 @@ function CategoryForm({ scope, category, onClose }: { scope: SkillsScope; catego
               onClick={() => setColor(choice)}
               style={{ backgroundColor: choice }}
               className={cn(
-                "size-11 rounded-full border-2 border-transparent focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none",
+                "size-11 rounded-full border-2 border-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
                 color.toLowerCase() === choice.toLowerCase() && "border-foreground ring-2 ring-background ring-offset-2 ring-offset-foreground",
               )}
             />

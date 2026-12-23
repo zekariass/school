@@ -137,7 +137,7 @@ export function ClassGradesTab({ cls }: { cls: ClassView }) {
                 aria-pressed={view === value}
                 onClick={() => setView(value)}
                 data-testid={`grades-view-${value}`}
-                className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", view === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+                className={cn("min-h-10 rounded-md border px-4 text-sm font-medium", view === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
               >
                 {value === "quizzes" ? tq("tab") : t(`views.${value}`)}
               </button>
@@ -147,7 +147,7 @@ export function ClassGradesTab({ cls }: { cls: ClassView }) {
           {/* The grid stays mounted while another view is open, so marks typed and not yet saved are not lost. */}
           <div hidden={view !== "grid"}>
             {marksLocked ? (
-              <p role="status" className="mb-3 rounded-xl bg-muted p-3 text-sm font-medium" data-testid="grid-marklist-locked">
+              <p role="status" className="mb-3 rounded-lg bg-muted p-3 text-sm font-medium" data-testid="grid-marklist-locked">
                 {t("grid.marklistLocked")}
               </p>
             ) : null}

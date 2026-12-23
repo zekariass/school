@@ -247,7 +247,7 @@ function BadgeForm({ badge, onClose }: { badge: BadgeDefinition | null; onClose:
               aria-checked={icon === choice}
               aria-label={t("iconN", { n: index + 1 })}
               onClick={() => setIcon(choice)}
-              className={cn("grid size-11 place-items-center rounded-md border text-2xl focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none", icon === choice && "border-primary bg-primary/10 ring-2 ring-primary")}
+              className={cn("grid size-11 place-items-center rounded-md border text-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none", icon === choice && "border-primary bg-primary/10 ring-2 ring-primary")}
             >
               <CategoryIcon icon={choice} fallback="award" className="size-6" />
             </button>

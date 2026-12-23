@@ -165,7 +165,7 @@ export function AwardSheet({
         className={cn(
           "max-h-[88dvh] overflow-y-auto sm:max-w-xl",
           // A bottom sheet on phones.
-          "top-auto bottom-0 max-w-full translate-y-0 rounded-b-none rounded-t-3xl sm:top-[50%] sm:bottom-auto sm:max-w-xl sm:translate-y-[-50%] sm:rounded-lg",
+          "top-auto bottom-0 max-w-full translate-y-0 rounded-b-none rounded-t-lg sm:top-[50%] sm:bottom-auto sm:max-w-xl sm:translate-y-[-50%] sm:rounded-lg",
         )}
       >
         <DialogHeader className="items-center gap-2 sm:flex-row sm:items-center">
@@ -233,7 +233,7 @@ export function SkillTile({
       style={{ backgroundColor: background, color: readableOn(background) }}
       className={cn(
         "flex min-h-24 w-full flex-col items-center justify-center gap-1 rounded-lg p-3 text-center font-bold transition-transform",
-        "motion-safe:active:scale-95 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60",
+        "motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none disabled:opacity-60",
         category.polarity === "NEEDS_WORK" && "outline-2 -outline-offset-4 outline-dashed outline-current",
       )}
     >

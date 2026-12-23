@@ -25,7 +25,7 @@ export function StudentResults({ schools }: { schools: readonly StudentSchool[] 
   return (
     <div className="flex flex-col gap-6" data-testid="student-results">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">{t("title")}</h1>
+        <h1 className="text-title1">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </header>
       {schools.length > 1 ? (
@@ -63,7 +63,7 @@ export function FamilyResults({ initialStudentId, onlySchoolId }: { initialStude
   return (
     <section aria-labelledby="family-results-title" className="flex flex-col gap-4" data-testid="family-results">
       <header className="flex flex-col gap-1">
-        <h1 id="family-results-title" className="text-3xl font-bold">
+        <h1 id="family-results-title" className="text-title1">
           {t("title")}
         </h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
@@ -93,7 +93,7 @@ function ChildChips({ kids, selected, onPick, label }: { kids: readonly MyChild[
           aria-pressed={selected === child.studentId}
           onClick={() => onPick(child.studentId)}
           data-testid={`results-child-${child.studentId}`}
-          className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", selected === child.studentId ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+          className={cn("min-h-11 rounded-md border px-4 text-sm font-medium", selected === child.studentId ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
         >
           {childShortName(child, kids)}
         </button>
