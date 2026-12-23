@@ -1,14 +1,17 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { CheckIcon, MegaphoneIcon, SlidersHorizontalIcon, SquareCheckBigIcon, TrophyIcon, Volume2Icon, VolumeXIcon, XIcon } from "lucide-react";
+import { CheckIcon, MegaphoneIcon, SearchIcon, SlidersHorizontalIcon, SquareCheckBigIcon, TrophyIcon, Volume2Icon, VolumeXIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { filterByName, wallSearchShown } from "@school/classroom-toolkit";
+import { FormField } from "@/components/console/form-field";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
 import { StudentAvatar } from "@/components/school/student-avatar";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { errorMessage } from "@/lib/console/errors";
 import { classPointsAbilities, showLeaderboard } from "@/lib/points/access";
@@ -34,6 +37,8 @@ export function ClassPointsTab({ cls }: { cls: ClassView }) {
   const [sheet, setSheet] = useState<AwardTarget | null>(null);
   const [managing, setManaging] = useState(false);
   const [celebrate, setCelebrate] = useState(false);
+  // The name typed in the wall's search: component state only (never the URL, storage or a log).
+  const [query, setQuery] = useState("");
 
   const overview = useQuery({
     queryKey: pk.overview(school.id, cls.id),
@@ -50,6 +55,8 @@ export function ClassPointsTab({ cls }: { cls: ClassView }) {
 
   const data = overview.data;
   const students = data.students.slice().sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const searchable = wallSearchShown(students.length);
+  const visible = searchable ? filterByName(students, query, (student) => student.displayName) : students;
   const leaderboard = showLeaderboard(data.settings);
 
   function toggle(id: string) {
@@ -137,9 +144,33 @@ export function ClassPointsTab({ cls }: { cls: ClassView }) {
       {students.length === 0 ? (
         <EmptyNotice>{t("noStudents")}</EmptyNotice>
       ) : (
+        <>
+        {searchable ? (
+          <FormField label={t("search")} className="max-w-md">
+            {(props) => (
+              <div className="relative">
+                <SearchIcon className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <Input
+                  {...props}
+                  type="search"
+                  autoComplete="off"
+                  className="ps-9"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  data-testid="wall-search"
+                />
+              </div>
+            )}
+          </FormField>
+        ) : null}
+        {visible.length === 0 ? (
+          <p role="status" className="text-muted-foreground" data-testid="wall-no-match">
+            {t("searchNoMatch")}
+          </p>
+        ) : (
         <div className="rounded-lg bg-primary-soft p-3 sm:p-4" data-testid="class-wall">
         <ul className="grid grid-cols-2 gap-3 min-[420px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6" aria-label={t("gridLabel")}>
-          {students.map((student) => {
+          {visible.map((student) => {
             const on = selected.includes(student.studentId);
             return (
               <li key={student.studentId}>
@@ -176,6 +207,8 @@ export function ClassPointsTab({ cls }: { cls: ClassView }) {
           })}
         </ul>
         </div>
+        )}
+        </>
       )}
 
       {leaderboard ? <LeaderboardCard classId={cls.id} /> : null}

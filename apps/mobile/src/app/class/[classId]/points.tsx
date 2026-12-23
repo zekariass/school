@@ -14,7 +14,8 @@ import { QueueIndicator } from '@/components/sync/queue-indicator';
 import { UndoSnackbar } from '@/components/points/undo-snackbar';
 import { ProblemBanner } from '@/components/problem-banner';
 import { ScreenBand } from '@/components/band';
-import { Button, EmptyState, Notice, Text } from '@/components/ui';
+import { Button, EmptyState, Notice, Text, TextField } from '@/components/ui';
+import { filterByName, wallSearchShown } from '@school/classroom-toolkit';
 import { useMe } from '@/lib/auth/use-me';
 import { useMyClass, useRoster } from '@/lib/people/queries';
 import type { RosterEntry } from '@/lib/people/roster';
@@ -49,8 +50,12 @@ export default function ClassPoints() {
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [sheetTarget, setSheetTarget] = useState<AwardTarget | null>(null);
+  // The name typed in the wall's search: memory only (never a route, storage or log).
+  const [query, setQuery] = useState('');
 
   const students = useMemo(() => roster.data ?? [], [roster.data]);
+  const searchable = wallSearchShown(students.length);
+  const visible = useMemo(() => (searchable ? filterByName(students, query, (student) => student.name) : students), [searchable, students, query]);
   const skills = useMemo<PointCategory[]>(() => categories.data ?? [], [categories.data]);
   const { refetch: refetchTotals } = overview;
   const refetchOverview = useCallback(() => void refetchTotals(), [refetchTotals]);
@@ -159,6 +164,8 @@ export default function ClassPoints() {
       {header}
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
         contentContainerStyle={{ paddingHorizontal: SCREEN_INSET, paddingTop: spacing[2], paddingBottom: bottomPad + insets.bottom, gap: spacing[4] }}>
         <ScreenBand
@@ -266,17 +273,37 @@ export default function ClassPoints() {
             body={t('mobile.classes.rosterEmptyBody')}
           />
         ) : (
-          <PointsGrid
-            students={students}
-            totals={awards.totals}
-            totalsKnown={awards.totalsKnown}
-            selecting={selecting}
-            selectedIds={selected}
-            bursts={awards.bursts}
-            animate={!reduceMotion}
-            onPress={archived ? () => {} : onPressStudent}
-            onLongPress={archived ? () => {} : onLongPressStudent}
-          />
+          <>
+            {searchable ? (
+              <TextField
+                label={t('mobile.points.search.label')}
+                value={query}
+                onChangeText={setQuery}
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="off"
+                returnKeyType="search"
+                clearButtonMode="while-editing"
+              />
+            ) : null}
+            {visible.length === 0 ? (
+              <Text tone="muted" accessibilityLiveRegion="polite">
+                {t('mobile.points.search.noMatch')}
+              </Text>
+            ) : (
+              <PointsGrid
+                students={visible}
+                totals={awards.totals}
+                totalsKnown={awards.totalsKnown}
+                selecting={selecting}
+                selectedIds={selected}
+                bursts={awards.bursts}
+                animate={!reduceMotion}
+                onPress={archived ? () => {} : onPressStudent}
+                onLongPress={archived ? () => {} : onLongPressStudent}
+              />
+            )}
+          </>
         )}
         {overview.isError && !overview.data && !roster.isPending ? (
           <Text variant="caption" tone="muted">
