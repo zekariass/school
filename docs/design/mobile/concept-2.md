@@ -6,6 +6,17 @@ Concept 2 is a second visual direction for the whole mobile app, drawn **beside*
 - Node ids: `figma-state-c2.json`. Helpers pasted into every script: `figma-prelude-c2.js`.
 - Scope: the same 139 screens, roles, navigation, copy (`packages/i18n/messages/en.json`) and features as Concept 1 and the app. Only the visual language changes. Dark theme only in this phase.
 
+## Update: the soft look (2026-12-23)
+
+After comparing the new look with the current app on a phone, the owner found it cold and asked for it to be softer and friendlier, with the colour brought back. The code (`design/new-look-soft`) and the Figma Concept 2 pages were changed to this **soft look**; where the table below differs, the soft look wins:
+
+- Buttons, chips, tags, badges, segmented controls and avatars are capsules or circles; fields and icon tiles radius 12, cards and list groups 20, notices and tables 16, sheets and dialogs 28.
+- Headings, titles, numbers, labels, buttons and tab labels use **Nunito** (ExtraBold for titles, Bold for the rest); reading text stays Inter.
+- Light: lavender-white page `#F6F5FB`, soft lavender borders. Dark: deep navy (`#0B1022` page, `#161C33` cards) instead of graphite.
+- Second buttons are a pale brand tint (`secondary`, `#ECE8FF` / `#221B48`) with brand text and no border.
+- Tab screens open with the purple band again, the class page with the class colour, icons sit on soft coloured tiles, conversations are plain rows with a round coloured mark and an unread dot.
+- The values live in `packages/design-tokens/src/tokens.ts` and the Figma collections `C2 Color` and `C2 Layout` (new variables `bg/secondary`, `text/on-secondary`).
+
 ## Direction
 
 | | Concept 1 | Concept 2 |

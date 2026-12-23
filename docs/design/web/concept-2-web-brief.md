@@ -1,5 +1,7 @@
 # Website in the new look (Concept 2) – brief for drawing
 
+> **Superseded in part (2026-12-23):** the website now follows the soft look (see `../mobile/concept-2.md`, "Update: the soft look"): capsule buttons, chips and tabs, Nunito headings, cards radius 20, tables 16, dialogs 28, pale second buttons. The radii and "no capsules" rule under Layout below describe the first, sharper drawing.
+
 The mobile app's new visual language ("Concept 2", pages `C2 00` … `C2 15` in the Figma file) now extends to the website (`apps/web`). We draw the website's **page types, shells and about 30 example pages**, in **Light and Dark**, not all 241 pages; the code then follows through shared tokens and components. Read before the first call:
 
 1. `docs/design/mobile/concept-2-brief.md` — rules (copy only from `packages/i18n/messages/en.json`, no invented features, no country/currency literals, no photos or realistic children, C2 assets only), the helpers file `docs/design/mobile/figma-prelude-c2.js` and the Figma gotchas. Everything there applies here; the mobile `screen()`/`section()` helpers are for 393 px phone frames — for web frames build the desktop frame yourself (see below) but reuse the prelude's token helpers (`paint`, `fill`, `stroke`, `bind`, `rad`, `txt`, `V`, `H`, `add`, `T`, `btn`, `field`, `notice`, `pill`, `chip`, `avatar`, `badge`, `sect`, `emptyI`, `group`, `surface`).
