@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { CertificateTexts } from "@/components/certificates/certificate-texts";
 import { PointsView } from "@/components/points/points-view";
 
 export async function generateMetadata() {
@@ -7,5 +8,10 @@ export async function generateMetadata() {
 }
 
 export default function PointsPage() {
-  return <PointsView />;
+  // The certificate editor's preview needs the default sentences of every language (a few hundred bytes, built on the server).
+  return (
+    <CertificateTexts>
+      <PointsView />
+    </CertificateTexts>
+  );
 }

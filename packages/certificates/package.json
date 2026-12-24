@@ -1,0 +1,21 @@
+{
+  "name": "@school/certificates",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure drawing model of badge certificates (D75, docs/Certificate_Rules.md): page geometry, palette colours, the built-in designs as SVG node trees, one stylesheet and an escaped HTML document for printing. Shared by the web and the phone; no React, no framework imports.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@school/design-tokens": "*"
+  },
+  "devDependencies": {
+    "@school/config": "*"
+  }
+}

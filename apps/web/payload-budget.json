@@ -53,5 +53,11 @@
   },
   "/:locale": {
     "gzipKB": 260
+  },
+  "/:locale/certificates/[schoolId]/[studentId]/[badgeId]": {
+    "gzipKB": 320
+  },
+  "/:locale/s/[school]/classes/[classId]/certificates": {
+    "gzipKB": 315
   }
 }

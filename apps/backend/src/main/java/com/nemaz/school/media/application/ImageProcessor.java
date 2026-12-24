@@ -24,11 +24,13 @@ import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import javax.imageio.stream.MemoryCacheImageOutputStream;
 
+import com.nemaz.school.media.MediaPurpose;
 import com.nemaz.school.media.MediaVariant;
 
 /**
  * Re-encodes an uploaded image as JPEG renditions (THUMB 256, SMALL 640, MEDIUM 1280 px on the
- * longest side, never enlarged).
+ * longest side, never enlarged). A purpose printed on paper ({@link #PRINTED}: the school's own certificate art) also gets a
+ * LARGE rendition of 2400 px (about 200 dpi on A4); every other purpose keeps the three.
  *
  * <p>
  * <b>Privacy:</b> renditions are written from decoded pixels, so no metadata of the original
@@ -54,6 +56,22 @@ final class ImageProcessor {
 	private static final List<Size> SIZES = List.of(new Size(MediaVariant.THUMB, 256),
 			new Size(MediaVariant.SMALL, 640), new Size(MediaVariant.MEDIUM, 1280));
 
+	/** The renditions of the purposes that are printed: the usual ones and a LARGE one for print quality (C5.2 of the certificate rules). */
+	private static final List<Size> PRINTED_SIZES = List.of(new Size(MediaVariant.THUMB, 256),
+			new Size(MediaVariant.SMALL, 640), new Size(MediaVariant.MEDIUM, 1280), new Size(MediaVariant.LARGE, 2400));
+
+	/** Purposes whose images are printed and therefore also get the LARGE rendition. */
+	static final Set<MediaPurpose> PRINTED = Set.of(MediaPurpose.CERTIFICATE_ART);
+
+	/** The renditions made for a purpose, smallest first. */
+	static List<MediaVariant> variantsFor(MediaPurpose purpose) {
+		return sizesFor(purpose).stream().map(Size::variant).toList();
+	}
+
+	private static List<Size> sizesFor(MediaPurpose purpose) {
+		return (purpose != null && PRINTED.contains(purpose)) ? PRINTED_SIZES : SIZES;
+	}
+
 	private record Size(MediaVariant variant, int maxSide) {
 	}
 
@@ -69,6 +87,11 @@ final class ImageProcessor {
 	}
 
 	static Result process(byte[] original) throws UnprocessableMediaException {
+		return process(original, null);
+	}
+
+	static Result process(byte[] original, MediaPurpose purpose) throws UnprocessableMediaException {
+		List<Size> sizes = sizesFor(purpose);
 		try (ImageInputStream input = new MemoryCacheImageInputStream(new ByteArrayInputStream(original))) {
 			Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
 			if (!readers.hasNext()) {
@@ -87,7 +110,7 @@ final class ImageProcessor {
 					throw new UnprocessableMediaException("image_too_large");
 				}
 				// Decode at most 2x the largest rendition: bounded memory whatever the original's size.
-				int largest = SIZES.get(SIZES.size() - 1).maxSide();
+				int largest = sizes.get(sizes.size() - 1).maxSide();
 				int subsampling = Math.max(1, Math.max(width, height) / largest);
 				ImageReadParam param = reader.getDefaultReadParam();
 				param.setSourceSubsampling(subsampling, subsampling, 0, 0);
@@ -99,7 +122,7 @@ final class ImageProcessor {
 				int uprightWidth = swapped ? height : width;
 				int uprightHeight = swapped ? width : height;
 				List<Rendition> renditions = new ArrayList<>();
-				for (Size size : SIZES) {
+				for (Size size : sizes) {
 					renditions.add(render(upright, size));
 				}
 				return new Result(uprightWidth, uprightHeight, renditions);

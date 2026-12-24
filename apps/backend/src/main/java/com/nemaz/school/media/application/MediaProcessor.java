@@ -15,6 +15,7 @@ import com.nemaz.school.audit.AuditEntry;
 import com.nemaz.school.audit.AuditLog;
 import com.nemaz.school.audit.AuditOutcome;
 import com.nemaz.school.media.MediaKind;
+import com.nemaz.school.media.MediaPurpose;
 import com.nemaz.school.media.MediaStatus;
 import com.nemaz.school.media.MediaVariant;
 import com.nemaz.school.media.domain.Media;
@@ -147,7 +148,7 @@ class MediaProcessor {
 		}
 		this.media.saveAndFlush(m);
 		return new Work(m.getId(), m.getObjectKey(), m.getMimeType(), m.getMediaKind(), m.getSizeBytes(),
-				m.getChecksumSha256(), m.getStatus() == MediaStatus.SCANNING, m.getScanNextAt());
+				m.getChecksumSha256(), m.getStatus() == MediaStatus.SCANNING, m.getScanNextAt(), m.getPurpose());
 	}
 
 	private Outcome run(Work work) throws UnprocessableMediaException {
@@ -159,7 +160,7 @@ class MediaProcessor {
 		byte[] original = download(work);
 		verifyChecksum(work, original);
 		if (image) {
-			ImageProcessor.Result result = ImageProcessor.process(original);
+			ImageProcessor.Result result = ImageProcessor.process(original, work.purpose());
 			List<Stored> stored = new ArrayList<>();
 			for (ImageProcessor.Rendition r : result.renditions()) {
 				stored.add(store(work, r.variant(), r.bytes(), r.width(), r.height()));
@@ -244,7 +245,7 @@ class MediaProcessor {
 	}
 
 	private record Work(UUID id, String objectKey, String mimeType, MediaKind kind, long sizeBytes, String sha256,
-			boolean scan, Instant lease) {
+			boolean scan, Instant lease, MediaPurpose purpose) {
 	}
 
 	private record Stored(MediaVariant variant, String key, String mimeType, int width, int height, long size) {

@@ -114,3 +114,10 @@ update plan_entitlements e set enabled = true
 from subscription_plans p
 where p.id = e.plan_id and e.feature_key = 'reportcards'
   and p.code in ('SCHOOL_BASIC', 'SCHOOL_STANDARD', 'SCHOOL_PREMIUM', 'ENTERPRISE');
+
+-- t2 certificates (D75): printable badge certificates are entitled on every plan that has points, which is every plan (the flag itself
+-- ships off, R__20). Its own statement, like the others.
+update plan_entitlements e set enabled = true
+from subscription_plans p
+where p.id = e.plan_id and e.feature_key = 'certificates'
+  and p.code in ('SCHOOL_FREE', 'SCHOOL_BASIC', 'SCHOOL_STANDARD', 'SCHOOL_PREMIUM', 'ENTERPRISE');

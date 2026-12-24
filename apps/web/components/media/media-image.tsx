@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { ImageOffIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDataSaver } from "@/components/data-saver";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,6 +23,11 @@ interface MediaImageProps {
   fallback?: React.ReactNode;
   /** Load at once instead of when scrolled near: for a page that is printed (a lazy picture below the fold would print blank). */
   eager?: boolean;
+  /**
+   * Called once the picture has loaded and been decoded (`true`), or cannot be shown (`false`: no link, or the browser
+   * failed twice). A page that is printed waits for every picture to settle before it offers "Print".
+   */
+  onSettled?: (ok: boolean) => void;
 }
 
 /**
@@ -33,7 +38,7 @@ interface MediaImageProps {
  * `variant` is what the screen asks for: THUMB/SMALL in lists, MEDIUM only in viewers. With the data saver on
  * (`lib/data-saver.ts`) a list gets THUMB and a viewer SMALL plus a "Load full quality" button.
  */
-export function MediaImage({ mediaId, variant, alt, width, height, className, fallback, eager = false }: MediaImageProps) {
+export function MediaImage({ mediaId, variant, alt, width, height, className, fallback, eager = false, onSettled }: MediaImageProps) {
   const t = useTranslations("media.errors");
   const tSaver = useTranslations("media.dataSaver");
   const queryClient = useQueryClient();
@@ -44,6 +49,12 @@ export function MediaImage({ mediaId, variant, alt, width, height, className, fa
   const url = useMediaUrl(ready ? mediaId : null, shown);
   const retried = useRef(false);
   const box = { width, height };
+  const failed = url.isError;
+  useEffect(() => {
+    if (failed) onSettled?.(false);
+    // `onSettled` is a callback of the caller: only a change of the outcome matters
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [failed]);
 
   if (!mediaId) return <>{fallback ?? null}</>;
   if (url.isError) {
@@ -67,8 +78,21 @@ export function MediaImage({ mediaId, variant, alt, width, height, className, fa
       className={className}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
+      onLoad={
+        onSettled
+          ? (event) => {
+              const picture = event.currentTarget;
+              void Promise.resolve(picture.decode?.())
+                .catch(() => undefined)
+                .then(() => onSettled(true));
+            }
+          : undefined
+      }
       onError={() => {
-        if (retried.current) return;
+        if (retried.current) {
+          onSettled?.(false);
+          return;
+        }
         retried.current = true;
         void queryClient.invalidateQueries({ queryKey: mediaUrlKey(mediaId, shown) });
       }}

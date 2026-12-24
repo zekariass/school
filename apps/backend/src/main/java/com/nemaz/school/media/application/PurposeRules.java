@@ -84,6 +84,8 @@ final class PurposeRules {
 		RULES.put(MediaPurpose.SAFEGUARDING, new Rule(school, imagesAndPdf));
 		// ID card photos (M35): images only, re-encoded variants (never the original), uploaded for a school.
 		RULES.put(MediaPurpose.ID_PHOTO, new Rule(school, images));
+		// Certificate art (D75): the school's own background, emblem or signature images, re-encoded, plus a LARGE rendition for print.
+		RULES.put(MediaPurpose.CERTIFICATE_ART, new Rule(school, images));
 		RULES.put(MediaPurpose.REPORT, new Rule(school, mimeLimits(PDF_MAX, MimeCatalog.PDF)));
 		// Report exports (U-34): CSV files the server writes itself (never uploaded), for a school or, for a platform report, a person.
 		RULES.put(MediaPurpose.REPORT_EXPORT, new Rule(Set.of(ContextType.SCHOOL, ContextType.USER), mimeLimits(REPORT_EXPORT_MAX, MimeCatalog.CSV)));

@@ -11,6 +11,7 @@ import { ME_KEY } from '@/lib/auth/use-me';
 import { unregisterStoredPushDevice } from '@/lib/notifications/device';
 import { endReasonFor } from '@/lib/auth/session-events';
 import { clearAttendanceQrMemory } from '@/lib/attendance-qr/memory';
+import { purgeCertificateFiles } from '@/lib/certificates/print-device';
 import { clearAssignmentsMemory } from '@/lib/assignments/runtime';
 import { clearFeesMemory } from '@/lib/fees/runtime';
 import { clearMessagingMemory } from '@/lib/messaging/runtime';
@@ -198,6 +199,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         clearFeesMemory(queryClient);
         purgeSharedFiles();
         purgeSharedPlans();
+        purgeCertificateFiles();
         clearAttendanceQrMemory();
         clearModerationMemory(queryClient);
         void clearQueryCache();
@@ -275,6 +277,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     clearFeesMemory(queryClient);
     purgeSharedFiles();
     purgeSharedPlans();
+    purgeCertificateFiles();
     clearAttendanceQrMemory();
     clearModerationMemory(queryClient);
     await Promise.allSettled([clearTokens(), clearQueryCache(), wipeOfflineData()]);

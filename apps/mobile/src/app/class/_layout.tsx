@@ -18,6 +18,7 @@ export default function ClassStack() {
         options={{ title: t('mobile.classes.classTitle'), headerLeft: () => <HeaderBack /> }}
       />
       <Stack.Screen name="[classId]/points" options={{ headerTitle: '', title: t('mobile.points.title') }} />
+      <Stack.Screen name="[classId]/certificates" options={{ title: t('mobile.certificates.class.title') }} />
       <Stack.Screen name="[classId]/toolkit" options={{ headerTitle: '', title: t('mobile.toolkit.title') }} />
       <Stack.Screen name="[classId]/attendance" options={{ headerTitle: '', title: t('mobile.attendance.title'), headerLeft: () => <HeaderBack /> }} />
       <Stack.Screen name="[classId]/attendance-issues" options={{ headerTitle: '', title: t('mobile.attendance.issues.title') }} />

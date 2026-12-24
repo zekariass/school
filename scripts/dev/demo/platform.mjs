@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { SCHOOL } from './cast.mjs';
 
 const FEATURES = [
-  'announcements', 'assignments', 'attendance', 'calendar', 'curriculum', 'exams', 'feed', 'fees', 'grading', 'idcards',
+  'announcements', 'assignments', 'attendance', 'calendar', 'certificates', 'curriculum', 'exams', 'feed', 'fees', 'grading', 'idcards',
   'lesson_planning', 'library', 'messaging', 'moderation', 'payments', 'points', 'portfolio', 'reportcards', 'timetable',
 ];
 

@@ -472,6 +472,8 @@ class AuthorizationMatrixTest {
 		cases.addAll(paymentCases());
 		// t2 idcards (M35)
 		cases.addAll(idcardCases());
+		// d75 badge certificates
+		cases.addAll(certificateCases());
 		// t0 rollover (U-13)
 		cases.addAll(rolloverCases());
 		// t3 fees (M31b)
@@ -6722,6 +6724,112 @@ class AuthorizationMatrixTest {
 		cases.add(new Case("GET my ID cards", HttpMethod.GET, (f) -> "/api/v1/me/id-cards", null, allow(200, EVERY_ACTIVE_PERSONA)));
 		cases.add(new Case("GET the ID cards of a child (guardian only)", HttpMethod.GET,
 				(f) -> "/api/v1/me/children/" + userOf(STUDENT_A1) + "/id-cards", null, allow(200, GUARDIAN_A1), 404));
+		return cases;
+	}
+
+	// ---- d75 badge certificates: templates, the school's art, the certificate of an earned badge and the class sheet ---------------------
+
+	/** Certificates ship off and every plan entitles them: school A gets the feature flag (it stays on for the cases that follow). */
+	private void ensureCertificates(Fixture f) {
+		this.jdbc.update("insert into feature_overrides (feature_key, scope_type, school_id, enabled) select 'certificates', 'SCHOOL', ?, true "
+				+ "where not exists (select 1 from feature_overrides where feature_key = 'certificates' and scope_type = 'SCHOOL' and school_id = ?)", f.schoolA(),
+				f.schoolA());
+		this.caches.getCache("school-configuration").clear();
+	}
+
+	private UUID certificateTemplate(Fixture f) {
+		ensureCertificates(f);
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into certificate_templates (id, school_id, name, design, palette) values (?, ?, 'Matrix', 'PLAIN', 'SKY')", id, f.schoolA());
+		return id;
+	}
+
+	/** A registered art row of school A with its READY file (owned by the school administrator), fresh per call. */
+	private UUID certificateArt(Fixture f) {
+		ensureCertificates(f);
+		UUID media = Ids.newId();
+		String key = "schools/" + f.schoolA() + "/certificate-art/" + media + "/original";
+		this.storage.put(key, new byte[] { 1, 2, 3 }, "image/jpeg");
+		this.jdbc.update("""
+				insert into media (id, owner_id, school_id, purpose, context_type, context_id, bucket, object_key, mime_type,
+				                   media_kind, size_bytes, status, original_filename)
+				values (?, ?, ?, 'CERTIFICATE_ART', 'SCHOOL', ?, 'school-media-test', ?, 'image/jpeg', 'IMAGE', 3, 'READY', 'matrix.jpg')""", media,
+				userOf(SCHOOL_ADMIN_A), f.schoolA(), f.schoolA(), key);
+		UUID art = Ids.newId();
+		this.jdbc.update("insert into certificate_art (id, school_id, kind, name, media_id) values (?, ?, 'EMBLEM', 'Matrix seal', ?)", art, f.schoolA(), media);
+		return art;
+	}
+
+	/** A badge of school A that student A1 holds. */
+	private UUID certificateBadge(Fixture f) {
+		ensureCertificates(f);
+		UUID badge = this.jdbc.query("select id from badges where school_id = ? and code = 'matrix_certificate'", (rs, i) -> rs.getObject(1, UUID.class), f.schoolA())
+			.stream()
+			.findFirst()
+			.orElseGet(() -> {
+				UUID id = Ids.newId();
+				this.jdbc.update("insert into badges (id, school_id, code, name_i18n, criteria_type) values (?, ?, 'matrix_certificate', cast('{\"en\": \"Matrix\"}' as jsonb), 'MANUAL')", id,
+						f.schoolA());
+				return id;
+			});
+		this.jdbc.update("insert into student_badges (id, badge_id, student_id, school_id) values (?, ?, ?, ?) on conflict (badge_id, student_id) do nothing", Ids.newId(),
+				badge, userOf(STUDENT_A1), f.schoolA());
+		return badge;
+	}
+
+	private void certificateFamilies(Fixture f, boolean on) {
+		this.settingsService.set("engagement.certificates.families_enabled", com.nemaz.school.tenancy.SettingScope.school(f.schoolA()), this.json.valueToTree(on),
+				this.personas.platformAdmin().userId());
+	}
+
+	List<Case> certificateCases() {
+		List<Case> cases = new ArrayList<>();
+		String schools = SCHOOLS;
+		Name[] managers = SCHOOL_A_MANAGERS;
+		Name[] notManagers = concat(SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		// --- templates and art: school.points.manage and the feature; members and the campus administrator 403, everybody else 404
+		cases.add(school("GET certificate templates", HttpMethod.GET, (f) -> {
+			ensureCertificates(f);
+			return schools + f.schoolA() + "/certificates/templates";
+		}, null, 200, managers, notManagers));
+		cases.add(school("POST certificate template", HttpMethod.POST, (f) -> {
+			ensureCertificates(f);
+			return schools + f.schoolA() + "/certificates/templates";
+		}, (f) -> Map.of("name", "Matrix template"), 201, managers, notManagers));
+		cases.add(school("PATCH certificate template", HttpMethod.PATCH, (f) -> schools + f.schoolA() + "/certificates/templates/" + certificateTemplate(f),
+				(f) -> Map.of("name", "Renamed"), 200, managers, notManagers));
+		cases.add(school("GET certificate art", HttpMethod.GET, (f) -> {
+			ensureCertificates(f);
+			return schools + f.schoolA() + "/certificates/art";
+		}, null, 200, managers, notManagers));
+		// registering takes the caller's own READY upload, which a case cannot make for four callers at once: an unknown file is the
+		// managers' 404 (after the permission check passed) and the members' 403, which is what tells the two groups apart here;
+		// the success is covered by CertificateArtApiTest
+		cases.add(new Case("POST certificate art (the permission check, an unknown file)", HttpMethod.POST, (f) -> {
+			ensureCertificates(f);
+			return schools + f.schoolA() + "/certificates/art";
+		}, (f) -> Map.of("kind", "EMBLEM", "name", "Matrix seal", "mediaId", UUID.randomUUID()),
+				merge(allow(404, managers), allow(403, notManagers)), 404));
+		cases.add(school("PATCH certificate art", HttpMethod.PATCH, (f) -> schools + f.schoolA() + "/certificates/art/" + certificateArt(f),
+				(f) -> Map.of("name", "Renamed"), 200, managers, notManagers));
+		cases.add(school("DELETE certificate art", HttpMethod.DELETE, (f) -> schools + f.schoolA() + "/certificates/art/" + certificateArt(f), null, 204,
+				managers, notManagers));
+		// --- the certificate of an earned badge: the school's points readers and the student's teachers; the student and a guardian only
+		// when the school allows families (off by default); a classmate, another child's family and everybody else do not
+		Name[] printers = concat(managers, new Name[] { TEACHER_LEAD_A, TEACHER_SUBJECT_A });
+		cases.add(new Case("GET badge certificate (families off: the default)", HttpMethod.GET, (f) -> {
+			certificateFamilies(f, false);
+			return schools + f.schoolA() + "/students/" + userOf(STUDENT_A1) + "/badges/" + certificateBadge(f) + "/certificate";
+		}, null, merge(allow(200, printers), allow(403, STUDENT_A1, GUARDIAN_A1)), 404));
+		cases.add(new Case("GET badge certificate (families allowed)", HttpMethod.GET, (f) -> {
+			certificateFamilies(f, true);
+			return schools + f.schoolA() + "/students/" + userOf(STUDENT_A1) + "/badges/" + certificateBadge(f) + "/certificate";
+		}, null, allow(200, concat(printers, new Name[] { STUDENT_A1, GUARDIAN_A1 })), 404));
+		// --- the class sheet: the class's teachers and the points managers; a student and a guardian who see the class get 403
+		cases.add(school("GET class certificates of a badge", HttpMethod.GET, (f) -> {
+			UUID badge = certificateBadge(f);
+			return schools + f.schoolA() + "/classes/" + freshClass(f) + "/badges/" + badge + "/certificates";
+		}, null, 200, concat(managers, new Name[] { TEACHER_LEAD_A, TEACHER_SUBJECT_A }), new Name[] { STUDENT_A1, GUARDIAN_A1 }));
 		return cases;
 	}
 

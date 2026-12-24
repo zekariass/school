@@ -6,8 +6,11 @@ import { useTranslations } from "next-intl";
 import { useFormatInstant } from "@/components/calendar-preference";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "@/components/console/states";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
+import { Link } from "@/i18n/navigation";
+import { certificatePath } from "@/lib/certificates/paths";
 import { errorMessage } from "@/lib/console/errors";
 import { categoryColor, readableOn } from "@/lib/points/categories";
 import { donutSlices } from "@/lib/points/donut";
@@ -53,6 +56,8 @@ export function StudentPointsView({
   if (points.isError) return <ErrorNotice message={errorMessage(points.error, t("loadFailed"))} onRetry={() => void points.refetch()} />;
   const data = points.data;
   const { school, home } = sectionsOf(data);
+  // The certificate link is the API's own answer (the feature, the school's switch for families and the caller's right to print).
+  const certificates = data.certificatesAvailable ? { schoolId, studentId } : null;
 
   return (
     <div className="flex flex-col gap-6" data-testid="student-points">
@@ -75,8 +80,8 @@ export function StudentPointsView({
         />
       ) : null}
 
-      {!only ? (data.badges.length > 0 ? <BadgesEarned badges={data.badges} /> : null) : only === "badges" ? (
-        data.badges.length > 0 ? <BadgesEarned badges={data.badges} /> : <EmptyNotice>{t("badgesEmpty")}</EmptyNotice>
+      {!only ? (data.badges.length > 0 ? <BadgesEarned badges={data.badges} certificates={certificates} /> : null) : only === "badges" ? (
+        data.badges.length > 0 ? <BadgesEarned badges={data.badges} certificates={certificates} /> : <EmptyNotice>{t("badgesEmpty")}</EmptyNotice>
       ) : null}
 
       {only === "home" && !home ? <EmptyNotice>{t("noPoints")}</EmptyNotice> : null}
@@ -276,8 +281,9 @@ function TimelineRow({ item }: { item: TimelineItem }) {
   );
 }
 
-function BadgesEarned({ badges }: { badges: StudentPoints["badges"] }) {
+function BadgesEarned({ badges, certificates }: { badges: StudentPoints["badges"]; certificates: { schoolId: string; studentId: string } | null }) {
   const t = useTranslations("family.points");
+  const tCert = useTranslations("school.certificates.entry");
   const formatInstant = useFormatInstant();
   return (
     <Card>
@@ -294,10 +300,18 @@ function BadgesEarned({ badges }: { badges: StudentPoints["badges"] }) {
               <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-md bg-muted text-2xl">
                 <CategoryIcon icon={badge.icon} fallback="award" className="size-6" />
               </span>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="font-semibold">{badge.name}</p>
                 <p className="text-xs text-muted-foreground">{formatInstant(badge.awardedAt)}</p>
               </div>
+              {certificates ? (
+                <Button asChild variant="outline" size="sm" className="min-h-11 shrink-0" data-testid="badge-certificate">
+                  <Link href={certificatePath(certificates.schoolId, certificates.studentId, badge.badgeId)} aria-label={tCert("linkFor", { badge: badge.name })}>
+                    <AwardIcon aria-hidden />
+                    {tCert("link")}
+                  </Link>
+                </Button>
+              ) : null}
             </li>
           ))}
         </ul>
