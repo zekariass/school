@@ -9,7 +9,7 @@ import { CodeSlots } from '@/components/auth/code-slots';
 import { ScreenBand } from '@/components/band';
 import { Button, Notice, Screen, Text } from '@/components/ui';
 import { authMessageFor, retryAfterOf, type AuthMessage } from '@/lib/auth/auth-problems';
-import { requestOtp, verifyOtp } from '@/lib/auth/auth-requests';
+import { destinationFromParams, resendCode, verifyCode } from '@/lib/auth/otp-destination';
 import { holdChallenge } from '@/lib/auth/second-factor';
 import {
   DEFAULT_CODE_LENGTH,
@@ -36,8 +36,9 @@ export default function VerifyScreen() {
   const t = useTranslations();
   const { colors, radiusRoles, spacing } = useAppTheme();
   const { completeSignIn } = useSession();
-  const params = useLocalSearchParams<{ phone?: string; codeLength?: string; expiresIn?: string; sentAt?: string }>();
-  const phone = typeof params.phone === 'string' ? params.phone : '';
+  const params = useLocalSearchParams<{ phone?: string; email?: string; codeLength?: string; expiresIn?: string; sentAt?: string }>();
+  const destination = destinationFromParams(params);
+  const byEmail = destination.email !== undefined;
   const sentAt = intParam(params.sentAt, nowMs());
 
   const [codeLength, setCodeLength] = useState(() => intParam(params.codeLength, DEFAULT_CODE_LENGTH));
@@ -57,7 +58,7 @@ export default function VerifyScreen() {
     networkMode: 'always',
     retry: false,
     mutationFn: async (value: string): Promise<'signedIn' | 'secondFactor'> => {
-      const outcome = await verifyOtp(phone, value);
+      const outcome = await verifyCode(destination, value);
       // U-51: an account with a second factor is asked for it first; the challenge stays in memory only.
       if (outcome.kind === 'secondFactor') {
         holdChallenge(outcome.challengeToken, outcome.expiresIn);
@@ -81,7 +82,7 @@ export default function VerifyScreen() {
   const resend = useMutation({
     networkMode: 'always',
     retry: false,
-    mutationFn: () => requestOtp(phone),
+    mutationFn: () => resendCode(destination),
     onSuccess: (challenge) => {
       const sent = nowMs();
       setCodeLength(challenge.codeLength);
@@ -131,10 +132,14 @@ export default function VerifyScreen() {
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
             style={{ width: 40, height: 40, borderRadius: radiusRoles.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft }}>
-            <SymbolView name={{ ios: 'message.fill', android: 'sms', web: 'sms' }} size={22} tintColor={colors.brand} />
+            <SymbolView
+              name={byEmail ? { ios: 'envelope.fill', android: 'mail', web: 'mail' } : { ios: 'message.fill', android: 'sms', web: 'sms' }}
+              size={22}
+              tintColor={colors.brand}
+            />
           </View>
           <Text variant="callout" tone="muted" style={{ flex: 1 }}>
-            {t('auth.enterCode', { length: codeLength, destination: phone })}
+            {t('auth.enterCode', { length: codeLength, destination: destination.email ?? destination.phone })}
           </Text>
         </View>
       </View>
@@ -155,7 +160,7 @@ export default function VerifyScreen() {
         onChangeText={onChange}
         keyboardType="number-pad"
         textContentType="oneTimeCode"
-        autoComplete="sms-otp"
+        autoComplete={byEmail ? 'one-time-code' : 'sms-otp'}
         autoCorrect={false}
         autoFocus
         maxLength={codeLength + 4}
@@ -187,7 +192,7 @@ export default function VerifyScreen() {
           loading={resend.isPending}
           disabled={resendIn > 0 || verify.isPending}
         />
-        <Button fullWidth={false} variant="ghost" label={t('mobile.verify.changeNumber')} onPress={() => router.back()} disabled={busy} />
+        <Button fullWidth={false} variant="ghost" label={byEmail ? t('auth.changeEmail') : t('mobile.verify.changeNumber')} onPress={() => router.back()} disabled={busy} />
       </View>
     </Screen>
   );

@@ -4,15 +4,16 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { phoneSchema, toFieldErrors } from '@school/validation';
+import { emailSchema, phoneSchema, toFieldErrors } from '@school/validation';
 
 import { AuthHero } from '@/components/auth/auth-hero';
 import { SignInSafetyLine } from '@/components/moderation/sign-in-safety-line';
 import { PhoneCountryPicker } from '@/components/phone-country-picker';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, ListGroup, ListRow, Notice, Screen, SectionLabel, Text, TextField } from '@/components/ui';
-import { requestOtp } from '@/lib/auth/auth-requests';
+import { requestEmailOtp, requestOtp } from '@/lib/auth/auth-requests';
 import { endNoticeKey } from '@/lib/auth/auth-problems';
+import type { OtpDestination } from '@/lib/auth/otp-destination';
 import { nowMs } from '@/lib/auth/otp-timer';
 import { usePhoneCountry } from '@/lib/country/use-phone-country';
 import { useSession } from '@/lib/session/session-provider';
@@ -21,22 +22,29 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 export default function SignInScreen() {
   const t = useTranslations();
   const { spacing } = useAppTheme();
+  const [byEmail, setByEmail] = useState(false);
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [fieldError, setFieldError] = useState<string>();
   // The country the number is read in: the platform default from /meta, or the person's pick when several are enabled (D42).
   const phoneCountry = usePhoneCountry();
 
   const { endReason, dismissEndReason } = useSession();
 
-  // The backend answers 202 whether or not the number has an account; the code step follows.
+  // The backend answers 202 whether or not the number or address has an account; the code step follows.
   const requestCode = useMutation({
     networkMode: 'always',
     retry: false,
-    mutationFn: async (e164: string) => ({ phone: e164, ...(await requestOtp(e164, phoneCountry.country?.code)) }),
-    onSuccess: ({ phone: e164, codeLength, expiresIn }) => {
+    mutationFn: async (destination: OtpDestination) => ({
+      destination,
+      ...(destination.email !== undefined
+        ? await requestEmailOtp(destination.email)
+        : await requestOtp(destination.phone, phoneCountry.country?.code)),
+    }),
+    onSuccess: ({ destination, codeLength, expiresIn }) => {
       router.push({
         pathname: '/(auth)/verify',
-        params: { phone: e164, codeLength: String(codeLength), expiresIn: String(expiresIn), sentAt: String(nowMs()) },
+        params: { ...destination, codeLength: String(codeLength), expiresIn: String(expiresIn), sentAt: String(nowMs()) },
       });
       // Coming back shows the form again, not a stale success.
       requestCode.reset();
@@ -45,19 +53,33 @@ export default function SignInScreen() {
 
 
   function submit() {
-    const parsed = phoneSchema(phoneCountry.regionCode).safeParse(phone);
+    const parsed = byEmail ? emailSchema.safeParse(email) : phoneSchema(phoneCountry.regionCode).safeParse(phone);
     if (!parsed.success) {
       const error = toFieldErrors(parsed.error)[''];
-      setFieldError(error ? t(error.key as 'validation.phone', error.values) : t('validation.phone'));
+      const fallback = byEmail ? 'validation.email' : 'validation.phone';
+      setFieldError(error ? t(error.key as typeof fallback, error.values) : t(fallback));
       return;
     }
     setFieldError(undefined);
-    requestCode.mutate(parsed.data);
+    requestCode.mutate(byEmail ? { email: parsed.data } : { phone: parsed.data });
+  }
+
+  /** What was typed stays in its own field; an error or a failure belongs to the field that is left. */
+  function typed(set: (value: string) => void, value: string) {
+    set(value);
+    if (fieldError) setFieldError(undefined);
+    if (!requestCode.isIdle) requestCode.reset();
+  }
+
+  function switchMethod() {
+    setByEmail(!byEmail);
+    setFieldError(undefined);
+    requestCode.reset();
   }
 
   return (
     <Screen scroll edges={['top', 'bottom']} contentStyle={{ gap: spacing[5] }}>
-      <AuthHero title={t('auth.signInTitle')} subtitle={t('auth.signInSubtitle')} brand />
+      <AuthHero title={t('auth.signInTitle')} subtitle={byEmail ? t('auth.signInSubtitleEmail') : t('auth.signInSubtitle')} brand />
 
       {endReason ? (
         <Notice
@@ -70,7 +92,7 @@ export default function SignInScreen() {
       ) : null}
 
       <View style={{ gap: spacing[4] }}>
-        {phoneCountry.showPicker ? (
+        {!byEmail && phoneCountry.showPicker ? (
           <PhoneCountryPicker
             countries={phoneCountry.countries}
             value={phoneCountry.country?.code}
@@ -79,22 +101,49 @@ export default function SignInScreen() {
           />
         ) : null}
 
-        <TextField
-          label={t('auth.phoneNumber')}
-          hint={t('auth.phoneHint')}
-          error={fieldError}
-          value={phone}
-          onChangeText={(value) => {
-            setPhone(value);
-            if (fieldError) setFieldError(undefined);
-            if (!requestCode.isIdle) requestCode.reset();
-          }}
-          keyboardType="phone-pad"
-          textContentType="telephoneNumber"
-          autoComplete="tel"
-          returnKeyType="send"
-          onSubmitEditing={submit}
-          editable={!requestCode.isPending}
+        {byEmail ? (
+          <TextField
+            // Keyed, so the keyboard of the new field is the right one.
+            key="email"
+            label={t('auth.emailAddress')}
+            hint={t('auth.emailHint')}
+            error={fieldError}
+            value={email}
+            onChangeText={(value) => typed(setEmail, value)}
+            keyboardType="email-address"
+            textContentType="emailAddress"
+            autoComplete="email"
+            autoCapitalize="none"
+            autoCorrect={false}
+            maxLength={254}
+            returnKeyType="send"
+            onSubmitEditing={submit}
+            editable={!requestCode.isPending}
+          />
+        ) : (
+          <TextField
+            key="phone"
+            label={t('auth.phoneNumber')}
+            hint={t('auth.phoneHint')}
+            error={fieldError}
+            value={phone}
+            onChangeText={(value) => typed(setPhone, value)}
+            keyboardType="phone-pad"
+            textContentType="telephoneNumber"
+            autoComplete="tel"
+            returnKeyType="send"
+            onSubmitEditing={submit}
+            editable={!requestCode.isPending}
+          />
+        )}
+
+        <Button
+          variant="ghost"
+          size="medium"
+          fullWidth={false}
+          label={byEmail ? t('auth.usePhone') : t('auth.useEmail')}
+          onPress={switchMethod}
+          disabled={requestCode.isPending}
         />
 
         {requestCode.isError ? (
@@ -105,7 +154,7 @@ export default function SignInScreen() {
           />
         ) : null}
 
-        <Button label={t('auth.sendCode')} onPress={submit} loading={requestCode.isPending || phoneCountry.loading} />
+        <Button label={t('auth.sendCode')} onPress={submit} loading={requestCode.isPending || (!byEmail && phoneCountry.loading)} />
       </View>
 
       <View style={{ gap: spacing[3] }}>

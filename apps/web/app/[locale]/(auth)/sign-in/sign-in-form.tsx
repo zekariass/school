@@ -1,6 +1,6 @@
 "use client";
 
-import { BackpackIcon, KeyRoundIcon, LockKeyholeIcon, MessageSquareTextIcon, SmartphoneIcon } from "lucide-react";
+import { BackpackIcon, KeyRoundIcon, LockKeyholeIcon, MailIcon, MessageSquareTextIcon, SmartphoneIcon } from "lucide-react";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { DocumentLink } from "@/components/document-link";
 import { Link } from "@/i18n/navigation";
 import { getBrowserApi } from "@/lib/api-client";
+import { destinationText, otpRequestBody, otpVerifyBody, type OtpDestination, type OtpMethod } from "@/lib/auth/otp-destination";
 import { resolvePostSignInPath } from "@/lib/post-sign-in";
 import { formatCountdown, readProblem, retryAfterSeconds, secondsUntil } from "@/lib/problem";
 import { Notice } from "@/components/ui/notice";
@@ -36,10 +37,7 @@ type Step =
   | { name: "secondFactor"; expiresAt: number }
   | {
       name: "code";
-      /** E.164 */
-      phone: string;
-      /** The country the number was entered in, sent again when the code is requested again. */
-      country: string | undefined;
+      destination: OtpDestination;
       expiresAt: number;
       resendAt: number;
     };
@@ -60,6 +58,11 @@ function useSecondsLeft(deadline: number | null): number {
   return deadline === null ? 0 : secondsUntil(deadline, now);
 }
 
+/** The instant `seconds` from now (epoch ms). */
+function deadlineIn(seconds: number): number {
+  return Date.now() + seconds * 1000;
+}
+
 /** The answer of `/api/auth/otp/verify` and `/api/auth/password` when the account has a second factor (U-51). */
 async function secondFactorOf(response: Response): Promise<number | null> {
   const body: unknown = await response.json().catch(() => null);
@@ -71,20 +74,23 @@ async function secondFactorOf(response: Response): Promise<number | null> {
 export function SignInForm() {
   const search = useSearchParams();
   const [step, setStep] = useState<Step>({ name: "phone" });
+  // Kept here so "change email" and "back to the code" return to the form the person was using.
+  const [method, setMethod] = useState<OtpMethod>("phone");
   const onSecondFactor = (expiresIn: number) => setStep({ name: "secondFactor", expiresAt: Date.now() + expiresIn * 1000 });
   if (step.name === "secondFactor") {
     return <SecondFactorStep expiresAt={step.expiresAt} next={search.get("next")} onStartOver={() => setStep({ name: "phone" })} />;
   }
   if (step.name === "password") return <PasswordStep onUseCode={() => setStep({ name: "phone" })} onSecondFactor={onSecondFactor} />;
   return step.name === "phone" ? (
-    <PhoneStep
+    <DestinationStep
+      method={method}
+      onMethodChange={setMethod}
       onUsePassword={() => setStep({ name: "password" })}
-      onSent={(phone, expiresIn, country) => {
+      onSent={(destination, expiresIn) => {
         const now = Date.now();
         setStep({
           name: "code",
-          phone,
-          country,
+          destination,
           expiresAt: now + expiresIn * 1000,
           resendAt: now + RESEND_COOLDOWN_SECONDS * 1000,
         });
@@ -111,15 +117,14 @@ type RequestOutcome =
   | { ok: true; expiresIn: number }
   | { ok: false; message: string; retryAfter: number | null };
 
-/** Asks the BFF to text a code; maps every failure to a message for the user. */
-async function requestCode(phone: string, locale: string, fallback: string, country?: string): Promise<RequestOutcome> {
+/** Asks the BFF to send a code; maps every failure to a message for the user. */
+async function requestCode(destination: OtpDestination, locale: string, fallback: string): Promise<RequestOutcome> {
   let response: Response;
   try {
     response = await fetch("/api/auth/otp/request", {
       method: "POST",
       headers: { "content-type": "application/json", "accept-language": locale },
-      // The number is E.164 by now; the country is what the person chose or the platform default (D42).
-      body: JSON.stringify({ phone, country }),
+      body: JSON.stringify(otpRequestBody(destination)),
     });
   } catch {
     return { ok: false, message: fallback, retryAfter: null };
@@ -140,11 +145,15 @@ async function requestCode(phone: string, locale: string, fallback: string, coun
   };
 }
 
-function PhoneStep({
+export function DestinationStep({
+  method,
+  onMethodChange,
   onSent,
   onUsePassword,
 }: {
-  onSent: (phone: string, expiresIn: number, country: string | undefined) => void;
+  method: OtpMethod;
+  onMethodChange: (method: OtpMethod) => void;
+  onSent: (destination: OtpDestination, expiresIn: number) => void;
   onUsePassword: () => void;
 }) {
   const t = useTranslations();
@@ -152,6 +161,7 @@ function PhoneStep({
   const locale = useLocale();
   const id = useId();
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [fieldError, setFieldError] = useState<FieldError | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [blockedUntil, setBlockedUntil] = useState<number | null>(null);
@@ -163,34 +173,56 @@ function PhoneStep({
     event.preventDefault();
     setFailure(null);
     // The schemas (zod, the phone-number library) are loaded when the person submits, not with the page.
-    const { phoneSchema, toFieldErrors } = await import("@school/validation");
-    const parsed = phoneSchema(phoneCountry.regionCode).safeParse(phone);
+    const { emailSchema, phoneSchema, toFieldErrors } = await import("@school/validation");
+    const parsed =
+      method === "email" ? emailSchema.safeParse(email) : phoneSchema(phoneCountry.regionCode).safeParse(phone);
     if (!parsed.success) {
-      setFieldError(toFieldErrors(parsed.error)[""] ?? { key: "validation.phone", values: {} });
+      setFieldError(toFieldErrors(parsed.error)[""] ?? { key: `validation.${method}`, values: {} });
       return;
     }
     setFieldError(null);
     setPending(true);
-    const outcome = await requestCode(parsed.data, locale, t("auth.requestFailed"), phoneCountry.country?.code);
+    const destination: OtpDestination =
+      method === "email"
+        ? { method, email: parsed.data }
+        : { method, phone: parsed.data, country: phoneCountry.country?.code };
+    const outcome = await requestCode(destination, locale, t("auth.requestFailed"));
     setPending(false);
     if (outcome.ok) {
-      onSent(parsed.data, outcome.expiresIn, phoneCountry.country?.code);
+      onSent(destination, outcome.expiresIn);
       return;
     }
     setFailure(outcome.message);
     if (outcome.retryAfter !== null) setBlockedUntil(Date.now() + outcome.retryAfter * 1000);
   }
 
+  function switchMethod() {
+    setFieldError(null);
+    setFailure(null);
+    setBlockedUntil(null);
+    onMethodChange(method === "email" ? "phone" : "email");
+  }
+
+  const byEmail = method === "email";
+  // The phone country only matters for a number: the email form never waits for it.
+  const loadingCountry = !byEmail && phoneCountry.loading;
   const phoneId = `${id}-phone`;
   const errorId = `${id}-phone-error`;
   const hintId = `${id}-phone-hint`;
+  const emailId = `${id}-email`;
+  const emailErrorId = `${id}-email-error`;
+  const emailHintId = `${id}-email-hint`;
 
   return (
     <Card className="w-full max-w-md">
-      <AuthCardTitle icon={SmartphoneIcon} title={t("auth.signInTitle")} description={t("auth.signInSubtitle")} />
+      <AuthCardTitle
+        icon={byEmail ? MailIcon : SmartphoneIcon}
+        title={t("auth.signInTitle")}
+        description={byEmail ? t("auth.signInSubtitleEmail") : t("auth.signInSubtitle")}
+      />
       <CardContent>
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-          {phoneCountry.showPicker ? (
+          {!byEmail && phoneCountry.showPicker ? (
             <PhoneCountryPicker
               countries={phoneCountry.countries}
               value={phoneCountry.country?.code}
@@ -198,33 +230,70 @@ function PhoneStep({
               disabled={pending}
             />
           ) : null}
-          <div className="flex flex-col gap-2">
-            <Label htmlFor={phoneId}>{t("auth.phoneNumber")}</Label>
-            <Input
-              id={phoneId}
-              name="phone"
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              autoFocus
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              aria-invalid={fieldError ? true : undefined}
-              aria-describedby={fieldError ? `${hintId} ${errorId}` : hintId}
-              disabled={pending}
-            />
-            <p id={hintId} className="text-sm text-muted-foreground">
-              {t("auth.phoneHint")}
-            </p>
-            {fieldError ? (
-              <p id={errorId} role="alert" className="text-sm font-medium text-destructive">
-                {translate(fieldError.key, fieldError.values)}
+          {byEmail ? (
+            // Keyed, so the field that appears takes the focus.
+            <div key="email" className="flex flex-col gap-2">
+              <Label htmlFor={emailId}>{t("auth.emailAddress")}</Label>
+              <Input
+                id={emailId}
+                name="email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                autoFocus
+                maxLength={254}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                aria-invalid={fieldError ? true : undefined}
+                aria-describedby={fieldError ? `${emailHintId} ${emailErrorId}` : emailHintId}
+                disabled={pending}
+              />
+              <p id={emailHintId} className="text-sm text-muted-foreground">
+                {t("auth.emailHint")}
               </p>
-            ) : null}
-          </div>
+              {fieldError ? (
+                <p id={emailErrorId} role="alert" className="text-sm font-medium text-destructive">
+                  {translate(fieldError.key, fieldError.values)}
+                </p>
+              ) : null}
+            </div>
+          ) : (
+            <div key="phone" className="flex flex-col gap-2">
+              <Label htmlFor={phoneId}>{t("auth.phoneNumber")}</Label>
+              <Input
+                id={phoneId}
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                autoFocus
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                aria-invalid={fieldError ? true : undefined}
+                aria-describedby={fieldError ? `${hintId} ${errorId}` : hintId}
+                disabled={pending}
+              />
+              <p id={hintId} className="text-sm text-muted-foreground">
+                {t("auth.phoneHint")}
+              </p>
+              {fieldError ? (
+                <p id={errorId} role="alert" className="text-sm font-medium text-destructive">
+                  {translate(fieldError.key, fieldError.values)}
+                </p>
+              ) : null}
+            </div>
+          )}
 
-          <Button type="submit" size="lg" disabled={pending || phoneCountry.loading || blockedFor > 0}>
-            {pending || phoneCountry.loading
+          <Button type="button" variant="ghost" className="-mt-2 self-start" disabled={pending} onClick={switchMethod}>
+            {byEmail ? <SmartphoneIcon aria-hidden /> : <MailIcon aria-hidden />}
+            {byEmail ? t("auth.usePhone") : t("auth.useEmail")}
+          </Button>
+
+          <Button type="submit" size="lg" disabled={pending || loadingCountry || blockedFor > 0}>
+            {pending || loadingCountry
               ? t("common.loading")
               : blockedFor > 0
                 ? t("auth.tryAgainIn", { seconds: blockedFor })
@@ -417,7 +486,7 @@ function PasswordStep({ onUseCode, onSecondFactor }: { onUseCode: () => void; on
   );
 }
 
-function CodeStep({
+export function CodeStep({
   step,
   onResent,
   onChangeNumber,
@@ -445,6 +514,8 @@ function CodeStep({
   const expiresIn = useSecondsLeft(step.expiresAt);
   const resendIn = useSecondsLeft(step.resendAt);
   const blockedFor = useSecondsLeft(blockedUntil);
+  const byEmail = step.destination.method === "email";
+  const sentTo = destinationText(step.destination);
 
   async function verify(value: string) {
     const { otpCodeSchema, toFieldErrors } = await import("@school/validation");
@@ -461,7 +532,7 @@ function CodeStep({
       const response = await fetch("/api/auth/otp/verify", {
         method: "POST",
         headers: { "content-type": "application/json", "accept-language": locale },
-        body: JSON.stringify({ phone: step.phone, code: parsed.data }),
+        body: JSON.stringify(otpVerifyBody(step.destination, parsed.data)),
       });
       if (!response.ok) {
         const problem = await readProblem(response);
@@ -498,17 +569,17 @@ function CodeStep({
     setResending(true);
     setFailure(null);
     setNotice(null);
-    const outcome = await requestCode(step.phone, locale, t("auth.requestFailed"), step.country);
+    const outcome = await requestCode(step.destination, locale, t("auth.requestFailed"));
     setResending(false);
     if (outcome.ok) {
       setCode("");
-      setNotice(t("auth.codeResent", { destination: step.phone }));
+      setNotice(t("auth.codeResent", { destination: sentTo }));
       onResent(outcome.expiresIn);
       inputRef.current?.focus();
       return;
     }
     setFailure(outcome.message);
-    if (outcome.retryAfter !== null) setBlockedUntil(Date.now() + outcome.retryAfter * 1000);
+    if (outcome.retryAfter !== null) setBlockedUntil(deadlineIn(outcome.retryAfter));
   }
 
   const codeId = `${id}-code`;
@@ -518,7 +589,11 @@ function CodeStep({
 
   return (
     <Card className="w-full max-w-md">
-      <AuthCardTitle icon={MessageSquareTextIcon} title={t("auth.codeTitle")} description={t("auth.enterCode", { length: OTP_LENGTH, destination: step.phone })} />
+      <AuthCardTitle
+        icon={byEmail ? MailIcon : MessageSquareTextIcon}
+        title={t("auth.codeTitle")}
+        description={t("auth.enterCode", { length: OTP_LENGTH, destination: sentTo })}
+      />
       <CardContent>
         <form
           onSubmit={(event) => {
@@ -590,7 +665,7 @@ function CodeStep({
               {resendIn > 0 ? t("auth.resendIn", { seconds: resendIn }) : t("auth.resendCode")}
             </Button>
             <Button type="button" variant="ghost" className="w-fit" disabled={pending} onClick={onChangeNumber}>
-              {t("auth.changeNumber")}
+              {byEmail ? t("auth.changeEmail") : t("auth.changeNumber")}
             </Button>
           </div>
         </form>
