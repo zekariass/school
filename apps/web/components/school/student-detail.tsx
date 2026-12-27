@@ -22,6 +22,7 @@ import { SP } from "@/lib/school/access";
 import type { CodeKind, CodeSheet } from "@/lib/school/codes";
 import { fetchStudent, fetchStudentCodes, sk, type StudentView } from "@/lib/school/queries";
 import { StudentCardSection } from "@/components/attendance/qr/student-card-section";
+import { StaffBadgesCard } from "@/components/points/staff-badges-card";
 import { IdCardPanel } from "@/components/idcards/id-card-panel";
 import { MarkTransferredDialog, ReinstateDialog } from "@/components/idcards/transfer-dialogs";
 import { hasLeft, transferAccess } from "@/lib/idcards/transfer";
@@ -65,6 +66,7 @@ export function StudentDetail({ studentId }: { studentId: string }) {
         {t("back")}
       </Link>
       <StudentCard student={data} />
+      <StaffBadgesCard schoolId={school.id} studentId={data.id} />
       {data.accessLevel === "FULL" && permissions.has(SP.students) ? <LoginCodesCard student={data} /> : null}
       <StudentCardSection student={data} />
       {data.accessLevel === "FULL" ? <IdCardPanel subject={{ kind: "STUDENT", id: data.id }} name={data.displayName} backPath={studentPagePath(school.slug, data.id)} status={data.status} /> : null}
