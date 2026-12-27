@@ -84,13 +84,6 @@ export function photosWarning(post: Pick<PostView, 'mediaWithheld' | 'media'>): 
   return !!post.mediaWithheld && post.media.length > 0;
 }
 
-/** Whether "See translation" is worth offering: the feature is on, there is text, and it is not already in the app language. */
-export function canOfferTranslation(post: Pick<PostView, 'body' | 'bodyLanguageCode'>, enabled: boolean, uiLanguage: string): boolean {
-  if (!enabled || !post.body?.trim()) return false;
-  const source = post.bodyLanguageCode?.toLowerCase().split('-')[0];
-  return !source || source !== uiLanguage.toLowerCase().split('-')[0];
-}
-
 /**
  * The role chip beside an author's name ("Teacher"). Shown only next to a real name: when the API sent none, the role label
  * already stands in for the name and a chip would say it twice.

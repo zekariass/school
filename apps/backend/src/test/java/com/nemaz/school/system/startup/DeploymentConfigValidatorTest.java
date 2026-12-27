@@ -1084,4 +1084,40 @@ class DeploymentConfigValidatorTest {
 		assertThat(problems("prod", (env) -> env.setProperty("school.classroom.realtimekit.enabled", "false"))).isEmpty();
 	}
 
+	// translation (docs/as-built/translation.md)
+	@Test
+	void aNamedTranslationProviderNeedsItsKeyAndOpenAiItsModel() {
+		// none (the default) and unset need nothing
+		assertThat(problems("prod", (env) -> env.setProperty("school.translation.provider", "none"))).isEmpty();
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.translation.provider", "deepl")),
+				"SCHOOL_TRANSLATION_PROVIDER must be none, google or openai");
+		// google
+		Consumer<MockEnvironment> google = (env) -> env.setProperty("school.translation.provider", "google");
+		assertSingleProblem(problems("prod", google), "SCHOOL_TRANSLATION_GOOGLE_API_KEY is not set");
+		assertSingleProblem(problems("staging", google.andThen((env) -> env.setProperty("school.translation.google.api-key", "short"))),
+				"SCHOOL_TRANSLATION_GOOGLE_API_KEY is a documented sample");
+		assertThat(problems("prod", google.andThen((env) -> env.setProperty("school.translation.google.api-key",
+				"AIzaSyD-real-looking-key-000111222333")))).isEmpty();
+		// openai
+		Consumer<MockEnvironment> openai = (env) -> {
+			env.setProperty("school.translation.provider", "openai");
+			env.setProperty("school.translation.openai.api-key", "sk-proj-real-looking-key-000111222333");
+		};
+		assertSingleProblem(problems("prod", openai), "SCHOOL_TRANSLATION_OPENAI_MODEL is not set");
+		Consumer<MockEnvironment> complete = openai.andThen((env) -> env.setProperty("school.translation.openai.model", "a-model-2026"));
+		assertThat(problems("prod", complete)).isEmpty();
+		assertSingleProblem(problems("prod", complete.andThen((env) -> env.setProperty("school.translation.openai.api-key", ""))),
+				"SCHOOL_TRANSLATION_OPENAI_API_KEY is not set");
+		assertSingleProblem(problems("prod", complete.andThen((env) -> env.setProperty("school.translation.openai.base-url",
+				"http://api.openai.com/v1"))), "SCHOOL_TRANSLATION_OPENAI_BASE_URL must be an https");
+		assertSingleProblem(problems("prod", complete.andThen((env) -> env.setProperty("school.translation.openai.base-url",
+				"https://localhost:8443/v1"))), "SCHOOL_TRANSLATION_OPENAI_BASE_URL points at localhost");
+		assertSingleProblem(problems("prod", complete.andThen((env) -> env.setProperty("school.translation.openai.temperature", "warm"))),
+				"SCHOOL_TRANSLATION_OPENAI_TEMPERATURE");
+		assertThat(problems("prod", complete.andThen((env) -> env.setProperty("school.translation.openai.temperature", "")))).isEmpty();
+		// keys are never echoed
+		List<String> problems = problems("prod", google.andThen((env) -> env.setProperty("school.translation.google.api-key", "Qz9Wx7")));
+		assertThat(String.join("\n", problems)).doesNotContain("Qz9Wx7");
+	}
+
 }

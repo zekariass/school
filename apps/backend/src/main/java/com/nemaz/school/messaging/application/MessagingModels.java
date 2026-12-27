@@ -53,7 +53,8 @@ public final class MessagingModels {
 			UUID onBehalfOfStudentId, @NotNull boolean muted, Instant mutedUntil, @NotNull int unreadCount,
 			LastMessageView lastMessage, @NotNull Instant activityAt,
 			@Schema(description = "DIRECT conversations with an adult and a student: whether a guardian can see it (students are told \"your parent or guardian can see this conversation\")") Boolean guardiansCanSee,
-			@NotNull boolean canPost) {
+			@NotNull boolean canPost,
+			@Schema(description = "Whether messages of this conversation may ever be machine translated (never a DIRECT conversation between an adult and a student). Offer Translate only while this and the school's translation capabilities (areas.messaging) say so") @NotNull boolean translatable) {
 	}
 
 	public record ConversationView(@NotNull ConversationSummaryView summary, @NotNull boolean canModerate,
@@ -90,7 +91,14 @@ public final class MessagingModels {
 
 	@Schema(description = "A machine translation of one message, always labelled: machineTranslated is true (unless the text is already in the target language)")
 	public record MessageTranslationView(@NotNull String text, String sourceLanguage, @NotNull String targetLanguage,
-			@NotNull boolean machineTranslated, @NotNull boolean cached) {
+			@NotNull boolean machineTranslated, @NotNull boolean cached,
+			@Schema(description = "Who translated it (google, openai) for the label; null when the text already was in the target language") String provider) {
+
+		@Override
+		public String toString() {
+			return "MessageTranslationView[" + this.sourceLanguage + "->" + this.targetLanguage + ", redacted]";
+		}
+
 	}
 
 	public record BlockView(@NotNull UUID id, UUID conversationId, ParticipantView person, @NotNull Instant createdAt) {

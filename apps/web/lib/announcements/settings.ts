@@ -9,6 +9,7 @@ const ANNOUNCEMENT_SETTING_IDS = {
   "announcements.sms.max_per_day": "smsMaxPerDay",
   "announcements.email.include_body": "emailIncludeBody",
   "announcements.reminder.min_hours": "reminderMinHours",
+  "announcements.translation.enabled": "translation",
 } as const;
 
 export type AnnouncementSettingId = (typeof ANNOUNCEMENT_SETTING_IDS)[keyof typeof ANNOUNCEMENT_SETTING_IDS];

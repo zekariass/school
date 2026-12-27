@@ -29,10 +29,13 @@ import {
 import type { StoryView } from '@/lib/feed/types';
 import { useClock } from '@/lib/feed/use-clock';
 import { canReportStory } from '@/lib/moderation/visibility';
+import { translateStoryCaption } from '@/lib/translation/requests';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
 
 import { LoadFullQuality } from '../media/load-full-quality';
 import { ReportSheet } from '../moderation/report-sheet';
+import { TranslateControl, TranslationFade } from '../translation/translate-control';
+import { useContentTranslation } from '../translation/use-content-translation';
 import { Text } from '../ui';
 
 import { FeedImage } from './feed-image';
@@ -132,6 +135,18 @@ export function StoryViewer({ stories: all, startIndex, onClose }: { stories: re
     [onClose],
   );
 
+  // "Translate" for the caption (the shared control; the story waits while the reader asks). Memory only, per story.
+  const translation = useContentTranslation({
+    area: 'feed',
+    schoolId: story?.schoolId,
+    allowed: !!story && story.status === 'PUBLISHED' && !!story.caption?.trim(),
+    itemKey: `story:${story?.id ?? ''}`,
+    sourceLanguage: story?.captionLanguageCode ?? null,
+    translate: (language) => translateStoryCaption(story!.schoolId, story!.id, language),
+    onRequest: () => setPlayer((state) => setPaused(state, true)),
+  });
+  const caption = translation.shown?.body ?? story?.caption;
+
   if (!story) return null;
 
   function goNext() {
@@ -201,9 +216,11 @@ export function StoryViewer({ stories: all, startIndex, onClose }: { stories: re
                   {t('mobile.feed.withheld.title')}
                 </Text>
               ) : null}
-              <Text variant="title" style={{ color: dark.foreground, textAlign: 'center' }}>
-                {story.caption}
-              </Text>
+              <TranslationFade translation={translation}>
+                <Text variant="title" style={{ color: dark.foreground, textAlign: 'center' }}>
+                  {caption}
+                </Text>
+              </TranslationFade>
             </View>
           )}
         </Pressable>
@@ -249,9 +266,12 @@ export function StoryViewer({ stories: all, startIndex, onClose }: { stories: re
         <View pointerEvents="box-none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, paddingBottom: insets.bottom + 12, paddingHorizontal: 16, gap: 10 }}>
           {story.media && story.caption ? (
             <View style={{ backgroundColor: dark.background, opacity: 0.85, padding: 12, borderRadius: 12 }} pointerEvents="none">
-              <Text style={{ color: dark.foreground }}>{story.caption}</Text>
+              <TranslationFade translation={translation}>
+                <Text style={{ color: dark.foreground }}>{caption}</Text>
+              </TranslationFade>
             </View>
           ) : null}
+          <TranslateControl translation={translation} tone={{ kind: 'inverse', color: dark.foreground }} />
           {dataSaver && story.media && fullQualityFor !== story.id ? (
             <View style={{ alignItems: 'center' }}>
               <LoadFullQuality dark onPress={() => setFullQualityFor(story.id)} />

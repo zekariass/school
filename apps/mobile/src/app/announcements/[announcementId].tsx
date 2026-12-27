@@ -7,6 +7,8 @@ import { useTranslations } from 'use-intl';
 
 import { ScreenBand } from '@/components/band';
 import { LinkedText } from '@/components/announcements/linked-text';
+import { TranslateControl, TranslationFade } from '@/components/translation/translate-control';
+import { useContentTranslation } from '@/components/translation/use-content-translation';
 import { TypeBadge } from '@/components/announcements/type-badge';
 import { WithdrawSheet } from '@/components/announcements/withdraw-sheet';
 import { ReportSheet } from '@/components/moderation/report-sheet';
@@ -18,6 +20,7 @@ import { showNewBadge } from '@/lib/announcements/inbox';
 import { useAcknowledge, useAnnouncementAnywhere, useAnnouncementCapabilities, useAnnouncementQuery, useMarkRead, useReadAnnouncementNotifications, refreshAnnouncements, replaceAnnouncement } from '@/lib/announcements/queries';
 import { deleteDraft, unschedule } from '@/lib/announcements/requests';
 import { summarizeAudiences, translationFor, wasEdited } from '@/lib/announcements/summary';
+import { translateAnnouncementText } from '@/lib/translation/requests';
 import { isUrgentType, type AnnouncementView } from '@/lib/announcements/types';
 import { ApiRequestError } from '@/lib/api-error';
 import { formatInstant } from '@/lib/calendar/format-instant';
@@ -105,7 +108,18 @@ function Detail({ view, refresh }: { view: AnnouncementView; refresh: () => Prom
   const withdrawn = view.status === 'WITHDRAWN';
   const urgent = isUrgentType(view.type);
   const translation = translationFor(view, locale);
-  const shown = translation && !showOriginal ? translation : { title: view.title, body: view.body ?? '' };
+  const person = translation && !showOriginal ? translation : { title: view.title, body: view.body ?? '' };
+  // "Translate" (a machine's, the shared control) for a published announcement, unless the reader already reads the school's own
+  // translation into their language. The API returns a person's translation when one exists for the language asked.
+  const machine = useContentTranslation({
+    area: 'announcements',
+    schoolId: view.schoolId,
+    allowed: view.status === 'PUBLISHED' && !!view.body?.trim() && !(translation && !showOriginal),
+    itemKey: `announcement:${view.id}:${view.revision}`,
+    sourceLanguage: view.bodyLanguageCode ?? null,
+    translate: (language) => translateAnnouncementText(view.schoolId, view.id, language),
+  });
+  const shown = machine.shown ? { title: machine.shown.title ?? person.title, body: machine.shown.body ?? person.body } : person;
   const scheduledAt = view.scheduledFor ? formatInstant(view.scheduledFor, { locale, calendar, timeZone: caps.data?.timeZone ?? 'UTC' }) : null;
   const lines = summarizeAudiences(view.audiences);
   const author = view.can.edit || view.can.withdraw || view.can.viewReport || view.can.delete || view.can.publish;
@@ -203,7 +217,10 @@ function Detail({ view, refresh }: { view: AnnouncementView; refresh: () => Prom
               />
             </View>
           ) : null}
-          <LinkedText text={shown.body} selectable />
+          <TranslationFade translation={machine}>
+            <LinkedText text={shown.body} selectable />
+          </TranslationFade>
+          <TranslateControl translation={machine} caution />
         </View>
       )}
 

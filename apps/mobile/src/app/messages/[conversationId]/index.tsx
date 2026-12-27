@@ -84,6 +84,11 @@ function Conversation({ detail, conversationId }: { detail: ConversationDetail; 
   useConversationPolling(conversationId);
 
   const access = accessOf(summary);
+  // Translate is offered only where the API says so: the school's messaging switch and the conversation's own flag.
+  const translationContext = useMemo(
+    () => ({ schoolId: summary.schoolId, translatable: !!caps?.translationEnabled && summary.translatable }),
+    [summary.schoolId, summary.translatable, caps?.translationEnabled],
+  );
   const notice = safeguardingNotice(summary);
   const observing = isObserving(summary);
   const entries = useOutboxEntries();
@@ -238,11 +243,12 @@ function Conversation({ detail, conversationId }: { detail: ConversationDetail; 
           canReact={access.canCompose}
           onOpenOptions={actions.length > 0 ? () => setOptions(message) : undefined}
           onToggleReaction={(emoji, mine) => void toggleReaction(message, emoji, mine)}
+          translation={translationContext}
         />
       );
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `context` is rebuilt from these
-    [access, detail.canModerate, viewer, caps?.editWindowMinutes, now, replyFor, seenId, toggleReaction],
+    [access, detail.canModerate, viewer, caps?.editWindowMinutes, now, replyFor, seenId, toggleReaction, translationContext],
   );
 
   const schedule = viewer !== 'STUDENT' && access.canCompose && caps ? { timeZone: caps.timeZone } : null;

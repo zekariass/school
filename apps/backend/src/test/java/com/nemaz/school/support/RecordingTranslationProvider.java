@@ -3,7 +3,7 @@ package com.nemaz.school.support;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import com.nemaz.school.feed.TranslationProvider;
+import com.nemaz.school.translation.TranslationProvider;
 
 /**
  * The fake translation adapter of the tests (decision D5). Unavailable until a test turns it on, so the shipped default

@@ -142,7 +142,7 @@ public class MessageController {
 
 	@PostMapping(BASE + "/{messageId}/translation")
 	@Operation(operationId = "translateMessage",
-			summary = "See translation: off by default (messaging.translation.enabled; 403 messaging.translation_disabled), never for direct conversations between an adult and a student (403 messaging.translation_not_allowed), 503 messaging.translation_unavailable without a provider. Always labelled machine translated")
+			summary = "See translation: off by default (messaging.translation.enabled; 403 messaging.translation_disabled), never for direct conversations between an adult and a student (403 messaging.translation_not_allowed), 503 translation.unavailable without a provider or when it fails, 429 translation.rate_limited / translation.school_limit_reached. language: one of the school country's languages (default the caller's own when offered; 400 translation.language_invalid, 422 translation.language_not_offered). The students' names, e-mail addresses and phone numbers are masked before the text leaves the platform; cached; labelled machine translated, with the provider")
 	public MessageTranslationView translate(@PathVariable UUID conversationId, @PathVariable UUID messageId,
 			@RequestParam(required = false) String language) {
 		return this.translations.translate(CurrentUser.require(), conversationId, messageId, language);

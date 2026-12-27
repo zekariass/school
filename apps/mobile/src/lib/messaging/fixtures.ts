@@ -38,6 +38,7 @@ export const summary = (over: Partial<ConversationSummary> = {}): ConversationSu
   unreadCount: 0,
   activityAt: '2026-11-26T10:00:00Z',
   canPost: true,
+  translatable: true,
   ...over,
 });
 

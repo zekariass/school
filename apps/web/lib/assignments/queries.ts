@@ -63,6 +63,14 @@ export const fetchStudentAssignments = async (schoolId: string, studentId: strin
     }),
   );
 
+/** A machine translation of a published (or closed) assignment's title and instructions; never of anybody's work. */
+export const translateAssignment = async (schoolId: string, assignmentId: string, language: string) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/assignments/{assignmentId}/translation", {
+      params: { path: { schoolId, assignmentId }, query: { language } },
+    }),
+  );
+
 export const fetchAssignment = async (schoolId: string, assignmentId: string) =>
   unwrap(await api().GET("/api/v1/schools/{schoolId}/assignments/{assignmentId}", { params: { path: { schoolId, assignmentId } } }));
 

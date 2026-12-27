@@ -19,11 +19,12 @@
  * <li><b>Privacy of people:</b> students appear with BASIC data only; guardians see only their own children among the
  * tags; guardians and students are shown by name only to those who may know them, otherwise only by role label;
  * "seen by" is a count and never reveals names.</li>
- * <li><b>Translation (D5)</b> goes through {@link com.nemaz.school.feed.TranslationProvider}, is off by default, and sends
- * only the text of a published post with student names masked.</li>
+ * <li><b>Translation (D5, proposed D76)</b> goes through the {@code translation} module's
+ * {@link com.nemaz.school.translation.ContentTranslator}, is off by default ({@code feed.translation.enabled}), and sends only
+ * the text of a published post, a visible comment or a live story's caption, with the tagged students' names masked.</li>
  * </ul>
  * Other modules use the events of this package ({@link com.nemaz.school.feed.PostPublished},
- * {@link com.nemaz.school.feed.ContentReported}, ...) and {@link com.nemaz.school.feed.TranslationProvider}.
+ * {@link com.nemaz.school.feed.ContentReported}, ...).
  */
 @ApplicationModule(displayName = "Feed")
 package com.nemaz.school.feed;

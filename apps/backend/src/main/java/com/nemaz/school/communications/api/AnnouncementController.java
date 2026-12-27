@@ -22,6 +22,8 @@ import com.nemaz.school.communications.application.AnnouncementQueries;
 import com.nemaz.school.communications.application.AnnouncementReceipts;
 import com.nemaz.school.communications.application.AnnouncementService;
 import com.nemaz.school.communications.application.AnnouncementViews;
+import com.nemaz.school.communications.application.AnnouncementTranslations;
+import com.nemaz.school.translation.ItemTranslationView;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -57,8 +59,11 @@ public class AnnouncementController {
 
 	private final AnnouncementReceipts receipts;
 
+	private final AnnouncementTranslations translations;
+
 	AnnouncementController(AnnouncementService service, AnnouncementQueries queries, AnnouncementViews views,
-			AnnouncementReceipts receipts) {
+			AnnouncementReceipts receipts, AnnouncementTranslations translations) {
+		this.translations = translations;
 		this.service = service;
 		this.queries = queries;
 		this.views = views;
@@ -105,6 +110,14 @@ public class AnnouncementController {
 			summary = "One announcement. Readers get PLAIN_TEXT title and body (a withdrawn announcement shows title, who withdrew it when and the public note, not the body); the author and managers also get audiences, channels, recipient count and what they may do. 404 announcement.not_found when the caller may not read it")
 	public AnnouncementView get(@PathVariable UUID schoolId, @PathVariable UUID announcementId) {
 		return this.views.view(CurrentUser.require(), schoolId, announcementId);
+	}
+
+	@PostMapping(BASE + "/{announcementId}/translation")
+	@Operation(operationId = "translateAnnouncement",
+			summary = "Translate of a published announcement into language (one of the school country's languages; default the caller's own when offered): a translation a person wrote for that language is returned as it is (machineTranslated false, provider null); otherwise a labelled machine translation of title and body (proposed decision D76), cached. Who may read it: as getAnnouncement (404 announcement.not_found). 409 announcement.translation_not_published for a draft, scheduled or withdrawn one; 403 announcement.translation_disabled unless announcements.translation.enabled; 400 translation.language_invalid, 422 translation.language_not_offered, 429 translation.rate_limited / translation.school_limit_reached, 503 translation.unavailable")
+	public ItemTranslationView translate(@PathVariable UUID schoolId, @PathVariable UUID announcementId,
+			@RequestParam(required = false) String language) {
+		return this.translations.translate(CurrentUser.require(), schoolId, announcementId, language);
 	}
 
 	@PatchMapping(BASE + "/{announcementId}")

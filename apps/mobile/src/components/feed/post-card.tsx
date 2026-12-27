@@ -10,7 +10,6 @@ import { useFormatInstant } from '@/lib/calendar/use-format-instant';
 import {
   authorLabel,
   ageOf,
-  canOfferTranslation,
   isMine,
   overflowActions,
   photosHidden,
@@ -23,14 +22,16 @@ import {
 } from '@/lib/feed/post-model';
 import { useReact } from '@/lib/feed/queries';
 import { useClock } from '@/lib/feed/use-clock';
-import { translatePost } from '@/lib/feed/requests';
 import type { PostView } from '@/lib/feed/types';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { translatePostText } from '@/lib/translation/requests';
 
 import { Avatar } from '../avatar';
 import { Card, Notice, Tag, Text } from '../ui';
 import { LinkedText } from '../announcements/linked-text';
+
+import { TranslatableText } from '../translation/translatable-text';
 
 import { MediaGrid } from './media-grid';
 import { ReactionBar } from './reaction-bar';
@@ -41,7 +42,7 @@ export interface PostCardProps {
   post: PostView;
   /** `detail` shows the whole text; `list` trims it and the card opens the post. */
   mode?: 'list' | 'detail';
-  /** Whether the school switched "See translation" on (from the feed's capabilities); hidden otherwise. */
+  /** Whether the school offers "Translate" in the feed (from the feed's capabilities); hidden otherwise. */
   translationEnabled?: boolean;
   /** The school's zone: scheduled times are shown in it, never the phone's. */
   timeZone?: string | undefined;
@@ -57,7 +58,6 @@ export interface PostCardProps {
 export function PostCard({ post, mode = 'list', translationEnabled = false, timeZone, onOpen, onMenu }: PostCardProps) {
   const t = useTranslations();
   const { colors, radii, radiusRoles, spacing, minTouchTarget } = useAppTheme();
-  const { locale } = usePreferences();
   const format = useFormatInstant();
   const me = useMe();
   const react = useReact(post.schoolId);
@@ -157,7 +157,7 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
       <Notices post={post} timeZone={timeZone} />
 
       <Pressable accessibilityRole={open ? 'button' : undefined} accessibilityHint={open ? t('mobile.feed.openPostHint') : undefined} onPress={open} disabled={!open} style={{ gap: spacing[3] }}>
-        {post.body ? <Translatable post={post} mode={mode} enabled={translationEnabled} locale={locale} /> : null}
+        {post.body ? <Translatable post={post} mode={mode} enabled={translationEnabled} /> : null}
         {photosHidden(post) ? (
           <View
             accessibilityRole="text"
@@ -240,69 +240,38 @@ function RoleChip({ text }: { text: string }) {
   return <Tag label={text} />;
 }
 
-/** The post's words, with "See translation" when the school allows it. A translation is always labelled as a machine's. */
-function Translatable({ post, mode, enabled, locale }: { post: PostView; mode: 'list' | 'detail'; enabled: boolean; locale: string }) {
-  const t = useTranslations();
+/** The post's words, with "Translate" when the school offers it (the shared control; a translation is always labelled). */
+function Translatable({ post, mode, enabled }: { post: PostView; mode: 'list' | 'detail'; enabled: boolean }) {
   const theme = useAppTheme();
-  const [state, setState] = useState<{ phase: 'idle' | 'loading' | 'shown' | 'hidden'; text?: string; error?: string }>({ phase: 'idle' });
-  const [gone, setGone] = useState(false);
-  const offer = !gone && canOfferTranslation(post, enabled, locale);
-
-  async function load() {
-    setState({ phase: 'loading' });
-    try {
-      const result = await translatePost(post.schoolId, post.id, locale);
-      setState({ phase: 'shown', text: result.text });
-    } catch (error) {
-      const code = problemOf(error)?.code;
-      // Off for this school (403) or no provider (503): the control goes away; anything else may be tried again.
-      if (code === 'feed.translation_disabled' || code === 'feed.translation_unavailable') {
-        setGone(true);
-        setState({ phase: 'idle', error: problemOf(error)?.detail ?? t('mobile.feed.translation.unavailable') });
-        return;
-      }
-      setState({ phase: 'idle', error: problemOf(error)?.detail ?? t('mobile.feed.translation.failed') });
-    }
-  }
-
-  const shown = state.phase === 'shown' && state.text;
-  const text = (shown ? state.text : post.body) ?? '';
-  // Presentation only: a short first line is set in the bold face. The text itself is shown exactly as it is.
-  const split = splitHeadline(text);
   // The body family's bold weight (Inter Bold, Noto Sans Ethiopic Bold in Amharic): the `button` style is that face; `heading` would be Schibsted Grotesk.
   const bold = { fontFamily: theme.text('button').fontFamily };
   return (
-    <View style={{ gap: 6 }}>
-      <Text numberOfLines={mode === 'list' ? 8 : undefined} selectable={mode === 'detail'}>
-        {split ? (
-          <>
-            <LinkedText text={split.headline} style={bold} />
-            {split.separator}
-            <LinkedText text={split.rest} />
-          </>
-        ) : (
-          <LinkedText text={text} />
-        )}
-      </Text>
-      {shown ? <Text variant="caption">{t('mobile.feed.translation.label')}</Text> : null}
-      {offer ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={shown ? t('mobile.feed.translation.seeOriginal') : t('mobile.feed.translation.see')}
-          disabled={state.phase === 'loading'}
-          onPress={() => (shown ? setState({ phase: 'idle' }) : void load())}
-          hitSlop={6}>
-          <Text variant="label" tone="primary">
-            {state.phase === 'loading' ? t('common.loading') : shown ? t('mobile.feed.translation.seeOriginal') : t('mobile.feed.translation.see')}
+    <TranslatableText
+      area="feed"
+      schoolId={post.schoolId}
+      allowed={enabled && post.status === 'PUBLISHED' && !!post.body?.trim()}
+      itemKey={`post:${post.id}`}
+      sourceLanguage={post.bodyLanguageCode ?? null}
+      translate={(language) => translatePostText(post.schoolId, post.id, language)}
+      text={post.body ?? ''}
+      render={(text) => {
+        // Presentation only: a short first line is set in the bold face. The text itself is shown exactly as it is.
+        const split = splitHeadline(text);
+        return (
+          <Text numberOfLines={mode === 'list' ? 8 : undefined} selectable={mode === 'detail'}>
+            {split ? (
+              <>
+                <LinkedText text={split.headline} style={bold} />
+                {split.separator}
+                <LinkedText text={split.rest} />
+              </>
+            ) : (
+              <LinkedText text={text} />
+            )}
           </Text>
-        </Pressable>
-      ) : null}
-      {state.error ? (
-        <Text variant="caption" tone="destructive" accessibilityLiveRegion="polite">
-          {state.error}
-        </Text>
-      ) : null}
-    </View>
+        );
+      }}
+    />
   );
 }
 

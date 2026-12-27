@@ -7,7 +7,6 @@ import {
   EyeIcon,
   EyeOffIcon,
   FlagIcon,
-  Languages,
   MessageCircleIcon,
   MoreHorizontalIcon,
   PaletteIcon,
@@ -19,7 +18,7 @@ import {
   TrophyIcon,
   UndoIcon,
 } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useFormatInstantIn } from "@/components/attendance/status";
@@ -62,6 +61,8 @@ import { MediaGrid, WithheldPlaceholder } from "./media-grid";
 import { RelativeTime } from "./relative-time";
 import { useCapabilities, useRefreshFeed } from "./use-feed";
 import { Notice } from "@/components/ui/notice";
+import { TranslatableText } from "@/components/translation/translatable-text";
+import { fromTextView } from "@/lib/translation/logic";
 
 export const REACTION_EMOJI: Record<ReactionName, string> = { LIKE: "👍", HEART: "❤️", CLAP: "👏", STAR: "⭐" };
 
@@ -85,8 +86,6 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
   const [commentsOpen, setCommentsOpen] = useState(defaultCommentsOpen);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const menu = postMenu(post);
-  const caps = useCapabilities(post.schoolId, post.classId ?? undefined);
-  const translationEnabled = !!caps.data?.translationEnabled;
   const ref = useRef<HTMLElement>(null);
 
   // Count one view per post and session once at least half of the card has been on screen for a second.
@@ -284,7 +283,7 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
 
           <PostNotes post={post} />
 
-          {post.body ? <Body post={post} translationEnabled={translationEnabled} /> : null}
+          {post.body ? <Body post={post} /> : null}
 
           {withheld ? <WithheldPlaceholder /> : <MediaGrid items={post.media} />}
           {warn ? (
@@ -333,7 +332,7 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
               </div>
             ) : null}
             {total > 0 ? <span className="sr-only">{t("reactionsTotal", { count: total })}</span> : null}
-            {commentsOpen ? <Comments post={post} translationEnabled={translationEnabled} /> : null}
+            {commentsOpen ? <Comments post={post} /> : null}
           </footer>
         </CardContent>
       </article>
@@ -418,49 +417,31 @@ function PostNotes({ post }: { post: Post }) {
   );
 }
 
-function Body({ post, translationEnabled }: { post: Post; translationEnabled: boolean }) {
-  const t = useTranslations("school.feed.post");
-  const locale = useLocale();
-  const [shown, setShown] = useState<"original" | "translated">("original");
-  const [unavailable, setUnavailable] = useState(false);
-  const translate = useMutation({
-    mutationFn: () => translatePost(post.schoolId, post.id, locale),
-    onSuccess: () => setShown("translated"),
-    onError: (error) => {
-      // 403 (not enabled) and 503 (no provider yet) are normal states: hide the control, no alarm.
-      setUnavailable(true);
-      toast.message(errorMessage(error, t("translateUnavailable")));
-    },
-  });
+function Body({ post }: { post: Post }) {
   // The first line is bold by CSS only: the text itself is exactly what the API sent (or the translation).
-  const text = splitFirstLine(shown === "translated" && translate.data ? translate.data.text : (post.body ?? ""));
-  const sameLanguage = !!post.bodyLanguageCode && post.bodyLanguageCode.toLowerCase().startsWith(locale.toLowerCase());
-  const canOffer = translationEnabled && !unavailable && !sameLanguage && post.status === "PUBLISHED";
   return (
-    <div className="flex flex-col gap-2">
-      <p className="text-base break-words whitespace-pre-wrap" lang={post.bodyLanguageCode ?? undefined} data-testid="post-body-text">
-        {text.first ? (
-          <span className="font-semibold" data-testid="post-first-line">
-            {text.first}
-          </span>
-        ) : null}
-        {text.rest}
-      </p>
-      {shown === "translated" && translate.data ? <p className="text-xs font-medium text-muted-foreground">{t("machineTranslated")}</p> : null}
-      {canOffer ? (
-        <Button
-          type="button"
-          variant="link"
-          size="sm"
-          className="self-start px-0"
-          disabled={translate.isPending}
-          onClick={() => (shown === "translated" ? setShown("original") : translate.data ? setShown("translated") : translate.mutate())}
-        >
-          <Languages aria-hidden />
-          {shown === "translated" ? t("showOriginal") : t("translate")}
-        </Button>
-      ) : null}
-    </div>
+    <TranslatableText
+      area="feed"
+      schoolId={post.schoolId}
+      allowed={post.status === "PUBLISHED"}
+      itemKey={post.id}
+      sourceLanguage={post.bodyLanguageCode}
+      translate={async (language) => fromTextView(await translatePost(post.schoolId, post.id, language))}
+      text={post.body ?? ""}
+      render={(body, lang) => {
+        const text = splitFirstLine(body);
+        return (
+          <p className="text-base break-words whitespace-pre-wrap" lang={lang} data-testid="post-body-text">
+            {text.first ? (
+              <span className="font-semibold" data-testid="post-first-line">
+                {text.first}
+              </span>
+            ) : null}
+            {text.rest}
+          </p>
+        );
+      }}
+    />
   );
 }
 

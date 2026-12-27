@@ -178,6 +178,8 @@ public final class DeploymentConfigValidator {
 				// M45 online classroom
 				classroom();
 				classroomRealtimeKit();
+				// translation (docs/as-built/translation.md)
+				translation();
 			}
 		}
 	}
@@ -1053,6 +1055,69 @@ public final class DeploymentConfigValidator {
 		String pinned = text("school.classroom.realtimekit.webhook-public-key");
 		if (pinned != null && !pinned.contains("BEGIN PUBLIC KEY")) {
 			problem("SCHOOL_CLASSROOM_REALTIMEKIT_WEBHOOK_PUBLIC_KEY", "must be a PEM public key (-----BEGIN PUBLIC KEY-----) or unset");
+		}
+	}
+
+	/**
+	 * translation: the machine-translation provider. {@code none} (the default) needs nothing; {@code google} needs its API key,
+	 * {@code openai} its API key and a model (no model name is a default in code); a provider's base URL is https and not
+	 * localhost. Keys are never part of a message.
+	 */
+	private void translation() {
+		String provider = lower(text("school.translation.provider"));
+		if (provider == null || "none".equals(provider)) {
+			return;
+		}
+		switch (provider) {
+			case "google" -> {
+				translationKey("SCHOOL_TRANSLATION_GOOGLE_API_KEY", text("school.translation.google.api-key"), "the Google Cloud Translation API key");
+				translationUrl("school.translation.google.base-url", text("school.translation.google.base-url"));
+			}
+			case "openai" -> {
+				translationKey("SCHOOL_TRANSLATION_OPENAI_API_KEY", text("school.translation.openai.api-key"), "the OpenAI API key");
+				String model = text("school.translation.openai.model");
+				if (model == null) {
+					problem("SCHOOL_TRANSLATION_OPENAI_MODEL", "is not set (the OpenAI model that translates; there is no default)");
+				}
+				else if (!model.matches("^[A-Za-z0-9._:/-]{1,100}$") || containsMarker(model)) {
+					problem("SCHOOL_TRANSLATION_OPENAI_MODEL", "is not a model name");
+				}
+				translationUrl("SCHOOL_TRANSLATION_OPENAI_BASE_URL", text("school.translation.openai.base-url"));
+				String temperature = text("school.translation.openai.temperature");
+				if (temperature != null) {
+					try {
+						double t = Double.parseDouble(temperature);
+						if (t < 0 || t > 2) {
+							problem("SCHOOL_TRANSLATION_OPENAI_TEMPERATURE", "must be between 0 and 2, or blank");
+						}
+					}
+					catch (NumberFormatException ex) {
+						problem("SCHOOL_TRANSLATION_OPENAI_TEMPERATURE", "must be a number between 0 and 2, or blank");
+					}
+				}
+			}
+			default -> problem("SCHOOL_TRANSLATION_PROVIDER", "must be none, google or openai");
+		}
+	}
+
+	private void translationKey(String name, String key, String what) {
+		if (key == null) {
+			problem(name, "is not set (" + what + ", needed by SCHOOL_TRANSLATION_PROVIDER)");
+		}
+		else if (key.length() < 20 || containsMarker(key)) {
+			problem(name, "is a documented sample, development or too short value");
+		}
+	}
+
+	private void translationUrl(String name, String url) {
+		if (url == null) {
+			return;
+		}
+		if (!url.startsWith("https://")) {
+			problem(name, "must be an https:// URL");
+		}
+		else if (hasLoopbackHost(List.of(nullToEmpty(hostOf(url))))) {
+			problem(name, "points at localhost");
 		}
 	}
 

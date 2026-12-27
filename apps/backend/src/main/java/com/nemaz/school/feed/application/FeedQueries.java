@@ -14,6 +14,8 @@ import java.util.UUID;
 import com.nemaz.school.academic.ClassAccess.ClassRef;
 import com.nemaz.school.academic.SqlFragment;
 import com.nemaz.school.common.error.ApiException;
+import com.nemaz.school.translation.ContentTranslator;
+import com.nemaz.school.translation.TranslationArea;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.pagination.Cursors;
 import com.nemaz.school.common.security.CurrentUser;
@@ -50,7 +52,10 @@ public class FeedQueries {
 
 	private final PostViews views;
 
-	FeedQueries(JdbcClient jdbc, FeedAccess access, FeedVisibility visibility, PostViews views) {
+	private final ContentTranslator translator;
+
+	FeedQueries(JdbcClient jdbc, FeedAccess access, FeedVisibility visibility, PostViews views, ContentTranslator translator) {
+		this.translator = translator;
 		this.jdbc = jdbc;
 		this.access = access;
 		this.visibility = visibility;
@@ -277,7 +282,8 @@ public class FeedQueries {
 		List<MediaKind> kinds = studentContributor ? List.of(MediaKind.IMAGE) : new ArrayList<>(settings.parentMedia(schoolId));
 		return new FeedCapabilities(canPost, manager, moderate, !contributionStudents.isEmpty(),
 				studentContributor || settings.parentApprovalRequired(schoolId), settings.commentsDefault(schoolId),
-				canComment, kinds, settings.pinLimit(schoolId), settings.translation(schoolId),
+				canComment, kinds, settings.pinLimit(schoolId),
+				this.translator.enabled(TranslationArea.FEED, schoolId),
 				new ArrayList<>(contributionStudents), timeZoneOf(schoolId, campusId));
 	}
 

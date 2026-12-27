@@ -133,6 +133,8 @@ export function ConversationView({ conversationId }: { conversationId: string })
       {messages.isSuccess && messageZone ? (
         <MessageList
           conversationId={conversationId}
+          schoolId={summary.schoolId}
+          translatable={summary.translatable === true}
           messages={ordered}
           hasOlder={!!messages.hasNextPage}
           loadingOlder={messages.isFetchingNextPage}

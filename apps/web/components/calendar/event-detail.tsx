@@ -16,7 +16,7 @@ import { isoInZone, type CalendarSystem } from "@/lib/calendar/dates";
 import { dayLabel, timeRange } from "@/lib/calendar/format";
 import type { OccurrenceValues } from "@/lib/calendar/form";
 import { occurrenceState } from "@/lib/calendar/occurrence";
-import { ck, answerEvent, cancelEvent, cancelOccurrence, deleteEvent, restoreOccurrence } from "@/lib/calendar/queries";
+import { ck, answerEvent, cancelEvent, cancelOccurrence, deleteEvent, restoreOccurrence, translateEvent } from "@/lib/calendar/queries";
 import { summarizeRule } from "@/lib/calendar/recurrence";
 import { RSVP_ANSWERS, actionsOf, isParentMeeting, myAnswer, participantsOf, rsvpMode, totalsOf, type EventView, type RsvpAnswer } from "@/lib/calendar/rsvp";
 import { cn } from "@/lib/utils";
@@ -26,6 +26,9 @@ import { OccurrenceFormDialog } from "./occurrence-form";
 import { useRuleText } from "./rule-text";
 import { useEvent } from "./use-calendar";
 import { Notice } from "@/components/ui/notice";
+import { TranslateControl, TranslationFade } from "@/components/translation/translate-control";
+import { useContentTranslation } from "@/components/translation/use-content-translation";
+import { fromItemView } from "@/lib/translation/logic";
 
 /**
  * One event: what it is, when and where (in its own time zone), how often, who is invited, the caller's answer and what
@@ -98,6 +101,19 @@ function Loaded({
   const meeting = isParentMeeting(event);
   const firstDay = event.allDay ? (event.startDate ?? "") : event.startAt ? isoInZone(event.startAt, event.timeZone) : "";
   const summary = firstDay ? summarizeRule(event.recurrenceRule, firstDay, event.timeZone) : null;
+  // "Translate" translates the series' title and description (the API's `translatable`), so it is not offered for an
+  // occurrence whose own title or description differs from the series'.
+  const seriesText = values.title === event.title && (values.description ?? null) === (event.description ?? null);
+  const translation = useContentTranslation({
+    area: "calendar",
+    schoolId: event.schoolId,
+    allowed: event.capabilities?.translatable === true && seriesText,
+    itemKey: `${event.id}:${occurrenceId ?? ""}`,
+    translate: async (language) => fromItemView(await translateEvent(event.id, language)),
+  });
+  const title = translation.shown?.title ?? values.title;
+  const description = translation.shown ? (translation.shown.body ?? values.description) : values.description;
+  const textLang = translation.shown?.targetLanguage;
 
   const restore = useSubmit({
     mutationFn: async () => restoreOccurrence(event.id, occurrenceId!),
@@ -133,9 +149,11 @@ function Loaded({
         {occurrence?.modified && !cancelled ? <span className="rounded-md bg-warning/20 px-3 py-1 text-xs font-bold">{t("modified")}</span> : null}
       </div>
 
-      <h2 className={cn("text-2xl font-bold break-words", cancelled && "line-through")} data-testid="event-title">
-        {values.title}
-      </h2>
+      <TranslationFade translation={translation}>
+        <h2 className={cn("text-2xl font-bold break-words", cancelled && "line-through")} lang={textLang} data-testid="event-title">
+          {title}
+        </h2>
+      </TranslationFade>
 
       {cancelledOccurrence && !cancelledSeries ? <Notice tone="warning" role="note">{occurrence?.reason ? t("detail.occurrenceCancelledReason", { reason: occurrence.reason }) : t("detail.occurrenceCancelled")}</Notice> : null}
       {cancelledSeries ? <Notice tone="warning" role="note">{event.cancellationReason ? t("detail.cancelledReason", { reason: event.cancellationReason }) : t("detail.cancelled")}</Notice> : null}
@@ -172,7 +190,14 @@ function Loaded({
 
       {!values.allDay ? <ZoneNote item={{ allDay: false, timeZone: event.timeZone, startAt: values.startAt, endAt: values.endAt }} viewerZone={viewerZone} /> : null}
 
-      {values.description ? <p className="rounded-lg bg-muted/50 p-3 whitespace-pre-wrap break-words" data-testid="event-description">{values.description}</p> : null}
+      {description ? (
+        <TranslationFade translation={translation}>
+          <p className="rounded-lg bg-muted/50 p-3 whitespace-pre-wrap break-words" lang={textLang} data-testid="event-description">
+            {description}
+          </p>
+        </TranslationFade>
+      ) : null}
+      <TranslateControl translation={translation} caution />
 
       {meeting ? <Notice tone="info" role="note">{event.capabilities?.canEdit ? t("detail.meetingOrganiserNote") : t("detail.meetingGuardianNote")}</Notice> : null}
 

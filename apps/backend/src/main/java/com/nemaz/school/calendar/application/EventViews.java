@@ -97,7 +97,7 @@ class EventViews {
 		boolean manage = this.access.mayManage(user, row);
 		boolean cancelled = row.status() == EventStatus.CANCELLED;
 		CalendarEventCapabilities capabilities = new CalendarEventCapabilities(manage && !cancelled, manage && !cancelled,
-				manage && (cancelled || row.scope() == EventScope.PERSONAL));
+				manage && (cancelled || row.scope() == EventScope.PERSONAL), EventTranslations.translatable(row));
 		String createdByName = this.jdbc.sql("select display_name from users where id = :id")
 			.param("id", row.createdBy())
 			.query(String.class)

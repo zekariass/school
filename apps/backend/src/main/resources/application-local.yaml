@@ -118,6 +118,11 @@ school:
     invite-base-url: ${SCHOOL_GUARDIANS_INVITE_BASE_URL:http://localhost:3100}
   push:
     provider: ${SCHOOL_PUSH_PROVIDER:log}   # "log" prints pushes; SCHOOL_PUSH_PROVIDER=expo sends real ones
+  translation:
+    # none: nothing is sent to a translation provider locally. To try one, set SCHOOL_TRANSLATION_PROVIDER=google (and
+    # SCHOOL_TRANSLATION_GOOGLE_API_KEY) or openai (SCHOOL_TRANSLATION_OPENAI_API_KEY, SCHOOL_TRANSLATION_OPENAI_MODEL) in your
+    # shell, never in a file, and use made-up text only.
+    provider: ${SCHOOL_TRANSLATION_PROVIDER:none}
   bootstrap:
     admin:
       phone: "+251900000001"      # sign in locally with this phone; the code is in the log

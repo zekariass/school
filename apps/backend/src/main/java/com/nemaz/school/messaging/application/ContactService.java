@@ -8,6 +8,8 @@ import java.util.UUID;
 
 import com.nemaz.school.academic.SchoolPeople;
 import com.nemaz.school.common.error.ApiException;
+import com.nemaz.school.translation.ContentTranslator;
+import com.nemaz.school.translation.TranslationArea;
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
@@ -52,8 +54,11 @@ public class ContactService {
 
 	private final SchoolGate gate;
 
+	private final ContentTranslator translator;
+
 	ContactService(JdbcClient jdbc, MessagingPolicy policy, MessagingSettings settings, SchoolPeople people,
-			GuardianAccess guardians, SchoolGate gate) {
+			GuardianAccess guardians, SchoolGate gate, ContentTranslator translator) {
+		this.translator = translator;
 		this.jdbc = jdbc;
 		this.policy = policy;
 		this.settings = settings;
@@ -214,7 +219,7 @@ public class ContactService {
 				!student && school.parentTeacher() && (teacher || guardian), student && school.studentDirect(),
 				!student && teacher && school.studentsEnabled() && school.teacherDirect(), !student && guardian && school.parentParent(), groups, student && this.settings.studentsMayProposeGroups(schoolId), moderate, review,
 				this.settings.editWindowMinutes(schoolId), MessageText.MAX_LENGTH, this.settings.studentMedia(schoolId),
-				this.settings.translation(schoolId), hours, this.settings.zone(schoolId).getId());
+				this.translator.enabled(TranslationArea.MESSAGING, schoolId), hours, this.settings.zone(schoolId).getId());
 	}
 
 }
