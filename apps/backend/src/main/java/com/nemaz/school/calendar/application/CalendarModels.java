@@ -103,7 +103,8 @@ public final class CalendarModels {
 	}
 
 	@Schema(name = "CalendarEventCapabilities", description = "What the caller may do with this event (the API stays the authority)")
-	public record CalendarEventCapabilities(boolean canEdit, boolean canCancel, boolean canDelete) {
+	public record CalendarEventCapabilities(boolean canEdit, boolean canCancel, boolean canDelete,
+			@Schema(description = "Whether the event's text may ever be machine translated: an event of a school's calendar, never a parent meeting or a personal event. Offer Translate only while this and the school's translation capabilities (areas.calendar) say so") boolean translatable) {
 	}
 
 	@Schema(name = "CalendarEventView")

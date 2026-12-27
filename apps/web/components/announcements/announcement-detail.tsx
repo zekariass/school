@@ -10,7 +10,7 @@ import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/stat
 import { ReportDialog } from "@/components/moderation/report-dialog";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { acknowledgeAnnouncement, ank, fetchAnnouncement, markAnnouncementRead, type Announcement } from "@/lib/announcements/queries";
+import { acknowledgeAnnouncement, ank, fetchAnnouncement, markAnnouncementRead, translateAnnouncement, type Announcement } from "@/lib/announcements/queries";
 import { ackState, canAcknowledge, defaultLanguage, isNewToViewer, isTombstone, isUrgentType, languagesOf, textIn } from "@/lib/announcements/view";
 import { errorMessage } from "@/lib/console/errors";
 import { cn } from "@/lib/utils";
@@ -21,6 +21,9 @@ import { TypeBadge, TypeTile } from "./type-badge";
 import { useRefreshAnnouncements } from "./use-announcements";
 import { ChipCheck } from "@/components/ui/chip";
 import { Notice } from "@/components/ui/notice";
+import { TranslateControl, TranslationFade } from "@/components/translation/translate-control";
+import { useContentTranslation } from "@/components/translation/use-content-translation";
+import { fromItemView, sameLanguage } from "@/lib/translation/logic";
 
 /**
  * One announcement for its reader and, through the API's `can` flags, for its author and managers. Opening it marks it
@@ -109,6 +112,22 @@ function DetailBody({
   const [language, setLanguage] = useState(() => defaultLanguage(a, locale));
   const shown = textIn(a, language);
   const languages = languagesOf(a);
+  // "Translate" for a published announcement, unless the reader already reads a person's translation in their own language.
+  const ownLanguage = a.bodyLanguageCode ?? "und";
+  const readingPersonTranslation = shown.language !== ownLanguage && sameLanguage(shown.language, locale);
+  const translation = useContentTranslation({
+    area: "announcements",
+    schoolId,
+    allowed: a.status === "PUBLISHED" && !tombstone && !readingPersonTranslation,
+    itemKey: `${a.id}:${a.revision}`,
+    sourceLanguage: a.bodyLanguageCode,
+    translate: async (target) => fromItemView(await translateAnnouncement(schoolId, a.id, target)),
+  });
+  const title = translation.shown?.title ?? shown.title;
+  const body = translation.shown ? (translation.shown.body ?? shown.body) : shown.body;
+  /** The language chip that is on: none while a machine's (or the API's) translation replaces the text. */
+  const reading = translation.shown ? null : shown.language;
+  const textLang = translation.shown ? translation.shown.targetLanguage : shown.language === "und" ? undefined : shown.language;
   const [wasNew] = useState(() => isNewToViewer(a));
   const [reporting, setReporting] = useState(false);
 
@@ -140,9 +159,11 @@ function DetailBody({
           {wasNew && !tombstone ? <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">{t("detail.new")}</span> : null}
           {(a.can.edit || a.can.viewReport || isAuthor) ? <span className="rounded-full border px-2.5 py-0.5 text-xs font-semibold">{t(`status.${a.status}`)}</span> : null}
         </div>
-        <h1 className="text-title1 [overflow-wrap:anywhere]" dir="auto" data-testid="announcement-title">
-          {shown.title}
-        </h1>
+        <TranslationFade translation={translation}>
+          <h1 className="text-title1 [overflow-wrap:anywhere]" dir="auto" lang={textLang} data-testid="announcement-title">
+            {title}
+          </h1>
+        </TranslationFade>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
           <span className="font-medium">{a.schoolName}</span>
           {a.authorName ? <span>{t("detail.by", { name: a.authorName })}</span> : null}
@@ -169,19 +190,29 @@ function DetailBody({
                 <button
                   key={code}
                   type="button"
-                  aria-pressed={shown.language === code}
-                  onClick={() => setLanguage(code)}
+                  aria-pressed={reading === code}
+                  onClick={() => {
+                    translation.showOriginal();
+                    setLanguage(code);
+                  }}
                   data-testid={`language-${code}`}
-                  className={cn("inline-flex min-h-9 items-center justify-center gap-2 rounded-full border-2 px-3 text-sm font-medium", shown.language === code ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
+                  className={cn("inline-flex min-h-9 items-center justify-center gap-2 rounded-full border-2 px-3 text-sm font-medium", reading === code ? "border-primary bg-primary-soft text-brand" : "border-transparent bg-pressed hover:bg-primary-soft")}
                 >
-                  <ChipCheck selected={shown.language === code} />
+                  <ChipCheck selected={reading === code} />
                   {code === "und" ? "—" : languageLabel(code, locale)}
                   {code === (a.bodyLanguageCode ?? "und") ? " ·" : ""}
                 </button>
               ))}
             </div>
           ) : null}
-          {shown.body ? <PlainText text={shown.body} className="text-base leading-relaxed" /> : null}
+          {body ? (
+            <TranslationFade translation={translation}>
+              <div lang={textLang}>
+                <PlainText text={body} className="text-base leading-relaxed" />
+              </div>
+            </TranslationFade>
+          ) : null}
+          <TranslateControl translation={translation} caution />
         </>
       )}
 

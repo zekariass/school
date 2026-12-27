@@ -1,7 +1,7 @@
 "use client";
 
-import { BanIcon, EyeOffIcon, FlagIcon, LanguagesIcon, MoreVerticalIcon, PencilIcon, ReplyIcon, SmilePlusIcon, Trash2Icon, UserRoundXIcon } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { BanIcon, EyeOffIcon, FlagIcon, MoreVerticalIcon, PencilIcon, ReplyIcon, SmilePlusIcon, Trash2Icon, UserRoundXIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { MediaImage } from "@/components/media/media-image";
 import { ReportDialog } from "@/components/moderation/report-dialog";
@@ -15,6 +15,10 @@ import { charCount, messageSegments, previewLine } from "@/lib/messaging/text";
 import { isSystem, isTombstone } from "@/lib/messaging/thread";
 import { REACTIONS, type Capabilities, type Message } from "@/lib/messaging/types";
 import { cn } from "@/lib/utils";
+import { TranslateControl, TranslationFade } from "@/components/translation/translate-control";
+import { useContentTranslation } from "@/components/translation/use-content-translation";
+import { fromTextView } from "@/lib/translation/logic";
+import { translateMessage } from "@/lib/messaging/queries";
 import { ReasonDialog } from "./message-dialogs";
 import { usePersonText } from "./person-name";
 import { useMessageActions } from "./use-message-actions";
@@ -22,6 +26,9 @@ import type { MessageTime } from "./message-list";
 
 interface Props {
   conversationId: string;
+  /** The conversation's school (its translation switch and languages) and whether the API lets it be translated at all. */
+  schoolId: string | undefined;
+  translatable: boolean;
   message: Message;
   /** The message this one replies to, when it is among the loaded ones. */
   replyTarget: Message | null;
@@ -40,14 +47,12 @@ interface Props {
 }
 
 /** One message. Text is plain text with http(s) links only; tombstones show a notice and never the text. */
-export function MessageBubble({ conversationId, message, replyTarget, showSender, showSeen, observer, canModerate, closed, capabilities, time, now, onReply }: Props) {
+export function MessageBubble({ conversationId, schoolId, translatable, message, replyTarget, showSender, showSeen, observer, canModerate, closed, capabilities, time, now, onReply }: Props) {
   const t = useTranslations("school.messaging");
-  const locale = useLocale();
   const { participant } = usePersonText();
   const actions = useMessageActions(conversationId, { failed: t("message.actionFailed") });
   const [editing, setEditing] = useState(false);
   const [dialog, setDialog] = useState<"report" | "block" | "delete" | "hide" | null>(null);
-  const [translation, setTranslation] = useState<{ text: string; failed: boolean } | null>(null);
 
   const mine = message.mine;
   const tomb = isTombstone(message);
@@ -57,7 +62,17 @@ export function MessageBubble({ conversationId, message, replyTarget, showSender
   const editWindow = capabilities?.editWindowMinutes ?? 0;
   const canEdit = !observer && !closed && canEditNow(message, editWindow, now);
   const secondsLeft = editSecondsLeft(message.sentAt, editWindow, now);
-  const segments = !tomb && message.body ? messageSegments(message.body) : [];
+  // "Translate" under somebody else's sent message, when the conversation and the school allow it (the API's flags only).
+  const translation = useContentTranslation({
+    area: "messaging",
+    schoolId,
+    allowed: translatable && !mine && (message.status === "SENT" || message.status === "EDITED") && !!message.body,
+    itemKey: `${message.id}:${message.editedAt ?? ""}`,
+    sourceLanguage: message.bodyLanguageCode,
+    translate: async (language) => fromTextView(await translateMessage(conversationId, message.id, language)),
+  });
+  const body = !tomb ? (translation.shown?.body ?? message.body) : undefined;
+  const segments = body ? messageSegments(body) : [];
 
   if (system) {
     return (
@@ -71,8 +86,7 @@ export function MessageBubble({ conversationId, message, replyTarget, showSender
   const canReply = !observer && !closed && !tomb;
   const canReport = !mine && !tomb;
   const canBlock = !mine && !observer && !!sender && sender.role !== "OBSERVER" && !sender.self;
-  const canTranslate = !mine && !tomb && !!message.body && !!capabilities?.translationEnabled;
-  const hasMenu = canReply || canEdit || (mine && message.canDelete) || canReport || canBlock || canTranslate || (canModerate && (message.status === "HIDDEN" || !tomb));
+  const hasMenu = canReply || canEdit || (mine && message.canDelete) || canReport || canBlock || (canModerate && (message.status === "HIDDEN" || !tomb));
 
   return (
     <div className={cn("group flex max-w-full flex-col gap-1", mine ? "items-end" : "items-start")} data-testid="message" data-status={message.status} data-mine={mine ? "true" : "false"}>
@@ -105,7 +119,8 @@ export function MessageBubble({ conversationId, message, replyTarget, showSender
           ) : (
             <>
               {segments.length > 0 ? (
-                <p dir="auto" className="whitespace-pre-wrap [overflow-wrap:anywhere]" data-testid="message-body">
+                <TranslationFade translation={translation}>
+                <p dir="auto" lang={translation.shown?.targetLanguage ?? message.bodyLanguageCode ?? undefined} className="whitespace-pre-wrap [overflow-wrap:anywhere]" data-testid="message-body">
                   {segments.map((s, i) =>
                     s.kind === "link" ? (
                       <a key={i} href={s.href} target="_blank" rel="noopener noreferrer nofollow ugc" className="font-medium underline underline-offset-2 hover:no-underline">
@@ -116,6 +131,7 @@ export function MessageBubble({ conversationId, message, replyTarget, showSender
                     ),
                   )}
                 </p>
+                </TranslationFade>
               ) : null}
               {message.attachments.length > 0 ? (
                 <ul className={cn("flex flex-wrap gap-2", segments.length > 0 && "mt-2")} aria-label={t("message.photos")}>
@@ -125,12 +141,6 @@ export function MessageBubble({ conversationId, message, replyTarget, showSender
                     </li>
                   ))}
                 </ul>
-              ) : null}
-              {translation ? (
-                <p dir="auto" role={translation.failed ? "alert" : undefined} className="mt-2 border-t border-current/20 pt-2 text-sm whitespace-pre-wrap [overflow-wrap:anywhere]">
-                  {translation.failed ? null : <span className="mb-0.5 block text-xs font-semibold opacity-80">{t("message.machineTranslated")}</span>}
-                  {translation.text}
-                </p>
               ) : null}
             </>
           )}
@@ -187,22 +197,6 @@ export function MessageBubble({ conversationId, message, replyTarget, showSender
                   {t("message.delete")}
                 </DropdownMenuItem>
               ) : null}
-              {canTranslate ? (
-                <DropdownMenuItem
-                  onSelect={() =>
-                    actions.translate.mutate(
-                      { messageId: message.id, language: locale },
-                      {
-                        onSuccess: (r) => setTranslation({ text: r.text, failed: false }),
-                        onError: (e) => setTranslation({ text: errorMessage(e, t("message.translateFailed")), failed: true }),
-                      },
-                    )
-                  }
-                >
-                  <LanguagesIcon aria-hidden />
-                  {t("message.translate")}
-                </DropdownMenuItem>
-              ) : null}
               {canReport || canBlock || canModerate ? <DropdownMenuSeparator /> : null}
               {canReport ? (
                 <DropdownMenuItem data-testid="message-report" onSelect={() => setDialog("report")}>
@@ -232,6 +226,8 @@ export function MessageBubble({ conversationId, message, replyTarget, showSender
           </DropdownMenu>
         ) : null}
       </div>
+
+      {!tomb && !editing ? <TranslateControl translation={translation} className="px-1" /> : null}
 
       {message.reactions.length > 0 && !tomb ? (
         <ul className={cn("flex flex-wrap gap-1", mine ? "justify-end" : "justify-start")} aria-label={t("message.reactions")}>

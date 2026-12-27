@@ -28,8 +28,7 @@ class RateLimitCallersTest {
 			"attendance-export", "staff-attendance-export", "points-export", "announcement-export",
 			// flood control of a person's own content and actions
 			"absence-report", "import-create", "points-home-award", "feed-comment-user", "feed-contribution-user",
-			"feed-translate-user", "portfolio-comment", "portfolio-create", "messaging-send-minute", "messaging-send-hour",
-			"messaging-translate-user", "announcement-publish", "announcement-remind", "media-upload-user", "rt-ticket", "sync",
+			"portfolio-comment", "portfolio-create", "messaging-send-minute", "messaging-send-hour", "announcement-publish", "announcement-remind", "media-upload-user", "rt-ticket", "sync",
 			// t1 assignments (M17a): a teacher's new assignments and a student's attempts per day, floods of one's own content; a retry of
 			// an offline submission must not be refused because Redis is down
 			"assignment-create", "assignment-submit",
@@ -46,7 +45,11 @@ class RateLimitCallersTest {
 			"feed-report-user", "messaging-report", "moderation-report", "safeguarding-raise", "safety-emergency-info");
 
 	/** Buckets that must fail closed (sign-in, guessing, privileged reads of children's data). */
-	private static final Set<String> MUST_BE_CLOSED = Set.of("otp-request-destination", "otp-request-ip", "otp-verify-destination",
+	private static final Set<String> MUST_BE_CLOSED = Set.of(
+			// translation (docs/as-built/translation.md): every provider call costs money and sends families' text to a third party; during a
+			// Redis outage translation answers 503 (cached translations are read before the limit and stay available)
+			"translation-user", "translation-school-day",
+			"otp-request-destination", "otp-request-ip", "otp-verify-destination",
 			// u51 second factor: code checks per account, challenge answers per address, enrolments, resets
 			"mfa-verify-user", "mfa-verify-user-day", "mfa-challenge-ip", "mfa-enrol-user", "mfa-reset-actor",
 			"invite-otp-destination", "invite-otp-ip", "invite-otp-verify-destination", "user-lookup-actor", "login-code-ip-total",

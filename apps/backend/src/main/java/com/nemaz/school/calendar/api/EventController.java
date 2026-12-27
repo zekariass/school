@@ -10,6 +10,8 @@ import com.nemaz.school.calendar.application.CalendarModels.CalendarEventView;
 import com.nemaz.school.calendar.application.CalendarModels.CalendarOccurrenceUpdateRequest;
 import com.nemaz.school.calendar.application.CalendarModels.CalendarRsvpRequest;
 import com.nemaz.school.calendar.application.EventService;
+import com.nemaz.school.calendar.application.EventTranslations;
+import com.nemaz.school.translation.ItemTranslationView;
 import com.nemaz.school.calendar.application.OccurrenceService;
 import com.nemaz.school.calendar.application.RsvpService;
 import com.nemaz.school.common.security.CurrentUser;
@@ -27,6 +29,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -45,7 +48,10 @@ public class EventController {
 
 	private final RsvpService rsvps;
 
-	EventController(EventService events, OccurrenceService occurrences, RsvpService rsvps) {
+	private final EventTranslations translations;
+
+	EventController(EventService events, OccurrenceService occurrences, RsvpService rsvps, EventTranslations translations) {
+		this.translations = translations;
 		this.events = events;
 		this.occurrences = occurrences;
 		this.rsvps = rsvps;
@@ -81,6 +87,13 @@ public class EventController {
 			summary = "One event the caller may see, with its rule and exceptions, the caller's own answer, what they may do, and (organisers and managers) the answers: a parent meeting's organiser sees each invited guardian's answer, nobody else does. 404 event.not_found when not visible (including a revoked or custody-restricted guardian's parent meeting)")
 	public CalendarEventView get(@PathVariable UUID eventId) {
 		return this.events.get(CurrentUser.require(), eventId);
+	}
+
+	@PostMapping("/api/v1/events/{eventId}/translation")
+	@Operation(operationId = "translateEvent",
+			summary = "Translate of the title and description (body) of an event of a school's calendar the caller may see (as getEvent: 404 event.not_found), into language (one of the school country's languages; default the caller's own when offered). Labelled machine translation, cached (proposed decision D76). 403 event.translation_not_allowed for a parent meeting or a personal event (never translated), 403 event.translation_disabled unless calendar.translation.enabled; 400 translation.language_invalid, 422 translation.language_not_offered, 429 translation.rate_limited / translation.school_limit_reached, 503 translation.unavailable")
+	public ItemTranslationView translate(@PathVariable UUID eventId, @RequestParam(required = false) String language) {
+		return this.translations.translate(CurrentUser.require(), eventId, language);
 	}
 
 	@PatchMapping("/api/v1/events/{eventId}")

@@ -1,8 +1,8 @@
 "use client";
 
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { EyeOffIcon, FlagIcon, Languages, Trash2Icon } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { EyeOffIcon, FlagIcon, Trash2Icon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { EmptyNotice, ErrorNotice, LoadMore, LoadingRows } from "@/components/console/states";
@@ -15,11 +15,13 @@ import { addComment, deleteComment, fetchComments, fk, setCommentHidden, transla
 import { mergePages, nextCursorOf } from "@/lib/feed/pages";
 import { AuthorName } from "./author";
 import { RelativeTime } from "./relative-time";
+import { TranslatableText } from "@/components/translation/translatable-text";
+import { fromTextView } from "@/lib/translation/logic";
 
 export const MAX_COMMENT = 1000;
 
 /** The comments of a post: loaded when opened, announced politely when new ones arrive, and a box to add one. */
-export function Comments({ post, translationEnabled }: { post: Post; translationEnabled: boolean }) {
+export function Comments({ post }: { post: Post }) {
   const t = useTranslations("school.feed.comments");
   const queryClient = useQueryClient();
   const key = fk.comments(post.schoolId, post.id);
@@ -47,7 +49,6 @@ export function Comments({ post, translationEnabled }: { post: Post; translation
               key={comment.id}
               comment={comment}
               post={post}
-              translationEnabled={translationEnabled}
               onChanged={() => void queryClient.invalidateQueries({ queryKey: fk.all })}
             />
           ))}
@@ -100,17 +101,13 @@ function CommentForm({ post }: { post: Post }) {
 function CommentRow({
   comment,
   post,
-  translationEnabled,
   onChanged,
 }: {
   comment: FeedComment;
   post: Post;
-  translationEnabled: boolean;
   onChanged: () => void;
 }) {
   const t = useTranslations("school.feed.comments");
-  const locale = useLocale();
-  const [translated, setTranslated] = useState<string | null>(null);
   const [reporting, setReporting] = useState(false);
   const hidden = comment.status === "HIDDEN";
   // Anybody who sees somebody else's visible comment may report it; the API checks again and answers 404 for what the viewer cannot see.
@@ -126,11 +123,6 @@ function CommentRow({
     onSuccess: onChanged,
     onError: (error) => toast.error(errorMessage(error, t("actionFailed"))),
   });
-  const translate = useMutation({
-    mutationFn: () => translateComment(post.schoolId, post.id, comment.id, locale),
-    onSuccess: (view) => setTranslated(view.text),
-    onError: (error) => toast.error(errorMessage(error, t("translateFailed"))),
-  });
 
   return (
     <li className="flex flex-col gap-1 rounded-lg bg-muted/50 p-3" data-testid="comment">
@@ -144,22 +136,21 @@ function CommentRow({
           </span>
         ) : null}
       </div>
-      <p className="break-words whitespace-pre-wrap" lang={comment.bodyLanguageCode ?? undefined}>
-        {comment.body}
-      </p>
-      {translated ? (
-        <p className="rounded-lg bg-background p-2 text-sm">
-          <span className="block text-xs font-medium text-muted-foreground">{t("machineTranslated")}</span>
-          {translated}
-        </p>
-      ) : null}
+      <TranslatableText
+        area="feed"
+        schoolId={post.schoolId}
+        allowed={comment.status === "VISIBLE" && !!comment.body}
+        itemKey={comment.id}
+        sourceLanguage={comment.bodyLanguageCode}
+        translate={async (language) => fromTextView(await translateComment(post.schoolId, post.id, comment.id, language))}
+        text={comment.body ?? ""}
+        render={(body, lang) => (
+          <p className="break-words whitespace-pre-wrap" lang={lang}>
+            {body}
+          </p>
+        )}
+      />
       <div className="flex flex-wrap gap-1">
-        {translationEnabled && !translated ? (
-          <Button type="button" variant="ghost" size="sm" disabled={translate.isPending} onClick={() => translate.mutate()}>
-            <Languages aria-hidden />
-            {t("translate")}
-          </Button>
-        ) : null}
         {canReport ? (
           <Button type="button" variant="ghost" className="w-fit" size="sm" onClick={() => setReporting(true)} data-testid="comment-report">
             <FlagIcon aria-hidden />

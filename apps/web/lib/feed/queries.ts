@@ -214,6 +214,13 @@ export const translateComment = async (schoolId: string, postId: string, comment
     }),
   );
 
+export const translateStory = async (schoolId: string, storyId: string, language: string) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/stories/{storyId}/translation", {
+      params: { path: { schoolId, storyId }, query: { language } },
+    }),
+  );
+
 export const addComment = async (schoolId: string, postId: string, body: string, key: string) =>
   unwrap(
     await api().POST("/api/v1/schools/{schoolId}/posts/{postId}/comments", {

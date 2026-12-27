@@ -195,7 +195,7 @@ public class MessageQueries {
 		return new ConversationSummaryView(c.id(), c.type(), c.directKind(), c.groupKind(), c.schoolId(), c.classId(),
 				c.title(), counterpart, c.status(), c.postingPolicy(), m.role(), m.actingAs(), context,
 				m.onBehalfOfStudentId(), muted, muted ? m.mutedUntil() : null, row.unread(), last, c.activityAt(),
-				c.safeguarded() ? row.guardiansCanSee() : null, canPost);
+				c.safeguarded() ? row.guardiansCanSee() : null, canPost, !c.safeguarded());
 	}
 
 	/** Lazily loads participant views one by one (inbox pages are small; the cache avoids repeats). */

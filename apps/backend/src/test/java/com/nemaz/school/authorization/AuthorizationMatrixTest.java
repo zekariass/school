@@ -882,6 +882,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(announcementCases());
 		cases.addAll(messagingCases());
 		cases.addAll(calendarCases());
+		cases.addAll(translationCases());
 		cases.addAll(portfolioCases());
 		cases.addAll(portfolioFullCases());
 		cases.addAll(timetableCases());
@@ -6225,6 +6226,37 @@ class AuthorizationMatrixTest {
 				draft ? null : userOf(STUDENT_A1), draft ? null : java.sql.Timestamp.from(java.time.Instant.now()),
 				"MISSING".equals(status) ? userOf(TEACHER_LEAD_A) : null);
 		return id;
+	}
+
+	// ---- translation (docs/as-built/translation.md): the capabilities, and the translate endpoints of the new areas ------------
+
+	List<Case> translationCases() {
+		List<Case> cases = new ArrayList<>();
+		// who belongs to school A: administrators who see it, its members, guardians with an ACTIVE unrestricted link
+		Name[] sees = concat(READERS_OF_SCHOOL_A, SCHOOL_A_MEMBERS, new Name[] { GUARDIAN_A1, GUARDIAN_OF_A2 });
+		cases.add(school("GET translation capabilities", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + "/translation/capabilities", null,
+				200, sees));
+		// every area ships off: whoever may read the item is told so (403), everybody else finds nothing (404)
+		Name[] storyViewers = concat(SCHOOL_A_MANAGERS, new Name[] { TEACHER_LEAD_A, TEACHER_SUBJECT_A, STUDENT_A1, GUARDIAN_A1 });
+		cases.add(school("POST story translation (off by default)", HttpMethod.POST,
+				(f) -> SCHOOLS + f.schoolA() + "/stories/" + feedStory(f, freshClass(f)) + "/translation?language=am", null, 403,
+				storyViewers));
+		Name[] announcementReaders = concat(SCHOOL_A_MANAGERS, new Name[] { TEACHER_LEAD_A, GUARDIAN_A1 });
+		cases.add(school("POST announcement translation (off by default)", HttpMethod.POST,
+				(f) -> SCHOOLS + f.schoolA() + "/announcements/" + announcementRow(f, "PUBLISHED", false) + "/translation?language=am", null,
+				403, announcementReaders));
+		Name[] eventSeers = concat(SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MANAGERS, SCHOOL_A_MEMBERS, new Name[] { GUARDIAN_A1, GUARDIAN_OF_A2 });
+		cases.add(school("POST school event translation (off by default)", HttpMethod.POST,
+				(f) -> "/api/v1/events/" + calendarRow(f, "SCHOOL", null, userOf(SCHOOL_ADMIN_A), false, false, null) + "/translation?language=am",
+				null, 403, eventSeers));
+		// a parent meeting is never translated: its two people are told so, nobody else finds it
+		cases.add(new Case("POST parent meeting translation (never)", HttpMethod.POST,
+				(f) -> "/api/v1/events/" + calendarRow(f, "INVITEES", null, userOf(TEACHER_LEAD_A), false, true, null) + "/translation?language=am",
+				null, allow(403, TEACHER_LEAD_A, GUARDIAN_A1), 404));
+		Name[] assignmentSeers = concat(new Name[] { TEACHER_LEAD_A, TEACHER_SUBJECT_A }, SCHOOL_A_MANAGERS, new Name[] { STUDENT_A1, GUARDIAN_A1 });
+		cases.add(school("POST assignment translation (off by default)", HttpMethod.POST,
+				(f) -> SCHOOLS + f.schoolA() + "/assignments/" + asg(f, "PUBLISHED") + "/translation?language=am", null, 403, assignmentSeers));
+		return cases;
 	}
 
 	List<Case> assignmentCases() {

@@ -16,6 +16,9 @@ export interface MessageTime {
 
 interface Props {
   conversationId: string;
+  /** The conversation's school and whether its messages may be translated (`ConversationSummaryView.translatable`). */
+  schoolId: string | undefined;
+  translatable: boolean;
   /** Oldest first. */
   messages: readonly Message[];
   hasOlder: boolean;
@@ -38,7 +41,7 @@ interface Props {
  * The messages, newest at the bottom. New messages scroll into view only while the reader is at the bottom (otherwise a
  * "new messages" button appears); loading older ones keeps the reader where they were. A polite live region announces what arrives.
  */
-export function MessageList({ conversationId, messages, hasOlder, loadingOlder, onLoadOlder, timeZone, time, now, direct, observer, canModerate, closed, showSenders, capabilities, onReply }: Props) {
+export function MessageList({ conversationId, schoolId, translatable, messages, hasOlder, loadingOlder, onLoadOlder, timeZone, time, now, direct, observer, canModerate, closed, showSenders, capabilities, onReply }: Props) {
   const t = useTranslations("school.messaging");
   const scroller = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -132,6 +135,8 @@ export function MessageList({ conversationId, messages, hasOlder, loadingOlder, 
             <div key={row.key} className={row.grouped ? "-mt-0.5" : "mt-1"}>
               <MessageBubble
                 conversationId={conversationId}
+                schoolId={schoolId}
+                translatable={translatable}
                 message={row.message}
                 replyTarget={findReplyTarget(messages, row.message.replyToMessageId)}
                 showSender={showSenders && !row.grouped}
