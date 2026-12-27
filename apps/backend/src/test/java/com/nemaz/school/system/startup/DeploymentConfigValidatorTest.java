@@ -437,7 +437,7 @@ class DeploymentConfigValidatorTest {
 		// the development pair of application-local.yaml is public
 		assertSingleProblem(problems("prod", (env) -> webPush(env,
 				"BBmB_e8GfENheH0Z4nlMQehWsBfX_KocGme7D5WVz1HlvRSyr1ac0ZwNrvFTPaZfFm5DnL19xVXnVqPh_6fe-8k", PRIVATE_32,
-				"mailto:ops@school.example")), "development key that ships in the repository");
+				"mailto:ops@school.example")), "SCHOOL_PUSH_WEBPUSH_VAPID_PUBLIC_KEY is the development key");
 		// wrong lengths, a missing or unusable subject
 		assertSingleProblem(problems("prod", (env) -> webPush(env, "AAAA", PRIVATE_32, "mailto:ops@school.example")),
 				"SCHOOL_PUSH_WEBPUSH_VAPID_PUBLIC_KEY must be the 65 byte");

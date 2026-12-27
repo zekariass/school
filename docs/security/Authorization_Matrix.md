@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 1215 |
-| Endpoints with at least one matrix case | 1196 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 1217 |
+| Endpoints with at least one matrix case | 1198 |
 | Endpoints outside the matrix on the justified allow-list | 19 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 36 |
-| Matrix cases | 1291 (1026 in the main suite, 265 in the moderation and safeguarding suite) |
+| Matrix cases | 1293 (1028 in the main suite, 265 in the moderation and safeguarding suite) |
 | Personas | 31 (22 fixture personas, 9 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -1055,7 +1055,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### notifications
 
-12 of 12 endpoints have a matrix case; 12 cases.
+14 of 14 endpoints have a matrix case; 14 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -1063,7 +1063,9 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `PUT /api/v1/me/notification-preferences` | PUT notification preferences | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
 | `GET /api/v1/me/notification-settings` | GET notification settings | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
 | `PUT /api/v1/me/notification-settings` | PUT notification settings | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
+| `GET /api/v1/me/push-devices` | GET my push devices | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
 | `POST /api/v1/me/push-devices` | POST push device | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
+| `GET /api/v1/me/push-devices/web-config` | GET browser push config | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
 | `DELETE /api/v1/me/push-devices/{id}` | DELETE a (somebody else's) push device | **401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/notifications` | GET notifications | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
 | `POST /api/v1/notifications/read-all` | POST mark all notifications read | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |

@@ -811,7 +811,9 @@ notifications,GET,/api/v1/me/notification-preferences,main,GET notification pref
 notifications,PUT,/api/v1/me/notification-preferences,main,PUT notification preferences,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,,,401
 notifications,GET,/api/v1/me/notification-settings,main,GET notification settings,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,,,401
 notifications,PUT,/api/v1/me/notification-settings,main,PUT notification settings,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,,,401
+notifications,GET,/api/v1/me/push-devices,main,GET my push devices,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,,,401
 notifications,POST,/api/v1/me/push-devices,main,POST push device,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,,,401
+notifications,GET,/api/v1/me/push-devices/web-config,main,GET browser push config,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,,,401
 notifications,DELETE,/api/v1/me/push-devices/{id},main,DELETE a (somebody else's) push device,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,,,401
 notifications,GET,/api/v1/notifications,main,GET notifications,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,,,401
 notifications,POST,/api/v1/notifications/read-all,main,POST mark all notifications read,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,,,401
