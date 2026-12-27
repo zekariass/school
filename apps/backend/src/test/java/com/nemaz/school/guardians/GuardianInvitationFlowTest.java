@@ -27,7 +27,8 @@ class GuardianInvitationFlowTest extends GuardianTestSupport {
 		Instant started = this.clock.instant().minusSeconds(1);
 		Setup s = setup("Invite flow school");
 		String phone = newPhone();
-		String token = inviteBySms(s, s.lead(), phone);
+		// the administrator invites and the lead teacher approves (a teacher never approves their own invitation, U-53)
+		String token = inviteBySms(s, s.admin(), phone);
 
 		JsonNode preview = read(preview(token(token), randomIp()));
 		assertThat(preview.get("schoolName").asString()).isEqualTo("Invite flow school");
