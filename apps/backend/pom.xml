@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.2.0</version>
+		<version>4.2.1</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.nemaz.school</groupId>
@@ -16,19 +16,19 @@
 	<properties>
 		<java.version>25</java.version>
 		<spring-modulith.version>2.2.0</spring-modulith.version>
-		<springdoc.version>3.2.1</springdoc.version>
-		<shedlock.version>7.12.0</shedlock.version>
-		<libphonenumber.version>9.0.45</libphonenumber.version>
+		<springdoc.version>3.3.0</springdoc.version>
+		<shedlock.version>7.13.0</shedlock.version>
+		<libphonenumber.version>9.0.46</libphonenumber.version>
 		<bouncycastle.version>1.87</bouncycastle.version>
-		<awssdk.version>2.60.4</awssdk.version>
+		<awssdk.version>2.61.4</awssdk.version>
 		<twelvemonkeys.version>3.15.3</twelvemonkeys.version>
 		<pdfbox.version>3.0.8</pdfbox.version>
 		<!-- t1 report cards (M41): the verification QR (Apache-2.0, pure Java) -->
-		<zxing.version>3.5.4</zxing.version>
+		<zxing.version>3.6.0</zxing.version>
 		<commons-imaging.version>1.0.0-alpha6</commons-imaging.version>
 		<poi.version>6.0.1</poi.version>
 		<commons-csv.version>1.14.1</commons-csv.version>
-		<sentry.version>8.68.0</sentry.version>
+		<sentry.version>8.69.0</sentry.version>
 	</properties>
 	<dependencyManagement>
 		<dependencies>
