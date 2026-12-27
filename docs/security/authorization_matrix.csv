@@ -80,6 +80,7 @@ assignments,GET,/api/v1/schools/{schoolId}/assignments/{assignmentId}/submission
 assignments,PATCH,/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId},main,PATCH a draft attempt (the student or their guardian),404,404,404,404,404,404,404,404,401,404,404,404,200,404,404,404,200,404,404,404,404,404,,,,,,,,,,401
 assignments,POST,/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}/review,main,POST review a handed-in attempt (its reviewing teachers),403,403,404,403,403,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
 assignments,POST,/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}/submit,main,POST submit a draft attempt (the student or their guardian),404,404,404,404,404,404,404,404,401,404,404,404,200,404,404,404,200,404,404,404,404,404,,,,,,,,,,401
+assignments,POST,/api/v1/schools/{schoolId}/assignments/{assignmentId}/translation,main,POST assignment translation (off by default),403,403,404,403,403,404,404,404,401,403,403,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
 assignments,GET,/api/v1/schools/{schoolId}/classes/{classId}/assignments,main,GET the assignments of a class,200,200,404,200,200,404,404,404,401,200,200,404,200,404,404,404,200,404,404,404,404,404,,,,,,,,,,401
 assignments,GET,/api/v1/schools/{schoolId}/students/{studentId}/assignments,main,GET the assignments of a student (the student and their guardians),404,404,404,404,404,404,404,404,401,404,404,404,200,404,404,404,200,404,404,404,404,404,,,,,,,,,,401
 attendance,POST,/api/v1/schools/{schoolId}/absence-reports/{reportId}/acknowledge,main,POST acknowledge absence report,200,200,404,200,200,404,404,404,401,200,200,404,404,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
@@ -165,6 +166,8 @@ calendar,PATCH,/api/v1/events/{eventId}/occurrences/{occurrenceId},main,PATCH on
 calendar,POST,/api/v1/events/{eventId}/occurrences/{occurrenceId}/cancel,main,POST cancel one occurrence,200,200,404,200,200,404,404,404,401,200,403,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
 calendar,PUT,/api/v1/events/{eventId}/rsvp,main,PUT answer a parent meeting,404,404,404,404,404,404,404,404,401,403,404,404,404,404,404,404,200,404,404,404,404,404,,,,,,,,,,401
 calendar,PUT,/api/v1/events/{eventId}/rsvp,main,PUT answer a school event,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,200,404,404,404,200,404,,,,,,,,,,401
+calendar,POST,/api/v1/events/{eventId}/translation,main,POST parent meeting translation (never),404,404,404,404,404,404,404,404,401,403,404,404,404,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
+calendar,POST,/api/v1/events/{eventId}/translation,main,POST school event translation (off by default),403,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,403,404,404,404,403,404,,,,,,,,,,401
 calendar,POST,/api/v1/me/events,main,POST personal event,201,201,201,201,201,201,201,201,401,201,201,201,201,201,201,201,201,201,201,201,201,201,,,,,,,,,,401
 calendar,POST,/api/v1/schools/{schoolId}/events,main,POST campus event,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,403,404,404,404,403,404,,,,,,,,,,401
 calendar,POST,/api/v1/schools/{schoolId}/events,main,"POST class event (lead, managers)",201,201,404,201,201,404,404,404,401,201,403,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
@@ -196,6 +199,7 @@ communications,GET,/api/v1/schools/{schoolId}/announcements/{announcementId}/rep
 communications,GET,/api/v1/schools/{schoolId}/announcements/{announcementId}/report/recipients,main,GET announcement report recipients,200,200,404,200,200,404,404,404,401,200,404,404,404,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
 communications,GET,/api/v1/schools/{schoolId}/announcements/{announcementId}/revisions,main,GET announcement revisions,200,200,404,200,200,404,404,404,401,200,404,404,404,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
 communications,POST,/api/v1/schools/{schoolId}/announcements/{announcementId}/schedule,main,POST schedule announcement,200,200,404,200,200,404,404,404,401,200,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,,,401
+communications,POST,/api/v1/schools/{schoolId}/announcements/{announcementId}/translation,main,POST announcement translation (off by default),403,403,404,403,403,404,404,404,401,403,404,404,404,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
 communications,POST,/api/v1/schools/{schoolId}/announcements/{announcementId}/unschedule,main,POST unschedule announcement,200,200,404,200,200,404,404,404,401,200,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,,,401
 communications,POST,/api/v1/schools/{schoolId}/announcements/{announcementId}/withdraw,main,POST withdraw announcement,200,200,404,200,200,404,404,404,401,200,404,404,404,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
 consent,GET,/api/v1/me/consents,main,GET my consents,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,,,401
@@ -340,6 +344,7 @@ feed,GET,/api/v1/schools/{schoolId}/stories,main,GET school stories,200,200,404,
 feed,POST,/api/v1/schools/{schoolId}/stories,main,POST school story,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,403,404,404,404,403,404,,,,,,,,,,401
 feed,DELETE,/api/v1/schools/{schoolId}/stories/{storyId},main,DELETE story (author or moderator),204,204,404,204,204,404,404,404,401,204,403,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
 feed,GET,/api/v1/schools/{schoolId}/stories/{storyId},main,GET story,200,200,404,200,200,404,404,404,401,200,200,404,200,404,404,404,200,404,404,404,404,404,,,,,,,,,,401
+feed,POST,/api/v1/schools/{schoolId}/stories/{storyId}/translation,main,POST story translation (off by default),403,403,404,403,403,404,404,404,401,403,403,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
 feed,POST,/api/v1/schools/{schoolId}/stories/{storyId}/view,main,POST story view,204,204,404,204,204,404,404,404,401,204,204,404,204,404,404,404,204,404,404,404,404,404,,,,,,,,,,401
 fees,GET,/api/v1/me/fees/balances,main,GET my children's fee balances,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,,,401
 fees,GET,/api/v1/me/fees/credits,main,GET my children's fee credit,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,,,401
@@ -1104,6 +1109,7 @@ timetable,PUT,/api/v1/schools/{schoolId}/timetable/versions/{versionId}/entries/
 timetable,POST,/api/v1/schools/{schoolId}/timetable/versions/{versionId}/generate,main,POST generate a timetable (the setting is on),202,202,404,202,202,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401
 timetable,GET,/api/v1/schools/{schoolId}/timetable/versions/{versionId}/generation-jobs,main,GET the generation runs of a version,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401
 timetable,POST,/api/v1/schools/{schoolId}/timetable/versions/{versionId}/publish,main,POST publish timetable version (empty draft),409,409,404,409,409,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401
+translation,GET,/api/v1/schools/{schoolId}/translation/capabilities,main,GET translation capabilities,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,200,404,404,404,200,404,,,,,,,,,,401
 tutoring,GET,/api/v1/platform/tutoring/bookings,moderation,GET platform tutoring bookings,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,200,200,401
 tutoring,GET,/api/v1/platform/tutoring/bookings/{bookingId},moderation,GET a platform tutoring booking,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,200,200,401
 tutoring,POST,/api/v1/platform/tutoring/bookings/{bookingId}/cancel,moderation,POST cancel a platform tutoring booking,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,200,403,401

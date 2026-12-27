@@ -29,7 +29,7 @@ export function wasEdited(view: Pick<AnnouncementView, 'revision' | 'editedAt'>)
 
 /**
  * The translation to offer a reader, if the school wrote one for their language and the text is not already in it.
- * Only people-written translations exist (no machine translation here).
+ * These are people-written translations; a machine's (D76) is asked for separately through the shared Translate control.
  */
 export function translationFor(
   view: Pick<AnnouncementView, 'translations' | 'bodyLanguageCode' | 'title' | 'body'>,

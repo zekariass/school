@@ -35,9 +35,10 @@ class TextMaskingTest {
 	@Test
 	void theRoundTripAcceptsSpacesAProviderAddedAndRefusesALostPlaceholder() {
 		Masked masked = TextMasking.mask("Abel wrote to Bethlehem", NAMES);
-		assertThat(masked.text()).isEqualTo("[[0]] wrote to [[1]]");
-		assertThat(masked.restore("[[1]] a reçu un mot de [ [0] ]")).isEqualTo("Bethlehem a reçu un mot de Abel");
-		assertThat(masked.restore("[[0]] a écrit")).isNull();
+		// Names are masked longest first, so the numbers follow that order, not the text's.
+		assertThat(masked.text()).isEqualTo("[[1]] wrote to [[0]]");
+		assertThat(masked.restore("[[0]] a reçu un mot de [ [1] ]")).isEqualTo("Bethlehem a reçu un mot de Abel");
+		assertThat(masked.restore("[[1]] a écrit")).isNull();
 		assertThat(masked.restore("[[0]] [[1]] [[7]]")).isNull();
 		assertThat(masked.restore(null)).isNull();
 	}

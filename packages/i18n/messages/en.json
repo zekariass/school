@@ -1417,13 +1417,6 @@
         "title": "Delete this?",
         "body": "This cannot be undone. Its photos are deleted too."
       },
-      "translation": {
-        "see": "See translation",
-        "seeOriginal": "See the original",
-        "label": "Machine translated",
-        "failed": "The translation did not work. Please try again.",
-        "unavailable": "Translation is not available right now."
-      },
       "comments": {
         "title": "Comments",
         "none": "No comments yet.",
