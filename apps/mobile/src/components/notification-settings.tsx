@@ -29,7 +29,15 @@ export function NotificationSettings() {
 
 function PermissionCard() {
   const t = useTranslations();
-  const { permission, ask } = usePushPermission();
+  const { permission, ask, available } = usePushPermission();
+  // A build without an EAS project cannot register: say so, never offer a permission that would lead to nothing.
+  if (!available) {
+    return (
+      <SettingsSection title={t('mobile.notifications.settings.title')}>
+        <Notice tone="warning">{t('mobile.notifications.settings.pushUnavailable')}</Notice>
+      </SettingsSection>
+    );
+  }
   return (
     <SettingsSection title={t('mobile.notifications.settings.title')}>
       {permission === 'granted' ? <Notice tone="success">{t('mobile.notifications.settings.pushOn')}</Notice> : null}

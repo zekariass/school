@@ -21,7 +21,7 @@ describe('decideRegistration', () => {
 });
 
 describe('shouldShowPushCard', () => {
-  const base = { signedIn: true, preview: false, permission: 'undetermined' as const, dismissed: false };
+  const base = { signedIn: true, preview: false, permission: 'undetermined' as const, dismissed: false, available: true };
   it('shows to a signed-in user not yet asked', () => {
     expect(shouldShowPushCard(base)).toBe(true);
   });
@@ -32,6 +32,7 @@ describe('shouldShowPushCard', () => {
     { permission: 'granted' as const },
     { permission: 'denied' as const },
     { permission: null },
+    { available: false },
   ])('hides it for %o', (override) => {
     expect(shouldShowPushCard({ ...base, ...override })).toBe(false);
   });

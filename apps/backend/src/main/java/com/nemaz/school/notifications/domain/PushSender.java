@@ -19,12 +19,35 @@ public interface PushSender {
 
 	/**
 	 * @param provider the device's provider (EXPO, FCM, APNS, WEBPUSH)
-	 * @param token the device's push token; never log it in full
+	 * @param token the device's push token (for WEBPUSH the subscription endpoint, a capability); never log it
 	 * @param data routing data for the app, such as {@code path}
-	 * @param urgent deliver with high priority
+	 * @param urgent deliver with high priority (and, on Android, on the urgent channel)
+	 * @param badge the unread count the phone's icon should show (phones only; null leaves it alone)
+	 * @param webKeys the keys of a browser subscription (WEBPUSH only)
 	 */
 	record PushMessage(String provider, String token, String title, String body, Map<String, Object> data,
-			boolean urgent) {
+			boolean urgent, Integer badge, WebKeys webKeys) {
+
+		public PushMessage(String provider, String token, String title, String body, Map<String, Object> data,
+				boolean urgent) {
+			this(provider, token, title, body, data, urgent, null, null);
+		}
+
+		@Override
+		public String toString() {
+			return "PushMessage[" + this.provider + ", token redacted]";
+		}
+
+	}
+
+	/** The browser's public key ({@code p256dh}) and authentication secret of a push subscription, base64url. */
+	record WebKeys(String p256dh, String auth) {
+
+		@Override
+		public String toString() {
+			return "WebKeys[redacted]";
+		}
+
 	}
 
 	/** {@code DEVICE_NOT_REGISTERED}: the token is dead (app uninstalled); the device must be revoked. */

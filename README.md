@@ -273,6 +273,7 @@ They configure, besides the database:
 | `SCHOOL_PUSH_PROVIDER` | **Required.** Push provider: `expo` (Expo push service, `https://exp.host`) or `log` (writes a masked line per push; refused outside local/test unless `SCHOOL_PUSH_ALLOW_LOG=true`). |
 | `SCHOOL_GUARDIANS_INVITE_BASE_URL` | **Required.** Web app origin used in guardian invitation links (`{origin}/{locale}/invite/{token}`), e.g. `https://app.example.org`; the local profile uses `http://localhost:3100`. |
 | `EXPO_ACCESS_TOKEN` | Optional bearer token for the Expo push API (enhanced push security). Secret. |
+| `SCHOOL_PUSH_WEBPUSH_VAPID_PUBLIC_KEY` / `SCHOOL_PUSH_WEBPUSH_VAPID_PRIVATE_KEY` / `SCHOOL_PUSH_WEBPUSH_SUBJECT` | Optional: browser notifications (Web Push, RFC 8030 with VAPID). Off while the key pair is empty (the web hides the option). The keys are a P-256 pair in base64url (65 byte public point, 32 byte private scalar; `npx web-push generate-vapid-keys` makes one); the subject is a `mailto:` or `https:` contact. The local profile ships a development pair (public, in the repository): deployed profiles refuse it. `SCHOOL_PUSH_WEBPUSH_ALLOWED_HOSTS` (default: FCM, Mozilla autopush, Apple, Windows push hosts) limits where a browser subscription may point. The private key is a secret. |
 | `SCHOOL_MAIL_PROVIDER`, `SCHOOL_MAIL_ZEPTOMAIL_TOKEN`, `SCHOOL_MAIL_ZEPTOMAIL_BASE_URL`, `SCHOOL_MAIL_FROM`, `SCHOOL_MAIL_VERIFIED_DOMAIN` | E-mail through the ZeptoMail HTTP API (`zeptomail`), or `none` (no e-mail; the API says so). Locally the profile uses `smtp` to Mailpit. See `docs/as-built/email-zeptomail.md` |
 | `SCHOOL_BOOTSTRAP_ADMIN_PHONE` / `SCHOOL_BOOTSTRAP_ADMIN_EMAIL` / `SCHOOL_BOOTSTRAP_ADMIN_NAME` | First platform administrator, created at startup only while no active platform administrator exists |
 | `SCHOOL_STORAGE_ENDPOINT` | **Required.** S3 API endpoint the backend uses (R2: `https://<account>.r2.cloudflarestorage.com`). |
@@ -324,7 +325,10 @@ the WebSocket gateway and, where the user's preference allows PUSH, to their pus
 (quiet hours are held back unless the notification is URGENT and its type may be urgent). Devices
 are registered with `POST /api/v1/me/push-devices`; they stop receiving pushes when their session
 is signed out. Locally `SCHOOL_PUSH_PROVIDER` defaults to `log` (pushes appear in the backend log);
-set `SCHOOL_PUSH_PROVIDER=expo` to send real ones (needs an EAS project id in the mobile app).
+set `SCHOOL_PUSH_PROVIDER=expo` to send real ones (needs an EAS project id in the mobile app: `EAS_PROJECT_ID`, see `apps/mobile/README.md`).
+A recurring job (`notifications.push-receipts`) reads Expo's delivery receipts 15 minutes after a push and records DELIVERED or the error
+(a dead device is switched off). Browsers subscribe with Web Push on the account's notification settings page (`GET /api/v1/me/push-devices/web-config`
+says whether it is on); locally a development key pair is set, so it works on `localhost`.
 
 The gateway is STOMP over a plain WebSocket at `ws://localhost:8180/ws` (`wss://<api host>/ws`
 deployed; `CORS_ALLOWED_ORIGINS` is also its allowed-origin list). Apps connect with

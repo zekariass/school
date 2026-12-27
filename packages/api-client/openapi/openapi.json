@@ -3871,6 +3871,36 @@
       }
     },
     "/api/v1/me/push-devices" : {
+      "get" : {
+        "operationId" : "listPushDevices",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PushDeviceResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "My phones and browsers that receive pushes (never their tokens or keys)",
+        "tags" : [ "notifications" ]
+      },
       "post" : {
         "operationId" : "registerPushDevice",
         "requestBody" : {
@@ -3906,6 +3936,35 @@
           }
         },
         "summary" : "Register (or refresh) this device's push token for my current session; a token already registered to someone else moves to me",
+        "tags" : [ "notifications" ]
+      }
+    },
+    "/api/v1/me/push-devices/web-config" : {
+      "get" : {
+        "operationId" : "getWebPushConfig",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WebPushConfigResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Whether browser push is on and the (public) VAPID key a browser subscribes with",
         "tags" : [ "notifications" ]
       }
     },
@@ -84208,6 +84267,9 @@
             "type" : "string",
             "maxLength" : 4096,
             "minLength" : 0
+          },
+          "webPush" : {
+            "$ref" : "#/components/schemas/WebPushKeys"
           }
         },
         "required" : [ "platform", "provider", "token" ]
@@ -100156,6 +100218,33 @@
           }
         },
         "required" : [ "reasonCode" ]
+      },
+      "WebPushConfigResponse" : {
+        "type" : "object",
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "vapidPublicKey" : {
+            "type" : "string"
+          }
+        }
+      },
+      "WebPushKeys" : {
+        "type" : "object",
+        "properties" : {
+          "auth" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "p256dh" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "auth", "p256dh" ]
       },
       "WithdrawRequest" : {
         "type" : "object",

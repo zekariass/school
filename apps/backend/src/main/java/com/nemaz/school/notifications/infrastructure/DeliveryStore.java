@@ -27,7 +27,7 @@ public class DeliveryStore {
 
 	private static final String JOB_SELECT = """
 			select d.id as delivery_id, d.notification_id, d.push_device_id, n.user_id, p.provider, p.push_token,
-			       n.title, n.body, n.data::text as data, n.school_id, n.priority, d.attempt_count
+			       n.title, n.body, n.data::text as data, n.school_id, n.priority, d.attempt_count, p.web_p256dh, p.web_auth
 			from notification_deliveries d
 			join notifications n on n.id = d.notification_id
 			join push_devices p on p.id = d.push_device_id
@@ -130,7 +130,7 @@ public class DeliveryStore {
 				 and coalesce(d.not_before, n.created_at) > :fresh and (
 				   (d.status = 'QUEUED' and d.not_before is null and d.queued_at < :queuedBefore)
 				   or (d.status = 'QUEUED' and d.not_before is not null and d.not_before <= :now)
-				   or (d.status = 'FAILED' and d.attempt_count < :max and d.last_attempt_at +
+				   or (d.status = 'FAILED' and d.receipt_state is null and d.attempt_count < :max and d.last_attempt_at +
 				       case when d.attempt_count <= 1 then interval '1 minute' else interval '5 minutes' end <= :now))
 				order by d.queued_at limit :limit""",
 				new MapSqlParameterSource("fresh", Timestamp.from(freshAfter))
@@ -144,7 +144,8 @@ public class DeliveryStore {
 	public void markSent(UUID deliveryId, String providerMessageId, Instant now) {
 		this.jdbc.update("""
 				update notification_deliveries set status = 'SENT', attempt_count = attempt_count + 1,
-				  provider_message_id = ?, last_error = null, last_attempt_at = ?, sent_at = ?
+				  provider_message_id = ?, last_error = null, last_attempt_at = ?, sent_at = ?,
+				  receipt_state = null, receipt_checked_at = null
 				where id = ?""", providerMessageId, Timestamp.from(now), Timestamp.from(now), deliveryId);
 	}
 
@@ -175,11 +176,87 @@ public class DeliveryStore {
 				rs.getObject("push_device_id", UUID.class), rs.getObject("user_id", UUID.class),
 				rs.getString("provider"), rs.getString("push_token"), rs.getString("title"), rs.getString("body"),
 				payload, "URGENT".equals(rs.getString("priority")),
-				rs.getInt("attempt_count"));
+				rs.getInt("attempt_count"), rs.getString("web_p256dh"), rs.getString("web_auth"));
+	}
+
+	/** An Expo ticket whose receipt is due: {@code ticketId} is the id Expo gave when it accepted the push. */
+	public record PendingReceipt(UUID deliveryId, UUID deviceId, String ticketId, Instant sentAt) {
+	}
+
+	/**
+	 * Sent Expo pushes whose receipt can be read now: at least {@code minAge} old (Expo advises 15 minutes), not older than
+	 * Expo keeps receipts ({@code maxAge}), not asked within {@code recheckAfter}. Oldest first.
+	 */
+	public List<PendingReceipt> pendingReceipts(Instant now, java.time.Duration minAge, java.time.Duration maxAge,
+			java.time.Duration recheckAfter, int limit) {
+		return this.jdbc.query("""
+				select id, push_device_id, provider_message_id, sent_at from notification_deliveries
+				where status = 'SENT' and provider = 'EXPO' and receipt_state is null and provider_message_id is not null
+				  and sent_at <= ? and sent_at > ? and (receipt_checked_at is null or receipt_checked_at <= ?)
+				order by sent_at limit ?""",
+				(rs, i) -> new PendingReceipt(rs.getObject("id", UUID.class), rs.getObject("push_device_id", UUID.class),
+						rs.getString("provider_message_id"), rs.getTimestamp("sent_at").toInstant()),
+				Timestamp.from(now.minus(minAge)), Timestamp.from(now.minus(maxAge)),
+				Timestamp.from(now.minus(recheckAfter)), limit);
+	}
+
+	/** Expo has not produced the receipt yet: asked again after the back-off. */
+	public void markReceiptChecked(Collection<UUID> deliveryIds, Instant now) {
+		if (deliveryIds.isEmpty()) {
+			return;
+		}
+		this.named.update("update notification_deliveries set receipt_checked_at = :now where id in (:ids)",
+				new MapSqlParameterSource("now", Timestamp.from(now)).addValue("ids", deliveryIds));
+	}
+
+	/** APNs or FCM accepted the push (receipt {@code ok}). */
+	public void markDelivered(UUID deliveryId, Instant now) {
+		this.jdbc.update("""
+				update notification_deliveries set status = 'DELIVERED', delivered_at = ?, receipt_state = 'OK',
+				  receipt_checked_at = ?, last_error = null
+				where id = ? and status = 'SENT'""", Timestamp.from(now), Timestamp.from(now), deliveryId);
+	}
+
+	/** A final receipt error: FAILED and never sent again by the retry job. */
+	public void markReceiptFailed(UUID deliveryId, String error, Instant now) {
+		this.jdbc.update("""
+				update notification_deliveries set status = 'FAILED', receipt_state = 'ERROR', receipt_checked_at = ?,
+				  last_error = ? where id = ? and status = 'SENT'""", Timestamp.from(now), error, deliveryId);
+	}
+
+	/** A receipt error worth sending again (rate limited): FAILED with the retry back-off running. */
+	public void markReceiptRetry(UUID deliveryId, String error, Instant now) {
+		this.jdbc.update("""
+				update notification_deliveries set status = 'FAILED', last_error = ?, last_attempt_at = ?,
+				  receipt_checked_at = ? where id = ? and status = 'SENT'""", error, Timestamp.from(now),
+				Timestamp.from(now), deliveryId);
+	}
+
+	/** Expo's receipt lifetime ended without a receipt: the push stays SENT (accepted, outcome unknown). */
+	public int expireReceipts(Instant now, java.time.Duration maxAge) {
+		return this.jdbc.update("""
+				update notification_deliveries set receipt_state = 'EXPIRED', receipt_checked_at = ?
+				where status = 'SENT' and provider = 'EXPO' and receipt_state is null and provider_message_id is not null
+				  and sent_at <= ?""", Timestamp.from(now), Timestamp.from(now.minus(maxAge)));
+	}
+
+	/** Drops the ticket ids of pushes whose receipt was settled (or expired) more than {@code keep} ago. */
+	public int purgeTicketIds(Instant now, java.time.Duration keep) {
+		return this.jdbc.update("""
+				update notification_deliveries set provider_message_id = null
+				where provider = 'EXPO' and provider_message_id is not null and receipt_state is not null
+				  and receipt_checked_at <= ?""", Timestamp.from(now.minus(keep)));
 	}
 
 	public record DeliveryJob(UUID deliveryId, UUID notificationId, UUID deviceId, UUID userId, String provider,
-			String token, String title, String body, Map<String, Object> data, boolean urgent, int attemptCount) {
+			String token, String title, String body, Map<String, Object> data, boolean urgent, int attemptCount,
+			String webP256dh, String webAuth) {
+
+		@Override
+		public String toString() {
+			return "DeliveryJob[" + this.deliveryId + ", " + this.provider + ", token redacted]";
+		}
+
 	}
 
 }

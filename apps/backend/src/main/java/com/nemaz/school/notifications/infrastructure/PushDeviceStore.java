@@ -25,7 +25,7 @@ public class PushDeviceStore {
 
 	private static final String COLUMNS = """
 			id, user_id, session_family_id, platform, provider, push_token, app_version, device_model, locale, created_at,
-			last_seen_at""";
+			last_seen_at, web_p256dh, web_auth""";
 
 	private final JdbcTemplate jdbc;
 
@@ -51,18 +51,18 @@ public class PushDeviceStore {
 
 	/** Registers or refreshes a device by token; a token seen before moves to {@code userId} and is active again. */
 	public PushDevice upsert(UUID userId, UUID familyId, String platform, String provider, String token,
-			String appVersion, String deviceModel, String locale, Instant now) {
+			String appVersion, String deviceModel, String locale, String webP256dh, String webAuth, Instant now) {
 		return this.jdbc.queryForObject("""
 				insert into push_devices (id, user_id, session_family_id, platform, provider, push_token, app_version,
-				                          device_model, locale, created_at, last_seen_at)
-				values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+				                          device_model, locale, created_at, last_seen_at, web_p256dh, web_auth)
+				values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 				on conflict (push_token) do update set user_id = excluded.user_id,
 				  session_family_id = excluded.session_family_id, platform = excluded.platform,
 				  provider = excluded.provider, app_version = excluded.app_version,
 				  device_model = excluded.device_model, locale = excluded.locale, last_seen_at = excluded.last_seen_at,
-				  revoked_at = null
+				  web_p256dh = excluded.web_p256dh, web_auth = excluded.web_auth, revoked_at = null
 				returning """ + " " + COLUMNS, (rs, i) -> map(rs), Ids.newId(), userId, familyId, platform, provider,
-				token, appVersion, deviceModel, locale, Timestamp.from(now), Timestamp.from(now));
+				token, appVersion, deviceModel, locale, Timestamp.from(now), Timestamp.from(now), webP256dh, webAuth);
 	}
 
 	/** An active device of the user. */
@@ -72,6 +72,13 @@ public class PushDeviceStore {
 					userId)
 			.stream()
 			.findFirst();
+	}
+
+	/** The user's active devices, newest first (the account's device list). */
+	public List<PushDevice> listActive(UUID userId) {
+		return this.jdbc.query("select " + COLUMNS
+				+ " from push_devices where user_id = ? and revoked_at is null order by created_at desc, id desc",
+				(rs, i) -> map(rs), userId);
 	}
 
 	public Map<UUID, List<PushDevice>> activeOf(Collection<UUID> userIds) {
@@ -109,7 +116,7 @@ public class PushDeviceStore {
 				rs.getObject("session_family_id", UUID.class), rs.getString("platform"), rs.getString("provider"),
 				rs.getString("push_token"), rs.getString("app_version"), rs.getString("device_model"),
 				rs.getString("locale"), rs.getTimestamp("created_at").toInstant(),
-				(seen != null) ? seen.toInstant() : null);
+				(seen != null) ? seen.toInstant() : null, rs.getString("web_p256dh"), rs.getString("web_auth"));
 	}
 
 }

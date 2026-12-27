@@ -3,24 +3,30 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
 import { Platform } from 'react-native';
+import { createTranslator } from 'use-intl/core';
+
+import { messages } from '@school/i18n';
 
 import { isUrgentAnnouncementData } from '@/lib/announcements/notifications';
 import { api } from '@/lib/api';
 import { request, unwrap } from '@/lib/api-error';
+import { catalogWithFallback, type MessageTree } from '@/lib/i18n/catalog';
 import { getCurrentLocale } from '@/lib/i18n/locale';
 import { openConversation } from '@/lib/messaging/live-status';
 import { isForOpenConversation } from '@/lib/messaging/notifications';
 
 import { readStoredDevice, storeDevice } from './device';
 import { decideRegistration, type PermissionState } from './push-registration';
+import { pushAvailable } from './push-config';
 
 /** Android channel id; also the plugin's defaultChannel, so pushes without a channel land here. */
 export const DEFAULT_CHANNEL_ID = 'default';
 
 /**
- * Foreground pushes show a banner and go to the notification list, silently (no sound, no app
- * icon badge: the in-app bell has the count). Must run before the first notification arrives, so
- * it is set when this module is first imported.
+ * Foreground pushes show a banner and go to the notification list, silently (no sound) except while the conversation they are
+ * about is on screen. The icon badge is not set here: `useBadgeSync` keeps it equal to the inbox's unread count, which is
+ * what the API says, so the number never drifts. Must run before the first notification arrives, so it is set when this
+ * module is first imported.
  */
 Notifications.setNotificationHandler({
   handleNotification: async (notification) => {
@@ -37,18 +43,32 @@ Notifications.setNotificationHandler({
   },
 });
 
-/** Android channel for urgent and safety announcements (loud, heads-up). The API sends every push on `default` today; see the M10c notes. */
+/** Android channel for URGENT and SAFETY notifications: the API sends them on this id with high priority (heads-up, sound). */
 export const URGENT_CHANNEL_ID = 'urgent';
 
+function channelNames(): { general: string; urgent: string } {
+  const locale = getCurrentLocale();
+  const catalog = catalogWithFallback(locale, messages.en, messages as unknown as Record<string, MessageTree>);
+  const t = createTranslator({ locale, messages: catalog as never }) as unknown as (key: string) => string;
+  return { general: t('mobile.push.channelDefault'), urgent: t('mobile.push.channelUrgent') };
+}
+
+/**
+ * Creates the two Android channels. The API names one of them in every push (`default`, or `urgent` for URGENT and SAFETY types)
+ * and Expo shows nothing on a channel that does not exist, so both are created at every start of a signed-in app and before
+ * the permission is asked (Android 13+ shows no prompt before a channel exists). Safe to repeat: only the name can change
+ * afterwards, which keeps the label in the person's language.
+ */
 export async function ensureAndroidChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
+  const names = channelNames();
   await Notifications.setNotificationChannelAsync(DEFAULT_CHANNEL_ID, {
-    name: 'General',
+    name: names.general,
     importance: AndroidImportance.DEFAULT,
   });
   await Notifications.setNotificationChannelAsync(URGENT_CHANNEL_ID, {
-    name: 'Urgent',
-    importance: AndroidImportance.MAX,
+    name: names.urgent,
+    importance: AndroidImportance.HIGH,
   });
 }
 
@@ -80,9 +100,15 @@ export async function requestPermission(): Promise<PermissionState> {
   }
 }
 
-function easProjectId(): string | undefined {
+/** The EAS project id of this build (`EAS_PROJECT_ID` at build time, see `app.config.ts`), if any. */
+export function easProjectId(): string | undefined {
   const extra = Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined;
   return extra?.eas?.projectId ?? Constants.easConfig?.projectId ?? undefined;
+}
+
+/** Whether this build can register for push at all; when not, nothing may promise notifications. */
+export function isPushAvailable(): boolean {
+  return pushAvailable(easProjectId());
 }
 
 export type RegisterOutcome = 'registered' | 'skipped' | 'failed';

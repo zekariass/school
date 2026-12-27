@@ -157,6 +157,14 @@ school:
     allow-log: ${SCHOOL_PUSH_ALLOW_LOG:false}
     expo:
       access-token: ${EXPO_ACCESS_TOKEN:}
+    # Browser push (Web Push, RFC 8030 + VAPID): off while the key pair is empty. Generate it once per environment
+    # (docs/ops/Runbook.md, "Push notifications"); never commit it. The subject is a mailto: or https: contact.
+    webpush:
+      vapid-public-key: ${SCHOOL_PUSH_WEBPUSH_VAPID_PUBLIC_KEY:}
+      vapid-private-key: ${SCHOOL_PUSH_WEBPUSH_VAPID_PRIVATE_KEY:}
+      subject: ${SCHOOL_PUSH_WEBPUSH_SUBJECT:}
+      # a subscription may only point at these push services (and their subdomains)
+      allowed-hosts: ${SCHOOL_PUSH_WEBPUSH_ALLOWED_HOSTS:fcm.googleapis.com,push.services.mozilla.com,push.apple.com,notify.windows.com}
   translation:
     # Machine translation (docs/as-built/translation.md): none (default: nothing leaves the platform, "Translate" is hidden),
     # google (Cloud Translation Basic v2) or openai (Chat Completions, store: false). A named provider needs its key; OpenAI

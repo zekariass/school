@@ -1,12 +1,17 @@
 package com.nemaz.school.notifications;
 
+import java.security.interfaces.ECPublicKey;
 import java.time.Duration;
+import java.util.Base64;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.identity.application.TokenService.TokenPair;
+import com.nemaz.school.notifications.infrastructure.WebPushCrypto;
+import com.nemaz.school.support.TestVapidKeys;
 import com.nemaz.school.support.Persona;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -37,6 +42,109 @@ class PushDeviceApiTest extends NotificationTestSupport {
 	private Map<String, Object> expo(String token) {
 		return Map.of("platform", "ANDROID", "provider", "EXPO", "token", token, "appVersion", "1.0.0", "deviceModel",
 				"Pixel 9", "locale", "am-ET");
+	}
+
+	/** A browser subscription with fresh, valid keys. */
+	private Map<String, Object> web(String endpoint) {
+		byte[] publicKey = WebPushCrypto
+			.encodePublicKey((ECPublicKey) WebPushCrypto.generateKeyPair().getPublic());
+		Base64.Encoder b64 = Base64.getUrlEncoder().withoutPadding();
+		return Map.of("platform", "WEB", "provider", "WEBPUSH", "token", endpoint, "deviceModel", "Firefox on Linux",
+				"locale", "en", "webPush", Map.of("p256dh", b64.encodeToString(publicKey), "auth", b64.encodeToString(new byte[16])));
+	}
+
+	@Test
+	void aBrowserRegistersWithKeysAndIsPushedTo() throws Exception {
+		Persona user = this.personas.newUser("device-web");
+		String endpoint = "https://fcm.googleapis.com/fcm/send/" + Ids.newId();
+		String body = register(user.accessToken(), web(endpoint)).andExpect(status().isOk())
+			.andExpect(jsonPath("$.platform").value("WEB"))
+			.andExpect(jsonPath("$.provider").value("WEBPUSH"))
+			.andExpect(jsonPath("$.token").doesNotExist())
+			.andReturn().getResponse().getContentAsString();
+		assertThat(body).doesNotContain(endpoint).doesNotContain("p256dh");
+		Map<String, Object> row = this.jdbc.queryForMap("select * from push_devices where push_token = ?", endpoint);
+		assertThat(row.get("web_p256dh")).isNotNull();
+		assertThat(row.get("web_auth")).isNotNull();
+
+		UUID id = this.notifications.notify(NotificationRequest.to("NEW_POST", user.userId()).args("Sara", "Teacher").path("/messages/1").build()).getFirst();
+		await().atMost(Duration.ofSeconds(10)).until(() -> this.pushes.sentTo(endpoint).size() == 1);
+		var sent = this.pushes.sentTo(endpoint).getFirst();
+		assertThat(sent.provider()).isEqualTo("WEBPUSH");
+		assertThat(sent.webKeys().p256dh()).isEqualTo(row.get("web_p256dh"));
+		assertThat(sent.badge()).isNull();
+		assertThat(sent.toString()).doesNotContain(endpoint);
+		assertThat(awaitDeliveries(id)).singleElement().satisfies((d) -> assertThat(d.get("provider")).isEqualTo("WEBPUSH"));
+	}
+
+	@Test
+	void aBrowserSubscriptionNeedsGoodKeysAndAPushServiceHost() throws Exception {
+		Persona user = this.personas.newUser("device-web-bad");
+		String endpoint = "https://fcm.googleapis.com/fcm/send/" + Ids.newId();
+		// no keys
+		register(user.accessToken(), Map.of("platform", "WEB", "provider", "WEBPUSH", "token", endpoint))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("notification.push_token_invalid"));
+		// an address of ours or of the internal network is not a push service
+		for (String url : List.of("https://127.0.0.1/send/abcdef123456", "https://internal.example/hook/abcdef123456",
+				"https://fcm.googleapis.com.evil.example/send/abcdef123456", "https://169.254.169.254/latest/meta-data")) {
+			register(user.accessToken(), web(url)).andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("notification.push_token_invalid"));
+		}
+		// a key that is not a point on the curve, an authentication secret of the wrong length
+		Map<String, Object> offCurve = new java.util.HashMap<>(web(endpoint));
+		offCurve.put("webPush", Map.of("p256dh", Base64.getUrlEncoder().withoutPadding().encodeToString(new byte[65]),
+				"auth", Base64.getUrlEncoder().withoutPadding().encodeToString(new byte[16])));
+		register(user.accessToken(), offCurve).andExpect(status().isBadRequest());
+		Map<String, Object> shortAuth = new java.util.HashMap<>(web(endpoint));
+		@SuppressWarnings("unchecked")
+		Map<String, Object> keys = new java.util.HashMap<>((Map<String, Object>) shortAuth.get("webPush"));
+		keys.put("auth", "AAAA");
+		shortAuth.put("webPush", keys);
+		register(user.accessToken(), shortAuth).andExpect(status().isBadRequest());
+		// keys on a phone token
+		Map<String, Object> phoneWithKeys = new java.util.HashMap<>(expo(expoToken()));
+		phoneWithKeys.put("webPush", web(endpoint).get("webPush"));
+		register(user.accessToken(), phoneWithKeys).andExpect(status().isBadRequest());
+		assertThat(this.jdbc.queryForObject("select count(*) from push_devices where user_id = ?", Integer.class,
+				user.userId())).isZero();
+	}
+
+	@Test
+	void listsMyDevicesWithoutTokensAndTellsWhetherBrowserPushIsOn() throws Exception {
+		Persona user = this.personas.newUser("device-list");
+		Persona other = this.personas.newUser("device-list-other");
+		String phone = expoToken();
+		register(user.accessToken(), expo(phone)).andExpect(status().isOk());
+		register(user.accessToken(), web("https://fcm.googleapis.com/fcm/send/" + Ids.newId())).andExpect(status().isOk());
+		register(other.accessToken(), expo(expoToken())).andExpect(status().isOk());
+
+		String list = this.mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+			.get("/api/v1/me/push-devices").with(user.bearer()))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.length()").value(2))
+			.andExpect(jsonPath("$[0].platform").value("WEB"))
+			.andExpect(jsonPath("$[1].deviceModel").value("Pixel 9"))
+			.andReturn().getResponse().getContentAsString();
+		assertThat(list).doesNotContain(phone).doesNotContain("token").doesNotContain("fcm.googleapis.com");
+
+		this.mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+			.get("/api/v1/me/push-devices/web-config").with(user.bearer()))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.enabled").value(true))
+			.andExpect(jsonPath("$.vapidPublicKey").value(TestVapidKeys.PUBLIC));
+	}
+
+	@Test
+	void aPhonePushCarriesTheUnreadCountAsTheBadge() {
+		UUID user = user("en", null);
+		String token = device(user);
+		this.notifications.notify(NotificationRequest.to("NEW_POST", user).args("Sara", "Teacher").build());
+		await().atMost(Duration.ofSeconds(10)).until(() -> this.pushes.sentTo(token).size() == 1);
+		assertThat(this.pushes.sentTo(token).getFirst().badge()).isEqualTo(1);
+		this.notifications.notify(NotificationRequest.to("NEW_POST", user).args("Sara", "Teacher").build());
+		await().atMost(Duration.ofSeconds(10)).until(() -> this.pushes.sentTo(token).size() == 2);
+		assertThat(this.pushes.sentTo(token).get(1).badge()).isEqualTo(2);
 	}
 
 	@Test
@@ -136,10 +244,8 @@ class PushDeviceApiTest extends NotificationTestSupport {
 		register(user.accessToken(), Map.of("platform", "WEB", "provider", "EXPO", "token", expoToken()))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.code").value("notification.push_platform_mismatch"));
-		register(user.accessToken(), Map.of("platform", "WEB", "provider", "WEBPUSH", "token", "http://insecure.example/endpoint-123"))
-			.andExpect(status().isBadRequest());
-		register(user.accessToken(), Map.of("platform", "WEB", "provider", "WEBPUSH", "token", "https://push.example/send/abcdef123456"))
-			.andExpect(status().isOk());
+		register(user.accessToken(), web("http://fcm.googleapis.com/fcm/send/abcdef123456")).andExpect(status().isBadRequest());
+		register(user.accessToken(), web("https://fcm.googleapis.com/fcm/send/abcdef123456")).andExpect(status().isOk());
 		register(user.accessToken(), Map.of("platform", "ANDROID", "provider", "FCM", "token", "short"))
 			.andExpect(status().isBadRequest());
 		register(user.accessToken(), Map.of("platform", "ANDROID", "provider", "EXPO", "token", expoToken(), "locale", "not a locale!"))

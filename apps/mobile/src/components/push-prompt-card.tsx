@@ -18,10 +18,10 @@ export function PushPromptCard() {
   const t = useTranslations();
   const { colors, radiusRoles, spacing } = useAppTheme();
   const { status, preview } = useSession();
-  const { permission, ask } = usePushPermission();
+  const { permission, ask, available } = usePushPermission();
   const { dismissed, dismiss } = usePushPromptDismissed();
 
-  if (!shouldShowPushCard({ signedIn: status === 'signedIn', preview, permission, dismissed })) return null;
+  if (!shouldShowPushCard({ signedIn: status === 'signedIn', preview, permission, dismissed, available })) return null;
   return (
     <View
       accessibilityRole="summary"

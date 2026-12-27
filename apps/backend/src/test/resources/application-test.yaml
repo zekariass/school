@@ -102,6 +102,9 @@ school:
     invite-base-url: http://localhost:3100
   push:
     provider: log
+    # browser push is on in tests: TestcontainersConfiguration registers a VAPID pair made at runtime (support.TestVapidKeys)
+    webpush:
+      subject: mailto:tests@school.local
   storage:
     # endpoint comes from the SeaweedFS Testcontainer (TestcontainersConfiguration)
     region: us-east-1

@@ -1,16 +1,19 @@
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { kv } from '@/lib/storage';
 import { homeRouteFor, type Role } from '@/lib/session/roles';
 
+import { badgeCountFor } from './badge';
 import { PUSH_PROMPT_DISMISSED_KEY } from './device';
-import { notificationIdFromData, pathFromNotificationData, routeForPath } from './routes';
-import { getPermissionState, registerForPush, requestPermission } from './push';
+import { unreadCountKey } from './keys';
+import { ensureAndroidChannel, getPermissionState, isPushAvailable, registerForPush, requestPermission } from './push';
 import type { PermissionState } from './push-registration';
-import { useInboxActions } from './queries';
+import { useInboxActions, useUnreadCount } from './queries';
+import { decideTap } from './tap';
 
 /** The OS permission state; re-read when the app returns to the foreground (the user may have used Settings). */
 export function usePushPermission() {
@@ -38,7 +41,8 @@ export function usePushPermission() {
     return result;
   }, []);
 
-  return { permission, refresh, ask };
+  // fixed for the life of a build: the EAS project id is part of the app's configuration
+  return { permission, refresh, ask, available: isPushAvailable() };
 }
 
 /** Whether the person dismissed the explanation card (a preference, not a credential). */
@@ -57,16 +61,46 @@ export function usePushPromptDismissed() {
 }
 
 /**
- * Push plumbing for a signed-in session: registers the device (when allowed), registers again when
- * the push token changes, and opens the right screen when a notification is tapped, including the
- * one that launched the app.
+ * Keeps the number on the app icon equal to the inbox's unread count (the API's number, so the badge never drifts from the bell):
+ * set whenever the count changes, again when the app comes back to the foreground (a push may have changed it), and cleared at
+ * sign-out. The push itself also carries the count for the icon while the app is closed. Without the permission iOS ignores it.
+ */
+export function useBadgeSync(enabled: boolean): void {
+  const client = useQueryClient();
+  const unread = useUnreadCount().data;
+  const wasEnabled = useRef(false);
+
+  useEffect(() => {
+    // not signed in at launch (the session may still be loading): leave the icon alone; clear it only when a sign-out happens
+    if (!enabled && !wasEnabled.current) return;
+    wasEnabled.current = enabled;
+    const count = badgeCountFor({ signedIn: enabled, unread });
+    if (count !== null) void Notifications.setBadgeCountAsync(count).catch(() => undefined);
+  }, [enabled, unread]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void client.invalidateQueries({ queryKey: unreadCountKey });
+    });
+    return () => subscription.remove();
+  }, [enabled, client]);
+}
+
+/**
+ * Push plumbing for a signed-in session: creates the Android channels, registers the device (when allowed), registers again when
+ * the push token changes, keeps the icon badge, and opens the right screen when a notification is tapped, whether the tap
+ * launched the app (cold start), came while it was in the background or while it was open: `useLastNotificationResponse` reports
+ * all three, `decideTap` waits for the session and its role instead of using the tap up, and the response is cleared once handled.
  */
 export function usePushRuntime(enabled: boolean, activeRole: Role | null): void {
   const { markRead } = useInboxActions();
   const handled = useRef<string | null>(null);
+  useBadgeSync(enabled);
 
   useEffect(() => {
     if (!enabled) return;
+    void ensureAndroidChannel().catch(() => undefined);
     void registerForPush();
     const subscription = Notifications.addPushTokenListener(() => void registerForPush());
     return () => subscription.remove();
@@ -74,17 +108,24 @@ export function usePushRuntime(enabled: boolean, activeRole: Role | null): void 
 
   const response = Notifications.useLastNotificationResponse();
   useEffect(() => {
-    if (!enabled || !response) return;
-    if (response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
-    const request = response.notification.request;
-    const key = `${request.identifier}:${response.notification.date}`;
-    if (handled.current === key) return;
-    handled.current = key;
-
-    const data = request.content.data;
-    const id = notificationIdFromData(data);
-    if (id) markRead.mutate(id);
-    const target = routeForPath(pathFromNotificationData(data), activeRole ? homeRouteFor(activeRole) : null, data);
+    const decision = decideTap({
+      enabled,
+      homeRoute: activeRole ? homeRouteFor(activeRole) : null,
+      response: response
+        ? {
+            actionIdentifier: response.actionIdentifier,
+            identifier: response.notification.request.identifier,
+            date: response.notification.date,
+            data: response.notification.request.content.data,
+          }
+        : response,
+      handledKey: handled.current,
+      defaultActionIdentifier: Notifications.DEFAULT_ACTION_IDENTIFIER,
+    });
+    if (decision.action !== 'open') return;
+    handled.current = decision.key;
+    if (decision.notificationId) markRead.mutate(decision.notificationId);
+    const target = decision.route;
     if (target) {
       const go = () => router.navigate(target as Parameters<typeof router.navigate>[0]);
       try {
@@ -94,6 +135,8 @@ export function usePushRuntime(enabled: boolean, activeRole: Role | null): void 
         setTimeout(go, 500);
       }
     }
+    // the tap is used up: a remount of this hook must not open it again
+    Notifications.clearLastNotificationResponse();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handle each response once
   }, [enabled, response, activeRole]);
 }

@@ -1304,10 +1304,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** My phones and browsers that receive pushes (never their tokens or keys) */
+        get: operations["listPushDevices"];
         put?: never;
         /** Register (or refresh) this device's push token for my current session; a token already registered to someone else moves to me */
         post: operations["registerPushDevice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/push-devices/web-config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether browser push is on and the (public) VAPID key a browser subscribes with */
+        get: operations["getWebPushConfig"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -26859,6 +26877,7 @@ export interface components {
             /** @enum {string} */
             provider: "EXPO" | "FCM" | "APNS" | "WEBPUSH";
             token: string;
+            webPush?: components["schemas"]["WebPushKeys"];
         };
         /** @description Replace the person's live credential: it is revoked with the reason (default REPLACED, never LEFT_SCHOOL) and a new one is issued in the same transaction */
         ReissueCredentialRequest: {
@@ -34040,6 +34059,14 @@ export interface components {
             /** @enum {string} */
             reasonCode: "REFUNDED" | "MISTAKE" | "FRAUD" | "OTHER";
         };
+        WebPushConfigResponse: {
+            enabled?: boolean;
+            vapidPublicKey?: string;
+        };
+        WebPushKeys: {
+            auth: string;
+            p256dh: string;
+        };
         WithdrawRequest: {
             reason?: string;
         };
@@ -37060,6 +37087,35 @@ export interface operations {
             };
         };
     };
+    listPushDevices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushDeviceResponse"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     registerPushDevice: {
         parameters: {
             query?: never;
@@ -37080,6 +37136,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PushDeviceResponse"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getWebPushConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebPushConfigResponse"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
