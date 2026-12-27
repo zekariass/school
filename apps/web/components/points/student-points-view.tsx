@@ -1,22 +1,20 @@
 "use client";
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { AwardIcon, HeartIcon, SchoolIcon } from "lucide-react";
+import { HeartIcon, SchoolIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatInstant } from "@/components/calendar-preference";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "@/components/console/states";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableNumberCell } from "@/components/ui/table";
-import { Link } from "@/i18n/navigation";
-import { certificatePath } from "@/lib/certificates/paths";
 import { errorMessage } from "@/lib/console/errors";
 import { categoryColor, readableOn } from "@/lib/points/categories";
 import { donutSlices } from "@/lib/points/donut";
-import { fetchStudentPoints, fetchTimeline, pk, type PointsSection, type StudentPoints, type TimelineItem } from "@/lib/points/queries";
+import { fetchStudentPoints, fetchTimeline, pk, type PointsSection, type TimelineItem } from "@/lib/points/queries";
 import { sectionsOf } from "@/lib/points/sections";
 import { cn } from "@/lib/utils";
+import { BadgesEarned } from "./badges-earned";
 import { CategoryIcon } from "./category-icon";
 import { PointsDonut } from "./donut-chart";
 import { HomeAwardButton } from "./home-award-sheet";
@@ -281,41 +279,3 @@ function TimelineRow({ item }: { item: TimelineItem }) {
   );
 }
 
-function BadgesEarned({ badges, certificates }: { badges: StudentPoints["badges"]; certificates: { schoolId: string; studentId: string } | null }) {
-  const t = useTranslations("family.points");
-  const tCert = useTranslations("school.certificates.entry");
-  const formatInstant = useFormatInstant();
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-xl">
-          <AwardIcon className="size-5 text-brand" aria-hidden />
-          {t("badges")}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <ul className="grid gap-3 sm:grid-cols-2" data-testid="badges-earned">
-          {badges.map((badge) => (
-            <li key={badge.badgeId} className="flex items-center gap-3 rounded-lg border p-3">
-              <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-md bg-muted text-2xl">
-                <CategoryIcon icon={badge.icon} fallback="award" className="size-6" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold">{badge.name}</p>
-                <p className="text-xs text-muted-foreground">{formatInstant(badge.awardedAt)}</p>
-              </div>
-              {certificates ? (
-                <Button asChild variant="outline" size="sm" className="min-h-11 shrink-0" data-testid="badge-certificate">
-                  <Link href={certificatePath(certificates.schoolId, certificates.studentId, badge.badgeId)} aria-label={tCert("linkFor", { badge: badge.name })}>
-                    <AwardIcon aria-hidden />
-                    {tCert("link")}
-                  </Link>
-                </Button>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      </CardContent>
-    </Card>
-  );
-}

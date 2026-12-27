@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl';
 
 import { Avatar } from '@/components/avatar';
 import { ReportSheet } from '@/components/moderation/report-sheet';
+import { BadgesSection } from '@/components/points/badges-section';
 import { CaptureForStudentButton } from '@/components/portfolio/class-actions';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
@@ -15,6 +16,8 @@ import { useMe } from '@/lib/auth/use-me';
 import { useFormatCivilDate } from '@/lib/calendar/use-format-instant';
 import { canReportPerson } from '@/lib/moderation/visibility';
 import { canEditRoster, moveTargets } from '@/lib/people/classes';
+import { badgesView } from '@/lib/points/badges-view';
+import { useStudentPoints } from '@/lib/points/queries';
 import { invalidateRoster, useMyClass, useMyClasses, useRoster, useStudent } from '@/lib/people/queries';
 import { canSeePrivateFields } from '@/lib/people/roster';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -30,6 +33,10 @@ export default function StudentProfile() {
   const entry = roster.data?.find((student) => student.id === studentId);
   const full = canSeePrivateFields(entry?.accessLevel);
   const student = useStudent(cls?.schoolId, studentId, full);
+  // The student's badges, each with its certificate button when the API says this teacher may print (C3); nothing when the
+  // points cannot be read (offline, refused, points off): the screen is not about points.
+  const points = useStudentPoints(cls?.schoolId, studentId);
+  const badges = badgesView(points.data, { schoolId: cls?.schoolId, studentId });
   const formatDate = useFormatCivilDate();
   const queryClient = useQueryClient();
   const viewerId = useMe().data?.id;
@@ -137,6 +144,8 @@ export default function StudentProfile() {
           <Text variant="caption">{t('mobile.classes.student.privateNote')}</Text>
         </View>
       ) : null}
+
+      {badges ? <BadgesSection badges={badges.badges} certificates={badges.certificates} /> : null}
 
       {remove.isError ? (
         <ProblemBanner
