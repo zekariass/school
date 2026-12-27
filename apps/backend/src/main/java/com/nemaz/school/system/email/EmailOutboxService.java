@@ -92,10 +92,11 @@ class EmailOutboxService implements EmailOutbox {
 		if (!this.sender.configured()) {
 			return Queued.NOT_CONFIGURED;
 		}
-		String to = EmailAddresses.normalize(email.to()).orElse(null);
-		if (to == null) {
+		if (EmailAddresses.normalize(email.to()).isEmpty()) {
 			return Queued.INVALID;
 		}
+		// sent as the account holds it; only the undeliverable list compares without case
+		String to = email.to().trim();
 		if (this.suppressions.contains(to)) {
 			return Queued.UNDELIVERABLE;
 		}

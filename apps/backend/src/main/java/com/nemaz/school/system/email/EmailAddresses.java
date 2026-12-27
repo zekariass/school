@@ -15,7 +15,7 @@ final class EmailAddresses {
 	private EmailAddresses() {
 	}
 
-	/** The trimmed, lower-cased address, or empty when it is not a plausible one. */
+	/** The trimmed, lower-cased address (the comparison form), or empty when it is not a plausible one. */
 	static Optional<String> normalize(String raw) {
 		if (raw == null) {
 			return Optional.empty();
