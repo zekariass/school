@@ -12,11 +12,14 @@ import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/console/errors";
 import { trapTab } from "@/lib/focus-trap";
 import { patchById } from "@/lib/feed/cache";
-import { deleteStory, fk, markStoryViewed, type Story } from "@/lib/feed/queries";
+import { deleteStory, fk, markStoryViewed, translateStory, type Story } from "@/lib/feed/queries";
 import { inViewingOrder, progressOf, startIndex, stepBack, stepForward, storyDuration, timeLeft } from "@/lib/feed/story-timing";
 import { AuthorAvatar, AuthorName } from "./author";
 import { WithheldPlaceholder } from "./media-grid";
 import { cn } from "@/lib/utils";
+import { TranslateControl, TranslationFade } from "@/components/translation/translate-control";
+import { useContentTranslation } from "@/components/translation/use-content-translation";
+import { fromItemView } from "@/lib/translation/logic";
 
 /** Which stories to open and where to begin. */
 export function openingIndex(stories: readonly Story[], storyId?: string): number {
@@ -63,6 +66,18 @@ export function StoryViewer({ stories, startAt, onClose }: { stories: readonly S
   const viewed = useRef(new Set<string>());
   const story = ordered[index];
   const duration = story ? storyDuration(story) : 0;
+  // The caption's "Translate" (feed area): asking for it pauses the story so it can be read.
+  const caption = useContentTranslation({
+    area: "feed",
+    schoolId: story?.schoolId,
+    allowed: !!story?.caption?.trim() && story.status === "PUBLISHED",
+    itemKey: story?.id ?? "",
+    sourceLanguage: story?.captionLanguageCode,
+    translate: async (language) => fromItemView(await translateStory(story!.schoolId, story!.id, language)),
+    onRequest: () => setPaused(true),
+  });
+  const captionText = caption.shown?.body ?? story?.caption;
+  const captionLang = caption.shown ? caption.shown.targetLanguage : (story?.captionLanguageCode ?? undefined);
 
   function go(next: number) {
     setIndex(next);
@@ -155,7 +170,8 @@ export function StoryViewer({ stories, startAt, onClose }: { stories: readonly S
       className="fixed inset-0 z-40 flex flex-col bg-foreground text-background outline-none"
       data-testid="story-viewer"
       onKeyDown={(event) => {
-        if (removing || reporting) return;
+        // Keys pressed in a menu opened from here (it lives in a portal) are the menu's, not the viewer's.
+        if (removing || reporting || !root.current?.contains(event.target as Node)) return;
         if (trapTab(event, root.current)) return;
         if (event.key === "Escape") onClose();
         else if (event.key === "ArrowRight") {
@@ -226,9 +242,11 @@ export function StoryViewer({ stories, startAt, onClose }: { stories: readonly S
               className="max-h-full max-w-full object-contain"
             />
           ) : (
-            <p className="p-6 text-center text-2xl font-semibold break-words whitespace-pre-wrap" data-testid="story-caption">
-              {story.caption}
-            </p>
+            <TranslationFade translation={caption}>
+              <p className="p-6 text-center text-2xl font-semibold break-words whitespace-pre-wrap" lang={captionLang} data-testid="story-caption">
+                {captionText}
+              </p>
+            </TranslationFade>
           )}
           <button type="button" className="absolute inset-y-0 start-0 w-1/3" aria-label={t("previous")} onClick={() => go(stepBack(index))} />
           <button type="button" className="absolute inset-y-0 end-0 w-1/3" aria-label={t("next")} onClick={forward} />
@@ -236,10 +254,13 @@ export function StoryViewer({ stories, startAt, onClose }: { stories: readonly S
 
         <footer className="flex flex-col gap-1 text-sm">
           {story.media && story.caption ? (
-            <p className="break-words whitespace-pre-wrap" data-testid="story-caption">
-              {story.caption}
-            </p>
+            <TranslationFade translation={caption}>
+              <p className="break-words whitespace-pre-wrap" lang={captionLang} data-testid="story-caption">
+                {captionText}
+              </p>
+            </TranslationFade>
           ) : null}
+          <TranslateControl translation={caption} tone="inverse" />
           {story.tags.length > 0 ? <p className="opacity-80">{t("with", { names: story.tags.map((tag) => tag.displayName).join(", ") })}</p> : null}
           {typeof story.seenCount === "number" ? (
             <p className="inline-flex items-center gap-1 opacity-80" data-testid="story-seen">

@@ -10,7 +10,6 @@ import {
   editMessage,
   hideMessage,
   reactToMessage,
-  translateMessage,
   unhideMessage,
   unreactToMessage,
 } from "@/lib/messaging/queries";
@@ -74,9 +73,6 @@ export function useMessageActions(conversationId: string, fallbacks: { failed: s
         void queryClient.invalidateQueries({ queryKey: mk.blocks });
         refresh();
       },
-    }),
-    translate: useMutation({
-      mutationFn: ({ messageId, language }: { messageId: string; language: string }) => translateMessage(conversationId, messageId, language),
     }),
   };
 }

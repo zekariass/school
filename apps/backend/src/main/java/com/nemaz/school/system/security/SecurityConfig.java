@@ -92,8 +92,15 @@ public class SecurityConfig {
 	 */
 	public static final String CLASSROOM_WEBHOOK_PATH = "/api/v1/classroom/webhooks/realtimekit";
 
+	/**
+	 * The e-mail provider's bounce and complaint webhook (POST only, system.email): the provider's HMAC-SHA256 signature over the raw
+	 * body is the credential, checked first in constant time; a body size limit and a fail-closed rate limit per client address apply.
+	 * Bearer headers are ignored on it.
+	 */
+	public static final String EMAIL_WEBHOOK_PATH = "/api/v1/email/webhooks/zeptomail";
+
 	public static final String[] PUBLIC_WEBHOOK_ENDPOINTS = { WEBHOOK_PATH_PREFIX + "*", SMS_RECEIPT_PATH_PREFIX + "*",
-			CLASSROOM_WEBHOOK_PATH };
+			CLASSROOM_WEBHOOK_PATH, EMAIL_WEBHOOK_PATH };
 
 	@Bean
 	SecurityFilterChain apiSecurity(HttpSecurity http, ProblemSecurityHandlers handlers, SchoolProperties props,
@@ -143,7 +150,7 @@ public class SecurityConfig {
 					&& (path.startsWith("/api/v1/policies/") || path.equals("/api/v1/safety/emergency-info")))
 					|| ("POST".equals(request.getMethod())
 					&& (path.startsWith(WEBHOOK_PATH_PREFIX) || path.startsWith(SMS_RECEIPT_PATH_PREFIX)
-							|| path.equals(CLASSROOM_WEBHOOK_PATH)))) {
+							|| path.equals(CLASSROOM_WEBHOOK_PATH) || path.equals(EMAIL_WEBHOOK_PATH)))) {
 				return null;
 			}
 			return header.resolve(request);

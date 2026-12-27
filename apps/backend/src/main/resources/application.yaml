@@ -123,7 +123,33 @@ school:
     defer-config-check: ${SCHOOL_SMS_DEFER_CONFIG_CHECK:false}
     ledger-retention: ${SCHOOL_SMS_LEDGER_RETENTION:P180D}
   mail:
+    # zeptomail (the ZeptoMail Send Mail API: production and staging) | smtp (the local Mailpit only) | none (nothing is sent; the API
+    # says that e-mail is unavailable). Required in deployed profiles, no default (docs/as-built/email-zeptomail.md).
+    provider: ${SCHOOL_MAIL_PROVIDER:}
     from: ${SCHOOL_MAIL_FROM:School <no-reply@school.local>}
+    # The sending domain verified in ZeptoMail (SPF and DKIM); a deployed "from" must be on it.
+    verified-domain: ${SCHOOL_MAIL_VERIFIED_DOMAIN:}
+    # Optional bounce address (must be a verified bounce address of the Mail Agent's domain).
+    bounce-address: ${SCHOOL_MAIL_BOUNCE_ADDRESS:}
+    # The web app origin that links in e-mails point to; defaults to the guardian invitation origin.
+    app-url: ${SCHOOL_MAIL_APP_URL:${SCHOOL_GUARDIANS_INVITE_BASE_URL:}}
+    notification-daily-cap: ${SCHOOL_MAIL_NOTIFICATION_DAILY_CAP:10}
+    zeptomail:
+      # [secret] the Mail Agent's "Send Mail token". base-url: the API host of the account's data centre (shown on the agent's API tab).
+      token: ${SCHOOL_MAIL_ZEPTOMAIL_TOKEN:}
+      base-url: ${SCHOOL_MAIL_ZEPTOMAIL_BASE_URL:https://api.zeptomail.com}
+      timeout: ${SCHOOL_MAIL_ZEPTOMAIL_TIMEOUT:PT10S}
+      # [secret] the Mail Agent's webhook "Authentication Key" (HMAC-SHA256 of the raw body); blank = the bounce webhook is off.
+      webhook-key: ${SCHOOL_MAIL_ZEPTOMAIL_WEBHOOK_KEY:}
+      webhook-tolerance: PT10M
+      webhook-per-minute: 120
+      webhook-max-bytes: 65536
+    outbox:
+      max-age: ${SCHOOL_MAIL_OUTBOX_MAX_AGE:PT24H}
+      max-attempts: 8
+      batch: 50
+      retention: P30D
+      suppression-retention: P730D
   push:
     # expo | log. Required, no default: a deploy without it fails at startup. "log" only writes a masked line
     # per push and is refused outside local/test unless allow-log. EXPO_ACCESS_TOKEN is optional.
@@ -139,6 +165,20 @@ school:
       subject: ${SCHOOL_PUSH_WEBPUSH_SUBJECT:}
       # a subscription may only point at these push services (and their subdomains)
       allowed-hosts: ${SCHOOL_PUSH_WEBPUSH_ALLOWED_HOSTS:fcm.googleapis.com,push.services.mozilla.com,push.apple.com,notify.windows.com}
+  translation:
+    # Machine translation (docs/as-built/translation.md): none (default: nothing leaves the platform, "Translate" is hidden),
+    # google (Cloud Translation Basic v2) or openai (Chat Completions, store: false). A named provider needs its key; OpenAI
+    # also needs a model (no default model name in code). Each school still switches each area on (<area>.translation.enabled).
+    provider: ${SCHOOL_TRANSLATION_PROVIDER:none}
+    cache-retention: ${SCHOOL_TRANSLATION_CACHE_RETENTION:P90D}
+    google:
+      api-key: ${SCHOOL_TRANSLATION_GOOGLE_API_KEY:}
+    openai:
+      base-url: ${SCHOOL_TRANSLATION_OPENAI_BASE_URL:https://api.openai.com/v1}
+      api-key: ${SCHOOL_TRANSLATION_OPENAI_API_KEY:}
+      model: ${SCHOOL_TRANSLATION_OPENAI_MODEL:}
+      # blank sends no temperature (for models that accept only their default)
+      temperature: ${SCHOOL_TRANSLATION_OPENAI_TEMPERATURE:0}
   guardians:
     # Web app origin used in guardian invitation links ({base}/{locale}/invite/{token}). Required, no default:
     # a deploy without it fails at startup.

@@ -165,6 +165,8 @@ public final class DeploymentConfigValidator {
 				settlementEncryptionKeys();
 				providers();
 				webPush();
+				// e-mail through ZeptoMail (docs/as-built/email-zeptomail.md)
+				mail();
 				invitations();
 				storage();
 				malwareScanner();
@@ -177,6 +179,8 @@ public final class DeploymentConfigValidator {
 				// M45 online classroom
 				classroom();
 				classroomRealtimeKit();
+				// translation (docs/as-built/translation.md)
+				translation();
 			}
 		}
 	}
@@ -752,6 +756,93 @@ public final class DeploymentConfigValidator {
 		}
 	}
 
+	/**
+	 * E-mail: {@code school.mail.provider} must be named. {@code zeptomail} needs the Send Mail token, an https host, a sender
+	 * address on the domain the operator verified (SPF and DKIM) and the web app origin that links point to; {@code none} is an
+	 * explicit choice (no e-mail sign-in or e-mail invitations are offered); {@code smtp} (the local Mailpit) is refused.
+	 */
+	private void mail() {
+		String provider = lower(text("school.mail.provider"));
+		if (provider == null) {
+			problem("SCHOOL_MAIL_PROVIDER", "is not set (zeptomail, or none to run without e-mail)");
+			return;
+		}
+		if ("none".equals(provider)) {
+			return;
+		}
+		if ("smtp".equals(provider)) {
+			problem("SCHOOL_MAIL_PROVIDER", "'smtp' is only for the local Mailpit and is not allowed in a deployed environment; "
+					+ "use 'zeptomail' (or 'none')");
+			return;
+		}
+		if (!"zeptomail".equals(provider)) {
+			problem("SCHOOL_MAIL_PROVIDER", "must be 'zeptomail' or 'none'");
+			return;
+		}
+		String token = text("school.mail.zeptomail.token");
+		if (token == null) {
+			problem("SCHOOL_MAIL_ZEPTOMAIL_TOKEN", "is not set (the Send Mail token of the ZeptoMail Mail Agent)");
+		}
+		else if (token.length() < 20 || containsMarker(token)) {
+			problem("SCHOOL_MAIL_ZEPTOMAIL_TOKEN",
+					"is too short or a documented sample value; use the Send Mail token of the Mail Agent");
+		}
+		String base = text("school.mail.zeptomail.base-url");
+		if (base != null) {
+			providerUrl("SCHOOL_MAIL_ZEPTOMAIL_BASE_URL", base);
+		}
+		String domain = lower(text("school.mail.verified-domain"));
+		if (domain == null) {
+			problem("SCHOOL_MAIL_VERIFIED_DOMAIN", "is not set (the sending domain verified in ZeptoMail, e.g. mail.example.org)");
+		}
+		String from = text("school.mail.from");
+		String address = (from == null) ? null : senderAddress(from);
+		if (address == null || !SENDER_ADDRESS.matcher(address).matches()) {
+			problem("SCHOOL_MAIL_FROM", "is not set to a valid sender address (School <no-reply@your-verified-domain>)");
+		}
+		else if (address.endsWith(".local") || address.endsWith(".example") || address.endsWith("example.org")
+				|| address.endsWith("example.com")) {
+			problem("SCHOOL_MAIL_FROM", "is a placeholder address; use an address on the domain verified in ZeptoMail");
+		}
+		else if (domain != null && !onDomain(address, domain)) {
+			problem("SCHOOL_MAIL_FROM", "must be an address on SCHOOL_MAIL_VERIFIED_DOMAIN (ZeptoMail refuses other senders)");
+		}
+		String bounce = lower(text("school.mail.bounce-address"));
+		if (bounce != null && domain != null && !onDomain(bounce, domain)) {
+			problem("SCHOOL_MAIL_BOUNCE_ADDRESS", "must be on SCHOOL_MAIL_VERIFIED_DOMAIN");
+		}
+		String appUrl = text("school.mail.app-url");
+		if (appUrl == null) {
+			problem("SCHOOL_MAIL_APP_URL",
+					"is not set (the web app origin, https; defaults to SCHOOL_GUARDIANS_INVITE_BASE_URL)");
+		}
+		else if (!appUrl.startsWith("https://") || hasLoopbackHost(List.of(nullToEmpty(hostOf(appUrl))))) {
+			problem("SCHOOL_MAIL_APP_URL", "must be a public https:// URL");
+		}
+		String webhookKey = text("school.mail.zeptomail.webhook-key");
+		if (webhookKey != null && (webhookKey.length() < 16 || containsMarker(webhookKey))) {
+			problem("SCHOOL_MAIL_ZEPTOMAIL_WEBHOOK_KEY",
+					"is too short or a documented sample value (the Authentication Key of the Mail Agent's webhook)");
+		}
+	}
+
+	private static final Pattern SENDER_ADDRESS = Pattern.compile("^[^\\s@<>]{1,64}@[^\\s@<>]+\\.[^\\s@<>]{2,}$");
+
+	/** {@code Name <address>} or a bare address, lower case. */
+	private static String senderAddress(String from) {
+		int open = from.lastIndexOf('<');
+		int close = from.lastIndexOf('>');
+		String address = (open >= 0 && close > open) ? from.substring(open + 1, close) : from;
+		return address.trim().toLowerCase(Locale.ROOT);
+	}
+
+	/** The address's domain is the verified domain or one of its subdomains. */
+	private static boolean onDomain(String address, String domain) {
+		int at = address.lastIndexOf('@');
+		String host = (at >= 0) ? address.substring(at + 1) : address;
+		return host.equals(domain) || host.endsWith("." + domain);
+	}
+
 	private void invitations() {
 		String base = text("school.guardians.invite-base-url");
 		if (base == null) {
@@ -1010,6 +1101,69 @@ public final class DeploymentConfigValidator {
 		String pinned = text("school.classroom.realtimekit.webhook-public-key");
 		if (pinned != null && !pinned.contains("BEGIN PUBLIC KEY")) {
 			problem("SCHOOL_CLASSROOM_REALTIMEKIT_WEBHOOK_PUBLIC_KEY", "must be a PEM public key (-----BEGIN PUBLIC KEY-----) or unset");
+		}
+	}
+
+	/**
+	 * translation: the machine-translation provider. {@code none} (the default) needs nothing; {@code google} needs its API key,
+	 * {@code openai} its API key and a model (no model name is a default in code); a provider's base URL is https and not
+	 * localhost. Keys are never part of a message.
+	 */
+	private void translation() {
+		String provider = lower(text("school.translation.provider"));
+		if (provider == null || "none".equals(provider)) {
+			return;
+		}
+		switch (provider) {
+			case "google" -> {
+				translationKey("SCHOOL_TRANSLATION_GOOGLE_API_KEY", text("school.translation.google.api-key"), "the Google Cloud Translation API key");
+				translationUrl("school.translation.google.base-url", text("school.translation.google.base-url"));
+			}
+			case "openai" -> {
+				translationKey("SCHOOL_TRANSLATION_OPENAI_API_KEY", text("school.translation.openai.api-key"), "the OpenAI API key");
+				String model = text("school.translation.openai.model");
+				if (model == null) {
+					problem("SCHOOL_TRANSLATION_OPENAI_MODEL", "is not set (the OpenAI model that translates; there is no default)");
+				}
+				else if (!model.matches("^[A-Za-z0-9._:/-]{1,100}$") || containsMarker(model)) {
+					problem("SCHOOL_TRANSLATION_OPENAI_MODEL", "is not a model name");
+				}
+				translationUrl("SCHOOL_TRANSLATION_OPENAI_BASE_URL", text("school.translation.openai.base-url"));
+				String temperature = text("school.translation.openai.temperature");
+				if (temperature != null) {
+					try {
+						double t = Double.parseDouble(temperature);
+						if (t < 0 || t > 2) {
+							problem("SCHOOL_TRANSLATION_OPENAI_TEMPERATURE", "must be between 0 and 2, or blank");
+						}
+					}
+					catch (NumberFormatException ex) {
+						problem("SCHOOL_TRANSLATION_OPENAI_TEMPERATURE", "must be a number between 0 and 2, or blank");
+					}
+				}
+			}
+			default -> problem("SCHOOL_TRANSLATION_PROVIDER", "must be none, google or openai");
+		}
+	}
+
+	private void translationKey(String name, String key, String what) {
+		if (key == null) {
+			problem(name, "is not set (" + what + ", needed by SCHOOL_TRANSLATION_PROVIDER)");
+		}
+		else if (key.length() < 20 || containsMarker(key)) {
+			problem(name, "is a documented sample, development or too short value");
+		}
+	}
+
+	private void translationUrl(String name, String url) {
+		if (url == null) {
+			return;
+		}
+		if (!url.startsWith("https://")) {
+			problem(name, "must be an https:// URL");
+		}
+		else if (hasLoopbackHost(List.of(nullToEmpty(hostOf(url))))) {
+			problem(name, "points at localhost");
 		}
 	}
 

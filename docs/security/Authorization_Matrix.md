@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 1217 |
-| Endpoints with at least one matrix case | 1198 |
-| Endpoints outside the matrix on the justified allow-list | 19 |
-| Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 36 |
-| Matrix cases | 1293 (1028 in the main suite, 265 in the moderation and safeguarding suite) |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 1221 |
+| Endpoints with at least one matrix case | 1201 |
+| Endpoints outside the matrix on the justified allow-list | 20 |
+| Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 40 |
+| Matrix cases | 1297 (1032 in the main suite, 265 in the moderation and safeguarding suite) |
 | Personas | 31 (22 fixture personas, 9 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -133,7 +133,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### assignments
 
-32 of 32 endpoints have a matrix case; 36 cases.
+33 of 33 endpoints have a matrix case; 37 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -171,6 +171,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `PATCH /api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}` | PATCH a draft attempt (the student or their guardian) | **200**: `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}/review` | POST review a handed-in attempt (its reviewing teachers) | **200**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}/submit` | POST submit a draft attempt (the student or their guardian) | **200**: `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/schools/{schoolId}/assignments/{assignmentId}/translation` | POST assignment translation (off by default) | **401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/classes/{classId}/assignments` | GET the assignments of a class | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/students/{studentId}/assignments` | GET the assignments of a student (the student and their guardians) | **200**: `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 
@@ -266,7 +267,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### calendar
 
-12 of 12 endpoints have a matrix case; 28 cases.
+13 of 13 endpoints have a matrix case; 30 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -291,6 +292,8 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `POST /api/v1/events/{eventId}/occurrences/{occurrenceId}/cancel` | POST cancel one occurrence | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_SUBJECT_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
 | `PUT /api/v1/events/{eventId}/rsvp` | PUT answer a parent meeting | **200**: `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_LEAD_A`<br>**404**: all others<br>anonymous **401** |
 | ″ | PUT answer a school event | **401**: `SUSPENDED_USER`<br>**404**: `COUNTRY_ADMIN_KE`, `SCHOOL_ADMIN_B`, `PLAIN_USER`, `STUDENT_B1`, `GUARDIAN_PENDING_A1`, `GUARDIAN_RESTRICTED_A1`, `GUARDIAN_REVOKED_A1`, `UNRELATED_ADULT`<br>**200**: all others<br>anonymous **401** |
+| `POST /api/v1/events/{eventId}/translation` | POST parent meeting translation (never) | **401**: `SUSPENDED_USER`<br>**403**: `TEACHER_LEAD_A`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
+| ″ | POST school event translation (off by default) | **401**: `SUSPENDED_USER`<br>**404**: `COUNTRY_ADMIN_KE`, `SCHOOL_ADMIN_B`, `PLAIN_USER`, `STUDENT_B1`, `GUARDIAN_PENDING_A1`, `GUARDIAN_RESTRICTED_A1`, `GUARDIAN_REVOKED_A1`, `UNRELATED_ADULT`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/me/events` | POST personal event | **401**: `SUSPENDED_USER`<br>**201**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/events` | POST campus event | **201**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**404**: `COUNTRY_ADMIN_KE`, `SCHOOL_ADMIN_B`, `PLAIN_USER`, `STUDENT_B1`, `GUARDIAN_PENDING_A1`, `GUARDIAN_RESTRICTED_A1`, `GUARDIAN_REVOKED_A1`, `UNRELATED_ADULT`<br>**403**: all others<br>anonymous **401** |
 | ″ | POST class event (lead, managers) | **201**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_SUBJECT_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
@@ -301,7 +304,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### communications
 
-23 of 23 endpoints have a matrix case; 26 cases.
+24 of 24 endpoints have a matrix case; 27 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -329,6 +332,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `GET /api/v1/schools/{schoolId}/announcements/{announcementId}/report/recipients` | GET announcement report recipients | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/announcements/{announcementId}/revisions` | GET announcement revisions | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/announcements/{announcementId}/schedule` | POST schedule announcement | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/schools/{schoolId}/announcements/{announcementId}/translation` | POST announcement translation (off by default) | **401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/announcements/{announcementId}/unschedule` | POST unschedule announcement | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/announcements/{announcementId}/withdraw` | POST withdraw announcement | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
 
@@ -457,7 +461,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### feed
 
-41 of 41 endpoints have a matrix case; 41 cases.
+42 of 42 endpoints have a matrix case; 42 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -501,6 +505,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `POST /api/v1/schools/{schoolId}/stories` | POST school story | **201**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**404**: `COUNTRY_ADMIN_KE`, `SCHOOL_ADMIN_B`, `PLAIN_USER`, `STUDENT_B1`, `GUARDIAN_PENDING_A1`, `GUARDIAN_RESTRICTED_A1`, `GUARDIAN_REVOKED_A1`, `UNRELATED_ADULT`<br>**403**: all others<br>anonymous **401** |
 | `DELETE /api/v1/schools/{schoolId}/stories/{storyId}` | DELETE story (author or moderator) | **204**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_SUBJECT_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/stories/{storyId}` | GET story | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/schools/{schoolId}/stories/{storyId}/translation` | POST story translation (off by default) | **401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/stories/{storyId}/view` | POST story view | **204**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 
 ### fees
@@ -1055,7 +1060,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### notifications
 
-14 of 14 endpoints have a matrix case; 14 cases.
+12 of 12 endpoints have a matrix case; 12 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -1063,9 +1068,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `PUT /api/v1/me/notification-preferences` | PUT notification preferences | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
 | `GET /api/v1/me/notification-settings` | GET notification settings | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
 | `PUT /api/v1/me/notification-settings` | PUT notification settings | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
-| `GET /api/v1/me/push-devices` | GET my push devices | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
 | `POST /api/v1/me/push-devices` | POST push device | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
-| `GET /api/v1/me/push-devices/web-config` | GET browser push config | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
 | `DELETE /api/v1/me/push-devices/{id}` | DELETE a (somebody else's) push device | **401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/notifications` | GET notifications | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
 | `POST /api/v1/notifications/read-all` | POST mark all notifications read | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
@@ -1471,6 +1474,14 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `GET /api/v1/schools/{schoolId}/timetable/versions/{versionId}/generation-jobs` | GET the generation runs of a version | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/timetable/versions/{versionId}/publish` | POST publish timetable version (empty draft) | **401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**409**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**404**: all others<br>anonymous **401** |
 
+### translation
+
+1 of 1 endpoints have a matrix case; 1 cases.
+
+| Endpoint | Case | Expected status |
+|---|---|---|
+| `GET /api/v1/schools/{schoolId}/translation/capabilities` | GET translation capabilities | **401**: `SUSPENDED_USER`<br>**404**: `COUNTRY_ADMIN_KE`, `SCHOOL_ADMIN_B`, `PLAIN_USER`, `STUDENT_B1`, `GUARDIAN_PENDING_A1`, `GUARDIAN_RESTRICTED_A1`, `GUARDIAN_REVOKED_A1`, `UNRELATED_ADULT`<br>**200**: all others<br>anonymous **401** |
+
 ### tutoring
 
 119 of 119 endpoints have a matrix case; 119 cases.
@@ -1687,6 +1698,7 @@ Allow-listed in `MatrixAllowList` with the reason; the coverage guard fails for 
 | `POST /api/v1/auth/password` | public by design (SecurityConfig.PUBLIC_AUTH_ENDPOINTS): it is how a person gets a token, so there is no persona to deny; refused input, lockout and rate limits are tested in PasswordSignInTest |
 | `POST /api/v1/auth/refresh` | public by design (SecurityConfig.PUBLIC_AUTH_ENDPOINTS): it is how a person gets a token, so there is no persona to deny; refused input, lockout and rate limits are tested in TokenLifecycleTest (the refresh token is the credential, not a bearer token) |
 | `POST /api/v1/classroom/webhooks/realtimekit` | public by design (SecurityConfig.PUBLIC_WEBHOOK_ENDPOINTS): the video provider calls it server to server and its RSA signature over the raw body is the credential (bearer headers are ignored), so there is no persona to allow or deny; forged, tampered, re-serialized, unsigned, replayed, oversized and unknown-meeting notices and the fail-closed rate limit are tested in ClassroomWebhookTest, leaks in ClassroomNoSecretLeakTest |
+| `POST /api/v1/email/webhooks/zeptomail` | public by design (SecurityConfig.PUBLIC_WEBHOOK_ENDPOINTS): the e-mail provider calls it server to server and its HMAC-SHA256 signature over the raw body is the credential (bearer headers are ignored), so there is no persona to allow or deny; forged, tampered, stale, wrong-algorithm, unsigned and oversized notices, the bearer-less access and the fail-closed rate limit are tested in ZeptoMailWebhookTest, leaks in EmailNoSecretLeakTest |
 | `POST /api/v1/invitations/accept` | public by design (SecurityConfig): accepts an invitation with its token and a one-time code; tested in GuardianInvitationFlowTest and InvitationAccountSafetyTest |
 | `POST /api/v1/invitations/otp` | public by design (SecurityConfig): a guardian invited by a school proves a phone or e-mail before having an account; the invitation token is the credential; tested in GuardianInvitationFlowTest and InvitationAccountSafetyTest |
 | `POST /api/v1/me/mfa/disable` | needs a sign-in but acts only on the caller's own second factor (no id in the path), and would switch the shared personas' second factor on or off for the other cases: tested by SecondFactorTest#switchingOffNeedsAFreshCodeAndEndsTheOtherSessions |
@@ -1710,6 +1722,7 @@ covered, the successful path is not part of the matrix.
 | `GET /api/v1/me/data-requests/{requestId}/export` |
 | `GET /api/v1/me/fees/invoices/{invoiceId}` |
 | `POST /api/v1/conversations/{conversationId}/messages/{messageId}/translation` |
+| `POST /api/v1/events/{eventId}/translation` |
 | `POST /api/v1/me/data-requests/{requestId}/cancel` |
 | `POST /api/v1/moderation/cases/{caseId}/lift-suspension` |
 | `POST /api/v1/notifications/{id}/archive` |
@@ -1718,6 +1731,8 @@ covered, the successful path is not part of the matrix.
 | `POST /api/v1/platform/tutoring/bookings/{bookingId}/reschedule` |
 | `POST /api/v1/platform/users/{userId}/mfa/reset` |
 | `POST /api/v1/safeguarding/incidents/{incidentId}/assign` |
+| `POST /api/v1/schools/{schoolId}/announcements/{announcementId}/translation` |
+| `POST /api/v1/schools/{schoolId}/assignments/{assignmentId}/translation` |
 | `POST /api/v1/schools/{schoolId}/billing/invoices` |
 | `POST /api/v1/schools/{schoolId}/billing/trial` |
 | `POST /api/v1/schools/{schoolId}/certificates/art` |
@@ -1730,6 +1745,7 @@ covered, the successful path is not part of the matrix.
 | `POST /api/v1/schools/{schoolId}/posts/{postId}/translation` |
 | `POST /api/v1/schools/{schoolId}/staff-attendance/scans` |
 | `POST /api/v1/schools/{schoolId}/staff/{staffId}/id-cards/revoke` |
+| `POST /api/v1/schools/{schoolId}/stories/{storyId}/translation` |
 | `POST /api/v1/schools/{schoolId}/students/{studentId}/password` |
 | `POST /api/v1/schools/{schoolId}/students/{studentId}/transcripts` |
 | `POST /api/v1/schools/{schoolId}/timetable/versions/{versionId}/publish` |

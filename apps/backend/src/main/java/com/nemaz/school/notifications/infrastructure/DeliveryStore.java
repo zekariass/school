@@ -96,6 +96,18 @@ public class DeliveryStore {
 		}
 	}
 
+	/**
+	 * A SUPPRESSED row of the EMAIL channel for the whole notification (no address, an undeliverable address or the daily cap);
+	 * unique per notification, so a redelivered event adds nothing. Sent e-mails are recorded by the e-mail outbox, not here.
+	 */
+	public void insertSuppressedEmail(UUID notificationId, String reason, Instant now) {
+		this.jdbc.update("""
+				insert into notification_deliveries (id, notification_id, channel, status, suppressed_reason, queued_at)
+				values (?, ?, 'EMAIL', 'SUPPRESSED', ?, ?)
+				on conflict (notification_id, channel) where push_device_id is null do nothing""", Ids.newId(), notificationId,
+				reason, Timestamp.from(now));
+	}
+
 	/** QUEUED deliveries of these notifications whose device is still active and that are not held back. */
 	public List<DeliveryJob> queuedFor(Collection<UUID> notificationIds, Instant now) {
 		if (notificationIds.isEmpty()) {

@@ -13,6 +13,7 @@ import com.nemaz.school.feed.application.FeedModels.TranslationView;
 import com.nemaz.school.feed.application.InteractionService;
 import com.nemaz.school.feed.application.InteractionService.CommentCommand;
 import com.nemaz.school.feed.application.TranslationService;
+import com.nemaz.school.translation.ItemTranslationView;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -114,7 +115,7 @@ public class InteractionController {
 
 	@PostMapping("/api/v1/schools/{schoolId}/posts/{postId}/translation")
 	@Operation(operationId = "translatePost",
-			summary = "See translation of a published post (decision D5): the cached machine translation, or one made through the provider adapter. 403 feed.translation_disabled unless the school switched feed.translation.enabled on (off by default), 503 feed.translation_unavailable without a provider. Only the post text leaves the platform, with tagged students' names masked. Always machineTranslated: true")
+			summary = "See translation of a published post (decision D5, proposed D76): the cached machine translation, or one made through the configured provider. language must be one of the school country's languages (GET /schools/{schoolId}/translation/capabilities; default: the caller's own when offered): 400 translation.language_invalid, 422 translation.language_not_offered. 403 feed.translation_disabled unless the school switched feed.translation.enabled on (off by default), 503 translation.unavailable without a provider or when it fails, 429 translation.rate_limited / translation.school_limit_reached. Only the post text leaves the platform, with tagged students' names, e-mail addresses and phone numbers masked. machineTranslated is false only when the text already is in that language")
 	public TranslationView translatePost(@PathVariable UUID schoolId, @PathVariable UUID postId,
 			@RequestParam(required = false) String language) {
 		return this.translations.translatePost(CurrentUser.require(), schoolId, postId, language);
@@ -125,6 +126,14 @@ public class InteractionController {
 	public TranslationView translateComment(@PathVariable UUID schoolId, @PathVariable UUID postId,
 			@PathVariable UUID commentId, @RequestParam(required = false) String language) {
 		return this.translations.translateComment(CurrentUser.require(), schoolId, postId, commentId, language);
+	}
+
+	@PostMapping("/api/v1/schools/{schoolId}/stories/{storyId}/translation")
+	@Operation(operationId = "translateStory",
+			summary = "See translation of a live story's caption (same rules as translatePost: feed.translation.enabled, the story lists' visibility, tagged students' names masked). The caption is in body. 404 feed.story_not_found when the caller may not see the story now, 400 translation.empty without a caption")
+	public ItemTranslationView translateStory(@PathVariable UUID schoolId, @PathVariable UUID storyId,
+			@RequestParam(required = false) String language) {
+		return this.translations.translateStory(CurrentUser.require(), schoolId, storyId, language);
 	}
 
 	public record CommentCreateRequest(

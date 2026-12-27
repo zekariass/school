@@ -102,6 +102,10 @@ export const cancelEvent = async (eventId: string, reason: string) =>
 
 export const deleteEvent = async (eventId: string) => ensureOk(await api().DELETE("/api/v1/events/{eventId}", { params: { path: { eventId } } }));
 
+/** A machine translation of the event's title and description (school calendar events only: `capabilities.translatable`). */
+export const translateEvent = async (eventId: string, language: string) =>
+  unwrap(await api().POST("/api/v1/events/{eventId}/translation", { params: { path: { eventId }, query: { language } } }));
+
 export const answerEvent = async (eventId: string, status: RsvpAnswer) =>
   unwrap(await api().PUT("/api/v1/events/{eventId}/rsvp", { params: { path: { eventId } }, body: { status } }));
 

@@ -20,7 +20,11 @@ import { errorMessage } from "@/lib/console/errors";
 import { notificationKeys } from "@/lib/notifications/keys";
 import type { NotificationSettings, PreferencesView } from "@/lib/notifications/types";
 
-/** Which notifications push to the phone, and quiet hours. In-app delivery is always on. */
+/**
+ * Which notifications push to the phone or come by e-mail, and quiet hours. In-app delivery is always on. E-mail is the person's
+ * own choice per type (off until switched on); only the API says which types offer it (no EMAIL channel: not shown) and which are
+ * locked (the account-security notices).
+ */
 export function PreferencesView() {
   const t = useTranslations("notifications");
   const tAnnouncements = useTranslations("school.announcements");
@@ -30,7 +34,7 @@ export function PreferencesView() {
     queryFn: async (): Promise<PreferencesView> => unwrap(await getBrowserApi().GET("/api/v1/me/notification-preferences")),
   });
 
-  async function setPush(typeCode: string, enabled: boolean) {
+  async function setChannel(typeCode: string, channel: "PUSH" | "EMAIL", enabled: boolean) {
     const previous = queryClient.getQueryData<PreferencesView>(notificationKeys.preferences);
     // optimistic: flip the switch now, roll back if the API says no
     if (previous) {
@@ -39,7 +43,7 @@ export function PreferencesView() {
           ...c,
           types: c.types.map((type) =>
             type.code === typeCode
-              ? { ...type, channels: type.channels.map((ch) => (ch.channel === "PUSH" ? { ...ch, enabled } : ch)) }
+              ? { ...type, channels: type.channels.map((ch) => (ch.channel === channel ? { ...ch, enabled } : ch)) }
               : type,
           ),
         })),
@@ -48,7 +52,7 @@ export function PreferencesView() {
     try {
       const next = unwrap(
         await getBrowserApi().PUT("/api/v1/me/notification-preferences", {
-          body: { changes: [{ typeCode, channel: "PUSH", enabled }] },
+          body: { changes: [{ typeCode, channel, enabled }] },
         }),
       );
       queryClient.setQueryData(notificationKeys.preferences, next);
@@ -63,6 +67,7 @@ export function PreferencesView() {
       <div>
         <h1 className="text-title1">{t("preferences.title")}</h1>
         <p className="text-muted-foreground">{t("preferences.subtitle")}</p>
+        <p className="text-sm text-muted-foreground">{t("preferences.emailHint")}</p>
       </div>
 
       {prefs.isPending ? (
@@ -79,6 +84,7 @@ export function PreferencesView() {
               <ul className="flex flex-col divide-y">
                 {category.types.map((type) => {
                   const push = type.channels.find((c) => c.channel === "PUSH");
+                  const email = type.channels.find((c) => c.channel === "EMAIL");
                   return (
                     <li key={type.code} className="flex flex-wrap items-center justify-between gap-3 py-3">
                       <div className="min-w-0">
@@ -100,18 +106,36 @@ export function PreferencesView() {
                               {t("preferences.locked")}
                             </span>
                           ) : null}
+                          {email?.locked ? (
+                            <span className="inline-flex items-center gap-1" data-testid={`email-lock-${type.code}`}>
+                              <LockIcon className="size-3" aria-hidden />
+                              {t("preferences.emailLocked")}
+                            </span>
+                          ) : null}
                         </div>
                       </div>
-                      {push ? (
-                        <label className="flex items-center gap-2 text-sm">
-                          <span>{t("preferences.push")}</span>
-                          <Switch
-                            checked={push.enabled}
-                            disabled={push.locked}
-                            onCheckedChange={(checked) => void setPush(type.code, checked)}
-                          />
-                        </label>
-                      ) : null}
+                      <div className="flex flex-wrap items-center gap-4">
+                        {push ? (
+                          <label className="flex items-center gap-2 text-sm">
+                            <span>{t("preferences.push")}</span>
+                            <Switch
+                              checked={push.enabled}
+                              disabled={push.locked}
+                              onCheckedChange={(checked) => void setChannel(type.code, "PUSH", checked)}
+                            />
+                          </label>
+                        ) : null}
+                        {email ? (
+                          <label className="flex items-center gap-2 text-sm">
+                            <span>{t("preferences.email")}</span>
+                            <Switch
+                              checked={email.enabled}
+                              disabled={email.locked}
+                              onCheckedChange={(checked) => void setChannel(type.code, "EMAIL", checked)}
+                            />
+                          </label>
+                        ) : null}
+                      </div>
                     </li>
                   );
                 })}

@@ -24,6 +24,10 @@ spring:
     port: 1035   # Mailpit (UI on http://localhost:8035)
 
 school:
+  mail:
+    provider: smtp   # the local Mailpit (spring.mail above); real delivery is ZeptoMail (SCHOOL_MAIL_PROVIDER=zeptomail)
+    from: School <no-reply@school.local>
+    app-url: http://localhost:3100
   database:
     # the login Flyway prepares after migrating (system.startup.DatabaseRoleConfig): the datasource's own
     runtime:
@@ -120,6 +124,11 @@ school:
       vapid-public-key: ${SCHOOL_PUSH_WEBPUSH_VAPID_PUBLIC_KEY:BBmB_e8GfENheH0Z4nlMQehWsBfX_KocGme7D5WVz1HlvRSyr1ac0ZwNrvFTPaZfFm5DnL19xVXnVqPh_6fe-8k}
       vapid-private-key: ${SCHOOL_PUSH_WEBPUSH_VAPID_PRIVATE_KEY:HdAFeqrTBoYFvaqTQ5CBQt0XKV0peD285mWsyKNlv14}
       subject: ${SCHOOL_PUSH_WEBPUSH_SUBJECT:mailto:dev@school.local}
+  translation:
+    # none: nothing is sent to a translation provider locally. To try one, set SCHOOL_TRANSLATION_PROVIDER=google (and
+    # SCHOOL_TRANSLATION_GOOGLE_API_KEY) or openai (SCHOOL_TRANSLATION_OPENAI_API_KEY, SCHOOL_TRANSLATION_OPENAI_MODEL) in your
+    # shell, never in a file, and use made-up text only.
+    provider: ${SCHOOL_TRANSLATION_PROVIDER:none}
   bootstrap:
     admin:
       phone: "+251900000001"      # sign in locally with this phone; the code is in the log

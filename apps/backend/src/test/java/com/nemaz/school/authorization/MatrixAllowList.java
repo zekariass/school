@@ -56,6 +56,11 @@ final class MatrixAllowList {
 				+ "calls it server to server and its HMAC signature or shared token is the credential (bearer headers are ignored), so there "
 				+ "is no persona to allow or deny; forged, replayed, oversized, unknown-provider and unsigned receipts and the rate limit are "
 				+ "tested in SmsReceiptTest");
+		// e-mail through ZeptoMail (docs/as-built/email-zeptomail.md)
+		publicEndpoint("POST /api/v1/email/webhooks/zeptomail", "public by design (SecurityConfig.PUBLIC_WEBHOOK_ENDPOINTS): the e-mail "
+				+ "provider calls it server to server and its HMAC-SHA256 signature over the raw body is the credential (bearer headers are "
+				+ "ignored), so there is no persona to allow or deny; forged, tampered, stale, wrong-algorithm, unsigned and oversized notices, "
+				+ "the bearer-less access and the fail-closed rate limit are tested in ZeptoMailWebhookTest, leaks in EmailNoSecretLeakTest");
 		// M45 online classroom
 		publicEndpoint("POST /api/v1/classroom/webhooks/realtimekit", "public by design (SecurityConfig.PUBLIC_WEBHOOK_ENDPOINTS): the video "
 				+ "provider calls it server to server and its RSA signature over the raw body is the credential (bearer headers are ignored), "

@@ -6,6 +6,7 @@ const CALENDAR_SETTING_IDS = {
   "calendar.reminder.event_minutes": "reminderEventMinutes",
   "calendar.reminder.parent_meeting_minutes": "reminderParentMeetingMinutes",
   "calendar.reminder.audience": "reminderAudience",
+  "calendar.translation.enabled": "translation",
 } as const;
 
 export type CalendarSettingId = (typeof CALENDAR_SETTING_IDS)[keyof typeof CALENDAR_SETTING_IDS];

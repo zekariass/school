@@ -4,7 +4,6 @@ import {
   HEADLINE_MAX,
   ageOf,
   authorLabel,
-  canOfferTranslation,
   isMine,
   overflowActions,
   photosHidden,
@@ -135,12 +134,5 @@ describe('small rules', () => {
     expect(photosHidden({ mediaWithheld: false, media: [] })).toBe(false);
     expect(photosWarning({ mediaWithheld: true, media: [{} as never] })).toBe(true);
     expect(photosHidden({ mediaWithheld: true, media: [{} as never] })).toBe(false);
-  });
-  it('offers translation only when on, with text in another language', () => {
-    expect(canOfferTranslation({ body: 'Hello', bodyLanguageCode: 'en' }, true, 'am')).toBe(true);
-    expect(canOfferTranslation({ body: 'Hello', bodyLanguageCode: 'en-GB' }, true, 'en')).toBe(false);
-    expect(canOfferTranslation({ body: 'Hello' }, true, 'en')).toBe(true);
-    expect(canOfferTranslation({ body: 'Hello', bodyLanguageCode: 'en' }, false, 'am')).toBe(false);
-    expect(canOfferTranslation({ body: '  ', bodyLanguageCode: 'en' }, true, 'am')).toBe(false);
   });
 });

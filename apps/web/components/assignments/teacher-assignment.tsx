@@ -30,8 +30,9 @@ import { GradebookSection } from "./gradebook";
 import { GroupsSection } from "./groups-section";
 import { ObjectiveList } from "./objectives";
 import { ReviewDialog } from "./review-dialog";
-import { useAssignment, useRoster } from "./use-assignments";
+import { useAssignment, useAssignmentTranslation, useRoster } from "./use-assignments";
 import { Notice } from "@/components/ui/notice";
+import { TranslateControl, TranslationFade } from "@/components/translation/translate-control";
 
 /**
  * A teacher's page for one assignment (inside the workspace): what was set, the buttons the API allows (`capabilities`), and,
@@ -66,6 +67,8 @@ function Page({ assignment }: { assignment: Assignment }) {
   const queryClient = useQueryClient();
   const router = useRouter();
   const actions = assignmentActions(assignment);
+  const translation = useAssignmentTranslation(assignment);
+  const shown = translation.shown;
   const [editing, setEditing] = useState(false);
   // Open for one student or group, or ("pick") with the teacher choosing one.
   const [extending, setExtending] = useState<ExtensionTarget | "pick" | null>(null);
@@ -110,7 +113,7 @@ function Page({ assignment }: { assignment: Assignment }) {
       </Link>
       <PageHeader
         icon={ClipboardListIcon}
-        title={assignment.title}
+        title={shown?.title ?? assignment.title}
         description={[t(`types.${assignment.assignmentType}`), assignment.subjectName, assignment.className].filter(Boolean).join(" · ")}
         actions={
           <>
@@ -175,11 +178,14 @@ function Page({ assignment }: { assignment: Assignment }) {
         {assignment.instructions ? (
           <div className="flex flex-col gap-1">
             <h2 className="text-heading">{t("detail.instructions")}</h2>
-            <p className="whitespace-pre-wrap" data-testid="assignment-instructions-text">
-              {assignment.instructions}
-            </p>
+            <TranslationFade translation={translation}>
+              <p className="whitespace-pre-wrap" lang={shown?.targetLanguage} data-testid="assignment-instructions-text">
+                {shown?.body ?? assignment.instructions}
+              </p>
+            </TranslationFade>
           </div>
         ) : null}
+        <TranslateControl translation={translation} caution />
         <FilesView files={assignment.files} label={t("detail.files")} />
       </section>
 

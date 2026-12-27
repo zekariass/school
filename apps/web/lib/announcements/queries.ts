@@ -152,6 +152,14 @@ export const withdrawAnnouncement = async (schoolId: string, announcementId: str
     }),
   );
 
+/** A translation of a published announcement: a person's translation for that language when there is one, else a machine's. */
+export const translateAnnouncement = async (schoolId: string, announcementId: string, language: string) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/announcements/{announcementId}/translation", {
+      params: { path: { schoolId, announcementId }, query: { language } },
+    }),
+  );
+
 export const markAnnouncementRead = async (schoolId: string, announcementId: string) =>
   ensureOk(await api().POST("/api/v1/schools/{schoolId}/announcements/{announcementId}/read", { params: { path: { schoolId, announcementId } } }));
 
