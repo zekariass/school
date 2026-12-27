@@ -12,6 +12,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
 import { brotliCompressSync, gzipSync } from "node:zlib";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -54,13 +55,28 @@ const shared = [...(build.rootMainFiles ?? [])];
 const APP_ENTRY = /^\[project\]\/(?:.*?\/)?apps\/web\/app\//;
 const appEntry = (key) => (APP_ENTRY.test(key) ? key.replace(APP_ENTRY, "") : null);
 
+/**
+ * The client reference manifest of one page. Next writes it as a script that registers the manifest on
+ * `globalThis.__RSC_MANIFEST` (a JSON literal up to 16.4; from 16.5 a small program that builds it from string tables), so the
+ * script is run in an empty context of its own (no require, no process, no file system) and the registered manifest is read.
+ */
+function readManifest(path) {
+  const sandbox = {};
+  sandbox.globalThis = sandbox;
+  try {
+    runInNewContext(readFileSync(path, "utf8"), sandbox, { timeout: 1000 });
+  } catch {
+    return null;
+  }
+  const registered = Object.values(sandbox.__RSC_MANIFEST ?? {});
+  return registered.length === 1 ? registered[0] : null;
+}
+
 /** Only the first (en) page of a route counts: `/en/x` and `/am/x` use the same chunks. */
 const rows = [];
 for (const manifestPath of walk(appDir)) {
-  const source = readFileSync(manifestPath, "utf8");
-  const body = /\]\s*=\s*(\{[\s\S]*\});?\s*$/.exec(source)?.[1];
-  if (!body) continue;
-  const manifest = JSON.parse(body);
+  const manifest = readManifest(manifestPath);
+  if (!manifest) continue;
   const pageKey = Object.keys(manifest.entryJSFiles ?? {}).find((k) => k.endsWith("/page"));
   if (!pageKey) continue;
   const pageEntry = appEntry(pageKey);

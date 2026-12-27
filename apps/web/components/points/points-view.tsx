@@ -1,7 +1,9 @@
 "use client";
 
-import { BarChart3Icon, MedalIcon, StarIcon, TrophyIcon } from "lucide-react";
+import { AwardIcon, BarChart3Icon, MedalIcon, StarIcon, TrophyIcon } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
+import { LoadingRows } from "@/components/console/states";
 import { PageHeader } from "@/components/school/page-header";
 import { RequirePermission } from "@/components/school/require-permission";
 import { useSchool } from "@/components/school/school-context";
@@ -11,6 +13,11 @@ import { BadgesManager } from "./badges-manager";
 import { PointsReport } from "./report-view";
 import { SkillsPanel } from "./skills-manager";
 import { pageContainerClass } from "@/components/school/page-header";
+
+/** The certificate editor is only for badge managers and only when its tab is opened: it is loaded then, not with the page. */
+const CertificatesTab = dynamic(() => import("@/components/certificates/certificates-tab").then((m) => m.CertificatesTab), {
+  loading: () => <LoadingRows rows={3} />,
+});
 
 /**
  * Points and badges of the school: the report (teachers for their classes, points readers for everything) and,
@@ -46,6 +53,12 @@ export function PointsView() {
               {t("page.tabs.badges")}
             </TabsTrigger>
           ) : null}
+          {access.canManage ? (
+            <TabsTrigger value="certificates" className="min-h-10 flex-none gap-2 px-4" data-testid="tab-certificates">
+              <AwardIcon aria-hidden className="size-4" />
+              {t("page.tabs.certificates")}
+            </TabsTrigger>
+          ) : null}
         </TabsList>
         {access.canSeeReport ? (
           <TabsContent value="report" className="pt-4">
@@ -60,6 +73,11 @@ export function PointsView() {
         {access.canManage ? (
           <TabsContent value="badges" className="pt-4">
             <BadgesManager />
+          </TabsContent>
+        ) : null}
+        {access.canManage ? (
+          <TabsContent value="certificates" className="pt-4">
+            <CertificatesTab />
           </TabsContent>
         ) : null}
       </Tabs>

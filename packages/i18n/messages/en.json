@@ -5822,6 +5822,79 @@
       "submitHint": "A reviewer will check your documents. You can change them again once it is decided.",
       "submitFailedTitle": "We couldn't send it",
       "submitFailed": "Please check your documents and try again."
+    },
+    "certificates": {
+      "title": "Certificate",
+      "loading": "Loading the certificate",
+      "preparing": "Preparing the certificate…",
+      "shareTitle": "Certificate",
+      "privacyNote": "Nothing is saved on this phone. The certificate is made when you press a button, and a PDF is deleted when you close the share sheet.",
+      "badges": {
+        "open": "Certificate",
+        "openLabel": "Open the certificate for {badge}"
+      },
+      "summary": {
+        "school": "School",
+        "student": "Student",
+        "badge": "Badge",
+        "awarded": "Awarded on",
+        "design": "Design",
+        "paper": "Paper",
+        "paperValue": "{size}, {orientation}"
+      },
+      "design": {
+        "classic": "Classic",
+        "ribbon": "Ribbon",
+        "stars": "Stars",
+        "modern": "Modern",
+        "plain": "Plain"
+      },
+      "paper": {
+        "a4": "A4",
+        "letter": "Letter"
+      },
+      "orientation": {
+        "landscape": "Landscape",
+        "portrait": "Portrait"
+      },
+      "language": {
+        "label": "Language of the certificate"
+      },
+      "actions": {
+        "print": "Print",
+        "share": "Save or share as PDF"
+      },
+      "offline": {
+        "title": "You need a connection",
+        "body": "Certificates are not kept on this phone. Connect to the internet and try again."
+      },
+      "off": {
+        "title": "Certificates are not switched on",
+        "body": "This school has not turned on printable certificates."
+      },
+      "notFound": {
+        "title": "Nothing here",
+        "body": "This certificate could not be found."
+      },
+      "errors": {
+        "loadTitle": "The certificate could not be loaded",
+        "loadBody": "Please try again.",
+        "pdfTitle": "The PDF could not be made",
+        "pdfBody": "Something went wrong while making the certificate. Please try again.",
+        "shareUnavailable": "This phone cannot share files."
+      },
+      "class": {
+        "title": "Certificates",
+        "open": "Print certificates",
+        "pickBadge": "Choose a badge",
+        "noBadges": "This school has no badges yet.",
+        "holders": "Students who hold this badge",
+        "includeLabel": "Print the certificate of {name}",
+        "emptyTitle": "Nobody holds this badge yet",
+        "emptyBody": "Certificates appear here when students in this class earn the badge.",
+        "truncated": "More students in this class hold this badge than one sheet can hold. Only the first are shown.",
+        "count": "Certificates to print: {count}"
+      }
     }
   },
   "schoolPicker": {
@@ -10923,7 +10996,8 @@
         "tabs": {
           "report": "Report",
           "skills": "Skills",
-          "badges": "Badges"
+          "badges": "Badges",
+          "certificates": "Certificates"
         }
       },
       "chart": {
@@ -10947,6 +11021,10 @@
         "undoWindow": {
           "title": "Undo window (seconds)",
           "description": "How long the person who gave points may undo them. 0 turns the quick undo off."
+        },
+        "certificatesFamilies": {
+          "title": "Families may print certificates",
+          "description": "Lets students and their guardians open and print their own badge certificates. Off by default; staff can always print."
         }
       },
       "search": "Search by name",
@@ -18848,6 +18926,257 @@
         "done": "Safeguarding lead designated.",
         "failed": "We couldn't designate this person."
       }
+    },
+    "certificates": {
+      "print": {
+        "title": "Certificate",
+        "intro": "Check the certificate, then print it. In the print window you can also save it as a PDF.",
+        "back": "Back",
+        "print": "Print",
+        "preparing": "Getting the pictures ready…",
+        "language": "Language of the certificate",
+        "languageHint": "The sentences on the certificate and the badge's name are written in this language.",
+        "tip": "Prints on one sheet, {size} {orientation}. In the print window, turn off headers and footers and choose no margins.",
+        "size": {
+          "A4": "A4",
+          "LETTER": "Letter"
+        },
+        "orientation": {
+          "LANDSCAPE": "landscape",
+          "PORTRAIT": "portrait"
+        },
+        "notFound": "This certificate is not here. The badge may not have been earned, or you may not be able to print it.",
+        "loadFailed": "The certificate could not be loaded."
+      },
+      "sheet": {
+        "title": "Print certificates",
+        "intro": "One certificate for each student who holds a badge, one to a page.",
+        "back": "Back to the class",
+        "badge": "Badge",
+        "chooseBadge": "Choose a badge",
+        "noBadges": "This school has no badges yet.",
+        "badgesFailed": "The badges could not be loaded.",
+        "holders": "{count, plural, one {# student holds this badge} other {# students hold this badge}}",
+        "all": "All",
+        "none": "None",
+        "truncated": "More students hold this badge than the {count} shown. Only these are printed.",
+        "print": "Print",
+        "printCount": "{count, plural, one {Print # certificate} other {Print # certificates}}",
+        "preparing": "Getting the pictures ready…",
+        "chooseSome": "Tick at least one student to print.",
+        "nobody": "Nobody in this class holds this badge yet.",
+        "preview": "Preview",
+        "previewNote": "The preview shows the first certificate. Every student's certificate is printed on its own page.",
+        "loadFailed": "The certificates could not be loaded."
+      },
+      "entry": {
+        "link": "Certificate",
+        "linkFor": "Certificate for the badge {badge}",
+        "print": "Print certificates"
+      },
+      "admin": {
+        "title": "Certificates",
+        "intro": "Print-ready certificates for the badges your students earn. Printing already works with the built-in design; make your own templates to use your school's colours, logo and signatures.",
+        "featureOff": "Certificates are not switched on for your school.",
+        "loadFailed": "The certificates could not be loaded.",
+        "families": {
+          "on": "Students and their guardians can open and print their own certificates.",
+          "off": "Only staff can print certificates. Students and guardians do not see the button.",
+          "unknown": "Whether students and guardians may print is decided by a school setting.",
+          "link": "Open the school settings"
+        },
+        "templates": {
+          "title": "Templates",
+          "intro": "A template sets the design, the words, your pictures and the signatures. A badge without a template of its own uses the default one.",
+          "new": "New template",
+          "empty": "Certificates already print with the built-in design. Make a template to use your own colours, words, logo and signatures.",
+          "default": "Default",
+          "active": "In use",
+          "inactive": "Not in use",
+          "summary": "{design}, {palette}, {size} {orientation}",
+          "badges": "{count, plural, =0 {No badges} one {# badge} other {# badges}}",
+          "edit": "Edit",
+          "editFor": "Edit {name}",
+          "loadFailed": "The templates could not be loaded."
+        },
+        "design": {
+          "CLASSIC": "Classic",
+          "RIBBON": "Rosette",
+          "STARS": "Stars",
+          "MODERN": "Modern",
+          "PLAIN": "Plain"
+        },
+        "palette": {
+          "GRAPE": "Grape",
+          "SKY": "Sky",
+          "MEADOW": "Meadow",
+          "SUNSHINE": "Sunshine",
+          "CORAL": "Coral",
+          "SLATE": "Slate"
+        },
+        "paper": {
+          "size": {
+            "A4": "A4",
+            "LETTER": "Letter"
+          },
+          "orientation": {
+            "LANDSCAPE": "Landscape",
+            "PORTRAIT": "Portrait"
+          }
+        }
+      },
+      "editor": {
+        "newTitle": "New certificate template",
+        "editTitle": "Edit template",
+        "back": "Back to the templates",
+        "previewTitle": "Preview",
+        "previewLanguage": "Preview language",
+        "previewNote": "A sample student and badge. Real certificates use the same design.",
+        "steps": {
+          "name": "Name",
+          "design": "Design",
+          "paper": "Paper",
+          "words": "Words",
+          "show": "What it shows",
+          "art": "Your pictures",
+          "signatures": "Signatures",
+          "badges": "Badges"
+        },
+        "name": "Template name",
+        "nameHint": "Only you see this name.",
+        "errors": {
+          "name": {
+            "required": "Give the template a name.",
+            "tooLong": "The name can have at most {max} characters."
+          },
+          "headline": {
+            "tooLong": "A headline can have at most {max} characters."
+          },
+          "presented": {
+            "tooLong": "This line can have at most {max} characters."
+          },
+          "closing": {
+            "tooLong": "The closing line can have at most {max} characters."
+          },
+          "signatureName": {
+            "required": "Every signature needs a name.",
+            "tooLong": "A name can have at most {max} characters."
+          },
+          "signatureTitle": {
+            "tooLong": "A title can have at most {max} characters."
+          },
+          "signatures": {
+            "tooMany": "A certificate has at most two signatures."
+          }
+        },
+        "default": "Use as the school's default",
+        "defaultHint": "Badges that have no template of their own print with it.",
+        "active": "In use",
+        "activeHint": "A template that is not in use is never printed. It keeps its badges.",
+        "designLabel": "Design",
+        "paletteLabel": "Colours",
+        "plainHint": "No decoration: made for your own background picture.",
+        "sizeLabel": "Paper size",
+        "orientationLabel": "Orientation",
+        "wordsIntro": "Leave a line empty to use the standard sentence of that language (shown in grey).",
+        "languageHeading": "In {language}",
+        "headline": "Headline",
+        "presented": "Line above the name",
+        "closing": "Closing line",
+        "options": {
+          "showLogo": "School logo",
+          "showSchoolName": "School name",
+          "showBadgeIcon": "Medal before the badge name",
+          "showBadgeDescription": "Badge description",
+          "showDate": "Award date"
+        },
+        "art": {
+          "background": "Background picture",
+          "emblem": "Seal or emblem",
+          "none": "None",
+          "hint": {
+            "BACKGROUND": "Use a picture in the shape of the page, with a light middle so the words can be read.",
+            "EMBLEM": "Use a seal or crest on a white background. White disappears when printed."
+          },
+          "empty": "No pictures of this kind yet. Add them in the picture library.",
+          "switchedOff": "{name} (switched off)"
+        },
+        "signature": {
+          "blockTitle": "Signature {number}",
+          "add": "Add a signature",
+          "remove": "Remove signature {number}",
+          "name": "Name",
+          "title": "Title in {language}",
+          "art": "Scanned signature",
+          "warning": "Everyone who can print this certificate can see the signature image.",
+          "none": "None",
+          "limit": "A certificate has at most two signatures.",
+          "empty": "No signatures: the certificate has none."
+        },
+        "badges": {
+          "intro": "Choose the badges that print with this template. A badge has one template.",
+          "usedBy": "Now on the template “{template}”: choosing it moves it here.",
+          "none": "This school has no badges yet.",
+          "loadFailed": "The badges could not be loaded."
+        },
+        "save": "Save",
+        "create": "Create template",
+        "cancel": "Cancel",
+        "saving": "Saving…",
+        "created": "Template created.",
+        "saved": "Template saved.",
+        "failed": "The template could not be saved.",
+        "invalid": "Some fields need a look: they are marked above."
+      },
+      "art": {
+        "title": "Picture library",
+        "intro": "Backgrounds, seals and scanned signatures that your templates can use.",
+        "add": "Add a picture",
+        "empty": "No pictures yet. Add a background, a seal or a scanned signature.",
+        "loadFailed": "The pictures could not be loaded.",
+        "kind": {
+          "BACKGROUND": "Background",
+          "EMBLEM": "Seal or emblem",
+          "SIGNATURE": "Signature"
+        },
+        "hint": {
+          "BACKGROUND": "A picture in the shape of the page (landscape or portrait, as in your template). Keep the middle light so the words can be read.",
+          "EMBLEM": "A seal or crest on a white background. White disappears when printed.",
+          "SIGNATURE": "A scan of the signature on a white background. White disappears when printed."
+        },
+        "signatureWarning": "Everyone who can print a certificate with this signature can see the image.",
+        "inUse": "In use",
+        "unused": "Not used",
+        "switchedOff": "Switched off",
+        "rename": "Rename",
+        "renameFor": "Rename {name}",
+        "renameTitle": "Rename the picture",
+        "activate": "Switch on",
+        "deactivate": "Switch off",
+        "activateFor": "Switch on {name}",
+        "deactivateFor": "Switch off {name}",
+        "delete": "Delete",
+        "deleteFor": "Delete {name}",
+        "deleteTitle": "Delete this picture?",
+        "deleteBody": "“{name}” is deleted for good. Pictures that a template uses cannot be deleted.",
+        "addTitle": "Add a picture",
+        "addIntro": "Choose what the picture is for, give it a name and upload it.",
+        "kindLabel": "What is it for?",
+        "name": "Name",
+        "nameRequired": "Give the picture a name.",
+        "nameTooLong": "The name can have at most {max} characters.",
+        "choose": "Choose a picture",
+        "change": "Choose another picture",
+        "remove": "Remove the picture",
+        "needsFile": "Upload a picture first.",
+        "uploaded": "The picture is uploaded.",
+        "addSubmit": "Add",
+        "added": "Picture added.",
+        "renamed": "Picture renamed.",
+        "switched": "Picture updated.",
+        "deleted": "Picture deleted.",
+        "failed": "That did not work."
+      }
     }
   },
   "family": {
@@ -23188,6 +23517,18 @@
         "CANCELLED": "Cancelled",
         "EXPIRED": "Deleted"
       }
+    }
+  },
+  "certificates": {
+    "defaults": {
+      "headline": "Certificate of Achievement",
+      "presented": "This certificate is proudly presented to",
+      "earned": "for earning the badge",
+      "awardedOn": "Awarded on {date}",
+      "documentTitle": "Certificate"
+    },
+    "sample": {
+      "studentName": "Student Name"
     }
   },
   "secondFactor": {
