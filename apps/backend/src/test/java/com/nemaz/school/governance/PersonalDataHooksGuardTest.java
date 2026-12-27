@@ -33,7 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PersonalDataHooksGuardTest {
 
 	/** Modules that hold no personal data, with the reason (reviewed: a change here needs the same care as a new hook). */
-	static final Map<String, String> NO_PERSONAL_DATA = Map.of(
+	static final Map<String, String> NO_PERSONAL_DATA = joined(Map.of(
 			"analytics", "daily per-school aggregates and per-country marketplace counts only (no person, no text: AnalyticsSchemaTest)",
 			"common", "the shared kernel: no tables",
 			"meta", "public platform metadata: no tables",
@@ -46,7 +46,21 @@ class PersonalDataHooksGuardTest {
 			"sms", "delivery ledger: provider, country, status and error codes, a masked number (country and last digits only, never the full number, code or text: SmsHardeningTest) "
 					+ "and no user id; rows are purged by sms.retention",
 			"tenancy", "organizations, schools, campuses, holidays and settings (actor ids only, no personal values)",
-			"schoolbilling", "what a school pays the platform: per-school discounts (percentage, reason code, the platform's note about the school), ids, amounts and dates; the only links to people are the platform billing staff who created or revoked a discount, kept as accounting records like the billing module's invoices (M31)");
+			"schoolbilling", "what a school pays the platform: per-school discounts (percentage, reason code, the platform's note about the school), ids, amounts and dates; the only links to people are the platform billing staff who created or revoked a discount, kept as accounting records like the billing module's invoices (M31)"),
+			Map.of(
+					"translation", "the machine-translation cache (content_translations) holds copies of other modules' items, keyed by the item, never by a "
+					+ "person: it goes with its item, deleted by the owner's hook (feed and messaging delete their rows; announcements, school events "
+					+ "and assignments are school records a person's erasure keeps; parent meetings and personal events are never translated) and "
+					+ "purged after 90 days (TranslationCacheRetention)"));
+
+	@SafeVarargs
+	private static Map<String, String> joined(Map<String, String>... parts) {
+		Map<String, String> all = new java.util.TreeMap<>();
+		for (Map<String, String> part : parts) {
+			all.putAll(part);
+		}
+		return Map.copyOf(all);
+	}
 
 	/**
 	 * Tables that reference a person (an account, a student, a teacher or a guardian profile) and are not named by the source of a
