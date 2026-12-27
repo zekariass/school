@@ -12,4 +12,8 @@ export const notificationKeys = {
   inboxAll: ["notifications", "inbox"] as const,
   preferences: ["notifications", "preferences"] as const,
   settings: ["notifications", "settings"] as const,
+  /** Whether browser push is on at the server, and the VAPID public key (public by design). */
+  webPushConfig: ["notifications", "web-push-config"] as const,
+  /** The person's phones and browsers that get notifications (no tokens or keys). */
+  devices: ["notifications", "push-devices"] as const,
 };

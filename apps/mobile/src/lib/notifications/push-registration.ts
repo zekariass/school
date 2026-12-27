@@ -21,15 +21,18 @@ export function decideRegistration({ permission, projectId, platform }: Registra
 
 /**
  * The in-app explanation card comes before the OS prompt: shown to a signed-in user who has not
- * been asked yet and has not dismissed it. Never at launch, never in a developer preview.
+ * been asked yet and has not dismissed it. Never at launch, never in a developer preview, and never in a build that cannot
+ * register for push (no EAS project id): asking for the permission there would promise notifications that never come.
  */
 export function shouldShowPushCard(input: {
   signedIn: boolean;
   preview: boolean;
   permission: PermissionState | null;
   dismissed: boolean;
+  /** `pushAvailable(projectId)`: whether this build can register at all. */
+  available: boolean;
 }): boolean {
-  return input.signedIn && !input.preview && !input.dismissed && input.permission === 'undetermined';
+  return input.available && input.signedIn && !input.preview && !input.dismissed && input.permission === 'undetermined';
 }
 
 /** The Expo push token format the API accepts. */

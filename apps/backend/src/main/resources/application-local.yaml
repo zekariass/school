@@ -110,6 +110,12 @@ school:
     invite-base-url: ${SCHOOL_GUARDIANS_INVITE_BASE_URL:http://localhost:3100}
   push:
     provider: ${SCHOOL_PUSH_PROVIDER:log}   # "log" prints pushes; SCHOOL_PUSH_PROVIDER=expo sends real ones
+    webpush:
+      # Development VAPID key pair (in the repository, not a secret; refused by DeploymentConfigValidator in any deployed
+      # profile): browser push works on localhost. Delete both lines to switch browser push off locally.
+      vapid-public-key: ${SCHOOL_PUSH_WEBPUSH_VAPID_PUBLIC_KEY:BBmB_e8GfENheH0Z4nlMQehWsBfX_KocGme7D5WVz1HlvRSyr1ac0ZwNrvFTPaZfFm5DnL19xVXnVqPh_6fe-8k}
+      vapid-private-key: ${SCHOOL_PUSH_WEBPUSH_VAPID_PRIVATE_KEY:HdAFeqrTBoYFvaqTQ5CBQt0XKV0peD285mWsyKNlv14}
+      subject: ${SCHOOL_PUSH_WEBPUSH_SUBJECT:mailto:dev@school.local}
   bootstrap:
     admin:
       phone: "+251900000001"      # sign in locally with this phone; the code is in the log

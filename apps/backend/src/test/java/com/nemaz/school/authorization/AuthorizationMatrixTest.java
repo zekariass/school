@@ -458,6 +458,10 @@ class AuthorizationMatrixTest {
 				(f) -> Map.of("platform", "ANDROID", "provider", "EXPO", "token",
 						"ExponentPushToken[" + Ids.newId().toString().replace("-", "") + "]"),
 				allow(200, EVERY_ACTIVE_PERSONA)));
+		cases.add(new Case("GET my push devices", HttpMethod.GET, (f) -> "/api/v1/me/push-devices", null,
+				allow(200, EVERY_ACTIVE_PERSONA)));
+		cases.add(new Case("GET browser push config", HttpMethod.GET, (f) -> "/api/v1/me/push-devices/web-config", null,
+				allow(200, EVERY_ACTIVE_PERSONA)));
 		cases.add(new Case("DELETE a (somebody else's) push device", HttpMethod.DELETE,
 				(f) -> "/api/v1/me/push-devices/" + UUID.randomUUID(), null, allow(404, EVERY_ACTIVE_PERSONA), 404));
 		cases.add(new Case("POST realtime ticket", HttpMethod.POST, (f) -> "/api/v1/realtime/tickets", null,

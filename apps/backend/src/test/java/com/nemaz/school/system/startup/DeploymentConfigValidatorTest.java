@@ -412,6 +412,46 @@ class DeploymentConfigValidatorTest {
 				"SCHOOL_MEDIA_SCANNER_PROVIDER must be");
 	}
 
+	/** A well-formed (but meaningless) pair: 65 and 32 bytes of base64url, not the development key. */
+	private static void webPush(MockEnvironment env, String publicKey, String privateKey, String subject) {
+		env.setProperty("school.push.webpush.vapid-public-key", publicKey);
+		env.setProperty("school.push.webpush.vapid-private-key", privateKey);
+		env.setProperty("school.push.webpush.subject", subject);
+	}
+
+	private static final String PUBLIC_65 = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(new byte[65]);
+
+	private static final String PRIVATE_32 = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(new byte[32]);
+
+	@Test
+	void browserPushIsOptionalButAConfiguredPairMustBeWellFormedAndNotTheRepositoryKey() {
+		// off: nothing to check
+		assertThat(problems("prod", (env) -> {
+		})).isEmpty();
+		assertThat(problems("prod", (env) -> webPush(env, PUBLIC_65, PRIVATE_32, "mailto:ops@school.example"))).isEmpty();
+		assertThat(problems("staging", (env) -> webPush(env, PUBLIC_65, PRIVATE_32, "https://school.example/contact")))
+			.isEmpty();
+		// half a pair
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.push.webpush.vapid-public-key", PUBLIC_65)),
+				"SCHOOL_PUSH_WEBPUSH_VAPID_PUBLIC_KEY and SCHOOL_PUSH_WEBPUSH_VAPID_PRIVATE_KEY must be set together");
+		// the development pair of application-local.yaml is public
+		assertSingleProblem(problems("prod", (env) -> webPush(env,
+				"BBmB_e8GfENheH0Z4nlMQehWsBfX_KocGme7D5WVz1HlvRSyr1ac0ZwNrvFTPaZfFm5DnL19xVXnVqPh_6fe-8k", PRIVATE_32,
+				"mailto:ops@school.example")), "development key that ships in the repository");
+		// wrong lengths, a missing or unusable subject
+		assertSingleProblem(problems("prod", (env) -> webPush(env, "AAAA", PRIVATE_32, "mailto:ops@school.example")),
+				"SCHOOL_PUSH_WEBPUSH_VAPID_PUBLIC_KEY must be the 65 byte");
+		assertSingleProblem(problems("prod", (env) -> webPush(env, PUBLIC_65, "AAAA", "mailto:ops@school.example")),
+				"SCHOOL_PUSH_WEBPUSH_VAPID_PRIVATE_KEY must be the 32 byte");
+		assertSingleProblem(problems("prod", (env) -> webPush(env, PUBLIC_65, PRIVATE_32, "ops@school.example")),
+				"SCHOOL_PUSH_WEBPUSH_SUBJECT must be");
+		assertSingleProblem(problems("prod", (env) -> webPush(env, PUBLIC_65, PRIVATE_32, "http://school.example")),
+				"SCHOOL_PUSH_WEBPUSH_SUBJECT must be");
+		// a problem never echoes the key
+		assertThat(String.join("\n", problems("prod", (env) -> webPush(env, "not base64!", PRIVATE_32, "mailto:a@b.example"))))
+			.doesNotContain("not base64!");
+	}
+
 	@Test
 	void logPushIsRefusedInProductionAndNeedsAnExplicitFlagInStaging() {
 		assertSingleProblem(problems("prod", (env) -> {

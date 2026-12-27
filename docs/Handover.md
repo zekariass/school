@@ -292,7 +292,8 @@ Secrets (generate them; never reuse a development value):
 | `TUNNEL_TOKEN` | Cloudflare tunnel |
 | `SCHOOL_SMS_SECRET_*` (one per SMS provider key, named in the console) | SMS providers |
 | `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | email |
-| `EXPO_ACCESS_TOKEN` | push notifications |
+| `EXPO_ACCESS_TOKEN` | push notifications (phones) |
+| `SCHOOL_PUSH_WEBPUSH_VAPID_PRIVATE_KEY` (with the public key and `SCHOOL_PUSH_WEBPUSH_SUBJECT`) | push notifications (browsers) |
 | `SCHOOL_PAYMENTS_CHAPA_SECRET_KEY`, `SCHOOL_PAYMENTS_CHAPA_WEBHOOK_SECRET` | Chapa |
 | `SCHOOL_PAYMENTS_ARIFPAY_API_KEY`, `SCHOOL_PAYMENTS_ARIFPAY_WEBHOOK_SECRET` | ArifPay |
 | `SENTRY_DSN` | error tracking |

@@ -1,6 +1,7 @@
 import { examDeviceKeys } from "@/lib/exams/student/device-keys";
 import { liveExams } from "@/lib/exams/student/live";
 import { forgetPayment } from "@/lib/payments/return-memory";
+import { releaseBrowserPushAtSignOut } from "@/lib/web-push/client";
 
 const EXAM_SEND_MS = 5000;
 
@@ -13,6 +14,8 @@ export async function signOut(locale: string, confirmUnsent: () => Promise<boole
   await liveExams.send(EXAM_SEND_MS);
   if (liveExams.unsaved() && !(await confirmUnsent())) return false;
   liveExams.abandonAll();
+  // Stop browser notifications to this browser while the session still works (removes the device, drops the subscription).
+  await releaseBrowserPushAtSignOut();
   try {
     await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
   } catch {

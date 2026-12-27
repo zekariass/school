@@ -6,12 +6,17 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 import com.nemaz.school.notifications.domain.PushSender;
 import com.nemaz.school.notifications.domain.PushSender.PushMessage;
 import com.nemaz.school.notifications.domain.PushSender.PushResult;
+import com.nemaz.school.notifications.domain.PushSender.WebKeys;
 import com.nemaz.school.notifications.infrastructure.DeliveryStore;
 import com.nemaz.school.notifications.infrastructure.DeliveryStore.DeliveryJob;
+import com.nemaz.school.notifications.infrastructure.NotificationStore;
 import com.nemaz.school.notifications.infrastructure.PushDeviceStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,10 +39,14 @@ class PushDispatcher {
 
 	private final PushDeviceStore devices;
 
+	private final NotificationStore notifications;
+
 	private final Clock clock;
 
-	PushDispatcher(PushSender sender, DeliveryStore deliveries, PushDeviceStore devices, Clock clock) {
+	PushDispatcher(PushSender sender, DeliveryStore deliveries, PushDeviceStore devices, NotificationStore notifications,
+			Clock clock) {
 		this.sender = sender;
+		this.notifications = notifications;
 		this.deliveries = deliveries;
 		this.devices = devices;
 		this.clock = clock;
@@ -60,7 +69,13 @@ class PushDispatcher {
 		if (sendable.isEmpty()) {
 			return;
 		}
-		List<PushMessage> messages = sendable.stream().map(PushDispatcher::message).toList();
+		Set<UUID> phoneUsers = sendable.stream()
+			.filter((job) -> !"WEBPUSH".equals(job.provider()))
+			.map(DeliveryJob::userId)
+			.collect(Collectors.toSet());
+		// the phone's icon shows the unread count of the inbox as it is now (a browser has no badge)
+		Map<UUID, Integer> unread = this.notifications.unreadCounts(phoneUsers);
+		List<PushMessage> messages = sendable.stream().map((job) -> message(job, unread.get(job.userId()))).toList();
 		List<PushResult> results;
 		try {
 			results = this.sender.send(messages);
@@ -89,10 +104,11 @@ class PushDispatcher {
 		}
 	}
 
-	private static PushMessage message(DeliveryJob job) {
+	private static PushMessage message(DeliveryJob job, Integer unread) {
 		Map<String, Object> data = new LinkedHashMap<>(job.data());
 		data.put("notificationId", job.notificationId().toString());
-		return new PushMessage(job.provider(), job.token(), job.title(), job.body(), data, job.urgent());
+		WebKeys keys = "WEBPUSH".equals(job.provider()) ? new WebKeys(job.webP256dh(), job.webAuth()) : null;
+		return new PushMessage(job.provider(), job.token(), job.title(), job.body(), data, job.urgent(), unread, keys);
 	}
 
 }

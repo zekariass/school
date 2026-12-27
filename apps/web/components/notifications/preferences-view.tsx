@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 import { ChannelPrefsCard } from "@/components/announcements/channel-prefs-card";
+import { BrowserPushCard } from "@/components/notifications/browser-push-card";
 import { ErrorNotice, LoadingRows } from "@/components/console/states";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -120,6 +121,7 @@ export function PreferencesView() {
         ))
       )}
 
+      <BrowserPushCard />
       <QuietHoursCard />
       <ChannelPrefsCard />
     </div>

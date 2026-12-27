@@ -3,7 +3,8 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { ArchiveIcon, CheckCheckIcon, CheckIcon, SettingsIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { getBrowserApi } from "@/lib/api-client";
 import { unwrap } from "@/lib/api-error";
 import { dedupePages } from "@/lib/notifications/cache";
 import { notificationKeys, PAGE_LIMIT } from "@/lib/notifications/keys";
+import { openRequestId } from "@/lib/web-push/browser";
 import type { NotificationPage } from "@/lib/notifications/types";
 import { cn } from "@/lib/utils";
 import { NotificationContent } from "./notification-item";
@@ -47,6 +49,20 @@ export function NotificationsView() {
 
   const items = query.data?.pages.flatMap((p) => p.items) ?? [];
   const hasUnread = items.some((i) => !i.readAt);
+
+  // A click on a browser notification opens `/notifications?open={id}` (public/sw.js): do what a click on that item does.
+  const openId = openRequestId(useSearchParams().get("open"));
+  const handledOpen = useRef<string | null>(null);
+  useEffect(() => {
+    if (!openId || handledOpen.current === openId || !query.data || unreadOnly) return;
+    handledOpen.current = openId;
+    const item = query.data.pages.flatMap((p) => p.items).find((i) => i.id === openId);
+    // the id leaves the address at once; a notification beyond the first page is simply not opened
+    const url = new URL(window.location.href);
+    url.searchParams.delete("open");
+    window.history.replaceState(window.history.state, "", url);
+    if (item) void actions.open(item);
+  }, [openId, query.data, unreadOnly, actions]);
 
   return (
     <div className="flex flex-col gap-6">

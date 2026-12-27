@@ -440,6 +440,7 @@
         "pushOn": "Notifications are turned on for this phone.",
         "pushUndetermined": "Allow notifications to get news on this phone even when the app is closed.",
         "pushDenied": "Notifications are turned off for this phone. You can turn them on in the phone settings.",
+        "pushUnavailable": "This version of the app cannot send notifications to this phone. The messages and news are still in the app.",
         "allow": "Turn on notifications",
         "openSettings": "Open phone settings",
         "preferencesTitle": "What to be notified about",
@@ -463,7 +464,9 @@
       "cardTitle": "Stay in the loop",
       "cardBody": "Allow notifications to hear about messages, announcements and school news, even when the app is closed. You can change this any time in Settings.",
       "cardAllow": "Allow notifications",
-      "cardLater": "Not now"
+      "cardLater": "Not now",
+      "channelDefault": "General",
+      "channelUrgent": "Urgent and safety"
     },
     "dev": {
       "title": "Role preview",
@@ -8841,6 +8844,31 @@
         "cleared": "Quiet hours turned off.",
         "incomplete": "Choose both a start and an end time.",
         "off": "Quiet hours are off."
+      }
+    },
+    "browser": {
+      "title": "Notifications in this browser",
+      "hint": "Get the same notifications on this computer or phone while the site is closed. They follow the choices and quiet hours on this page.",
+      "turnOn": "Turn on browser notifications",
+      "turnOff": "Turn off browser notifications",
+      "on": "Browser notifications are on for this browser.",
+      "off": "Browser notifications are off for this browser.",
+      "blocked": "This browser is blocking notifications from this site. You can allow them in the browser's site settings.",
+      "unsupported": "This browser cannot show notifications from this site. On an iPhone or iPad, add the site to your Home Screen first.",
+      "enabled": "Browser notifications are on.",
+      "disabled": "Browser notifications are off.",
+      "enableFailed": "We couldn't turn notifications on. Please try again.",
+      "disableFailed": "We couldn't turn notifications off. Please try again.",
+      "devices": {
+        "title": "Devices that get notifications",
+        "loadFailed": "We couldn't load your devices.",
+        "empty": "No phone or browser is set up for notifications yet.",
+        "phone": "Phone",
+        "browser": "Browser",
+        "added": "Added {date}",
+        "remove": "Remove {name}",
+        "removed": "Device removed.",
+        "removeFailed": "We couldn't remove that device. Please try again."
       }
     },
     "test": {

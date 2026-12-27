@@ -1,5 +1,6 @@
 package com.nemaz.school;
 
+import com.nemaz.school.support.TestVapidKeys;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.flyway.autoconfigure.FlywayConnectionDetails;
 import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
@@ -114,6 +115,14 @@ public class TestcontainersConfiguration {
 	DynamicPropertyRegistrar storageProperties(@Qualifier("seaweedContainer") GenericContainer<?> seaweed) {
 		return (properties) -> properties.add("school.storage.endpoint",
 				() -> "http://" + seaweed.getHost() + ":" + seaweed.getMappedPort(8333));
+	}
+
+	@Bean
+	DynamicPropertyRegistrar webPushKeys() {
+		return (properties) -> {
+			properties.add("school.push.webpush.vapid-public-key", () -> TestVapidKeys.PUBLIC);
+			properties.add("school.push.webpush.vapid-private-key", () -> TestVapidKeys.PRIVATE);
+		};
 	}
 
 }

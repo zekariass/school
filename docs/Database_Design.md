@@ -1462,7 +1462,9 @@ create table notification_deliveries (
   last_error          text,
   queued_at           timestamptz not null default now(),
   sent_at             timestamptz,
-  delivered_at        timestamptz
+  delivered_at        timestamptz,
+  receipt_state       text,                      -- (V88_01) OK|ERROR|EXPIRED; NULL while an Expo receipt is awaited
+  receipt_checked_at  timestamptz
 );
 
 create table notification_preferences (
@@ -1491,6 +1493,8 @@ create table push_devices (                      -- also the device identity for
   app_version         text,
   device_model        text,
   locale              text,
+  web_p256dh          text,                      -- (V88_01) WEBPUSH only: the browser's public key (RFC 8291)
+  web_auth            text,                      -- (V88_01) WEBPUSH only: the 16 byte authentication secret
   created_at          timestamptz not null default now(),
   last_seen_at        timestamptz,
   revoked_at          timestamptz
@@ -1500,6 +1504,7 @@ create table push_devices (                      -- also the device identity for
 **As built (M2b, `V2_10__notifications`, seed `R__50_notification_types`):** deviations from the DDL above.
 - `push_devices.session_family_id uuid` replaces `auth_session_id`. `auth_sessions` has one row per refresh token and a new row on every refresh, so its id changes constantly; the token family id (the access token's `sid` claim) is the stable identity of a sign-in. It has no foreign key (the family id is not unique in `auth_sessions`). Devices are revoked (`revoked_at`) when their family is revoked (`SessionsRevoked`); the row stays because `notification_deliveries` refers to it. `push_token` is `not null unique`: a token that appears again belongs to the new registrant (the phone changed hands) and becomes active again.
 - `notification_deliveries.last_attempt_at` drives the retry back-off (1 minute after the first failure, 5 after the second, at most 3 attempts). Two partial unique indexes (`notification_id, push_device_id` where a device is set, `notification_id, channel` where not) make fan-out idempotent. `notification_id` cascades on delete. IN_APP needs no delivery row (the `notifications` row is the in-app record); EMAIL and SMS rows are not written yet. `SUPPRESSED` rows record `PREFERENCE` (type pushed by default, user opted out), `NO_DEVICE` (no row per device), `QUIET_HOURS` (per device) and `BLOCKED` (pending push of a device that moved to another user).
+- **Push completion (`V88_01__push_receipts_web_push`):** `notification_deliveries.provider_message_id` holds the Expo ticket id; the receipt job (`notifications.push-receipts`) polls `getReceipts` 15 minutes to 24 hours after `sent_at`, sets DELIVERED (`receipt_state` OK) or a final FAILED (`receipt_state` ERROR, never retried; `MessageRateExceeded` leaves `receipt_state` NULL so the retry job sends it again), marks rows without a receipt after 24 hours `EXPIRED` (still SENT: accepted, outcome unknown) and clears the ticket id of finished rows after 3 days. `push_devices.web_p256dh` / `web_auth` are the keys of a browser subscription (WEBPUSH rows only, a CHECK pairs them with the provider; revoked rows are exempt); the subscription endpoint URL is `push_token`, a capability. The WEBPUSH rows that existed before the keys were revoked by the migration.
 - `notifications` is a plain table for now. Monthly partitioning (and then `PRIMARY KEY (id, created_at)`) waits until volume needs it. Indexes: inbox `(user_id, created_at desc, id desc) where archived_at is null` (keyset order), unread `(user_id) where archived_at is null and read_at is null`, and `(user_id, type_code, source_type, source_id)` for idempotent listeners.
 - `notification_preferences.channel` and `notification_types.category` carry CHECKs; `IN_APP` is a channel value but is always on (the API refuses to switch it off). `user_notification_settings` has a CHECK that quiet hours are both set or both null; `digest_mode` is `OFF` only for now.
 - `notification_types` is code-owned (`R__50_notification_types.sql`, `ON CONFLICT DO UPDATE`); user-facing labels, titles and bodies are message keys `notification.<code in lower case>.label|title|body` in `messages*.properties`, rendered per recipient when the notification is written (the stored `title` and `body` are already in the recipient's language).

@@ -164,6 +164,7 @@ public final class DeploymentConfigValidator {
 				// d46 school payouts
 				settlementEncryptionKeys();
 				providers();
+				webPush();
 				invitations();
 				storage();
 				malwareScanner();
@@ -659,6 +660,51 @@ public final class DeploymentConfigValidator {
 			// an unreadable map counts as no keys
 		}
 		return keys;
+	}
+
+	/** The development VAPID public key of application-local.yaml (it is in the repository): never deployed. */
+	private static final String KNOWN_VAPID_PUBLIC_KEY =
+			"BBmB_e8GfENheH0Z4nlMQehWsBfX_KocGme7D5WVz1HlvRSyr1ac0ZwNrvFTPaZfFm5DnL19xVXnVqPh_6fe-8k";
+
+	/**
+	 * Browser push is optional: with no VAPID key pair it is off and the web hides the option. A configured pair must be
+	 * complete and well formed (the 65 byte uncompressed P-256 public key and the 32 byte private scalar, base64url), come
+	 * with a {@code mailto:} or {@code https:} subject, and not be the development pair that ships in the repository.
+	 * (The application start then also checks that the two halves belong together.) Values are never echoed.
+	 */
+	private void webPush() {
+		String publicKey = text("school.push.webpush.vapid-public-key");
+		String privateKey = text("school.push.webpush.vapid-private-key");
+		String subject = text("school.push.webpush.subject");
+		if (publicKey == null && privateKey == null) {
+			return;
+		}
+		if (publicKey == null || privateKey == null) {
+			problem("SCHOOL_PUSH_WEBPUSH_VAPID_PUBLIC_KEY", "and SCHOOL_PUSH_WEBPUSH_VAPID_PRIVATE_KEY must be set together");
+			return;
+		}
+		if (KNOWN_VAPID_PUBLIC_KEY.equals(publicKey)) {
+			problem("SCHOOL_PUSH_WEBPUSH_VAPID_PUBLIC_KEY", "is the development key that ships in the repository; generate a "
+					+ "key pair for this environment");
+		}
+		else if (base64UrlLength(publicKey) != 65) {
+			problem("SCHOOL_PUSH_WEBPUSH_VAPID_PUBLIC_KEY", "must be the 65 byte uncompressed P-256 public key, base64url");
+		}
+		if (base64UrlLength(privateKey) != 32) {
+			problem("SCHOOL_PUSH_WEBPUSH_VAPID_PRIVATE_KEY", "must be the 32 byte P-256 private key, base64url");
+		}
+		if (subject == null || !(subject.startsWith("mailto:") || subject.startsWith("https://"))) {
+			problem("SCHOOL_PUSH_WEBPUSH_SUBJECT", "must be a mailto: or https: contact for the push services");
+		}
+	}
+
+	private static int base64UrlLength(String value) {
+		try {
+			return java.util.Base64.getUrlDecoder().decode(value).length;
+		}
+		catch (IllegalArgumentException ex) {
+			return -1;
+		}
 	}
 
 	private void providers() {

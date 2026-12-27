@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.nemaz.school.notifications.domain.PushReceiptSource;
 import com.nemaz.school.notifications.domain.PushSender;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,6 +15,7 @@ import tools.jackson.databind.json.JsonMapper;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
@@ -21,10 +23,17 @@ import org.springframework.web.client.RestClientException;
  * Sends through the Expo push service: {@code POST <base>/--/api/v2/push/send}, JSON, at most 100
  * messages per request. Per message, a ticket with {@code status: ok} is SENT (its {@code id}
  * is kept for receipts), {@code details.error = DeviceNotRegistered} marks the token dead, any
- * other error is a retryable failure. Receipts ({@code /getReceipts}) are not polled yet, so
- * SENT means "accepted by Expo", not "delivered to the phone".
+ * other error is a retryable failure. SENT therefore means "accepted by Expo"; the receipt job later reads
+ * {@link #fetch} ({@code POST <base>/--/api/v2/push/getReceipts}, at most 1,000 ids) to learn whether APNs or FCM
+ * accepted it. Urgent messages go with high priority on the Android channel {@value #URGENT_CHANNEL}, the others on
+ * {@value #DEFAULT_CHANNEL}; the phone creates both channels at start (Expo shows nothing on a channel that does not
+ * exist).
  */
-public class ExpoPushSender implements PushSender {
+public class ExpoPushSender implements PushSender, PushReceiptSource {
+
+	public static final String DEFAULT_CHANNEL = "default";
+
+	public static final String URGENT_CHANNEL = "urgent";
 
 	static final int BATCH_SIZE = 100;
 
@@ -98,9 +107,63 @@ public class ExpoPushSender implements PushSender {
 		}
 		payload.put("data", m.data());
 		payload.put("sound", "default");
-		payload.put("channelId", "default");
+		payload.put("channelId", m.urgent() ? URGENT_CHANNEL : DEFAULT_CHANNEL);
 		payload.put("priority", m.urgent() ? "high" : "default");
+		if (m.badge() != null) {
+			payload.put("badge", m.badge());
+		}
 		return payload;
+	}
+
+	@Override
+	public Map<String, Receipt> fetch(List<String> ticketIds) {
+		if (ticketIds.isEmpty()) {
+			return Map.of();
+		}
+		if (ticketIds.size() > MAX_IDS) {
+			throw new IllegalArgumentException("at most " + MAX_IDS + " receipts per request");
+		}
+		String response;
+		try {
+			response = this.client.post()
+				.uri("/--/api/v2/push/getReceipts")
+				.contentType(MediaType.APPLICATION_JSON)
+				.body(this.json.writeValueAsString(Map.of("ids", ticketIds)))
+				.retrieve()
+				.body(String.class);
+		}
+		catch (HttpClientErrorException ex) {
+			throw new ReceiptUnavailableException("expo_receipts_http_" + ex.getStatusCode().value(),
+					ex.getStatusCode().value() == 429);
+		}
+		catch (RestClientException ex) {
+			throw new ReceiptUnavailableException("expo_receipts_http: " + ex.getClass().getSimpleName(), false);
+		}
+		JsonNode data;
+		try {
+			data = this.json.readTree(response).get("data");
+		}
+		catch (RuntimeException ex) {
+			throw new ReceiptUnavailableException("expo_receipts_invalid", false);
+		}
+		if (data == null || !data.isObject()) {
+			throw new ReceiptUnavailableException("expo_receipts_invalid", false);
+		}
+		Map<String, Receipt> receipts = new LinkedHashMap<>();
+		for (String id : ticketIds) {
+			JsonNode receipt = data.get(id);
+			if (receipt == null || receipt.isNull()) {
+				continue;
+			}
+			if ("ok".equals(text(receipt, "status"))) {
+				receipts.put(id, new Receipt(true, null));
+				continue;
+			}
+			JsonNode details = receipt.get("details");
+			String error = (details != null) ? text(details, "error") : null;
+			receipts.put(id, new Receipt(false, truncate((error != null) ? error : "error")));
+		}
+		return receipts;
 	}
 
 	private static List<PushResult> parse(List<PushMessage> batch, JsonNode response) {
