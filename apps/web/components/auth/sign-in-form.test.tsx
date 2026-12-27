@@ -1,8 +1,10 @@
 import { messages } from "@school/i18n";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { CodeStep, DestinationStep } from "@/app/[locale]/(auth)/sign-in/sign-in-form";
+import { metaQuery } from "@/lib/meta-query";
 
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
@@ -17,18 +19,24 @@ vi.mock("@/components/use-phone-country", () => ({
 }));
 
 const en = messages.en;
-const wrap = (node: React.ReactNode) =>
-  renderToStaticMarkup(
-    <NextIntlClientProvider locale="en" messages={en}>
-      {node}
-    </NextIntlClientProvider>,
+/** `GET /meta` answered: email codes are offered only while the server can send email. */
+const wrap = (node: React.ReactNode, emailDeliveryAvailable = true) => {
+  const client = new QueryClient();
+  client.setQueryData(metaQuery.queryKey, { emailDeliveryAvailable } as never);
+  return renderToStaticMarkup(
+    <QueryClientProvider client={client}>
+      <NextIntlClientProvider locale="en" messages={en}>
+        {node}
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
   );
+};
 /** The markup writes an apostrophe as an entity. */
 const esc = (text: string) => text.replaceAll("'", "&#x27;");
 const noop = () => undefined;
 
-const form = (method: "phone" | "email") =>
-  wrap(<DestinationStep method={method} onMethodChange={noop} onSent={noop} onUsePassword={noop} />);
+const form = (method: "phone" | "email", emailDeliveryAvailable = true) =>
+  wrap(<DestinationStep method={method} onMethodChange={noop} onSent={noop} onUsePassword={noop} />, emailDeliveryAvailable);
 
 const code = (destination: React.ComponentProps<typeof CodeStep>["step"]["destination"]) =>
   wrap(
@@ -47,6 +55,13 @@ describe("the sign-in form", () => {
     expect(html).not.toContain('type="email"');
     expect(html).toContain(en.auth.useEmail);
     expect(html).not.toContain(en.auth.usePhone);
+  });
+
+  it("offers no email when the server cannot send email (GET /meta), and still lets an email form go back", () => {
+    const html = form("phone", false);
+    expect(html).toContain('type="tel"');
+    expect(html).not.toContain(en.auth.useEmail);
+    expect(form("email", false)).toContain(en.auth.usePhone);
   });
 
   it("swaps the phone field for an email field", () => {

@@ -2,12 +2,14 @@
 
 import { BackpackIcon, KeyRoundIcon, LockKeyholeIcon, MailIcon, MessageSquareTextIcon, SmartphoneIcon } from "lucide-react";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { OTP_LENGTH } from "@school/validation/constants";
 import type { FieldError } from "@school/validation";
 import { PhoneCountryPicker } from "@/components/phone-country-picker";
 import { usePhoneCountry } from "@/components/use-phone-country";
+import { metaQuery } from "@/lib/meta-query";
 import { Button } from "@/components/ui/button";
 import { AuthCardTitle } from "@/components/auth/auth-card-title";
 import { CodeSlots } from "@/components/auth/code-slots";
@@ -168,6 +170,8 @@ export function DestinationStep({
   const [pending, setPending] = useState(false);
   const blockedFor = useSecondsLeft(blockedUntil);
   const phoneCountry = usePhoneCountry();
+  // Email codes are offered only while this server can send email (`GET /meta`); otherwise the API answers 422.
+  const emailOffered = useQuery(metaQuery).data?.emailDeliveryAvailable === true;
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -287,10 +291,12 @@ export function DestinationStep({
             </div>
           )}
 
-          <Button type="button" variant="ghost" className="-mt-2 self-start" disabled={pending} onClick={switchMethod}>
-            {byEmail ? <SmartphoneIcon aria-hidden /> : <MailIcon aria-hidden />}
-            {byEmail ? t("auth.usePhone") : t("auth.useEmail")}
-          </Button>
+          {emailOffered || byEmail ? (
+            <Button type="button" variant="ghost" className="-mt-2 self-start" disabled={pending} onClick={switchMethod}>
+              {byEmail ? <SmartphoneIcon aria-hidden /> : <MailIcon aria-hidden />}
+              {byEmail ? t("auth.usePhone") : t("auth.useEmail")}
+            </Button>
+          ) : null}
 
           <Button type="submit" size="lg" disabled={pending || loadingCountry || blockedFor > 0}>
             {pending || loadingCountry

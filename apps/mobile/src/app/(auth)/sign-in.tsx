@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -15,6 +15,7 @@ import { requestEmailOtp, requestOtp } from '@/lib/auth/auth-requests';
 import { endNoticeKey } from '@/lib/auth/auth-problems';
 import type { OtpDestination } from '@/lib/auth/otp-destination';
 import { nowMs } from '@/lib/auth/otp-timer';
+import { countriesQuery } from '@/lib/country/queries';
 import { usePhoneCountry } from '@/lib/country/use-phone-country';
 import { useSession } from '@/lib/session/session-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -28,6 +29,8 @@ export default function SignInScreen() {
   const [fieldError, setFieldError] = useState<string>();
   // The country the number is read in: the platform default from /meta, or the person's pick when several are enabled (D42).
   const phoneCountry = usePhoneCountry();
+  // Email codes are offered only while the server can send email (`GET /meta`); otherwise the API answers 422.
+  const emailOffered = useQuery(countriesQuery).data?.emailDeliveryAvailable === true;
 
   const { endReason, dismissEndReason } = useSession();
 
@@ -137,14 +140,16 @@ export default function SignInScreen() {
           />
         )}
 
-        <Button
-          variant="ghost"
-          size="medium"
-          fullWidth={false}
-          label={byEmail ? t('auth.usePhone') : t('auth.useEmail')}
-          onPress={switchMethod}
-          disabled={requestCode.isPending}
-        />
+        {emailOffered || byEmail ? (
+          <Button
+            variant="ghost"
+            size="medium"
+            fullWidth={false}
+            label={byEmail ? t('auth.usePhone') : t('auth.useEmail')}
+            onPress={switchMethod}
+            disabled={requestCode.isPending}
+          />
+        ) : null}
 
         {requestCode.isError ? (
           <ProblemBanner
