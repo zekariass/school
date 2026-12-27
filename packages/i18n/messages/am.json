@@ -24,6 +24,12 @@
     "toastRegion": "ማሳወቂያዎች"
   },
   "auth": {
+    "useEmail": "በምትኩ ኢሜይል ተጠቀም",
+    "usePhone": "በምትኩ ስልክ ተጠቀም",
+    "emailAddress": "ኢሜይል አድራሻ",
+    "emailHint": "ኮዱ የሚደርሰው በመለያዎ ላይ ወደተረጋገጠ የኢሜይል አድራሻ ብቻ ነው።",
+    "signInSubtitleEmail": "ኢሜይል አድራሻዎን ያስገቡ፤ የመግቢያ ኮድ እንልክልዎታለን።",
+    "changeEmail": "ሌላ ኢሜይል ተጠቀም",
     "signIn": "ግባ",
     "signOut": "ውጣ",
     "phoneNumber": "ስልክ ቁጥር",

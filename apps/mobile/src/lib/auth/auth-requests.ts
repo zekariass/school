@@ -55,6 +55,21 @@ export function verifyOtp(phone: string, code: string): Promise<SignInOutcome> {
   );
 }
 
+/** The same request by e-mail: a code reaches only an account whose address is verified, and the answer never says which. */
+export function requestEmailOtp(email: string): Promise<OtpChallenge> {
+  return request(async () => {
+    const accepted = unwrap(await authApi.POST('/api/v1/auth/otp/request', { body: { email } }));
+    return { codeLength: accepted.codeLength, expiresIn: accepted.expiresIn };
+  });
+}
+
+/** `verifyOtp` for a code sent by e-mail. */
+export function verifyEmailOtp(email: string, code: string): Promise<SignInOutcome> {
+  return request(async () =>
+    outcomeOf(await authApi.POST('/api/v1/auth/otp/verify', { body: { email, code }, headers: await deviceHeaders() })),
+  );
+}
+
 /**
  * The second step of a sign-in (U-51): the challenge of the first step and a code of the authenticator app or a recovery code.
  * 400 `mfa.invalid_code` while attempts are left, 400 `mfa.challenge_invalid` when the sign-in must start again, 429 with

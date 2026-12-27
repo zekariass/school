@@ -24,6 +24,12 @@
     "toastRegion": "Notifications"
   },
   "auth": {
+    "useEmail": "Use email instead",
+    "usePhone": "Use phone instead",
+    "emailAddress": "Email address",
+    "emailHint": "The code reaches only an email address that is confirmed on your account.",
+    "signInSubtitleEmail": "Enter your email address and we'll send you a sign-in code.",
+    "changeEmail": "Use a different email",
     "signIn": "Sign in",
     "signOut": "Sign out",
     "phoneNumber": "Phone number",
