@@ -63542,7 +63542,7 @@
         "properties" : {
           "channel" : {
             "type" : "string",
-            "enum" : [ "IN_APP", "PUSH" ]
+            "enum" : [ "IN_APP", "PUSH", "EMAIL" ]
           },
           "enabled" : {
             "type" : "boolean"
@@ -77383,6 +77383,10 @@
             "type" : "string",
             "description" : "Platform default country code: applies where no school, user or organization country is known (phone sign-in, one-time codes, invitation accept)"
           },
+          "emailDeliveryAvailable" : {
+            "type" : "boolean",
+            "description" : "Whether this server can send e-mail (school.mail.provider is not none). When false, sign-in codes and invitations by e-mail are refused with 422 auth.email_unavailable / invitation.email_unavailable: offer phone sign-in and phone, link or printed-code invitations only"
+          },
           "serverTime" : {
             "type" : "string",
             "format" : "date-time"
@@ -77398,7 +77402,7 @@
             }
           }
         },
-        "required" : [ "apiVersion", "buildVersion", "countries", "defaultCountry", "serverTime", "service", "supportedLocales" ]
+        "required" : [ "apiVersion", "buildVersion", "countries", "defaultCountry", "emailDeliveryAvailable", "serverTime", "service", "supportedLocales" ]
       },
       "ModerationActionView" : {
         "type" : "object",

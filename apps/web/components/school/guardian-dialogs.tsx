@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { HeartHandshakeIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -11,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
 import { errorMessage, fieldErrors } from "@/lib/console/errors";
+import { metaQuery } from "@/lib/meta-query";
 import {
   PERMISSION_FLAGS,
   draftOf,
@@ -49,11 +51,14 @@ function ContactFields({
   onChange,
   errors,
   t,
+  emailAvailable = true,
 }: {
   values: ContactFormValues;
   onChange: (next: ContactFormValues) => void;
   errors: Partial<Record<"phone" | "email", ValidationKey>>;
   t: (key: "via" | "sms" | "email" | "phone" | "emailLabel") => string;
+  /** False when `GET /meta` says this server cannot send e-mail: an e-mail invitation would never arrive, so it is not offered. */
+  emailAvailable?: boolean;
 }) {
   const tv = useTranslations("validation");
   return (
@@ -64,7 +69,7 @@ function ContactFields({
         onChange={(v) => onChange({ ...values, via: v as ContactFormValues["via"] })}
         options={[
           { value: "SMS", label: t("sms") },
-          { value: "EMAIL", label: t("email") },
+          ...(emailAvailable || values.via === "EMAIL" ? [{ value: "EMAIL", label: t("email") }] : []),
         ]}
       />
       {values.via === "SMS" ? (
@@ -114,6 +119,7 @@ export function InviteGuardianDialog({
   const { school } = useSchool();
   const keys = useGuardianKeys(studentId);
   const relationships = useRelationshipOptions();
+  const meta = useQuery(metaQuery);
   const [contact, setContact] = useState<ContactFormValues>({ via: "SMS", phone: "", email: "" });
   const [relationship, setRelationship] = useState<string>("MOTHER");
   const [name, setName] = useState("");
@@ -159,7 +165,13 @@ export function InviteGuardianDialog({
       }}
       onClose={onClose}
     >
-      <ContactFields values={contact} onChange={setContact} errors={errors} t={t} />
+      <ContactFields
+        values={contact}
+        onChange={setContact}
+        errors={errors}
+        t={t}
+        emailAvailable={meta.data?.emailDeliveryAvailable !== false}
+      />
       <SelectField label={t("relationship")} value={relationship} onChange={setRelationship} options={relationships} />
       <FormField label={t("name")} hint={t("nameHint")} error={server.guardianName ?? null}>
         {(props) => <Input {...props} maxLength={100} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} />}

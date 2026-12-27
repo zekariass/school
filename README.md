@@ -273,7 +273,7 @@ They configure, besides the database:
 | `SCHOOL_PUSH_PROVIDER` | **Required.** Push provider: `expo` (Expo push service, `https://exp.host`) or `log` (writes a masked line per push; refused outside local/test unless `SCHOOL_PUSH_ALLOW_LOG=true`). |
 | `SCHOOL_GUARDIANS_INVITE_BASE_URL` | **Required.** Web app origin used in guardian invitation links (`{origin}/{locale}/invite/{token}`), e.g. `https://app.example.org`; the local profile uses `http://localhost:3100`. |
 | `EXPO_ACCESS_TOKEN` | Optional bearer token for the Expo push API (enhanced push security). Secret. |
-| `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | SMTP for email sign-in codes; without a host, emails are dropped with a warning. `SCHOOL_MAIL_FROM` sets the sender |
+| `SCHOOL_MAIL_PROVIDER`, `SCHOOL_MAIL_ZEPTOMAIL_TOKEN`, `SCHOOL_MAIL_ZEPTOMAIL_BASE_URL`, `SCHOOL_MAIL_FROM`, `SCHOOL_MAIL_VERIFIED_DOMAIN` | E-mail through the ZeptoMail HTTP API (`zeptomail`), or `none` (no e-mail; the API says so). Locally the profile uses `smtp` to Mailpit. See `docs/as-built/email-zeptomail.md` |
 | `SCHOOL_BOOTSTRAP_ADMIN_PHONE` / `SCHOOL_BOOTSTRAP_ADMIN_EMAIL` / `SCHOOL_BOOTSTRAP_ADMIN_NAME` | First platform administrator, created at startup only while no active platform administrator exists |
 | `SCHOOL_STORAGE_ENDPOINT` | **Required.** S3 API endpoint the backend uses (R2: `https://<account>.r2.cloudflarestorage.com`). |
 | `SCHOOL_STORAGE_PUBLIC_ENDPOINT` | Host that clients put in presigned URLs (default: `SCHOOL_STORAGE_ENDPOINT`). Set it when the backend reaches the store on a private address. For uploads from a physical phone locally, see [Media storage](#media-storage). |

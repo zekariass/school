@@ -88,6 +88,13 @@ school:
     # the adapter tests call a mock HTTP server on this machine
     allow-insecure-urls: true
     retry-backoff: PT0.01S
+  mail:
+    # nothing is sent: tests read what would have been sent through support.RecordingMessages (a primary EmailSender)
+    provider: none
+    app-url: http://localhost:3100
+    zeptomail:
+      # Test-only key of the bounce webhook (system.email.ZeptoMailWebhookTest): never used outside the test profile.
+      webhook-key: test-zeptomail-webhook-key-not-a-secret-0123456789
   guardians:
     invite-base-url: http://localhost:3100
   push:

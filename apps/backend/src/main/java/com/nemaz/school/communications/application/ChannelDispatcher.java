@@ -25,7 +25,9 @@ import com.nemaz.school.identity.UserDirectory;
 import com.nemaz.school.identity.UserDirectory.UserPreferences;
 import com.nemaz.school.identity.UserDirectory.VerifiedContacts;
 import com.nemaz.school.notifications.NotificationService;
-import com.nemaz.school.system.EmailSender;
+import com.nemaz.school.system.EmailOutbox;
+import com.nemaz.school.system.EmailOutbox.OutboxEmail;
+import com.nemaz.school.system.EmailTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -75,7 +77,7 @@ class ChannelDispatcher {
 
 	private final SmsAdapterRegistry registry;
 
-	private final EmailSender email;
+	private final EmailOutbox email;
 
 	private final MessageSource messages;
 
@@ -88,7 +90,7 @@ class ChannelDispatcher {
 	private final SupportedLocales languages;
 
 	ChannelDispatcher(JdbcClient jdbc, UserDirectory users, ChannelPreferences preferences, CommunicationsSettings settings,
-			NotificationService notifications, SmsAdapterRegistry registry, EmailSender email, MessageSource messages,
+			NotificationService notifications, SmsAdapterRegistry registry, EmailOutbox email, MessageSource messages,
 			AnnouncementRows rows, Clock clock, PlatformTransactionManager transactionManager, SupportedLocales languages) {
 		this.languages = languages;
 		this.jdbc = jdbc;
@@ -264,7 +266,7 @@ class ChannelDispatcher {
 				String providerRef = null;
 				if (c.email()) {
 					attempted++;
-					String error = sendEmail(ann, schoolName, contact, locale);
+					String error = sendEmail(ann, schoolName, c.rowId(), c.userId(), contact, locale);
 					emailStatus = (error == null) ? "SENT" : "FAILED";
 					emailReason = error;
 				}
@@ -355,26 +357,32 @@ class ChannelDispatcher {
 		}
 	}
 
-	/** Null when the email was handed to the mail sender, else a short reason (never an address). */
-	private String sendEmail(AnnRow ann, String schoolName, VerifiedContacts contact, Locale locale) {
+	/**
+	 * Null when the email was handed to the durable e-mail outbox (which retries, and writes nothing about the text once it is sent;
+	 * {@code email_status = SENT} means "accepted by the outbox"), else a short reason (never an address). The announcement e-mail
+	 * channel is the only e-mail an announcement causes: the announcement notification types are not offered on the generic EMAIL
+	 * channel ({@code notification_types.email_offered}).
+	 */
+	private String sendEmail(AnnRow ann, String schoolName, UUID rowId, UUID userId, VerifiedContacts contact, Locale locale) {
 		if (contact == null || contact.email() == null) {
 			return "NO_CONTACT";
 		}
-		if (!this.email.configured()) {
-			return "NOT_CONFIGURED";
-		}
-		String title = titleFor(ann, locale);
-		String subject = this.messages.getMessage("announcement.email.subject", new Object[] { title }, locale);
-		String text = this.settings.emailIncludesBody(ann.schoolId())
-				? this.messages.getMessage("announcement.email.body_with_text",
-						new Object[] { schoolName, title, bodyFor(ann, locale) }, locale)
-				: this.messages.getMessage("announcement.email.body", new Object[] { schoolName, title }, locale);
+		String title = BodyText.oneLine(titleFor(ann, locale), 150);
+		boolean withText = this.settings.emailIncludesBody(ann.schoolId());
+		List<String> args = withText ? java.util.Arrays.asList(schoolName, title, bodyFor(ann, locale)) : List.of(schoolName, title);
 		try {
-			this.email.send(contact.email(), BodyText.oneLine(subject, 150), text);
-			return null;
+			EmailOutbox.Queued queued = this.email.enqueue(new OutboxEmail("announcement:" + rowId,
+					withText ? EmailTemplate.ANNOUNCEMENT_WITH_TEXT : EmailTemplate.ANNOUNCEMENT, args, contact.email(), userId,
+					locale.toLanguageTag(), "ANNOUNCEMENT_RECIPIENT", rowId));
+			return switch (queued) {
+				case QUEUED, DUPLICATE -> null;
+				case UNDELIVERABLE -> "UNDELIVERABLE";
+				case NOT_CONFIGURED -> "NOT_CONFIGURED";
+				case INVALID -> "NO_CONTACT";
+			};
 		}
 		catch (RuntimeException ex) {
-			log.warn("Announcement email failed: {}", ex.getClass().getSimpleName());
+			log.warn("Announcement email could not be queued: {}", ex.getClass().getSimpleName());
 			return "SEND_ERROR";
 		}
 	}

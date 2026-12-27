@@ -287,6 +287,7 @@ class DeployedProfileStartupTest {
 					"--school.attendance.secrets.keys.k1=SGc0IXNENyNqSzIkcFc5JnhCNSpuTTFeY1Y4QHpRMyU=",
 					"--school.attendance.secrets.qr-key=clQ2IXlVMyNpTzgkYVMxJmRGNCpnSDdeakwyQGtaOSU=",
 					"--school.sms.provider=console", "--school.sms.allow-console=true", "--school.push.provider=expo",
+					"--school.mail.provider=none",
 					"--school.guardians.invite-base-url=https://app.example.org",
 					"--school.storage.endpoint=https://acct.r2.cloudflarestorage.com",
 					"--school.storage.bucket=school-staging-media", "--school.storage.access-key=AKIA0000TESTKEY",

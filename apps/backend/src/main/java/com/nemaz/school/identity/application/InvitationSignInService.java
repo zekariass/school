@@ -31,7 +31,10 @@ import com.nemaz.school.identity.infrastructure.OtpChallengeStore;
 import com.nemaz.school.identity.infrastructure.OtpChallengeStore.Challenge;
 import com.nemaz.school.identity.infrastructure.UserRepository;
 import com.nemaz.school.reference.ReferenceData;
+import com.nemaz.school.system.EmailComposer;
+import com.nemaz.school.system.EmailResult;
 import com.nemaz.school.system.EmailSender;
+import com.nemaz.school.system.EmailTemplate;
 import com.nemaz.school.system.SmsSender;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -93,6 +96,8 @@ public class InvitationSignInService {
 
 	private final EmailSender email;
 
+	private final EmailComposer composer;
+
 	private final MessageSource messages;
 
 	private final TaskExecutor executor;
@@ -105,7 +110,7 @@ public class InvitationSignInService {
 
 	InvitationSignInService(List<InvitationRedeemer> redeemers, UserRepository users, UserAccounts accounts,
 			OtpChallengeStore challenges, OtpCodes codes, TokenService tokens, AuthRateLimits limits,
-			ReferenceData reference, AuditLog audit, SmsSender sms, EmailSender email, MessageSource messages,
+			ReferenceData reference, AuditLog audit, SmsSender sms, EmailSender email, EmailComposer composer, MessageSource messages,
 			@Qualifier("applicationTaskExecutor") TaskExecutor executor, IdentityProperties props, Clock clock,
 			TransactionTemplate tx) {
 		this.redeemers = redeemers;
@@ -119,6 +124,7 @@ public class InvitationSignInService {
 		this.audit = audit;
 		this.sms = sms;
 		this.email = email;
+		this.composer = composer;
 		this.messages = messages;
 		this.executor = executor;
 		this.props = props;
@@ -127,6 +133,9 @@ public class InvitationSignInService {
 	}
 
 	public void requestCode(InvitationKey key, Destination destination) {
+		if (destination.channel() == Channel.EMAIL && !this.email.configured()) {
+			throw ApiException.unprocessable("auth.email_unavailable");
+		}
 		String ip = ClientRequests.ip();
 		this.limits.inviteOtpRequest(destination.value(), ip);
 		InvitationTarget target = find(key);
@@ -310,9 +319,11 @@ public class InvitationSignInService {
 						SmsSender.Purpose.INVITE_CODE);
 			}
 			else {
-				this.email.send(destination.value(),
-						this.messages.getMessage("auth.invite_otp.email.subject", null, locale),
-						this.messages.getMessage("auth.invite_otp.email.body", new Object[] { code, minutes }, locale));
+				EmailResult result = this.email.sendNow(this.composer.compose(EmailTemplate.INVITATION_CODE, destination.value(),
+						List.of(code, String.valueOf(minutes)), locale));
+				if (!result.sent()) {
+					log.error("Invitation code to {} was not delivered ({})", destination.masked(), result.outcome());
+				}
 			}
 		}
 		catch (RuntimeException ex) {

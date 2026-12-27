@@ -24,6 +24,10 @@ spring:
     port: 1035   # Mailpit (UI on http://localhost:8035)
 
 school:
+  mail:
+    provider: smtp   # the local Mailpit (spring.mail above); real delivery is ZeptoMail (SCHOOL_MAIL_PROVIDER=zeptomail)
+    from: School <no-reply@school.local>
+    app-url: http://localhost:3100
   database:
     # the login Flyway prepares after migrating (system.startup.DatabaseRoleConfig): the datasource's own
     runtime:

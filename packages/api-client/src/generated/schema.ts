@@ -18514,7 +18514,7 @@ export interface components {
         };
         ChannelView: {
             /** @enum {string} */
-            channel: "IN_APP" | "PUSH";
+            channel: "IN_APP" | "PUSH" | "EMAIL";
             enabled: boolean;
             locked: boolean;
         };
@@ -24168,6 +24168,8 @@ export interface components {
             countries: components["schemas"]["CountryConfig"][];
             /** @description Platform default country code: applies where no school, user or organization country is known (phone sign-in, one-time codes, invitation accept) */
             defaultCountry: string;
+            /** @description Whether this server can send e-mail (school.mail.provider is not none). When false, sign-in codes and invitations by e-mail are refused with 422 auth.email_unavailable / invitation.email_unavailable: offer phone sign-in and phone, link or printed-code invitations only */
+            emailDeliveryAvailable: boolean;
             /** Format: date-time */
             serverTime: string;
             service: string;
