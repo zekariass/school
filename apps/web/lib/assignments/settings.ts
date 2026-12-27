@@ -1,6 +1,7 @@
 /** The assignment settings a school may change, mapped to the id of their localized title and description. */
 const ASSIGNMENT_SETTING_IDS = {
   "assignments.group.max_size": "groupMaxSize",
+  "assignments.translation.enabled": "translation",
 } as const;
 
 export type AssignmentSettingId = (typeof ASSIGNMENT_SETTING_IDS)[keyof typeof ASSIGNMENT_SETTING_IDS];

@@ -6,7 +6,7 @@ describe("announcementSettingId", () => {
     expect(announcementSettingId("announcements.teachers_can_announce")).toBe("teachersCanAnnounce");
     expect(announcementSettingId("announcements.sms.max_per_day")).toBe("smsMaxPerDay");
     expect(announcementSettingId("announcements.reminder.min_hours")).toBe("reminderMinHours");
-    expect(ANNOUNCEMENT_SETTING_KEYS).toHaveLength(9);
+    expect(ANNOUNCEMENT_SETTING_KEYS).toHaveLength(10);
     expect(ANNOUNCEMENT_SETTING_KEYS.every((k) => k.startsWith(`${ANNOUNCEMENTS_MODULE}.`))).toBe(true);
   });
 

@@ -9,11 +9,14 @@ import { useDisplayZone } from '@/lib/country/place';
 import { messageTimeText } from '@/lib/messaging/time';
 import type { ActingAs, MessageItem } from '@/lib/messaging/types';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
+import { translateMessageText } from '@/lib/translation/requests';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { LinkedText } from '../announcements/linked-text';
 import { FeedImage } from '../feed/feed-image';
 import { PhotoViewer } from '../feed/photo-viewer';
+import { TranslateControl, TranslationFade } from '../translation/translate-control';
+import { useContentTranslation } from '../translation/use-content-translation';
 import { Text } from '../ui';
 
 import { useParticipantText } from './use-participant-text';
@@ -31,6 +34,7 @@ function Bubble({
   onOpenOptions,
   onToggleReaction,
   canReact,
+  translation: translationContext,
 }: {
   message: MessageItem;
   viewer: ActingAs;
@@ -42,6 +46,8 @@ function Bubble({
   onOpenOptions: (() => void) | undefined;
   onToggleReaction: (emoji: string, mine: boolean) => void;
   canReact: boolean;
+  /** The conversation's school (its switch and languages) and whether the API lets the conversation be translated at all. */
+  translation?: { schoolId: string | null | undefined; translatable: boolean } | undefined;
 }) {
   const t = useTranslations();
   const { colors, radii, radiusRoles, spacing, minTouchTarget } = useAppTheme();
@@ -49,6 +55,16 @@ function Bubble({
   const zone = useDisplayZone();
   const personText = useParticipantText();
   const [viewing, setViewing] = useState<number | null>(null);
+  // "Translate" for somebody else's message (the shared control, under the bubble). Memory only, never in the message cache.
+  const translation = useContentTranslation({
+    area: 'messaging',
+    schoolId: translationContext?.schoolId,
+    allowed:
+      !!translationContext?.translatable && !message.mine && (message.status === 'SENT' || message.status === 'EDITED') && !!message.body?.trim(),
+    itemKey: `message:${message.id}`,
+    sourceLanguage: message.bodyLanguageCode ?? null,
+    translate: (language) => translateMessageText(message.conversationId, message.id, language),
+  });
 
   if (isSystemMessage(message)) {
     return (
@@ -140,7 +156,11 @@ function Bubble({
               })}
             </View>
           ) : null}
-          {text ? <LinkedText text={text} style={{ color: bubbleColors.fg }} /> : null}
+          {text ? (
+            <TranslationFade translation={translation}>
+              <LinkedText text={translation.shown?.body ?? text} style={{ color: bubbleColors.fg }} />
+            </TranslationFade>
+          ) : null}
           {message.reactions.length > 0 ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 }}>
               {message.reactions.map((reaction) => (
@@ -198,6 +218,11 @@ function Bubble({
           {body}
         </View>
       )}
+      {!tombstone && translation.targets.length > 0 ? (
+        <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '86%', paddingHorizontal: spacing[1] }}>
+          <TranslateControl translation={translation} />
+        </View>
+      ) : null}
       {viewing !== null ? <PhotoViewer media={media} startIndex={viewing} onClose={() => setViewing(null)} /> : null}
     </View>
   );

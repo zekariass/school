@@ -131,6 +131,20 @@ school:
     allow-log: ${SCHOOL_PUSH_ALLOW_LOG:false}
     expo:
       access-token: ${EXPO_ACCESS_TOKEN:}
+  translation:
+    # Machine translation (docs/as-built/translation.md): none (default: nothing leaves the platform, "Translate" is hidden),
+    # google (Cloud Translation Basic v2) or openai (Chat Completions, store: false). A named provider needs its key; OpenAI
+    # also needs a model (no default model name in code). Each school still switches each area on (<area>.translation.enabled).
+    provider: ${SCHOOL_TRANSLATION_PROVIDER:none}
+    cache-retention: ${SCHOOL_TRANSLATION_CACHE_RETENTION:P90D}
+    google:
+      api-key: ${SCHOOL_TRANSLATION_GOOGLE_API_KEY:}
+    openai:
+      base-url: ${SCHOOL_TRANSLATION_OPENAI_BASE_URL:https://api.openai.com/v1}
+      api-key: ${SCHOOL_TRANSLATION_OPENAI_API_KEY:}
+      model: ${SCHOOL_TRANSLATION_OPENAI_MODEL:}
+      # blank sends no temperature (for models that accept only their default)
+      temperature: ${SCHOOL_TRANSLATION_OPENAI_TEMPERATURE:0}
   guardians:
     # Web app origin used in guardian invitation links ({base}/{locale}/invite/{token}). Required, no default:
     # a deploy without it fails at startup.

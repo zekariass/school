@@ -27,6 +27,7 @@ export function conversation(over: Partial<ConversationSummary> & { id: string }
     postingPolicy: "ALL_MEMBERS",
     schoolId: "s1",
     status: "ACTIVE",
+    translatable: true,
     type: "DIRECT",
     unreadCount: 0,
     ...over,

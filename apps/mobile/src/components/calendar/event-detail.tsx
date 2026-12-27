@@ -18,6 +18,10 @@ import type { CalendarEventView, RsvpAnswer } from '@/lib/calendar/types';
 import { useLabelContext, useLooseT } from '@/lib/calendar/use-labels';
 import { zoneLabel, zonesDiffer } from '@/lib/calendar/zone';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { translateEventText } from '@/lib/translation/requests';
+
+import { TranslateControl, TranslationFade } from '../translation/translate-control';
+import { useContentTranslation } from '../translation/use-content-translation';
 
 import { InlineError } from './inline-error';
 
@@ -43,7 +47,20 @@ export function EventDetail({ view, occurrenceId, refresh }: { view: CalendarEve
 
   const actions = eventActions(view, occurrenceId);
   const times = occurrenceTimes(view, occurrenceId);
-  const text = occurrenceText(view, times.override);
+  const own = occurrenceText(view, times.override);
+  // "Translate" translates the series' title and description (the API's `translatable`), so it is not offered for an occurrence
+  // whose own title or description differs from the series'.
+  const seriesText = own.title === view.title && (own.description ?? null) === (view.description ?? null);
+  const translation = useContentTranslation({
+    area: 'calendar',
+    schoolId: view.schoolId,
+    allowed: view.capabilities?.translatable === true && seriesText,
+    itemKey: `event:${view.id}:${occurrenceId ?? ''}`,
+    translate: (language) => translateEventText(view.id, language),
+  });
+  const text = translation.shown
+    ? { ...own, title: translation.shown.title ?? own.title, description: translation.shown.body ?? own.description }
+    : own;
   const rsvp = rsvpModel(view);
   const style = itemStyle({ source: view.scope === 'PERSONAL' ? 'PERSONAL_EVENT' : 'EVENT', kind: view.eventType });
   const meeting = isParentMeeting(view);
@@ -148,9 +165,12 @@ export function EventDetail({ view, occurrenceId, refresh }: { view: CalendarEve
         <View style={{ gap: spacing[1] }}>
           <Text variant="label">{t('mobile.calendar.detail.about')}</Text>
           {/* Plain text, as the API cleaned it: never rendered as markup or links. */}
-          <Text selectable>{text.description}</Text>
+          <TranslationFade translation={translation}>
+            <Text selectable>{text.description}</Text>
+          </TranslationFade>
         </View>
       ) : null}
+      <TranslateControl translation={translation} caution />
 
       {meeting && view.capabilities?.canEdit ? <Text variant="caption">{t('mobile.calendar.detail.meetingPrivacy')}</Text> : null}
 

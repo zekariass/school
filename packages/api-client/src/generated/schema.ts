@@ -342,7 +342,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** See translation: off by default (messaging.translation.enabled; 403 messaging.translation_disabled), never for direct conversations between an adult and a student (403 messaging.translation_not_allowed), 503 messaging.translation_unavailable without a provider. Always labelled machine translated */
+        /** See translation: off by default (messaging.translation.enabled; 403 messaging.translation_disabled), never for direct conversations between an adult and a student (403 messaging.translation_not_allowed), 503 translation.unavailable without a provider or when it fails, 429 translation.rate_limited / translation.school_limit_reached. language: one of the school country's languages (default the caller's own when offered; 400 translation.language_invalid, 422 translation.language_not_offered). The students' names, e-mail addresses and phone numbers are masked before the text leaves the platform; cached; labelled machine translated, with the provider */
         post: operations["translateMessage"];
         delete?: never;
         options?: never;
@@ -518,6 +518,23 @@ export interface paths {
         /** Answers YES, NO or MAYBE (changeable until the event starts; the same answer again changes nothing). 409 event.rsvp_disabled, 409 event.rsvp_closed after the start or a cancellation; 404 when the caller is not an invited guardian of a parent meeting */
         put: operations["answerEvent"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{eventId}/translation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Translate of the title and description (body) of an event of a school's calendar the caller may see (as getEvent: 404 event.not_found), into language (one of the school country's languages; default the caller's own when offered). Labelled machine translation, cached (proposed decision D76). 403 event.translation_not_allowed for a parent meeting or a personal event (never translated), 403 event.translation_disabled unless calendar.translation.enabled; 400 translation.language_invalid, 422 translation.language_not_offered, 429 translation.rate_limited / translation.school_limit_reached, 503 translation.unavailable */
+        post: operations["translateEvent"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5638,6 +5655,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/announcements/{announcementId}/translation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Translate of a published announcement into language (one of the school country's languages; default the caller's own when offered): a translation a person wrote for that language is returned as it is (machineTranslated false, provider null); otherwise a labelled machine translation of title and body (proposed decision D76), cached. Who may read it: as getAnnouncement (404 announcement.not_found). 409 announcement.translation_not_published for a draft, scheduled or withdrawn one; 403 announcement.translation_disabled unless announcements.translation.enabled; 400 translation.language_invalid, 422 translation.language_not_offered, 429 translation.rate_limited / translation.school_limit_reached, 503 translation.unavailable */
+        post: operations["translateAnnouncement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/announcements/{announcementId}/unschedule": {
         parameters: {
             query?: never;
@@ -6035,6 +6069,23 @@ export interface paths {
         put?: never;
         /** Hands a DRAFT attempt in (the student or their guardian). Handing in what is already handed in returns it unchanged. 400 assignments.submission_empty, 409 assignments.closed / past_due */
         post: operations["submitSubmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/translation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Translate of the title and instructions (body) of a published or closed assignment the caller may see (as getAssignment: 404 assignments.not_found), into language (one of the school country's languages; default the caller's own when offered). Labelled machine translation, cached, the class's students' names masked (proposed decision D76). 409 assignments.translation_not_published for a draft or scheduled one, 403 assignments.translation_disabled unless assignments.translation.enabled; 400 translation.language_invalid, 422 translation.language_not_offered, 429 translation.rate_limited / translation.school_limit_reached, 503 translation.unavailable */
+        post: operations["translateAssignment"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12586,7 +12637,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** See translation of a published post (decision D5): the cached machine translation, or one made through the provider adapter. 403 feed.translation_disabled unless the school switched feed.translation.enabled on (off by default), 503 feed.translation_unavailable without a provider. Only the post text leaves the platform, with tagged students' names masked. Always machineTranslated: true */
+        /** See translation of a published post (decision D5, proposed D76): the cached machine translation, or one made through the configured provider. language must be one of the school country's languages (GET /schools/{schoolId}/translation/capabilities; default: the caller's own when offered): 400 translation.language_invalid, 422 translation.language_not_offered. 403 feed.translation_disabled unless the school switched feed.translation.enabled on (off by default), 503 translation.unavailable without a provider or when it fails, 429 translation.rate_limited / translation.school_limit_reached. Only the post text leaves the platform, with tagged students' names, e-mail addresses and phone numbers masked. machineTranslated is false only when the text already is in that language */
         post: operations["translatePost"];
         delete?: never;
         options?: never;
@@ -13470,6 +13521,23 @@ export interface paths {
         post?: never;
         /** Delete a story and its photo (the author, or a moderator; audited) */
         delete: operations["deleteStory"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/stories/{storyId}/translation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** See translation of a live story's caption (same rules as translatePost: feed.translation.enabled, the story lists' visibility, tagged students' names masked). The caption is in body. 404 feed.story_not_found when the caller may not see the story now, 400 translation.empty without a caption */
+        post: operations["translateStory"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -14772,6 +14840,23 @@ export interface paths {
         put?: never;
         /** Declines an open request with a reason code (school.reportcards.issue). 404 reportcards.request_not_found */
         post: operations["declineTranscriptRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/translation/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machine translation in a school (decision D5, proposed D76): the provider's name for the label, which areas are on (feed, messaging, announcements, calendar, assignments: the module is entitled, the school's switch <area>.translation.enabled is on and a provider is configured), the languages of the school's country a reader may ask for and the reader's default. For the school's staff, students, guardians of its students and holders of school.read; 404 school.not_found otherwise */
+        get: operations["getTranslationCapabilities"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -18286,6 +18371,8 @@ export interface components {
             canCancel?: boolean;
             canDelete?: boolean;
             canEdit?: boolean;
+            /** @description Whether the event's text may ever be machine translated: an event of a school's calendar, never a parent meeting or a personal event. Offer Translate only while this and the school's translation capabilities (areas.calendar) say so */
+            translatable?: boolean;
         };
         /** @description A new event. Timed events: startAt, endAt (instants, end not before start) and timeZone (IANA; default the school's). All-day events: allDay=true with startDate and endDate (calendar dates in timeZone, endDate inclusive and not before startDate); no instants. scope SCHOOL needs nothing more, CAMPUS needs campusId, GRADE_LEVEL gradeLevelId, CLASS classId; PARENT_MEETING needs regardingStudentId and no scope (the guardians of that child are invited). recurrenceRule is an RFC 5545 subset: FREQ=DAILY|WEEKLY|MONTHLY, INTERVAL, BYDAY (weekly), BYMONTHDAY (monthly), UNTIL or COUNT; not on parent meetings and not with rsvpEnabled. Text is plain text. */
         CalendarEventRequest: {
@@ -19145,6 +19232,8 @@ export interface components {
             schoolId: string;
             status: string;
             title?: string;
+            /** @description Whether messages of this conversation may ever be machine translated (never a DIRECT conversation between an adult and a student). Offer Translate only while this and the school's translation capabilities (areas.messaging) say so */
+            translatable: boolean;
             /** @enum {string} */
             type: "DIRECT" | "GROUP" | "CLASS" | "SCHOOL" | "TUTOR_INQUIRY";
             /** Format: int32 */
@@ -23673,6 +23762,20 @@ export interface components {
             minutes?: number;
             text: string;
         };
+        /** @description A translation of an item's texts, always labelled: machineTranslated is false only when the text was already in the target language or a person wrote this translation */
+        ItemTranslationView: {
+            /** @description The translated body, caption, description or instructions; null when the item has none */
+            body?: string;
+            cached: boolean;
+            machineTranslated: boolean;
+            /** @description Who translated it (google, openai) for the label; null for a person's translation or the original */
+            provider?: string;
+            /** @description The language of the original: stated by the author, else detected by the provider; null when unknown */
+            sourceLanguage?: string;
+            targetLanguage: string;
+            /** @description The translated title (announcements, events, assignments); null for a story caption or a missing field */
+            title?: string;
+        };
         JsonNode: unknown;
         LanguageResponse: {
             code: string;
@@ -24419,6 +24522,8 @@ export interface components {
         MessageTranslationView: {
             cached: boolean;
             machineTranslated: boolean;
+            /** @description Who translated it (google, openai) for the label; null when the text already was in the target language */
+            provider?: string;
             sourceLanguage?: string;
             targetLanguage: string;
             text: string;
@@ -30185,6 +30290,24 @@ export interface components {
             studentId: string;
             studentName?: string;
         };
+        /** @description Per area: the module is entitled, the school switched translation on and a provider is configured */
+        TranslationAreas: {
+            announcements: boolean;
+            assignments: boolean;
+            calendar: boolean;
+            feed: boolean;
+            messaging: boolean;
+        };
+        /** @description Machine translation in a school: show a Translate control only for an area that is true here (and the item's own rules) */
+        TranslationCapabilities: {
+            areas: components["schemas"]["TranslationAreas"];
+            /** @description The reader's own language when offered, else the country's default */
+            defaultLanguage?: string;
+            /** @description Languages a reader may ask for: those of the school's country, its default first */
+            languages: string[];
+            /** @description Name of the provider for the label (google, openai); null when none is configured (then every area is false) */
+            provider?: string;
+        };
         /** @description A cached or fresh machine translation. Always labelled: machineTranslated is true */
         TranslationView: {
             cached?: boolean;
@@ -35252,6 +35375,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CalendarEventView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    translateEvent: {
+        parameters: {
+            query?: {
+                language?: string;
+            };
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemTranslationView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -46860,6 +47016,40 @@ export interface operations {
             };
         };
     };
+    translateAnnouncement: {
+        parameters: {
+            query?: {
+                language?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                announcementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemTranslationView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     unscheduleAnnouncement: {
         parameters: {
             query?: never;
@@ -48034,6 +48224,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SubmissionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    translateAssignment: {
+        parameters: {
+            query?: {
+                language?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemTranslationView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -66553,6 +66777,40 @@ export interface operations {
             };
         };
     };
+    translateStory: {
+        parameters: {
+            query?: {
+                language?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                storyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemTranslationView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     markStoryViewed: {
         parameters: {
             query?: never;
@@ -70066,6 +70324,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TranscriptRequestItem"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTranslationCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationCapabilities"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

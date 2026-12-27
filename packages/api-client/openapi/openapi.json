@@ -1195,7 +1195,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "See translation: off by default (messaging.translation.enabled; 403 messaging.translation_disabled), never for direct conversations between an adult and a student (403 messaging.translation_not_allowed), 503 messaging.translation_unavailable without a provider. Always labelled machine translated",
+        "summary" : "See translation: off by default (messaging.translation.enabled; 403 messaging.translation_disabled), never for direct conversations between an adult and a student (403 messaging.translation_not_allowed), 503 translation.unavailable without a provider or when it fails, 429 translation.rate_limited / translation.school_limit_reached. language: one of the school country's languages (default the caller's own when offered; 400 translation.language_invalid, 422 translation.language_not_offered). The students' names, e-mail addresses and phone numbers are masked before the text leaves the platform; cached; labelled machine translated, with the provider",
         "tags" : [ "messaging" ]
       }
     },
@@ -1790,6 +1790,51 @@
           }
         },
         "summary" : "Answers YES, NO or MAYBE (changeable until the event starts; the same answer again changes nothing). 409 event.rsvp_disabled, 409 event.rsvp_closed after the start or a cancellation; 404 when the caller is not an invited guardian of a parent meeting",
+        "tags" : [ "calendar" ]
+      }
+    },
+    "/api/v1/events/{eventId}/translation" : {
+      "post" : {
+        "operationId" : "translateEvent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "eventId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ItemTranslationView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Translate of the title and description (body) of an event of a school's calendar the caller may see (as getEvent: 404 event.not_found), into language (one of the school country's languages; default the caller's own when offered). Labelled machine translation, cached (proposed decision D76). 403 event.translation_not_allowed for a parent meeting or a personal event (never translated), 403 event.translation_disabled unless calendar.translation.enabled; 400 translation.language_invalid, 422 translation.language_not_offered, 429 translation.rate_limited / translation.school_limit_reached, 503 translation.unavailable",
         "tags" : [ "calendar" ]
       }
     },
@@ -17648,6 +17693,59 @@
         "tags" : [ "announcements" ]
       }
     },
+    "/api/v1/schools/{schoolId}/announcements/{announcementId}/translation" : {
+      "post" : {
+        "operationId" : "translateAnnouncement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "announcementId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ItemTranslationView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Translate of a published announcement into language (one of the school country's languages; default the caller's own when offered): a translation a person wrote for that language is returned as it is (machineTranslated false, provider null); otherwise a labelled machine translation of title and body (proposed decision D76), cached. Who may read it: as getAnnouncement (404 announcement.not_found). 409 announcement.translation_not_published for a draft, scheduled or withdrawn one; 403 announcement.translation_disabled unless announcements.translation.enabled; 400 translation.language_invalid, 422 translation.language_not_offered, 429 translation.rate_limited / translation.school_limit_reached, 503 translation.unavailable",
+        "tags" : [ "announcements" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/announcements/{announcementId}/unschedule" : {
       "post" : {
         "operationId" : "unscheduleAnnouncement",
@@ -19487,6 +19585,59 @@
           }
         },
         "summary" : "Hands a DRAFT attempt in (the student or their guardian). Handing in what is already handed in returns it unchanged. 400 assignments.submission_empty, 409 assignments.closed / past_due",
+        "tags" : [ "assignments" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/translation" : {
+      "post" : {
+        "operationId" : "translateAssignment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ItemTranslationView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Translate of the title and instructions (body) of a published or closed assignment the caller may see (as getAssignment: 404 assignments.not_found), into language (one of the school country's languages; default the caller's own when offered). Labelled machine translation, cached, the class's students' names masked (proposed decision D76). 409 assignments.translation_not_published for a draft or scheduled one, 403 assignments.translation_disabled unless assignments.translation.enabled; 400 translation.language_invalid, 422 translation.language_not_offered, 429 translation.rate_limited / translation.school_limit_reached, 503 translation.unavailable",
         "tags" : [ "assignments" ]
       }
     },
@@ -44996,7 +45147,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "See translation of a published post (decision D5): the cached machine translation, or one made through the provider adapter. 403 feed.translation_disabled unless the school switched feed.translation.enabled on (off by default), 503 feed.translation_unavailable without a provider. Only the post text leaves the platform, with tagged students' names masked. Always machineTranslated: true",
+        "summary" : "See translation of a published post (decision D5, proposed D76): the cached machine translation, or one made through the configured provider. language must be one of the school country's languages (GET /schools/{schoolId}/translation/capabilities; default: the caller's own when offered): 400 translation.language_invalid, 422 translation.language_not_offered. 403 feed.translation_disabled unless the school switched feed.translation.enabled on (off by default), 503 translation.unavailable without a provider or when it fails, 429 translation.rate_limited / translation.school_limit_reached. Only the post text leaves the platform, with tagged students' names, e-mail addresses and phone numbers masked. machineTranslated is false only when the text already is in that language",
         "tags" : [ "feed" ]
       }
     },
@@ -48430,6 +48581,59 @@
           }
         },
         "summary" : "One story: while active to those who may see it; to its author and moderators until it is deleted",
+        "tags" : [ "feed" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/stories/{storyId}/translation" : {
+      "post" : {
+        "operationId" : "translateStory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "storyId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ItemTranslationView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "See translation of a live story's caption (same rules as translatePost: feed.translation.enabled, the story lists' visibility, tagged students' names masked). The caption is in body. 404 feed.story_not_found when the caller may not see the story now, 400 translation.empty without a caption",
         "tags" : [ "feed" ]
       }
     },
@@ -53877,6 +54081,44 @@
         },
         "summary" : "Declines an open request with a reason code (school.reportcards.issue). 404 reportcards.request_not_found",
         "tags" : [ "report-cards" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/translation/capabilities" : {
+      "get" : {
+        "operationId" : "getTranslationCapabilities",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TranslationCapabilities"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Machine translation in a school (decision D5, proposed D76): the provider's name for the label, which areas are on (feed, messaging, announcements, calendar, assignments: the module is entitled, the school's switch <area>.translation.enabled is on and a provider is configured), the languages of the school's country a reader may ask for and the reader's default. For the school's staff, students, guardians of its students and holders of school.read; 404 school.not_found otherwise",
+        "tags" : [ "translation" ]
       }
     },
     "/api/v1/sync" : {
@@ -63213,6 +63455,10 @@
           },
           "canEdit" : {
             "type" : "boolean"
+          },
+          "translatable" : {
+            "type" : "boolean",
+            "description" : "Whether the event's text may ever be machine translated: an event of a school's calendar, never a parent meeting or a personal event. Offer Translate only while this and the school's translation capabilities (areas.calendar) say so"
           }
         }
       },
@@ -65236,6 +65482,10 @@
           "title" : {
             "type" : "string"
           },
+          "translatable" : {
+            "type" : "boolean",
+            "description" : "Whether messages of this conversation may ever be machine translated (never a DIRECT conversation between an adult and a student). Offer Translate only while this and the school's translation capabilities (areas.messaging) say so"
+          },
           "type" : {
             "type" : "string",
             "enum" : [ "DIRECT", "GROUP", "CLASS", "SCHOOL", "TUTOR_INQUIRY" ]
@@ -65245,7 +65495,7 @@
             "format" : "int32"
           }
         },
-        "required" : [ "activityAt", "canPost", "id", "muted", "myActingAs", "myRole", "postingPolicy", "schoolId", "status", "type", "unreadCount" ]
+        "required" : [ "activityAt", "canPost", "id", "muted", "myActingAs", "myRole", "postingPolicy", "schoolId", "status", "translatable", "type", "unreadCount" ]
       },
       "ConversationView" : {
         "type" : "object",
@@ -76358,6 +76608,38 @@
         },
         "required" : [ "text" ]
       },
+      "ItemTranslationView" : {
+        "type" : "object",
+        "description" : "A translation of an item's texts, always labelled: machineTranslated is false only when the text was already in the target language or a person wrote this translation",
+        "properties" : {
+          "body" : {
+            "type" : "string",
+            "description" : "The translated body, caption, description or instructions; null when the item has none"
+          },
+          "cached" : {
+            "type" : "boolean"
+          },
+          "machineTranslated" : {
+            "type" : "boolean"
+          },
+          "provider" : {
+            "type" : "string",
+            "description" : "Who translated it (google, openai) for the label; null for a person's translation or the original"
+          },
+          "sourceLanguage" : {
+            "type" : "string",
+            "description" : "The language of the original: stated by the author, else detected by the provider; null when unknown"
+          },
+          "targetLanguage" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "The translated title (announcements, events, assignments); null for a story caption or a missing field"
+          }
+        },
+        "required" : [ "cached", "machineTranslated", "targetLanguage" ]
+      },
       "JsonNode" : { },
       "LanguageResponse" : {
         "type" : "object",
@@ -78155,6 +78437,10 @@
           },
           "machineTranslated" : {
             "type" : "boolean"
+          },
+          "provider" : {
+            "type" : "string",
+            "description" : "Who translated it (google, openai) for the label; null when the text already was in the target language"
           },
           "sourceLanguage" : {
             "type" : "string"
@@ -91543,6 +91829,53 @@
           }
         },
         "required" : [ "id", "purpose", "requestedAt", "status", "studentId" ]
+      },
+      "TranslationAreas" : {
+        "type" : "object",
+        "description" : "Per area: the module is entitled, the school switched translation on and a provider is configured",
+        "properties" : {
+          "announcements" : {
+            "type" : "boolean"
+          },
+          "assignments" : {
+            "type" : "boolean"
+          },
+          "calendar" : {
+            "type" : "boolean"
+          },
+          "feed" : {
+            "type" : "boolean"
+          },
+          "messaging" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "announcements", "assignments", "calendar", "feed", "messaging" ]
+      },
+      "TranslationCapabilities" : {
+        "type" : "object",
+        "description" : "Machine translation in a school: show a Translate control only for an area that is true here (and the item's own rules)",
+        "properties" : {
+          "areas" : {
+            "$ref" : "#/components/schemas/TranslationAreas"
+          },
+          "defaultLanguage" : {
+            "type" : "string",
+            "description" : "The reader's own language when offered, else the country's default"
+          },
+          "languages" : {
+            "type" : "array",
+            "description" : "Languages a reader may ask for: those of the school's country, its default first",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "provider" : {
+            "type" : "string",
+            "description" : "Name of the provider for the label (google, openai); null when none is configured (then every area is false)"
+          }
+        },
+        "required" : [ "areas", "languages" ]
       },
       "TranslationView" : {
         "type" : "object",

@@ -11,6 +11,8 @@ import com.nemaz.school.assignments.application.AssignmentModels.AssignmentUpdat
 import com.nemaz.school.assignments.application.AssignmentModels.AssignmentView;
 import com.nemaz.school.assignments.application.AssignmentModels.StudentAssignmentEntry;
 import com.nemaz.school.assignments.application.AssignmentQueries;
+import com.nemaz.school.assignments.application.AssignmentTranslations;
+import com.nemaz.school.translation.ItemTranslationView;
 import com.nemaz.school.assignments.application.AssignmentService;
 import com.nemaz.school.assignments.application.AssignmentTags;
 import com.nemaz.school.common.pagination.CursorPage;
@@ -53,7 +55,11 @@ public class AssignmentController {
 
 	private final AssignmentTags tags;
 
-	AssignmentController(AssignmentService service, AssignmentQueries queries, AssignmentTags tags) {
+	private final AssignmentTranslations translations;
+
+	AssignmentController(AssignmentService service, AssignmentQueries queries, AssignmentTags tags,
+			AssignmentTranslations translations) {
+		this.translations = translations;
 		this.service = service;
 		this.queries = queries;
 		this.tags = tags;
@@ -91,6 +97,14 @@ public class AssignmentController {
 			summary = "One assignment as the caller may see it (see the list). targetStudentIds only for the class's reviewing teachers. 404 assignments.not_found for everybody else, classmates who are not addressed included")
 	public AssignmentView get(@PathVariable UUID schoolId, @PathVariable UUID assignmentId) {
 		return this.queries.get(CurrentUser.require(), schoolId, assignmentId);
+	}
+
+	@PostMapping(BASE + "/{assignmentId}/translation")
+	@Operation(operationId = "translateAssignment",
+			summary = "Translate of the title and instructions (body) of a published or closed assignment the caller may see (as getAssignment: 404 assignments.not_found), into language (one of the school country's languages; default the caller's own when offered). Labelled machine translation, cached, the class's students' names masked (proposed decision D76). 409 assignments.translation_not_published for a draft or scheduled one, 403 assignments.translation_disabled unless assignments.translation.enabled; 400 translation.language_invalid, 422 translation.language_not_offered, 429 translation.rate_limited / translation.school_limit_reached, 503 translation.unavailable")
+	public ItemTranslationView translate(@PathVariable UUID schoolId, @PathVariable UUID assignmentId,
+			@RequestParam(required = false) String language) {
+		return this.translations.translate(CurrentUser.require(), schoolId, assignmentId, language);
 	}
 
 	@PatchMapping(BASE + "/{assignmentId}")

@@ -14,7 +14,8 @@ import { AttemptBadge, DueBadge } from "./badges";
 import { Contributions } from "./contributions";
 import { FilesView } from "./files-view";
 import { HandInEditor } from "./handin-form";
-import { useAssignment, useAttempts, useGroups } from "./use-assignments";
+import { useAssignment, useAssignmentTranslation, useAttempts, useGroups } from "./use-assignments";
+import { TranslateControl, TranslationFade } from "@/components/translation/translate-control";
 
 /**
  * One assignment for a student, or for a guardian looking at a child's work: the instructions, the person's attempts with the
@@ -97,6 +98,8 @@ function Details({ assignment, latest, studentId }: { assignment: Assignment; la
   const format = useFormatInstant();
   // The child's own deadline (with an extension applied), never the assignment's.
   const deadline = familyDeadline(assignment, studentId);
+  const translation = useAssignmentTranslation(assignment);
+  const shown = translation.shown;
   return (
     <header className="flex flex-col gap-3 rounded-lg border bg-card p-5">
       <div className="flex flex-wrap items-center gap-2">
@@ -104,9 +107,11 @@ function Details({ assignment, latest, studentId }: { assignment: Assignment; la
         <DueBadge dueAt={deadline?.dueAt} />
         {!assignment.acceptingSubmissions && assignment.status === "CLOSED" ? <span className="text-sm font-medium text-muted-foreground">{t("detail.closedNote")}</span> : null}
       </div>
-      <h1 className="text-title1" data-testid="work-title">
-        {assignment.title}
-      </h1>
+      <TranslationFade translation={translation}>
+        <h1 className="text-title1" lang={shown?.targetLanguage} data-testid="work-title">
+          {shown?.title ?? assignment.title}
+        </h1>
+      </TranslationFade>
       <p className="text-sm text-muted-foreground">{[t(`types.${assignment.assignmentType}`), assignment.subjectName, assignment.className].filter(Boolean).join(" · ")}</p>
       {deadline ? (
         <>
@@ -122,10 +127,13 @@ function Details({ assignment, latest, studentId }: { assignment: Assignment; la
         </>
       ) : null}
       {assignment.instructions ? (
-        <p className="whitespace-pre-wrap" data-testid="work-instructions">
-          {assignment.instructions}
-        </p>
+        <TranslationFade translation={translation}>
+          <p className="whitespace-pre-wrap" lang={shown?.targetLanguage} data-testid="work-instructions">
+            {shown?.body ?? assignment.instructions}
+          </p>
+        </TranslationFade>
       ) : null}
+      <TranslateControl translation={translation} caution />
       <FilesView files={assignment.files} label={t("detail.files")} />
     </header>
   );

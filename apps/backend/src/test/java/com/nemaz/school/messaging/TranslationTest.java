@@ -39,7 +39,7 @@ class TranslationTest extends MessagingTestSupport {
 		assertThat(this.translator.received()).isEmpty();
 		// on, but no provider is available
 		setting(m.schoolId(), "messaging.translation.enabled", true);
-		assertThat(code(post(url(classThread, message), m.lead(), null, 503))).isEqualTo("messaging.translation_unavailable");
+		assertThat(code(post(url(classThread, message), m.lead(), null, 503))).isEqualTo("translation.unavailable");
 		// never in a direct conversation between an adult and a student, whatever the setting says
 		this.translator.available(true);
 		UUID thread = teacherStudentThread(m);
@@ -85,11 +85,11 @@ class TranslationTest extends MessagingTestSupport {
 		call(HttpMethod.PATCH, conv(classThread) + "/messages/" + message, m.student1(), body("body", "see you on Monday"), 200);
 		assertThat(post(url(classThread, message), m.student2(), null, 200).get("cached").asBoolean()).isFalse();
 		assertThat(code(post(conv(classThread) + "/messages/" + message + "/translation?language=xx-nope", m.student2(), null, 400)))
-			.isEqualTo("messaging.translation_language_invalid");
+			.isEqualTo("translation.language_invalid");
 		// a failing provider caches nothing
 		this.translator.failing(true);
 		UUID other = send(m.lead(), classThread, "homework is due");
-		assertThat(code(post(url(classThread, other), m.student2(), null, 503))).isEqualTo("messaging.translation_unavailable");
+		assertThat(code(post(url(classThread, other), m.student2(), null, 503))).isEqualTo("translation.unavailable");
 		assertThat(this.jdbc.queryForObject("select count(*) from content_translations where source_id = ?", Integer.class, other)).isZero();
 	}
 

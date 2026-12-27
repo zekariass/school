@@ -11,6 +11,7 @@ import { PostCard } from '@/components/feed/post-card';
 import { usePostMenu } from '@/components/feed/post-menu';
 import { ReportSheet } from '@/components/moderation/report-sheet';
 import { ProblemBanner } from '@/components/problem-banner';
+import { TranslatableText } from '@/components/translation/translatable-text';
 import { Button, EmptyState, Notice, SectionLabel, Text } from '@/components/ui';
 import { INPUT_FONT_SCALE_CAP } from '@/lib/a11y/font-scale';
 import { ApiRequestError, problemOf } from '@/lib/api-error';
@@ -25,6 +26,7 @@ import type { CommentView } from '@/lib/feed/types';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 import { SCREEN_INSET } from '@/lib/theme/layout';
+import { translateCommentText } from '@/lib/translation/requests';
 
 const MAX_COMMENT = 1000;
 
@@ -143,7 +145,7 @@ function CommentsList({
       <FlatList
         data={post.status === 'PUBLISHED' ? comments : []}
         keyExtractor={(comment) => comment.id}
-        renderItem={({ item }) => <CommentRow comment={item} post={post} onReport={() => setReporting(item.id)} />}
+        renderItem={({ item }) => <CommentRow comment={item} post={post} translationEnabled={translationEnabled} onReport={() => setReporting(item.id)} />}
         ListHeaderComponent={header}
         contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[3] }}
         onEndReachedThreshold={0.5}
@@ -232,7 +234,17 @@ function CommentsList({
   );
 }
 
-function CommentRow({ comment, post, onReport }: { comment: CommentView; post: { schoolId: string; id: string }; onReport: () => void }) {
+function CommentRow({
+  comment,
+  post,
+  translationEnabled,
+  onReport,
+}: {
+  comment: CommentView;
+  post: { schoolId: string; id: string };
+  translationEnabled: boolean;
+  onReport: () => void;
+}) {
   const t = useTranslations();
   const { colors, spacing, radiusRoles } = useAppTheme();
   const format = useFormatInstant();
@@ -268,7 +280,16 @@ function CommentRow({ comment, post, onReport }: { comment: CommentView; post: {
         <Text variant="caption">{format(comment.createdAt)}</Text>
       </View>
       {comment.status === 'HIDDEN' ? <Text variant="caption">{t('mobile.feed.comments.hiddenNote')}</Text> : null}
-      <Text selectable>{comment.body}</Text>
+      <TranslatableText
+        area="feed"
+        schoolId={post.schoolId}
+        allowed={translationEnabled && comment.status === 'VISIBLE' && !!comment.body?.trim()}
+        itemKey={`comment:${comment.id}`}
+        sourceLanguage={comment.bodyLanguageCode ?? null}
+        translate={(language) => translateCommentText(post.schoolId, post.id, comment.id, language)}
+        text={comment.body ?? ''}
+        render={(text) => <Text selectable>{text}</Text>}
+      />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
         {canReportComment(comment) ? <Button variant="ghost" fullWidth={false} label={t('mobile.moderation.action')} onPress={onReport} /> : null}
         {comment.canDelete ? <Button variant="ghost" fullWidth={false} label={t('mobile.feed.menu.delete')} onPress={remove} /> : null}

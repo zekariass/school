@@ -7,7 +7,10 @@ import type { Assignment } from '@/lib/assignments/types';
 import { useFormatInstant } from '@/lib/calendar/use-format-instant';
 import { usePlaceOfSchool } from '@/lib/country/place';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { translateAssignmentText } from '@/lib/translation/requests';
 
+import { TranslateControl, TranslationFade } from '../translation/translate-control';
+import { useContentTranslation } from '../translation/use-content-translation';
 import { Card, SectionLabel, Text } from '../ui';
 
 import { FilesView } from './files-view';
@@ -29,11 +32,23 @@ export function AssignmentInfo({
   const t = useTranslations();
   const { spacing } = useAppTheme();
   const formatInstant = useFormatInstant(usePlaceOfSchool(assignment.schoolId)?.timeZone);
+  // "Translate" for the title and instructions of published (or closed) work: the shared control, memory only.
+  const translation = useContentTranslation({
+    area: 'assignments',
+    schoolId: assignment.schoolId,
+    allowed: (assignment.status === 'PUBLISHED' || assignment.status === 'CLOSED') && (!!assignment.instructions?.trim() || !!assignment.title.trim()),
+    itemKey: `assignment:${assignment.id}`,
+    translate: (language) => translateAssignmentText(assignment.schoolId, assignment.id, language),
+  });
+  const title = translation.shown?.title ?? assignment.title;
+  const instructions = translation.shown ? (translation.shown.body ?? assignment.instructions) : assignment.instructions;
   const hasDetails =
     !!deadline || !!assignment.groupWork || (assignment.maxAttempts ?? 0) > 1 || !!assignment.instructions || assignment.status === 'CLOSED' || (assignment.status === 'PUBLISHED' && assignment.acceptingSubmissions === false);
   return (
     <View style={{ gap: spacing[2] }}>
-      <Text variant="title">{assignment.title}</Text>
+      <TranslationFade translation={translation}>
+        <Text variant="title">{title}</Text>
+      </TranslationFade>
       <Text variant="caption">
         {[assignment.className, t(TYPE_LABEL[assignment.assignmentType]), assignment.subjectName, showStatus ? t(STATUS_LABEL[assignment.status]) : null].filter(Boolean).join(' · ')}
       </Text>
@@ -61,11 +76,14 @@ export function AssignmentInfo({
           {assignment.instructions ? (
             <View style={{ gap: spacing[2], marginTop: spacing[2] }}>
               <SectionLabel label={t('mobile.assignments.instructions')} />
-              <Text>{assignment.instructions}</Text>
+              <TranslationFade translation={translation}>
+                <Text>{instructions}</Text>
+              </TranslationFade>
             </View>
           ) : null}
         </Card>
       ) : null}
+      <TranslateControl translation={translation} caution />
       <FilesView files={assignment.files} title={assignment.title} />
     </View>
   );

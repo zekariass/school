@@ -142,7 +142,7 @@ from (values
    'Notify the guardians and students of the class about every new post (otherwise only the guardians of tagged students hear about it)'),
   ('feed.translation.enabled', 'feed',
    '{"type": "boolean"}', 'false',
-   'Offer "See translation" on posts and comments through the machine-translation provider (off until a provider is chosen and its quality checked, decision D5)'),
+   'Offer "Translate" on posts, comments and story captions through the machine-translation provider (off until a provider is chosen and its quality checked, decisions D5 and D76)'),
   ('announcements.teachers_can_announce', 'announcements',
    '{"type": "boolean"}', 'true',
    'Lead and co-teachers may announce to the guardians and students of their own classes (school announcement managers always may)'),
@@ -880,6 +880,37 @@ values
   ('tutor_requirements.reminder_days', 'tutors',
    '{"type": "array", "minItems": 0, "maxItems": 5, "items": {"type": "integer", "minimum": 1, "maximum": 90}}', '[30, 7]', array['PLATFORM', 'COUNTRY'],
    'How many days before a tutor''s verification document (one that is mandatory or needed to teach children, with a validity period) expires the tutor is reminded to upload a new one (one reminder for the nearest offset reached)')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
+
+-- translation (docs/as-built/translation.md, proposed decision D76). Own statement so that other lanes' additions merge cleanly. Each area
+-- of teacher- and school-written text has its own per-school switch, default OFF (the feed's and messaging's are above); the translation
+-- module reads them through translation.TranslationArea. Nothing is translated without a provider (school.translation.provider).
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values
+  ('announcements.translation.enabled', 'announcements', '{"type": "boolean"}', 'false', array['PLATFORM', 'COUNTRY', 'ORGANIZATION', 'SCHOOL'],
+   'Offer "Translate" on announcements that have no translation written by a person in the reader''s language (machine translation, always labelled; off until a provider is chosen and its quality checked)'),
+  ('calendar.translation.enabled', 'calendar', '{"type": "boolean"}', 'false', array['PLATFORM', 'COUNTRY', 'ORGANIZATION', 'SCHOOL'],
+   'Offer "Translate" on the titles and descriptions of school, campus, grade and class events (never parent meetings or personal events; machine translation, always labelled)'),
+  ('assignments.translation.enabled', 'assignments', '{"type": "boolean"}', 'false', array['PLATFORM', 'COUNTRY', 'ORGANIZATION', 'SCHOOL'],
+   'Offer "Translate" on the titles and instructions of published assignments (never students'' work or feedback; machine translation, always labelled)')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
+
+-- translation: the cost bound. Platform and country only (a school cannot raise its own spending); 0 stops every provider call
+-- (cached translations are still served).
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values
+  ('translation.school_daily_provider_calls', 'translation', '{"type": "integer", "minimum": 0, "maximum": 100000}', '1000', array['PLATFORM', 'COUNTRY'],
+   'At most this many calls to the machine-translation provider per school and day (each translated text that was not cached counts once; 0 stops them)')
 on conflict (key) do update
   set module = excluded.module,
       value_schema = excluded.value_schema,

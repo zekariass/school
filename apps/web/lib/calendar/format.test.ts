@@ -55,8 +55,8 @@ describe("calendar settings", () => {
   it("maps every calendar setting to its localization id", () => {
     expect(calendarSettingId("calendar.teachers_can_create_class_events")).toBe("teachersCanCreateClassEvents");
     expect(calendarSettingId("calendar.reminder.audience")).toBe("reminderAudience");
-    expect(CALENDAR_SETTING_KEYS).toHaveLength(6);
-    expect(new Set(CALENDAR_SETTING_IDS_LIST).size).toBe(6);
+    expect(CALENDAR_SETTING_KEYS).toHaveLength(7);
+    expect(new Set(CALENDAR_SETTING_IDS_LIST).size).toBe(7);
     expect(CALENDAR_SETTING_KEYS.every((k) => k.startsWith(`${CALENDAR_MODULE}.`))).toBe(true);
   });
 

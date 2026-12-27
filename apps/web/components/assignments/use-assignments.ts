@@ -14,7 +14,10 @@ import {
   fetchObjectives,
   fetchRoster,
   fetchStudentAssignments,
+  translateAssignment,
 } from "@/lib/assignments/queries";
+import { useContentTranslation } from "@/components/translation/use-content-translation";
+import { fromItemView } from "@/lib/translation/logic";
 import type { Assignment, AssignmentStatus, Extension, StudentAssignmentEntry } from "@/lib/assignments/types";
 import { mergeRoster } from "@/lib/assignments/view";
 
@@ -124,4 +127,18 @@ export function useAssignmentsAvailable(targets: readonly { schoolId: string; st
     })),
   });
   return results.some((r) => r.isSuccess);
+}
+
+/**
+ * "Translate" for an assignment's title and instructions: offered for a published or closed assignment while the school's
+ * assignments area is on (the API decides again); never for anybody's work or feedback.
+ */
+export function useAssignmentTranslation(assignment: Assignment) {
+  return useContentTranslation({
+    area: "assignments",
+    schoolId: assignment.schoolId,
+    allowed: assignment.status === "PUBLISHED" || assignment.status === "CLOSED",
+    itemKey: assignment.id,
+    translate: async (language) => fromItemView(await translateAssignment(assignment.schoolId, assignment.id, language)),
+  });
 }
