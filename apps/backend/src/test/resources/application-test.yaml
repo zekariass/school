@@ -13,6 +13,9 @@ school:
       allow-ephemeral-key: true
     otp:
       pepper: test-pepper-not-a-secret-0123456789abcdef
+    password:
+      # U-13: off for the shared personas; MustChangePasswordTest switches it on in place (MustChangePasswordInterceptor.enforce).
+      enforce-must-change: false
     mfa:
       # U-51: the privileged-account rule is off for the shared personas (they have no second factor); the second-factor tests switch it
       # on in place (MfaEnforcement.enforce). An enrolled account is always asked for its factor and for step-up.
