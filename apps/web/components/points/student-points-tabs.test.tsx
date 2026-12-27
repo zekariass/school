@@ -2,9 +2,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { messages } from "@school/i18n";
 import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { pk, type StudentPoints } from "@/lib/points/queries";
 import { StudentPointsTabs } from "./student-points-tabs";
+
+// The badges list links to the certificate page, through next-intl's Link.
+vi.mock("@/i18n/navigation", () => ({ Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 
 const section = { total: 12, positiveTotal: 14, needsWorkTotal: 2, categories: [] };
 const points = { displayName: "Abel", school: section, home: section, badges: [] } as unknown as StudentPoints;
