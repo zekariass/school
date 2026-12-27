@@ -629,6 +629,14 @@ class DeploymentConfigValidatorTest {
 		assertThat(problems("prod", (env) -> env.setProperty("school.auth.mfa.enforce", "true"))).isEmpty();
 	}
 
+	@Test
+	void productionRefusesToLetAdministratorPasswordsStayUnchanged() {
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.auth.password.enforce-must-change", "false")),
+				"SCHOOL_AUTH_PASSWORD_ENFORCE_MUST_CHANGE must not be false in production");
+		assertThat(problems("staging", (env) -> env.setProperty("school.auth.password.enforce-must-change", "false"))).isEmpty();
+		assertThat(problems("prod", (env) -> env.setProperty("school.auth.password.enforce-must-change", "true"))).isEmpty();
+	}
+
 	// ------------------------------------------------ safeguarding encryption keys
 
 	@Test

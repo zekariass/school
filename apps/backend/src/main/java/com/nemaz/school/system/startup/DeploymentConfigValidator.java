@@ -610,6 +610,10 @@ public final class DeploymentConfigValidator {
 		if (production() && "false".equalsIgnoreCase(text("school.auth.mfa.enforce"))) {
 			problem("SCHOOL_AUTH_MFA_ENFORCE", "must not be false in production: privileged accounts must use a second factor");
 		}
+		if (production() && "false".equalsIgnoreCase(text("school.auth.password.enforce-must-change"))) {
+			problem("SCHOOL_AUTH_PASSWORD_ENFORCE_MUST_CHANGE",
+					"must not be false in production: a password an administrator chose must be changed at first sign-in");
+		}
 	}
 
 	/** One base64 key of 32 bytes that is not a repository key and looks random. */
