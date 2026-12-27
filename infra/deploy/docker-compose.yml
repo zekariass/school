@@ -97,13 +97,18 @@ services:
       SCHOOL_TRANSLATION_OPENAI_BASE_URL: ${SCHOOL_TRANSLATION_OPENAI_BASE_URL:-https://api.openai.com/v1}
       SCHOOL_TRANSLATION_OPENAI_TEMPERATURE: ${SCHOOL_TRANSLATION_OPENAI_TEMPERATURE:-0}
       SCHOOL_GUARDIANS_INVITE_BASE_URL: ${SCHOOL_GUARDIANS_INVITE_BASE_URL:?}
+      # E-mail through ZeptoMail (docs/as-built/email-zeptomail.md): zeptomail, or none to run without e-mail. Required.
+      SCHOOL_MAIL_PROVIDER: ${SCHOOL_MAIL_PROVIDER:-}
       SCHOOL_MAIL_FROM: ${SCHOOL_MAIL_FROM:-School <no-reply@school.local>}
       # Optional settings below are passed through ONLY when set in .env (a null value): Spring treats an empty
       # environment variable as a configured empty value, which breaks mail, OTLP and similar auto-configuration.
-      SPRING_MAIL_HOST:
-      SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
-      SPRING_MAIL_USERNAME:
-      SPRING_MAIL_PASSWORD:
+      SCHOOL_MAIL_VERIFIED_DOMAIN:
+      SCHOOL_MAIL_BOUNCE_ADDRESS:
+      SCHOOL_MAIL_APP_URL:
+      SCHOOL_MAIL_ZEPTOMAIL_TOKEN:
+      SCHOOL_MAIL_ZEPTOMAIL_BASE_URL:
+      SCHOOL_MAIL_ZEPTOMAIL_WEBHOOK_KEY:
+      SCHOOL_MAIL_NOTIFICATION_DAILY_CAP:
       SCHOOL_BOOTSTRAP_ADMIN_PHONE: ${SCHOOL_BOOTSTRAP_ADMIN_PHONE:-}
       SCHOOL_BOOTSTRAP_ADMIN_EMAIL: ${SCHOOL_BOOTSTRAP_ADMIN_EMAIL:-}
       SCHOOL_BOOTSTRAP_ADMIN_NAME: ${SCHOOL_BOOTSTRAP_ADMIN_NAME:-Platform administrator}

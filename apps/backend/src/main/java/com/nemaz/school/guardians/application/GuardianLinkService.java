@@ -31,7 +31,9 @@ import com.nemaz.school.guardians.RelationshipType;
 import com.nemaz.school.identity.UserAccounts;
 import com.nemaz.school.identity.UserAccounts.ProvisionRequest;
 import com.nemaz.school.identity.UserAccounts.ProvisionedUser;
-import com.nemaz.school.system.EmailSender;
+import com.nemaz.school.system.EmailOutbox;
+import com.nemaz.school.system.EmailOutbox.OutboxEmail;
+import com.nemaz.school.system.EmailTemplate;
 import com.nemaz.school.system.SmsSender;
 import com.nemaz.school.common.tx.AfterCommit;
 import com.nemaz.school.tenancy.TenantDirectory;
@@ -86,7 +88,7 @@ public class GuardianLinkService {
 
 	private final SmsSender sms;
 
-	private final EmailSender email;
+	private final EmailOutbox email;
 
 	private final MessageSource messages;
 
@@ -99,7 +101,7 @@ public class GuardianLinkService {
 	private final Clock clock;
 
 	GuardianLinkService(JdbcClient jdbc, GuardianRules rules, GuardianNotifications notifications, SchoolGate gate,
-			UserAccounts accounts, TenantDirectory directory, SmsSender sms, EmailSender email, MessageSource messages,
+			UserAccounts accounts, TenantDirectory directory, SmsSender sms, EmailOutbox email, MessageSource messages,
 			@Qualifier("applicationTaskExecutor") TaskExecutor executor, AuditLog audit,
 			ApplicationEventPublisher events, Clock clock) {
 		this.jdbc = jdbc;
@@ -577,16 +579,16 @@ public class GuardianLinkService {
 				(adult.preferredLanguageCode() != null) ? adult.preferredLanguageCode() : school.defaultLanguageCode());
 		String phone = adult.phoneE164();
 		String mail = adult.email();
+		if (phone == null && mail != null) {
+			// durable and retried: written in this transaction, sent after it commits (nothing in it is a secret)
+			this.email.enqueue(new OutboxEmail("guardian-welcome:" + adult.id() + ":" + school.id(), EmailTemplate.GUARDIAN_WELCOME,
+					java.util.List.of(school.name()), mail, adult.id(), locale.toLanguageTag(), "GUARDIAN_WELCOME", adult.id()));
+		}
 		AfterCommit.run(() -> this.executor.execute(() -> {
 			try {
 				if (phone != null) {
 					this.sms.send(phone, this.messages.getMessage("guardian.welcome.sms", new Object[] { school.name() }, locale),
 						SmsSender.Purpose.INVITATION);
-				}
-				else if (mail != null) {
-					this.email.send(mail,
-							this.messages.getMessage("guardian.welcome.email.subject", new Object[] { school.name() }, locale),
-							this.messages.getMessage("guardian.welcome.email.body", new Object[] { school.name() }, locale));
 				}
 			}
 			catch (RuntimeException ex) {

@@ -38,7 +38,10 @@ import com.nemaz.school.identity.Contacts;
 import com.nemaz.school.identity.InvitationRedeemer;
 import com.nemaz.school.identity.UserDirectory;
 import com.nemaz.school.identity.UserDirectory.VerifiedContacts;
+import com.nemaz.school.system.EmailComposer;
+import com.nemaz.school.system.EmailResult;
 import com.nemaz.school.system.EmailSender;
+import com.nemaz.school.system.EmailTemplate;
 import com.nemaz.school.system.SmsSender;
 import com.nemaz.school.tenancy.SettingScope;
 import com.nemaz.school.tenancy.SettingsService;
@@ -121,6 +124,8 @@ public class InvitationService implements InvitationRedeemer {
 
 	private final EmailSender email;
 
+	private final EmailComposer composer;
+
 	private final MessageSource messages;
 
 	private final TaskExecutor executor;
@@ -132,7 +137,7 @@ public class InvitationService implements InvitationRedeemer {
 	InvitationService(JdbcClient jdbc, GuardianRules rules, GuardianLinkService links, ClassAccess classAccess,
 			ClassMemberships memberships, CodeHasher hasher, UserDirectory users, SettingsService settings,
 			TenantDirectory directory, InvitationRateLimits limits, GuardiansProperties props, SmsSender sms,
-			EmailSender email, MessageSource messages, @Qualifier("applicationTaskExecutor") TaskExecutor executor,
+			EmailSender email, EmailComposer composer, MessageSource messages, @Qualifier("applicationTaskExecutor") TaskExecutor executor,
 			AuditLog audit, Clock clock) {
 		this.jdbc = jdbc;
 		this.rules = rules;
@@ -147,6 +152,7 @@ public class InvitationService implements InvitationRedeemer {
 		this.props = props;
 		this.sms = sms;
 		this.email = email;
+		this.composer = composer;
 		this.messages = messages;
 		this.executor = executor;
 		this.audit = audit;
@@ -167,6 +173,10 @@ public class InvitationService implements InvitationRedeemer {
 			.orElseThrow(() -> ApiException.badRequest("user.invalid_phone")) : null;
 		String mail = hasEmail ? Contacts.email(r.email()).orElseThrow(() -> ApiException.badRequest("user.invalid_email"))
 				: null;
+		if (hasEmail && !this.email.configured()) {
+			// not "created and never delivered": this server cannot send e-mail (school.mail.provider=none)
+			throw ApiException.unprocessable("invitation.email_unavailable");
+		}
 		lockStudent(studentId);
 		Instant now = this.clock.instant();
 		requireBelowLimit(studentId, now);
@@ -478,8 +488,12 @@ public class InvitationService implements InvitationRedeemer {
 						SmsSender.Purpose.INVITATION);
 			}
 			else {
-				this.email.send(mail, this.messages.getMessage("guardian.invite.email.subject", new Object[] { school }, locale),
-						this.messages.getMessage("guardian.invite.email.body", new Object[] { school, link, days }, locale));
+				// the link grants access: sent at once with a short retry, never stored or queued
+				EmailResult result = this.email.sendNow(this.composer.compose(EmailTemplate.GUARDIAN_INVITATION, mail,
+						List.of(school, link, String.valueOf(days)), locale));
+				if (!result.sent()) {
+					log.error("Guardian invitation e-mail was not delivered ({})", result.outcome());
+				}
 			}
 		}
 		catch (RuntimeException ex) {

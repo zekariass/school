@@ -94,6 +94,7 @@ function render(node: React.ReactNode, seed?: (client: QueryClient) => void) {
   const client = new QueryClient({ defaultOptions: { queries: { retryOnMount: false } } });
   client.setQueryData(metaQuery.queryKey, {
     apiVersion: "v1",
+    emailDeliveryAvailable: true,
     buildVersion: "t",
     defaultCountry: "KE",
     serverTime: "2026-12-10T00:00:00Z",

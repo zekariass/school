@@ -2,6 +2,7 @@ package com.nemaz.school.identity.application;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,7 +22,10 @@ import com.nemaz.school.identity.domain.User;
 import com.nemaz.school.identity.infrastructure.OtpChallengeStore;
 import com.nemaz.school.identity.infrastructure.OtpChallengeStore.Challenge;
 import com.nemaz.school.identity.infrastructure.UserRepository;
+import com.nemaz.school.system.EmailComposer;
+import com.nemaz.school.system.EmailResult;
 import com.nemaz.school.system.EmailSender;
+import com.nemaz.school.system.EmailTemplate;
 import com.nemaz.school.system.SmsSender;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,6 +74,8 @@ public class OtpSignInService {
 
 	private final EmailSender email;
 
+	private final EmailComposer composer;
+
 	private final MessageSource messages;
 
 	private final TaskExecutor executor;
@@ -85,7 +91,7 @@ public class OtpSignInService {
 	private final SignInDevices devices;
 
 	OtpSignInService(UserRepository users, OtpChallengeStore challenges, OtpCodes codes, TokenService tokens,
-			AuthRateLimits limits, AuditLog audit, SmsSender sms, EmailSender email, MessageSource messages,
+			AuthRateLimits limits, AuditLog audit, SmsSender sms, EmailSender email, EmailComposer composer, MessageSource messages,
 			@Qualifier("applicationTaskExecutor") TaskExecutor executor, IdentityProperties props, Clock clock,
 			TransactionTemplate tx, MfaService mfa, SignInDevices devices) {
 		this.mfa = mfa;
@@ -98,6 +104,7 @@ public class OtpSignInService {
 		this.audit = audit;
 		this.sms = sms;
 		this.email = email;
+		this.composer = composer;
 		this.messages = messages;
 		this.executor = executor;
 		this.props = props;
@@ -106,6 +113,10 @@ public class OtpSignInService {
 	}
 
 	public void request(Destination destination) {
+		if (destination.channel() == Channel.EMAIL && !this.email.configured()) {
+			// not "sent and dropped": this server cannot send e-mail (school.mail.provider=none), so say so, the same for everybody
+			throw ApiException.unprocessable("auth.email_unavailable");
+		}
 		String ip = ClientRequests.ip();
 		this.limits.otpRequest(destination.value(), ip);
 		if (destination.channel() == Channel.SMS && !this.limits.smsRequest(destination.value(), ip, AuthRateLimits.SmsFlow.SIGN_IN)) {
@@ -216,8 +227,12 @@ public class OtpSignInService {
 						SmsSender.Purpose.SIGN_IN_CODE);
 			}
 			else {
-				this.email.send(destination.value(), this.messages.getMessage("auth.otp.email.subject", null, locale),
-						this.messages.getMessage("auth.otp.email.body", new Object[] { code, minutes }, locale));
+				// a secret: sent at once with a short retry, never stored or queued
+				EmailResult result = this.email.sendNow(this.composer.compose(EmailTemplate.SIGN_IN_CODE, destination.value(),
+						List.of(code, String.valueOf(minutes)), locale));
+				if (!result.sent()) {
+					log.error("Sign-in code to {} was not delivered ({})", destination.masked(), result.outcome());
+				}
 			}
 		}
 		catch (RuntimeException ex) {

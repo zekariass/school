@@ -24,6 +24,9 @@ class DeploymentConfigValidatorTest {
 
 	private static final String JWKS = newJwkSet(true);
 
+	/** A made-up Send Mail token (never a real one). */
+	private static final String MAIL_TOKEN = "wSsVR60k-fake-send-mail-token-9d8c7b6a5f4e3d2c1b0a";
+
 	private static final String FORWARDED_SECRET = "Vq3mT8zLp1Xc6RbN0wKe5HyD2gJs9FuA";
 
 	/** A valid AES-256 key (32 bytes of variety) that is not one of the keys of the repository. */
@@ -65,6 +68,12 @@ class DeploymentConfigValidatorTest {
 		env.setProperty("school.sms.provider", "console");
 		env.setProperty("school.sms.allow-console", "true");
 		env.setProperty("school.push.provider", "expo");
+		env.setProperty("school.mail.provider", "zeptomail");
+		env.setProperty("school.mail.zeptomail.token", MAIL_TOKEN);
+		env.setProperty("school.mail.zeptomail.base-url", "https://api.zeptomail.eu");
+		env.setProperty("school.mail.verified-domain", "mail.myschool.org");
+		env.setProperty("school.mail.from", "School <no-reply@mail.myschool.org>");
+		env.setProperty("school.mail.app-url", "https://app.myschool.org");
 		env.setProperty("school.guardians.invite-base-url", "https://app.example.org");
 		env.setProperty("school.storage.endpoint", "https://acct.r2.cloudflarestorage.com");
 		env.setProperty("school.storage.bucket", "school-staging-media");
@@ -410,6 +419,59 @@ class DeploymentConfigValidatorTest {
 		// a typo must not leave documents unscanned
 		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.media.scanner.provider", "clamva")),
 				"SCHOOL_MEDIA_SCANNER_PROVIDER must be");
+	}
+
+	@Test
+	void theMailProviderMustBeNamedAndSmtpIsRefusedInEveryDeployedProfile() {
+		for (String profile : List.of("staging", "prod")) {
+			assertSingleProblem(problems(profile, (env) -> env.setProperty("school.mail.provider", "")),
+					"SCHOOL_MAIL_PROVIDER is not set");
+			assertSingleProblem(problems(profile, (env) -> env.setProperty("school.mail.provider", "smtp")),
+					"SCHOOL_MAIL_PROVIDER 'smtp'");
+			assertSingleProblem(problems(profile, (env) -> env.setProperty("school.mail.provider", "sendgrid")),
+					"SCHOOL_MAIL_PROVIDER must be");
+			// an explicit "none" is a decision (no e-mail), not a mistake
+			assertThat(problems(profile, (env) -> env.setProperty("school.mail.provider", "none"))).isEmpty();
+		}
+	}
+
+	@Test
+	void zeptoMailNeedsTheTokenAHttpsHostAndASenderOnTheVerifiedDomain() {
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.mail.zeptomail.token", "")),
+				"SCHOOL_MAIL_ZEPTOMAIL_TOKEN is not set");
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.mail.zeptomail.token", "short")),
+				"SCHOOL_MAIL_ZEPTOMAIL_TOKEN is too short");
+		assertSingleProblem(problems("staging", (env) -> env.setProperty("school.mail.zeptomail.base-url", "http://api.zeptomail.com")),
+				"SCHOOL_MAIL_ZEPTOMAIL_BASE_URL must be an https");
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.mail.zeptomail.base-url", "https://localhost:9")),
+				"SCHOOL_MAIL_ZEPTOMAIL_BASE_URL must name a public host");
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.mail.verified-domain", "")),
+				"SCHOOL_MAIL_VERIFIED_DOMAIN is not set");
+		// the sender must be on the verified domain (a subdomain is fine), never the placeholder of the defaults
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.mail.from", "School <no-reply@other.org>")),
+				"SCHOOL_MAIL_FROM must be an address on SCHOOL_MAIL_VERIFIED_DOMAIN");
+		assertThat(problems("prod", (env) -> env.setProperty("school.mail.from", "no-reply@news.mail.myschool.org"))).isEmpty();
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.mail.from", "School <no-reply@school.local>")),
+				"SCHOOL_MAIL_FROM is a placeholder");
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.mail.from", "not an address")),
+				"SCHOOL_MAIL_FROM is not set to a valid sender");
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.mail.bounce-address", "bounce@other.org")),
+				"SCHOOL_MAIL_BOUNCE_ADDRESS must be on");
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.mail.app-url", "http://app.myschool.org")),
+				"SCHOOL_MAIL_APP_URL must be a public https");
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.mail.zeptomail.webhook-key", "tiny")),
+				"SCHOOL_MAIL_ZEPTOMAIL_WEBHOOK_KEY is too short");
+	}
+
+	@Test
+	void theMailTokenIsNeverPartOfAMessage() {
+		MockEnvironment env = validProd();
+		env.setProperty("school.mail.verified-domain", "");
+		env.setProperty("school.mail.zeptomail.webhook-key", "tiny-but-secret");
+		assertThat(String.join("\n", problems(env))).doesNotContain(MAIL_TOKEN).doesNotContain("tiny-but-secret");
+		MockEnvironment shortToken = validProd();
+		shortToken.setProperty("school.mail.zeptomail.token", "shorttokenvalue");
+		assertThat(String.join("\n", problems(shortToken))).doesNotContain("shorttokenvalue");
 	}
 
 	@Test

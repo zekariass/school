@@ -39,7 +39,9 @@ import com.nemaz.school.notifications.NotificationRequest;
 import com.nemaz.school.notifications.NotificationService;
 import com.nemaz.school.people.StaffAdded;
 import com.nemaz.school.people.StaffDeactivated;
-import com.nemaz.school.system.EmailSender;
+import com.nemaz.school.system.EmailOutbox;
+import com.nemaz.school.system.EmailOutbox.OutboxEmail;
+import com.nemaz.school.system.EmailTemplate;
 import com.nemaz.school.system.SmsSender;
 import com.nemaz.school.tenancy.TenantDirectory;
 import com.nemaz.school.tenancy.TenantDirectory.CampusRef;
@@ -103,7 +105,7 @@ public class StaffService {
 
 	private final SmsSender sms;
 
-	private final EmailSender email;
+	private final EmailOutbox email;
 
 	private final TaskExecutor executor;
 
@@ -117,7 +119,7 @@ public class StaffService {
 
 	StaffService(JdbcClient jdbc, UserAccounts accounts, UserDirectory users, RoleAssignments roles,
 			ClassMemberships classes, TenantDirectory directory, SchoolGate gate, NotificationService notifications,
-			MediaService media, MessageSource messages, SmsSender sms, EmailSender email,
+			MediaService media, MessageSource messages, SmsSender sms, EmailOutbox email,
 			@Qualifier("applicationTaskExecutor") TaskExecutor executor, AuditLog audit,
 			ApplicationEventPublisher events, Clock clock, SupportedLocales languages) {
 		this.languages = languages;
@@ -450,19 +452,20 @@ public class StaffService {
 			Locale locale = Locale.forLanguageTag((person.preferredLanguageCode() != null) ? person.preferredLanguageCode() : language);
 			String phone = person.phoneE164();
 			String mail = person.email();
-			AfterCommit.run(() -> this.executor.execute(() -> welcome(phone, mail, school.name(), locale)));
+			if (phone == null && mail != null) {
+				// durable and retried: written in this transaction, sent after it commits (nothing in it is a secret)
+				this.email.enqueue(new OutboxEmail("staff-welcome:" + person.id() + ":" + school.id(), EmailTemplate.STAFF_WELCOME,
+						List.of(school.name()), mail, person.id(), locale.toLanguageTag(), "STAFF_WELCOME", staffId));
+			}
+			AfterCommit.run(() -> this.executor.execute(() -> welcome(phone, school.name(), locale)));
 		}
 	}
 
-	private void welcome(String phone, String mail, String schoolName, Locale locale) {
+	private void welcome(String phone, String schoolName, Locale locale) {
 		try {
 			if (phone != null) {
 				this.sms.send(phone, this.messages.getMessage("staff.welcome.sms", new Object[] { schoolName }, locale),
 						SmsSender.Purpose.INVITATION);
-			}
-			else if (mail != null) {
-				this.email.send(mail, this.messages.getMessage("staff.welcome.email.subject", new Object[] { schoolName }, locale),
-						this.messages.getMessage("staff.welcome.email.body", new Object[] { schoolName }, locale));
 			}
 		}
 		catch (RuntimeException ex) {

@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl';
 
 import { api } from '@/lib/api';
 import { problemOf, request, unwrap } from '@/lib/api-error';
+import { channelSwitch } from '@/lib/notifications/channels';
 import { preferencesKey, settingsKey } from '@/lib/notifications/keys';
 import { quietHoursPayload } from '@/lib/notifications/quiet-hours';
 import { preferencesQuery, settingsQuery } from '@/lib/notifications/queries';
@@ -54,11 +55,11 @@ function PreferencesCard() {
   const client = useQueryClient();
   const prefs = useQuery(preferencesQuery);
   const change = useMutation({
-    mutationFn: async (c: { typeCode: string; enabled: boolean }) =>
+    mutationFn: async (c: { typeCode: string; channel: 'PUSH' | 'EMAIL'; enabled: boolean }) =>
       request(async () =>
         unwrap(
           await api.PUT('/api/v1/me/notification-preferences', {
-            body: { changes: [{ typeCode: c.typeCode, channel: 'PUSH', enabled: c.enabled }] },
+            body: { changes: [{ typeCode: c.typeCode, channel: c.channel, enabled: c.enabled }] },
           }),
         ),
       ),
@@ -67,7 +68,7 @@ function PreferencesCard() {
   });
 
   return (
-    <SettingsSection title={t('mobile.notifications.settings.preferencesTitle')} hint={t('mobile.notifications.settings.preferencesHint')}>
+    <SettingsSection title={t('mobile.notifications.settings.preferencesTitle')} hint={`${t('mobile.notifications.settings.preferencesHint')} ${t('mobile.notifications.settings.emailHint')}`}>
       {prefs.isError ? <Notice tone="danger">{t('mobile.notifications.settings.loadError')}</Notice> : null}
       {prefs.data?.categories.map((category) => (
         <View key={category.code} style={{ gap: spacing[2] }}>
@@ -76,13 +77,15 @@ function PreferencesCard() {
           </Text>
           <DividedFrame>
           {category.types.map((type) => {
-            const push = type.channels.find((c) => c.channel === 'PUSH');
+            const push = channelSwitch(type.channels, 'PUSH');
+            const email = channelSwitch(type.channels, 'EMAIL');
             if (!push) return null;
             return (
               <View key={type.code} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: 56, paddingHorizontal: spacing[4], paddingVertical: spacing[2] }}>
                 <View style={{ flex: 1 }}>
                   <Text>{type.label}</Text>
                   {push.locked ? <Text variant="caption">{t('mobile.notifications.settings.locked')}</Text> : null}
+                  {email?.locked ? <Text variant="caption">{t('mobile.notifications.settings.emailLocked')}</Text> : null}
                   {type.urgentOverridesPreferences ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
                       <SymbolView name={{ ios: 'lock.fill', android: 'lock', web: 'lock' }} size={14} tintColor={colors.mutedForeground} />
@@ -92,13 +95,28 @@ function PreferencesCard() {
                     </View>
                   ) : null}
                 </View>
-                <Switch
-                  accessibilityLabel={t('mobile.notifications.settings.pushToggle', { name: type.label })}
-                  value={push.enabled}
-                  disabled={push.locked}
-                  trackColor={{ true: colors.primary }}
-                  onValueChange={(enabled) => change.mutate({ typeCode: type.code, enabled })}
-                />
+                <View style={{ alignItems: 'center', gap: 2 }}>
+                  {email ? <Text variant="caption">{t('mobile.notifications.settings.pushShort')}</Text> : null}
+                  <Switch
+                    accessibilityLabel={t('mobile.notifications.settings.pushToggle', { name: type.label })}
+                    value={push.enabled}
+                    disabled={push.locked}
+                    trackColor={{ true: colors.primary }}
+                    onValueChange={(enabled) => change.mutate({ typeCode: type.code, channel: 'PUSH', enabled })}
+                  />
+                </View>
+                {email ? (
+                  <View style={{ alignItems: 'center', gap: 2 }}>
+                    <Text variant="caption">{t('mobile.notifications.settings.emailShort')}</Text>
+                    <Switch
+                      accessibilityLabel={t('mobile.notifications.settings.emailToggle', { name: type.label })}
+                      value={email.enabled}
+                      disabled={email.locked}
+                      trackColor={{ true: colors.primary }}
+                      onValueChange={(enabled) => change.mutate({ typeCode: type.code, channel: 'EMAIL', enabled })}
+                    />
+                  </View>
+                ) : null}
               </View>
             );
           })}

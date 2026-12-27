@@ -2,8 +2,10 @@
 -- A new type needs its texts in messages.properties and messages_am.properties
 -- (notification.<code in lower case>.title and .body; NotificationTypesSeedTest checks them).
 -- Message arguments of each type are documented next to its texts in messages.properties.
--- Channels: IN_APP is the inbox row itself; PUSH is the mobile/web push. Email and SMS of announcements are recorded on
--- announcement_recipients by the communications module, not through these types.
+-- Channels: IN_APP is the inbox row itself; PUSH is the mobile/web push; EMAIL (docs/as-built/email-zeptomail.md, D77) is in
+-- default_channels only for the account-security types that cannot be switched off (SIGN_IN_CHANGED, SIGN_IN_NEW_DEVICE): every
+-- other type is e-mailed only when the person switched EMAIL on for it. Email and SMS of announcements are recorded on
+-- announcement_recipients by the communications module, not through these types (email_offered = false, see the end of the file).
 
 -- defer_in_quiet_hours: a push inside the recipient's quiet hours waits for their end instead of being dropped (M10a).
 -- urgent_overrides_preferences: an URGENT notification of the type is pushed even when the recipient switched the type's
@@ -62,7 +64,7 @@ insert into notification_types (code, category, default_channels, can_be_urgent,
   -- U-11: a file was quarantined by the malware scan (to the uploader; one generic text, never the file name, the reason or the signature)
   ('MEDIA_REJECTED',          'ACCOUNT',   '{IN_APP,PUSH}', false, true,  'A file the user uploaded did not pass the malware scan and was not accepted (to the uploader; generic text)', false, false),
   -- M15d: a password was set, changed or reset (to the account's owner; one generic text, never the password or who changed it)
-  ('SIGN_IN_CHANGED',         'ACCOUNT',   '{IN_APP,PUSH}', false, false, 'A way to sign in to the account changed (a password was set, changed or reset; to the owner; generic text)', false, false),
+  ('SIGN_IN_CHANGED',         'ACCOUNT',   '{IN_APP,PUSH,EMAIL}', false, false, 'A way to sign in to the account changed (a password was set, changed or reset; to the owner; generic text)', false, false),
   -- t2 timetable (M37a): generic texts, the school's name only: never a subject, a class, a child, the substitute or why
   -- t1 grading (M18a): generic text, the school's name only: never a subject, a title, a mark or a child
   ('RESULTS_PUBLISHED',       'LEARNING',  '{IN_APP,PUSH}', false, true,  'New results of a class were published (to the students and their guardians; the school''s name only, never a mark or a subject)', false, false),
@@ -427,7 +429,7 @@ on conflict (code) do update
 -- address, the place or the time). Not switchable, like SIGN_IN_CHANGED (which also carries the second-factor changes).
 insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
                                 defer_in_quiet_hours, urgent_overrides_preferences) values
-  ('SIGN_IN_NEW_DEVICE', 'ACCOUNT', '{IN_APP,PUSH}', false, false, 'The account was signed in to on a device it had not used before (to the owner; generic text, never the device or where)', false, false)
+  ('SIGN_IN_NEW_DEVICE', 'ACCOUNT', '{IN_APP,PUSH,EMAIL}', false, false, 'The account was signed in to on a device it had not used before (to the owner; generic text, never the device or where)', false, false)
 on conflict (code) do update
   set category = excluded.category,
       default_channels = excluded.default_channels,
@@ -436,3 +438,14 @@ on conflict (code) do update
       description = excluded.description,
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+-- D77: the types that are never e-mailed through the generic EMAIL channel (the person is not offered the switch). Announcements have
+-- their own e-mail channel (announcements.channel.email.enabled, with its own opt-out); moderation, safeguarding and messaging notices
+-- stay in the app because a mailbox is a less controlled place than the app.
+update notification_types set email_offered = (code not in (
+  'ANNOUNCEMENT_PUBLISHED', 'ANNOUNCEMENT_UPDATED', 'ANNOUNCEMENT_REMINDER', 'ANNOUNCEMENT_WITHDRAWN',
+  'ANNOUNCEMENT_PUBLISH_BLOCKED', 'ACK_REQUESTED',
+  'NEW_MESSAGE', 'NEW_MESSAGE_QUIET', 'MESSAGE_OBSERVER_ADDED', 'MESSAGE_REPORTED', 'GROUP_APPROVAL_REQUESTED',
+  'MESSAGE_SCHEDULE_BLOCKED', 'TUTOR_INQUIRY_RECEIVED', 'TUTOR_INQUIRY_REPLY', 'TUTOR_INQUIRY_CLOSED',
+  'REPORT_ACKNOWLEDGED', 'REPORT_REVIEWED', 'CASE_ASSIGNED', 'SAFEGUARDING_ALERT', 'ACCOUNT_WARNING',
+  'POST_MEDIA_WITHHELD', 'TEST_NOTIFICATION'));

@@ -31,8 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class PreferenceService {
 
-	/** Channels a user can see. EMAIL and SMS are not delivered yet, so they are not offered. */
-	static final List<String> CHANNELS = List.of(NotificationType.IN_APP, NotificationType.PUSH);
+	/** Channels a user can see. SMS is not a notification channel (announcements have their own SMS channel); EMAIL only for the types that offer it. */
+	static final List<String> CHANNELS = List.of(NotificationType.IN_APP, NotificationType.PUSH, NotificationType.EMAIL);
 
 	private static final List<String> CATEGORY_ORDER = List.of("CLASSROOM", "MESSAGING", "SCHOOL", "LEARNING",
 			"MARKETPLACE", "ACCOUNT", "SAFETY");
@@ -67,6 +67,9 @@ public class PreferenceService {
 		for (NotificationType type : this.types.all()) {
 			List<ChannelView> channels = new ArrayList<>();
 			for (String channel : CHANNELS) {
+				if (!offered(type, channel)) {
+					continue;
+				}
 				boolean locked = isLocked(type, channel);
 				boolean enabled = locked ? type.defaultEnabled(channel) || NotificationType.IN_APP.equals(channel)
 						: stored.getOrDefault(type.code() + "/" + channel, type.defaultEnabled(channel));
@@ -96,7 +99,7 @@ public class PreferenceService {
 			if (type == null) {
 				throw ApiException.badRequest("notification.type_unknown");
 			}
-			if (!CHANNELS.contains(change.channel())) {
+			if (!CHANNELS.contains(change.channel()) || !offered(type, change.channel())) {
 				throw ApiException.badRequest("notification.channel_unsupported");
 			}
 			if (!change.enabled() && isLocked(type, change.channel())) {
@@ -129,8 +132,19 @@ public class PreferenceService {
 		return settings(userId);
 	}
 
-	/** IN_APP is always on; PUSH is locked when the type cannot be disabled. */
+	/** IN_APP and PUSH are offered for every type; EMAIL only for the types that go by e-mail at all. */
+	private static boolean offered(NotificationType type, String channel) {
+		return !NotificationType.EMAIL.equals(channel) || type.emailOffered();
+	}
+
+	/**
+	 * IN_APP is always on; PUSH is locked when the type cannot be disabled; EMAIL is locked only for the account-security notices
+	 * (on by default and not disableable): for a locked type that is not on by e-mail the person may still switch e-mail on.
+	 */
 	private static boolean isLocked(NotificationType type, String channel) {
+		if (NotificationType.EMAIL.equals(channel)) {
+			return type.emailLocked();
+		}
 		return NotificationType.IN_APP.equals(channel) || !type.userCanDisable();
 	}
 
@@ -153,7 +167,7 @@ public class PreferenceService {
 	}
 
 	/** {@code locked}: the user cannot change this channel. */
-	public record ChannelView(@NotNull @Schema(allowableValues = { "IN_APP", "PUSH" }) String channel,
+	public record ChannelView(@NotNull @Schema(allowableValues = { "IN_APP", "PUSH", "EMAIL" }) String channel,
 			@NotNull boolean enabled, @NotNull boolean locked) {
 	}
 

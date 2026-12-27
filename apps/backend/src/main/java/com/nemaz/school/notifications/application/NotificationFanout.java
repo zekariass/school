@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * After the inbox rows are committed: (a) tell the recipients' open apps through the realtime
- * gateway, (b) fan out push. A failure in (a) never blocks (b), and a failure in (b) is retried
+ * gateway, (b) fan out push, (c) queue the e-mails of the people who switched e-mail on (and the account-security notices). A failure in (a) never blocks (b), and a failure in (b) is retried
  * through the event outbox (rows are unique per notification and device, so retrying is safe).
  * The push calls run inside this listener's own transaction: acceptable while volumes are small;
  * a dedicated queue replaces it if push volume grows.
@@ -33,10 +33,13 @@ class NotificationFanout {
 
 	private final PushFanout push;
 
-	NotificationFanout(NotificationStore store, RealtimePublisher realtime, PushFanout push) {
+	private final EmailFanout email;
+
+	NotificationFanout(NotificationStore store, RealtimePublisher realtime, PushFanout push, EmailFanout email) {
 		this.store = store;
 		this.realtime = realtime;
 		this.push = push;
+		this.email = email;
 	}
 
 	@ApplicationModuleListener
@@ -57,6 +60,13 @@ class NotificationFanout {
 			log.warn("Real-time delivery of notifications failed: {}", ex.getMessage());
 		}
 		this.push.fanOut(rows);
+		try {
+			this.email.fanOut(rows);
+		}
+		catch (RuntimeException ex) {
+			// e-mail is secondary: the in-app item and the push are done, and the dedupe keys make a later attempt safe
+			log.warn("E-mail fan-out of notifications failed: {}", ex.getClass().getSimpleName());
+		}
 	}
 
 }
