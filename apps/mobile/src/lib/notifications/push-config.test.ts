@@ -1,27 +1,32 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { easProjectIdFrom, googleServicesFileFrom, pushAvailable } from './push-config';
+import appConfig from '../../../app.config';
+import { pushAvailable } from './push-config';
 
 const ID = '3f2b8c1e-5d4a-4e0b-9a7c-1b2d3e4f5a6b';
 
-describe('easProjectIdFrom', () => {
-  it('reads a UUID and trims it', () => {
-    expect(easProjectIdFrom({ EAS_PROJECT_ID: ID })).toBe(ID);
-    expect(easProjectIdFrom({ EAS_PROJECT_ID: `  ${ID}\n` })).toBe(ID);
-  });
-  it('is null when missing, blank or not a UUID (a typo must not look like a project)', () => {
-    expect(easProjectIdFrom({})).toBeNull();
-    expect(easProjectIdFrom({ EAS_PROJECT_ID: '' })).toBeNull();
-    expect(easProjectIdFrom({ EAS_PROJECT_ID: 'my-project' })).toBeNull();
-    expect(easProjectIdFrom({ EAS_PROJECT_ID: ID.slice(1) })).toBeNull();
-  });
-});
+function build(env: Record<string, string>) {
+  vi.stubEnv('EAS_PROJECT_ID', env.EAS_PROJECT_ID ?? '');
+  vi.stubEnv('GOOGLE_SERVICES_JSON', env.GOOGLE_SERVICES_JSON ?? '');
+  return appConfig({ config: { name: 'School', slug: 'school' } } as never);
+}
 
-describe('googleServicesFileFrom', () => {
-  it('is the path when set and null otherwise', () => {
-    expect(googleServicesFileFrom({ GOOGLE_SERVICES_JSON: '/tmp/eas/google-services.json' })).toBe('/tmp/eas/google-services.json');
-    expect(googleServicesFileFrom({ GOOGLE_SERVICES_JSON: '  ' })).toBeNull();
-    expect(googleServicesFileFrom({})).toBeNull();
+afterEach(() => vi.unstubAllEnvs());
+
+describe('app.config push values', () => {
+  it('puts a trimmed UUID into extra.eas.projectId', () => {
+    expect(build({ EAS_PROJECT_ID: `  ${ID}\n` }).extra?.eas).toEqual({ projectId: ID });
+  });
+  it('leaves it out when missing, blank or not a UUID (a typo must not look like a project)', () => {
+    for (const value of ['', 'my-project', ID.slice(1)]) {
+      expect(build({ EAS_PROJECT_ID: value }).extra?.eas).toBeUndefined();
+    }
+  });
+  it('takes google-services.json from the environment', () => {
+    expect(build({ GOOGLE_SERVICES_JSON: '/tmp/eas/google-services.json' }).android?.googleServicesFile).toBe(
+      '/tmp/eas/google-services.json',
+    );
+    expect(build({ GOOGLE_SERVICES_JSON: '  ' }).android?.googleServicesFile).toBeUndefined();
   });
 });
 

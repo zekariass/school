@@ -1,12 +1,11 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
-import { easProjectIdFrom, googleServicesFileFrom } from './src/lib/notifications/push-config';
-
 /**
  * Extends `app.json`.
  *
  * Push: `EAS_PROJECT_ID` (the project on expo.dev) becomes `extra.eas.projectId`, and `GOOGLE_SERVICES_JSON` (a file
- * environment variable on EAS) becomes `android.googleServicesFile`; see `src/lib/notifications/push-config.ts` and the README.
+ * environment variable on EAS, so the file never enters the repository) becomes `android.googleServicesFile`; see the README.
+ * Android needs it for push (FCM v1); iOS needs the APNs key uploaded to EAS instead (`eas credentials`).
  *
  * Invitation links (`https://{host}/{language}/invite/{token}`) open the installed
  * app when `SCHOOL_UNIVERSAL_LINK_HOST` names the web host that serves them (the host of
@@ -15,10 +14,16 @@ import { easProjectIdFrom, googleServicesFileFrom } from './src/lib/notification
  * (see the README). Without it, the app still opens `school://invite/{token}` and the web page works for
  * everyone else.
  */
+// Expo's config loader does not resolve imports of other TypeScript files, so this logic lives here
+// (tested by `src/lib/notifications/push-config.test.ts`).
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   const host = process.env.SCHOOL_UNIVERSAL_LINK_HOST?.trim();
-  const projectId = easProjectIdFrom(process.env);
-  const googleServicesFile = googleServicesFileFrom(process.env);
+  // a typo must not look like a project, so anything but a UUID counts as missing
+  const easProjectId = process.env.EAS_PROJECT_ID?.trim();
+  const projectId = easProjectId && UUID.test(easProjectId) ? easProjectId : null;
+  const googleServicesFile = process.env.GOOGLE_SERVICES_JSON?.trim();
   const base = config as ExpoConfig;
   const withPush: ExpoConfig = {
     ...base,
