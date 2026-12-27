@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { engagementSettingId } from "./settings";
 
 describe("engagementSettingId", () => {
-  it("knows the four settings a school can change", () => {
+  it("knows the five settings a school can change", () => {
+    expect(engagementSettingId("engagement.certificates.families_enabled")).toBe("certificatesFamilies");
     expect(engagementSettingId("engagement.needs_work.enabled")).toBe("needsWork");
     expect(engagementSettingId("engagement.badges.enabled")).toBe("badges");
     expect(engagementSettingId("engagement.leaderboard.enabled")).toBe("leaderboard");

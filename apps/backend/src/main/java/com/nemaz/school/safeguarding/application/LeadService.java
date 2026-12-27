@@ -60,6 +60,11 @@ public class LeadService {
 		if (!this.leads.isActiveStaff(userId, schoolId)) {
 			throw ApiException.badRequest("safeguarding.lead_must_be_staff");
 		}
+		// S4.2: platform administrators and support agents never read incidents. Their platform permissions reach every
+		// school, so one could add themself as staff and then be designated; platform staff use the platform lead role.
+		if (!this.roles.platformStaffRoles(userId).isEmpty()) {
+			throw ApiException.conflict("safeguarding.lead_platform_staff");
+		}
 		if (!this.leads.leadsOf(schoolId).contains(userId)) {
 			this.roles.grantAsSystem(userId, RoleCodes.SAFEGUARDING_LEAD, AccessScope.school(schoolId));
 			this.audit.record(AuditEntry.of("safeguarding.lead.designate", AuditOutcome.SUCCESS)

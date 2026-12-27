@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { CheckIcon, MegaphoneIcon, SearchIcon, SlidersHorizontalIcon, SquareCheckBigIcon, TrophyIcon, Volume2Icon, VolumeXIcon, XIcon } from "lucide-react";
+import { AwardIcon, CheckIcon, MegaphoneIcon, SearchIcon, SlidersHorizontalIcon, SquareCheckBigIcon, TrophyIcon, Volume2Icon, VolumeXIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { filterByName, wallSearchShown } from "@school/classroom-toolkit";
@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
+import { Link } from "@/i18n/navigation";
+import { classCertificatesPath } from "@/lib/certificates/paths";
 import { errorMessage } from "@/lib/console/errors";
 import { classPointsAbilities, showLeaderboard } from "@/lib/points/access";
 import { fetchClassPoints, fetchLeaderboard, pk, type ClassPointsStudent } from "@/lib/points/queries";
@@ -29,6 +31,7 @@ import { SkillsManager } from "./skills-manager";
  */
 export function ClassPointsTab({ cls }: { cls: ClassView }) {
   const t = useTranslations("school.points");
+  const tCert = useTranslations("school.certificates.entry");
   const { school, permissions } = useSchool();
   const { muted, setMuted, reducedMotion } = usePointsFeedback();
   const abilities = classPointsAbilities(cls, permissions);
@@ -120,6 +123,14 @@ export function ClassPointsTab({ cls }: { cls: ClassView }) {
           <Button variant="outline" onClick={() => setManaging(true)} data-testid="manage-skills">
             <SlidersHorizontalIcon className="size-4" aria-hidden />
             {t("manageSkills")}
+          </Button>
+        ) : null}
+        {data.canPrintCertificates ? (
+          <Button asChild variant="outline" data-testid="print-certificates">
+            <Link href={classCertificatesPath(school.slug, cls.id)}>
+              <AwardIcon className="size-4" aria-hidden />
+              {tCert("print")}
+            </Link>
           </Button>
         ) : null}
         <Button

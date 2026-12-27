@@ -19,7 +19,13 @@ public enum MediaPurpose {
 	 * A report the platform generated in the background (U-34, {@code reports.report_jobs}): a CSV written by the server from its own
 	 * data, never uploaded, readable only by the person who asked for it and only while they still hold the report's permission.
 	 */
-	REPORT_EXPORT;
+	REPORT_EXPORT,
+	/**
+	 * The school's own art for printable badge certificates (D75): a background, an emblem or a scanned signature, uploaded by the badge
+	 * managers (SCHOOL context, images only). It is printed, so it is also served as a LARGE rendition (2400 px, the only purpose that
+	 * has one); read through the registered {@code certificate_art} row only (the engagement module's policy).
+	 */
+	CERTIFICATE_ART;
 
 	/** The path segment in object keys: {@code VERIFICATION_DOC} becomes {@code verification-doc}. */
 	public String keySegment() {

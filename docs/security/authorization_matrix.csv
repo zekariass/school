@@ -267,6 +267,14 @@ engagement,PATCH,/api/v1/schools/{schoolId}/activity-templates/{templateId},main
 engagement,GET,/api/v1/schools/{schoolId}/badges,main,GET badges,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,,,,,401
 engagement,POST,/api/v1/schools/{schoolId}/badges,main,POST badge,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401
 engagement,PATCH,/api/v1/schools/{schoolId}/badges/{badgeId},main,PATCH badge,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401
+engagement,GET,/api/v1/schools/{schoolId}/certificates/art,main,GET certificate art,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401
+engagement,POST,/api/v1/schools/{schoolId}/certificates/art,main,"POST certificate art (the permission check, an unknown file)",404,404,404,404,404,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401
+engagement,DELETE,/api/v1/schools/{schoolId}/certificates/art/{artId},main,DELETE certificate art,204,204,404,204,204,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401
+engagement,PATCH,/api/v1/schools/{schoolId}/certificates/art/{artId},main,PATCH certificate art,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401
+engagement,GET,/api/v1/schools/{schoolId}/certificates/templates,main,GET certificate templates,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401
+engagement,POST,/api/v1/schools/{schoolId}/certificates/templates,main,POST certificate template,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401
+engagement,PATCH,/api/v1/schools/{schoolId}/certificates/templates/{templateId},main,PATCH certificate template,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401
+engagement,GET,/api/v1/schools/{schoolId}/classes/{classId}/badges/{badgeId}/certificates,main,GET class certificates of a badge,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
 engagement,GET,/api/v1/schools/{schoolId}/classes/{classId}/leaderboard,main,GET class leaderboard (off by default),403,403,404,403,403,404,404,404,401,403,403,404,403,404,404,404,404,404,404,404,404,404,,,,,,,,,,401
 engagement,GET,/api/v1/schools/{schoolId}/classes/{classId}/leaderboard,main,GET class leaderboard (switched on): never for guardians,200,200,404,200,200,404,404,404,401,200,200,404,200,404,404,404,404,404,404,404,404,404,,,,,,,,,,401
 engagement,POST,/api/v1/schools/{schoolId}/classes/{classId}/point-categories,main,POST class point category,201,201,404,201,201,404,404,404,401,201,403,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
@@ -285,6 +293,8 @@ engagement,GET,/api/v1/schools/{schoolId}/points/report.csv,main,GET points repo
 engagement,GET,/api/v1/schools/{schoolId}/points/report.csv,main,GET points report CSV of the school,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,,,401
 engagement,POST,/api/v1/schools/{schoolId}/points/transactions/{transactionId}/reverse,main,POST reverse a point transaction,201,201,404,201,201,404,404,404,401,201,403,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,,,401
 engagement,POST,/api/v1/schools/{schoolId}/students/{studentId}/badges,main,POST manual badge,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
+engagement,GET,/api/v1/schools/{schoolId}/students/{studentId}/badges/{badgeId}/certificate,main,GET badge certificate (families allowed),200,200,404,200,200,404,404,404,401,200,200,404,200,404,404,404,200,404,404,404,404,404,,,,,,,,,,401
+engagement,GET,/api/v1/schools/{schoolId}/students/{studentId}/badges/{badgeId}/certificate,main,GET badge certificate (families off: the default),200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,,,401
 engagement,GET,/api/v1/schools/{schoolId}/students/{studentId}/home-point-categories,main,GET home point categories,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,200,404,404,404,404,404,,,,,,,,,,401
 engagement,POST,/api/v1/schools/{schoolId}/students/{studentId}/home-points,main,POST home points,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,201,404,404,404,404,404,,,,,,,,,,401
 engagement,GET,/api/v1/schools/{schoolId}/students/{studentId}/points,main,GET student points,200,200,404,200,200,404,404,404,401,200,200,404,200,404,404,404,200,404,404,404,404,404,,,,,,,,,,401
