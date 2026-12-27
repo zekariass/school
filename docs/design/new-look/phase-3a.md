@@ -41,7 +41,7 @@ No package other than the two apps was touched (design-tokens, i18n, validation,
 
 ## Open questions for the owner
 
-1. **Splash background** `#059673` in `app.json` is still the old meadow green. Brand `#5B3BF0`, or the page colour `#F5F6F8`? (Phase 2 asked the same; left as is.)
+1. **Splash background** `#059673` in `app.json` is still the old meadow green. Brand `#5B3BF0`, or the page colour `#F5F6F8`? (Phase 2 asked the same; left as is.) **Decided (owner, 27 December 2026): brand purple `#5B3BF0`.**
 2. **Site header padding** (16 px at desktop) against the 32 px page padding: align the header to 32 px as well?
 3. **"Cancel" and "Back" ghost buttons** under forms (about 100 sites): hug and left-align like the link-like ones, or keep them full width? Decide the rule once, then it is another sweep.
 4. **Mobile 44 px chips and `size="dense"`** were out of scope; the web `size="sm"` (40 px) buttons still carry `min-h-11` where a screen asked for it. Keep that, or move the 32 sites to 40?
