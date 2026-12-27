@@ -30,6 +30,8 @@ insert into feature_definitions (key, description, default_enabled) values
   ('lesson_planning', 'Lesson planning: staff-only annual, term, weekly and daily plans with review (P2)', false),
   -- t1 report cards (M41): ships off, entitled from SCHOOL_BASIC (R__30)
   ('reportcards',     'Report cards and transcripts: issued documents with a verification code (P2)', false),
+  -- t2 certificates (D75): printable certificates of earned badges; ships off, entitled on every plan that has points (R__30)
+  ('certificates',    'Printable certificates of earned badges: school templates, the school''s own art, print by the browser', false),
   ('max_students',    'Capacity entitlement: maximum active students (limit_value)', true),
   ('storage_bytes',   'Capacity entitlement: media storage in bytes (limit_value)', true)
 on conflict (key) do update
@@ -56,6 +58,9 @@ from (values
   ('engagement.needs_work.enabled', 'engagement',
    '{"type": "boolean"}', 'true',
    'Teachers may award needs-work points (decision D2: on by default, schools can switch it off)'),
+  ('engagement.certificates.families_enabled', 'engagement',
+   '{"type": "boolean"}', 'false',
+   'A student and their guardians may open and print their own badge certificates (default false, the school opts in: owner, 23 December 2026; the school''s staff always may, while the feature is on)'),
   ('engagement.points.undo_window_seconds', 'engagement',
    '{"type": "integer", "minimum": 0, "maximum": 3600}', '120',
    'Seconds in which whoever awarded points may undo them (0 turns the quick undo off; lead teachers and administrators can always reverse)'),
