@@ -145,20 +145,23 @@ describe("a tutor card", () => {
     expect(html).toContain("45 min");
   });
 
-  it("shows years of experience, subjects and the buttons: Choose tutor, a heart, and no rating", () => {
+  it("is one row with experience, subjects and a heart, no rating, and the whole row opens the tutor", () => {
     expect(html).toContain("Years of experience: 6");
-    // Grades per subject and the days the tutor has windows on come from the card itself.
+    // Grades per subject come from the card itself.
     expect(html).toContain("Maths, Grade 7 to Grade 9 · Physics, Grade 9");
-    expect(html).toContain("Available on Monday, Wednesday, Friday");
-    expect(html).toContain(en.tutorDirectory.card.choose);
+    // One link, stretched over the row; no second button. Headline, places and free days are on the profile.
+    expect(html.match(/<a /g)).toHaveLength(1);
+    expect(html).toContain("after:inset-0");
+    expect(html).not.toContain("Maths for teenagers");
+    expect(html).not.toContain("North Ward");
     expect(html).toContain('data-testid="save-tutor"');
     expect(html.toLowerCase()).not.toMatch(/rating|stars?\b/);
   });
 
-  it("says a tutor is available every day, and falls back to the plain subject names without levels", () => {
-    const html = render(<TutorCard card={{ ...card, availableDays: [1, 2, 3, 4, 5, 6, 7], subjectLevels: [] }} />);
-    expect(html).toContain(en.tutorDirectory.card.availableEveryDay);
+  it("falls back to the plain subject names without levels, and says when a tutor takes no new learners", () => {
+    const html = render(<TutorCard card={{ ...card, subjectLevels: [], acceptingLearners: false }} />);
     expect(html).toContain("Maths · Physics");
+    expect(html).toContain(en.tutorDirectory.accepting.no);
   });
 
   it("falls back to the tutor's stated way of teaching and rate while they have no services", () => {

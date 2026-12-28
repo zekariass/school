@@ -17,7 +17,7 @@ export function StarRow({ value, size = "sm", className }: { value: number | und
   return (
     <span role="img" aria-label={t("rated", { rating: Math.round((value ?? 0) * 10) / 10 })} className={cn("inline-flex items-center gap-0.5", className)} data-stars={full}>
       {RATINGS.map((n) => (
-        <StarIcon key={n} aria-hidden className={cn(size === "md" ? "size-5" : "size-4", n <= full ? "fill-primary text-brand" : "text-muted-foreground")} />
+        <StarIcon key={n} aria-hidden className={cn(size === "md" ? "size-5" : "size-4", n <= full ? "fill-warning-fill text-warning-fill" : "text-muted-foreground")} />
       ))}
     </span>
   );

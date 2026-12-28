@@ -4,7 +4,7 @@ import { HeartIcon, SearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { EmptyNotice, ErrorNotice, LoadMore, LoadingRows } from "@/components/console/states";
 import { PageHeader } from "@/components/school/page-header";
-import { TutorCard } from "@/components/tutor-directory/tutor-card";
+import { TutorRows } from "@/components/tutor-directory/tutor-card";
 import { useProblemText } from "@/components/tutors/shared";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -12,8 +12,8 @@ import { TutoringArea } from "./tutoring-area";
 import { useSavedTutors } from "./use-saved";
 
 /**
- * "Saved": the tutors this adult saved, newest first, as the same cards as the search (a tutor who is not listed at the
- * moment is left out by the API and comes back when listed again). The heart on a card takes a tutor off the list. Memory only.
+ * "Saved": the tutors this adult saved, newest first, as the same rows as the search (a tutor who is not listed at the
+ * moment is left out by the API and comes back when listed again). The heart on a row takes a tutor off the list. Memory only.
  */
 export function SavedView() {
   return <TutoringArea>{() => <SavedList />}</TutoringArea>;
@@ -47,13 +47,7 @@ function SavedList() {
           </EmptyNotice>
         ) : null}
         {cards.length > 0 ? (
-          <ul className="flex flex-col gap-3">
-            {cards.map((card) => (
-              <li key={card.tutorId}>
-                <TutorCard card={card} />
-              </li>
-            ))}
-          </ul>
+          <TutorRows cards={cards} />
         ) : null}
         <LoadMore hasMore={saved.hasNextPage} loading={saved.isFetchingNextPage} onClick={() => void saved.fetchNextPage()} />
       </section>

@@ -201,7 +201,7 @@ export function VerifiedBadge() {
   );
 }
 
-const PHOTO_SIZES = { small: { box: "size-16", pixels: 64, variant: "THUMB" }, card: { box: "size-24 sm:size-28", pixels: 112, variant: "THUMB" }, large: { box: "size-32", pixels: 128, variant: "SMALL" } } as const;
+const PHOTO_SIZES = { row: { box: "size-16 rounded-full", pixels: 64, variant: "THUMB" }, small: { box: "size-16", pixels: 64, variant: "THUMB" }, card: { box: "size-24 sm:size-28", pixels: 112, variant: "THUMB" }, large: { box: "size-32", pixels: 128, variant: "SMALL" } } as const;
 
 /** The listing photo (a media id, read through its signed link) or a plain mark. Lists ask the THUMB rendition, only the profile asks SMALL. */
 export function TutorPhoto({ mediaId, name, size }: { mediaId: string | undefined; name: string; size: keyof typeof PHOTO_SIZES }) {

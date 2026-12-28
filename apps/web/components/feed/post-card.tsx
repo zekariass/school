@@ -17,9 +17,10 @@ import {
   Trash2Icon,
   TrophyIcon,
   UndoIcon,
+  UserRoundIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useFormatInstantIn } from "@/components/attendance/status";
 import { ReportDialog } from "@/components/moderation/report-dialog";
@@ -27,7 +28,6 @@ import { ConfirmDialog } from "@/components/school/confirm-dialog";
 import { FormDialog } from "@/components/school/form-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { errorMessage } from "@/lib/console/errors";
@@ -55,7 +55,7 @@ import { hasAnyAction, hasSeenCount, isWithheldPlaceholder, isWithheldWarning, p
 import { cn } from "@/lib/utils";
 import { StudentAvatar } from "@/components/school/student-avatar";
 import { AuthorAvatar, AuthorName } from "./author";
-import { Comments } from "./comments";
+import { CommentPreview, Comments } from "./comments";
 import { GateNotice } from "./gate-notice";
 import { MediaGrid, WithheldPlaceholder } from "./media-grid";
 import { RelativeTime } from "./relative-time";
@@ -72,18 +72,35 @@ type Dialog =
   | { kind: "delete" | "hide" | "report" | "reportUser" | "schedule" }
   | { kind: "gate"; error: GateError; retry: (confirm: boolean) => Promise<unknown> };
 
+/** The side padding of a post's text. Photos have none: they run to the edges of the feed column. */
+const INSET = "px-3 sm:px-4";
+
 /**
- * One post: author (a name only when the API sent one), time, text, photos (or a placeholder when the child's
+ * One post, without a card frame (the list separates posts with a band): author (a name only when the API sent one), time, text, photos (or a placeholder when the child's
  * consent is not granted), tagged children as the API listed them, reactions, comments and the actions the
  * API's `rights` allow. Nothing here decides what the viewer may see: it shows what the API answered.
  */
-export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: Post; onEdit?: (post: Post) => void; defaultCommentsOpen?: boolean }) {
+export function PostCard({
+  post,
+  onEdit,
+  defaultCommentsOpen = false,
+  contextName,
+}: {
+  post: Post;
+  onEdit?: (post: Post) => void;
+  defaultCommentsOpen?: boolean;
+  /** The class the post belongs to, when the page already knows its name. */
+  contextName?: string;
+}) {
   const t = useTranslations("school.feed.post");
   const tr = useTranslations("school.feed.redesign.post");
+  const tc = useTranslations("school.feed.comments");
   const variant = postVariant(post);
   const queryClient = useQueryClient();
   const refresh = useRefreshFeed();
   const [commentsOpen, setCommentsOpen] = useState(defaultCommentsOpen);
+  // Set when the reply field opened the comments, so that the comment box takes the focus.
+  const [replying, setReplying] = useState(false);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const menu = postMenu(post);
   const ref = useRef<HTMLElement>(null);
@@ -151,49 +168,57 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
   const mine = post.myReaction ?? null;
   const withheld = isWithheldPlaceholder(post);
   const warn = isWithheldWarning(post);
+  const interactive = post.status === "PUBLISHED" || post.status === "ARCHIVED" || post.status === "HIDDEN";
+  const canReply = post.status === "PUBLISHED" && !!post.rights.canComment && !!post.commentsEnabled;
+  const commentCount = post.commentCount ?? 0;
 
   return (
-    <Card className={cn("gap-0 py-5", variant === "achievement" && "border-primary/30")} data-testid="post-card" data-status={post.status} data-variant={variant}>
-      <article ref={ref} aria-label={t("articleLabel")}>
-        <CardContent className="flex flex-col gap-4 px-5">
-          <header className="flex items-start gap-3">
+    <div data-testid="post-card" data-status={post.status} data-variant={variant}>
+      <article ref={ref} aria-label={t("articleLabel")} className="flex flex-col gap-3 py-4">
+        <header className={cn("flex items-start gap-3", INSET)}>
+          {variant === "achievement" ? (
+            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-brand" data-testid="achievement-badge">
+              <TrophyIcon className="size-5" />
+            </span>
+          ) : (
+            <AuthorAvatar author={post.author} size={40} />
+          )}
+          <div className="min-w-0 flex-1">
             {variant === "achievement" ? (
-              <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-md bg-primary/10 text-brand" data-testid="achievement-badge">
-                <TrophyIcon className="size-6" />
-              </span>
-            ) : (
-              <AuthorAvatar author={post.author} size={48} />
-            )}
-            <div className="min-w-0 flex-1">
-              {variant === "achievement" ? (
-                <p className="text-lg leading-tight font-bold text-brand" data-testid="achievement-title">
-                  {tr("achievement")}
-                </p>
-              ) : null}
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-bold">
-                <AuthorName author={post.author} />
-                <span
-                  className={cn(
-                    "rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                    roleChipTone(post.author.role) === "accent" ? "bg-primary/10 text-brand" : "bg-muted text-muted-foreground",
-                  )}
-                  data-testid="role-chip"
-                >
-                  {t(`roleOn.${post.author.role}`)}
+              <p className="text-lg leading-tight font-bold text-brand" data-testid="achievement-title">
+                {tr("achievement")}
+              </p>
+            ) : null}
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-bold">
+              <AuthorName author={post.author} />
+              {variant === "activity" ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground" data-testid="activity-chip">
+                  <PaletteIcon className="size-3.5" aria-hidden />
+                  {tr("activity")}
                 </span>
-                {variant === "activity" ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground" data-testid="activity-chip">
-                    <PaletteIcon className="size-3.5" aria-hidden />
-                    {tr("activity")}
-                  </span>
-                ) : null}
-              </p>
-              <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-                <RelativeTime instant={post.publishedAt ?? post.createdAt} />
-                {post.editedAt ? <span>{t("edited")}</span> : null}
-              </p>
-            </div>
-            <StatusBadges post={post} />
+              ) : null}
+            </p>
+            <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+              <span className={cn(roleChipTone(post.author.role) === "accent" && "font-semibold text-brand")} data-testid="role-chip">
+                {t(`roleOn.${post.author.role}`)}
+              </span>
+              <span aria-hidden>·</span>
+              {contextName ? (
+                <>
+                  <span data-testid="post-context">{contextName}</span>
+                  <span aria-hidden>·</span>
+                </>
+              ) : null}
+              <RelativeTime instant={post.publishedAt ?? post.createdAt} />
+              {post.editedAt ? (
+                <>
+                  <span aria-hidden>·</span>
+                  <span>{t("edited")}</span>
+                </>
+              ) : null}
+            </p>
+          </div>
+          <StatusBadges post={post} />
             {hasAnyAction(menu) ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -279,13 +304,22 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : null}
-          </header>
+        </header>
 
+        <div className={cn("flex flex-col gap-3 empty:hidden", INSET)}>
           <PostNotes post={post} />
-
           {post.body ? <Body post={post} /> : null}
+        </div>
 
-          {withheld ? <WithheldPlaceholder /> : <MediaGrid items={post.media} />}
+        {withheld ? (
+          <div className={INSET}>
+            <WithheldPlaceholder />
+          </div>
+        ) : (
+          <MediaGrid items={post.media} />
+        )}
+
+        <div className={cn("flex flex-col gap-3 empty:hidden", INSET)}>
           {warn ? (
             <Notice tone="warning" icon={EyeOffIcon} role="note" data-testid="media-withheld-warning">{t("withheldWarning")}
             </Notice>
@@ -295,7 +329,7 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
             <ul aria-label={tr("tagged")} className="flex flex-wrap gap-x-4 gap-y-3" data-testid="post-tags">
               {post.tags.map((tag) => (
                 <li key={tag.studentId} className="flex flex-col items-center gap-1.5">
-                  <StudentAvatar id={tag.studentId} name={tag.displayName} mediaId={tag.avatar?.id} size={56} className="ring-2 ring-primary/40 ring-offset-2 ring-offset-card" />
+                  <StudentAvatar id={tag.studentId} name={tag.displayName} mediaId={tag.avatar?.id} size={56} className="ring-2 ring-primary/40 ring-offset-2 ring-offset-background" />
                   <span className="max-w-28 truncate rounded-full bg-primary/10 px-3 py-0.5 text-sm font-semibold text-brand" data-testid="post-tag">
                     {tag.displayName}
                   </span>
@@ -307,34 +341,69 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
               <span className="font-medium">{t("with")}</span> {post.tags.map((tag) => tag.displayName).join(", ")}
             </p>
           ) : null}
+        </div>
 
-          <footer className="flex flex-col gap-2">
-            {post.status === "PUBLISHED" || post.status === "ARCHIVED" || post.status === "HIDDEN" ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <ReactionBar post={post} mine={mine} onReact={(r) => reactMutation.mutate(nextReaction(mine, r))} disabled={post.status !== "PUBLISHED"} />
-                <Button
+        <footer className={cn("flex flex-col gap-2 empty:hidden", INSET)}>
+          {interactive ? (
+            <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
+              <ReactionBar post={post} mine={mine} onReact={(r) => reactMutation.mutate(nextReaction(mine, r))} disabled={post.status !== "PUBLISHED"} />
+              <Button
+                type="button"
+                variant="ghost"
+                aria-expanded={commentsOpen}
+                onClick={() => {
+                  setReplying(false);
+                  setCommentsOpen((open) => !open);
+                }}
+                data-testid="comments-toggle"
+                className="min-h-11 px-2 text-sm text-muted-foreground"
+              >
+                <MessageCircleIcon aria-hidden />
+                {t("comments", { count: commentCount })}
+              </Button>
+              {hasSeenCount(post) ? (
+                <span className="ms-auto inline-flex items-center gap-1 text-sm text-muted-foreground" data-testid="seen-count">
+                  <EyeIcon className="size-4" aria-hidden />
+                  {t("seen", { count: post.seenCount ?? 0 })}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+          {total > 0 ? <span className="sr-only">{t("reactionsTotal", { count: total })}</span> : null}
+          {commentsOpen ? (
+            <Comments post={post} focusForm={replying} />
+          ) : interactive ? (
+            <>
+              {commentCount > 0 ? (
+                <button
                   type="button"
-                  variant="outline"
-                  aria-expanded={commentsOpen}
-                  onClick={() => setCommentsOpen((open) => !open)}
-                  data-testid="comments-toggle"
-                  className="rounded-md bg-card px-4"
+                  className="min-h-11 self-start rounded-md text-sm font-medium text-muted-foreground underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  onClick={() => setCommentsOpen(true)}
+                  data-testid="view-all-comments"
                 >
-                  <MessageCircleIcon aria-hidden />
-                  {t("comments", { count: post.commentCount ?? 0 })}
-                </Button>
-                {hasSeenCount(post) ? (
-                  <span className="ms-auto inline-flex items-center gap-1 text-sm text-muted-foreground" data-testid="seen-count">
-                    <EyeIcon className="size-4" aria-hidden />
-                    {t("seen", { count: post.seenCount ?? 0 })}
+                  {t("viewAllComments", { count: commentCount })}
+                </button>
+              ) : null}
+              <CommentPreview post={post} />
+              {canReply ? (
+                <button
+                  type="button"
+                  className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-input bg-card px-2 text-start text-muted-foreground hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  onClick={() => {
+                    setReplying(true);
+                    setCommentsOpen(true);
+                  }}
+                  data-testid="reply-field"
+                >
+                  <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-primary-soft text-brand">
+                    <UserRoundIcon className="size-4" />
                   </span>
-                ) : null}
-              </div>
-            ) : null}
-            {total > 0 ? <span className="sr-only">{t("reactionsTotal", { count: total })}</span> : null}
-            {commentsOpen ? <Comments post={post} /> : null}
-          </footer>
-        </CardContent>
+                  {tc("label")}
+                </button>
+              ) : null}
+            </>
+          ) : null}
+        </footer>
       </article>
 
       {dialog?.kind === "delete" ? (
@@ -359,7 +428,7 @@ export function PostCard({ post, onEdit, defaultCommentsOpen = false }: { post: 
       ) : null}
       {dialog?.kind === "schedule" ? <ScheduleDialog post={post} onClose={() => setDialog(null)} /> : null}
       {dialog?.kind === "gate" ? <GateDialog error={dialog.error} retry={dialog.retry} onClose={() => setDialog(null)} /> : null}
-    </Card>
+    </div>
   );
 }
 
@@ -428,20 +497,50 @@ function Body({ post }: { post: Post }) {
       sourceLanguage={post.bodyLanguageCode}
       translate={async (language) => fromTextView(await translatePost(post.schoolId, post.id, language))}
       text={post.body ?? ""}
-      render={(body, lang) => {
-        const text = splitFirstLine(body);
-        return (
-          <p className="text-base break-words whitespace-pre-wrap" lang={lang} data-testid="post-body-text">
-            {text.first ? (
-              <span className="font-semibold" data-testid="post-first-line">
-                {text.first}
-              </span>
-            ) : null}
-            {text.rest}
-          </p>
-        );
-      }}
+      render={(body, lang) => <ClampedText body={body} lang={lang} />}
     />
+  );
+}
+
+/** The text of a post, cut after six lines until "Show more" (by CSS only: the whole text is in the page). */
+function ClampedText({ body, lang }: { body: string; lang: string | undefined }) {
+  const t = useTranslations("school.feed.post");
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [open, setOpen] = useState(false);
+  const [cut, setCut] = useState(false);
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node || open) return;
+    const measure = () => setCut(node.scrollHeight > node.clientHeight + 1);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [body, open]);
+  const text = splitFirstLine(body);
+  return (
+    <div>
+      <p ref={ref} className={cn("text-[1.0625rem] leading-relaxed break-words whitespace-pre-wrap", !open && "line-clamp-6")} lang={lang} data-testid="post-body-text">
+        {text.first ? (
+          <span className="font-semibold" data-testid="post-first-line">
+            {text.first}
+          </span>
+        ) : null}
+        {text.rest}
+      </p>
+      {cut ? (
+        <button
+          type="button"
+          aria-expanded={open}
+          className="min-h-11 rounded-md text-sm font-semibold text-brand underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          onClick={() => setOpen((value) => !value)}
+          data-testid="post-show-more"
+        >
+          {open ? t("showLess") : t("showMore")}
+        </button>
+      ) : null}
+    </div>
   );
 }
 
@@ -458,20 +557,20 @@ function ReactionBar({
 }) {
   const t = useTranslations("school.feed.reactions");
   return (
-    <div role="group" aria-label={t("label")} className="flex flex-wrap gap-2">
+    <div role="group" aria-label={t("label")} className="-ms-2 flex flex-wrap">
       {REACTIONS.map((reaction) => {
         const count = post.reactionCounts[reaction] ?? 0;
         return (
           <Button
             key={reaction}
             type="button"
-            variant="outline"
+            variant="ghost"
             aria-pressed={mine === reaction}
             aria-label={t(`names.${reaction}`)}
             disabled={disabled}
             onClick={() => onReact(reaction)}
             data-testid={`react-${reaction}`}
-            className={cn("min-h-11 min-w-11 rounded-md bg-card px-3.5", mine === reaction && "border-primary bg-primary/10 text-brand hover:bg-primary/15")}
+            className={cn("min-h-11 min-w-11 rounded-full px-2 text-muted-foreground", mine === reaction && "bg-primary-soft font-bold text-brand hover:bg-primary-soft")}
           >
             <span aria-hidden>{REACTION_EMOJI[reaction]}</span>
             {count > 0 ? <span data-testid={`react-count-${reaction}`}>{count}</span> : null}
