@@ -11823,7 +11823,10 @@
         "hideTitle": "ይህን ጽሑፍ ደብቅ",
         "hideBody": "ከጸሐፊውና ከአስተዳዳሪዎች በስተቀር ማንም አያየውም። ጸሐፊው ምክንያቱን ይነገረዋል።",
         "hideReason": "ምክንያት (አማራጭ)",
-        "reportAuthor": "ጸሐፊውን ሪፖርት ያድርጉ"
+        "reportAuthor": "ጸሐፊውን ሪፖርት ያድርጉ",
+        "viewAllComments": "{count, plural, one {1 አስተያየት ይመልከቱ} other {ሁሉንም # አስተያየቶች ይመልከቱ}}",
+        "showMore": "ተጨማሪ አሳይ",
+        "showLess": "ያነሰ አሳይ"
       },
       "status": {
         "pinned": "ተንጠልጥሏል",
@@ -21108,7 +21111,10 @@
       "priceBetween": "ከ{min} እስከ {max}",
       "time": "ከ{from} እስከ {to}"
     },
-    "resultsShown": "የሚታዩ አስጠኚዎች፦ {count}"
+    "resultsShown": "የሚታዩ አስጠኚዎች፦ {count}",
+    "hero": {
+      "title": "ለልጅዎ ትክክለኛውን አስጠኚ ያግኙ"
+    }
   },
   "verifyDocument": {
     "title": "ሰነድ ያረጋግጡ",

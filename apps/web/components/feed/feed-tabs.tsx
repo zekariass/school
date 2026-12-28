@@ -33,7 +33,7 @@ export function FeedTabs({ value, onValueChange, children }: { value: FeedTab; o
               key={tab}
               value={tab}
               data-testid={`feed-tab-${tab}`}
-              className="h-12 min-h-11 flex-1 gap-2 rounded-none px-1.5 text-xs font-semibold sm:px-3 sm:text-sm md:text-base"
+              className="h-12 min-h-11 flex-1 gap-2 rounded-none px-1.5 text-xs font-semibold group-data-[orientation=horizontal]/tabs:after:h-[3px] group-data-[variant=line]/tabs-list:data-[state=active]:text-brand sm:px-3 sm:text-sm md:text-base"
             >
               <Icon className="hidden sm:block" aria-hidden />
               {t(tab)}

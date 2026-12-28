@@ -11823,7 +11823,10 @@
         "hideTitle": "Hide this post",
         "hideBody": "Nobody but the author and the moderators will see it. The author is told why.",
         "hideReason": "Reason (optional)",
-        "reportAuthor": "Report the author"
+        "reportAuthor": "Report the author",
+        "viewAllComments": "{count, plural, one {View 1 comment} other {View all # comments}}",
+        "showMore": "Show more",
+        "showLess": "Show less"
       },
       "status": {
         "pinned": "Pinned",
@@ -21108,7 +21111,10 @@
       "priceBetween": "{min} to {max}",
       "time": "{from} to {to}"
     },
-    "resultsShown": "Tutors shown: {count}"
+    "resultsShown": "Tutors shown: {count}",
+    "hero": {
+      "title": "Find the right tutor for your child"
+    }
   },
   "verifyDocument": {
     "title": "Check a document",

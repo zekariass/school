@@ -132,7 +132,7 @@ describe("PostCard variants", () => {
     expect(render(<PostCard post={post({ postType: "ACHIEVEMENT" })} />)).not.toContain('data-testid="post-tags"');
   });
 
-  it("shows the four reactions as pills with counts, highlights mine and has a comment chip", () => {
+  it("shows the four reactions with counts, highlights mine and has a comments button", () => {
     const html = render(<PostCard post={post({ myReaction: "HEART" })} />);
     for (const r of ["LIKE", "HEART", "CLAP", "STAR"]) expect(html).toContain(`data-testid="react-${r}"`);
     expect(html).toMatch(/data-testid="react-count-HEART">24</);
@@ -146,6 +146,42 @@ describe("PostCard variants", () => {
     expect(html).toContain('data-testid="pinned-badge"');
     expect(html).toContain('data-testid="media-withheld"');
     expect(html).not.toContain('data-testid="post-photo"');
+  });
+});
+
+describe("PostCard comments", () => {
+  const comment = (id: string, body: string, status = "VISIBLE") => ({ id, body, status, author: { role: "GUARDIAN" }, createdAt: "2026-12-01T09:00:00Z" });
+  const cached = (items: unknown[], nextCursor?: string) => {
+    const client = new QueryClient(QUIET);
+    client.setQueryData(fk.comments("sch-1", "p1"), { pages: [{ items, nextCursor }], pageParams: [undefined] });
+    return client;
+  };
+  const open = () => post({ rights: { canComment: true } as Post["rights"], commentsEnabled: true });
+
+  it("has no card frame, names the class it was given and offers all comments and a reply field", () => {
+    const html = render(<PostCard post={open()} contextName="Grade 5A" />);
+    expect(html).not.toContain('data-slot="card"');
+    expect(html).toMatch(/data-testid="post-context">Grade 5A</);
+    expect(html).toContain("View all 3 comments");
+    expect(html).toContain('data-testid="reply-field"');
+    // Nothing in memory: no preview, and nothing is asked for it.
+    expect(html).not.toContain('data-testid="comment-preview"');
+  });
+
+  it("offers no reply field where the API says the person may not comment", () => {
+    expect(render(<PostCard post={post({ commentsEnabled: true })} />)).not.toContain('data-testid="reply-field"');
+    expect(render(<PostCard post={{ ...open(), commentsEnabled: false }} />)).not.toContain('data-testid="reply-field"');
+  });
+
+  it("previews the newest two visible comments already in memory, only with the last page loaded", () => {
+    const items = [comment("c1", "first"), comment("c2", "second"), comment("c3", "third"), comment("c4", "gone", "HIDDEN")];
+    const html = render(<PostCard post={open()} />, cached(items));
+    expect(html).toContain('data-testid="comment-preview"');
+    expect(html).toContain("second");
+    expect(html).toContain("third");
+    expect(html).not.toContain(">first<");
+    expect(html).not.toContain("gone");
+    expect(render(<PostCard post={open()} />, cached(items, "more"))).not.toContain('data-testid="comment-preview"');
   });
 });
 
