@@ -12,8 +12,8 @@
     "sizes": "node scripts/route-sizes.mjs"
   },
   "dependencies": {
-    "@cloudflare/realtimekit-react": "2.1.0",
-    "@cloudflare/realtimekit-react-ui": "2.1.0",
+    "@cloudflare/realtimekit-react": "2.2.0",
+    "@cloudflare/realtimekit-react-ui": "2.2.0",
     "@school/api-client": "*",
     "@school/calendar": "*",
     "@school/certificates": "*",
@@ -26,9 +26,9 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "jsqr": "^1.4.0",
-    "lucide-react": "^1.91.0",
+    "lucide-react": "^1.96.0",
     "next": "16.5.3",
-    "next-intl": "^4.17.3",
+    "next-intl": "^4.17.5",
     "qrcode": "^1.5.4",
     "radix-ui": "^1.9.1",
     "react": "19.3.0",
