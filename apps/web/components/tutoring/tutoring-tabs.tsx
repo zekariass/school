@@ -31,7 +31,7 @@ export function TutoringTabs() {
   const pathname = usePathname();
   const current = activeTab(pathname);
   return (
-    <nav aria-label={t("label")} className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0 print:hidden" data-testid="tutoring-tabs">
+    <nav aria-label={t("label")} className="-mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0 print:hidden" data-testid="tutoring-tabs">
       <ul className="flex flex-nowrap gap-1">
         {TUTORING_TABS.map((tab) => {
           const active = current === tab.key;

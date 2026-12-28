@@ -266,7 +266,7 @@ function SectionNav({ groups }: { groups: readonly SettingGroup[] }) {
   const label = useModuleLabel();
   return (
     <nav aria-label={t("sectionsLabel")} className="lg:sticky lg:top-24 lg:self-start">
-      <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0">
+      <ul className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0">
         {groups.map((group) => {
           const own = ownCount(group);
           return (

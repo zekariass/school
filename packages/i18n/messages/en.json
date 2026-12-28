@@ -59,6 +59,7 @@
     "codeResent": "We've sent a new code to {destination}.",
     "signInFailed": "We couldn't sign you in right now. Please try again.",
     "tryAgainIn": "Try again in {seconds}s",
+    "tryAgainAfter": "Try again in {time}",
     "studentCode": {
       "title": "Student sign-in",
       "subtitle": "Use the class code your teacher gave you.",
@@ -20295,7 +20296,8 @@
       "title": "Tutoring",
       "create": "Offer tutoring: create a tutor profile, get verified and, once approved, be found by families.",
       "has": "Your tutor profile, your verification and your listing.",
-      "open": "Open the tutor area"
+      "open": "Open the tutor area",
+      "menu": "My tutor area"
     },
     "notEligible": "This account can't be set up as a tutor.",
     "loadFailed": "We couldn't load this. Please try again.",

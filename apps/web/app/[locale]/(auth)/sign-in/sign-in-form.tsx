@@ -302,7 +302,7 @@ export function DestinationStep({
             {pending || loadingCountry
               ? t("common.loading")
               : blockedFor > 0
-                ? t("auth.tryAgainIn", { seconds: blockedFor })
+                ? t("auth.tryAgainAfter", { time: formatCountdown(blockedFor) })
                 : t("auth.sendCode")}
           </Button>
 
@@ -469,7 +469,7 @@ function PasswordStep({ onUseCode, onSecondFactor }: { onUseCode: () => void; on
             {pending
               ? t("auth.signingIn")
               : blockedFor > 0
-                ? t("auth.tryAgainIn", { seconds: blockedFor })
+                ? t("auth.tryAgainAfter", { time: formatCountdown(blockedFor) })
                 : t("auth.signIn")}
           </Button>
 
@@ -646,7 +646,7 @@ export function CodeStep({
             {pending
               ? t("auth.signingIn")
               : blockedFor > 0
-                ? t("auth.tryAgainIn", { seconds: blockedFor })
+                ? t("auth.tryAgainAfter", { time: formatCountdown(blockedFor) })
                 : t("auth.verifyCode")}
           </Button>
 

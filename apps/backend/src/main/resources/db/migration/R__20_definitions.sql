@@ -504,7 +504,7 @@ select d.key, d.module, d.value_schema::jsonb, d.default_value::jsonb, d.allowed
 from (values
   ('fees.second_approval', 'fees',
    '{"type": "boolean"}', 'true', '{SCHOOL}',
-   'Activating a billing schedule and approving a manual invoice run need a second person (a different holder of school.fees.manage); off lets the creator activate, and the audit says so'),
+   'Activating a billing schedule and approving a manual invoice run need a second person who manages fees, not the one who prepared it; off lets the creator activate, and the audit says so'),
   ('fees.single_person_mode', 'fees',
    '{"type": "boolean"}', 'false', '{SCHOOL}',
    'A one-person school: the same person may create and approve (schedules, manual runs, and later cash and voids). Every such action is flagged in the audit'),

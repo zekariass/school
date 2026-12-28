@@ -14,7 +14,7 @@ import { useAnnounce } from '@/lib/a11y/use-announce';
 import { passwordSignInMessageFor, type PasswordSignInMessage } from '@/lib/auth/auth-problems';
 import { signInWithPassword } from '@/lib/auth/auth-requests';
 import { holdChallenge } from '@/lib/auth/second-factor';
-import { nowMs, secondsLeft } from '@/lib/auth/otp-timer';
+import { formatCountdown, nowMs, secondsLeft } from '@/lib/auth/otp-timer';
 import { useNow } from '@/lib/auth/use-now';
 import { usePhoneCountry } from '@/lib/country/use-phone-country';
 import { useSession } from '@/lib/session/session-provider';
@@ -151,7 +151,7 @@ export default function PasswordSignInScreen() {
         ) : null}
 
         <Button
-          label={blockedFor > 0 ? t('auth.tryAgainIn', { seconds: blockedFor }) : t('auth.signIn')}
+          label={blockedFor > 0 ? t('auth.tryAgainAfter', { time: formatCountdown(blockedFor) }) : t('auth.signIn')}
           onPress={submit}
           loading={login.isPending}
           disabled={blockedFor > 0}

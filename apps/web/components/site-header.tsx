@@ -22,7 +22,7 @@ export function SiteHeader({
         <div className="flex h-16 items-center">
           <Brand />
         </div>
-        {nav ? <div className="order-last -mx-3 w-[calc(100%+1.5rem)] overflow-x-auto px-3 pb-2 md:-mx-8 md:w-[calc(100%+4rem)] md:px-8 xl:order-none xl:mx-0 xl:ms-4 xl:w-auto xl:min-w-0 xl:flex-1 xl:overflow-visible xl:px-0 xl:py-2.5 xl:[&_ul]:flex-wrap">{nav}</div> : null}
+        {nav ? <div className="order-last -mx-3 w-[calc(100%+1.5rem)] overflow-x-auto px-3 pb-2 md:-mx-8 md:w-[calc(100%+4rem)] md:px-8">{nav}</div> : null}
         <div className="ms-auto flex h-16 items-center">
           <HeaderControls user={user} compact={Boolean(nav)} />
         </div>
