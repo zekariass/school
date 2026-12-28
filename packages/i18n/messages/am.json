@@ -1327,7 +1327,6 @@
         "open": "ማስታወቂያውን ይከፍታል"
       },
       "header": {
-        "profile": "የእርስዎ መገለጫና ቅንብሮች",
         "switchClass": "ክፍል ይምረጡ"
       },
       "achievement": {
@@ -1615,7 +1614,13 @@
         "reasonHint": "ቤተሰቡ ይህን ያነባል። እባክዎ ደግ ይሁኑ።",
         "sendRejection": "ላክ",
         "failed": "አልሰራም። እባክዎ እንደገና ይሞክሩ።"
-      }
+      },
+      "showMore": "ተጨማሪ አሳይ",
+      "commentAction": "አስተያየት ስጥ",
+      "commentsOne": "1 አስተያየት",
+      "commentsMany": "{count} አስተያየቶች",
+      "viewAllOne": "1 አስተያየት ይመልከቱ",
+      "viewAllMany": "ሁሉንም {count} አስተያየቶች ይመልከቱ"
     },
     "announcements": {
       "title": "ማስታወቂያዎች",

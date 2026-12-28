@@ -15,10 +15,10 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 import { Chips } from '../feed/chips';
 import { ProblemBanner } from '../problem-banner';
 import { TabHeader } from '../tab-header';
-import { Button, ButtonRow, EmptyState, ListGroup, ListRow, SectionLabel, Sheet, Text } from '../ui';
+import { Button, EmptyState, Fab, ListGroup, ListRow, SectionLabel, Sheet, Text } from '../ui';
 
 import { ConversationRow } from './conversation-row';
-import { SCREEN_INSET } from '@/lib/theme/layout';
+import { FAB_CLEARANCE, SCREEN_INSET } from '@/lib/theme/layout';
 
 /**
  * The messages tab of a role: the inbox (a guardian's grouped by child), unread counts, "you are observing" rows, pull to refresh,
@@ -54,13 +54,10 @@ function Inbox({ role }: { role: Role }) {
 
   const header = (
     <View style={{ gap: spacing[3], paddingBottom: spacing[2] }}>
-      <TabHeader title={t('nav.messages')} icon={{ ios: 'bubble.left.and.bubble.right.fill', android: 'forum' }} />
-      <ButtonRow gap={spacing[2]}>
-        {canStart ? (
-          <Button size="medium" label={t('mobile.messaging.inbox.new')} onPress={() => router.push('/messages/new')} />
-        ) : null}
-        <Button size="medium" variant="secondary" label={t('mobile.messaging.inbox.more')} onPress={() => setMenu(true)} />
-      </ButtonRow>
+      <TabHeader title={t('nav.messages')} />
+      <View style={{ alignItems: 'flex-end' }}>
+        <Button size="dense" variant="secondary" fullWidth={false} label={t('mobile.messaging.inbox.more')} onPress={() => setMenu(true)} />
+      </View>
       {role === 'guardian' && kids.length > 1 ? (
         <Chips
           accessibilityLabel={t('mobile.messaging.inbox.childFilter')}
@@ -93,8 +90,8 @@ function Inbox({ role }: { role: Role }) {
           ) : null
         }
         stickySectionHeadersEnabled={false}
-        ListHeaderComponent={<View style={{ paddingHorizontal: SCREEN_INSET, paddingTop: insets.top + spacing[4] }}>{header}</View>}
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: spacing[6] }}
+        ListHeaderComponent={<View style={{ paddingHorizontal: SCREEN_INSET, paddingTop: insets.top + spacing[1] }}>{header}</View>}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: canStart ? FAB_CLEARANCE : spacing[6] }}
         refreshControl={
           <RefreshControl
             refreshing={inbox.query.isRefetching && !inbox.query.isFetchingNextPage}
@@ -138,6 +135,7 @@ function Inbox({ role }: { role: Role }) {
           ) : undefined
         }
       />
+      {canStart ? <Fab label={t('mobile.messaging.inbox.new')} onPress={() => router.push('/messages/new')} /> : null}
       <MoreMenu visible={menu} onClose={() => setMenu(false)} role={role} />
     </View>
   );

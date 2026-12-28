@@ -50,6 +50,7 @@ export default function ApprovalsScreen() {
 
 function Queue({ schoolId, classId }: { schoolId: string; classId: string | null }) {
   const t = useTranslations();
+  const { colors, spacing } = useAppTheme();
   const feed = usePendingContributions(schoolId, classId);
   const caps = useFeedCapabilities(schoolId, classId);
   const [reviewing, setReviewing] = useState<PostView | null>(null);
@@ -63,9 +64,11 @@ function Queue({ schoolId, classId }: { schoolId: string; classId: string | null
         header={<ScreenBand title={t('mobile.feed.approvals.title')} icon={{ ios: 'checkmark.seal.fill', android: 'verified' }} />}
         timeZone={caps.data?.timeZone}
         renderPost={(post) => (
-          <View style={{ gap: 8 }}>
+          <View style={{ backgroundColor: colors.card }}>
             <PostCard post={post} />
-            <Button label={t('mobile.feed.approvals.review')} onPress={() => setReviewing(post)} />
+            <View style={{ paddingHorizontal: SCREEN_INSET, paddingBottom: spacing[3] }}>
+              <Button label={t('mobile.feed.approvals.review')} onPress={() => setReviewing(post)} />
+            </View>
           </View>
         )}
         empty={{ icon: { ios: 'checkmark.seal', android: 'verified' }, title: t('mobile.feed.approvals.emptyTitle'), body: t('mobile.feed.approvals.emptyBody') }}

@@ -5,14 +5,14 @@ import { View } from 'react-native';
 import { type Edge } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
-import { useSession } from '@/lib/session/session-provider';
+import { classComposeKinds } from '@/lib/feed/compose-entry';
 import { classHeader, schoolHeader } from '@/lib/feed/header';
 import { FEED_ROOT } from '@/lib/feed/keys';
 import { useClassFeed, useClassStories, useFeedCapabilities, useSchoolFeed, useSchoolStories } from '@/lib/feed/queries';
 import { DEFAULT_FEED_TAB, TAB_EMPTY_KEY, type FeedTab } from '@/lib/feed/tabs';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Button, ButtonRow } from '../ui';
+import { Button, ButtonRow, Fab, Sheet } from '../ui';
 
 import { FeedAnnouncementCard } from './announcement-card';
 import { FeedHeader, type HeaderSwitcher } from './feed-header';
@@ -40,7 +40,7 @@ export interface FeedChromeProps {
 export function ClassFeed({ schoolId, classId, schoolName, className, switcher, insetTop = false, edges = ['bottom'] }: { schoolId: string; classId: string } & FeedChromeProps) {
   const t = useTranslations();
   const { spacing } = useAppTheme();
-  const { preview } = useSession();
+  const [choosing, setChoosing] = useState(false);
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<FeedTab>(DEFAULT_FEED_TAB);
   const caps = useFeedCapabilities(schoolId, classId);
@@ -53,14 +53,7 @@ export function ClassFeed({ schoolId, classId, schoolName, className, switcher, 
 
   const band = (
     <>
-      <FeedHeader
-        eyebrow={text.eyebrow}
-        title={text.title ?? t('mobile.feed.classFeedTitle')}
-        schoolName={schoolName}
-        switcher={switcher}
-        insetTop={insetTop}
-        withAccount={!preview}
-      />
+      <FeedHeader eyebrow={text.eyebrow} title={text.title ?? t('mobile.feed.classFeedTitle')} switcher={switcher} insetTop={insetTop} />
       <FeedTabs value={tab} onChange={setTab} />
     </>
   );
@@ -70,41 +63,61 @@ export function ClassFeed({ schoolId, classId, schoolName, className, switcher, 
       <View style={{ gap: spacing[4] }}>
         <FeedAnnouncementCard schoolId={schoolId} />
         <StoryStrip stories={stories.data} loading={stories.isPending} onAdd={can?.canPost ? () => compose('story') : undefined} />
-        <View style={{ gap: spacing[2] }}>
-          {can?.canPost ? <Button label={t('mobile.feed.newPost')} onPress={() => compose('post')} /> : null}
-          {can?.canContribute ? <Button label={t('mobile.feed.contribute.action')} variant="secondary" onPress={() => compose('contribution')} /> : null}
-          {can?.canPost || can?.canContribute || can?.canModerate ? (
-            <ButtonRow gap={spacing[2]}>
-              <Button variant="ghost" label={t('mobile.feed.myPosts.title')} onPress={() => router.push({ pathname: '/feed/my-posts', params: { schoolId, classId } })} />
-              {can?.canModerate ? (
-                <Button variant="ghost" label={t('mobile.feed.approvals.title')} onPress={() => router.push({ pathname: '/feed/approvals', params: { schoolId, classId } })} />
-              ) : null}
-            </ButtonRow>
-          ) : null}
-        </View>
+        {can?.canPost || can?.canContribute || can?.canModerate ? (
+          <ButtonRow gap={spacing[2]}>
+            <Button variant="ghost" label={t('mobile.feed.myPosts.title')} onPress={() => router.push({ pathname: '/feed/my-posts', params: { schoolId, classId } })} />
+            {can?.canModerate ? (
+              <Button variant="ghost" label={t('mobile.feed.approvals.title')} onPress={() => router.push({ pathname: '/feed/approvals', params: { schoolId, classId } })} />
+            ) : null}
+          </ButtonRow>
+        ) : null}
       </View>
     ) : null;
 
+  const kinds = classComposeKinds(can);
   return (
-    <FeedList
-      query={feed.query}
-      posts={feed.posts}
-      band={band}
-      header={header}
-      translationEnabled={can?.translationEnabled ?? false}
-      timeZone={can?.timeZone}
-      edges={edges}
-      onRefresh={() => Promise.all([stories.refetch(), caps.refetch(), queryClient.invalidateQueries({ queryKey: [FEED_ROOT, 'stories'] })])}
-      empty={
-        tab === 'FEED'
-          ? {
-              icon: { ios: 'photo.on.rectangle.angled', android: 'photo_library' },
-              title: t('mobile.feed.empty.classTitle'),
-              body: can?.canPost ? t('mobile.feed.empty.classBodyTeacher') : t('mobile.feed.empty.classBody'),
-            }
-          : { icon: { ios: 'photo.on.rectangle.angled', android: 'photo_library' }, title: t(TAB_EMPTY_KEY[tab].title), body: t(TAB_EMPTY_KEY[tab].body) }
-      }
-    />
+    <View style={{ flex: 1 }}>
+      <FeedList
+        query={feed.query}
+        posts={feed.posts}
+        band={band}
+        header={header}
+        classNames={className ? { [classId]: className } : undefined}
+        withFab={kinds.length > 0}
+        translationEnabled={can?.translationEnabled ?? false}
+        timeZone={can?.timeZone}
+        edges={edges}
+        onRefresh={() => Promise.all([stories.refetch(), caps.refetch(), queryClient.invalidateQueries({ queryKey: [FEED_ROOT, 'stories'] })])}
+        empty={
+          tab === 'FEED'
+            ? {
+                icon: { ios: 'photo.on.rectangle.angled', android: 'photo_library' },
+                title: t('mobile.feed.empty.classTitle'),
+                body: can?.canPost ? t('mobile.feed.empty.classBodyTeacher') : t('mobile.feed.empty.classBody'),
+              }
+            : { icon: { ios: 'photo.on.rectangle.angled', android: 'photo_library' }, title: t(TAB_EMPTY_KEY[tab].title), body: t(TAB_EMPTY_KEY[tab].body) }
+        }
+      />
+      {kinds.length > 0 ? (
+        <Fab
+          label={t(kinds[0] === 'post' ? 'mobile.feed.newPost' : 'mobile.feed.contribute.action')}
+          onPress={() => (kinds.length === 1 ? compose(kinds[0]!) : setChoosing(true))}
+        />
+      ) : null}
+      <Sheet visible={choosing} onClose={() => setChoosing(false)} title={t('mobile.feed.newPost')}>
+        {kinds.map((kind) => (
+          <Button
+            key={kind}
+            variant={kind === 'post' ? 'primary' : 'secondary'}
+            label={t(kind === 'post' ? 'mobile.feed.newPost' : 'mobile.feed.contribute.action')}
+            onPress={() => {
+              setChoosing(false);
+              compose(kind);
+            }}
+          />
+        ))}
+      </Sheet>
+    </View>
   );
 }
 
@@ -112,7 +125,6 @@ export function ClassFeed({ schoolId, classId, schoolName, className, switcher, 
 export function SchoolFeed({ schoolId, schoolName, switcher, insetTop = false, edges = ['bottom'] }: { schoolId: string } & Omit<FeedChromeProps, 'className'>) {
   const t = useTranslations();
   const { spacing } = useAppTheme();
-  const { preview } = useSession();
   const [tab, setTab] = useState<FeedTab>(DEFAULT_FEED_TAB);
   const caps = useFeedCapabilities(schoolId, null);
   const feed = useSchoolFeed(schoolId, tab);
@@ -123,14 +135,7 @@ export function SchoolFeed({ schoolId, schoolName, switcher, insetTop = false, e
 
   const band = (
     <>
-      <FeedHeader
-        eyebrow={text.eyebrow}
-        title={text.title ?? t('mobile.feed.schoolFeedTitle')}
-        schoolName={schoolName}
-        switcher={switcher}
-        insetTop={insetTop}
-        withAccount={!preview}
-      />
+      <FeedHeader eyebrow={text.eyebrow} title={text.title ?? t('mobile.feed.schoolFeedTitle')} switcher={switcher} insetTop={insetTop} />
       <FeedTabs value={tab} onChange={setTab} />
     </>
   );
@@ -141,29 +146,30 @@ export function SchoolFeed({ schoolId, schoolName, switcher, insetTop = false, e
         <FeedAnnouncementCard schoolId={schoolId} />
         <StoryStrip stories={stories.data} loading={stories.isPending} onAdd={can?.canPostSchoolWide ? () => compose('story') : undefined} />
         {can?.canPostSchoolWide ? (
-          <View style={{ gap: spacing[2] }}>
-            <Button label={t('mobile.feed.newSchoolPost')} onPress={() => compose('post')} />
-            <Button variant="ghost" label={t('mobile.feed.myPosts.title')} onPress={() => router.push({ pathname: '/feed/my-posts', params: { schoolId } })} />
-          </View>
+          <Button variant="ghost" label={t('mobile.feed.myPosts.title')} onPress={() => router.push({ pathname: '/feed/my-posts', params: { schoolId } })} />
         ) : null}
       </View>
     ) : null;
 
   return (
-    <FeedList
-      query={feed.query}
-      posts={feed.posts}
-      band={band}
-      header={header}
-      translationEnabled={can?.translationEnabled ?? false}
-      timeZone={can?.timeZone}
-      edges={edges}
-      onRefresh={() => Promise.all([stories.refetch(), caps.refetch()])}
-      empty={
-        tab === 'FEED'
-          ? { icon: { ios: 'building.2', android: 'school' }, title: t('mobile.feed.empty.schoolTitle'), body: t('mobile.feed.empty.schoolBody') }
-          : { icon: { ios: 'building.2', android: 'school' }, title: t(TAB_EMPTY_KEY[tab].title), body: t(TAB_EMPTY_KEY[tab].body) }
-      }
-    />
+    <View style={{ flex: 1 }}>
+      <FeedList
+        query={feed.query}
+        posts={feed.posts}
+        band={band}
+        header={header}
+        withFab={!!can?.canPostSchoolWide}
+        translationEnabled={can?.translationEnabled ?? false}
+        timeZone={can?.timeZone}
+        edges={edges}
+        onRefresh={() => Promise.all([stories.refetch(), caps.refetch()])}
+        empty={
+          tab === 'FEED'
+            ? { icon: { ios: 'building.2', android: 'school' }, title: t('mobile.feed.empty.schoolTitle'), body: t('mobile.feed.empty.schoolBody') }
+            : { icon: { ios: 'building.2', android: 'school' }, title: t(TAB_EMPTY_KEY[tab].title), body: t(TAB_EMPTY_KEY[tab].body) }
+        }
+      />
+      {can?.canPostSchoolWide ? <Fab label={t('mobile.feed.newSchoolPost')} onPress={() => compose('post')} /> : null}
+    </View>
   );
 }

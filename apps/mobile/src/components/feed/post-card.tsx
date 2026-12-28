@@ -1,5 +1,5 @@
 import { SymbolView } from 'expo-symbols';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -10,6 +10,8 @@ import { useFormatInstant } from '@/lib/calendar/use-format-instant';
 import {
   authorLabel,
   ageOf,
+  BODY_PREVIEW_LINES,
+  commentSection,
   isMine,
   overflowActions,
   photosHidden,
@@ -28,7 +30,8 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 import { translatePostText } from '@/lib/translation/requests';
 
 import { Avatar } from '../avatar';
-import { Card, Notice, Tag, Text } from '../ui';
+import { Notice, Tag, Text } from '../ui';
+import { SCREEN_INSET } from '@/lib/theme/layout';
 import { LinkedText } from '../announcements/linked-text';
 
 import { TranslatableText } from '../translation/translatable-text';
@@ -47,17 +50,22 @@ export interface PostCardProps {
   /** The school's zone: scheduled times are shown in it, never the phone's. */
   timeZone?: string | undefined;
   onOpen?: (post: PostView) => void;
+  /** Opens the comment composer of the post (the reply field under it). */
+  onReply?: (post: PostView) => void;
+  /** The class the post belongs to, when the caller knows it from its own lists (shown before the time). */
+  className?: string | undefined;
   onMenu?: (post: PostView, actions: OverflowAction[]) => void;
 }
 
 /**
- * A post as a warm, photo-first card: who, when, the words, the photos, who is in them, reactions and comments. An achievement
+ * A post across the full width of the screen (no card; the list separates posts with a muted band): who, when, the words, the
+ * photos edge to edge, who is in them, reactions and comments, and a reply field. An achievement
  * has a trophy badge and its students as avatars with name chips; an activity carries a chip. Everything shown comes from the
  * payload as the API filtered it for this viewer; the card never guesses a name.
  */
-export function PostCard({ post, mode = 'list', translationEnabled = false, timeZone, onOpen, onMenu }: PostCardProps) {
+export function PostCard({ post, mode = 'list', translationEnabled = false, timeZone, onOpen, onReply, className, onMenu }: PostCardProps) {
   const t = useTranslations();
-  const { colors, radii, radiusRoles, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radiusRoles, spacing, minTouchTarget } = useAppTheme();
   const format = useFormatInstant();
   const me = useMe();
   const react = useReact(post.schoolId);
@@ -82,22 +90,24 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
   const commentCount = post.commentCount ?? 0;
   const mine = isMine(post, me.data?.id);
   const open = mode === 'list' && onOpen ? () => onOpen(post) : undefined;
-  const meta = [post.scope === 'SCHOOL' ? t('mobile.feed.schoolWide') : null, when, post.editedAt ? t('mobile.feed.edited') : null].filter(Boolean).join(' · ');
+  const inset = { paddingHorizontal: SCREEN_INSET };
+  const comments = commentSection(post);
+  const meta = [post.scope === 'SCHOOL' ? t('mobile.feed.schoolWide') : (className ?? null), when, post.editedAt ? t('mobile.feed.edited') : null].filter(Boolean).join(' · ');
   // Pinned and Activity sit in the line under the author (small icons with their words); rarer badges keep their own row.
   const marks: { key: string; text: string; icon: { ios: string; android: string } }[] = [];
   if (post.pinned) marks.push({ key: 'pinned', text: t('mobile.feed.pinned'), icon: PIN_ICON });
   if (variant.activityChip) marks.push({ key: 'activity', text: t('mobile.feed.type.ACTIVITY'), icon: ACTIVITY_ICON });
 
   return (
-    <Card style={{ gap: spacing[3] }} onLayout={(event) => setWidth(event.nativeEvent.layout.width - spacing[4] * 2 - 2)}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
+    <View style={{ gap: spacing[3], paddingVertical: spacing[3], backgroundColor: colors.card }} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+      <View style={[inset, { flexDirection: 'row', alignItems: 'center', gap: spacing[3] }]}>
         {variant.achievement ? (
           <View
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
-            style={{ width: 44, height: 44, borderRadius: radii.lg, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+            style={{ width: 40, height: 40, borderRadius: 20, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
             <Tint color={colors.primary} opacity={0.16} />
-            <SymbolView name={{ ios: 'trophy.fill', android: 'emoji_events', web: 'emoji_events' }} size={24} tintColor={colors.brand} />
+            <SymbolView name={{ ios: 'trophy.fill', android: 'emoji_events', web: 'emoji_events' }} size={22} tintColor={colors.brand} />
           </View>
         ) : (
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -105,7 +115,7 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
               mediaId={post.author.avatar?.id}
               name={authorText}
               seed={post.author.userId ?? post.author.role}
-              size={44}
+              size={40}
               maxInitials={1}
               memoryOnly
             />
@@ -153,36 +163,38 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
         ) : null}
       </View>
 
-      <Badges post={post} />
-      <Notices post={post} timeZone={timeZone} />
+      <View style={[inset, { gap: spacing[2] }]}>
+        <Badges post={post} />
+        <Notices post={post} timeZone={timeZone} />
+      </View>
 
-      <Pressable accessibilityRole={open ? 'button' : undefined} accessibilityHint={open ? t('mobile.feed.openPostHint') : undefined} onPress={open} disabled={!open} style={{ gap: spacing[3] }}>
-        {post.body ? <Translatable post={post} mode={mode} enabled={translationEnabled} /> : null}
-        {photosHidden(post) ? (
-          <View
-            accessibilityRole="text"
-            style={{ padding: spacing[4], borderRadius: radiusRoles.card, backgroundColor: colors.raised, gap: spacing[3], flexDirection: 'row', alignItems: 'center' }}>
-            <SymbolView name={{ ios: 'eye.slash', android: 'visibility_off', web: 'visibility_off' }} size={22} tintColor={colors.mutedForeground} />
-            <View style={{ flex: 1 }}>
-              <Text variant="label">{t('mobile.feed.withheld.title')}</Text>
-              <Text variant="caption">{t('mobile.feed.withheld.body')}</Text>
-            </View>
+      {post.body ? <Translatable post={post} mode={mode} enabled={translationEnabled} onOpen={open ? () => open() : undefined} /> : null}
+      {photosHidden(post) ? (
+        <View
+          accessibilityRole="text"
+          style={{ marginHorizontal: SCREEN_INSET, padding: spacing[4], borderRadius: radiusRoles.card, backgroundColor: colors.raised, gap: spacing[3], flexDirection: 'row', alignItems: 'center' }}>
+          <SymbolView name={{ ios: 'eye.slash', android: 'visibility_off', web: 'visibility_off' }} size={22} tintColor={colors.mutedForeground} />
+          <View style={{ flex: 1 }}>
+            <Text variant="label">{t('mobile.feed.withheld.title')}</Text>
+            <Text variant="caption">{t('mobile.feed.withheld.body')}</Text>
           </View>
-        ) : (
-          <MediaGrid media={post.media} width={width} />
-        )}
-      </Pressable>
+        </View>
+      ) : (
+        <MediaGrid media={post.media} width={width} />
+      )}
 
       {variant.studentRow ? (
-        <StudentRow tags={post.tags} />
+        <View style={inset}>
+          <StudentRow tags={post.tags} />
+        </View>
       ) : post.tags.length > 0 ? (
-        <Text variant="caption" accessibilityLabel={t('mobile.feed.tagsLine', { names: post.tags.map((tag) => tag.displayName).join(', ') })}>
+        <Text variant="caption" style={inset} accessibilityLabel={t('mobile.feed.tagsLine', { names: post.tags.map((tag) => tag.displayName).join(', ') })}>
           {t('mobile.feed.tagsLine', { names: post.tags.map((tag) => tag.displayName).join(', ') })}
         </Text>
       ) : null}
 
       {post.status === 'PUBLISHED' ? (
-        <View style={{ gap: spacing[2] }}>
+        <View style={[inset, { gap: spacing[1] }]}>
           <ReactionBar
             counts={post.reactionCounts}
             mine={post.myReaction}
@@ -196,26 +208,15 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
                 accessibilityLabel={t('mobile.feed.commentsButton', { count: commentCount })}
                 onPress={() => onOpen?.(post)}
                 disabled={!onOpen || mode === 'detail'}
-                hitSlop={4}
-                style={{
-                  minHeight: 36,
-                  minWidth: 44,
-                  paddingHorizontal: spacing[2],
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 4,
-                  borderRadius: radiusRoles.control,
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                  backgroundColor: colors.raised,
-                }}>
-                <SymbolView name={{ ios: 'bubble.left', android: 'chat_bubble', web: 'chat_bubble' }} size={16} tintColor={colors.mutedForeground} />
-                {commentCount > 0 ? (
-                  <Text variant="label" style={{ color: colors.foreground }}>
-                    {commentCount}
-                  </Text>
-                ) : null}
+                style={{ minHeight: minTouchTarget, minWidth: 44, marginStart: 'auto', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[1] }}>
+                <SymbolView name={{ ios: 'bubble.left', android: 'chat_bubble', web: 'chat_bubble' }} size={18} tintColor={colors.mutedForeground} />
+                <Text variant="label" tone="muted">
+                  {commentCount === 0
+                    ? t('mobile.feed.commentAction')
+                    : commentCount === 1
+                      ? t('mobile.feed.commentsOne')
+                      : t('mobile.feed.commentsMany', { count: commentCount })}
+                </Text>
               </Pressable>
             ) : (
               <View accessible accessibilityRole="image" accessibilityLabel={t('mobile.feed.commentsOff')} style={{ minHeight: 36, minWidth: 36, alignItems: 'center', justifyContent: 'center' }}>
@@ -229,9 +230,17 @@ export function PostCard({ post, mode = 'list', translationEnabled = false, time
             </Notice>
           ) : null}
           {typeof post.seenCount === 'number' ? <Text variant="caption">{t('mobile.feed.seenCount', { count: post.seenCount })}</Text> : null}
+          {mode === 'list' && onOpen && comments.viewAll > 0 ? (
+            <Pressable accessibilityRole="button" onPress={() => onOpen(post)} style={{ minHeight: minTouchTarget, justifyContent: 'center', alignSelf: 'flex-start' }}>
+              <Text variant="callout" tone="muted">
+                {comments.viewAll === 1 ? t('mobile.feed.viewAllOne') : t('mobile.feed.viewAllMany', { count: comments.viewAll })}
+              </Text>
+            </Pressable>
+          ) : null}
+          {mode === 'list' && onReply && comments.reply ? <ReplyField onPress={() => onReply(post)} /> : null}
         </View>
       ) : null}
-    </Card>
+    </View>
   );
 }
 
@@ -241,37 +250,103 @@ function RoleChip({ text }: { text: string }) {
 }
 
 /** The post's words, with "Translate" when the school offers it (the shared control; a translation is always labelled). */
-function Translatable({ post, mode, enabled }: { post: PostView; mode: 'list' | 'detail'; enabled: boolean }) {
-  const theme = useAppTheme();
-  // The body family's bold weight (Inter Bold, Noto Sans Ethiopic Bold in Amharic): the `button` style is that face; `heading` would be Schibsted Grotesk.
-  const bold = { fontFamily: theme.text('button').fontFamily };
+function Translatable({ post, mode, enabled, onOpen }: { post: PostView; mode: 'list' | 'detail'; enabled: boolean; onOpen: (() => void) | undefined }) {
   return (
-    <TranslatableText
-      area="feed"
-      schoolId={post.schoolId}
-      allowed={enabled && post.status === 'PUBLISHED' && !!post.body?.trim()}
-      itemKey={`post:${post.id}`}
-      sourceLanguage={post.bodyLanguageCode ?? null}
-      translate={(language) => translatePostText(post.schoolId, post.id, language)}
-      text={post.body ?? ''}
-      render={(text) => {
-        // Presentation only: a short first line is set in the bold face. The text itself is shown exactly as it is.
-        const split = splitHeadline(text);
-        return (
-          <Text numberOfLines={mode === 'list' ? 8 : undefined} selectable={mode === 'detail'}>
-            {split ? (
-              <>
-                <LinkedText text={split.headline} style={bold} />
-                {split.separator}
-                <LinkedText text={split.rest} />
-              </>
-            ) : (
-              <LinkedText text={text} />
-            )}
+    <View style={{ paddingHorizontal: SCREEN_INSET }}>
+      <TranslatableText
+        area="feed"
+        schoolId={post.schoolId}
+        allowed={enabled && post.status === 'PUBLISHED' && !!post.body?.trim()}
+        itemKey={`post:${post.id}`}
+        sourceLanguage={post.bodyLanguageCode ?? null}
+        translate={(language) => translatePostText(post.schoolId, post.id, language)}
+        text={post.body ?? ''}
+        render={(text) => <PostBody text={text} mode={mode} onOpen={onOpen} />}
+      />
+    </View>
+  );
+}
+
+/**
+ * The words in the reading style. In a list they stop after a few lines with "Show more" (which opens them in place); a hidden
+ * copy without the limit says how many lines there really are, the same way on both platforms.
+ */
+function PostBody({ text, mode, onOpen }: { text: string; mode: 'list' | 'detail'; onOpen: (() => void) | undefined }) {
+  const t = useTranslations();
+  const theme = useAppTheme();
+  const [expanded, setExpanded] = useState(false);
+  const [lines, setLines] = useState(0);
+  // The body family's bold weight (Inter Bold, Noto Sans Ethiopic Bold in Amharic): the `button` style is that face; `heading` would be the rounded one.
+  const bold = { fontFamily: theme.text('button').fontFamily };
+  const limited = mode === 'list' && !expanded;
+  // Presentation only: a short first line is set in the bold face. The text itself is shown exactly as it is.
+  const split = splitHeadline(text);
+  const words: ReactNode = split ? (
+    <>
+      <LinkedText text={split.headline} style={bold} />
+      {split.separator}
+      <LinkedText text={split.rest} />
+    </>
+  ) : (
+    <LinkedText text={text} />
+  );
+  return (
+    <View>
+      <Pressable
+        accessibilityRole={onOpen ? 'button' : undefined}
+        accessibilityHint={onOpen ? t('mobile.feed.openPostHint') : undefined}
+        onPress={onOpen}
+        disabled={!onOpen}>
+        <Text numberOfLines={limited ? BODY_PREVIEW_LINES : undefined} selectable={mode === 'detail'}>
+          {words}
+        </Text>
+      </Pressable>
+      {mode === 'list' ? (
+        <View
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ position: 'absolute', top: 0, start: 0, end: 0, opacity: 0 }}>
+          <Text onTextLayout={(event) => setLines(event.nativeEvent.lines.length)}>{split ? <>{split.headline}{split.separator}{split.rest}</> : text}</Text>
+        </View>
+      ) : null}
+      {limited && lines > BODY_PREVIEW_LINES ? (
+        <Pressable accessibilityRole="button" onPress={() => setExpanded(true)} style={{ minHeight: theme.minTouchTarget, justifyContent: 'center', alignSelf: 'flex-start' }}>
+          <Text variant="label" tone="primary">
+            {t('mobile.feed.showMore')}
           </Text>
-        );
-      }}
-    />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/** The rounded "Write a comment" field under a post: it opens the post with the comment composer ready. */
+function ReplyField({ onPress }: { onPress: () => void }) {
+  const t = useTranslations();
+  const { colors, spacing, minTouchTarget } = useAppTheme();
+  const me = useMe();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('mobile.feed.comments.write')}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: minTouchTarget,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing[2],
+        paddingHorizontal: spacing[2],
+        borderRadius: 12,
+        backgroundColor: pressed ? colors.pressed : colors.raised,
+      })}>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Avatar mediaId={me.data?.avatar?.id} name={me.data?.displayName ?? ''} seed={me.data?.id} size={28} maxInitials={1} memoryOnly />
+      </View>
+      <Text variant="callout" tone="muted" numberOfLines={1} style={{ flex: 1 }}>
+        {t('mobile.feed.comments.write')}
+      </Text>
+    </Pressable>
   );
 }
 

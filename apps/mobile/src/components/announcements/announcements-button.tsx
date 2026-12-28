@@ -14,9 +14,9 @@ import { CountBadge } from '../ui';
  * The entry to the announcements inbox, next to the notification bell on every tab: a megaphone with the count of unread
  * announcements or of those that wait for a confirmation (the larger of the two; the screen shows both). Counts only.
  */
-export function AnnouncementsButton({ onBand = false }: { onBand?: boolean } = {}) {
+export function AnnouncementsButton() {
   const t = useTranslations();
-  const { colors, radiusRoles, controlHeights } = useAppTheme();
+  const { colors, minTouchTarget } = useAppTheme();
   const { data } = useAnnouncementSummary();
   const count = badgeCount(data);
   const label = badgeLabel(count);
@@ -31,14 +31,14 @@ export function AnnouncementsButton({ onBand = false }: { onBand?: boolean } = {
       onPress={() => router.push('/announcements' as Href)}
       hitSlop={4}
       style={({ pressed }) => ({
-        width: controlHeights.default,
-        height: controlHeights.default,
+        width: minTouchTarget,
+        height: minTouchTarget,
         alignItems: 'center',
         justifyContent: 'center',
-        borderRadius: radiusRoles.control,
-        backgroundColor: onBand ? (pressed ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.2)') : pressed ? colors.pressed : colors.raised,
+        borderRadius: minTouchTarget / 2,
+        backgroundColor: pressed ? colors.pressed : colors.secondary,
       })}>
-      <SymbolView name={{ ios: 'megaphone.fill', android: 'campaign', web: 'campaign' }} size={24} tintColor={onBand ? colors.primaryForeground : colors.brand} />
+      <SymbolView name={{ ios: 'megaphone.fill', android: 'campaign', web: 'campaign' }} size={22} tintColor={colors.brand} />
       {label ? <CountBadge label={label} style={{ position: 'absolute', top: -4, end: -4 }} /> : null}
     </Pressable>
   );

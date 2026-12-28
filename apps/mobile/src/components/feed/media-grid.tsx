@@ -11,16 +11,16 @@ import { Text } from '../ui';
 import { FeedImage } from './feed-image';
 import { PhotoViewer } from './photo-viewer';
 
-const GAP = 4;
+const GAP = 2;
 
 /**
- * A post's photos as the collage of the design: one wide photo, two side by side, or one large photo with two stacked beside it
+ * A post's photos, edge to edge (no radius), as the collage of the design: one wide photo, two side by side, or one large photo with two stacked beside it
  * and a "+N" on the last when there are more. Small cells ask for the THUMB variant, big ones SMALL; the full-size MEDIUM
  * variant is only fetched by the viewer a tap opens. No video, nothing plays by itself.
  */
 export function MediaGrid({ media, width }: { media: readonly FeedMediaItem[]; width: number }) {
   const t = useTranslations();
-  const { colors, radii } = useAppTheme();
+  const { colors } = useAppTheme();
   const [open, setOpen] = useState<number | null>(null);
   if (media.length === 0 || width <= 0) return null;
 
@@ -40,7 +40,7 @@ export function MediaGrid({ media, width }: { media: readonly FeedMediaItem[]; w
         accessibilityLabel={collage.more > 0 && position === lastCell ? `${label}. ${t('mobile.feed.morePhotos', { count: collage.more })}` : label}
         accessibilityHint={t('mobile.feed.openPhotoHint')}
         onPress={() => setOpen(index)}
-        style={[{ borderRadius: radii.md, overflow: 'hidden' }, style]}>
+        style={[{ overflow: 'hidden' }, style]}>
         <FeedImage mediaId={item.mediaId} available={item.variants} variant={listVariant(widths[position] ?? width)} label={label} style={{ flex: 1 }} />
         {collage.more > 0 && position === lastCell ? (
           <View

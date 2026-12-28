@@ -1327,7 +1327,6 @@
         "open": "Opens the announcement"
       },
       "header": {
-        "profile": "Your profile and settings",
         "switchClass": "Choose a class"
       },
       "achievement": {
@@ -1615,7 +1614,13 @@
         "reasonHint": "The family reads this. Please be kind.",
         "sendRejection": "Send",
         "failed": "That did not work. Please try again."
-      }
+      },
+      "showMore": "Show more",
+      "commentAction": "Comment",
+      "commentsOne": "1 comment",
+      "commentsMany": "{count} comments",
+      "viewAllOne": "View 1 comment",
+      "viewAllMany": "View all {count} comments"
     },
     "announcements": {
       "title": "Announcements",

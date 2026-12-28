@@ -24,7 +24,7 @@ export function ProfileScreen({ role }: { role: Role }) {
 
   if (preview || !me.data) {
     return (
-      <Screen contentStyle={{ gap: spacing[4] }}>
+      <Screen contentStyle={{ gap: spacing[4], paddingTop: spacing[1] }}>
         <TabHeader title={t(ROLE_LABEL_KEY[role])} subtitle={t('mobile.empty.profile.body')} />
         <ListGroup>
           <ListRow icon={{ ios: 'gearshape.fill', android: 'settings', web: 'settings' }} title={t('nav.settings')} onPress={() => router.push('/settings')} />
@@ -41,7 +41,7 @@ export function ProfileScreen({ role }: { role: Role }) {
   ];
 
   return (
-    <Screen scroll contentStyle={{ gap: spacing[5] }}>
+    <Screen scroll contentStyle={{ gap: spacing[5], paddingTop: spacing[1] }}>
       <TabHeader
         title={profile.displayName}
         subtitle={t(ROLE_LABEL_KEY[role])}
@@ -50,7 +50,7 @@ export function ProfileScreen({ role }: { role: Role }) {
             mediaId={profile.avatar?.id}
             name={profile.displayName}
             seed={profile.id}
-            size={56}
+            size={40}
             accessibilityLabel={t('media.avatar.alt', { name: profile.displayName })}
           />
         }
