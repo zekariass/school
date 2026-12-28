@@ -1,6 +1,7 @@
 "use client";
 
-import { CalendarClockIcon, ChevronDownIcon, GraduationCapIcon, LifeBuoyIcon, LogOutIcon, UserRoundPenIcon } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { BriefcaseIcon, CalendarClockIcon, ChevronDownIcon, GraduationCapIcon, LifeBuoyIcon, LogOutIcon, UserRoundPenIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,8 @@ import { useDirectoryCapabilities } from "@/components/tutor-directory/gate";
 import { Link } from "@/i18n/navigation";
 import { useSignOut } from "@/components/use-sign-out";
 import { showsDirectoryEntry } from "@/lib/tutor-directory/view";
+import { TUTOR_GC_MS, fetchCapabilities, tk } from "@/lib/tutors/queries";
+import { tutorGate } from "@/lib/tutors/view";
 
 /** The first letter of a name, for the round avatar (works for any script; an empty name gives a neutral dot). */
 function initialOf(name: string): string {
@@ -61,6 +64,7 @@ export function UserMenu({ name, detail }: { name: string; detail?: string }) {
             </Link>
           </DropdownMenuItem>
           <TutorsMenuItem />
+          <TutorAreaMenuItem />
           <DropdownMenuItem asChild className="min-h-10 gap-2 rounded-md">
             <Link href="/account">
               <UserRoundPenIcon className="size-4" aria-hidden />
@@ -109,6 +113,25 @@ function TutorsMenuItem() {
       <Link href="/tutor-directory" data-testid="tutors-link">
         <GraduationCapIcon className="size-4" aria-hidden />
         {t("nav")}
+      </Link>
+    </DropdownMenuItem>
+  );
+}
+
+/**
+ * "My tutor area" in the account menu, for somebody who already has a tutor profile (`GET /tutors/capabilities`): without it a
+ * tutor who is not also a parent or school member had to find the card on the account page. Anyone who may create a profile still
+ * finds that card there; the query is shared with it.
+ */
+function TutorAreaMenuItem() {
+  const t = useTranslations("tutors.entry");
+  const capabilities = useQuery({ queryKey: tk.capabilities, queryFn: fetchCapabilities, gcTime: TUTOR_GC_MS, retry: false });
+  if (tutorGate(capabilities.data) !== "profile") return null;
+  return (
+    <DropdownMenuItem asChild className="min-h-10 gap-2 rounded-md">
+      <Link href="/tutor" data-testid="tutor-area-link">
+        <BriefcaseIcon className="size-4" aria-hidden />
+        {t("menu")}
       </Link>
     </DropdownMenuItem>
   );

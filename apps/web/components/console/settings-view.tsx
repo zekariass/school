@@ -202,7 +202,7 @@ function SettingRow({
           </div>
         </div>
 
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs break-all text-muted-foreground">
           {t("settings.default", { value: summarizeValue(definition.defaultValue, 80) })}
         </p>
         {parseError ? (
