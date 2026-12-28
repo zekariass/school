@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { SymbolView } from 'expo-symbols';
 import { Pressable, Switch, TextInput, View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -45,7 +45,18 @@ interface AreaStep {
  * search icon): searches are counted by the API. The filters open in a sheet (the phone's version of the web's left column) and
  * are applied together with "Show tutors".
  */
-export function SearchFilters({ currency, lengths, onSearch }: { currency: Currency | undefined; lengths: readonly number[]; onSearch: (params: SearchParams) => void }) {
+export function SearchFilters({
+  currency,
+  lengths,
+  onSearch,
+  inputRef,
+}: {
+  currency: Currency | undefined;
+  lengths: readonly number[];
+  onSearch: (params: SearchParams) => void;
+  /** The words field, so the hero's button can put the person in it. */
+  inputRef?: Ref<ComponentRef<typeof TextInput>>;
+}) {
   const t = useTranslations();
   const { colors, radiusRoles, controlHeights, borderWidths, spacing, minTouchTarget, text } = useAppTheme();
   const [draft, setDraft] = useState<FilterDraft>(EMPTY_FILTERS);
@@ -101,13 +112,14 @@ export function SearchFilters({ currency, lengths, onSearch }: { currency: Curre
             minHeight: controlHeights.primary,
             flexDirection: 'row',
             alignItems: 'center',
-            borderRadius: radiusRoles.control,
+            borderRadius: radiusRoles.button,
             borderWidth: error ? borderWidths.focus : borderWidths.control,
             borderColor: error ? colors.destructive : colors.input,
             backgroundColor: colors.raised,
             paddingStart: spacing[4],
           }}>
           <TextInput
+            ref={inputRef}
             accessibilityLabel={t('mobile.tutoring.find.words')}
             accessibilityHint={t('mobile.tutoring.find.wordsHint')}
             placeholder={t('mobile.tutoring.find.placeholder')}
@@ -140,7 +152,7 @@ export function SearchFilters({ currency, lengths, onSearch }: { currency: Curre
           style={{
             width: controlHeights.primary,
             height: controlHeights.primary,
-            borderRadius: radiusRoles.control,
+            borderRadius: radiusRoles.button,
             alignItems: 'center',
             justifyContent: 'center',
             borderWidth: count > 0 ? borderWidths.focus : borderWidths.control,

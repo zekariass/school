@@ -4050,6 +4050,9 @@
     "tutoring": {
       "title": "አስተማሪዎች",
       "intro": "ለአንድ ለአንድ ትምህርት ወይም ለቡድን ክፍል አስተማሪ ያግኙ፣ በመስመር ላይ ወይም በቤት።",
+      "hero": {
+        "title": "ትክክለኛውን አስተማሪ ያግኙ"
+      },
       "tabs": {
         "label": "የአስተማሪ ክፍሎች",
         "find": "አስተማሪ ያግኙ",
@@ -4119,8 +4122,6 @@
       },
       "card": {
         "from": "ከ{amount} ለ{minutes} ደቂቃ",
-        "everyDay": "በየቀኑ ይገኛል",
-        "availableOn": "ይገኛል፦ {days}",
         "moreSubjects": "+{count}",
         "experience": "{years} ዓመት ልምድ"
       },

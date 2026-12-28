@@ -2,14 +2,14 @@ import { ActivityIndicator, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Failure, NeedsConnection } from '@/components/tutor-directory/states';
-import { TutorCard } from '@/components/tutor-directory/tutor-card';
+import { TutorList } from '@/components/tutor-directory/tutor-card';
 import { TutoringPage } from '@/components/tutoring/tutoring-page';
 import { Button, EmptyState } from '@/components/ui';
 import { useSavedTutors } from '@/lib/tutoring/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 /**
- * "Saved": the tutors this person saved who are in the directory now, as the same cards as the search (a tutor who leaves the
+ * "Saved": the tutors this person saved who are in the directory now, as the same rows as the search (a tutor who leaves the
  * directory drops out and comes back when listed again; the API says so). A page at a time, kept in memory only.
  */
 export default function SavedTutors() {
@@ -28,10 +28,8 @@ function Saved() {
     return <EmptyState icon={{ ios: 'heart', android: 'favorite' }} title={t('mobile.tutoring.saved.emptyTitle')} body={t('mobile.tutoring.saved.emptyBody')} />;
   }
   return (
-    <View accessibilityLabel={t('mobile.tutoring.saved.list')} style={{ gap: spacing[3] }}>
-      {cards.map((card) => (
-        <TutorCard key={card.tutorId} card={card} />
-      ))}
+    <View style={{ gap: spacing[3] }}>
+      <TutorList cards={cards} label={t('mobile.tutoring.saved.list')} />
       {saved.isError ? <Failure error={saved.error} fallback={t('mobile.tutoring.saved.loadFailed')} onRetry={() => void saved.fetchNextPage()} /> : null}
       {saved.hasNextPage && !saved.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={saved.isFetchingNextPage} onPress={() => void saved.fetchNextPage()} /> : null}
     </View>

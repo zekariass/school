@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
+import { router } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { DirectoryHero } from '@/components/tutor-directory/hero';
 import { SearchFilters } from '@/components/tutor-directory/search-filters';
 import { Failure, NeedsConnection, NothingHere } from '@/components/tutor-directory/states';
-import { TutorCard } from '@/components/tutor-directory/tutor-card';
+import { TutorList } from '@/components/tutor-directory/tutor-card';
 import { TutoringPage } from '@/components/tutoring/tutoring-page';
 import { Button, Card, EmptyState, Text } from '@/components/ui';
 import { FACTOR_LABEL } from '@/lib/tutor-directory/labels';
@@ -34,13 +36,16 @@ function Search({ capabilities }: { capabilities: DirectoryCapabilities }) {
   const pages = results.data?.pages ?? [];
   const cards = pages.flatMap((page) => page.items ?? []);
   const retry = () => void results.refetch();
+  const words = useRef<ComponentRef<typeof TextInput>>(null);
 
   if (results.isError && isGone(results.error)) return <NothingHere />;
 
   return (
     <View style={{ gap: spacing[4] }}>
+      <DirectoryHero onFind={() => words.current?.focus()} />
       <SearchFilters
         key={filtersKey}
+        inputRef={words}
         currency={currency}
         lengths={lessonLengths(capabilities)}
         onSearch={(next) => {
@@ -51,10 +56,8 @@ function Search({ capabilities }: { capabilities: DirectoryCapabilities }) {
         }}
       />
       <Ordering ordering={pages[0]?.ordering ?? capabilities.ordering} />
-      <View accessibilityLabel={t('mobile.tutoring.find.results')} style={{ gap: spacing[3] }}>
-        {cards.map((card) => (
-          <TutorCard key={card.tutorId} card={card} />
-        ))}
+      <View style={{ gap: spacing[3] }}>
+        <TutorList cards={cards} label={t('mobile.tutoring.find.results')} />
         {results.isError ? <Failure error={results.error} fallback={t('tutorDirectory.searchFailed')} onRetry={cards.length ? () => void results.fetchNextPage() : retry} /> : null}
         {results.isPending && !results.isError ? results.fetchStatus === 'paused' ? <NeedsConnection onRetry={retry} /> : <ActivityIndicator color={colors.primary} /> : null}
         {results.data && cards.length === 0 && !results.isError ? (
@@ -72,6 +75,7 @@ function Search({ capabilities }: { capabilities: DirectoryCapabilities }) {
           </EmptyState>
         ) : null}
         {results.hasNextPage && !results.isError ? <Button fullWidth={false} variant="ghost" label={t('mobile.tutorDirectory.more')} loading={results.isFetchingNextPage} onPress={() => void results.fetchNextPage()} /> : null}
+        <Button variant="secondary" label={t('mobile.tutoring.tabs.groups')} onPress={() => router.replace('/tutor-directory/group-classes')} />
       </View>
     </View>
   );
