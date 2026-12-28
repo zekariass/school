@@ -25,10 +25,12 @@ export interface FeedHeaderProps {
   switcher?: HeaderSwitcher | undefined;
   /** Pad for the status bar (tab screens, which have no native header). */
   insetTop?: boolean;
+  /** The round "more" button of the slim header (the guardian feed's "My posts"). */
+  menu?: { label: string; onPress: () => void } | undefined;
 }
 
 /** The top of a feed: the slim tab header, with the class or child chooser in the title's place. */
-export function FeedHeader({ eyebrow, title, switcher, insetTop = false }: FeedHeaderProps) {
+export function FeedHeader({ eyebrow, title, switcher, insetTop = false, menu }: FeedHeaderProps) {
   const { colors, radii, spacing, minTouchTarget } = useAppTheme();
   const [open, setOpen] = useState(false);
   const switchable = !!switcher && isSwitchable(switcher.options);
@@ -40,6 +42,7 @@ export function FeedHeader({ eyebrow, title, switcher, insetTop = false }: FeedH
         subtitle={eyebrow}
         insetTop={insetTop}
         chooser={switchable ? { label: switcher.label, onPress: () => setOpen(true) } : undefined}
+        menu={menu}
       />
       {switchable ? (
         <Sheet visible={open} onClose={() => setOpen(false)} title={switcher.label}>

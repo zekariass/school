@@ -54,10 +54,7 @@ function Inbox({ role }: { role: Role }) {
 
   const header = (
     <View style={{ gap: spacing[3], paddingBottom: spacing[2] }}>
-      <TabHeader title={t('nav.messages')} />
-      <View style={{ alignItems: 'flex-end' }}>
-        <Button size="dense" variant="secondary" fullWidth={false} label={t('mobile.messaging.inbox.more')} onPress={() => setMenu(true)} />
-      </View>
+      <TabHeader title={t('nav.messages')} menu={{ label: t('mobile.messaging.inbox.more'), onPress: () => setMenu(true) }} />
       {role === 'guardian' && kids.length > 1 ? (
         <Chips
           accessibilityLabel={t('mobile.messaging.inbox.childFilter')}

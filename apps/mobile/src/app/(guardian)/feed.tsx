@@ -67,6 +67,13 @@ function HomeFeed() {
     })),
   });
   const canShare = targets.filter((_, index) => capabilities[index]?.data?.canContribute);
+  const [myPostsOpen, setMyPostsOpen] = useState(false);
+  const myPostSchools = [...new Map(canShare.map((target) => [target.schoolId, target])).values()];
+  const showMyPosts = (target: Target) => {
+    setMyPostsOpen(false);
+    router.push({ pathname: '/feed/my-posts', params: { schoolId: target.schoolId } });
+  };
+  const openMyPosts = () => (myPostSchools.length === 1 ? showMyPosts(myPostSchools[0]!) : setMyPostsOpen(true));
   // The class names of the children, for each post's header (from the person's own list of children).
   const classNames = useMemo(
     () => Object.fromEntries(kids.flatMap((kid) => kid.schools.flatMap((school) => school.classes.map((cls) => [cls.classId, cls.name] as const)))),
@@ -86,6 +93,7 @@ function HomeFeed() {
         eyebrow={text.eyebrow}
         title={text.title ?? t('mobile.feed.allChildren')}
         insetTop
+        menu={canShare.length > 0 ? { label: t('mobile.feed.myPosts.title'), onPress: openMyPosts } : undefined}
         switcher={
           kids.length > 1
             ? {
@@ -106,7 +114,6 @@ function HomeFeed() {
       <View style={{ gap: spacing[3] }}>
         <FeedAnnouncementCard schoolId={null} />
         <StoryStrip stories={stories.data} loading={stories.isPending} />
-        {canShare.length > 0 ? <MyPostsLink targets={canShare} /> : null}
       </View>
     ) : null;
 
@@ -130,6 +137,11 @@ function HomeFeed() {
       {canShare.length > 0 ? (
         <Fab label={t('mobile.feed.contribute.action')} onPress={() => (canShare.length === 1 ? share(canShare[0]!) : setSharing(true))} />
       ) : null}
+      <Sheet visible={myPostsOpen} onClose={() => setMyPostsOpen(false)} title={t('mobile.feed.approvals.pickSchool')}>
+        {myPostSchools.map((target) => (
+          <SheetRow key={target.schoolId} label={target.schoolName} onPress={() => showMyPosts(target)} />
+        ))}
+      </Sheet>
       <Sheet visible={sharing} onClose={() => setSharing(false)} title={t('mobile.feed.contribute.pickClass')}>
         {canShare.map((target) => (
           <SheetRow key={target.classId} label={target.label} onPress={() => share(target)} />
@@ -143,35 +155,6 @@ function HomeFeed() {
  * "My posts" as a small link: a family contribution waits for a teacher, and the contributor follows it there. With several
  * schools the parent picks which.
  */
-function MyPostsLink({ targets }: { targets: Target[] }) {
-  const t = useTranslations();
-  const { minTouchTarget } = useAppTheme();
-  const [open, setOpen] = useState(false);
-  const schools = [...new Map(targets.map((target) => [target.schoolId, target])).values()];
-  const mine = (target: Target) => {
-    setOpen(false);
-    router.push({ pathname: '/feed/my-posts', params: { schoolId: target.schoolId } });
-  };
-  return (
-    <>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('mobile.feed.myPosts.title')}
-        onPress={() => (schools.length === 1 ? mine(schools[0]!) : setOpen(true))}
-        style={{ minHeight: minTouchTarget, justifyContent: 'center', alignSelf: 'flex-end' }}>
-        <Text variant="label" tone="primary">
-          {t('mobile.feed.myPosts.title')}
-        </Text>
-      </Pressable>
-      <Sheet visible={open} onClose={() => setOpen(false)} title={t('mobile.feed.approvals.pickSchool')}>
-        {schools.map((target) => (
-          <SheetRow key={target.schoolId} label={target.schoolName} onPress={() => mine(target)} />
-        ))}
-      </Sheet>
-    </>
-  );
-}
-
 function SheetRow({ label, onPress }: { label: string; onPress: () => void }) {
   const { colors, minTouchTarget, radii } = useAppTheme();
   return (

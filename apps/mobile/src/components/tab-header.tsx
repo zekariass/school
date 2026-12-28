@@ -21,6 +21,8 @@ export interface TabHeaderProps {
   chooser?: { label: string; onPress: () => void } | undefined;
   /** Pad for the status bar (screens whose header scrolls with a list that reaches under it). */
   insetTop?: boolean;
+  /** A round "more" button before the announcements button, for the screen's own menu (messages, the feed's "My posts"). */
+  menu?: { label: string; onPress: () => void } | undefined;
 }
 
 /**
@@ -28,7 +30,7 @@ export interface TabHeaderProps {
  * notification bell (round buttons) at the end. No band, no fill. The buttons are hidden in the developer preview, which has
  * no account behind it.
  */
-export function TabHeader({ title, subtitle, leading, chooser, insetTop = false }: TabHeaderProps = {}) {
+export function TabHeader({ title, subtitle, leading, chooser, insetTop = false, menu }: TabHeaderProps = {}) {
   const { preview } = useSession();
   const { colors, spacing, minTouchTarget, text } = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -70,6 +72,23 @@ export function TabHeader({ title, subtitle, leading, chooser, insetTop = false 
       </View>
       {preview ? null : (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
+          {menu ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={menu.label}
+              onPress={menu.onPress}
+              hitSlop={4}
+              style={({ pressed }) => ({
+                width: minTouchTarget,
+                height: minTouchTarget,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: minTouchTarget / 2,
+                backgroundColor: pressed ? colors.pressed : colors.secondary,
+              })}>
+              <SymbolView name={{ ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' }} size={22} tintColor={colors.brand} />
+            </Pressable>
+          ) : null}
           <AnnouncementsButton />
           <NotificationBell />
         </View>
