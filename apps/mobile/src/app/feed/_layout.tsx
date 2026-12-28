@@ -13,8 +13,8 @@ export default function FeedStack() {
   const header = useStackHeader();
   return (
     <Stack screenOptions={{ ...header, title: '', headerLeft: () => <HeaderBack /> }}>
-      <Stack.Screen name="class/[classId]" options={{ title: t('mobile.feed.classFeedTitle') }} />
-      <Stack.Screen name="school/[schoolId]" options={{ title: t('mobile.feed.schoolFeedTitle') }} />
+      <Stack.Screen name="class/[classId]" options={{ headerTitle: '', title: t('mobile.feed.classFeedTitle') }} />
+      <Stack.Screen name="school/[schoolId]" options={{ headerTitle: '', title: t('mobile.feed.schoolFeedTitle') }} />
       <Stack.Screen name="post/[postId]" options={{ title: t('mobile.feed.postTitle') }} />
       <Stack.Screen name="story/[storyId]" options={{ title: t('mobile.feed.story.title'), headerShown: false, presentation: 'transparentModal', animation: 'fade' }} />
       <Stack.Screen name="compose" options={{ title: t('mobile.feed.compose.title'), presentation: 'modal', headerLeft: undefined }} />
