@@ -4045,6 +4045,9 @@
     "tutoring": {
       "title": "Tutors",
       "intro": "Find a tutor for one-to-one lessons or a group class, online or at home.",
+      "hero": {
+        "title": "Find the right tutor"
+      },
       "tabs": {
         "label": "Tutor sections",
         "find": "Find a tutor",
@@ -4114,8 +4117,6 @@
       },
       "card": {
         "from": "From {amount} for {minutes} min",
-        "everyDay": "Available every day",
-        "availableOn": "Available: {days}",
         "moreSubjects": "+{count}",
         "experience": "Years of experience: {years}"
       },

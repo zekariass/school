@@ -9,6 +9,7 @@ import type { DirectoryCard, RateView } from '@/lib/tutor-directory/types';
 import { avatarRadius } from '@/lib/theme/controls';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
+import { Avatar } from '../avatar';
 import { FeedImage } from '../feed/feed-image';
 import { Tag } from '../ui';
 
@@ -16,9 +17,17 @@ import { Tag } from '../ui';
 export function TutorPhoto({ mediaId, name, large = false, compact = false }: { mediaId: string | undefined; name: string; large?: boolean; compact?: boolean }) {
   const t = useTranslations();
   const { colors } = useAppTheme();
-  const size = large ? 88 : compact ? 52 : 64;
+  const size = large ? 88 : compact ? 60 : 64;
   const frame = { width: size, height: size, borderRadius: avatarRadius(size) };
   if (mediaId) return <FeedImage mediaId={mediaId} available={[]} variant={large ? 'SMALL' : 'THUMB'} label={t('tutorDirectory.photoAlt', { name })} style={frame} />;
+  // A row of a list (`compact`) falls back to the person's initials, decoration only: the name stands beside it.
+  if (compact) {
+    return (
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Avatar name={name} size={size} />
+      </View>
+    );
+  }
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[frame, { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft }]}>
       <SymbolView name={{ ios: 'person.fill', android: 'person', web: 'person' }} size={size / 2} tintColor={colors.brand} />
