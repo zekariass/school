@@ -40,7 +40,7 @@ export default function ClassFeedScreen() {
   };
   return (
     <>
-      <Stack.Screen options={{ title: cls?.name ?? t('mobile.feed.classFeedTitle') }} />
+      <Stack.Screen options={{ headerTitle: '', title: cls?.name ?? t('mobile.feed.classFeedTitle') }} />
       <ClassFeed key={classId} schoolId={schoolId} classId={classId} schoolName={cls?.schoolName} className={cls?.name} switcher={switcher} />
     </>
   );

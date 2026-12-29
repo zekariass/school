@@ -47,9 +47,9 @@ function MyChildren() {
   return (
     <Screen
       scroll
-      contentStyle={{ gap: spacing[4] }}
+      contentStyle={{ gap: spacing[4], paddingTop: spacing[1] }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />}>
-      <TabHeader title={t('family.title')} subtitle={t('family.subtitle')} icon={{ ios: 'person.2.fill', android: 'groups' }} />
+      <TabHeader title={t('family.title')} />
       <PushPromptCard />
 
       {open > 0 ? <NeedsAnswer title={t('family.consentNeeded')} action={t('family.consentReview')} onPress={() => router.push('/consent')} /> : null}

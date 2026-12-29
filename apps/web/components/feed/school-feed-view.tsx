@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardCheckIcon, ImagesIcon, PlusIcon } from "lucide-react";
+import { ClipboardCheckIcon, ImagesIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { EmptyNotice, ErrorNotice } from "@/components/console/states";
@@ -15,6 +15,7 @@ import { ACHIEVEMENTS_FILTER, DEFAULT_TAB, RECENT_ACHIEVEMENTS, tabFilter, type 
 import { canOpenApprovals, canPostSchoolWide } from "@/lib/school/access";
 import { cn } from "@/lib/utils";
 import { PostComposer } from "./composer";
+import { ComposerEntry } from "./composer-entry";
 import { FeedBanner } from "./feed-banner";
 import { FeedColumns } from "./feed-layout";
 import { FeedList } from "./feed-list";
@@ -73,6 +74,8 @@ export function SchoolFeedView() {
       <FeedColumns rail={rail} railLabel={tr("rail.label")}>
         <FeedBanner as="h1" title={t("title")} subtitle={school.name} titleId="school-feed-title" />
 
+        {canPost ? <ComposerEntry label={t("newPost")} onClick={() => setComposing(true)} testId="new-school-post" /> : null}
+
         {canOpenApprovals(access) || canPost ? (
           <div className="flex flex-wrap items-center gap-2">
             {canPost ? (
@@ -97,12 +100,6 @@ export function SchoolFeedView() {
                   <ClipboardCheckIcon aria-hidden />
                   {t("approvals")}
                 </Link>
-              </Button>
-            ) : null}
-            {canPost ? (
-              <Button onClick={() => setComposing(true)} data-testid="new-school-post" className="rounded-md">
-                <PlusIcon aria-hidden />
-                {t("newPost")}
               </Button>
             ) : null}
           </div>

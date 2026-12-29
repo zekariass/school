@@ -54,8 +54,8 @@ function TeacherClasses() {
     <Screen
       scroll
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}
-      contentStyle={{ gap: spacing[4] }}>
-      <TabHeader title={t('mobile.classes.title')} icon={{ ios: 'books.vertical.fill', android: 'menu_book' }} />
+      contentStyle={{ gap: spacing[4], paddingTop: spacing[1] }}>
+      <TabHeader title={t('mobile.classes.title')} />
       <OfflineNote fromCache={classes.fromCache} fetchedAt={classes.fetchedAt} />
       <PushPromptCard />
       <MyLessonsEntry />

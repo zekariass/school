@@ -119,8 +119,9 @@ describe("the search page follows the capabilities", () => {
     const html = render(<DirectorySearch />, seedSearch(caps(), { items: [card], ordering: caps().ordering! }));
     expect(html).toContain('role="search"');
     expect(html).toContain(`href="/tutor-directory/${TUTOR}"`);
-    expect(html).toContain("Maths for teenagers");
-    expect(html).toContain("North Ward");
+    expect(html).toContain('data-testid="tutor-rows"');
+    expect(html).toContain('data-testid="directory-hero"');
+    expect(html).toMatch(/<h1[^>]*>Find the right tutor for your child<\/h1>/);
     expect(html).toContain('data-variant="THUMB"');
     expect(html).toContain("KES");
     // The listing's last change is for the order, not for the card.

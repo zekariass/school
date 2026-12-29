@@ -3,14 +3,14 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { SearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { findCountry } from "@school/validation/country";
 import { EmptyNotice, ErrorNotice, LoadMore, LoadingRows } from "@/components/console/states";
 import { InquiriesLink } from "@/components/tutor-inquiries/entry-card";
-import { PageHeader } from "@/components/school/page-header";
 import { TutoringArea } from "@/components/tutoring/tutoring-area";
 import { useResultsAnnouncement } from "@/components/tutoring/use-results-announcement";
 import { useProblemText } from "@/components/tutors/shared";
+import { Button } from "@/components/ui/button";
 import { metaQuery } from "@/lib/meta-query";
 import { clearsArea, draftWithout, paramsWithout, type ChipId } from "@/lib/tutor-directory/chips";
 import { COUNTED_READ, dk, searchTutors } from "@/lib/tutor-directory/queries";
@@ -19,10 +19,10 @@ import type { SearchParams } from "@/lib/tutor-directory/view";
 import { OrderingNote } from "./ordering-note";
 import { SearchChips } from "./search-chips";
 import { SearchFilters } from "./search-filters";
-import { TutorCard } from "./tutor-card";
+import { TutorRows } from "./tutor-card";
 import { useDirectoryFilters } from "./use-filters";
 
-/** "Find a tutor": the filters on the left, the verified, listed tutors the API lets this person see on the right. */
+/** "Find a tutor": a soft hero, then the filters on the left, the verified, listed tutors the API lets this person see on the right. */
 export function DirectorySearch() {
   return <TutoringArea>{(capabilities) => <SearchArea capabilities={capabilities} />}</TutoringArea>;
 }
@@ -63,9 +63,27 @@ function SearchArea({ capabilities }: { capabilities: DirectoryCapabilities }) {
     run(paramsWithout(params, id), clearsArea(id) ? "" : areaName, true);
   };
 
+  const root = useRef<HTMLDivElement>(null);
+  // The words field when it is on screen, else (on a phone the filters are folded) the list of results.
+  const find = () => {
+    const field = root.current?.querySelector<HTMLInputElement>('input[type="search"]');
+    if (field && field.offsetParent !== null) field.focus();
+    else headingRef.current?.focus();
+  };
+
   return (
-    <div className="flex flex-col gap-6" data-testid="directory-search">
-      <PageHeader icon={SearchIcon} title={t("title")} description={t("subtitle")} actions={<InquiriesLink />} />
+    <div ref={root} className="flex flex-col gap-6" data-testid="directory-search">
+      <div className="flex justify-end empty:hidden">
+        <InquiriesLink />
+      </div>
+      <header className="flex flex-col items-center gap-3 rounded-2xl bg-linear-to-b from-primary-soft to-background px-4 py-10 text-center sm:py-14" data-testid="directory-hero">
+        <h1 className="max-w-2xl font-heading text-title1 leading-tight break-words">{t("hero.title")}</h1>
+        <p className="max-w-xl text-muted-foreground">{t("subtitle")}</p>
+        <Button type="button" size="lg" className="min-h-12 rounded-full px-8" onClick={find}>
+          <SearchIcon aria-hidden />
+          {t("title")}
+        </Button>
+      </header>
       <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <SearchFilters currency={currency} durations={capabilities.lessonDurations} filters={filters} onSearch={(next) => run(next, filters.areaPath.at(-1)?.label ?? "", false)} />
         <div className="flex min-w-0 flex-col gap-4">
@@ -81,15 +99,7 @@ function SearchArea({ capabilities }: { capabilities: DirectoryCapabilities }) {
             {results.isPending && !results.isError ? <LoadingRows rows={4} /> : null}
             {results.isError ? <ErrorNotice message={problemText(results.error, t("searchFailed"))} onRetry={() => void results.refetch()} /> : null}
             {results.data && cards.length === 0 ? <EmptyNotice icon={SearchIcon}>{t("empty")}</EmptyNotice> : null}
-            {cards.length > 0 ? (
-              <ul className="flex flex-col gap-3">
-                {cards.map((card) => (
-                  <li key={card.tutorId}>
-                    <TutorCard card={card} headingLevel="h3" />
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+            {cards.length > 0 ? <TutorRows cards={cards} headingLevel="h3" /> : null}
             <LoadMore hasMore={results.hasNextPage} loading={results.isFetchingNextPage} onClick={() => void results.fetchNextPage()} />
           </section>
         </div>

@@ -48,8 +48,6 @@ export function FeedAnnouncementCard({ schoolId }: { schoolId: string | null }) 
         borderRadius: radiusRoles.card,
         overflow: 'hidden',
         backgroundColor: colors.card,
-        borderWidth: 1,
-        borderColor: unread ? colors.primary : colors.border,
         opacity: pressed ? 0.85 : 1,
       })}>
       <Tint color={colors.primary} opacity={0.12} />

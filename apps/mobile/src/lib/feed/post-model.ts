@@ -126,3 +126,15 @@ export function splitHeadline(text: string): { headline: string; separator: stri
   if (!headline.trim() || headline.length > HEADLINE_MAX || !rest.trim()) return null;
   return { headline, separator: match[0], rest };
 }
+
+/** Lines of a post's words shown in a list before "Show more". */
+export const BODY_PREVIEW_LINES = 6;
+
+/**
+ * What sits under a post's actions, from the payload alone: how many comments there are to "view" (none when comments are off or
+ * the post is not published) and whether the person gets the reply field (the API's `rights.canComment`).
+ */
+export function commentSection(post: Pick<PostView, 'status' | 'commentsEnabled' | 'commentCount' | 'rights'>): { viewAll: number; reply: boolean } {
+  const open = post.status === 'PUBLISHED' && !!post.commentsEnabled;
+  return { viewAll: open ? (post.commentCount ?? 0) : 0, reply: open && !!post.rights.canComment };
+}

@@ -15,7 +15,7 @@ import { Button, EmptyState, Text } from '../ui';
 
 import { PostCard } from './post-card';
 import { usePostMenu } from './post-menu';
-import { SCREEN_INSET } from '@/lib/theme/layout';
+import { FAB_CLEARANCE, FEED_BAND, SCREEN_INSET } from '@/lib/theme/layout';
 
 /** Posts already reported as seen in this session (ids only, bounded): the API counts a viewer once anyway. */
 const seen = new Set<string>();
@@ -25,6 +25,11 @@ const VIEWABILITY = { itemVisiblePercentThreshold: 60, minimumViewTime: 800 } as
 
 export function openPost(post: Pick<PostView, 'id' | 'schoolId'>) {
   router.push({ pathname: '/feed/post/[postId]', params: { postId: post.id, schoolId: post.schoolId } });
+}
+
+/** The post with its comment field ready to type in. */
+export function openReply(post: Pick<PostView, 'id' | 'schoolId'>) {
+  router.push({ pathname: '/feed/post/[postId]', params: { postId: post.id, schoolId: post.schoolId, reply: '1' } });
 }
 
 export interface FeedListProps {
@@ -43,6 +48,10 @@ export interface FeedListProps {
   renderPost?: (post: PostView, menu: ReturnType<typeof usePostMenu>['onMenu']) => ReactElement;
   /** Extra pull-to-refresh work (stories, capabilities). */
   onRefresh?: () => Promise<unknown> | void;
+  /** Class names by id, from the caller's own lists, shown in each post's header. */
+  classNames?: Readonly<Record<string, string>>;
+  /** A "+" floats over the list: leave room for it at the end. */
+  withFab?: boolean;
 }
 
 /**
@@ -50,7 +59,7 @@ export interface FeedListProps {
  * nears (keyset cursors, bounded), an honest error with retry that keeps what is already shown, and "seen" tracking of cards
  * that stay on screen. Nothing here is persisted.
  */
-export function FeedList({ query, posts, band, header, empty, translationEnabled, timeZone, edges = [], renderPost, onRefresh }: FeedListProps) {
+export function FeedList({ query, posts, band, header, empty, translationEnabled, timeZone, edges = [], renderPost, onRefresh, classNames, withFab = false }: FeedListProps) {
   const t = useTranslations();
   const { colors, spacing } = useAppTheme();
   const listWindow = useListWindow({ windowSize: 7, maxToRenderPerBatch: 4 });
@@ -81,20 +90,27 @@ export function FeedList({ query, posts, band, header, empty, translationEnabled
           renderPost ? (
             renderPost(item, onMenu)
           ) : (
-            <PostCard post={item} translationEnabled={translationEnabled ?? false} timeZone={timeZone} onOpen={openPost} onMenu={onMenu} />
+            <PostCard
+              post={item}
+              translationEnabled={translationEnabled ?? false}
+              timeZone={timeZone}
+              className={item.classId ? classNames?.[item.classId] : undefined}
+              onOpen={openPost}
+              onReply={openReply}
+              onMenu={onMenu}
+            />
           )
         }
         ListHeaderComponent={
-          band ? (
-            <View style={{ gap: spacing[4], paddingBottom: spacing[4] }}>
-              <View style={{ marginHorizontal: -SCREEN_INSET, marginTop: -spacing[4] }}>{band}</View>
-              {header}
+          band || header ? (
+            <View>
+              {band}
+              {header ? <View style={{ paddingHorizontal: SCREEN_INSET, paddingVertical: spacing[3] }}>{header}</View> : null}
+              {header && posts.length > 0 ? <Band /> : null}
             </View>
-          ) : header ? (
-            <View style={{ paddingBottom: spacing[4] }}>{header}</View>
           ) : undefined
         }
-        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: SCREEN_INSET, paddingVertical: spacing[4] }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: withFab ? FAB_CLEARANCE : spacing[4] }}
         refreshControl={
           <RefreshControl
             refreshing={query.isRefetching && !query.isFetchingNextPage}
@@ -102,7 +118,7 @@ export function FeedList({ query, posts, band, header, empty, translationEnabled
             tintColor={colors.brand}
           />
         }
-        ItemSeparatorComponent={() => <View style={{ height: spacing[3] }} />}
+        ItemSeparatorComponent={Band}
         onEndReachedThreshold={0.6}
         onEndReached={() => {
           if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
@@ -115,7 +131,8 @@ export function FeedList({ query, posts, band, header, empty, translationEnabled
         removeClippedSubviews
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
-          loadingFirst ? (
+          <View style={{ flex: 1, paddingHorizontal: SCREEN_INSET, paddingVertical: spacing[4] }}>
+          {loadingFirst ? (
             <View style={{ paddingVertical: spacing[8] }}>
               <ActivityIndicator color={colors.primary} />
             </View>
@@ -130,13 +147,14 @@ export function FeedList({ query, posts, band, header, empty, translationEnabled
             <EmptyState icon={empty.icon} title={empty.title} body={empty.body}>
               {empty.action}
             </EmptyState>
-          )
+          )}
+          </View>
         }
         ListFooterComponent={
           query.isFetchingNextPage ? (
             <ActivityIndicator color={colors.primary} style={{ paddingVertical: spacing[4] }} />
           ) : query.isError && posts.length > 0 ? (
-            <View style={{ gap: spacing[2], paddingVertical: spacing[2] }}>
+            <View style={{ gap: spacing[2], paddingVertical: spacing[2], paddingHorizontal: SCREEN_INSET }}>
               <Text tone="muted">{t('mobile.feed.nextPageFailed')}</Text>
               <Button variant="ghost" fullWidth={false} label={t('common.retry')} onPress={() => void query.fetchNextPage()} />
             </View>
@@ -150,4 +168,10 @@ export function FeedList({ query, posts, band, header, empty, translationEnabled
       {element}
     </SafeAreaView>
   );
+}
+
+/** The thin muted band between two posts, edge to edge. */
+function Band() {
+  const { colors } = useAppTheme();
+  return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ height: FEED_BAND, backgroundColor: colors.muted }} />;
 }

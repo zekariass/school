@@ -12,7 +12,7 @@ export default function SchoolFeedScreen() {
   const schoolName = me.data?.memberships.find((membership) => membership.schoolId === schoolId)?.schoolName;
   return (
     <>
-      <Stack.Screen options={{ title: schoolName ?? t('mobile.feed.schoolFeedTitle') }} />
+      <Stack.Screen options={{ headerTitle: '', title: schoolName ?? t('mobile.feed.schoolFeedTitle') }} />
       <SchoolFeed schoolId={schoolId!} schoolName={schoolName} />
     </>
   );

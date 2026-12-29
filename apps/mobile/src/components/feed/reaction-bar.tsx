@@ -8,13 +8,12 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Text } from '../ui';
 
-
 const GLYPH: Record<ReactionType, string> = { HEART: '❤️', LIKE: '👍', CLAP: '👏', STAR: '⭐' };
 
 /**
- * The four reactions as small pill chips (36 pt high, a hit slop makes the target 44) with their counts, one per person; yours is outlined and tinted. The tap answers at once
- * (the counts change before the server replies) and a second tap on your own takes it back. Each pill names itself, its count
- * and whether it is yours for screen readers. `children` (the comment pill) sit in the same row.
+ * The four reactions as plain 44 pt controls (no box) with their counts, one per person; yours is underlined in the brand colour. The tap answers at once
+ * (the counts change before the server replies) and a second tap on your own takes it back. Each names itself, its count
+ * and whether it is yours for screen readers. `children` (the comment button) sit in the same row.
  */
 export function ReactionBar({
   counts,
@@ -30,7 +29,7 @@ export function ReactionBar({
   children?: ReactNode;
 }) {
   const t = useTranslations();
-  const { colors, radiusRoles, spacing } = useAppTheme();
+  const { colors, spacing, minTouchTarget } = useAppTheme();
 
   return (
     <View style={{ flexDirection: 'row', gap: spacing[1], flexWrap: 'wrap', alignItems: 'center' }}>
@@ -46,27 +45,26 @@ export function ReactionBar({
             accessibilityState={{ selected, disabled: !!disabled }}
             disabled={disabled}
             onPress={() => onReact(nextReaction(mine, reaction))}
-            hitSlop={4}
             style={({ pressed }) => ({
-              minHeight: 36,
+              minHeight: minTouchTarget,
               minWidth: 44,
-              paddingHorizontal: spacing[2],
+              paddingHorizontal: spacing[1],
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
               gap: 4,
-              borderRadius: radiusRoles.control,
-              overflow: 'hidden',
-              borderWidth: selected ? 2 : 1,
-              borderColor: selected ? colors.primary : colors.border,
-              backgroundColor: selected ? colors.primarySoft : pressed ? colors.pressed : colors.raised,
-              opacity: disabled ? 0.5 : 1,
+              // No box around a reaction: yours is marked by a brand line under it (and announced as selected).
+              borderBottomWidth: 2,
+              borderTopWidth: 2,
+              borderTopColor: 'transparent',
+              borderBottomColor: selected ? colors.primary : 'transparent',
+              opacity: disabled ? 0.5 : pressed ? 0.6 : 1,
             })}>
             <Text accessibilityElementsHidden importantForAccessibility="no" style={{ fontSize: 16, lineHeight: 22 }}>
               {GLYPH[reaction]}
             </Text>
             {count > 0 ? (
-              <Text variant="label" style={{ color: colors.foreground }}>
+              <Text variant="label" style={{ color: selected ? colors.brand : colors.mutedForeground }}>
                 {count}
               </Text>
             ) : null}

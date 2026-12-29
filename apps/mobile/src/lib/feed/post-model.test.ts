@@ -13,6 +13,7 @@ import {
   roleChip,
   splitHeadline,
   statusBadge,
+  commentSection,
 } from './post-model';
 import type { PostView } from './types';
 
@@ -134,5 +135,19 @@ describe('small rules', () => {
     expect(photosHidden({ mediaWithheld: false, media: [] })).toBe(false);
     expect(photosWarning({ mediaWithheld: true, media: [{} as never] })).toBe(true);
     expect(photosHidden({ mediaWithheld: true, media: [{} as never] })).toBe(false);
+  });
+});
+
+describe('commentSection', () => {
+  const base = { status: 'PUBLISHED' as const, commentsEnabled: true, commentCount: 3, rights: { canComment: true } as never };
+
+  it('offers "view all" and the reply field where the API allows', () => {
+    expect(commentSection(base)).toEqual({ viewAll: 3, reply: true });
+  });
+
+  it('has no reply field without the right to comment, and nothing when comments are off or the post is not live', () => {
+    expect(commentSection({ ...base, rights: { canComment: false } as never })).toEqual({ viewAll: 3, reply: false });
+    expect(commentSection({ ...base, commentsEnabled: false })).toEqual({ viewAll: 0, reply: false });
+    expect(commentSection({ ...base, status: 'PENDING_APPROVAL' })).toEqual({ viewAll: 0, reply: false });
   });
 });

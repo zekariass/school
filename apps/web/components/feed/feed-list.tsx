@@ -21,12 +21,15 @@ export function FeedList({
   empty,
   enabled = true,
   canEdit = true,
+  classNameOf,
 }: {
   queryKey: QueryKey;
   fetchPage: (cursor?: string) => Promise<PageLike<Post>>;
   empty: React.ReactNode;
   enabled?: boolean;
   canEdit?: boolean;
+  /** The name of a post's class, from data the page already holds. */
+  classNameOf?: (classId: string) => string | undefined;
 }) {
   const t = useTranslations("school.feed.list");
   const { query, posts } = useFeedPages(queryKey, fetchPage, enabled);
@@ -43,10 +46,10 @@ export function FeedList({
       {posts.length === 0 ? (
         <EmptyNotice>{empty}</EmptyNotice>
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul className="flex flex-col divide-y-8 divide-pressed">
           {posts.map((post) => (
             <li key={post.id}>
-              <PostCard post={post} onEdit={canEdit ? setEditing : undefined} />
+              <PostCard post={post} onEdit={canEdit ? setEditing : undefined} contextName={post.classId ? classNameOf?.(post.classId) : undefined} />
             </li>
           ))}
         </ul>

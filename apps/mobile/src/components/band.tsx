@@ -29,7 +29,7 @@ export interface ScreenBandProps {
   icon?: SymbolViewProps['name'] | undefined;
   /** Instead of the icon tile: a picture (a child's avatar, the person's own). */
   leading?: ReactNode;
-  /** Controls at the end of the header (the notification and announcement buttons). */
+  /** Controls at the end of the header (the sound toggle of the points screen). */
   trailing?: ReactNode;
   /** A coloured band instead of the plain header, with its readable text colour (a school's or a class's own colour). Rarely used. */
   background?: string | undefined;
@@ -37,9 +37,8 @@ export interface ScreenBandProps {
 }
 
 /**
- * The header of a screen: the title (Title 1, bold, left-aligned) with an optional overline above and one line of help below,
- * and the account buttons at its end (with a `leading` picture as well, the picture and the buttons share the top line and the
- * title takes the full width below). It has no band: the page colour shows through. Only a caller that passes its own `background`
+ * The header of a screen: the title (Title 1, bold, left-aligned) with an optional overline above and one line of help below.
+ * It has no band: the page colour shows through. Only a caller that passes its own `background`
  * gets a filled header (text in `foreground`).
  */
 export function ScreenBand({ title, subtitle, overline, icon, leading, trailing, background, foreground }: ScreenBandProps) {
@@ -68,19 +67,6 @@ export function ScreenBand({ title, subtitle, overline, icon, leading, trailing,
   const frame = filled
     ? { backgroundColor: background, borderRadius: radiusRoles.card, overflow: 'hidden' as const, paddingVertical: spacing[4], paddingStart: spacing[4], paddingEnd: spacing[3] }
     : { paddingVertical: spacing[2] };
-  if (leading && trailing) {
-    // A picture and the buttons share the top line and the name gets the whole width below, so a name never wraps beside them.
-    return (
-      <View style={{ gap: spacing[3], ...frame }}>
-        {filled ? <BandShapes color={ink} /> : null}
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing[3] }}>
-          <View>{leading}</View>
-          {end}
-        </View>
-        <View style={{ flexDirection: 'row' }}>{words}</View>
-      </View>
-    );
-  }
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], ...frame }}>
       {filled ? <BandShapes color={ink} /> : null}

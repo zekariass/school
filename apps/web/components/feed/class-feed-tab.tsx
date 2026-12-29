@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ClipboardCheckIcon, PlusIcon } from "lucide-react";
+import { ClipboardCheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { EmptyNotice, ErrorNotice } from "@/components/console/states";
@@ -15,6 +15,7 @@ import { canOpenApprovals } from "@/lib/school/access";
 import { fetchClassTeachers, sk, type ClassView } from "@/lib/school/queries";
 import { cn } from "@/lib/utils";
 import { PostComposer } from "./composer";
+import { ComposerEntry } from "./composer-entry";
 import { FeedColumns } from "./feed-layout";
 import { FeedList } from "./feed-list";
 import { FeedTabs } from "./feed-tabs";
@@ -66,6 +67,7 @@ export function ClassFeedTab({ cls }: { cls: ClassView }) {
 
   return (
     <FeedColumns rail={rail} railLabel={tr("rail.label")}>
+      {canPost ? <ComposerEntry label={t("newPost")} onClick={() => setComposing(true)} testId="new-post" /> : null}
       <div className="flex flex-wrap items-center gap-2">
         <div role="group" aria-label={t("view")} className="me-auto flex gap-2">
           {(["feed", "mine"] as const).map((v) =>
@@ -92,12 +94,6 @@ export function ClassFeedTab({ cls }: { cls: ClassView }) {
             </Link>
           </Button>
         ) : null}
-        {canPost ? (
-          <Button onClick={() => setComposing(true)} data-testid="new-post" className="rounded-md">
-            <PlusIcon aria-hidden />
-            {t("newPost")}
-          </Button>
-        ) : null}
       </div>
 
       {view === "feed" ? (
@@ -116,6 +112,7 @@ export function ClassFeedTab({ cls }: { cls: ClassView }) {
             key={tab}
             queryKey={fk.classFeed(school.id, cls.id, tab)}
             fetchPage={(cursor) => fetchClassFeed(school.id, cls.id, cursor, tabFilter(tab))}
+            classNameOf={() => cls.name}
             empty={tab === "feed" ? (canPost ? t("emptyPost") : t("empty")) : tr(`empty.${tab}`)}
           />
         </FeedTabs>

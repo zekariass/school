@@ -7,6 +7,7 @@ import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pre
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
+import { Avatar } from '@/components/avatar';
 import { PostCard } from '@/components/feed/post-card';
 import { usePostMenu } from '@/components/feed/post-menu';
 import { ReportSheet } from '@/components/moderation/report-sheet';
@@ -14,6 +15,7 @@ import { ProblemBanner } from '@/components/problem-banner';
 import { TranslatableText } from '@/components/translation/translatable-text';
 import { Button, EmptyState, Notice, SectionLabel, Text } from '@/components/ui';
 import { INPUT_FONT_SCALE_CAP } from '@/lib/a11y/font-scale';
+import { useMe } from '@/lib/auth/use-me';
 import { ApiRequestError, problemOf } from '@/lib/api-error';
 import { useFormatInstant } from '@/lib/calendar/use-format-instant';
 import { commentsKey } from '@/lib/feed/keys';
@@ -37,7 +39,8 @@ const MAX_COMMENT = 1000;
 export default function PostScreen() {
   const t = useTranslations();
   const { colors, spacing } = useAppTheme();
-  const { postId, schoolId: schoolParam } = useLocalSearchParams<{ postId: string; schoolId?: string }>();
+  // `reply` (from the reply field of a feed post) opens the comment field ready to type.
+  const { postId, schoolId: schoolParam, reply } = useLocalSearchParams<{ postId: string; schoolId?: string; reply?: string }>();
   const direct = usePostQuery(schoolParam, postId);
   // `data.schoolId` of the notification is asked first; the caller's schools are asked in turn only without it or after a miss.
   const lookup = shouldLookUpSchools(schoolParam, direct.error);
@@ -82,6 +85,7 @@ export default function PostScreen() {
         translationEnabled={caps.data?.translationEnabled ?? false}
         timeZone={caps.data?.timeZone}
         onMenu={onMenu}
+        reply={!!reply}
       />
       {element}
     </SafeAreaView>
@@ -93,16 +97,19 @@ function CommentsList({
   translationEnabled,
   timeZone,
   onMenu,
+  reply,
 }: {
   post: NonNullable<ReturnType<typeof usePostQuery>['data']>;
   translationEnabled: boolean;
   timeZone: string | undefined;
   onMenu: ReturnType<typeof usePostMenu>['onMenu'];
+  reply: boolean;
 }) {
   const t = useTranslations();
   const { colors, minTouchTarget, spacing, text: textStyle, radiusRoles } = useAppTheme();
   const { locale } = usePreferences();
   const queryClient = useQueryClient();
+  const me = useMe();
   const { query, comments } = useComments(post.schoolId, post.id);
 
   const [draft, setDraft] = useState('');
@@ -134,9 +141,13 @@ function CommentsList({
   }
 
   const header = (
-    <View style={{ gap: spacing[4], paddingBottom: spacing[2] }}>
+    <View style={{ gap: spacing[3], paddingBottom: spacing[2] }}>
       <PostCard post={post} mode="detail" translationEnabled={translationEnabled} timeZone={timeZone} onMenu={onMenu} />
-      {post.status === 'PUBLISHED' ? <SectionLabel label={t('mobile.feed.comments.title')} /> : null}
+      {post.status === 'PUBLISHED' ? (
+        <View style={{ paddingHorizontal: SCREEN_INSET }}>
+          <SectionLabel label={t('mobile.feed.comments.title')} />
+        </View>
+      ) : null}
     </View>
   );
 
@@ -147,19 +158,23 @@ function CommentsList({
         keyExtractor={(comment) => comment.id}
         renderItem={({ item }) => <CommentRow comment={item} post={post} translationEnabled={translationEnabled} onReport={() => setReporting(item.id)} />}
         ListHeaderComponent={header}
-        contentContainerStyle={{ padding: spacing[5], paddingHorizontal: SCREEN_INSET, gap: spacing[3] }}
+        contentContainerStyle={{ paddingBottom: spacing[4], gap: spacing[2] }}
         onEndReachedThreshold={0.5}
         onEndReached={() => {
           if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
         }}
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
-          post.status !== 'PUBLISHED' ? undefined : query.isPending ? (
-            <ActivityIndicator color={colors.primary} />
-          ) : query.isError ? (
-            <ProblemBanner error={query.error} fallbackTitle={t('mobile.feed.loadFailedTitle')} fallbackBody={t('mobile.feed.loadFailedBody')} onRetry={() => void query.refetch()} />
-          ) : (
-            <Text tone="muted">{post.commentsEnabled ? t('mobile.feed.comments.none') : t('mobile.feed.commentsOff')}</Text>
+          post.status !== 'PUBLISHED' ? undefined : (
+          <View style={{ paddingHorizontal: SCREEN_INSET }}>
+          {query.isPending ? (
+              <ActivityIndicator color={colors.primary} />
+            ) : query.isError ? (
+              <ProblemBanner error={query.error} fallbackTitle={t('mobile.feed.loadFailedTitle')} fallbackBody={t('mobile.feed.loadFailedBody')} onRetry={() => void query.refetch()} />
+            ) : (
+              <Text tone="muted">{post.commentsEnabled ? t('mobile.feed.comments.none') : t('mobile.feed.commentsOff')}</Text>
+          )}
+          </View>
           )
         }
       />
@@ -168,7 +183,11 @@ function CommentsList({
           <View style={{ padding: spacing[4], gap: spacing[2], borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.background }}>
             <Text variant="caption">{t('mobile.feed.comments.hint')}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing[2] }}>
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ minHeight: minTouchTarget, justifyContent: 'center' }}>
+                <Avatar mediaId={me.data?.avatar?.id} name={me.data?.displayName ?? ''} seed={me.data?.id} size={28} maxInitials={1} memoryOnly />
+              </View>
               <TextInput
+                autoFocus={reply}
                 accessibilityLabel={t('mobile.feed.comments.write')}
                 placeholder={t('mobile.feed.comments.placeholder')}
                 placeholderTextColor={colors.mutedForeground}
@@ -181,16 +200,16 @@ function CommentsList({
                 autoCapitalize="sentences"
                 style={{
                   flex: 1,
-                  minHeight: minTouchTarget + 4,
+                  minHeight: minTouchTarget,
                   maxHeight: 120,
                   color: colors.foreground,
                   backgroundColor: colors.card,
                   borderColor: colors.input,
                   borderWidth: 1,
-                  borderRadius: radiusRoles.card,
+                  borderRadius: 12,
                   paddingHorizontal: spacing[3],
-                  paddingTop: 12,
-                  paddingBottom: 12,
+                  paddingTop: 10,
+                  paddingBottom: 10,
                   fontSize: 16,
                   fontFamily: textStyle('body').fontFamily,
                 }}
@@ -246,7 +265,7 @@ function CommentRow({
   onReport: () => void;
 }) {
   const t = useTranslations();
-  const { colors, spacing, radiusRoles } = useAppTheme();
+  const { spacing } = useAppTheme();
   const format = useFormatInstant();
   const queryClient = useQueryClient();
   const label = authorLabel(comment.author);
@@ -271,28 +290,33 @@ function CommentRow({
   }
 
   return (
-    <View style={{ padding: spacing[3], borderRadius: radiusRoles.card, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, gap: 4 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing[2] }}>
-        <Text variant="label" numberOfLines={1} style={{ flex: 1 }}>
-          {author}
-          {comment.mine ? ` · ${t('mobile.feed.you')}` : ''}
-        </Text>
-        <Text variant="caption">{format(comment.createdAt)}</Text>
+    <View style={{ flexDirection: 'row', gap: spacing[2], paddingHorizontal: SCREEN_INSET, paddingVertical: spacing[1] }}>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Avatar mediaId={comment.author.avatar?.id} name={author} seed={comment.author.userId ?? comment.author.role} size={28} maxInitials={1} memoryOnly />
       </View>
-      {comment.status === 'HIDDEN' ? <Text variant="caption">{t('mobile.feed.comments.hiddenNote')}</Text> : null}
-      <TranslatableText
-        area="feed"
-        schoolId={post.schoolId}
-        allowed={translationEnabled && comment.status === 'VISIBLE' && !!comment.body?.trim()}
-        itemKey={`comment:${comment.id}`}
-        sourceLanguage={comment.bodyLanguageCode ?? null}
-        translate={(language) => translateCommentText(post.schoolId, post.id, comment.id, language)}
-        text={comment.body ?? ''}
-        render={(text) => <Text selectable>{text}</Text>}
-      />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
-        {canReportComment(comment) ? <Button variant="ghost" fullWidth={false} label={t('mobile.moderation.action')} onPress={onReport} /> : null}
-        {comment.canDelete ? <Button variant="ghost" fullWidth={false} label={t('mobile.feed.menu.delete')} onPress={remove} /> : null}
+      <View style={{ flex: 1, gap: 4 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing[2] }}>
+          <Text variant="label" numberOfLines={1} style={{ flex: 1 }}>
+            {author}
+            {comment.mine ? ` · ${t('mobile.feed.you')}` : ''}
+          </Text>
+          <Text variant="caption">{format(comment.createdAt)}</Text>
+        </View>
+        {comment.status === 'HIDDEN' ? <Text variant="caption">{t('mobile.feed.comments.hiddenNote')}</Text> : null}
+        <TranslatableText
+          area="feed"
+          schoolId={post.schoolId}
+          allowed={translationEnabled && comment.status === 'VISIBLE' && !!comment.body?.trim()}
+          itemKey={`comment:${comment.id}`}
+          sourceLanguage={comment.bodyLanguageCode ?? null}
+          translate={(language) => translateCommentText(post.schoolId, post.id, comment.id, language)}
+          text={comment.body ?? ''}
+          render={(text) => <Text selectable>{text}</Text>}
+        />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
+          {canReportComment(comment) ? <Button variant="ghost" fullWidth={false} label={t('mobile.moderation.action')} onPress={onReport} /> : null}
+          {comment.canDelete ? <Button variant="ghost" fullWidth={false} label={t('mobile.feed.menu.delete')} onPress={remove} /> : null}
+        </View>
       </View>
     </View>
   );

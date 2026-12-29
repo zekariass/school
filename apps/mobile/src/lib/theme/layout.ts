@@ -5,3 +5,11 @@
  * is not a screen edge and keeps the spacing scale.
  */
 export const SCREEN_INSET = 12;
+
+/** The round "+" button: its size, its distance from the corner, and the room a list leaves so it never covers the last row. */
+export const FAB_SIZE = 56;
+export const FAB_MARGIN = 16;
+export const FAB_CLEARANCE = FAB_SIZE + FAB_MARGIN * 2;
+
+/** The band of muted surface between two posts of a feed. */
+export const FEED_BAND = 8;

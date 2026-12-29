@@ -4,13 +4,13 @@ import { useQueries } from "@tanstack/react-query";
 import { HandHeartIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { bannerOf, classCards, classTargets, filterableChildren } from "@/lib/feed/family";
 import { fetchCapabilities, fetchMyFeed, fetchMyStories, fk, type FeedCapabilities } from "@/lib/feed/queries";
 import { ACHIEVEMENTS_FILTER, DEFAULT_TAB, RECENT_ACHIEVEMENTS, tabFilter, type FeedTab } from "@/lib/feed/tabs";
 import type { MyChild } from "@/lib/family/queries";
 import { cn } from "@/lib/utils";
 import { ChildrenNav } from "./children-nav";
+import { ComposerEntry } from "./composer-entry";
 import { ContributionDialog } from "./contribution-dialog";
 import { FeedBanner } from "./feed-banner";
 import { FeedColumns } from "./feed-layout";
@@ -64,6 +64,8 @@ export function FamilyFeed({ kids }: { kids: readonly MyChild[] }) {
   const cards = classCards(shown);
   const banner = bannerOf(cards, selected !== null);
   const bannerTitle = banner.title ?? tr("banner.allChildren");
+  // Class names the page already holds, for the posts' second line.
+  const classNames = new Map(classCards(visible).map((card) => [card.classId, card.name]));
   const showTab = (next: FeedTab) => {
     setView("feed");
     setTab(next);
@@ -94,24 +96,16 @@ export function FamilyFeed({ kids }: { kids: readonly MyChild[] }) {
       <FeedColumns left={<ChildrenNav kids={visible} selected={selected} onSelect={setStudentId} />} rail={rail} railLabel={tr("rail.label")}>
         <FeedBanner title={bannerTitle} subtitle={banner.subtitle ?? tr("banner.familySubtitle")} icon={banner.icon} titleId="family-feed-title" />
 
-        {schoolsWithContributions.length > 0 || canContribute ? (
-          <div className="flex flex-wrap items-center gap-2">
-            {schoolsWithContributions.length > 0 ? (
-              <div role="group" aria-label={t("view")} className="me-auto flex gap-2">
-                <FilterChip active={view === "feed"} onClick={() => setView("feed")}>
-                  {t("feed")}
-                </FilterChip>
-                <FilterChip active={view === "mine"} onClick={() => setView("mine")} testId="my-contributions">
-                  {t("mine")}
-                </FilterChip>
-              </div>
-            ) : null}
-            {canContribute ? (
-              <Button onClick={() => setContributing(true)} data-testid="contribute" className="rounded-md">
-                <HandHeartIcon aria-hidden />
-                {t("contributeButton")}
-              </Button>
-            ) : null}
+        {canContribute ? <ComposerEntry label={t("contributeButton")} onClick={() => setContributing(true)} testId="contribute" icon={HandHeartIcon} /> : null}
+
+        {schoolsWithContributions.length > 0 ? (
+          <div role="group" aria-label={t("view")} className="flex flex-wrap gap-2">
+            <FilterChip active={view === "feed"} onClick={() => setView("feed")}>
+              {t("feed")}
+            </FilterChip>
+            <FilterChip active={view === "mine"} onClick={() => setView("mine")} testId="my-contributions">
+              {t("mine")}
+            </FilterChip>
           </div>
         ) : null}
 
@@ -126,6 +120,7 @@ export function FamilyFeed({ kids }: { kids: readonly MyChild[] }) {
             <FeedList
               key={`${selected ?? "all"}-${tab}`}
               queryKey={fk.myFeed(selected, tab)}
+              classNameOf={(classId) => classNames.get(classId)}
               fetchPage={(cursor) => fetchMyFeed(selected, cursor, tabFilter(tab))}
               empty={tab === "feed" ? t("empty") : tr(`empty.${tab}`)}
               canEdit={false}

@@ -22,7 +22,7 @@ const ICONS: Record<EmptyKey, { ios: string; android: string }> = {
 export function PlaceholderScreen({ kind }: { kind: EmptyKey }) {
   const t = useTranslations();
   return (
-    <Screen>
+    <Screen contentStyle={{ paddingTop: 4 }}>
       <TabHeader />
       {HOME_KINDS.includes(kind) ? <PushPromptCard /> : null}
       <EmptyState icon={ICONS[kind]} title={t(`mobile.empty.${kind}.title`)} body={t(`mobile.empty.${kind}.body`)} />

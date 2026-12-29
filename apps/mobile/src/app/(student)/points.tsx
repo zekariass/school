@@ -36,8 +36,8 @@ export default function StudentPoints() {
     <Screen
       scroll
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
-      contentStyle={{ gap: spacing[4] }}>
-      <TabHeader title={t('mobile.points.student.title')} icon={{ ios: 'trophy.fill', android: 'emoji_events' }} />
+      contentStyle={{ gap: spacing[4], paddingTop: spacing[1] }}>
+      <TabHeader title={t('mobile.points.student.title')} />
 
       {me.isPending ? (
         <ActivityIndicator color={colors.primary} />

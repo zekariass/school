@@ -30,10 +30,10 @@ export function PinnedAnnouncement({ schoolId, hrefFor }: { schoolId: string | n
   return (
     <section
       aria-label={t("label")}
-      className={cn("flex flex-wrap items-center gap-4 rounded-lg border p-4 sm:p-5", urgent ? "border-destructive bg-destructive/5" : "border-primary/20 bg-primary/5")}
+      className={cn("flex flex-wrap items-center gap-4 rounded-xl px-3 py-3 sm:px-4", urgent ? "bg-destructive/10" : "bg-primary-soft")}
       data-testid="pinned-announcement"
     >
-      <span aria-hidden className="hidden size-14 shrink-0 place-items-center rounded-md bg-primary/10 text-brand sm:grid">
+      <span aria-hidden className="hidden size-14 shrink-0 place-items-center rounded-md bg-card text-brand sm:grid">
         <MegaphoneIcon className="size-7" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
